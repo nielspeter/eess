@@ -311,7 +311,7 @@ export class Laid {
   #refusal({ name }) {
     const own = this.#snake(name)
     return `def ${own}(*_: object, **__: object) -> NoReturn:
-    """Refused by name (ADR-027 clause 5): ${OF_A_PROJECT}."""
+    """Refused by name: ${OF_A_PROJECT}."""
     __tracebackhide__ = True
     raise Refused(${quoted(own)}, "rule-kind-not-ported", ${quoted(OF_A_PROJECT)})
 `
@@ -320,14 +320,17 @@ export class Laid {
   // ─── The dicts and the tables ─────────────────────────────────────────────────────────────────────────────
 
   #dict(d) {
+    // Each key's doc in the class's docstring, as a step's options are in its own: an editor shows no `#:` comment.
+    const said = d.fields.map(
+      (f) => `- \`${this.#key(f.name)}\`: ${onOneLine(this.#doc(f.at, f.doc))}`,
+    )
     const fields = d.fields.map((f) => {
-      const doc = onOneLine(this.#doc(f.at, f.doc))
       const type = this.#type(f.type)
-      return `    #: ${doc}\n    ${this.#key(f.name)}: ${f.optional ? `NotRequired[${type}]` : type}\n`
+      return `    ${this.#key(f.name)}: ${f.optional ? `NotRequired[${type}]` : type}\n`
     })
     const generics = d.typeParams?.length ? `[${d.typeParams.map((t) => t.name).join(', ')}]` : ''
     const doc = this.#doc(d.at, d.doc)
-    return `class ${d.name}${generics}(TypedDict):\n${this.#docstring(`${doc} A dict whose keys are eess's.`, '    ')}\n${fields.join('')}`
+    return `class ${d.name}${generics}(TypedDict):\n${this.#docstring(`${doc} A dict whose keys are eess's.`, '    ', said)}\n${fields.join('')}`
   }
 
   /** A type an author writes a value of by one of its dicts. */
@@ -337,8 +340,9 @@ export class Laid {
   /** What a function of the author's is given: a class of each, so that a type checker tells one element from another. */
   #elements() {
     const said = (one, at) => ({ ...one, doc: this.#doc(at, one.doc) })
+    const whole = (one) => ({ ...one, doc: /[.!?)`]$/.test(one.doc) ? one.doc : `${one.doc}.` })
     const elements = this.#api.elements?.map((e) => ({
-      ...said(e, e.name),
+      ...whole(said(e, e.name)),
       fields: e.fields.map((f) => said(f, `${e.name}.${f.name}`)),
     }))
     return elementClasses(
@@ -348,6 +352,8 @@ export class Laid {
         docstring: (doc, indent) => this.#docstring(doc, indent),
         snake: (name) => this.#snake(name),
         named,
+        absent: true,
+        unread: (name) => UNREAD.has(name),
         docOf: (name) =>
           `${this.#doc(name)}, as a function of your own is given it. ${UNTYPED_FIELDS}`,
       },
@@ -501,7 +507,7 @@ ${body}`
               'eess',
               own(['Condition', 'Finding', 'Pattern', 'Predicate', 'Receipt', 'Refused', 'Rule']),
             ),
-            from('eess.internal', own(['Chain'])),
+            from('eess.internal', own(['Chain', 'seen_in_part'])),
             from('eess.internal', as(['Made', 'UNSET', ...RUNTIME])),
           ],
       this.#isKernel
@@ -558,6 +564,8 @@ ${names.map(([name, own]) => `    ${quoted(name)}: ${quoted(own)},\n`).join('')}
 /** Why a function of eess-ts's project is judged by none of Python's, and what its author does. */
 const OF_A_PROJECT =
   "it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript"
+/** The elements eess-md's engine sends as far as they are known where it could not read one whole (`$unread`). */
+const UNREAD = new Set(['MdLink', 'MdMention'])
 /** What an author reads of an element's fields until its class has them (plan 0686, task 83). */
 const UNTYPED_FIELDS =
   'Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them.'

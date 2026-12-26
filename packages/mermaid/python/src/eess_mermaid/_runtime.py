@@ -10,7 +10,7 @@ from typing import Any, NoReturn
 
 import eess_binding
 from eess import ArchConfigError, EngineFault, Refused
-from eess.internal import Dialect, Made, Value, Writing, asked, host, refusing, seen_from
+from eess.internal import Dialect, Element, Made, Reader, Value, Writing, asked, host, refusing, seen_from
 
 from eess_mermaid._steps import SPELLING
 
@@ -70,6 +70,21 @@ class Mermaid(Dialect):
     def writing(self) -> Writing:
         return Writing(placed=True)
 
+    def reader(self, plan: Mapping[str, Any], writing: Writing) -> Reader | None:
+        """The classes of the rule's diagram, which the engine names by their place in it: read of the engine once, when it first
+        asks of one, from the folder the rule is judged in. The engine has no finding for a "cannot judge" here, so one refuses the
+        rule by name."""
+        held: list[Element] = []
+
+        def element(sent: Any) -> Element:
+            if not held:
+                held.extend(_classes(plan, writing.here))
+            if type(sent) is not int or not 0 <= sent < len(held):
+                raise EngineFault("element-not-read", f"the engine named the class {sent!r}, and the diagram draws {len(held)}")
+            return held[sent]
+
+        return Reader(element, causes=lambda call: False)
+
     def request(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
         """The request a rule is judged by. `context` asks for the receipt and the rule as the kernel's terminal takes them."""
         return _request("rule", writing.here, plan=dict(plan), context=True, host=self.host)
@@ -80,13 +95,33 @@ class Mermaid(Dialect):
 
 
 def mermaid_parser() -> NoReturn:
-    """Refused here by name (ADR-027 clause 5): whether Mermaid takes a text is asked of its own npm package, which only Node runs, and
+    """Refused here by name: whether Mermaid takes a text is asked of its own npm package, which only Node runs, and
     no process is started for it."""
     __tracebackhide__ = True
     raise Refused(
         "mermaid_parser()", "rule-kind-not-ported",
         "it asks the npm package `mermaid`, which only Node runs. A class diagram is read here by eess's own grammar: "
         'write `classes(diagram("docs/a.mmd"))`, or keep the rule that asks Mermaid itself in a rule file in TypeScript')
+
+
+def _classes(plan: Mapping[str, Any], here: str) -> list[Element]:
+    """Every class of the diagram a rule's plan names, in the order the diagram draws them. A finding of a function's names the
+    diagram's file, where it is one, and its first line: a class is told of by its name."""
+    from eess_mermaid._builder import DiagramClass  # the generated record, whose module imports this one
+
+    try:
+        [made] = plan["chain"][0]["args"][0]["chain"]
+        read = asked(HOOK.engine.judge, _request("diagram", here, input=str(made["args"][0])), "diagram")
+        if read.get("ok") is not True:
+            raise ValueError(str(read.get("errors")))
+        drawn = asked(HOOK.engine.judge, _request("read", here, what="classes", text=read["source"]), "diagram")
+        if drawn.get("ok") is not True:
+            raise ValueError(str(drawn))
+        file = read.get("filePath")
+        file = os.path.join(here, file) if isinstance(file, str) else "(a diagram's text)"
+        return [Element(record, file, 1, record.name) for record in map(DiagramClass._of, drawn["value"])]
+    except (KeyError, IndexError, TypeError, ValueError) as lacking:
+        raise EngineFault("element-not-read", f"the classes of the rule's diagram could not be read: {lacking!r}") from None
 
 
 def _request(op: str, here: str, **members: object) -> dict[str, Any]:

@@ -54,6 +54,7 @@ SPELLING: dict[str, str] = {
     "originLabel": "origin_label",
     "parseExclusionComments": "parse_exclusion_comments",
     "preserveRelations": "preserve_relations",
+    "relPath": "rel_path",
     "relatedFiles": "related_files",
     "reportViolations": "report_violations",
     "resideInFeatureFile": "reside_in_feature_file",

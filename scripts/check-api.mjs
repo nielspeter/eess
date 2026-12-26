@@ -62,26 +62,69 @@ export const NOT_YET = new Map([
 const SENT_BY = new Map([['eess-py', 'native/crates/eess-py-native/steps.json']])
 
 /**
+ * The dialects whose description is read from TypeScript's interfaces (`extract.mjs`), and whose engine has no table of
+ * what it sends: the test that asks the engine for its elements and holds the description to them, field for field
+ * (plan 0686, task 83). This is a named test, run by pytest in CI, and not a comparison this gate makes: the gate holds
+ * that the test is there, that its body still has the line that compares (`holds`), that it leaves out as sent to no
+ * host only what is said here (`neverSent`), and that the file names every record of the description. Each failing is
+ * `api/element-differs`. What the test asserts is pytest's to say.
+ */
+export const HELD_BY = new Map([
+  [
+    'eess-md',
+    {
+      file: 'packages/md/python/tests/test_md_functions.py',
+      test: 'test_every_field_the_description_says_is_sent_and_nothing_is_sent_that_it_does_not_say',
+      holds: 'assert seen == set(fields) - NEVER_SENT and NEVER_SENT <= set(fields)',
+      neverSent: ['ParsedCodeBlock', 'ParsedCodeBlockVerdict'],
+    },
+  ],
+  [
+    'eess-gherkin',
+    {
+      file: 'packages/gherkin/python/tests/test_gherkin.py',
+      test: 'test_every_field_the_description_says_of_a_scenario_is_sent_and_no_other',
+      holds:
+        'all(set(scenario) == {field["name"] for field in record["fields"]} for scenario in sent)',
+      neverSent: [],
+    },
+  ],
+  [
+    'eess-mermaid',
+    {
+      file: 'packages/mermaid/python/tests/test_mermaid.py',
+      test: 'test_every_field_the_description_says_of_a_class_is_sent_and_no_other',
+      holds: 'all(set(drawn) == sent for drawn in said["value"])',
+      neverSent: [],
+    },
+  ],
+])
+
+/** The body of a test of a Python file: from its `def` to the next thing at the left margin. */
+function bodyOf(text, test) {
+  const from = text.indexOf(`def ${test}(`)
+  if (from < 0) return undefined
+  const rest = text.slice(from)
+  const end = rest.slice(1).search(/\n(?=\S)/)
+  return end < 0 ? rest : rest.slice(0, end + 1)
+}
+
+/** The names a Python file's `NEVER_SENT = {…}` holds; none where it has no such line. */
+function neverSentIn(text) {
+  const [, names = ''] = /^NEVER_SENT = \{([^}]*)\}/m.exec(text) ?? []
+  return [...names.matchAll(/"([^"]+)"/g)].map(([, name]) => name).sort()
+}
+
+/**
  * `<dialect> <element>`: what a caller's function is given and no description says the fields of, and the task that
  * says them. Python's class of each is empty (`elementClasses`), so a type checker refuses a function that reads one. The
- * list may only get shorter. eess-ts's are not on it: Python has no builders of eess-ts (`NOT_YET`).
+ * list may only get shorter, and is empty since plan 0686's task 83: an element that is new is described with its step.
+ * eess-ts's are not on it: Python has no builders of eess-ts (`NOT_YET`).
  */
 export const UNDESCRIBED = {
   plan: PLAN,
   task: 83,
-  elements: [
-    'eess-gherkin GherkinScenario',
-    'eess-md MdDocument',
-    'eess-md MdLink',
-    'eess-md MdMention',
-    'eess-md MdPointer',
-    'eess-md MdRow',
-    'eess-md MdSectionElement',
-    'eess-md MdTaskItem',
-    'eess-md MdTerm',
-    'eess-md ParsedCodeBlock',
-    'eess-mermaid ArchClass',
-  ],
+  elements: [],
 }
 
 /** The steps whose kind only the engine says, today: plan 0686's task 87 takes them to none. */
@@ -256,6 +299,53 @@ function elementsDiffer(file, read) {
   }
   const { dialect, elements } = json(file) ?? {}
   const table = SENT_BY.get(dialect)
+  const holder = HELD_BY.get(dialect)
+  if (table === undefined && holder !== undefined) {
+    const { file: held, test, holds, neverSent } = holder
+    if (elements === undefined)
+      return [
+        finding(`HELD_BY names ${dialect}, whose description says no elements`, 'Take it out.'),
+      ]
+    const text = read(held) ?? ''
+    const body = bodyOf(text, test)
+    const fix =
+      'Put it back, or have the engine write its records out as data and name the file in SENT_BY.'
+    if (body === undefined)
+      return [
+        finding(
+          `${file} says what the engine sends (\`elements\`), and ${held} has no test ${test} that holds it to the engine`,
+          fix,
+        ),
+      ]
+    const out = []
+    // The comparison itself, in the test's own body: a test that is there and compares nothing held nothing.
+    if (!body.includes(holds))
+      out.push(
+        finding(
+          `${held}: ${test} does not compare what the engine sends with ${file} any more: its body lacks \`${holds}\``,
+          fix,
+        ),
+      )
+    // What the test leaves out as sent to no host is said here too, so that a record is not left out by one edit.
+    const left = neverSentIn(text)
+    if (canonical(left) !== canonical([...neverSent].sort()))
+      out.push(
+        finding(
+          `${held} leaves ${left.join(', ') || 'nothing'} out as sent to no host, and HELD_BY says ${neverSent.join(', ') || 'nothing'}`,
+          'Ask the engine about the record in the test; or, where a test shows no engine sends it, say so in HELD_BY (scripts/check-api.mjs).',
+        ),
+      )
+    // Each record by its name in the test's file: one the description gains is asked of the engine there, or is red here.
+    for (const { name } of elements)
+      if (!new RegExp(`\\b${name}\\b`).test(text))
+        out.push(
+          finding(
+            `${file} describes ${name}, and ${held} does not name it: no test asks the engine about it`,
+            `Ask the engine for one in ${test}, and hold its members to the description's fields.`,
+          ),
+        )
+    return out
+  }
   if (table === undefined)
     return elements === undefined
       ? []
@@ -466,10 +556,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error(`✗ ${NAME} — ${String(findings.length)} finding(s) over ${looked} (${elapsed})`)
     process.exit(1)
   }
+  // What a named test holds to its engine, and is not compared here: said, so that a green line does not claim it.
+  const heldRecords = descriptions
+    .filter((d) => HELD_BY.has(d.dialect))
+    .reduce((n, d) => n + (d.elements?.length ?? 0), 0)
+  if (UNDESCRIBED.elements.length > 0)
+    console.error(
+      `  given to a caller's function, and not described yet (task ${String(UNDESCRIBED.task)}): ${UNDESCRIBED.elements.join(' · ')}`,
+    )
   console.error(
-    `  given to a caller's function, and not described yet (task ${String(UNDESCRIBED.task)}): ${UNDESCRIBED.elements.join(' · ')}`,
-  )
-  console.error(
-    `✓ ${NAME} — ${looked} · 0 differences, ${String(sum('kindless'))} steps whose kind only the engine says, ${String(UNDESCRIBED.elements.length)} elements not described yet (${elapsed})`,
+    `✓ ${NAME} — ${looked} · 0 differences, ${String(sum('kindless'))} steps whose kind only the engine says, ${String(UNDESCRIBED.elements.length)} elements not described yet, ${String(heldRecords)} records left to ${String(HELD_BY.size)} named tests of pytest's (${elapsed})`,
   )
 }

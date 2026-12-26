@@ -4,6 +4,7 @@ compared. Where no type checker is used, a wrong chain is refused as it is run."
 
 from __future__ import annotations
 
+import ast
 import inspect
 import json
 import pathlib
@@ -15,6 +16,7 @@ from typing import Any, get_args, get_overloads, get_type_hints
 import pytest
 
 import eess_md
+import eess_md._builder
 from eess.internal import UNSET
 from eess_md import ArchConfigError, Refused, _builder
 from eess_md.rules import adr, ledger
@@ -69,7 +71,7 @@ def errors() -> list[tuple[str, str]]:
     """What mypy `--strict` says of the two files, each error as `<file>:<line>: <message>`; no configuration read."""
     ran = subprocess.run(
         [sys.executable, "-m", "mypy", "--strict", "--config-file=", "--no-incremental", "--no-error-summary",
-         "--warn-unreachable", "right_chains.py", "wrong_chains.py"],
+         "--warn-unreachable", "right_chains.py", "wrong_chains.py", "star.py"],
         cwd=TYPED, capture_output=True, text=True)
     assert ran.returncode == 1 and not ran.stderr, ran.stdout + ran.stderr
     return [(where, message) for where, message in re.findall(r"^(\S+:\d+): error: (.*)$", ran.stdout, re.M)]
@@ -86,8 +88,10 @@ def test_each_wrong_chain_is_refused_for_its_own_reason_and_nothing_else_is(erro
     assert said == [(f"wrong_chains.py:{line}", expected) for line, _, expected in CHAINS]
 
 
-#: What only a type checker sees: the values are right, one of them is about another element, and a parser is not asked yet.
-TYPES_ALONE = ("assert_type(", "docs(c).that().satisfy(sections_with_content())", "parse_code_blocks(")
+#: What only a type checker sees as it is written: the values are right, one of them is about another element, and a parser is not asked yet.
+TYPES_ALONE = ("assert_type(", "docs(c).that().satisfy(sections_with_content())", "parse_code_blocks(",
+               # A field that an element's record does not have is an `AttributeError` when the rule is judged, as its function is asked.
+               'docs(c).that().satisfy(define_predicate("have a tree"', 'links(c).that().satisfy(define_predicate("are deep"')
 
 
 @pytest.mark.parametrize("chain", [chain for _, chain, _ in CHAINS if not chain.startswith(TYPES_ALONE)])
@@ -114,3 +118,13 @@ def test_no_step_takes_or_gives_a_value_of_any_type() -> None:
     defaults = [(f"{f.__qualname__}({each.name})", each.default) for f in public for each in inspect.signature(f).parameters.values()
                 if each.default is not inspect.Parameter.empty]
     assert [name for name, default in defaults if default is not UNSET] == [] and len(defaults) > 80
+
+
+def test_every_name_is_written_out_so_that_a_star_import_is_typed(errors: list[tuple[str, str]]) -> None:
+    # Plan 0686, task 118: `__all__` held a list made as the package is imported, of which mypy read nothing, so each name of the
+    # builder was "not defined" after `from eess_md import *`.
+    assert [e for e in errors if e[0].startswith("star.py")] == []
+    written = ast.parse((pathlib.Path(eess_md.__file__)).read_text(encoding="utf-8"))
+    [names] = [node.value for node in written.body if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "__all__"]
+    assert isinstance(names, ast.List) and all(isinstance(name, ast.Constant) and isinstance(name.value, str) for name in names.elts)
+    assert {*eess_md._builder.__all__} <= {*eess_md.__all__} and len({*eess_md.__all__}) == len(eess_md.__all__) == len(names.elts)

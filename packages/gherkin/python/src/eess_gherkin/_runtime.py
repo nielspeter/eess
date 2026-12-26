@@ -6,13 +6,16 @@ from __future__ import annotations
 
 import os
 from collections.abc import Mapping
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import eess_binding
 from eess import ArchConfigError, EngineFault
-from eess.internal import Dialect, Made, Value, Writing, asked, host, refusing
+from eess.internal import Dialect, Element, Made, Reader, Value, Writing, asked, host, refusing
 
 from eess_gherkin._steps import SPELLING
+
+if TYPE_CHECKING:
+    from eess_gherkin._builder import GherkinScenario
 
 __all__ = ["HOOK", "FeatureSet"]
 
@@ -58,6 +61,22 @@ class Gherkin(Dialect):
     def writing(self) -> Writing:
         return Writing(placed=True)
 
+    def reader(self, plan: Mapping[str, Any], writing: Writing) -> Reader | None:
+        """The scenarios of the rule's feature set, which the engine names by their place among them: read of the engine once, when
+        it first asks of one, from the folder the rule is judged in. The engine has no finding for a "cannot judge" here, so one
+        refuses the rule by name."""
+        held: list[GherkinScenario] = []
+
+        def element(sent: Any) -> Element:
+            if not held:
+                held.extend(_scenarios(plan, writing.here))
+            if type(sent) is not int or not 0 <= sent < len(held):
+                raise EngineFault("element-not-read", f"the engine named the scenario {sent!r}, and the feature files hold {len(held)}")
+            scenario = held[sent]
+            return Element(scenario, scenario.file, scenario.line, scenario.title)
+
+        return Reader(element, causes=lambda call: False)
+
     def request(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
         """The request a rule is judged by. `context` asks for the receipt and the rule as the kernel's terminal takes them."""
         return _request("rule", writing.here, plan=dict(plan), context=True, host=self.host)
@@ -65,6 +84,19 @@ class Gherkin(Dialect):
     def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
         described = asked(self.engine.judge, _request("rule", writing.here, plan=dict(plan), describe=True), "(no id)").get("described")
         return described.get("rule") if isinstance(described, Mapping) else None
+
+
+def _scenarios(plan: Mapping[str, Any], here: str) -> list[GherkinScenario]:
+    """Every scenario of the feature set a rule's plan names, in the engine's order: feature by feature, as each file writes them."""
+    from eess_gherkin._builder import GherkinScenario  # the generated record, whose module imports this one
+
+    try:
+        [made] = plan["chain"][0]["args"][0]["chain"]
+        options = made["args"][0]
+        said = asked(HOOK.engine.judge, _request("features", here, root=options.get("cwd"), roots=options["roots"]), "features")
+        return [GherkinScenario._of(scenario) for feature in said["features"] for scenario in feature["scenarios"]]
+    except (KeyError, IndexError, TypeError, ValueError) as lacking:
+        raise EngineFault("element-not-read", f"the scenarios of the rule's feature files could not be read: {lacking!r}") from None
 
 
 def _request(op: str, here: str, **members: object) -> dict[str, Any]:

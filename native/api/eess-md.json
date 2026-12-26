@@ -6145,5 +6145,1119 @@
     }
    ]
   }
+ ],
+ "elements": [
+  {
+   "name": "MdDocument",
+   "doc": "One markdown document in the corpus — the element type of `docs()`.\n\nThe underlying mdast `Root` is exposed for advanced use, but the dialect's\nown abstractions (`sections`, `tables`, and — in later phases — links and\npointers) are the intended surface.",
+   "fields": [
+    {
+     "name": "file",
+     "doc": "Absolute file path",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "relPath",
+     "doc": "Repo-relative path (POSIX separators), e.g. `docs/adr/0001-x.md`",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "frozen",
+     "doc": "In a frozen folder — historical record; links still checked, pointers not examined (bug 0253)",
+     "type": {
+      "ts": "boolean",
+      "is": "flag"
+     }
+    },
+    {
+     "name": "text",
+     "doc": "Raw source text",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "sections",
+     "type": {
+      "ts": "readonly MdSection[]",
+      "list": {
+       "element": {
+        "name": "MdSection"
+       }
+      }
+     }
+    },
+    {
+     "name": "tables",
+     "type": {
+      "ts": "readonly MdTable[]",
+      "list": {
+       "element": {
+        "name": "MdTable"
+       }
+      }
+     }
+    },
+    {
+     "name": "codeBlocks",
+     "doc": "Code blocks (e.g. embedded `mermaid` diagrams) at any depth, in document order — including one\nin a list item or a blockquote, whose `value` has the container's markers removed.",
+     "type": {
+      "ts": "readonly MdCodeBlock[]",
+      "list": {
+       "element": {
+        "name": "MdCodeBlock"
+       }
+      }
+     }
+    },
+    {
+     "name": "root",
+     "doc": "mdast root (internal / advanced): read-only. Deep-frozen, so a write throws `TypeError` in strict\ncode, and it may be the same object as another document's of the same text, so key per-document\nstate by the document, never by its `root` (bug 0657).",
+     "type": {
+      "ts": "Root",
+      "is": "anything"
+     },
+     "host": "typescript"
+    }
+   ]
+  },
+  {
+   "name": "MdLink",
+   "doc": "A link with its owning document attached — the element the builders and conditions operate on.",
+   "fields": [
+    {
+     "name": "doc",
+     "type": {
+      "ts": "MdDocument",
+      "element": {
+       "name": "MdDocument"
+      }
+     }
+    },
+    {
+     "name": "url",
+     "doc": "Raw URL as written, e.g. `./other.md#section` or `https://example.com`.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "text",
+     "doc": "Link text.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "1-based line in the source document.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "external",
+     "doc": "True for `scheme:` / protocol-relative URLs (http, https, mailto, //…).",
+     "type": {
+      "ts": "boolean",
+      "is": "flag"
+     }
+    },
+    {
+     "name": "urlStart",
+     "doc": "Char offset span of the URL within the document source, for autofix\n(plan 0066). Present only when the URL is locatable in the raw source\n(plain paths; percent-encoded/entity URLs may be absent) — a fix is emitted\nonly when the exact span is known.",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    },
+    {
+     "name": "urlEnd",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    },
+    {
+     "name": "block",
+     "doc": "The innermost block that holds this link (plan 0405); absent in a heading or a table cell.",
+     "type": {
+      "ts": "MdLinkBlock | undefined",
+      "element": {
+       "name": "MdLinkBlock"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "blockPath",
+     "doc": "Every block enclosing this link, outermost first, ending with `block` — the\nparagraphs and list items it sits in, and a label alone on its paragraph for\nthe lists directly after it (plan 0405). Mirrors `sectionPath`.",
+     "type": {
+      "ts": "readonly MdLinkBlock[] | undefined",
+      "list": {
+       "element": {
+        "name": "MdLinkBlock"
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "sectionPath",
+     "doc": "The sections that contain this link, outermost first, as `MdTable.sectionPath` records them:\nread from the section index (bug 0502), so a heading in a list item or blockquote, which does\nnot start a section, is never in it. Set by `linksOf`.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "definition",
+     "doc": "For a reference-style link, `[text][label]`, `[label][]` or `[label]` (bug 0558): the definition\nthat holds its URL. `url`, `urlStart` and `urlEnd` are the definition's, and `line` is the\nreference's own.",
+     "type": {
+      "ts": "MdLinkDefinition | undefined",
+      "element": {
+       "name": "MdLinkDefinition"
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "MdMention",
+   "doc": "A mention: a match of the caller's pattern in a document's text, with its document.",
+   "fields": [
+    {
+     "name": "link",
+     "doc": "The link holding the match's last character, if any.",
+     "type": {
+      "ts": "MdMentionLink | undefined",
+      "element": {
+       "name": "MdMentionLink"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "span",
+     "doc": "The match's place in the source, present only when the source there is the matched text: no\nescape, entity, emphasis, inline code edge or line break inside it. A fix can only write here.",
+     "type": {
+      "ts": "MdMentionSpan | undefined",
+      "element": {
+       "name": "MdMentionSpan"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "text",
+     "doc": "The matched text, as joined from the run (a soft break is a `\\n`).",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "1-based line of the match's first character.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "groups",
+     "doc": "The pattern's named captures; a group that did not take part is absent.",
+     "type": {
+      "ts": "Readonly<Record<string, string>>",
+      "map": {
+       "values": {
+        "is": "text"
+       }
+      }
+     }
+    },
+    {
+     "name": "inCode",
+     "doc": "Any part of the match sits in inline code.",
+     "type": {
+      "ts": "boolean",
+      "is": "flag"
+     }
+    },
+    {
+     "name": "codeGroups",
+     "doc": "Under `keepBackticks` (plan 0647): the names of the pattern's groups whose whole capture lies\ninside one inline-code span, between its backticks. Absent without the opt-in, so a reading that\ndid not ask cannot be mistaken for one in which no group is code.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "doc",
+     "type": {
+      "ts": "MdDocument",
+      "element": {
+       "name": "MdDocument"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "MdPointer",
+   "doc": "A pointer with its owning document attached — the element the builders and conditions operate on.",
+   "fields": [
+    {
+     "name": "doc",
+     "type": {
+      "ts": "MdDocument",
+      "element": {
+       "name": "MdDocument"
+      }
+     }
+    },
+    {
+     "name": "path",
+     "doc": "The cited path, e.g. `server/routers/admin.ts` or `[id].vue`.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "startLine",
+     "doc": "First referenced code line.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "endLine",
+     "doc": "Last referenced code line (== startLine when no range).",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "raw",
+     "doc": "Verbatim pointer text, e.g. `admin.ts:493-495`.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "1-based line in the source document where the pointer appears.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "pathStart",
+     "doc": "Char offset span of the `path` portion within the document source (for autofix, plan 0066).",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "pathEnd",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    }
+   ]
+  },
+  {
+   "name": "MdRow",
+   "doc": "A single body row of a GFM table, as a first-class element.\n\nThis is the element type of the `rows()` entry point and the context passed\nto `haveTableRowsSatisfying`'s row validator — one type, two consumers. A row\ncarries its located-column accessor (`get`), its real source line, and back\nreferences to the document and table it came from.",
+   "fields": [
+    {
+     "name": "cells",
+     "doc": "The row's cells, trimmed.",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    },
+    {
+     "name": "get",
+     "doc": "Cell text for a located column role (`''` if the role's column wasn't found).",
+     "type": {
+      "ts": "(role: string) => string",
+      "is": "anything"
+     },
+     "host": "typescript"
+    },
+    {
+     "name": "rowIndex",
+     "doc": "0-based data-row index within its table (header excluded).",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "1-based source line of this row — the exact file:line for diagnostics.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "doc",
+     "doc": "The document this row belongs to.",
+     "type": {
+      "ts": "MdDocument",
+      "element": {
+       "name": "MdDocument"
+      }
+     }
+    },
+    {
+     "name": "table",
+     "doc": "The table this row belongs to.",
+     "type": {
+      "ts": "MdTable",
+      "element": {
+       "name": "MdTable"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "MdSectionElement",
+   "doc": "A section (plan 0496): a heading at the top level of a document, and the lines it governs. Named\n`MdSectionElement`, not `MdSection`, because the released `MdSection` (an entry of\n`MdDocument.sections`) already holds the plain name; md's other pairs give the element the plain\nname and the model the suffix (`MdLinkRef`/`MdLink`, `MdTaskItemRef`/`MdTaskItem`).\n\nWhat a section is, is what `doc.sections` holds: an ATX or setext heading at the document's top\nlevel (a setext heading's `line` is its text line). A heading inside a list item, a blockquote or\na footnote definition is not a section, and neither is an `<h2>` in an HTML block or a `#` line in\na fence. Parent and subsections are not fields: a section's subsections are the other sections it\n`contains`.",
+   "fields": [
+    {
+     "name": "doc",
+     "type": {
+      "ts": "MdDocument",
+      "element": {
+       "name": "MdDocument"
+      }
+     }
+    },
+    {
+     "name": "sectionPath",
+     "doc": "The headings that enclose it, outermost first, as `MdTable.sectionPath` and `MdLink.sectionPath` record them.",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    },
+    {
+     "name": "endLine",
+     "doc": "The last line it governs: the line before the next heading at its depth or shallower, else the document's last line.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "name",
+     "doc": "Heading text, e.g. \"Enforcement\"",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "depth",
+     "doc": "Heading level (1 = `#`, 2 = `##`, …)",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "1-based line where the heading starts",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    }
+   ]
+  },
+  {
+   "name": "MdTaskItem",
+   "doc": "A box read as open, done or unjudged, with its document: what a `taskItems()` rule sees.",
+   "fields": [
+    {
+     "name": "checked",
+     "doc": "`true` only when `state` is `'done'`. Kept for compatibility; derived from `state` in one place.",
+     "type": {
+      "ts": "boolean",
+      "is": "flag"
+     }
+    },
+    {
+     "name": "mark",
+     "doc": "The mark as written: `' '`, `'x'`, `'X'`, or the extra mark.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "text",
+     "doc": "The item's own text after the box: every paragraph of the item and every sub-item that is not\nitself a box, with whitespace collapsed across lines (bug 0507). A nested box is its own box,\nso its text is not here; fenced code and HTML are not prose and are not read.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "1-based line of the box in the source document.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "state",
+     "type": {
+      "ts": "BoxMarkState",
+      "oneOf": [
+       "done",
+       "open",
+       "unjudged"
+      ]
+     }
+    },
+    {
+     "name": "doc",
+     "type": {
+      "ts": "MdDocument",
+      "element": {
+       "name": "MdDocument"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "MdTerm",
+   "doc": "A labeled named reference found in prose — e.g. `Bounded Context: Billing`.",
+   "fields": [
+    {
+     "name": "value",
+     "doc": "The referenced value (markdown emphasis stripped, trimmed).",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "raw",
+     "doc": "The line's text after the label match, before cleanup.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "doc",
+     "type": {
+      "ts": "MdDocument",
+      "element": {
+       "name": "MdDocument"
+      }
+     }
+    },
+    {
+     "name": "line",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "label",
+     "doc": "The label as written, without its colon or emphasis (plan 0468).",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "form",
+     "doc": "The form it was read in; `'pattern'` for a `terms()` element (plan 0468).",
+     "type": {
+      "ts": "\"pattern\" | FieldForm",
+      "oneOf": [
+       "bold",
+       "bold-line",
+       "heading",
+       "pattern",
+       "plain"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "ParsedCodeBlock",
+   "doc": "One block of the language, with the verdict its parser gave. `null` only beside a `failure`.",
+   "fields": [
+    {
+     "name": "doc",
+     "type": {
+      "ts": "MdDocument",
+      "element": {
+       "name": "MdDocument"
+      }
+     }
+    },
+    {
+     "name": "block",
+     "type": {
+      "ts": "MdCodeBlock",
+      "element": {
+       "name": "MdCodeBlock"
+      }
+     }
+    },
+    {
+     "name": "verdict",
+     "type": {
+      "ts": "CodeBlockVerdict | null",
+      "element": {
+       "name": "ParsedCodeBlockVerdict"
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "MdSection",
+   "doc": "A heading in a markdown document.",
+   "fields": [
+    {
+     "name": "name",
+     "doc": "Heading text, e.g. \"Enforcement\"",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "depth",
+     "doc": "Heading level (1 = `#`, 2 = `##`, …)",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "1-based line where the heading starts",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    }
+   ]
+  },
+  {
+   "name": "MdTable",
+   "doc": "A GFM table in a markdown document.",
+   "fields": [
+    {
+     "name": "header",
+     "doc": "Header cell texts, trimmed",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    },
+    {
+     "name": "rows",
+     "doc": "Body rows, each an array of trimmed cell texts",
+     "type": {
+      "ts": "readonly (readonly string[])[]",
+      "list": {
+       "list": {
+        "is": "text"
+       }
+      }
+     }
+    },
+    {
+     "name": "rowLines",
+     "doc": "1-based source line of each body row, parallel to `rows` (real mdast\npositions, not derived — the file:line a diagnostic points at must be\nexact). `rowLines[i]` is the line of `rows[i]`.",
+     "type": {
+      "ts": "readonly number[]",
+      "list": {
+       "is": "number"
+      }
+     }
+    },
+    {
+     "name": "line",
+     "doc": "1-based line where the table starts",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "sectionPath",
+     "doc": "Names of the enclosing headings, outermost first (nearest section is last)",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "MdCodeBlock",
+   "doc": "A fenced code block in a markdown document.",
+   "fields": [
+    {
+     "name": "lang",
+     "doc": "The info-string language, e.g. `mermaid`, `typescript`, or `null`.",
+     "type": {
+      "ts": "string | null",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "value",
+     "doc": "The block's contents.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "1-based line where the fence starts.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    }
+   ]
+  },
+  {
+   "name": "MdLinkBlock",
+   "doc": "A block that can hold a link (plan 0405): a paragraph or a list item.\n\n`line` is the block's first source line; `text` is that line from the block's\ncontent column, so a list marker (`-`, `1.`), a task box (`[ ]`) and a\nblockquote `>` are not part of it.",
+   "fields": [
+    {
+     "name": "line",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "text",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    }
+   ]
+  },
+  {
+   "name": "MdLinkDefinition",
+   "doc": "A link reference definition, `[label]: url`, as a reference-style link reads it (bug 0558).",
+   "fields": [
+    {
+     "name": "label",
+     "doc": "The definition's label as the source writes it, escapes and entities kept (`[a\\\\*b]`), so a\nfinding names text the author can find; mdast's `label` where the source cannot be read.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "1-based line of the definition.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    }
+   ]
+  },
+  {
+   "name": "MdMentionLink",
+   "doc": "The link a mention sits in, and where it points (plan 0549).",
+   "fields": [
+    {
+     "name": "url",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "text",
+     "doc": "The link's whole text, joined as a heading's is, so it compares with a title: inline code keeps\nits backticks, an image adds nothing, the ends are trimmed. Not `links()`'s `MdLinkRef.text`,\nwhich drops the backticks.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "target",
+     "doc": "Where the link resolves, as `links()` resolves it (`resolveLink`), with the rule's resolve options.",
+     "type": {
+      "ts": "LinkTarget",
+      "element": {
+       "name": "LinkTarget"
+      }
+     }
+    },
+    {
+     "name": "offset",
+     "doc": "Where the mention starts in `text`, in characters. Absent in three cases: the mention begins\nbefore the link (`plan [0070](…)`); it sits in the link's title; or the link holds inline HTML\nor a hard line break, whose text this walk and `text` join differently, so no place in `text`\nis known. Absent never means a place: read it as \"not known to start in `text`\".",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "MdMentionSpan",
+   "doc": "Where a mention sits in its document's source, as 0-based offsets, end exclusive (plan 0550).",
+   "fields": [
+    {
+     "name": "start",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "end",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ParsedCodeBlockVerdict",
+   "fields": [
+    {
+     "name": "outcome",
+     "type": {
+      "ts": "\"valid\" | \"invalid\" | \"unrecognised\"",
+      "oneOf": [
+       "invalid",
+       "unrecognised",
+       "valid"
+      ]
+     }
+    },
+    {
+     "name": "message",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "line",
+     "doc": "1-based, counted from the block's first body line; `null` when the parser cannot tell.",
+     "type": {
+      "ts": "number | null",
+      "is": "number"
+     },
+     "optional": true
+    },
+    {
+     "name": "remedy",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "LinkTarget",
+   "fields": [
+    {
+     "name": "kind",
+     "type": {
+      "ts": "\"external\" | \"self\" | \"document\" | \"not-in-corpus\" | \"directory\" | \"missing\"",
+      "oneOf": [
+       "directory",
+       "document",
+       "external",
+       "missing",
+       "not-in-corpus",
+       "self"
+      ]
+     }
+    },
+    {
+     "name": "fragment",
+     "type": {
+      "ts": "FragmentVerdict | undefined",
+      "element": {
+       "name": "FragmentVerdict"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "path",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "doc",
+     "type": {
+      "ts": "MdDocument",
+      "element": {
+       "name": "MdDocument"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "reasons",
+     "type": {
+      "ts": "readonly NotInCorpusReason[]",
+      "list": {
+       "oneOf": [
+        "ignored",
+        "not-markdown",
+        "outside-roots"
+       ]
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "tried",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "FragmentVerdict",
+   "fields": [
+    {
+     "name": "kind",
+     "type": {
+      "ts": "\"found\" | \"absent\" | \"malformed\" | \"out-of-range\" | \"not-judged\"",
+      "oneOf": [
+       "absent",
+       "found",
+       "malformed",
+       "not-judged",
+       "out-of-range"
+      ]
+     }
+    },
+    {
+     "name": "fragment",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "rule",
+     "doc": "The rule that judged it, by its `name`.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "nearest",
+     "doc": "Up to three anchors nearest to the fragment, one differing only in letter case first.",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "caseOnly",
+     "doc": "An anchor that differs from the fragment only in letter case, if one does.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "uncounted",
+     "doc": "The HTML element and attribute (`id` or `name`) the fragment names, when the rule does not\ncount that attribute of that element as an anchor: the rule's choice, not the author's slip.",
+     "type": {
+      "ts": "{ readonly element: string; readonly attribute: string; } | undefined",
+      "element": {
+       "name": "FragmentVerdictUncounted"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "lines",
+     "doc": "How many lines the file has.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     },
+     "optional": true
+    },
+    {
+     "name": "line",
+     "doc": "The line, and the column with that line's length, that is out of range.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     },
+     "optional": true
+    },
+    {
+     "name": "column",
+     "type": {
+      "ts": "{ readonly column: number; readonly length: number; } | undefined",
+      "element": {
+       "name": "FragmentVerdictColumn"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "reason",
+     "type": {
+      "ts": "NotJudgedReason",
+      "oneOf": [
+       "ignored",
+       "no-directory-page",
+       "no-page-rule",
+       "not-loaded",
+       "not-markdown",
+       "not-text",
+       "unreadable"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "file",
+     "doc": "The file the fragment would be read in, when it is not the link's own target (a directory's page).",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "page",
+     "doc": "The page the rule names for a directory, for `no-directory-page`.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "FragmentVerdictUncounted",
+   "fields": [
+    {
+     "name": "element",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "attribute",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    }
+   ]
+  },
+  {
+   "name": "FragmentVerdictColumn",
+   "fields": [
+    {
+     "name": "column",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "length",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    }
+   ]
+  }
  ]
 }

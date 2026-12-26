@@ -4,7 +4,7 @@ entry to its terminal; the steps every rule shares are on the first."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import assert_type
 
 from eess_md import (
@@ -30,8 +30,13 @@ from eess_md import (
     LinksFilters,
     LinksRule,
     MdDocument,
+    MdCodeBlock,
     MdLink,
+    MdLinkBlock,
     MdMention,
+    MdMentionLink,
+    MdRow,
+    MdSection,
     MdSectionElement,
     MentionFix,
     Mentions,
@@ -71,6 +76,7 @@ from eess_md import (
     corpus_from_text,
     define_condition,
     define_predicate,
+    each,
     docs,
     fields,
     github_anchors,
@@ -214,3 +220,20 @@ assert_type(honesty_at_close(c, states=["Draft", "Done"], terminal_states=["Done
 RULES: list[Rule] = [docs(c).should().have_title(), links(c).should().resolve()]
 assert_type(rules_of(RULES), list[Rule])
 mention: Predicate[MdMention] = in_documents(are_live())
+
+
+def reads(link: MdLink, section: MdSectionElement, row: MdRow, mention: MdMention) -> None:
+    """What a function of the author's is handed, field by field (plan 0686, task 83)."""
+    assert_type(link.doc.rel_path, str)
+    assert_type(link.doc.text, str)
+    assert_type(link.doc.sections, tuple[MdSection, ...])
+    assert_type(link.doc.code_blocks, tuple[MdCodeBlock, ...])
+    assert_type(link.block_path, tuple[MdLinkBlock, ...] | None)
+    assert_type(section.depth, int)
+    assert_type(row.table.rows, tuple[tuple[str, ...], ...])
+    assert_type(mention.groups, Mapping[str, str])
+    assert_type(mention.link, MdMentionLink | None)
+
+
+in_docs: Predicate[MdLink] = define_predicate("are in docs", lambda link: link.doc.rel_path.startswith("docs/"))
+assert_type(links(c).that().satisfy(in_docs).should().satisfy(define_condition("be deep", each(lambda link: bool(link.section_path), "is not"))), LinksRule)

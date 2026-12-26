@@ -29,7 +29,7 @@ import eess_binding
 
 from eess import _written
 from eess._engine import finished, judged, kernel, reported
-from eess._functions import Answering, Asked, Element
+from eess._functions import Answering, Asked, Element, Reader
 from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, refusing
 from eess._steps import SPELLING
 
@@ -90,8 +90,7 @@ Format = Literal["terminal", "json", "github", "auto"]
 
 
 def host(spelling: Mapping[str, str], comment: str | None = None) -> dict[str, Any]:
-    """Who writes the rules, as each request says it, so that what is said of one is said as its author writes it (plan 0686,
-    task 43): `spelling` is generated with the dialect's builder, the plan's names and Python's, and `comment` opens a comment in
+    """Who writes the rules, as each request says it, so that what is said of one is said as its author writes it: `spelling` is generated with the dialect's builder, the plan's names and Python's, and `comment` opens a comment in
     the files the dialect judges, where that is not Python's `#`."""
     return {"language": "python", "spelling": dict(spelling), **({} if comment is None else {"comment": comment})}
 
@@ -106,8 +105,7 @@ OURS = (os.path.join(os.path.dirname(__file__), ""),)
 class ArchWarning(UserWarning):
     """What the kernel's terminal said beside a verdict that does not fail it: a notice (an `.excluding()` that waives
     nothing, `[eess] Unused exclusion …`) and `.warn()`'s report. Warned, not written to `sys.stderr`, which pytest
-    shows only for a failing test: a notice nobody reads has not been said (ADR-009 rule 1; the enforcement review of
-    bug 0789, its F1). pytest shows it in a run's warnings summary; `eess check` writes the kernel's notice as every
+    shows only for a failing test: a notice nobody reads has not been said. pytest shows it in a run's warnings summary; `eess check` writes the kernel's notice as every
     dialect's command line does."""
 
 
@@ -125,6 +123,10 @@ class Writing:
         self.functions: list[Callable[..., object]] = []
         #: What a report says of one of them, by its number, where it is more than a function (`the predicate "are mine"`).
         self.roles: dict[int, str] = {}
+        #: What the plan says each is, by its number (`predicate`, `condition`; a plain function where it says nothing), and what
+        #: a finding says where a condition is of one element (`each()`).
+        self.kinds: dict[int, str] = {}
+        self.each: dict[int, str] = {}
         #: The values of the author's own the plan names by reference, each at its number.
         self.values: list[object] = []
 
@@ -194,7 +196,7 @@ class Referred(InPlan):
 
 
 class Dialect(ABC):
-    """What a dialect gives the runtime of its rules, its hook (ADR-027 clause 2): written by hand, one for each dialect."""
+    """What a dialect gives the runtime of its rules, its hook: written by hand, one for each dialect."""
 
     #: The npm package a plan says its first step is from, where the dialect's plans say it: a chain given as a value may
     #: be another dialect's.
@@ -229,6 +231,11 @@ class Dialect(ABC):
         where it is. A dialect whose steps take no such function has none."""
         raise NotImplementedError(f"{type(self).__name__} reads no element that its engine sends")
 
+    def reader(self, plan: Mapping[str, Any], writing: Writing) -> Reader | None:
+        """How what the engine sends with its calls of the author's functions is read, for the rule `plan` as `writing` wrote it;
+        none where the dialect reads no element, whose engine is then asked alone and says by name what it does not judge."""
+        return None if type(self).element is Dialect.element else Reader(self.element)
+
     def writing(self) -> Writing:
         """What writes a plan for the engine: its own, where a plan names what its request holds."""
         return Writing()
@@ -240,7 +247,7 @@ class Dialect(ABC):
 
     def taken[W: (Made | Chain)](self, made: W) -> W:
         """A chain with a step more, or a value a function of the dialect's made, where the engine takes what that was given; what
-        it refuses is raised as it is written, in the words its author reads (ADR-027 clause 4). The generated
+        it refuses is raised as it is written, in the words its author reads. The generated
         builder asks it where the TypeScript builder does (`asked` in the dialect's description), so both refuse the same call."""
         __tracebackhide__ = True
         writing = self.writing()
@@ -357,7 +364,7 @@ def raw_pattern(text: str, letters: str = "") -> str:
 
 class Pattern(InPlan):
     """A pattern of a rule (`pattern()`): the text and the flags of an ECMAScript regular expression, in every language a rule
-    is written in (ADR-027 clause 4). The kernel says of each as it is written whether ECMAScript reads it as its author does,
+    is written in. The kernel says of each as it is written whether ECMAScript reads it as its author does,
     so one that would waive another finding, or none, is refused at the author's line and never held."""
 
     def __init__(self, text: str, flags: str = UNSET) -> None:
@@ -383,7 +390,7 @@ class Pattern(InPlan):
 
 
 def pattern(text: str, flags: str = UNSET) -> Pattern:
-    """A pattern of a rule, in `excluding` and wherever a step takes one: the text and the flags (`i`, `m`, `s`, `u`, `v`) of an ECMAScript regular expression, as in every language a rule is written in, so a rule means the same in each (ADR-027 clause 4). It matches anywhere in what it is held to, as `re.search` does; write its text raw: `pattern(r"_pb2\\.py$", "i")`.
+    """A pattern of a rule, in `excluding` and wherever a step takes one: the text and the flags (`i`, `m`, `s`, `u`, `v`) of an ECMAScript regular expression, as in every language a rule is written in, so a rule means the same in each. It matches anywhere in what it is held to, as `re.search` does; write its text raw: `pattern(r"_pb2\\.py$", "i")`.
     What Python's `re` reads otherwise is refused as it is written, with what to write instead: `(?P<name>…)`, `(?i)`, `\\A`, `\\Z`, `{,2}`, `[]a]`, and a backreference, `\\1`, which matches an empty text where Python's would match nothing.
     Some forms are taken and can waive more than the same pattern of `re`, so mind them where a name or a message is not all ASCII:
     - `\\b`, `\\B`, `\\W`, `\\D` and `[^\\w]`, for a letter or a digit that is not ASCII is none to them: `\\borders\\.py$` waives a finding in `éorders.py` too.
@@ -508,7 +515,7 @@ class Terminals(Chain):
 
     def violations(self) -> Receipt:
         """Judges the rule and returns its findings, the filters applied, with what it examined beside
-        them (ADR-014): a rule that examined nothing returns the kernel's finding that says so."""
+        them: a rule that examined nothing returns the kernel's finding that says so."""
         said = self._received()
         # What the kernel's terminal said (an exclusion's notice, for one) is warned, as `check()` warns it.
         _write(said)
@@ -542,10 +549,13 @@ class Terminals(Chain):
         refusal and a fault raised by name. Where the dialect reads no element its engine is asked alone, and says by name what it does not
         judge."""
         engine = self._dialect.engine
-        if not writing.functions or type(self._dialect).element is Dialect.element:
+        reader = self._dialect.reader(request.get("plan", {}), writing) if writing.functions else None
+        if reader is None:
             return judged(engine.judge, request, self._subject)
-        mine = [Asked(function, writing.roles.get(number, "the function")) for number, function in enumerate(writing.functions)]
-        answering = Answering(mine, self._dialect.element, self._subject)
+        mine = [Asked(function, writing.roles.get(number, "the function"),
+                      writing.kinds.get(number, "function"), writing.each.get(number))
+                for number, function in enumerate(writing.functions)]
+        answering = Answering(mine, reader, self._subject)
         return judged(lambda text: engine.judge_with(text, answering), request, self._subject)
 
     def _subject(self) -> str:
@@ -630,8 +640,7 @@ def rules_of[Rule: Terminals](held: Sequence[Rule] | Callable[[], Sequence[Rule]
     as `eess check` reads them, `rules_test` makes tests of them, and a test written by hand is to take them.
 
     Raises `ArchConfigError` where they are no rules, or none: an empty list would make no test, which
-    pytest passes, and a check that collected no rule certifies nothing (ADR-009; the enforcement review
-    of tasks 97, 56 and 57, its B2)."""
+    pytest passes, and a check that collected no rule certifies nothing."""
     __tracebackhide__ = True  # pytest shows the line that asked for the rules
     if callable(held):
         held = held()
@@ -658,7 +667,7 @@ def rules_of[Rule: Terminals](held: Sequence[Rule] | Callable[[], Sequence[Rule]
 
 
 def rules_test[Rule: Terminals](held: Sequence[Rule] | Callable[[], Sequence[Rule]]) -> Callable[[Rule], None]:
-    """The pytest test of the rules a rule file holds, one test for each, named by its id (bug 0891):
+    """The pytest test of the rules a rule file holds, one test for each, named by its id:
 
         test_architecture = rules_test(RULES)
 

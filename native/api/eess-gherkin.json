@@ -201,5 +201,75 @@
     }
    ]
   }
+ ],
+ "elements": [
+  {
+   "name": "GherkinScenario",
+   "doc": "A single scenario (or scenario outline / example) in a feature file.",
+   "fields": [
+    {
+     "name": "title",
+     "doc": "Scenario title — the text after the keyword's colon, trimmed.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "keyword",
+     "doc": "The keyword that introduced it.",
+     "type": {
+      "ts": "\"Scenario\" | \"Scenario Outline\" | \"Example\"",
+      "oneOf": [
+       "Example",
+       "Scenario",
+       "Scenario Outline"
+      ]
+     }
+    },
+    {
+     "name": "feature",
+     "doc": "Title of the containing feature ('' if the file declares none).",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "file",
+     "doc": "Absolute file path.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "relPath",
+     "doc": "Root-relative POSIX path — the form citations use.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "1-indexed line of the scenario keyword.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "tags",
+     "doc": "Tags immediately preceding the scenario (e.g. `@wip`), without `@`.",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    }
+   ]
+  }
  ]
 }
