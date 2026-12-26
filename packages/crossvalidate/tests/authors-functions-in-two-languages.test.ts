@@ -76,18 +76,20 @@ const answered = (found: CollectResult): unknown => ({
   })),
 })
 
-const expected: unknown = JSON.parse(readFileSync(join(root, 'expected.json'), 'utf8'))
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null
+const read: unknown = JSON.parse(readFileSync(join(root, 'expected.json'), 'utf8'))
+/** What each call found, by its name: written by this test's calls, and read by both languages. */
+const expected: Record<string, unknown> = isRecord(read) ? read : {}
 
 describe("a function of the author's, in TypeScript and in Python", () => {
   it('every call the two languages make has its answer in the file, and no other', () => {
-    expect(Object.keys(Object(expected)).sort()).toEqual(Object.keys(CALLS).sort())
+    expect(Object.keys(expected).sort()).toEqual(Object.keys(CALLS).sort())
   })
 
   it.each(Object.keys(CALLS))('%s finds what the file says', (name) => {
     const call = CALLS[name]
     expect(call).toBeDefined()
-    expect(call === undefined ? undefined : answered(call())).toEqual(
-      Reflect.get(Object(expected), name),
-    )
+    expect(call === undefined ? undefined : answered(call())).toEqual(expected[name])
   })
 })
