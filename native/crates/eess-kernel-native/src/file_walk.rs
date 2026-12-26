@@ -1,5 +1,6 @@
 //! `file-walk.ts`: every file under a directory, as paths relative to a root.
 
+use crate::budget::Budget;
 use crate::door::Listing;
 use crate::stamp::Kind;
 
@@ -94,6 +95,10 @@ pub enum NotWalked {
 pub struct Walked {
     pub files: Vec<String>,
     pub not_walked: Vec<(String, NotWalked)>,
+    /// Whether the walk gave up past its budget ([`walk_marked_within`]): then `files` and
+    /// `not_walked` are what it read before it did, and not all there is. A caller reads this first
+    /// (ADR-016: a walk that ran out limits what is known, and says so).
+    pub gave_up: bool,
 }
 
 /// How a marked walk decides on a folder: given its path as read and its path from the root, the
@@ -138,6 +143,31 @@ pub fn walk_marked(
     root: &str,
     leave_out: &LeaveOut<'_>,
 ) -> Walked {
+    walk_of(lister, (cwd, dir, root), leave_out, None)
+}
+
+/// [`walk_marked`] within `budget` (plan 0686, task 107): each folder's entries are spent from it
+/// as the folder is listed, under the name of the top-level folder of `root` they lie in (`.` for the
+/// root's own), as eess-ts's disk walk counts its own, and a walk that spends more than the budget
+/// holds stops there and says so (`gave_up`). What ran out is the budget's to say
+/// ([`Budget::exhausted`]); one budget may be spent by several walks.
+pub fn walk_marked_within(
+    lister: &dyn Lister,
+    cwd: &str,
+    dir: &str,
+    root: &str,
+    leave_out: &LeaveOut<'_>,
+    budget: &mut Budget,
+) -> Walked {
+    walk_of(lister, (cwd, dir, root), leave_out, Some(budget))
+}
+
+fn walk_of(
+    lister: &dyn Lister,
+    (cwd, dir, root): (&str, &str, &str),
+    leave_out: &LeaveOut<'_>,
+    budget: Option<&mut Budget>,
+) -> Walked {
     let mut walked = Walked::default();
     if !dir.is_empty() {
         let at = Walk {
@@ -145,18 +175,20 @@ pub fn walk_marked(
             cwd,
             root,
             leave_out,
+            budget: budget.map(std::cell::RefCell::new),
         };
         at.folder(std::path::Path::new(dir), &mut walked);
     }
     walked
 }
 
-/// One marked walk's fixed parts.
+/// One marked walk's fixed parts, and the budget it spends, where it has one.
 struct Walk<'w> {
     lister: &'w dyn Lister,
     cwd: &'w str,
     root: &'w str,
     leave_out: &'w LeaveOut<'w>,
+    budget: Option<std::cell::RefCell<&'w mut Budget>>,
 }
 
 impl Walk<'_> {
@@ -174,7 +206,20 @@ impl Walk<'_> {
                 return;
             }
         };
+        if let Some(budget) = &self.budget {
+            // Counted by the top-level folder of the root, as eess-ts's walk names what consumed it.
+            let relative = from_root(dir);
+            let top = relative.split('/').next().filter(|top| !top.is_empty());
+            let entries = i64::try_from(listing.entries().len()).unwrap_or(i64::MAX);
+            if !budget.borrow_mut().spend(top.unwrap_or("."), entries) {
+                walked.gave_up = true;
+                return;
+            }
+        }
         for (entry, kind) in listing.entries() {
+            if walked.gave_up {
+                return;
+            }
             let Some(name) = entry.file_name() else {
                 continue;
             };
@@ -269,6 +314,62 @@ mod tests {
     }
 
     use super::*;
+
+    /// A walk within a budget that holds lists what a walk without one lists, and has not given up; one
+    /// whose budget runs out stops where it does, says so, and the budget names the top-level folder
+    /// that consumed it, the one that pushed it over among them. One budget is spent by every walk
+    /// that is given it.
+    #[test]
+    fn a_marked_walk_within_a_budget_stops_past_it_and_says_so() {
+        let dir = std::env::temp_dir().join(format!("eess-walk-budget-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for file in [
+            "a.py",
+            "big/1.py",
+            "big/2.py",
+            "big/deep/3.py",
+            "small/4.py",
+            "z.py",
+        ] {
+            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(file), "").unwrap();
+        }
+        let root = dir.to_string_lossy().into_owned();
+        let door = crate::door::plain();
+        let within = |budget: &mut Budget, from: &str| {
+            let from = dir.join(from).to_string_lossy().into_owned();
+            walk_marked_within(&door, "", &from, &root, &|_, _| None, budget)
+        };
+        let whole = walk_marked(&door, "", &root, &root, &|_, _| None);
+        // Nine entries in all: four at the root, three in `big`, one in `big/deep`, one in `small`.
+        let mut enough = Budget::new(9);
+        assert_eq!(within(&mut enough, ""), whole);
+        assert!(!whole.gave_up);
+        // Eight: `small` is listed after `big` and pushes the walk over; `z.py`, after it, is not listed.
+        let mut short = Budget::new(8);
+        let stopped = within(&mut short, "");
+        assert!(stopped.gave_up);
+        assert_eq!(
+            stopped.files,
+            ["a.py", "big/1.py", "big/2.py", "big/deep/3.py"]
+        );
+        let gave_up = short.exhausted(root.clone());
+        let consumers = [(".", 4), ("big", 4), ("small", 1)].map(|(name, n)| (name.to_string(), n));
+        assert_eq!((gave_up.budget, gave_up.consumers), (8, consumers.to_vec()));
+        // A walk that gives up in a folder reads no more of what lies after it, a file of the root's among it.
+        let mut least = Budget::new(6);
+        let stopped = within(&mut least, "");
+        assert_eq!(
+            (stopped.gave_up, stopped.files),
+            (true, vec!["a.py".to_string()])
+        );
+        // Two walks of one budget: the second finds what the first left of it.
+        let mut shared = Budget::new(5);
+        assert!(!within(&mut shared, "big").gave_up);
+        assert!(!within(&mut shared, "small").gave_up);
+        assert!(within(&mut shared, "small").gave_up);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     /// An entry that is neither a file, a folder nor a link (a socket) is neither walked nor reported,
     /// as the stock walk passes it over; the files beside it are listed.
