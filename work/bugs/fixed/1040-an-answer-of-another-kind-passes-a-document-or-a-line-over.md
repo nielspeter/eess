@@ -37,6 +37,9 @@ and the heading's name for the second.
 
 `tableErStats` counted one document for each bold row, where stock counted two.
 
+**The row of `null` stays as it is, on purpose.** `entity` answering `null` is none, as `undefined` is: see
+"What was decided" below. Every other bold row of this table is closed.
+
 Over `packages/crossvalidate/tests/fixtures/gherkin-citations`, the documents `docs/bad-missing-feature.md`
 (it cites `customer-sync.feature`, which is not there) and `docs/good.md`; `extract` answers the value below
 for the line with that citation and eess's own reading for every other line.
@@ -122,27 +125,48 @@ a function.
 - **At every door.** The four functions read the answers through the same code, so `tableErAgree` and
   `scenarioCitationsResolve` throw the refusal whether they report, warn or hand their findings back, and
   `tableErStats` and `scenarioCitationStats` throw it too. No receipt is made.
-- **The host says what the function answered** (`written` in `glue.ts`), for every function of the caller's,
-  those of gherkin↔ts too.
-  - It first reads the answer as `JSON.stringify` read it up to 1.0.5 (`asJson`): an object with a `toJSON`
-    is what that answers, and a `String`, `Number` or `Boolean` object is its primitive. The first writing
-    of this fix did not, and walked such an object's own members: `include` answering `new Boolean(true)`
-    reached gherkin↔ts's reader as a record, which it reads as false, and a finding that 1.0.5 and stock
-    both report was gone. Review found it; six tests hold it now.
+- **The host says what the function answered, for these two functions only** (`written`, `NAMED` in
+  `glue.ts`). The answer of every other function of the caller's, gherkin↔ts's three among them, is written
+  as 1.0 wrote it: `undefined` as `null`, the rest by `JSON.stringify`, which throws where it threw. So what
+  those functions are handed has not changed, by construction and not by a list of shapes.
+  - Why so narrow: the first writing of this fix named values for every function, and walked an object's own
+    members where `JSON.stringify` unwraps a boxed primitive and asks `toJSON`; `include` answering
+    `new Boolean(true)` reached gherkin↔ts's reader as a record, which it reads as false, and a finding that
+    1.0.5 and stock both report was gone. The second imitated `JSON.stringify` and still differed from it (a
+    bigint and an object that holds itself threw in 1.0.5 and were read as false; a function with a `toJSON`;
+    a boxed value of another realm; a record with a `then`). Two reviews found them. A reader that does not
+    decide the kind must be handed what it was written against.
+  - For the two functions, each value is first what `JSON.stringify` writes in its place (`asJson`): what a
+    `toJSON` answers, of an object or a function, asked once, and the primitive of a `String`, `Number` or
+    `Boolean` object of any realm. That is what 1.0.5 read, and is read right here.
   - `undefined` is `null`, as it was. `null` is `{ $null: true }`. This is the other way round from
     eess-md's host, which sends `undefined` tagged and `null` bare: this wire keeps `undefined` bare, as 1.0
     sent it and as a host whose "none" is `null` sends it. A host written "as eess-md's" would send
     `{ $undefined: true }`, which this engine reads as an object, and refuses.
   - `{ $number }` for `NaN` and the infinities, `{ $bigint }`, `{ $opaque }` for a function or a symbol,
     `{ $deep }` for what is nested deeper than a list of records and their members (which also ends a value
-    that holds itself): eess-md's host's names for the same values. `{ $opaque: 'promise' }` for a thenable
-    is new here.
+    that holds itself): eess-md's host's names for the same values. `{ $opaque: 'promise' }` is new here,
+    for a `Promise` of any realm; a record that merely has a `then` is a record.
   - A name is a record of that one member, as the kernel's reader has it, so a citation
-    `{ path, $null: true }` is a citation. An `entity` that answers the object `{ $null: true }` itself is
-    read as `null`.
-  - A record's member that is `undefined` is left out, which is how stock's spread of the record reads it.
-    Only a record's own members are read, so a citation whose `path` is a getter of its class has "no
-    `path` of its own".
+    `{ path, $null: true }` is a citation. A caller's own record of one member so named
+    (`{ $null: true }`) is sent with `$own` beside it: the engine reads a record, never a name.
+  - A record's member that is `undefined`, or whose `toJSON` answers `undefined`, is left out, which is how
+    stock's spread of the record and `JSON.stringify` read it. Only a record's own members are read, so a
+    citation whose `path` is a getter of its class has "no `path` of its own".
+
+  What the two functions do with the shapes that leaked, each read right or refused by name, never none:
+
+  | the answer                                                 | `entity`                         | `extract`                                                                            |
+  | ---------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------ |
+  | a bigint, a `BigInt` object                                | refused: "a bigint", "an object" | refused; as a `path`: refused; as another member of a citation: the citation is read |
+  | an object that holds itself                                | refused: "an object"             | refused; as another member of a citation: the citation is read                       |
+  | a function with a `toJSON`                                 | what the `toJSON` answers        | what the `toJSON` answers                                                            |
+  | a `String` object of another realm                         | the name                         | as a `path`: the path                                                                |
+  | a record, or a list, with a `then` member                  | refused: "an object"             | the citation, the list                                                               |
+  | a `Promise`, of any realm                                  | refused: "a promise (…)"         | refused: "a promise (…)"                                                             |
+  | the object `{ $null: true }`, `{ $opaque: 'function' }`    | refused: "an object"             | refused; as a citation: "no `path` of its own"                                       |
+  | an object whose `toJSON` answers `null`, an invalid `Date` | `null`: passed over              | refused: "null"                                                                      |
+
 - **An `extract` that is no function is refused** (`rule-kind-not-ported`, as `entity` already was), with
   what it is. `null` and `undefined` are the option left out, as stock's `??` reads them. `extract: NaN` and
   `extract: Symbol()` were refused before this fix, by `value-not-data`, where the arguments are written:
@@ -201,18 +225,37 @@ decided answer is written.
 `native/code-quality/baseline.json`: this crate's duplicated lines are lowered to what the ratchet counts
 now, as it asks when a count falls. What `main` counted before this change was not measured.
 
+### If the host's naming does not hold
+
+Should naming the values prove unsound again, this fix is reduced to the engine's check of answers that
+arrive as plain JSON of another kind (numbers, booleans, texts, lists, records), with the host writing every
+answer as 1.0 did. That version would leave these forms of this bug open, to be recorded as a bug of their
+own, because `JSON.stringify` writes each as `null` or leaves it out, which is what `undefined` is:
+
+- `entity` answering `NaN`, an infinity, a function or a symbol: read as `undefined`, the document passed
+  over.
+- an `extract` citation whose `title` is a function or a symbol: the member is left out, and the citation
+  read as one of the whole file.
+
+It would also name a promise "an object", and it could not tell `null` from `undefined` for `extract`
+(both refused, rightly). Everything else in the Symptom tables it closes.
+
 ## Verification
 
 - [x] Red test written first, through the public functions:
       `packages/crossvalidate/tests/an-answer-of-another-kind.test.ts`. Its first 80 tests: 74 red on `main`.
-      After review 123 tests, 21 of them red on the first writing of this fix, all green now.
+      After the first review 123 tests, 21 of them red on the first writing of this fix. After the second
+      188, 22 of them red on the second writing. All green now.
 - [x] The engine's own tests, in `call.rs`: `an_entity_of_another_kind_refuses_the_call`,
       `an_extract_of_another_kind_refuses_the_call`, `an_extract_that_is_no_function_refuses_the_call`,
       `a_citation_with_a_member_named_as_a_tag_is_a_citation`, `a_line_is_named_by_its_place_and_its_text`.
 - [x] What stays: `undefined` and `null` pass a document over, `[]` cites nothing, a `title` that is
       `undefined` is a citation of the file, `extract: null` is the default. Each has a test.
-- [x] The three functions of gherkin↔ts are handed a `Boolean` or `String` object and an object with a
-      `toJSON` as before: six tests, each the same findings as `true` or the plain record.
+- [x] The three functions of gherkin↔ts are handed an answer as 1.0 handed it. Each shape two reviews found
+      has a test that asserts what 1.0.2 gives: a `Boolean` or `String` object, of this realm and another,
+      an object or a function with a `toJSON`, and a record with a `then` give the findings of `true` or of
+      the plain record; a bigint and an object that holds itself throw.
+- [x] The same shapes for `entity` and md↔gherkin's `extract`: each row of the table above has a test.
 - [x] Each refused answer is refused where the preset warns (`report: 'warn'`), too.
 - [x] The package's other tests are unchanged and green.
 - [ ] deferred→[bug 1041](../1041-gherkin-ts-reads-an-answer-of-another-kind-as-none.md): the same reading

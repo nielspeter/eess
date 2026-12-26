@@ -53,18 +53,23 @@ for a scenario tagged `@wip`, which a test cites, and `false` for the others:
 The bold row is red in 1.0.5 too, by another finding. With `expectEmpty: true` it is green there (no finding,
 examined 0), where stock still reports the stale exemption: measured.
 
-### Read right today, and to stay so
+### Handed over as 1.0 handed it, and to stay read so
 
-[Bug 1040](./fixed/1040-an-answer-of-another-kind-passes-a-document-or-a-line-over.md)'s first writing lost
-these, since the host no longer wrote an answer as `JSON.stringify` does; its review found them, and
-`packages/crossvalidate/tests/an-answer-of-another-kind.test.ts` holds them. A fix of this record keeps them:
+[Bug 1040](./fixed/1040-an-answer-of-another-kind-passes-a-document-or-a-line-over.md) names an answer's
+values for its own two functions only (`NAMED` in `packages/crossvalidate/src/native/glue.ts`); these three
+are still handed `undefined` as `null` and the rest as `JSON.stringify` writes it. Its first two writings
+named them here too and lost the rows below, which two reviews found and
+`packages/crossvalidate/tests/an-answer-of-another-kind.test.ts` now holds. **A fix of this record adds its
+three functions to `NAMED` when their readers in `call.rs` decide the kind**, and keeps these rows:
 
-| call and answer                                                                       | stock, 1.0.5 and now                        |
-| ------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `scenariosCovered`, `include` answers `new Boolean(true)` or `{ toJSON: () => true }` | 2 findings, examined 4                      |
-| `scenarioExemptionsCurrent`, `isExempt` answers the same                              | the stale exemption, examined 1             |
-| `scenarioTestsResolve`, `extract` answers `{ path, title: new String('Nope') }`       | 3 findings, examined 3                      |
-| `scenarioTestsResolve`, `extract` answers an object whose `toJSON` gives the record   | 3 findings, examined 3 (stock: `TypeError`) |
+| answer of `include`, `isExempt` or gherkin↔ts's `extract`                                          | stock                             | 1.0.5 and now                                    |
+| -------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------ |
+| `new Boolean(true)`, of this realm or another; an object or a function whose `toJSON` gives `true` | truthy                            | as `true`                                        |
+| a record whose `title` is a `String` object, of this realm or another                              | the citation                      | the citation                                     |
+| an object or a function whose `toJSON` gives the record                                            | `TypeError`                       | the citation                                     |
+| a record with a `then` member                                                                      | the citation                      | the citation                                     |
+| a bigint, a `BigInt` object                                                                        | truthy; `TypeError` for `extract` | throws ("Do not know how to serialize a BigInt") |
+| an object that holds itself                                                                        | truthy                            | throws ("Converting circular structure")         |
 
 ## Reproduction
 
@@ -89,8 +94,8 @@ did not need:
   its host that way (`"read": "two"`). To refuse what is no boolean instead is a break for those callers.
 - **`extract`: a record with a `path` and a `title`, both texts, or `undefined`.** As
   [bug 1040](./fixed/1040-an-answer-of-another-kind-passes-a-document-or-a-line-over.md) reads md↔gherkin's:
-  the engine refuses another kind by name (`another_kind` in `call.rs`), and the host already says what was
-  answered (`written` in `packages/crossvalidate/src/native/glue.ts`). A record with no `title` made a
+  the engine refuses another kind by name (`another_kind` in `call.rs`), and the host says what was
+  answered once the function is in `NAMED` (`written` in `packages/crossvalidate/src/native/glue.ts`). A record with no `title` made a
   finding in stock only where its path did not resolve.
 
 ## Verification

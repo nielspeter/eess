@@ -26,7 +26,7 @@ Every answer 1.0.0 to 1.0.5 read, and this version refuses:
 
 | the function answers                                                              | 1.0.0 to 1.0.5 read it as               | write instead                              |
 | --------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------ |
-| `entity`: `false`, `0`, another number, `true`, a list, an object                 | no entity: the document was passed over | the name as a text, or `undefined` to skip |
+| `entity`: `false`, `0`, a list, an object, or any other value that is no text     | no entity: the document was passed over | the name as a text, or `undefined` to skip |
 | `entity`: a promise (an `async` function)                                         | no entity: the document was passed over | a function that is not `async`             |
 | `extract`: `null`, `undefined`, `''`, another text, a number, `true`              | a line that cites nothing               | `[]` for a line that cites nothing         |
 | `extract`: one citation that is not in a list, a `Set`, a generator               | a line that cites nothing               | an array of the citations                  |

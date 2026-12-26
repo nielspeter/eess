@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { runInNewContext } from 'node:vm'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { corpus, type MdDocument } from '@nielspeter/eess-md'
@@ -39,6 +40,24 @@ function answering(value: unknown): () => unknown {
 function given<T>(value: unknown): T
 function given(value: unknown): unknown {
   return value
+}
+
+/** A value made in another realm, where `instanceof` of this realm's classes does not hold. */
+function elsewhere(source: string): unknown {
+  const made: unknown = runInNewContext(source)
+  return made
+}
+
+/** A function that has a `toJSON`, which `JSON.stringify` asks as it asks an object's. */
+function functionWithToJSON(answer: unknown): unknown {
+  return Object.assign(() => 0, { toJSON: () => answer })
+}
+
+/** An object that holds itself. */
+function holdingItself(): unknown {
+  const self: Record<string, unknown> = {}
+  self['self'] = self
+  return self
 }
 
 describe('tableErAgree(): an `entity` that answers no text (bug 1040)', () => {
@@ -84,7 +103,9 @@ describe('tableErAgree(): an `entity` that answers no text (bug 1040)', () => {
   // the text, and an object with a `toJSON` is what that answers.
   it.each([
     ['a `String` object', new String('JobSchedule')],
+    ['a `String` object of another realm', elsewhere("new String('JobSchedule')")],
     ['an object whose `toJSON` answers the name', { toJSON: () => 'JobSchedule' }],
+    ['a function whose `toJSON` answers the name', functionWithToJSON('JobSchedule')],
   ])('%s is the name', (_kind, value) => {
     const result = tableErAgree(docs(), { ...options(value), report: 'return' })
     expect(result.map((v) => v.message)).toEqual([
@@ -95,6 +116,14 @@ describe('tableErAgree(): an `entity` that answers no text (bug 1040)', () => {
 
   const kinds: [string, unknown, RegExp][] = [
     ['a number', 5, /answered the number 5 for the document bad-extra-attribute\.md/],
+    ['a bigint', 5n, /answered a bigint for/],
+    ['a `BigInt` object', Object(5n), /answered an object for/],
+    ['an object that holds itself', holdingItself(), /answered an object for/],
+    ['an object with a `then`', { name: 'JobSchedule', then: () => 0 }, /answered an object for/],
+    // A caller's own object is never read as what the host names a value by.
+    ['the object `{ $null: true }`', { $null: true }, /answered an object for/],
+    ['the object `{ $opaque: "function" }`', { $opaque: 'function' }, /answered an object for/],
+    ['a promise of another realm', elsewhere('Promise.resolve(5)'), /answered a promise \(/],
     [
       'a promise',
       Promise.resolve('JobSchedule'),
@@ -186,6 +215,25 @@ describe('scenarioCitationsResolve(): an `extract` that answers no list of citat
   it.each([
     ['a path that is a `String` object', [{ path: new String('customer-sync.feature') }]],
     [
+      'a path that is a `String` object of another realm',
+      [{ path: elsewhere("new String('customer-sync.feature')") }],
+    ],
+    [
+      'a function whose `toJSON` answers the list',
+      functionWithToJSON([{ path: 'customer-sync.feature' }]),
+    ],
+    ['a citation with a `then`', [{ path: 'customer-sync.feature', then: () => 0 }]],
+    ['a list with a `then`', Object.assign([{ path: 'customer-sync.feature' }], { then: () => 0 })],
+    [
+      'a citation with a member that holds itself',
+      [{ path: 'customer-sync.feature', more: holdingItself() }],
+    ],
+    ['a citation with a member that is a bigint', [{ path: 'customer-sync.feature', more: 5n }]],
+    [
+      'a title whose `toJSON` answers `undefined`',
+      [{ path: 'customer-sync.feature', title: { toJSON: () => undefined } }],
+    ],
+    [
       'an object whose `toJSON` answers the list',
       { toJSON: () => [{ path: 'customer-sync.feature' }] },
     ],
@@ -226,6 +274,15 @@ describe('scenarioCitationsResolve(): an `extract` that answers no list of citat
       /answered a promise \(the function is not awaited: make it synchronous\) for/,
     ],
     ['a list with a hole', holes(), /a citation that is `undefined`/],
+    ['a bigint', 5n, /answered a bigint for/],
+    ['a list of a bigint', [5n], /a citation that is a bigint/],
+    ['a path that is a bigint', [{ path: 5n }], /a citation whose `path` is a bigint/],
+    ['an object that holds itself', holdingItself(), /answered an object for/],
+    [
+      'a citation that is `{ $null: true }`',
+      [{ $null: true }],
+      /a citation with no `path` of its own/,
+    ],
     ['undefined', undefined, /answered `undefined` for line 3 of/],
     ['a text', 'customer-sync.feature', /answered a text for line 3 of/],
     ['an empty text', '', /answered a text for line 3 of/],
@@ -319,9 +376,9 @@ describe('scenarioCitationsResolve(): an `extract` that answers no list of citat
 })
 
 // The three functions of gherkin↔ts are not fixed here (bug 1041), and what they are handed of an
-// answer is what `JSON.stringify` wrote of it up to 1.0.5: a boxed value is its primitive, and an
-// object with a `toJSON` is what that answers. The first writing of this fix walked such a value's
-// own members instead, and each of these calls lost a finding.
+// answer is what 1.0 handed them: `undefined` as `null`, and the rest as `JSON.stringify` writes it,
+// which throws where it threw. The host names a value only for the two functions above. Two earlier
+// writings of this fix named it for these too, and each lost a finding or a throw here.
 describe('gherkin↔ts: an answer is handed over as it was (bug 1040)', () => {
   const root = join(fixtures, 'gherkin-ts')
   const set = () => features({ cwd: root, roots: ['features/**'] })
@@ -362,6 +419,63 @@ describe('gherkin↔ts: an answer is handed over as it was (bug 1040)', () => {
       expect(result.examined).toBe(1)
     },
   )
+
+  const covered = (answer: unknown) =>
+    scenariosCovered(proj('green'), set(), {
+      include: (s) => (s.title === 'A dup scenario' ? answering<boolean>(answer)() : true),
+      report: 'return',
+    })
+  const current = (answer: unknown) =>
+    scenarioExemptionsCurrent(proj('covered'), set(), {
+      isExempt: (s) => (s.tags.includes('wip') ? answering<boolean>(answer)() : false),
+      report: 'return',
+    })
+  const resolved = (answer: unknown) =>
+    scenarioTestsResolve(proj('red'), set(), {
+      extract: (title) =>
+        title.includes('ghost')
+          ? answering<ReturnType<NonNullable<ScenarioTestsResolveOptions['extract']>>>(answer)()
+          : defaultTestExtract(title),
+      report: 'return',
+    })
+
+  // What `JSON.stringify` refuses is thrown, as in 1.0: never read as false or as no citation.
+  it.each([
+    ['a bigint', 5n, /BigInt/],
+    ['a `BigInt` object', Object(5n), /BigInt/],
+    ['an object that holds itself', holdingItself(), /circular/],
+  ])('an `include`, an `isExempt` or an `extract` answering %s throws', (_kind, value, said) => {
+    expect(() => covered(value)).toThrow(said)
+    expect(() => current(value)).toThrow(said)
+    expect(() => resolved(value)).toThrow(said)
+  })
+
+  it.each([
+    ['a function whose `toJSON` answers true', functionWithToJSON(true)],
+    ['a `Boolean` object of another realm', elsewhere('new Boolean(true)')],
+  ])('an `include` or an `isExempt` answering %s is true', (_kind, value) => {
+    expect(covered(value).map((v) => v.element)).toEqual(covered(true).map((v) => v.element))
+    expect(covered(value).examined).toBe(4)
+    expect(current(value).map((v) => v.message)).toEqual(current(true).map((v) => v.message))
+    expect(current(value).examined).toBe(1)
+  })
+
+  it.each([
+    [
+      'a title that is a `String` object of another realm',
+      { path: 'ghost.feature', title: elsewhere("new String('Nope')") },
+    ],
+    [
+      'a function whose `toJSON` answers the record',
+      functionWithToJSON({ path: 'ghost.feature', title: 'Nope' }),
+    ],
+    ['a record with a `then`', { path: 'ghost.feature', title: 'Nope', then: () => 0 }],
+  ])('scenarioTestsResolve(): an `extract` answering %s is the citation', (_kind, value) => {
+    const plain = resolved({ path: 'ghost.feature', title: 'Nope' })
+    expect(plain).toHaveLength(3)
+    expect(resolved(value).map((v) => v.message)).toEqual(plain.map((v) => v.message))
+    expect(resolved(value).examined).toBe(3)
+  })
 
   type TestExtract = NonNullable<ScenarioTestsResolveOptions['extract']>
   it.each([
