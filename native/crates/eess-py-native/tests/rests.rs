@@ -568,10 +568,20 @@ fn a_rule_that_warns_of_a_finding_says_what_it_rests_on() {
 fn told(
     name: &str,
     files: &[(&str, &str)],
-    (subject, steps): (&str, Value),
+    rule: (&str, Value),
+) -> (Vec<Value>, String, Vec<String>) {
+    told_of(name, files, |_| (json!({ "root": "." }), rule))
+}
+
+/// As [`told`], of the rule and the project's options that `rule` makes of the project's folder.
+fn told_of<'r>(
+    name: &str,
+    files: &[(&str, &str)],
+    rule: impl FnOnce(&Path) -> (Value, (&'r str, Value)),
 ) -> (Vec<Value>, String, Vec<String>) {
     let dir = project(name, files);
-    let mut request = the_request(&dir, subject, json!({ "root": "." }), steps);
+    let (options, (subject, steps)) = rule(&dir);
+    let mut request = the_request(&dir, subject, options, steps);
     request["host"] = json!({ "language": "python", "spelling": {
         "resideIn": "reside_in", "haveDecorator": "have_decorator", "catchBroadly": "catch_broadly", "arePublic": "are_public",
         "notCall": "not_call", "notImport": "not_import", "modulesNamed": "modules_named", "excluding": "excluding",
@@ -728,6 +738,63 @@ fn a_filter_is_not_named_where_something_else_is_why() {
         "open",
         json!([["haveDecorator", ["print"]]]),
         "`bad.py` cannot be parsed",
+    );
+}
+
+/// A dead glob whose text alone is why it matches nothing says that first, and what to write, as eess-md says it of a
+/// corpus's (plan 0686, task 100): the kernel's `repo_relative_text_problem`. One written from the working directory
+/// under a root given whole is told what matches from the root, which the text's own correction would not.
+#[test]
+fn a_dead_glob_whose_text_is_at_fault_says_what_to_write() {
+    let rule = |glob: &str| {
+        (
+            "functions",
+            that(json!([["resideIn", [glob]]]), "haveTypeHints", json!([])),
+        )
+    };
+    let files = [("src/a.py", "def f(): ...\n"), ("x/b.txt", "")];
+    let said = |found: &[Value], glob: &str, why: &str| {
+        let [message, _] = one(found);
+        let wanted =
+            format!("this rule examined zero units — reside_in(\"{glob}\") matches no file: {why}");
+        assert_eq!(message, wanted);
+    };
+    for (name, glob, why) in [
+        (
+            "anchored",
+            "/src/**",
+            "a leading `/` can never match a path relative to the project's root: write 'src/**'",
+        ),
+        (
+            "parent",
+            "../x/**",
+            "a `../` segment can never match a path under the project's root: name a folder under it, or change the project's root",
+        ),
+        (
+            "dot",
+            "src/./a.py",
+            "a `./` segment after the first can never match a path: write 'src/a.py'",
+        ),
+        // A glob whose text has no fault is diagnosed as before.
+        (
+            "others",
+            "x/**",
+            "it matches no Python file, only others (`x/b.txt`)",
+        ),
+    ] {
+        let (found, ..) = told(&format!("text-{name}"), &files, rule(glob));
+        said(&found, glob, why);
+    }
+    let mut written = String::new();
+    let (found, ..) = told_of("text-rooted", &files, |dir| {
+        written = format!("{}/src/**", dir.display());
+        (json!({ "root": dir.to_string_lossy() }), rule(&written))
+    });
+    let root = written.trim_end_matches("/src/**");
+    said(
+        &found,
+        &written,
+        &format!("a glob is read from the project's root `{root}`: write 'src/**'"),
     );
 }
 

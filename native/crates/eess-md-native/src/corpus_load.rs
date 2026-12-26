@@ -8,9 +8,6 @@ use std::path::Path;
 use sha2::{Digest, Sha256};
 
 use eess_kernel::glob::Glob;
-use eess_kernel::glob_syntax::{
-    GlobTextFault, TextBase, glob_text_fault, repo_relative_correction,
-};
 use eess_kernel::words::Words;
 
 /// The folders `corpus()`'s walk does not enter (eess-md's `BUILTIN_IGNORE`).
@@ -274,24 +271,12 @@ pub fn frozen_refusal(
     )))
 }
 
-/// `repoRelativeTextProblem`: why a glob can never match from its text alone, and how to write it.
-fn repo_relative_text_problem(glob: &str) -> Option<(String, String)> {
-    let fault = glob_text_fault(glob, "file-path", TextBase::RepoRelative)?;
-    let cause = match fault {
-        GlobTextFault::Anchored => {
-            "a leading `/` can never match a path relative to the corpus's `cwd`"
-        }
-        GlobTextFault::ParentSegment => {
-            "a `../` segment can never match a path under the corpus's `cwd`"
-        }
-        GlobTextFault::DotSegment => "a `./` segment after the first can never match a path",
-        GlobTextFault::Unanchored => return None,
-    };
-    let remedy = match repo_relative_correction(glob, fault) {
-        Some(c) => format!("Write the glob as `{c}`."),
-        None => "md globs are matched against paths under the corpus's `cwd`; name the folder relative to it, or change `cwd`.".to_string(),
-    };
-    Some((cause.to_string(), remedy))
+/// `repoRelativeTextProblem`: why a glob can never match a path under the corpus's `cwd`, from its
+/// text alone, and how to write it: the kernel's, in eess-md's words.
+pub(crate) fn repo_relative_text_problem(glob: &str) -> Option<(String, String)> {
+    let problem = eess_kernel::glob_syntax::repo_relative_text_problem(glob, "the corpus's `cwd`")?;
+    let remedy = problem.remedy("md globs are matched against paths under the corpus's `cwd`; name the folder relative to it, or change `cwd`.");
+    Some((problem.cause, remedy))
 }
 
 fn frozen_glob_faults(

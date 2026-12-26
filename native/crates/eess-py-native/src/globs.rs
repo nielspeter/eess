@@ -3,6 +3,7 @@
 //! that matches no Python file the walk read is a fault, never an answer: it narrows the rule to
 //! nothing, or leaves out nothing it was written to leave out.
 use eess_kernel::glob::{Glob, negation};
+use eess_kernel::glob_syntax::repo_relative_text_problem;
 use eess_kernel::words::Words;
 
 use crate::disk::Reading;
@@ -169,12 +170,24 @@ pub(crate) fn python_files(n: usize) -> String {
 }
 
 /// Why `glob`, which matches no Python file the walk kept, matches none: what it does match, of what
-/// the walk left out and of what is not Python, or how it is written otherwise than a glob is read.
+/// the walk left out and of what is not Python, or how it is written otherwise than a glob is read:
+/// first what its text alone says can never match (a leading `/`, a `../`, a `./` after the first).
 pub(crate) fn diagnosis(
     reading: &Reading,
     glob: &str,
     project: &Project,
 ) -> Result<String, String> {
+    // What its text alone settles comes first, as eess-md says it (task 100): the kernel's.
+    if let Some(problem) = repo_relative_text_problem(glob, "the project's root") {
+        if let Some(rooted) = from_root(glob, project)? {
+            return Ok(rooted);
+        }
+        let mend = problem.correction.map_or_else(
+            || "name a folder under it, or change the project's root".to_owned(),
+            |corrected| format!("write '{corrected}'"),
+        );
+        return Ok(format!("{}: {mend}", problem.cause));
+    }
     let read = Glob::new(glob, false)?;
     let ignored = project.ignored.iter().filter(|p| read.is_match(p)).count();
     if ignored > 0 {
@@ -230,15 +243,25 @@ pub(crate) fn diagnosis(
             "`*` and `**` pass over a name that starts with a dot (`{path}`): write that name out"
         ));
     }
+    if let Some(rooted) = from_root(glob, project)? {
+        return Ok(rooted);
+    }
+    Ok("no file under the project's root has such a path: a segment is misspelt, or names what is not there".to_owned())
+}
+
+/// What to write for `glob` where it is written from the working directory and would match from the
+/// project's root.
+fn from_root(glob: &str, project: &Project) -> Result<Option<String>, String> {
+    let kept = || project.files.iter().map(|f| f.path.as_str());
     let root = project.root.trim_end_matches('/');
     if let Some(rest) = glob.strip_prefix(&format!("{root}/"))
         && matches_any(rest, &kept().collect::<Vec<_>>())?
     {
-        return Ok(format!(
+        return Ok(Some(format!(
             "a glob is read from the project's root `{root}`: write '{rest}'"
-        ));
+        )));
     }
-    Ok("no file under the project's root has such a path: a segment is misspelt, or names what is not there".to_owned())
+    Ok(None)
 }
 
 #[cfg(test)]

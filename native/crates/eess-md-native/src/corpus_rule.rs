@@ -14,9 +14,6 @@ use std::rc::Rc;
 
 use eess_kernel::Violation;
 use eess_kernel::glob::Glob;
-use eess_kernel::glob_syntax::{
-    GlobTextFault, TextBase, glob_text_fault, repo_relative_correction,
-};
 use eess_kernel::words::Words;
 
 use crate::builder::{self, Ctx, Found, Receipt, RunError, SelectorFault, Terminal, md_violation};
@@ -1231,26 +1228,6 @@ pub fn section_scan(
 
 // ---------------------------------------------------------------- the selector fault
 
-/// `repoRelativeTextProblem`: why a glob can never match a repository-relative path, from its text.
-pub fn repo_relative_text_problem(glob: &str) -> Option<(String, String)> {
-    let fault = glob_text_fault(glob, "file-path", TextBase::RepoRelative)?;
-    let cause = match fault {
-        GlobTextFault::Anchored => {
-            "a leading `/` can never match a path relative to the corpus's `cwd`"
-        }
-        GlobTextFault::ParentSegment => {
-            "a `../` segment can never match a path under the corpus's `cwd`"
-        }
-        GlobTextFault::DotSegment => "a `./` segment after the first can never match a path",
-        GlobTextFault::Unanchored => return None,
-    };
-    let remedy = match repo_relative_correction(glob, fault) {
-        Some(c) => format!("Write the glob as `{c}`."),
-        None => "md globs are matched against paths under the corpus's `cwd`; name the folder relative to it, or change `cwd`.".to_string(),
-    };
-    Some((cause.to_string(), remedy))
-}
-
 const ESCAPED: &str = "[](){}!@+|\\ -^";
 
 /// `asSeparators`
@@ -1311,7 +1288,7 @@ pub fn selector_fault_over(
                 remedy,
             })
         };
-        if let Some((cause, remedy)) = repo_relative_text_problem(glob) {
+        if let Some((cause, remedy)) = crate::corpus_load::repo_relative_text_problem(glob) {
             return fault(cause, remedy);
         }
         let m = match picomatch(glob) {
