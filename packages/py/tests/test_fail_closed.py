@@ -73,6 +73,27 @@ CRITERIA = [
               mended="import importlib\nimportlib.import_module('app.core')\n"),
     Criterion("__import__ of a literal name", "__import__('app.infra.db')\n", 1, "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS,
               mended="__import__('app.core')\n"),
+    # A name that is written out is an import whatever else the call is given, where that says all Python reads it from (the review of
+    # #454, its B1: each of these was passed over in silence).
+    Criterion("__import__ with its five arguments", "__import__('app.infra.db', globals(), locals(), [], 0)\n", 1,
+              "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS, mended="__import__('app.core', globals(), locals(), [], 0)\n"),
+    Criterion("__import__ with a fromlist", "db = __import__('app.infra.db', fromlist=['Y'])\n", 1,
+              "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS, mended="core = __import__('app.core', fromlist=['X'])\n"),
+    Criterion("import_module with no package", "import importlib\nimportlib.import_module('app.infra.db', None)\n", 2,
+              '`importlib.import_module("app.infra.db")` imports `app.infra.db`', mended="import importlib\nimportlib.import_module('app.core', None)\n"),
+    Criterion("import_module with its name by name", "import importlib\nimportlib.import_module(name='app.infra.db')\n", 2,
+              '`importlib.import_module("app.infra.db")` imports `app.infra.db`', mended="import importlib\nimportlib.import_module(name='app.core')\n"),
+    Criterion("importlib.__import__ with globals", "import importlib\nimportlib.__import__('app.infra.db', {})\n", 2,
+              '`importlib.__import__("app.infra.db")` imports `app.infra.db`', mended="import importlib\nimportlib.__import__('app.core', {})\n"),
+    Criterion("import_module of a relative name and its package", "import importlib\nimportlib.import_module('.db', 'app.infra')\n", 2,
+              '`importlib.import_module("app.infra.db")` imports `app.infra.db`', mended="import importlib\nimportlib.import_module('.core', 'app')\n"),
+    # Where the name is written and what Python reads it from is not, it is not known: said, never passed.
+    Criterion("import_module of a relative name and a package that is computed", "import importlib\nimportlib.import_module('.db', PACKAGE)\n", 2,
+              "it is given a module's name that is written out, and what Python reads that name from is not",
+              mended="import importlib\nimportlib.import_module('.core', 'app')\n", fix="Write an import statement, or "),
+    Criterion("__import__ with a level that is computed", "__import__('db', globals(), locals(), [], LEVEL)\n", 1,
+              "it is given a module's name that is written out, and what Python reads that name from is not",
+              mended="__import__('app.core', globals(), locals(), [], 0)\n", fix="Write an import statement, or "),
     Criterion("an import for type checking", TYPING + "from app.infra import db\n", 3,
               "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS, mended=TYPING + MENDED),
     Criterion("an optional import", OPTIONAL.format("from app.infra import db"), 2,
@@ -324,7 +345,8 @@ def test_a_project_with_no_python_is_red_whatever_the_rule_declares(at: Write) -
 def test_an_import_by_a_computed_name_is_passed_over(at: Write) -> None:
     """The source is judged as it is written (ADR-026 clause 7): a name that is computed is no import, no finding and no cause,
     and the same call given a name that is written out is the import it writes."""
-    for computed in ("import importlib\nimportlib.import_module(NAME)\n", "__import__(NAME)\n"):
+    for computed in ("import importlib\nimportlib.import_module(NAME)\n", "__import__(NAME)\n", "__import__(NAME, globals(), locals(), [], 0)\n",
+                     "import importlib\nimportlib.import_module(NAME, 'app')\n", "import importlib\nload = importlib.import_module\n"):
         found = not_infra(at({**APP, USER: "NAME = 'app.infra.db'\n" + computed})).violations()
         assert len(found) == 0 and found.examined > 0, list(found)
     written = not_infra(at({**APP, USER: "import importlib\nimportlib.import_module('app.infra.db')\n"})).violations()

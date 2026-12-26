@@ -96,9 +96,12 @@ import importlib
 
 def load(name):
     return importlib.import_module(name)  # not seen: no import, whatever `name` is
+
+
+importlib.import_module("app.core.loader", None)  # an import of `app.core.loader`: the name is written out
 ```
 
-`requests.packages.urllib3` is of the second kind: `requests` registers `urllib3` under that name as it loads, so a rule about `urllib3` does not see an import written `from requests.packages import urllib3`.
+`requests.packages.urllib3` is of the second kind: `requests` registers `urllib3` under that name as it loads. The registration is not seen, so a rule about `urllib3` does not find `from requests.packages import urllib3`. It does not pass either: to eess-py that import names what no file holds, and the rule fails with "not known" until the import is written `import urllib3`.
 
 The same holds for a name that a module gives itself by `globals()`, `setattr` or `exec`, for a name that one module sets on another (`pkg.util = 1`), and for a package that changes its own `__path__`. Of `__path__` two forms are read, the ones Python documents for a package spread over several folders: `__path__ = pkgutil.extend_path(__path__, __name__)` and `pkg_resources.declare_namespace(__name__)`.
 
@@ -107,7 +110,9 @@ Two things follow:
 - A rule that names what a module makes only as it runs (`.not_call("app.registry.made_by_globals")`) finds no such name in the source, and fails as a rule that names nothing does. Where that is meant, say so: `.expect_missing("app.registry.made_by_globals")`.
 - A rule against cycles reads the imports that are written. It does not say whether Python gets through loading the project.
 
-What is still said, as a finding that nothing waives, is what is missing or left open by the source itself: a package that is not installed, a file that does not parse, a name bound in a `try` and again in its `except`, a `*` import of a module that is not read, an `__all__` that is put together, two roots that hold a module of one name.
+An import by a name that is written out is an import, whatever else the call is given: `__import__("app.db", globals(), locals(), [], 0)` and `importlib.import_module(".db", "app")` import `app.db`. Where the name is written and the rest is not (`importlib.import_module(".db", package)`), which module it is is not known, and the rule fails.
+
+What is still said, as a finding that nothing waives, is what is missing or left open by the source itself: a package that is not installed, a file that does not parse, a name bound in a `try` and again in its `except`, an `__all__` that is put together, two roots that hold a module of one name, and a `*` import of a module that is not read where the rule looks at that module too.
 
 A rule that a project can switch on to flag such code, so that it is seen where it is not wanted, is planned for after the first release.
 

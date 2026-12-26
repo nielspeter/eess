@@ -377,7 +377,7 @@ jobs:
       # `cases/py-rules/identity` and fixed, and its seed may then be written here beside this one.
       - name: eess-py's import rules over projects made from a written seed
         if: matrix.name == 'py'
-        run: python3 -I native/conformance/record/py/random_rules.py python3 --seed 253804189
+        run: python3 -I native/conformance/record/py/random_rules.py python3 --seed 253804189 --refused 0
 
   # eess-py's Python packages (plan 0686), on the lowest and the highest Python it claims (ADR-020). One job
   # for both: the binding's wheel is abi3, so a release builds it once too, and building it is half this job.

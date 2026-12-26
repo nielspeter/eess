@@ -272,7 +272,7 @@ installed where the rules run, or a file that does not parse. Install it, or cor
 refused with an `ArchConfigError` that gives the reason.
 
 What eess-py does not look at is another matter, and nothing is said of it: it judges your project as its source is written.
-An import by a computed name (`importlib.import_module(name)`), a module put into `sys.modules` under another name, a name a
+An import by a computed name (`importlib.import_module(name)`), the putting of a module into `sys.modules` under another name, a name a
 module gives itself by `globals()` or `setattr`, and code run by `exec()` or `eval()` from a text are passed over
 ([What eess-py judges](https://github.com/NielsPeter/eess/blob/main/docs/python.md#what-eess-py-judges)).
 

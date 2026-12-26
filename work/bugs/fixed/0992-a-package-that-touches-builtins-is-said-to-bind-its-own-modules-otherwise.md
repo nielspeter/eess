@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-25, out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25): the guess that a package which reads `setattr`, `globals()` or `locals()` may give itself any name is gone, so each of those three bodies is read as it is written, and the import is on the cycle. The fourth body, a module-level `__getattr__` alone, is the source as written and stays a doubt: [bug 1005](../1005-a-package-with-a-getattr-is-said-to-bind-its-own-modules-otherwise.md).
+- **State:** Fixed — 2026-12-25, out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25): the guess that a package which reads `setattr`, `globals()` or `locals()` may give itself any name is gone, so each of those three bodies is read as it is written, and the import is on the cycle. The fourth body, a `__getattr__` that loads the module by a computed name and sets it by `globals()`, is read as it is written too: its three files give the cycle finding at this head, measured by the review of the pull request. A `__getattr__` that only raises was a finding before as well.
 - **Severity:** Medium: a cause where the answer is known, never a pass. 2,954 of the 30,442 causes of the cycle rule over 314 projects give this reason, in 61 of them, and most of those looked at are not so.
 - **Origin:** self-found · thirty causes drawn by lot while building [bug 0979](./0979-a-circular-import-by-a-read-of-a-package-passes.md)
 - **Reported:** 2026-12-23
@@ -35,7 +35,7 @@ Three more bodies of `app/__init__.py` do the same, and in each Python gives the
 `may_add_by` (`native/crates/eess-py-native/src/defined.rs`) asks whether a module reads `setattr`, `globals`, `locals` or one of eight more at all, and not what they are given ([bug
 0842](./0842-an-import-of-what-a-found-module-lacks-is-read-as-binding.md)). Where it does, any name that the package does not write may be one that it gives itself, the name of a module of it too.
 [Bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md) and [bug
-0946](../0946-a-module-that-runs-code-over-a-dict-of-its-own-is-said-to-set-its-own-package.md) are the same reading, asked for `__package__`.
+0946](./0946-a-module-that-runs-code-over-a-dict-of-its-own-is-said-to-set-its-own-package.md) are the same reading, asked for `__package__`.
 
 ## Measured
 
@@ -73,6 +73,6 @@ and go with the doubt itself.
 
 ## Verification
 
-- [x] dropped-on-purpose — what the ruling takes out is gone; the `__getattr__` arm is [bug 1005](../1005-a-package-with-a-getattr-is-said-to-bind-its-own-modules-otherwise.md) (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): Red first: the four bodies above are found to be on the cycle, and not "not known".
-- [x] dropped-on-purpose — what the ruling takes out is gone; the `__getattr__` arm is [bug 1005](../1005-a-package-with-a-getattr-is-said-to-bind-its-own-modules-otherwise.md) (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): A cause still: a package that sets a name on itself by `setattr(sys.modules[__name__], name, value)`, by `globals()[name] = value` where the value is no module of it, and by `exec` with no globals.
-- [x] dropped-on-purpose — what the ruling takes out is gone; the `__getattr__` arm is [bug 1005](../1005-a-package-with-a-getattr-is-said-to-bind-its-own-modules-otherwise.md) (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): The count over the corpus, before and after.
+- [x] dropped-on-purpose — what the ruling takes out is gone, the `__getattr__` body with it (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): Red first: the four bodies above are found to be on the cycle, and not "not known".
+- [x] dropped-on-purpose — what the ruling takes out is gone, the `__getattr__` body with it (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): A cause still: a package that sets a name on itself by `setattr(sys.modules[__name__], name, value)`, by `globals()[name] = value` where the value is no module of it, and by `exec` with no globals.
+- [x] dropped-on-purpose — what the ruling takes out is gone, the `__getattr__` body with it (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): The count over the corpus, before and after.

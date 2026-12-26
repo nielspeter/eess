@@ -2519,4 +2519,4 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
       and 16,017 imports that were "not known" are found to be on a cycle that the source writes. Closed with it:
       [bug 0933](../bugs/fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md) and
       [bug 0992](../bugs/fixed/0992-a-package-that-touches-builtins-is-said-to-bind-its-own-modules-otherwise.md) as fixed, seven records as out of
-      scope; [bug 1005](../bugs/1005-a-package-with-a-getattr-is-said-to-bind-its-own-modules-otherwise.md) holds what is left of 0992.
+      scope.

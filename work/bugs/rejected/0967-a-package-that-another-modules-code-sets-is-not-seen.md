@@ -24,7 +24,7 @@ def fix(name): sys.modules[name].__package__ = "other"
 
 The first is set by the other module. In the others the other module hands over the module's own object, and the write goes by a name that is not written out, or by other code again.
 
-[Bug 0883](../0883-a-package-that-another-module-sets-on-a-module-is-not-read.md) is the neighbour: there the other module has this one by its own import of it, and here it is handed over.
+[Bug 0883](./0883-a-package-that-another-module-sets-on-a-module-is-not-read.md) is the neighbour: there the other module has this one by its own import of it, and here it is handed over.
 
 ## Root cause
 
