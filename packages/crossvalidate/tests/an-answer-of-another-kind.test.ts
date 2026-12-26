@@ -1,0 +1,233 @@
+import { describe, it, expect } from 'vitest'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+import { corpus, type MdDocument } from '@nielspeter/eess-md'
+import { features } from '@nielspeter/eess-gherkin'
+import { tableErAgree, tableErStats, type TableErAgreeOptions } from '../src/md-mermaid-er.js'
+import {
+  scenarioCitationsResolve,
+  scenarioCitationStats,
+  defaultExtract,
+  type ScenarioCitationsResolveOptions,
+} from '../src/md-gherkin.js'
+
+// Bug 1040. A function of the caller's that answers a value of another kind than its place takes
+// refuses the call by name. Before, the engine read such an answer as "none": the document, or the
+// line, left the judgement and the call was green.
+//
+// The answers here are ones TypeScript's types forbid, so each function is typed loosely on
+// purpose: that is how a rule file in JavaScript, or one whose answer comes from untyped data,
+// reaches them.
+
+const fixtures = join(dirname(fileURLToPath(import.meta.url)), 'fixtures')
+
+/** A function with the type `T` that answers `value`, whatever its kind. */
+function answering<T>(value: unknown): () => T
+function answering(value: unknown): () => unknown {
+  return () => value
+}
+
+/** An option with the type `T` that holds `value`, whatever its kind. */
+function given<T>(value: unknown): T
+function given(value: unknown): unknown {
+  return value
+}
+
+describe('tableErAgree(): an `entity` that answers no text (bug 1040)', () => {
+  const root = join(fixtures, 'table-er')
+  // `bad-extra-attribute.md` draws an attribute its table lacks; `good-entity.md` agrees.
+  const docs = () => corpus({ roots: ['bad-extra-attribute.md', 'good-entity.md'], cwd: root })
+  const fromH1 = (doc: MdDocument): string | undefined => {
+    const m = /^# Entity: (.+)$/m.exec(doc.text)
+    return m?.[1] === undefined ? undefined : m[1].replace(/\s+/g, '')
+  }
+  const table = { section: /Properties/, name: /^Property$/, type: /^Type$/ }
+  /** `entity` answering `value` for the document with the drift, and the heading's name for the other. */
+  const options = (value: unknown): TableErAgreeOptions => ({
+    table,
+    entity: (doc) =>
+      doc.relPath === 'bad-extra-attribute.md'
+        ? answering<string | undefined>(value)()
+        : fromH1(doc),
+  })
+
+  it('the fixture is red: the drift is found where `entity` answers the name', () => {
+    const result = tableErAgree(docs(), { table, entity: fromH1, report: 'return' })
+    expect(result.map((v) => v.message)).toEqual([
+      "erDiagram attribute 'phantomField' of 'JobSchedule' is not a row of the property table",
+    ])
+    expect(result.examined).toBe(2)
+  })
+
+  it('`undefined` passes the document over, as the option says', () => {
+    const result = tableErAgree(docs(), { ...options(undefined), report: 'return' })
+    expect(result).toHaveLength(0)
+    expect(result.examined).toBe(1)
+  })
+
+  const kinds: [string, unknown, RegExp][] = [
+    ['null', null, /answered null for the document bad-extra-attribute\.md/],
+    ['a number', 5, /answered the number 5 for/],
+    ['a list', ['JobSchedule'], /answered a list for/],
+    ['an object', { name: 'JobSchedule' }, /answered an object for/],
+    ['true', true, /answered true for/],
+    ['a function', () => 'JobSchedule', /answered a function for/],
+    ['NaN', Number.NaN, /answered the number NaN for/],
+    ['a symbol', Symbol('JobSchedule'), /answered a symbol for/],
+  ]
+
+  it.each(kinds)('%s refuses tableErAgree(), which throws', (_kind, value, said) => {
+    const call = () => tableErAgree(docs(), options(value))
+    expect(call).toThrow(/declined rule "tableErAgree\(\)" \(value-not-data\)/)
+    expect(call).toThrow(/`entity`/)
+    expect(call).toThrow(said)
+  })
+
+  it.each(kinds)('%s refuses tableErAgree() that hands its findings back', (_kind, value) => {
+    expect(() => tableErAgree(docs(), { ...options(value), report: 'return' })).toThrow(
+      /\(value-not-data\)/,
+    )
+  })
+
+  it.each(kinds)('%s refuses tableErStats()', (_kind, value) => {
+    expect(() => tableErStats(docs(), options(value))).toThrow(
+      /declined rule "tableErStats\(\)" \(value-not-data\)/,
+    )
+  })
+
+  it('the refusal says what `entity` answers', () => {
+    expect(() => tableErAgree(docs(), options(null))).toThrow(
+      /a text, the name of the entity the document describes, or `undefined` to pass the document over/,
+    )
+  })
+})
+
+describe('scenarioCitationsResolve(): an `extract` that answers no list of citations (bug 1040)', () => {
+  const root = join(fixtures, 'gherkin-citations')
+  // `bad-missing-feature.md` cites a feature file that is not there; `good.md` cites three that are.
+  const docs = () => corpus({ roots: ['docs/bad-missing-feature.md', 'docs/good.md'], cwd: root })
+  const set = () => features({ cwd: root, roots: ['features/**', 'other/**'] })
+  type Extract = NonNullable<ScenarioCitationsResolveOptions['extract']>
+  /** `extract` answering `value` for the line with the dangling citation, and eess's reading for the others. */
+  const extract =
+    (value: unknown): Extract =>
+    (line) =>
+      line.includes('customer-sync')
+        ? answering<ReturnType<Extract>>(value)()
+        : defaultExtract(line)
+  const dangling = 'cites `customer-sync.feature` — no such feature file in the set'
+
+  it('the fixture is red: the dangling citation is found where `extract` answers it', () => {
+    const result = scenarioCitationsResolve(docs(), set(), {
+      extract: extract([{ path: 'customer-sync.feature', title: 'Import customers' }]),
+      report: 'return',
+    })
+    expect(result.map((v) => v.message)).toEqual([dangling])
+    expect(result.examined).toBe(4)
+  })
+
+  it('an empty list is a line that cites nothing', () => {
+    const result = scenarioCitationsResolve(docs(), set(), {
+      extract: extract([]),
+      report: 'return',
+    })
+    expect(result).toHaveLength(0)
+    expect(result.examined).toBe(3)
+  })
+
+  it('a title that is `undefined` is a citation of the file', () => {
+    const result = scenarioCitationsResolve(docs(), set(), {
+      extract: extract([{ path: 'customer-sync.feature', title: undefined }]),
+      report: 'return',
+    })
+    expect(result.map((v) => v.message)).toEqual([dangling])
+    expect(result.examined).toBe(4)
+  })
+
+  const kinds: [string, unknown, RegExp][] = [
+    ['null', null, /answered null for the line "See `customer-sync\.feature`/],
+    ['undefined', undefined, /answered `undefined` for the line/],
+    ['a text', 'customer-sync.feature', /answered a text for the line/],
+    ['an empty text', '', /answered a text for the line/],
+    ['a number', 5, /answered the number 5 for the line/],
+    ['one citation that is no list', { path: 'customer-sync.feature' }, /answered an object for/],
+    ['a list of lists', [['customer-sync.feature']], /a citation that is a list/],
+    ['a list of null', [null], /a citation that is null/],
+    ['a list of `undefined`', [undefined], /a citation that is `undefined`/],
+    ['a citation with no path', [{}], /a citation with no `path`/],
+    ['a path that is a number', [{ path: 5 }], /a citation whose `path` is the number 5/],
+    [
+      'a title that is a number',
+      [{ path: 'customer-sync.feature', title: 5 }],
+      /a citation whose `title` is the number 5/,
+    ],
+    [
+      'a title that is null',
+      [{ path: 'customer-sync.feature', title: null }],
+      /a citation whose `title` is null/,
+    ],
+    [
+      'a title that is a function',
+      [{ path: 'customer-sync.feature', title: () => 'Import customers' }],
+      /a citation whose `title` is a function/,
+    ],
+  ]
+
+  it.each(kinds)('%s refuses scenarioCitationsResolve(), which throws', (_kind, value, said) => {
+    const call = () => scenarioCitationsResolve(docs(), set(), { extract: extract(value) })
+    expect(call).toThrow(/declined rule "scenarioCitationsResolve\(\)" \(value-not-data\)/)
+    expect(call).toThrow(/`extract`/)
+    expect(call).toThrow(said)
+  })
+
+  it.each(kinds)(
+    '%s refuses scenarioCitationsResolve() that hands its findings back',
+    (_kind, value) => {
+      expect(() =>
+        scenarioCitationsResolve(docs(), set(), { extract: extract(value), report: 'return' }),
+      ).toThrow(/\(value-not-data\)/)
+    },
+  )
+
+  it.each(kinds)('%s refuses scenarioCitationStats()', (_kind, value) => {
+    expect(() => scenarioCitationStats(docs(), set(), { extract: extract(value) })).toThrow(
+      /declined rule "scenarioCitationStats\(\)" \(value-not-data\)/,
+    )
+  })
+
+  it('the refusal says what `extract` answers', () => {
+    expect(() => scenarioCitationsResolve(docs(), set(), { extract: extract(null) })).toThrow(
+      /a list of citations, each `\{ path, title\? \}` with a text for each, and an empty list for a line that cites nothing/,
+    )
+  })
+
+  const noFunction: [string, unknown][] = [
+    ['a number', 5],
+    ['zero', 0],
+    ['a text', 'stories'],
+    ['an object', {}],
+    ['true', true],
+    ['false', false],
+  ]
+
+  it.each(noFunction)('an `extract` that is %s is no function, and is refused', (_kind, value) => {
+    const options = { extract: given<Extract>(value) }
+    for (const call of [
+      () => scenarioCitationsResolve(docs(), set(), options),
+      () => scenarioCitationsResolve(docs(), set(), { ...options, report: 'return' }),
+      () => scenarioCitationStats(docs(), set(), options),
+    ]) {
+      expect(call).toThrow(/\(rule-kind-not-ported\)/)
+      expect(call).toThrow(/was given an `extract` that is no function/)
+    }
+  })
+
+  it('an `extract` that is null is the option left out, as `undefined` is', () => {
+    const result = scenarioCitationsResolve(docs(), set(), {
+      extract: given<Extract>(null),
+      report: 'return',
+    })
+    expect(result.map((v) => v.message)).toEqual([dangling])
+    expect(result.examined).toBe(4)
+  })
+})

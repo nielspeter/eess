@@ -248,10 +248,37 @@ function answerHost(
     const elements = list(one).map((a) => elementOf(a, args))
     if (elements.some((e) => e === undefined))
       throw new NativeSeamError('the engine named an element the arguments do not hold')
-    const value: unknown = Reflect.apply(fn, undefined, elements)
-    return value === undefined ? null : value
+    return written(Reflect.apply(fn, undefined, elements))
   })
   return { values }
+}
+
+/** How deep an answer is written: a list of records and their members (`extract`'s citations). */
+const WRITTEN_DEEP = 3
+
+/**
+ * What the caller's function answered, as the engine reads it: the engine decides what kind each
+ * place takes, so nothing may reach it as another value than it was. `undefined` is `null`, and
+ * every value JSON would write as `null`, drop or refuse is named instead, as eess-md's call back
+ * names them: `null` is `{ $null: true }`, a number that is not finite `{ $number }`, a bigint
+ * `{ $bigint }`, a function or a symbol `{ $opaque }`. A record's member that is `undefined` is
+ * left out, as a spread of the record reads it. Deeper than {@link WRITTEN_DEEP} nothing is read:
+ * `{ $opaque: 'deep' }`, which also ends a value that holds itself (bug 1040).
+ */
+function written(value: unknown, level = 0): unknown {
+  if (value === undefined) return null
+  if (typeof value === 'string' || typeof value === 'boolean') return value
+  if (typeof value === 'number') return Number.isFinite(value) ? value : { $number: String(value) }
+  if (typeof value === 'bigint') return { $bigint: String(value) }
+  if (typeof value !== 'object') return { $opaque: typeof value }
+  if (value === null) return { $null: true }
+  if (level >= WRITTEN_DEEP) return { $opaque: 'deep' }
+  if (Array.isArray(value)) return value.map((v: unknown) => written(v, level + 1))
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([, v]: [string, unknown]) => v !== undefined)
+      .map(([k, v]: [string, unknown]) => [k, written(v, level + 1)]),
+  )
 }
 
 /** What the argument holding a method `name` answers of it (`scenarios()`, `documents()`), or `[]`. */
