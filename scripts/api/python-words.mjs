@@ -701,7 +701,7 @@ export const WORDS = new Map([
   ],
   [
     'ScenarioCitationsResolveOptions.extract',
-    'What reads the citations of one line, where yours are written otherwise.',
+    'What reads the citations of one line, where yours are written otherwise: a function of yours, asked of each line of prose, once for each text, and answering `[]` for one that cites nothing. What it raises, and an answer that is no list of citations, end the call with an error that names it (an interrupt from the keyboard alone goes through): no line is passed over for it.',
   ],
   [
     'tableErAgree',
@@ -713,7 +713,7 @@ export const WORDS = new Map([
   ],
   [
     'TableErAgreeOptions.entity',
-    'The entity of the diagram that a document describes, or `None` where it describes none.',
+    'The entity of the diagram that a document describes, or `None` where it describes none: a function of yours, asked of each document that `docs` names, which it is handed whole. What it raises, and an answer that is neither a text nor `None`, end the call with an error that names it (an interrupt from the keyboard alone goes through): no document is passed over for it.',
   ],
   ['ExtractedCitation', 'A citation of a feature file, or of a scenario in it.'],
   ['TableErAgreeTable', 'Where a document has its table of properties.'],

@@ -1,7 +1,8 @@
 """How the engine's calls of the functions the author of a rule wrote (`satisfy()`, `key=…`; ADR-025 clause 6; plan 0686, tasks 117
-and 85) are answered, for every dialect: `test`, a predicate or a condition asked of one element at a time; `evaluate`, a condition
-over what a rule selected; `apply`, a plain function of its arguments. It knows no dialect: which record a function is handed, and
-whether the engine takes "cannot judge" for an answer where it asks, is the dialect's to say (`Dialect.reader`).
+85 and 120) are answered, for every dialect: `test`, a predicate or a condition asked of one element at a time; `evaluate`, a condition
+over what a rule selected; `apply`, a plain function of its arguments. It knows no dialect: which record a function is handed,
+whether the engine takes "cannot judge" for an answer where it asks, and what a plain function is to answer where its engine reads
+that leniently, is the dialect's to say (`Dialect.reader`).
 
 A function answers what its place asks, or raises `CannotJudge`. Nothing else it does is a verdict: what it raises otherwise
 (`sys.exit()` and pytest's `skip()` among it), an answer of another kind, a call this version does not know, and a "cannot judge"
@@ -131,6 +132,8 @@ def seen_in_part[R](record: type[R]) -> type[R]:
 
 #: What a function answered of an element it read an unknown field of: nothing.
 _UNREAD: Any = object()
+#: What an answer is sent as, where it is none that can be sent.
+_UNSENT: Any = object()
 
 
 def _as_sent(sent: object) -> object:
@@ -141,14 +144,22 @@ def _always(call: Mapping[str, Any]) -> bool:
     return True
 
 
+def _any_data(function: int, answer: object) -> str | None:
+    return None
+
+
 class Reader(NamedTuple):
     """How one dialect reads what its engine sends with a call, for one rule: `element`, an element a function is asked about;
-    `argument`, one argument of a plain function, which may be an element or plain data; `causes`, whether the engine makes a
-    finding of a "cannot judge" answered to this `test` (where it does not, the rule is refused by name instead)."""
+    `argument`, one argument of a plain function, which may be an element or plain data, and an `Element` where a refusal is to
+    say which one the function was asked about; `causes`, whether the engine makes a finding of a "cannot judge" answered to this
+    `test` (where it does not, the rule is refused by name instead); `takes`, what the answer of the plain function of that number
+    lacks, in words, where it is data and yet none its place takes, for an engine that would read such an answer as none at all
+    (nothing, where it takes it)."""
 
     element: Callable[[Any], Element]
     argument: Callable[[Any], object] = _as_sent
     causes: Callable[[Mapping[str, Any]], bool] = _always
+    takes: Callable[[int, object], str | None] = _any_data
 
 
 #: What `ConditionContext` calls each member of the context an engine sends.
@@ -158,6 +169,7 @@ _CONTEXT = {"rule": "rule", "because": "because", "ruleId": "rule_id", "suggesti
 _FINDING = (("rule", "rule"), ("element", "element"), ("file", "file"), ("line", "line"), ("message", "message"), ("rule_id", "ruleId"),
             ("because", "because"), ("suggestion", "suggestion"), ("docs", "docs"))
 _ONE = 'Have it answer True or False of every element, or raise CannotJudge("why") for one it cannot judge.'
+_PLAIN = "Have it answer of each one it is asked about what its place in the rule takes."
 
 
 class Answering:
@@ -171,6 +183,10 @@ class Answering:
 
     def __call__(self, text: str) -> str:
         call = json.loads(text)
+        if isinstance(call, dict) and "call" not in call and "each" in call:
+            # eess-crossvalidate's engine names no kind: it calls plain functions alone, each list of arguments in `each`, and has
+            # no word for an answer that is not known.
+            call = {**call, "call": "apply", "args": call["each"], "whole": True}
         answer = {"test": self._test, "evaluate": self._evaluate, "apply": self._apply}.get(call.get("call"))
         if answer is None:
             raise EngineFault("host-call-not-known", f"the engine called for {json.dumps(call.get('call'))}, which this version of eess does not answer")
@@ -217,17 +233,30 @@ class Answering:
             raise EngineFault("host-call-not-known", f"the engine called {asked.role} with arguments, and it is no plain function")
         values: list[object] = []
         for args in _listed(call, "args"):
-            given = [self._reader.argument(sent) for sent in args]
-            answer = self._called(asked, None, lambda given=given: asked.function(*given), False, given)  # type: ignore[misc]
-            if answer is _UNREAD:
+            read = [self._reader.argument(sent) for sent in args]
+            # The one it is asked about, where the dialect says which: what a refusal names.
+            about = next((one for one in read if isinstance(one, Element)), None)
+            given = [one.record if isinstance(one, Element) else one for one in read]
+            answer = self._called(asked, about, lambda given=given: asked.function(*given), False, given)  # type: ignore[misc]
+            if answer is _UNREAD and call.get("whole") is not True:
                 # It read a field nobody knows of an element the engine could not read whole: no value, which the engine is told.
                 values.append({"$unknown": True})
                 continue
-            if not _is_data(answer):
-                raise self._refused("author-function-answered-no-data", asked, None, f"answered {_shown(answer, 'no data that a rule takes there')}",
+            self._all_read(asked, about, answer)  # an engine with no word for "not known" would read it as no answer
+            # The answer as the engine will read it, which is what its place is held to: a class of the author's may answer its own
+            # methods otherwise than the text that is sent of it says.
+            try:
+                sent = json.loads(json.dumps(answer, allow_nan=False))
+            except (TypeError, ValueError, RecursionError):
+                sent = _UNSENT
+            lacking = self._reader.takes(call["fn"], answer if sent is _UNSENT else sent)
+            if lacking is not None:
+                raise self._refused("author-function-answered-no-data", asked, about, f"answered {_shown(answer, lacking)}", _PLAIN)
+            if sent is _UNSENT or not _is_data(answer):
+                raise self._refused("author-function-answered-no-data", asked, about, f"answered {_shown(answer, 'no data that a rule takes there')}",
                                     "Have it answer what its place in the rule takes: a text, True or False, None, or a list or a dict of those.")
-            values.append(answer)
-        return {"values": values, "tagged": True}
+            values.append(sent)
+        return {"values": values} if call.get("whole") is True else {"values": values, "tagged": True}
 
     def _all_read(self, asked: Asked, element: Element | None, answer: object) -> object:
         """`answer`, where a condition's findings are made of it: one that read a field nobody knows has none, and an `evaluate` has
@@ -269,9 +298,11 @@ class Answering:
                 return _UNREAD
             try:
                 said = said_of(error, *_where(asked.function))
-            except Exception:  # noqa: BLE001 - an error whose own words raise is told by its kind
+            except KeyboardInterrupt:
+                raise
+            except BaseException:  # noqa: BLE001 - an error whose own words raise, `SystemExit` among what they raise, is told by its kind
                 said = f"{type(error).__name__}, whose own words could not be read"
-            raise self._refused("author-function-raised", asked, element, f"raised {said}", _ONE) from error
+            raise self._refused("author-function-raised", asked, element, f"raised {said}", _PLAIN if asked.kind == "function" else _ONE) from error
         finally:
             _MADE.reset(token)
         if not made:
@@ -279,10 +310,12 @@ class Answering:
         if causes:
             return made[0]
         raise self._refused("cannot-judge-not-taken", asked, element, f'raised CannotJudge("{made[0]}"), and where it is asked here the engine has no finding to make of that',
+                            "Here it is to answer of every one it is asked about, and none is passed over: have it answer each." if asked.kind == "function" else
                             "Here every element is answered True or False: have the function judge each, or leave what it cannot judge out with a filter of eess's own before it.")
 
     def _refused(self, reason: str, asked: Asked, element: Element | None, did: str, remedy: str) -> ArchConfigError:
-        of = "" if element is None else f", asked of `{element.name}` ({_from_here(element.file)}:{element.line})"
+        # What stands at no one place, a line of prose that several documents may hold, is named as the dialect names it.
+        of = "" if element is None else f", asked of `{element.name}` ({_from_here(element.file)}:{element.line})" if element.file else f", asked of {element.name}"
         return ArchConfigError(f"{asked.role} ({called(asked.function)}) {did}{of}, so the rule judged nothing. {remedy}", reason=reason, subject=self._subject())
 
 
@@ -321,5 +354,6 @@ def _shown(answer: object, lacking: str = "neither True nor False") -> str:
         answer.close()
         return "a coroutine, for it is an `async def`, which nothing awaits here: write it as a plain `def`"
     if answer is None:
-        return "None, as a function does that ends without a `return`"
+        # What its place takes is said where the dialect says it: of the likeliest wrong answer least of all may nothing be said.
+        return "None, as a function does that ends without a `return`" + ("" if lacking == "neither True nor False" else f", which is {lacking}")
     return f"{reprlib.repr(answer)} ({type(answer).__name__}), which is {lacking}"

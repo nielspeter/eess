@@ -13,7 +13,7 @@ import eess_binding
 import pytest
 
 from eess import ArchConfigError, ArchRuleError, ArchWarning, EngineFault, Receipt, Refused, _engine
-from eess.internal import Dialect, Terminals, Writing, host, preset, register_source_text
+from eess.internal import Dialect, Element, Function, Reader, Terminals, Writing, host, preset, register_source_text
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -223,6 +223,48 @@ def test_a_preset_the_engine_refuses_is_refused() -> None:
     with pytest.raises(Refused, match="no preset of mine") as declined:
         a_preset({"report": "return"}, judged=False, reason="no preset of mine")
     assert declined.value.subject == "a_preset"
+
+
+class Asks(Judges):
+    """A dialect whose engine calls the first function of a preset's plan back about `a` and `b`, and then answers."""
+
+    def __init__(self, said: Mapping[str, Any]) -> None:
+        super().__init__(said)
+        self.answered: list[Any] = []
+
+    def judge_with(self, request: str, answering: Callable[[str], str]) -> str:
+        self.answered.append(json.loads(answering(json.dumps({"fn": 0, "each": [["a"], ["b"]]}))))
+        return self.judge(request)
+
+    def reader(self, plan: Mapping[str, Any], writing: Writing) -> Reader | None:
+        return Reader(lambda sent: Element(sent, "", 0, "one"), lambda sent: Element(sent, "letters.txt", 1, sent))
+
+
+@pytest.mark.parametrize("report", ["throw", "warn", "return"])
+def test_a_preset_asks_the_functions_its_plan_names_and_one_that_judged_nothing_refuses_it_at_every_door(report: str) -> None:
+    # Plan 0686, task 120: a preset's function is asked as a rule's is, by the same dispatcher. Whatever the preset was to do with
+    # its findings, a function that raised ends it by name: none of the doors hands back what was judged without it.
+    def asked(key: Callable[[str], object]) -> tuple[Asks, Receipt]:
+        dialect = Asks({"receipt": receipt()})
+        writing = dialect.writing()
+        plan = {"chain": [{"name": "aPreset", "args": [{"key": Function(key).in_plan(writing)}]}]}
+        return dialect, preset(dialect, {"op": "judge"}, writing, "a_preset", {"report": report}, plan)
+
+    dialect, held = asked(str.upper)
+    assert dialect.answered == [{"values": ["A", "B"]}] and held == []
+    for key, reason in ((lambda letter: {}[letter], "author-function-raised"), (lambda letter: 5, "author-function-answered-no-data"),
+                        (lambda letter: exit(0), "author-function-raised")):
+        with pytest.raises(ArchConfigError, match="the function .*, asked of `a` \\(letters.txt:1\\), so the rule judged nothing") as refused:
+            asked(key)
+        assert (refused.value.reason, refused.value.subject) == (reason, "a_preset")
+
+
+def test_a_preset_without_its_plan_asks_the_engine_alone() -> None:
+    # As eess-md's presets are judged: a function in one is the engine's to refuse by name.
+    dialect = Asks({"receipt": receipt()})
+    writing = dialect.writing()
+    Function(str.upper).in_plan(writing)
+    assert preset(dialect, {"op": "judge"}, writing, "a_preset", {"report": "return"}) == [] and dialect.answered == []
 
 
 def test_a_preset_ends_as_it_is_asked_to() -> None:
