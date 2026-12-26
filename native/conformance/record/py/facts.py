@@ -744,6 +744,45 @@ def list_change(stmt, of):
         return method_change(stmt.value, of)
     return None
 
+def imported_by_name(call, parameters):
+    # What a call imports by the name it is given, read as a call of a function with these parameters: the module, where the name is a text
+    # written out and the call writes all that Python reads it from; False where it writes the name and not the rest (a relative name whose
+    # package is no text, a `level` that is not `0`, a `*` among what it is given); None where the name is no text, or no module's name. A
+    # name that is computed is not said by the source (ADR-026 clause 7).
+    def text(node):
+        whole = isinstance(node, ast.Constant) and isinstance(node.value, str) and not any(c == "\ufffd" or "\ud800" <= c <= "\udfff" for c in node.value)
+        return node.value if whole else None
+
+    def is_module(name):
+        return bool(name) and all(part.isidentifier() for part in name.split("."))
+
+    named = {keyword.arg: keyword.value for keyword in call.keywords if keyword.arg}
+
+    def given(at):
+        return call.args[at] if at < len(call.args) else named.get(parameters[at]) if at < len(parameters) else None
+
+    first = given(0)
+    name = text(first) if first is not None else None
+    if name is None:
+        return None
+    spread = any(isinstance(arg, ast.Starred) for arg in call.args) or any(keyword.arg is None for keyword in call.keywords)
+    known = all(keyword.arg in parameters and parameters.index(keyword.arg) >= len(call.args) for keyword in call.keywords if keyword.arg)
+    written = not spread and known and len(call.args) <= len(parameters)
+    level = len(name) - len(name.lstrip("."))
+    if len(parameters) > 2:
+        at = given(4)
+        plain = at is None or isinstance(at, ast.Constant) and type(at.value) is int and at.value == 0
+        return (name if written and plain else False) if is_module(name) else None
+    if not level:
+        return (name if written else False) if is_module(name) else None
+    rest = name[level:]
+    if rest and not is_module(rest):
+        return None
+    package = text(given(1)) if written and given(1) is not None else None
+    bits = package.rsplit(".", level - 1) if package else []
+    if len(bits) < level or not is_module(bits[0]):
+        return False
+    return f"{bits[0]}.{rest}" if rest else bits[0]
 
 class Facts:
     def __init__(self):
@@ -1184,10 +1223,14 @@ class Facts:
             return
         if isinstance(node, ast.Call):
             parts = dotted_parts(node.func)
+            # What it imports where it is `__import__`, and where it is `importlib.import_module`, as far as it writes that.
+            by_name = {key: said for key, said in (("as_import", imported_by_name(node, ("name", "globals", "locals", "fromlist", "level"))),
+                                                   ("as_import_module", imported_by_name(node, ("name", "package")))) if said is not None}
             self.calls.append({
                 "line": node.lineno, "col": node.col_offset, "callee": segment(node.func), "parts": parts,
                 "text": node.args[0].value if len(node.args) == 1 and not node.keywords and isinstance(node.args[0], ast.Constant)
                 and isinstance(node.args[0].value, str) and not any(c == "\ufffd" or "\ud800" <= c <= "\udfff" for c in node.args[0].value) else None,
+                **by_name,
                 **self.resolution(parts, first_name(node.func), (node.lineno, node.col_offset)),
             })
         if isinstance(node, ast.Lambda):

@@ -730,6 +730,11 @@ def names_compared(base: pathlib.Path, seed: int, count: int, python: str, envir
 # What the comparison lets pass beside what it is asked, each as a project Python runs: silent as the evaluator reads it, and red where the
 # evaluator is broken in that very shape. For each, what a break puts in place of which of its methods.
 LETS_PASS = {
+    # `lib` has no `db` yet in what `lib.db` loads: what is half run is `lib.db`, and it is on a cycle by the read of it (bugs 0884 and
+    # 0979). Nothing here changes itself as it runs. Broken: the cycle not told.
+    "a submodule its package has not got yet": (
+        {"lib/__init__.py": "from . import db\n", "lib/db/__init__.py": "from . import late\n", "lib/db/late.py": "import lib.db\nHELD = lib.db\n"},
+        {}, ("Cycles", "one", lambda *_: ([set()], False, None))),
     # A name that a `*` import gives when all has run, and not while what it takes from runs: only the `__getattr__` may give it then, and
     # it raises (bug 0935). Broken: said to be so of a module that has no `__getattr__`, where nothing gives it.
     "what only a `__getattr__` may give, beside a `*`": (
@@ -737,6 +742,26 @@ LETS_PASS = {
          "pkg/db.py": "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from .util import X\n"},
         {"pkg/util.py": "from .db import *\n"}, ("Project", "bound_taken", lambda *_: "served")),
 }
+
+
+def refused_too_many(refused: int, projects: int, written: bool, recorded: int):
+    """Why the projects that Python refuses to load where no cycle is written are too many, if they are. Code that Python cannot import
+    is not judged (ADR-026), so such a project is not compared with Python's run; but a missed cycle looks the same. A written seed makes
+    the same projects every time, so their number is the one recorded beside the seed and any other is a change in what is read; a drawn
+    seed may meet a few, one project in `REFUSED_SHARE` at most."""
+    if written and refused != recorded:
+        return (f"{refused} projects of the written seed are ones Python refuses to load where no cycle is written, and {recorded} is recorded "
+                "beside the seed (--refused): a cycle is missed, or the number is to be recorded again with why")
+    if not written and refused * REFUSED_SHARE > projects:
+        return f"more than one project in {REFUSED_SHARE} is one Python refuses to load where no cycle is written: the evaluator misses cycles"
+    return None
+
+
+def refused_is_told() -> list:
+    """Where the limit on refused projects does not fail as it is to: said before anything is compared, so that it is never a line that
+    cannot go red."""
+    wanted = [((0, 80, True, 0), False), ((1, 80, True, 0), True), ((0, 80, True, 1), True), ((4, 80, False, 0), False), ((5, 80, False, 0), True)]
+    return [f"the limit on refused projects answers {not fails} for {asked}" for asked, fails in wanted if bool(refused_too_many(*asked)) != fails]
 
 
 def lets_pass(base: pathlib.Path, python: str, environment: dict, oracle: str, driver: str) -> list:
@@ -773,6 +798,7 @@ def main() -> int:
     parser.add_argument("--projects", type=int, default=80)
     parser.add_argument("--rules", type=int, default=6)
     parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--refused", type=int, default=0, help="with --seed: how many of its projects Python refuses to load where no cycle is written")
     parser.add_argument("--only-names", action="store_true", help="while iterating: the projects of calls and reads alone")
     parser.add_argument("--only-elements", action="store_true", help="while iterating: those of handlers, variables and comments alone")
     parser.add_argument("--number", type=int, action="append", default=[], help="while iterating: this project of the seed alone (repeatable)")
@@ -786,6 +812,7 @@ def main() -> int:
     failures, counted = [], collections.Counter()
     with tempfile.TemporaryDirectory(prefix="eess-py-random-") as tmp:
         base = (args.keep or pathlib.Path(tmp)).resolve()
+        failures += refused_is_told()
         failures += lets_pass(pathlib.Path(tmp).resolve(), args.python, environment, oracle, driver)
         projects = [] if args.only_names or args.only_elements else [Made(base / str(n), f"{seed}-{n}", args.rules) for n in args.number or range(args.projects)]
 
@@ -897,8 +924,9 @@ def main() -> int:
     # run, and the source as written holds no cycle through it, is not compared with Python's run of it. By Python's own answer alone,
     # and seldom: more than one project in twenty would be the evaluator missing cycles, not the projects.
     print(f"  {counted['refused']} of {args.projects} projects hold a module that Python refuses to load half run where no cycle is written: not compared with Python there")
-    if counted["refused"] * REFUSED_SHARE > args.projects:
-        print(f"  more than one project in {REFUSED_SHARE} is one Python refuses to load where no cycle is written: the evaluator misses cycles")
+    too_many = refused_too_many(counted["refused"], args.projects, args.seed is not None, args.refused)
+    if too_many:
+        print("  " + too_many)
         return 1
     if counted["red"] * 4 < counted["rules"]:
         print("  fewer than one rule in four is red: the projects say too little")

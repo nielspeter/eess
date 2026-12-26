@@ -1,0 +1,32 @@
+"""A module's name written out, given to what imports by name, with more beside it (ADR-026 clause 3)."""
+import importlib
+from importlib import import_module as load
+
+NAME, LEVEL, MORE = "os", 1, ("os",)
+
+a = __import__("subprocess", globals(), locals(), [], 0)
+b = __import__("PIL", fromlist=["Image"])
+c = __import__(name="xml.dom", level=0)
+d = __import__("near", globals(), locals(), [], 1)
+e = __import__("near", level=LEVEL)
+f = __import__("os", *MORE)
+g = __import__("os", name="os")
+h = __import__("os", None, None, (), 0, 0)
+i = __import__("no module")
+j = __import__(".os")
+k = __import__(NAME, fromlist=["path"])
+l = importlib.import_module("subprocess", None)
+m = importlib.import_module(name="subprocess")
+n = importlib.import_module(".management", "app.core")
+o = importlib.import_module("..management", "app.core")
+p = importlib.import_module("...management", "app.core")
+q = importlib.import_module(".", "app.core")
+r = importlib.import_module(".management", NAME)
+s = importlib.import_module(".management")
+t = importlib.import_module(package="app", name=".management")
+u = load("xml.dom", package=NAME)
+v = importlib.import_module("os", "app", "more")
+w = importlib.import_module(".not a name", "app")
+x = importlib.__import__("subprocess", {})
+y = importlib.import_module(NAME, "app")
+z = importlib.import_module("os", **{})

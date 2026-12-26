@@ -161,11 +161,35 @@ pub struct Call {
     /// Its argument, where that is one text given by its place, and nothing else is given:
     /// `a.b` of `import_module("a.b")`.
     pub text: Option<String>,
+    /// What it imports where it is `__import__`, as far as it writes that ([`ByName`]); none where the name is not written out.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub as_import: Option<ByName>,
+    /// The same where it is `importlib.import_module`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub as_import_module: Option<ByName>,
     /// Whether it is a decorator that is a name alone (`@lru_cache`), at that name: Python calls it with what it decorates.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub decorator: bool,
     #[serde(flatten)]
     pub resolved: Resolution,
+}
+
+/// What a call that imports a module by its name imports, where the name is a text written out: the module, where the call writes
+/// all that Python reads it from; or that it does not (a relative name whose package is not a text, a `level` that is not `0`, a `*`
+/// among what it is given). A name that is computed is none of this: the source does not say it (ADR-026 clause 7).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ByName {
+    Module(String),
+    Unwritten,
+}
+
+impl Serialize for ByName {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            ByName::Module(name) => serializer.serialize_str(name),
+            ByName::Unwritten => serializer.serialize_bool(false),
+        }
+    }
 }
 
 pub(crate) use crate::scopes::Binder;
@@ -1139,6 +1163,8 @@ impl<'a> Visitor<'a> for Collector<'_> {
                 callee: self.text(call.func.range()),
                 parts,
                 text: lone_text(call),
+                as_import: by_name(call, &["name", "globals", "locals", "fromlist", "level"]),
+                as_import_module: by_name(call, &["name", "package"]),
                 decorator: false,
                 resolved,
             };
@@ -1184,6 +1210,8 @@ impl Collector<'_> {
             callee: self.text(expr.range()),
             parts: Some(parts),
             text: None,
+            as_import: None,
+            as_import_module: None,
             decorator: true,
             resolved,
         };
@@ -1263,6 +1291,71 @@ fn lone_text(call: &ExprCall) -> Option<String> {
     match (&*call.arguments.args, &*call.arguments.keywords) {
         ([text], []) => text_of(text),
         _ => None,
+    }
+}
+
+/// What `call` imports by the name it is given, read as a call of a function whose parameters are `parameters`: `__import__`'s
+/// (`name`, `globals`, `locals`, `fromlist`, `level`) or `importlib.import_module`'s (`name`, `package`). None where the name is no
+/// text written out, or is no module's name.
+fn by_name(call: &ExprCall, parameters: &[&str]) -> Option<ByName> {
+    let (args, keywords) = (&*call.arguments.args, &*call.arguments.keywords);
+    let named = |name: &str| {
+        let mut given = keywords.iter();
+        given.find(|keyword| keyword.arg.as_ref().is_some_and(|arg| arg.as_str() == name))
+    };
+    let given = |at: usize| {
+        let by_name = parameters.get(at).and_then(|name| named(name));
+        args.get(at).or(by_name.map(|keyword| &keyword.value))
+    };
+    let name = text_of(given(0)?)?;
+    let spread = args.iter().any(Expr::is_starred_expr) || keywords.iter().any(|k| k.arg.is_none());
+    let known = keywords.iter().all(|keyword| {
+        let at = parameters.iter().position(|name| {
+            let arg = keyword.arg.as_ref();
+            arg.is_some_and(|arg| arg.as_str() == *name)
+        });
+        // One given by its place too is given twice, which Python refuses.
+        at.is_some_and(|at| at >= args.len())
+    });
+    let written = !spread && known && args.len() <= parameters.len();
+    let level = name.len() - name.trim_start_matches('.').len();
+    let of = |written: bool, name: String| match written {
+        true => ByName::Module(name),
+        false => ByName::Unwritten,
+    };
+    if parameters.len() > 2 {
+        // `__import__`: a name with dots before it is no module's, and a `level` moves it under the package of the caller.
+        let plain = given(4).is_none_or(is_zero);
+        return crate::resolve::is_dotted(&name).then(|| of(written && plain, name));
+    }
+    if level == 0 {
+        return crate::resolve::is_dotted(&name).then(|| of(written, name));
+    }
+    // A relative name is read from the package, as `importlib.util.resolve_name` reads it.
+    let rest = name.get(level..).unwrap_or_default();
+    if !rest.is_empty() && !crate::resolve::is_dotted(rest) {
+        return None;
+    }
+    let package = given(1).and_then(text_of).filter(|_| written);
+    let base = package.as_deref().and_then(|package| {
+        let parts: Vec<&str> = package.rsplitn(level, '.').collect();
+        let base = parts.last().filter(|base| crate::resolve::is_dotted(base));
+        base.copied().filter(|_| parts.len() == level)
+    });
+    Some(match base {
+        Some(base) if rest.is_empty() => ByName::Module(base.to_owned()),
+        Some(base) => ByName::Module(format!("{base}.{rest}")),
+        None => ByName::Unwritten,
+    })
+}
+
+/// Whether `expr` is the number `0`, written out.
+fn is_zero(expr: &Expr) -> bool {
+    match expr {
+        Expr::NumberLiteral(number) => {
+            matches!(&number.value, ruff_python_ast::Number::Int(int) if int.as_u64() == Some(0))
+        }
+        _ => false,
     }
 }
 

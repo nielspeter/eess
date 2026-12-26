@@ -1062,7 +1062,12 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   `=` or an annotated assignment binds at module level or in a class's scope (a class inside a
   function too); a target in parentheses (`(x): int = 1`) has no annotation, as CPython keeps none;
 - `calls`: `line`, `col`, `callee`, `parts` (the callee's names when it is a dotted name), `text` (its
-  argument, where it is given one text by its place and nothing else), `decorator: true` for one that Python makes of a decorator
+  argument, where it is given one text by its place and nothing else), `as_import` and `as_import_module` (what it imports by the name
+  it is given, read as `__import__(name, globals, locals, fromlist, level)` and as `importlib.import_module(name, package)`, each only
+  where the name is a text written out that is a module's name: the module, where the call writes all that Python reads it from, with no
+  `level` or a `level` of `0`, an absolute name, or a relative name and its package as a text, resolved as `importlib.util.resolve_name`
+  does; `false` where it does not: a `level` that is no literal `0`, a relative name whose package is no text, a `*` among what it is given,
+  a parameter given twice, one it has not), `decorator: true` for one that Python makes of a decorator
   that is a name alone, and its resolution, in source order;
 - `references`: `line`, `col`, `name`, `parts`, and its resolution, each name or dotted name loaded,
   taken whole, and each augmented assignment's target (`os.environ |= …` reads `os.environ`), in
@@ -1286,9 +1291,10 @@ puts under another in `sys.modules` (`from os import path`) is named as that mod
 project.
 
 A call of `importlib.import_module`, `importlib.__import__` or `__import__` (by whatever name, as `notCall` reads it below: an assignment's, or one a module of the project hands on) that is
-given one text, and nothing else, where that is a module's name, imports it as `import` does, for each of the three
-conditions; any other read of one of them, a call given a name that is computed among them, is passed over: no import, no finding and
-no cause, for the source is judged as it is written ([ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 7).
+given a module's name as a text written out imports it as `import` does, for each of the three conditions, whatever else it is given,
+where the call writes all that Python reads the module from (the fact `as_import` or `as_import_module`, by which of them it is for
+certain); where it writes the name and not the rest, what it imports is not known, a cause. A call given a name that is computed, and a
+read that hands one of them on, are passed over: no import, no finding and no cause, for the source is judged as it is written ([ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 7).
 
 `beFreeOfCycles` asks of each module selected whether an import of it leads back to it, through the project's files,
 selected or not, each the file it is by whatever path it is reached. An import leads to what it **depends on**, which is the one
@@ -1409,10 +1415,11 @@ clause 7): a path replaced, appended to or inserted into, one changed through `g
 `*` import gives are the source as it stands, and the package's modules are those its folder holds.
 
 A set's `rules.json` may name, in `rewritten_at_run_time`, the files of its fixture that change at run time what an import means, each by its
-path under `fixture/` with what it does. The recorder runs every import of a fixture by Python and stops where Python did otherwise than the
-evaluator reads; of an import that such a file makes, is found as, lies under or leads Python through, Python's run says nothing of the
-source as written, so it is counted as not compared and printed. A name that is no file of the fixture, and one that took no import out of
-the comparison, stops the recording.
+path under `fixture/` with what it does. The recorder runs every import of a fixture by Python, compares each with the reading, and stops where Python did otherwise than the
+evaluator reads; but where such a file makes the import, is found as it, lies over it or over the importing file, or is one Python ran
+for it, the difference is what that file does, and it is counted as excused. An import Python ran as it is read is counted as any other.
+A name that is no file of the fixture, and one that excused no difference on any Python of the recording, stop it. `cases.json` holds,
+in `compared`, for each Python: the imports that `bound` a module or `raised` as read, those `skipped`, and those `excused`.
 
 An import is resolved under every order of the roots that loads its own file as the module it is (the
 host sends the roots in one order, and a runner may put any first): one answer is the answer, two

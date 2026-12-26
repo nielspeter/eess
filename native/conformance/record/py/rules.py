@@ -831,6 +831,9 @@ OF_AN_OBJECT = "of an object"
 SERVED = {"listed": YES, "served": UNKNOWN}
 OWNERS = {"stdlib": "stdlib", "thirdParty": "third-party"}
 # The functions that import the module of a name given alone, as `import` does.
+# Why a call that writes a module's name out imports what is not known.
+UNWRITTEN = ("it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, "
+             "or a level")
 IMPORTS_BY_NAME = {"importlib.import_module", "importlib.__import__", "__import__", "builtins.__import__", "__builtins__.__import__"}
 # What Python gives every module, whatever its source binds (`dir(types.ModuleType)` and what the import
 # system sets; a package's `__path__` among it).
@@ -1836,14 +1839,18 @@ class Project:
             if said:
                 yield said
         for read, row in self.by_name(file, facts, own):
-            said = self.said(only, targets, row, file, own, missing)
+            said = self.said(only, targets, row, file, own, missing) if row else (
+                read["line"], f"what `{as_called(read)}` imports is not known: {UNWRITTEN}; write an import statement, or leave this module out of the "
+                              "rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports", True)
             if said:
                 yield said
 
     def by_name(self, file: str, facts: dict, own):
-        """Each call of what imports a module by name when it runs that is given one module's name, written out, and nothing else: the read,
-        asked as `notCall` asks it, with the import it makes, as a row of the facts. One given a name that is computed is passed over, as
-        every other read of such a function is: the source is judged as it is written (ADR-026)."""
+        """Each call of what imports a module by name when it runs that is given a module's name, written out: the read, asked as `notCall`
+        asks it, with the import it makes, as a row of the facts, where the call writes all that Python reads the module from (`__import__`
+        with no `level` or `0`; `import_module` with an absolute name, or a relative one and its package as a text), and with no row where
+        it does not, which is not known. One given a name that is computed is passed over, as every read that hands such a function on is:
+        the source is judged as it is written (ADR-026 clause 7)."""
         # One that a name of the module is assigned, by a statement on its line, is followed wherever that name is read; a `:=`
         # hands it on besides.
         given_on = {alias["reference"] for alias in facts["aliases"] for each in facts["variables"]
@@ -1851,14 +1858,19 @@ class Project:
         for at, read in enumerate(facts["references"]):
             if at in given_on or not self.may_import(read, facts, file, own):
                 continue
-            if self.asks(read, file, own, sorted(IMPORTS_BY_NAME), False)[0] is not True:
+            calls = [call for call in facts["calls"] if (call["line"], call["col"], call["parts"]) == (read["line"], read["col"], read["parts"])]
+            if not calls:
                 continue
-            given = [call["text"] for call in facts["calls"] if (call["line"], call["col"], call["parts"]) == (read["line"], read["col"], read["parts"])]
-            if not (given and given[0] and dotted(given[0])):
+            # Which of them it is, for certain: each reads what it is given in its own way.
+            module = self.asks(read, file, own, ["importlib.import_module"], False)[0] is True
+            if not module and self.asks(read, file, own, sorted(IMPORTS_BY_NAME - {"importlib.import_module"}), False)[0] is not True:
                 continue
-            yield read, {"line": read["line"], "kind": "import", "module": given[0], "level": 0, "name": None, "asname": None, "lazy": False,
+            named = calls[0].get("as_import_module" if module else "as_import")
+            if named is None:
+                continue
+            yield read, {"line": read["line"], "kind": "import", "module": named, "level": 0, "name": None, "asname": None, "lazy": False,
                          "eager": True, "type_checking": False, "try_import_error": False, "function": False,
-                         "call": f'{as_called(read)}("{given[0]}")', "scope": read["scope"]}
+                         "call": f'{as_called(read)}("{named}")', "scope": read["scope"]} if named else None
 
     def may_import(self, read: dict, facts: dict, file: str, own) -> bool:
         """Whether a read is worth asking: one of no such last name is one only where another name, a `*` import or a module
@@ -2511,14 +2523,23 @@ class Cycles:
         rows = [(None, row) for row in facts["imports"] if row["level"] or row["module"] != "__future__"]
         for read, row in [*rows, *project.by_name(path, facts, own)]:
             # What is imported for type checking alone never runs.
-            if row["type_checking"]:
+            if row and row["type_checking"]:
                 continue
             later = in_a_function(facts["scopes"], read["scope"]) if read else row["function"] or row["lazy"] or self.lazy(facts, row, own, path)
             if later and self.deferred:
                 continue
             line = read["line"] if read else row["line"]
             link = {"file": at, "element": own or at, "line": line, "later": later}
-            link |= {"written": as_written(row)} | self.depends(row, path, own)
+            if row is None:
+                link |= {"ways": [set()], "any": True, "written": as_called(read),
+                         "why": f"what `{as_called(read)}` imports is not known: {UNWRITTEN}, and a cycle goes through every "
+                                "module of the project, the rule's or not; write an import statement"
+                                + (", or ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every import made in a function" if later else
+                                   "; where it cannot be one, make it in a function, whose imports this rule leaves out" if self.deferred else
+                                   "; where it cannot be one, make it in a function, and ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every "
+                                   "import made in one")}
+            else:
+                link |= {"written": as_written(row)} | self.depends(row, path, own)
             if link["any"] or any(link["ways"]):
                 node["links"].append(link)
         self.reads_through(node, facts, path, own, at)
@@ -4196,7 +4217,8 @@ def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Read
         own, _ = module_name(pathlib.Path(file), project.roots)
         code = os.path.realpath(file)
         for _, row in [*((None, row) for row in read["imports"]), *project.by_name(file, read, own)]:
-            if row["module"] == "__future__" and not row["level"] or row["type_checking"]:
+            if row is None or row["module"] == "__future__" and not row["level"] or row["type_checking"]:
+                any_to |= {code} if row is None else set()
                 continue
             named = project.things(project.located(row, file, own), reading, file)
             ways, any_, _ = cycles.one(named, row["name"] == "*", file, "")
@@ -4229,11 +4251,14 @@ def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Read
         counted["half"] += 1
         counted["submodule"] += under
         met = closure(to, real) if real in to else {real}
-        # What a file that changes itself as it runs leads to is not read (ADR-026): the case set names each such file.
-        rewritten = (met | {real}) & set(outside)
-        for each in rewritten:
-            outside[each] += 1
-        if real not in met and not (met | {real}) & any_to and not rewritten:
+        if real not in met and not (met | {real}) & any_to:
+            # What a file that changes itself as it runs leads to is not read (ADR-026): the case set names each such file.
+            rewritten = (met | {real}) & set(outside)
+            for each in rewritten:
+                outside[each] += 1
+            if rewritten:
+                counted["excused"] += 1
+                continue
             wrong.append(f"{name}, the roots {[os.path.basename(root) for root in order]}: Python finds `{half}` only partly run, and no cycle goes through it")
     return wrong, counted
 
@@ -4246,10 +4271,10 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
     and how many were `skipped`: what they import raised as it ran, or their own package did.
 
     `outside`: the files of the fixture that change at run time what an import means, which the case set names
-    (`rewritten_at_run_time`), each by its real path with how many imports it took out of this comparison. The source is
-    judged as it is written (ADR-026), so of an import that such a file makes, is found as, lies under or leads Python
-    through, and of one made in a package of such a file, Python's run says nothing of the reading: it is counted as
-    `as written`, and not compared.
+    (`rewritten_at_run_time`), each by its real path with how many differences it excused. Every import is compared. The
+    source is judged as it is written (ADR-026), so where Python ran an import otherwise than it is read, and such a file
+    makes the import, is found as it, lies over it or is one Python ran for it, the difference is what that file does: it
+    is counted as `excused`, and no fault. An import that Python ran as it is read is counted as any other.
 
     `refused`: where a list is given, it takes each module that Python does not load for a module only partly run while the
     evaluator reads no cycle through it, and the recording goes on: code that Python cannot import is not judged (ADR-026),
@@ -4305,78 +4330,88 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
                        *(found["path"] for found in map(reading.find, [*over, *above]) if found["found"] == "file"),
                        *ran.get("took", []), *ran.get("held", []), *ran.get("bound", {}).values()]
             rewritten = {os.path.realpath(each) for each in through if each} & set(outside)
-            if rewritten:
+
+            def differs(file=file, row=row, answer=answer, own=own, written=written, ran=ran, named=named, things=things, over=over) -> list:
+                """Where Python ran this import otherwise than it is read, in words."""
+                said: list = []
+                counted["raised" if "raised" in ran else "bound"] += 1
+                # Not known, and said so: what is no module, and what a package that sets its own path may hold.
+                open_ = any("places" not in thing or thing["replaced"] for thing in things)
+                # What an installed package that extends its path holds elsewhere is not read, which is a limit the plan states.
+                over = [reading.find(name) for name in over if name in reading.finds]
+                over = [each for each in over if each["found"] == "file" and each["package"]]
+                if any(project.place(each["path"], False)["owner"] != "project" and project.path_use(each, reading.finds) != own_path.READS for each in over):
+                    counted["skipped"] += 1
+                    return said
+                at = f"{pathlib.Path(file).relative_to(fixture)}:{row['line']} `{written}`, the roots {[str(r.relative_to(fixture)) for r in order]}"
+                if "raised" in ran:
+                    # What is not the project's is not read for what it binds.
+                    plain = answer["found"] == "file" and not answer["package"] and row["name"] is not None
+                    held = project.bound(answer, row["name"], reading, (None, row["line"])) if plain and row["name"] != "*" else None
+                    read = project.source_of(answer) if plain else None
+                    # What only the module's `__getattr__` may give, as the reading itself was told of it, and as Python then asked it (bug 0935).
+                    running = (None if row["function"] else os.path.realpath(file), row["line"])
+                    served = plain and ran["asked"] and row["name"] != "*" and project.bound_taken(answer, row["name"], reading, running) in SERVED
+                    own = read is not None and any(s["name"] == row["name"] and {"assigned", "imported"} & set(s["flags"]) for s in read["scopes"]["symbols"])
+                    holds_none = answer["found"] in ("builtin", "frozen", "stdlib") or (
+                        # `*` of a plain module names the module alone: what raises is a name its `__all__` lists and it lacks.
+                        # What only a `__getattr__` may give, what a module whose source is not read binds, and what a `*` import gives
+                        # it (which a cycle of the imports may not have given yet) are limits the plan states. A name it binds by its own
+                        # statements only on some ways, or not known, is read as not known since bugs 0840 and 0841.
+                        plain and (row["name"] == "*" or served or held == UNKNOWN and read is None or held == YES and not own
+                                   # Only where the `*` source binds it on every way: else it is read as not known (bug 0840).
+                                   and project.bound_taken(answer, row["name"], reading, (None, row["line"])) == YES))
+                    # A module that takes itself from its package, which has not bound it yet, imports no other.
+                    itself = row["name"] == "*" and any(own in thing.get("names", ()) for thing in named["others"])
+                    counted["served"] += served
+                    if not open_ and not holds_none and not itself:
+                        said.append(f"{at}: Python raises {ran['raised']}, and it is read as {things}")
+                    return said
+                if named["module"].get("empty"):
+                    return said
+                if "unplaced" in named["module"]:
+                    # A package that sets its own path is declined by that name, whatever Python finds there; and one a zip archive on
+                    # the path may hold, which eess-py does not read (bug 0844).
+                    why = named["module"]["why"]
+                    if "its own `__path__`" in why or "on the path is a file" in why:
+                        return said
+                    # A relative import of a module that sets its own `__package__` is not known, a cause, whatever Python takes (bug 0843).
+                    if why.startswith("this module sets its own `__package__`"):
+                        return said
+                    said.append(f"{at}: Python runs it, and it is read as {named['module']}")
+                    return said
+                # The module itself is what `import m` binds; a submodule is what a `from` import of one does.
+                may = [each for thing in things for each in thing.get("may", [])]
+                files = {place["file"] for thing in [*things, *may] for place in thing.get("places", [])}
+                under = {name: path for name, path in ran["bound"].items() if row["name"] is None or name.startswith(answer["module"] + ".")}
+                # Where a package sets its own path another file may be found first, and the reading says so.
+                for name, path in () if any(thing.get("replaced") or thing.get("spans") for thing in things) else under.items():
+                    known = {n for thing in [*things, *may] for n in thing.get("names", [])} | {thing["perhaps"] for thing in things if "perhaps" in thing}
+                    fixture_file = path and pathlib.Path(path).is_relative_to(fixture)
+                    if (fixture_file and os.path.realpath(path) not in files) or name not in known and answer["found"] != "stdlib":
+                        said.append(f"{at}: Python binds {name} (`{path}`), and it is read as {things}")
+                # What a cycle goes by: the file each import took, and no other that is said to be certain.
+                cycles = Cycles(project)
+                ways, any_, _ = cycles.one(named, row["name"] == "*", file, as_written(row))
+                taken = lambda paths: {cycles.code(place) for path in paths if path for place in [project.place(path, False)] if place["owner"] == "project"}  # noqa: E731
+                real, held = taken(ran["took"]), taken(ran.get("held", []))
+                sure, may = set.intersection(*ways), set().union(*ways)
+                moved = any(thing.get("replaced") or thing.get("spans") for thing in things)
+                if not moved and (not any_ and not real <= may or not sure <= real | held):
+                    said.append(f"{at}: Python takes {sorted(real)}, and it is read to depend on {sorted(sure)} for certain, and one way or another on {sorted(may)}")
+                if named["alone"] and not under and not open_:
+                    said.append(f"{at}: Python binds no submodule, and it is read as one alone: {things}")
+                return said
+
+            said = differs()
+            # The source is judged as it is written: where Python ran an import otherwise and a file that changes itself as it runs is
+            # on its way, that is what the file does, and it is counted, not a fault.
+            if said and rewritten:
+                counted["excused"] += 1
                 for each in rewritten:
                     outside[each] += 1
-                counted["as written"] += 1
-                continue
-            counted["raised" if "raised" in ran else "bound"] += 1
-            # Not known, and said so: what is no module, and what a package that sets its own path may hold.
-            open_ = any("places" not in thing or thing["replaced"] for thing in things)
-            # What an installed package that extends its path holds elsewhere is not read, which is a limit the plan states.
-            over = [reading.find(name) for name in over if name in reading.finds]
-            over = [each for each in over if each["found"] == "file" and each["package"]]
-            if any(project.place(each["path"], False)["owner"] != "project" and project.path_use(each, reading.finds) != own_path.READS for each in over):
-                counted["skipped"] += 1
-                continue
-            at = f"{pathlib.Path(file).relative_to(fixture)}:{row['line']} `{written}`, the roots {[str(r.relative_to(fixture)) for r in order]}"
-            if "raised" in ran:
-                # What is not the project's is not read for what it binds.
-                plain = answer["found"] == "file" and not answer["package"] and row["name"] is not None
-                held = project.bound(answer, row["name"], reading, (None, row["line"])) if plain and row["name"] != "*" else None
-                read = project.source_of(answer) if plain else None
-                # What only the module's `__getattr__` may give, as the reading itself was told of it, and as Python then asked it (bug 0935).
-                running = (None if row["function"] else os.path.realpath(file), row["line"])
-                served = plain and ran["asked"] and row["name"] != "*" and project.bound_taken(answer, row["name"], reading, running) in SERVED
-                own = read is not None and any(s["name"] == row["name"] and {"assigned", "imported"} & set(s["flags"]) for s in read["scopes"]["symbols"])
-                holds_none = answer["found"] in ("builtin", "frozen", "stdlib") or (
-                    # `*` of a plain module names the module alone: what raises is a name its `__all__` lists and it lacks.
-                    # What only a `__getattr__` may give, what a module whose source is not read binds, and what a `*` import gives
-                    # it (which a cycle of the imports may not have given yet) are limits the plan states. A name it binds by its own
-                    # statements only on some ways, or not known, is read as not known since bugs 0840 and 0841.
-                    plain and (row["name"] == "*" or served or held == UNKNOWN and read is None or held == YES and not own
-                               # Only where the `*` source binds it on every way: else it is read as not known (bug 0840).
-                               and project.bound_taken(answer, row["name"], reading, (None, row["line"])) == YES))
-                # A module that takes itself from its package, which has not bound it yet, imports no other.
-                itself = row["name"] == "*" and any(own in thing.get("names", ()) for thing in named["others"])
-                counted["served"] += served
-                if not open_ and not holds_none and not itself:
-                    wrong.append(f"{at}: Python raises {ran['raised']}, and it is read as {things}")
-                continue
-            if named["module"].get("empty"):
-                continue
-            if "unplaced" in named["module"]:
-                # A package that sets its own path is declined by that name, whatever Python finds there; and one a zip archive on
-                # the path may hold, which eess-py does not read (bug 0844).
-                why = named["module"]["why"]
-                if "its own `__path__`" in why or "on the path is a file" in why:
-                    continue
-                # A relative import of a module that sets its own `__package__` is not known, a cause, whatever Python takes (bug 0843).
-                if why.startswith("this module sets its own `__package__`"):
-                    continue
-                wrong.append(f"{at}: Python runs it, and it is read as {named['module']}")
-                continue
-            # The module itself is what `import m` binds; a submodule is what a `from` import of one does.
-            may = [each for thing in things for each in thing.get("may", [])]
-            files = {place["file"] for thing in [*things, *may] for place in thing.get("places", [])}
-            under = {name: path for name, path in ran["bound"].items() if row["name"] is None or name.startswith(answer["module"] + ".")}
-            # Where a package sets its own path another file may be found first, and the reading says so.
-            for name, path in () if any(thing.get("replaced") or thing.get("spans") for thing in things) else under.items():
-                known = {n for thing in [*things, *may] for n in thing.get("names", [])} | {thing["perhaps"] for thing in things if "perhaps" in thing}
-                fixture_file = path and pathlib.Path(path).is_relative_to(fixture)
-                if (fixture_file and os.path.realpath(path) not in files) or name not in known and answer["found"] != "stdlib":
-                    wrong.append(f"{at}: Python binds {name} (`{path}`), and it is read as {things}")
-            # What a cycle goes by: the file each import took, and no other that is said to be certain.
-            cycles = Cycles(project)
-            ways, any_, _ = cycles.one(named, row["name"] == "*", file, as_written(row))
-            taken = lambda paths: {cycles.code(place) for path in paths if path for place in [project.place(path, False)] if place["owner"] == "project"}  # noqa: E731
-            real, held = taken(ran["took"]), taken(ran.get("held", []))
-            sure, may = set.intersection(*ways), set().union(*ways)
-            moved = any(thing.get("replaced") or thing.get("spans") for thing in things)
-            if not moved and (not any_ and not real <= may or not sure <= real | held):
-                wrong.append(f"{at}: Python takes {sorted(real)}, and it is read to depend on {sorted(sure)} for certain, and one way or another on {sorted(may)}")
-            if named["alone"] and not under and not open_:
-                wrong.append(f"{at}: Python binds no submodule, and it is read as one alone: {things}")
+            else:
+                wrong += said
     if wrong:
         raise SystemExit(f"{len(wrong)} imports Python runs otherwise than the evaluator reads them:\n" + "\n".join(wrong))
     return counted
@@ -4860,7 +4895,7 @@ def main() -> None:
     answers, full = {}, {}
     # The files that change at run time what an import means, each with what it does: outside what eess-py judges (ADR-026).
     rewritten = held.get("rewritten_at_run_time", {})
-    took_out, compared = set(), False
+    took_out, compared, compared_as = set(), False, {}
     missing = sorted(path for path in rewritten if not (fixture / path).is_file())
     if missing:
         sys.exit(f"{', '.join(missing)}: `rewritten_at_run_time` names no file of the fixture")
@@ -4915,16 +4950,20 @@ def main() -> None:
             if not all(has[what] for what in ("hinted", "bare", "enumerations", "declared")):
                 sys.exit(f"{folder.name} · {minor}: Python has no name of some kind, and so said nothing of it")
         print(f"{folder.name} · {minor}: run by Python as the evaluator reads them, {ran['bound']} imports bound a module, "
-              f"{ran['raised']} raised, {ran['skipped']} skipped, {ran['as written']} not compared: a file that changes itself as it runs is on their way")
+              f"{ran['raised']} raised, {ran['skipped']} skipped; {ran['excused']} that Python ran otherwise are excused: a file that changes itself as it runs is on their way")
+        compared_as[minor] = {key: ran[key] for key in ("bound", "raised", "skipped", "excused")}
         took_out |= {path for path in rewritten if outside[os.path.realpath(fixture / path)]}
         compared = compared or bool(ran)
         if ran and not ran["bound"]:
             sys.exit(f"{folder.name} · {minor}: no import bound a module, so Python said nothing of what the evaluator reads")
     # What one Python runs otherwise, another may not reach: an entry is idle where no Python of the recording needs it.
     idle = sorted(set(rewritten) - took_out)
-    if idle and compared:
-        sys.exit(f"{folder.name}: {', '.join(idle)}: named in `rewritten_at_run_time`, and no import was left out of any Python's run for it; "
-                 "take the entry out")
+    if idle and compared and len(pythons) == 1:
+        # One Python alone does not say that no other needs it: said, and the recording goes on, for no set is kept from one.
+        print(f"{folder.name}: {', '.join(idle)}: excused nothing on this Python; a recording with every Python says whether any needs it")
+    elif idle and compared:
+        sys.exit(f"{folder.name}: {', '.join(idle)}: named in `rewritten_at_run_time`, and it excused no import that any Python ran otherwise than "
+                 "it is read; take the entry out")
     doc = {
         "schema": "eess-py-rules/1",
         "oracle": "CPython's `compile` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
@@ -4932,6 +4971,9 @@ def main() -> None:
         "pythons": full,
         "inputs": {"rules.json": sha256((folder / "rules.json").read_bytes()), "fixture": tree_digest(fixture)},
         "rules": [case["name"] for case in rules],
+        # How Python's own run of the fixture's imports compared with the reading, on each Python: those that bound a module or raised as
+        # read, those not asked, and those that ran otherwise and are excused by a file of `rewritten_at_run_time`.
+        "compared": compared_as,
         "answers": answers,
     }
     (folder / "cases.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

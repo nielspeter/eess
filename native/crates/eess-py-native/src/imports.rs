@@ -11,7 +11,7 @@ use eess_kernel::glob::Glob;
 use eess_kernel::words::Words;
 
 use crate::defined::{Unchecked, declared_module, expired, found_of, no_module, perhaps_a_module};
-use crate::facts::{Call, Facts, Import, ImportContext, ImportKind, Reference};
+use crate::facts::{ByName, Call, Facts, Import, ImportContext, ImportKind, Reference};
 use crate::globs;
 use crate::modules::{
     Asked, Borne, Dependency, INSTALL_OR_CORRECT, Module, Modules, Named, Place, Settled, Thing,
@@ -19,7 +19,7 @@ use crate::modules::{
 };
 use crate::names::{self, Meant, Names};
 use crate::project;
-use crate::resolve::{Decline, Found, ModuleOrigin, first_name, is_dotted};
+use crate::resolve::{Decline, Found, ModuleOrigin, first_name};
 use crate::targets::Target;
 use crate::words::{on_its_path, on_one_line, or_else, or_its_folder, parted, scripts_in};
 
@@ -172,19 +172,32 @@ pub(crate) const AS_IMPORT: &[&str] = &[
 ];
 
 /// One place where a module imports another: a name of an import statement, or a call of what imports one
-/// by name when it runs that is given one module's name, written out. A call given a name that is computed is passed over, as
-/// every other read of such a function is: eess-py judges the source as it is written (ADR-026).
+/// by name when it runs that is given a module's name, written out. A call given a name that is computed is passed over, as
+/// every read of such a function that is no call is: eess-py judges the source as it is written (ADR-026).
 pub(crate) struct Importing<'f> {
     pub line: usize,
     /// As it is written: `from .a import b as c`, `import_module("a.b")`.
     pub written: String,
-    /// What it imports.
-    pub import: Cow<'f, Import>,
+    /// What it imports; `None` where the name is written out and the call does not write all that Python reads the module from.
+    pub import: Option<Cow<'f, Import>>,
     /// The scope a call or a read is in, for no statement says whether it runs only later.
     pub scope: Option<&'f str>,
     /// Which of the module's import statements it is, by its index in the facts; `None` for a call or a read.
     pub at: Option<usize>,
 }
+
+impl Importing<'_> {
+    /// Why what it imports is not known, where the call writes the name and not all of the rest.
+    pub(crate) fn not_known(&self) -> String {
+        format!(
+            "what `{}` imports is not known: {UNWRITTEN}; write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports",
+            self.written
+        )
+    }
+}
+
+/// Why a call that writes a module's name out imports what is not known.
+pub(crate) const UNWRITTEN: &str = "it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level";
 
 /// The names by which the code of the project may call one of those functions: their own, and each that an import or an
 /// assignment in it gives another of these names (`import_module as load`, `run = load`). By names alone, whatever module they
@@ -245,8 +258,9 @@ fn may_be_one(read: &Reference, facts: &Facts, file: &Path, modules: &Modules<'_
 }
 
 /// Each place where the module `facts`, read at `file`, imports another. `from __future__ import …` tells the
-/// compiler how to read the file: no import. A call given one module's name, and nothing else, imports it as
-/// `import` does; every other read of such a function, called or handed on, is passed over.
+/// compiler how to read the file: no import. A call given a module's name that is written out imports it as `import` does,
+/// whatever else it is given, where that says all Python reads the module from, and imports what is not known where it does not;
+/// a call given a name that is computed, and a read that hands such a function on, are passed over.
 pub(crate) fn importing<'f>(
     file: &Path,
     facts: &'f Facts,
@@ -259,7 +273,7 @@ pub(crate) fn importing<'f>(
     let statements = statements.map(|(at, import)| Importing {
         line: import.line,
         written: statement(import),
-        import: Cow::Borrowed(import),
+        import: Some(Cow::Borrowed(import)),
         scope: None,
         at: Some(at),
     });
@@ -283,16 +297,27 @@ pub(crate) fn importing<'f>(
         // What the read names is asked as `notCall` asks it: through assignments, and the project's own re-exports.
         let own = names::OfItsOwn::ByItsModule;
         let meant = Meant::of(read.into(), file, own, modules)?;
-        // One that is such a function for certain, called with one module's name and nothing else.
-        if !matches!(meant.is_one_of(as_imports), Names::Yes(_)) {
+        // One that is such a function for certain, called with a module's name that is written out.
+        let Names::Yes(function) = meant.is_one_of(as_imports) else {
             return None;
-        }
-        let name = called_with(read, facts).filter(|name| is_dotted(name))?;
+        };
+        let call = called(read, facts)?;
+        let by_name = match function.as_str() {
+            "importlib.import_module" => call.as_import_module.as_ref()?,
+            _ => call.as_import.as_ref()?,
+        };
         let written = on_one_line(&read.name, &read.parts);
+        let (written, import) = match by_name {
+            ByName::Module(name) => (
+                format!("{written}(\"{name}\")"),
+                Some(Cow::Owned(import_of(name, read.line))),
+            ),
+            ByName::Unwritten => (written, None),
+        };
         Some(Importing {
             line: read.line,
-            written: format!("{written}(\"{name}\")"),
-            import: Cow::Owned(import_of(name, read.line)),
+            written,
+            import,
             scope: Some(&read.resolved.scope),
             at: None,
         })
@@ -300,16 +325,14 @@ pub(crate) fn importing<'f>(
     statements.chain(reads).collect()
 }
 
-/// The one text that `read` is called with, where it is a call's callee and given nothing else.
-fn called_with<'f>(read: &Reference, facts: &'f Facts) -> Option<&'f str> {
+/// The call that `read` is the callee of.
+fn called<'f>(read: &Reference, facts: &'f Facts) -> Option<&'f Call> {
     let at = |call: &&Call| (call.line, call.col) == (read.line, read.col);
     let from = facts
         .calls
         .partition_point(|call| (call.line, call.col) < (read.line, read.col));
     let mut here = facts.calls.get(from..)?.iter().take_while(at);
-    here.find(|call| call.parts.as_ref() == Some(&read.parts))?
-        .text
-        .as_deref()
+    here.find(|call| call.parts.as_ref() == Some(&read.parts))
 }
 
 /// `import name`, on this line.
@@ -356,7 +379,15 @@ impl<'r, 'p> Condition<'r, 'p> {
     pub(crate) fn judge(&self, file: &Path, facts: &Facts) -> Vec<Said> {
         importing(file, facts, self.modules)
             .iter()
-            .filter_map(|importing| self.say(file, &importing.written, &importing.import))
+            .filter_map(|importing| match &importing.import {
+                Some(import) => self.say(file, &importing.written, import),
+                None => Some(Said {
+                    line: importing.line,
+                    message: importing.not_known(),
+                    advice: None,
+                    cause: true,
+                }),
+            })
             .collect()
     }
 
