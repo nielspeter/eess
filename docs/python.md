@@ -4,6 +4,8 @@ Rules about Python code, written in Python. In the making, and not on PyPI yet.
 
 Start with the [README](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md): it takes you from nothing to a rule that fails, in `eess check` and in pytest. This page is what comes next: a set of rules to start from, and what each finds and does not see. What no step says, a function of your own does ([A rule of your own](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#a-rule-of-your-own)).
 
+The family's other dialects are written in Python too: a first rule of each is under [The other dialects, in Python](#the-other-dialects-in-python), and what Python does not take is under [What a Python host refuses](#what-a-python-host-refuses).
+
 ## A set to start from
 
 ```python
@@ -418,3 +420,638 @@ import os  # noqa
 ```
 
 `# noqa` and a comment that turns a checker off for a whole file are not read: only the ignores of mypy, pyright, ty and pyrefly on a line.
+
+## The other dialects, in Python
+
+A Python project needs only its own toolchain. Rules about its Markdown, its feature files and its class diagrams are written in Python and judged by the same native engine, with no Node ([ADR-027](https://github.com/NielsPeter/eess/blob/main/adr/027-every-host-language-writes-every-dialect.md)). Each dialect is a package of its own:
+
+| Rules about                    | Package              | Imported as          |
+| ------------------------------ | -------------------- | -------------------- |
+| Markdown                       | `eess-md`            | `eess_md`            |
+| Gherkin's feature files        | `eess-gherkin`       | `eess_gherkin`       |
+| Mermaid's class diagrams       | `eess-mermaid`       | `eess_mermaid`       |
+| two of them against each other | `eess-crossvalidate` | `eess_crossvalidate` |
+
+Nothing here binds to code. There is no Python package for rules about TypeScript code, and from Python `eess-crossvalidate` holds Markdown to feature files and a table to its ER diagram, and no more: it holds no diagram or story to code, TypeScript's or Python's ([What a Python host refuses](#what-a-python-host-refuses)). Rules about Python code are eess-py's, above.
+
+Each package brings `eess`, whose command `eess check` judges the rules of every dialect, and with it `eess-binding`, the engine. `eess-crossvalidate` brings `eess-md` and `eess-gherkin` too. None of them is on PyPI yet. From the first release this will install them:
+
+```sh
+pip install eess-md eess-gherkin eess-mermaid eess-crossvalidate
+```
+
+Today they are installed from their wheels. Every build makes the wheels of all seven packages together, so the folder that the [README's first section](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#1-install-it) fetches, `vendor/eess`, holds these four beside `eess-py`. Follow it to the line that adds a dependency, and name the dialects you want there. You do not need `eess-py` for them:
+
+```sh
+uv add --dev eess-md eess-gherkin eess-mermaid eess-crossvalidate
+```
+
+From a checkout of the repository, with Rust, maturin and uv, this builds the wheels of your own platform into a folder, which `find-links` then names:
+
+```sh
+python native/crates/eess-seam-python/wheels.py --profile binding-quick --only platform --only py --out vendor/eess
+```
+
+With uv, put `uv run` before each command below: `uv run eess check docs_rules.py`.
+
+A rule is written as in TypeScript, in Python's spelling: `haveTitle()` is `have_title()`, and an object of options is keyword arguments, `have_section("Enforcement", depth=2)`. Two conditions are joined by `and_should()`: a second one straight after the first, which TypeScript takes, is not there in Python. So the guides to [Markdown](/markdown), [Mermaid](/mermaid) and [cross-validation](/crossvalidate) say what each step judges. eess-gherkin has no guide yet: each of its steps says what it takes in its docstring, `help(eess_gherkin.ScenariosFilters)`.
+
+A rule file holds its rules in `RULES`, as eess-py's does. It may be kept anywhere, `tools/eess/` as well as the root; here each is in the root, to keep the commands short. Its paths and globs are read from the folder the command is run in, so run from the project's root. What a rule raises (`ArchRuleError`, `Refused`, `CannotJudge`) is imported from the dialect you installed, as from `eess`.
+
+### A project to try them on
+
+Two pages, a feature file and a class diagram. Each has something wrong with it, which a rule below finds and the page then mends. The first line of each file is a comment that says where it is kept. It is part of the file, so the line numbers in the reports count it.
+
+```markdown
+<!-- docs/guide.md -->
+
+# Guide
+
+Start with the [install notes](install.md), then read [how a payment is retried](retries.md).
+```
+
+```markdown
+<!-- docs/install.md -->
+
+Install it with `pip`.
+```
+
+```gherkin
+# specs/orders.feature
+Feature: Orders
+
+  Scenario: Place an order
+    Given a basket
+    When it is paid
+    Then an order is placed
+
+  Scenario: Place an order
+    Given a basket and a voucher
+    When it is paid
+    Then an order is placed at the lower price
+```
+
+```mermaid
+%% docs/shop.mmd
+classDiagram
+  class BaseRepository {
+    <<abstract>>
+    +save()
+  }
+  class OrderRepository {
+    <<repository>>
+  }
+  class CustomerRepository {
+    <<repository>>
+  }
+  BaseRepository <|-- OrderRepository
+```
+
+### Markdown: `eess_md`
+
+```python
+# docs_rules.py
+from eess_md import corpus, docs, links
+
+c = corpus(roots=["docs/**/*.md"])
+
+RULES = [
+    links(c).that().are_internal().should().resolve()
+    .rule(id="docs/links", because="a reader follows them", suggestion="correct the path, or write the page it names"),
+
+    docs(c).should().have_title()
+    .rule(id="docs/titles", because="the site's menu lists a page by its title", suggestion="begin the page with a `# ` heading"),
+]
+```
+
+```sh
+eess check docs_rules.py
+```
+
+```
+Architecture Violation [1 of 2]
+
+  Rule: docs/links — that are internal should resolve to an existing file
+
+  broken link: "retries.md" does not resolve to a file in the repo
+  docs/guide.md:5 — docs/guide.md → retries.md
+
+    2 |
+    3 | # Guide
+    4 |
+  > 5 | Start with the [install notes](install.md), then read [how a payment is retried](retries.md).
+    6 |
+  Why: a reader follows them
+  Fix: correct the path, or write the page it names
+
+Architecture Violation [2 of 2]
+
+  Rule: docs/titles — should have a title
+
+  no title: the document has no heading
+  docs/install.md:1 — docs/install.md
+
+  > 1 | <!-- docs/install.md -->
+    2 |
+    3 | Install it with `pip`.
+    4 |
+  Why: the site's menu lists a page by its title
+  Fix: begin the page with a `# ` heading
+
+✗ eess — 2 rules across 1 file · 2 of 2 rules failing · 2 violations (67ms)
+```
+
+A finding says the rule, what is wrong, and the file and the line. `Why:` is the rule's `because`, and `Fix:` its `suggestion`. The command exits 1. In the summary a file is a rule file: two rules of one rule file, over two pages.
+
+Mend both pages:
+
+```markdown
+<!-- docs/guide.md -->
+
+# Guide
+
+Start with the [install notes](install.md).
+```
+
+```markdown
+<!-- docs/install.md -->
+
+# Install
+
+Install it with `pip`.
+```
+
+```sh
+eess check docs_rules.py
+```
+
+```
+✓ eess — 2 rules across 1 file · 0 failing (74ms)
+```
+
+That line is all a run prints when every rule holds, and the command exits 0.
+
+### Gherkin: `eess_gherkin`
+
+```python
+# spec_rules.py
+from eess_gherkin import features, scenarios
+
+specs = features(roots=["specs/**/*.feature"])
+
+RULES = [
+    scenarios(specs).should().have_unique_titles()
+    .rule(id="specs/unique-titles", because="a test cites a scenario by its title", suggestion="give each scenario a title of its own"),
+]
+```
+
+```sh
+eess check spec_rules.py
+```
+
+```
+Architecture Violation [1 of 2]
+
+  Rule: specs/unique-titles — should be unique by title
+
+  specs/orders.feature › Place an order has the same title as 1 other: specs/orders.feature:9; titles must be unique within a feature file, or a citation of one is ambiguous
+  specs/orders.feature:4 — specs/orders.feature:4 › Place an order
+  Why: a test cites a scenario by its title
+  Fix: give each scenario a title of its own
+
+…
+✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 2 violations (16ms)
+```
+
+Each of the two scenarios is a finding, so the second, cut here, names line 9. `have_tag()` and `reside_in_feature_file()` select scenarios, and `satisfy()` takes a predicate or a condition of your own.
+
+Give the second scenario a title of its own:
+
+```gherkin
+# specs/orders.feature
+Feature: Orders
+
+  Scenario: Place an order
+    Given a basket
+    When it is paid
+    Then an order is placed
+
+  Scenario: Place an order with a voucher
+    Given a basket and a voucher
+    When it is paid
+    Then an order is placed at the lower price
+```
+
+```sh
+eess check spec_rules.py
+```
+
+```
+✓ eess — 1 rule across 1 file · 0 failing (11ms)
+```
+
+### Mermaid: `eess_mermaid`
+
+```python
+# diagram_rules.py
+from eess_mermaid import classes, diagram
+
+shop = diagram("docs/shop.mmd")
+
+RULES = [
+    classes(shop).that().have_stereotype("repository").should().extend("BaseRepository")
+    .rule(id="diagram/repositories", because="what every repository does is drawn once",
+          suggestion="draw `BaseRepository <|--` to the class"),
+]
+```
+
+```sh
+eess check diagram_rules.py
+```
+
+```
+Architecture Violation [1 of 1]
+
+  Rule: diagram/repositories — that have stereotype <<repository>> should extend BaseRepository
+
+  CustomerRepository does not extend BaseRepository
+  docs/shop.mmd:10 — CustomerRepository
+
+     7 |   class OrderRepository {
+     8 |     <<repository>>
+     9 |   }
+  > 10 |   class CustomerRepository {
+    11 |     <<repository>>
+    12 |   }
+    13 |   BaseRepository <|-- OrderRepository
+  Why: what every repository does is drawn once
+  Fix: draw `BaseRepository <|--` to the class
+
+✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (11ms)
+```
+
+`diagram()` takes the path of a file or the text of a diagram. It is read by eess's own grammar of class diagrams, which the engine has: Mermaid's own parser is not asked ([What a Python host refuses](#what-a-python-host-refuses)).
+
+Draw the line the `Fix:` names:
+
+```mermaid
+%% docs/shop.mmd
+classDiagram
+  class BaseRepository {
+    <<abstract>>
+    +save()
+  }
+  class OrderRepository {
+    <<repository>>
+  }
+  class CustomerRepository {
+    <<repository>>
+  }
+  BaseRepository <|-- OrderRepository
+  BaseRepository <|-- CustomerRepository
+```
+
+```sh
+eess check diagram_rules.py
+```
+
+```
+✓ eess — 1 rule across 1 file · 0 failing (12ms)
+```
+
+### Two dialects against each other: `eess_crossvalidate`
+
+`eess_crossvalidate` judges two dialects against each other where it is called: `scenario_citations_resolve(corpus(…), features(…))` and `table_er_agree(corpus(…), table=…, entity=…)`. It makes no rule to hold in `RULES`, and `eess check` reads the `RULES` of a file. So the call goes in the rule file whose rules it belongs with, above them. Here that is `spec_rules.py`, and one more page cites a scenario:
+
+```markdown
+<!-- docs/checkout.md -->
+
+# Checkout
+
+An order is placed as `specs/orders.feature` "Pay for a basket" says.
+```
+
+```python
+# spec_rules.py
+from eess_crossvalidate import scenario_citations_resolve
+from eess_gherkin import features, scenarios
+from eess_md import corpus
+
+specs = features(roots=["specs/**/*.feature"])
+
+scenario_citations_resolve(corpus(roots=["docs/**/*.md"]), specs)
+
+RULES = [
+    scenarios(specs).should().have_unique_titles()
+    .rule(id="specs/unique-titles", because="a test cites a scenario by its title", suggestion="give each scenario a title of its own"),
+]
+```
+
+```sh
+eess check spec_rules.py
+```
+
+```
+Architecture Violation [1 of 2]
+
+  Rule: crossval/scenario-citations-resolve — markdown scenario citations should resolve against the feature set
+
+  cites 'Pay for a basket' in `specs/orders.feature` — no such scenario in that feature file
+  docs/checkout.md:5 — docs/checkout.md:5
+  Why: a renamed or deleted scenario must not silently orphan the story that cites it
+
+Architecture Violation [2 of 2]
+
+  Rule: eess: rule file
+
+  This rule file stopped at what is found above: nothing after that call ran, and no rule in its RULES was judged, so what they find is not in this report.
+  spec_rules.py:8 — spec_rules.py
+  Fix: Clear what is found above, then run again to see the rest of this file. To have its rules judged whatever else is found: hold each in `RULES = [rule1, rule2]` and leave out its `.check()`, for `eess check` judges what RULES holds. A preset is judged where it is called, so call it in a test of its own, or in another rule file.
+
+✗ eess — 0 rules across 1 file · 1 of 0 rules failing · 2 violations (90ms)
+```
+
+The call raises what it finds, so the file stops there. Its own rules are not judged in that run: one citation that does not resolve hides what `specs/unique-titles` would find, until the citation is mended. What the second finding's `Fix:` says of "another rule file" holds only for one that has rules of its own (below).
+
+The summary counts rules, and a finding of the rule file itself is counted as failing and is no rule. That is how "1 of 0 rules failing" comes about, and with more rule files the first number can pass the second ([bug 0200](https://github.com/NielsPeter/eess/blob/main/work/bugs/0200-a-failing-rule-file-reports-one-of-zero-rules.md), [bug 0781](https://github.com/NielsPeter/eess/blob/main/work/bugs/0781-a-run-whose-rule-file-did-not-load-says-1-of-0-rules-failing.md)).
+
+Cite the scenario by the title it has:
+
+```markdown
+<!-- docs/checkout.md -->
+
+# Checkout
+
+An order is placed as `specs/orders.feature` "Place an order" says.
+```
+
+```sh
+eess check spec_rules.py
+```
+
+```
+✓ eess — 1 rule across 1 file · 0 failing (85ms)
+```
+
+The summary counts the file's one rule and says nothing of the call, though the call judged. A call that examines nothing does not pass in silence: it fails, as a rule does. A file that holds the call and no `RULES` is refused, whatever the call found: `eess check` says it "defines no RULES" ([bug 1050](https://github.com/NielsPeter/eess/blob/main/work/bugs/1050-eess-check-refuses-a-rule-file-that-holds-only-a-call-that-judged.md)). Where a call is all there is, run it in a test, or as a script:
+
+````markdown
+<!-- docs/order.md -->
+
+# Order
+
+## Properties
+
+| Name  | Type   |
+| ----- | ------ |
+| total | string |
+
+```mermaid
+erDiagram
+  ORDER {
+    decimal total
+  }
+```
+````
+
+```python
+# check_order.py
+from eess_crossvalidate import MdDocument, table_er_agree
+from eess_md import corpus, pattern
+
+
+def entity(document: MdDocument) -> str | None:
+    return "ORDER" if document.rel_path == "docs/order.md" else None
+
+
+table_er_agree(
+    corpus(roots=["docs/**/*.md"]),
+    table={"section": pattern("^Properties$"), "name": pattern("^Name$"), "type": pattern("^Type$")},
+    entity=entity,
+)
+```
+
+```sh
+python check_order.py
+```
+
+```
+…
+eess.ArchRuleError: Architecture Violation [1 of 1]
+
+  Rule: crossval/table-er-agree — entity property tables and their erDiagram should agree
+
+  type of 'total' disagrees: table says 'string', erDiagram says 'decimal'
+  docs/order.md:11 — docs/order.md
+  Why: the two representations must state the same type
+```
+
+Write the type the diagram has:
+
+````markdown
+<!-- docs/order.md -->
+
+# Order
+
+## Properties
+
+| Name  | Type    |
+| ----- | ------- |
+| total | decimal |
+
+```mermaid
+erDiagram
+  ORDER {
+    decimal total
+  }
+```
+````
+
+```sh
+python check_order.py
+```
+
+A script of a call prints nothing where the call finds nothing, and exits 0.
+
+A function of yours that one takes is asked as it judges: `entity=` of each document, an `MdDocument`, whole, answering the entity's name or `None`; `extract=` of each line of prose, answering a list of `{"path": …, "title": …}`. Whatever such a function raises, `CannotJudge` too, and an answer of another kind refuse the call by name (`author-function-raised`, `cannot-judge-not-taken`, `author-function-answered-no-data`): no document or line is passed over for it. A citation has its `path` and, where it names a scenario, its `title`, and no other key; TypeScript takes one with more.
+
+`report="return"` hands the findings back and raises nothing, and `report="warn"` warns of them. What is handed back is yours to act on: `eess check` does not see it.
+
+### Several files, pytest, and `.check()`
+
+`eess check` takes several rule files, of any dialects, and ends them as one run with one summary:
+
+```sh
+eess check docs_rules.py spec_rules.py diagram_rules.py
+```
+
+```
+✓ eess — 4 rules across 3 files · 0 failing (94ms)
+```
+
+In pytest, `rules_test()` makes one test of each rule, named by its id. Every dialect has it:
+
+```python
+# test_docs_rules.py
+from docs_rules import RULES
+
+from eess_md import rules_test
+
+test_docs = rules_test(RULES)
+```
+
+```sh
+python -m pytest -v test_docs_rules.py
+```
+
+```
+…
+test_docs_rules.py::test_docs[docs/links] PASSED                         [ 50%]
+test_docs_rules.py::test_docs[docs/titles] PASSED                        [100%]
+
+============================== 2 passed in 0.11s ===============================
+```
+
+A test that fails prints the report that `eess check` prints of its rule.
+
+A rule judges itself where `.check()` is called on it:
+
+```python
+# check_titles.py
+from eess_md import corpus, docs
+
+docs(corpus(roots=["docs/**/*.md"])).should().have_title().check()
+```
+
+```sh
+python check_titles.py
+```
+
+It prints nothing where the rule holds. Where it does not, `.check()` raises `ArchRuleError`, an `AssertionError`, with the same report, as `table_er_agree()` did above; a rule that was given no id is named there by what it says. `.warn()` says the same as an `ArchWarning` and goes on, and `.violations()` hands the findings back.
+
+### A rule over what already breaks it
+
+Python has no baseline for these dialects yet: TypeScript's `withBaseline()` and `diffAware()` are not offered. To turn a rule on over files that already break it, name what it is to leave for now, and take the names out as the files are mended:
+
+```markdown
+<!-- docs/legacy.md -->
+
+# Legacy
+
+See [the old notes](old-notes.md) and [the plan](plan.md).
+```
+
+```python
+# legacy_rules.py
+from eess_md import corpus, links
+
+RULES = [
+    links(corpus(roots=["docs/**/*.md"])).should().resolve()
+    .rule(id="docs/links", because="a reader follows them")
+    .excluding("docs/legacy.md → old-notes.md"),
+]
+```
+
+```sh
+eess check legacy_rules.py
+```
+
+```
+Architecture Violation [1 of 1]
+
+  Rule: docs/links — should resolve to an existing file
+
+  broken link: "plan.md" does not resolve to a file in the repo
+  docs/legacy.md:5 — docs/legacy.md → plan.md
+
+    2 |
+    3 | # Legacy
+    4 |
+  > 5 | See [the old notes](old-notes.md) and [the plan](plan.md).
+    6 |
+  Why: a reader follows them
+
+✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (58ms)
+```
+
+The link that was named is left out, and the other is still found. `.excluding()` takes an element as a finding names it, after the `—` on the line of its file, or a `pattern()`, and every dialect's rules have it. It cannot hide a rule: an exclusion that matches nothing is reported, and one that takes every finding of its rule fails the rule.
+
+In Markdown a comment on the line above a finding leaves that one out, and the run lists what comments left out: `<!-- eess-exclude docs/links: the page comes with the next release -->`. A feature file and a diagram have no such comment. A rule that is not to fail anything yet is run by `.warn()`, in a test.
+
+## What a Python host refuses
+
+What only Node can answer is refused by name, and the refusal fails the run: no other engine answers in its place, and no Node is started for it ([ADR-027](https://github.com/NielsPeter/eess/blob/main/adr/027-every-host-language-writes-every-dialect.md), clause 5). What Python does not have at all is not offered, so Python itself says that the name is not there.
+
+**Refused by name, where it is called.** Each raises `Refused` with the reason `rule-kind-not-ported`:
+
+- `mermaid_parser()` of `eess_mermaid`. It asks the npm package `mermaid`, which only Node runs.
+- The functions of `eess_crossvalidate` that bind a TypeScript project: `adr_citations_resolve()`, `cited_scenario_sites()`, `diagram_matches_code()`, `embedded_diagrams_match_code()`, `scenario_exemptions_current()`, `scenario_test_stats()`, `scenario_tests_resolve()` and `scenarios_covered()`. No rule file in Python names a project of eess-ts's.
+
+In `eess check` a refusal is a finding of the rule file, which then enforced nothing:
+
+```python
+# parser_rules.py
+from eess_md import code_blocks, corpus, parse_code_blocks
+from eess_mermaid import mermaid_parser
+
+parsed = parse_code_blocks(corpus(roots=["docs/**/*.md"]), language="mermaid", parser=mermaid_parser())
+
+RULES = [
+    code_blocks(parsed).should().parse()
+    .rule(id="docs/mermaid-parses", because="a diagram that does not parse is drawn as an error"),
+]
+```
+
+```sh
+eess check parser_rules.py
+```
+
+```
+Architecture Violation [1 of 1]
+
+  Rule: eess: rule file
+
+  mermaid_parser() is refused in this rule file, so it enforced nothing in this run: eess-native declined rule "mermaid_parser()" (rule-kind-not-ported): it asks the npm package `mermaid`, which only Node runs. A class diagram is read here by eess's own grammar: write `classes(diagram("docs/a.mmd"))`, or keep the rule that asks Mermaid itself in a rule file in TypeScript
+No other engine answers in its place.
+  parser_rules.py:5 — mermaid_parser()
+  Fix: Correct what the refusal names in this rule file: a rule eess cannot judge as written is refused, which no edit to the code it checks can clear.
+
+✗ eess — 0 rules across 1 file · 1 of 0 rules failing · 1 violation (82ms)
+```
+
+Called from a script or a test, it is the exception:
+
+```python
+# check_code.py
+from eess_crossvalidate import diagram_matches_code
+from eess_mermaid import diagram
+
+diagram_matches_code(diagram("docs/shop.mmd"), "tsconfig.json")
+```
+
+```sh
+python check_code.py
+```
+
+```
+…
+eess.Refused: eess-native declined rule "diagram_matches_code" (rule-kind-not-ported): it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript
+No other engine answers in its place.
+```
+
+**Not offered.** The name is not in the package, so Python raises its own `ImportError` or `AttributeError`, and `eess check` reports a rule file that could not be evaluated. The names below are TypeScript's, as its guides write them:
+
+- **eess-ts.** There is no `eess_ts`: rules about TypeScript code are written in TypeScript.
+- **`correspondence()`**, eess-crossvalidate's **`files()`** and a rule's **`select()`**: not in Python yet.
+- **Questions about a corpus or a finding**, which no rule is written with: eess-md's `resolveLink()`, `resolveFieldValue()`, `collectMentions()`, `collectTaskItems()`, `findState()`, `ledgerStats()` and `matchTableRows()`, and eess-crossvalidate's functions that count, such as `tableErStats()`. A function of your own is handed each element as a record, and `.violations()` says what a rule found.
+- **`.severity()`**: `.check()` and `.warn()` are the two.
+- **`diffAware()` and `withBaseline()`**: see [A rule over what already breaks it](#a-rule-over-what-already-breaks-it).
+- **What a preset is written with**: `dispatchRule()`, `finishPreset()`, `reportViolations()`, `collectResult()` and `mergeCollectResults()`. A preset of your own in Python is a function that returns its rules for `RULES`.
+- **The globs of a predicate written by hand**: `globAnyOf()`, `globNode()` and the option `globs`. A glob is given to a filter of eess's own.
+- **Two more options**: `signal`, which is JavaScript's `AbortSignal`, and `declarationSpelling`.
+
+**Refused as it is written.** An option you do not want is left out. `None` is no value for one, and the call raises a `TypeError` on its line: "`depth` is `None`, which is no value: leave it out, or give it one".
+
+**A function of yours that cannot judge.** In `eess_gherkin`, `eess_mermaid` and `eess_crossvalidate`, a predicate, a condition or a function of yours that raises `CannotJudge` refuses the rule by the name `cannot-judge-not-taken`: the engine has no finding to make of it there, so the function answers of every element, or a filter of eess's own leaves out what it cannot judge.
+
+**Another machine.** The engine is built for Linux (x64 or arm64, glibc 2.28 or later) and macOS (arm64). Anywhere else `eess-binding` installs without it, and every request is refused by the name `no-binary-for-this-platform`.

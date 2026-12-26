@@ -8,8 +8,9 @@ repository's two rule files in Python (`corpus_rules.py`: a Markdown, a Gherkin 
 eess-crossvalidate's citations; `arch_rules.py`: eess-py's own) over the repository's own files, and holds
 them to pass. And it shows that each of them can fail: in a copy of the files the rules read, it breaks one
 thing for each dialect, and holds the run to fail by that rule at that file, and to pass again once the copy
-is as it was. Each package is held to be the installed one, never a folder of the checkout. Standard library
-only."""
+is as it was. Each package is held to be the installed one, never a folder of the checkout. Last, every example
+of `docs/python.md` that is another dialect's is run, and holds what the page shows of it (`docs_python.py`, task 91).
+Standard library only."""
 
 from __future__ import annotations
 
@@ -23,6 +24,8 @@ import tempfile
 import time
 from collections.abc import Callable
 from typing import NamedTuple, NoReturn
+
+import docs_python
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 RULE_FILES = ("corpus_rules.py", "arch_rules.py")
@@ -147,6 +150,7 @@ def main() -> None:
             die(f"the copy does not pass once it is as it was (exit {code}):\n{said}")
     print(f"✓ no node — {len(RULE_FILES)} rule files judged by {len(PACKAGES)} installed packages with no `node` on this machine, "
           f"and each of {len(PLANTED)} planted violations, one for each dialect, found by its rule ({time.monotonic() - started:.1f} s)")
+    docs_python.main()
 
 
 if __name__ == "__main__":
