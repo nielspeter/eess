@@ -303,6 +303,9 @@ fn thrown_data(t: &Thrown) -> Result<Value, String> {
             message,
             cause,
         } => json!({ "config": { "subject": subject, "message": message, "cause": cause } }),
+        Thrown::Fault { subject, message } => {
+            json!({ "fault": { "subject": subject, "message": message } })
+        }
         Thrown::Error { message } => json!({ "error": message }),
         Thrown::Value(text) => json!({ "value": text }),
     })
