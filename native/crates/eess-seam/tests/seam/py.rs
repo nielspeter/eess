@@ -836,7 +836,7 @@ fn a_selection_is_handed_back_by_name_file_and_line() {
         said(&request),
         json!({
             "judged": true,
-            "elements": [{ "element": "f", "file": "app/a.py", "line": 4 }],
+            "elements": [{ "element": "f", "file": dir.join("app/a.py").to_string_lossy(), "line": 4 }],
             "sourceEmpty": false
         })
     );

@@ -468,6 +468,7 @@ ROWS = [
     ("select: hands back an undecided selection", JUDGE, '        refuse_undecided(&undecided, Door::named("select()")).map_err(|error| error.message)?;\n', ""),
     ("select: hands back a dead glob's nothing", JUDGE, ".find(|glob| !(glob.selects && declared))", ".find(|_| false)"),
     ("select: a declared empty selection refused", JUDGE, ".find(|glob| !(glob.selects && declared))", ".find(|_| true)"),
+    ("select: an element's file named from the working directory", JUDGE, 'json!({ "element": name, "file": element.file.named(), "line": line });', 'json!({ "element": name, "file": element.file.file, "line": line });'),
     ("facts: a definition's first line its keyword's", FACTS, "            |first| self.line(first.expression.start()),", "            |_| self.keyword_line(stmt, decorators),"),
     ("facts: a decorator's name after one call taken off", FACTS, "                    named = &call.func;\n", "                    named = &call.func;\n                    break;\n"),
     ("a `*` import's decline bound as an import", NAMES, "        Origin::Declined(Declined::StarImport) => (\"none\", None, Some(\"star-import\")),", "        Origin::Declined(Declined::StarImport) => (\"import\", None, Some(\"star-import\")),"),
