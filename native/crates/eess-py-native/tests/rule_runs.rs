@@ -646,13 +646,10 @@ fn selects(request: &Value, examined: i64, fixture: &Path) -> Result<BTreeSet<Na
     let subject = &chain[0]["name"];
     let named = |element: &Value| {
         let name = (subject != "modules").then(|| element["element"].to_string());
-        // `select()` writes a file from the working directory, and a finding writes it whole.
-        let file = fixture.join(element["file"].as_str().unwrap());
-        (
-            file.display().to_string(),
-            element["line"].to_string(),
-            name,
-        )
+        // `select()` names a file as a finding does, whole (task 103): read as it is handed back, so that a
+        // selection's file and a finding's of one module are compared as the same text.
+        let file = element["file"].as_str().unwrap();
+        (file.to_owned(), element["line"].to_string(), name)
     };
     let (selection, _) = said(request.clone(), true, fixture);
     let every: BTreeSet<Named> = if let Some(elements) = selection["elements"].as_array() {

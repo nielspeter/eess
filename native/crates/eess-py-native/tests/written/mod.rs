@@ -1,5 +1,5 @@
-//! A finding's file as the kernel's report writes it, shared by the runners that compare findings with what was
-//! written by a person or recorded from the fixture (bug 0788).
+//! A finding's file, and a selected element's, as the kernel's report writes it, shared by the runners that compare
+//! findings and selections with what was written by a person or recorded from the fixture (bug 0788; plan 0686, task 103).
 use serde_json::{Value, json};
 
 /// `said` with each finding's file, and each selected element's (plan 0686, task 103), written from the working directory `cwd`, as the kernel's report writes it
@@ -8,11 +8,9 @@ use serde_json::{Value, json};
 /// eess-md's do (bug 0788), and the recordings and the verdicts written by hand name it as a person reads it, from the
 /// fixture, so that they hold wherever the fixture lies. A finding of no file names none.
 pub fn as_the_report_writes(said: &mut Value, cwd: &str) {
-    let (findings, elements) = (said["findings"].take(), said["elements"].take());
-    for (key, mut list) in [("findings", findings), ("elements", elements)] {
-        each_as_the_report_writes(&mut list, cwd);
-        if !list.is_null() {
-            said[key] = list;
+    for key in ["findings", "elements"] {
+        if let Some(list) = said.get_mut(key) {
+            each_as_the_report_writes(list, cwd);
         }
     }
 }
