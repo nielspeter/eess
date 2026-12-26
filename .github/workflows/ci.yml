@@ -378,6 +378,11 @@ jobs:
       - name: eess-py's import rules over projects made from a written seed
         if: matrix.name == 'py'
         run: python3 -I native/conformance/record/py/random_rules.py python3 --seed 253804189
+      # How the wide comparison of rules ends for each of its two comparisons (1 where the engine and the
+      # evaluator differ, 3 where only a recorded count does), its parts stood in for: `py-wide` reads that exit.
+      - name: The wide comparison's exits
+        if: matrix.name == 'py'
+        run: python3 -I native/conformance/record/py/test_wide_rules.py
 
   # eess-py's Python packages (plan 0686), on the lowest and the highest Python it claims (ADR-020). One job
   # for both: the binding's wheel is abi3, so a release builds it once too, and building it is half this job.

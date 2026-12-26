@@ -192,6 +192,15 @@ ROWS = [
     ("pool: how many threads there are, not said", POOL, "        Some(asked) => asked.threads(),\n        None => {\n            of_rayon();\n", "        Some(asked) => asked.threads(),\n        None => {\n"),
     # The slip the review of the forked child built: eess-py names no pool, so a part it asks for is in rayon's global one.
     ("pool: a project's files read in a pool nobody named", PROJECT, "    for path in walked.files {\n", "    let _ = eess_kernel::pool::map(&walked.files, String::len);\n    for path in walked.files {\n"),
+    # The same slip in each of the four other engines that are asked on the calling thread (plan 0686, task 119), made at the seam's
+    # door of each, on the thread its request is judged on: the kernel's, eess-gherkin's and eess-mermaid's name no pool, and
+    # eess-crossvalidate's names the handle's, which a part with work for two threads builds. And a thread started past the
+    # kernel's door, which the library does not know of and the system lists.
+    ("pool: a part of the kernel's check in a pool nobody named", f"{SEAM}/src/kernel.rs", '        Some("check") => execute_check(session, receipt, &ctx, &mut waivers, &options)', '        Some("check") => ({\n            let _ = eess_kernel::pool::map(&[0u8; 64], |b| *b);\n            execute_check(session, receipt, &ctx, &mut waivers, &options)\n        })'),
+    ("pool: a thread started past the door, in the kernel's check", f"{SEAM}/src/kernel.rs", '        Some("check") => execute_check(session, receipt, &ctx, &mut waivers, &options)', '        Some("check") => ({\n            let _ = rayon::join(|| (), || ());\n            execute_check(session, receipt, &ctx, &mut waivers, &options)\n        })'),
+    ("pool: a part of eess-gherkin's request in a pool nobody named", f"{SEAM}/src/gherkin.rs", '    match op {\n        "features" => Some(features(request, run)),', '    let _ = eess_kernel::pool::map(&[0u8; 64], |b| *b);\n    match op {\n        "features" => Some(features(request, run)),'),
+    ("pool: a part of eess-mermaid's request in a pool nobody named", f"{SEAM}/src/mermaid.rs", '    match op {\n        "parse" | "read" => Some(parsed(op, request)),', '    let _ = eess_kernel::pool::map(&[0u8; 64], |b| *b);\n    match op {\n        "parse" | "read" => Some(parsed(op, request)),'),
+    ("pool: a part of eess-crossvalidate's request in the handle's pool", f"{SEAM}/src/crossvalidate.rs", '    let said = if op == "call" {', '    let _ = eess_kernel::pool::map(&[0u8; 64], |b| *b);\n    let said = if op == "call" {'),
     ("pool: the library's threads not said to a host", f"{SEAM}/src/lib.rs", "    eess_kernel::pool::started()\n", "    false\n"),
     ("pool: threads said to a host that has none", f"{SEAM}/src/lib.rs", "    eess_kernel::pool::started()\n", "    true\n"),
     # What eess-py's host saw of the paths it derived its roots and environment from, judged by the kernel's rule for a
