@@ -129,7 +129,22 @@ glob of what the walk leaves out", under each of the four Pythons. There a dead 
 red, where the glob matches Python in a folder left out; with the walk finding nothing the glob reads as a name of what is
 not there, which is what the rule asserts. A walk that stopped at a cap before its match would answer the same: a pass by
 running out, which clause 1 of the ADR forbids. So design B is wrong for walk 3 as decided, from the day that branch
-merges; it stands for walk 2. What walk 3 does instead is the coordinator's to decide, on this.
+merges; it stands for walk 2.
+
+**Decided for walk 3** (the coordinator, 2026-12-26, on the table above): clause 1 of the ADR holds for this walk, because
+a verdict does rest on it.
+
+1. It is bounded by the question first: a folder left out is walked only where the glob could match under it
+   (`globs::may_match_under`), so a glob of the project's own folders never walks a venv or `node_modules`.
+2. It stops at its first match.
+3. A walk that gives up before any match answers the uncertain side, by the route a selector at fault already takes: the
+   glob is at fault, and says that it may match files in a folder that was not read past the cap. A rule of absence is then
+   red, never green by running out. It is not a finding of a fixed identity: after step 1 the failure is that rule's own,
+   and its remedy, narrowing the glob, is one the author can take.
+
+Owed where it is built: the case of absence red where the walk gives up (a fixture with a folder left out past the cap),
+the four verdicts of the table's third row unchanged, and a sabotage row that takes the uncertain answer out and turns
+that test from green to red.
 
 ## What the kernel owns, and the order
 
