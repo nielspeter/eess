@@ -9,6 +9,7 @@ use serde_json::Value;
 
 use crate::eval::{args, glob_args, name, steps};
 use crate::project::Project;
+use eess_kernel::budget::{Budget, Exhaustion};
 use eess_kernel::path_universe::{PathGlob, name_under};
 
 pub use eess_kernel::violation::UNSUPPRESSABLE;
@@ -345,15 +346,6 @@ struct Disk {
     exhaustion: Option<Exhaustion>,
 }
 
-/// `WalkExhaustion`: where the walk started, the budget it gave up past, and the entries it read
-/// under each top-level directory of the root, largest first (spike 0368's remedy names them).
-#[derive(PartialEq)]
-struct Exhaustion {
-    root: String,
-    budget: i64,
-    consumers: Vec<(String, i64)>,
-}
-
 const PRUNE: [&str; 30] = [
     "node_modules",
     ".git",
@@ -413,15 +405,12 @@ impl Disk {
             root: root.clone(),
             ..Disk::default()
         };
-        let limit = budget;
-        // Entries read per top-level directory of the root, so that a walk that gives up can name
-        // what consumed it (`perSubtree`).
-        let mut per_subtree: HashMap<String, i64> = HashMap::new();
         struct Walk<'w> {
             root: &'w str,
             files: Vec<String>,
-            budget: i64,
-            per_subtree: &'w mut HashMap<String, i64>,
+            /// The entries the walk may still read, counted per top-level directory of the root, so
+            /// that a walk that gives up can name what consumed it (`perSubtree`): the kernel's.
+            budget: Budget,
         }
         fn walk(dir: &str, disk: &mut Disk, w: &mut Walk<'_>) -> bool {
             let Ok(read) = std::fs::read_dir(dir) else {
@@ -443,9 +432,7 @@ impl Disk {
             } else {
                 rel.split('/').next().unwrap_or(".")
             };
-            *w.per_subtree.entry(top.to_string()).or_insert(0) += entries.len() as i64;
-            w.budget -= entries.len() as i64;
-            if w.budget < 0 {
+            if !w.budget.spend(top, entries.len() as i64) {
                 return false;
             }
             for entry in entries {
@@ -478,25 +465,15 @@ impl Disk {
         let mut state = Walk {
             root: &root,
             files: Vec::new(),
-            budget: limit,
-            per_subtree: &mut per_subtree,
+            budget: Budget::new(budget),
         };
         let finished = walk(&root, &mut disk, &mut state);
         let files = state.files;
         if !finished {
             // The walk gave up: nothing on disk is known, and what it read is said
             // (`exhaustedDiskSet`): largest first, then by the directory's name in code units.
-            let mut consumers: Vec<(String, i64)> = per_subtree.into_iter().collect();
-            consumers.sort_by(|a, b| {
-                b.1.cmp(&a.1)
-                    .then_with(|| a.0.encode_utf16().cmp(b.0.encode_utf16()))
-            });
             return Disk {
-                exhaustion: Some(Exhaustion {
-                    root: root.clone(),
-                    budget: limit,
-                    consumers,
-                }),
+                exhaustion: Some(state.budget.exhausted(root.clone())),
                 ..Disk::default()
             };
         }
@@ -608,13 +585,7 @@ impl DiskSet {
     /// `exhaustion`: `{"root", "budget", "consumers": [{"dir", "entries"}…]}` where the walk gave
     /// up, else `None`.
     pub fn exhaustion(&self) -> Option<serde_json::Value> {
-        self.0.exhaustion.as_ref().map(|e| {
-            serde_json::json!({
-                "root": e.root,
-                "budget": e.budget,
-                "consumers": e.consumers.iter().map(|(dir, entries)| serde_json::json!({ "dir": dir, "entries": entries })).collect::<Vec<_>>(),
-            })
-        })
+        self.0.exhaustion.as_ref().map(Exhaustion::for_host)
     }
 }
 
@@ -780,21 +751,7 @@ impl Ground {
             return None;
         }
         let exhaustion = self.disk().exhaustion.as_ref()?;
-        let total: i64 = exhaustion.consumers.iter().map(|(_, n)| n).sum();
-        let share = |n: i64| {
-            if total == 0 {
-                "0%".to_string()
-            } else {
-                format!("{}%", ((n as f64 / total as f64) * 100.0).round())
-            }
-        };
-        let list = exhaustion
-            .consumers
-            .iter()
-            .take(NAMED_CONSUMERS)
-            .map(|(dir, n)| format!("{dir} ({n} entries, {})", share(*n)))
-            .collect::<Vec<_>>()
-            .join(", ");
+        let list = exhaustion.listed(NAMED_CONSUMERS);
         Some(WalkExhausted {
             root: exhaustion.root.clone(),
             message: format!(

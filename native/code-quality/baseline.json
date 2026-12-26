@@ -118,11 +118,11 @@
       "manual_string_new": 0
     },
     "eess-ts-native": {
-      "too_many_lines": 34,
+      "too_many_lines": 33,
       "cognitive_complexity": 5,
       "cast_possible_truncation": 129,
       "cast_sign_loss": 2,
-      "cast_possible_wrap": 16,
+      "cast_possible_wrap": 15,
       "cast_lossless": 0,
       "needless_pass_by_value": 3,
       "redundant_closure_for_method_calls": 4,

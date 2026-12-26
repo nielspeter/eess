@@ -5,6 +5,8 @@
 //! arrived first go first while the map is over its bound, and an entry the last request brought in
 //! is never removed, so a request never loses what it just read. A removed entry is read again when
 //! a later request asks for it, which gives the same answer from the same files.
+//!
+//! Not [`crate::budget`], which is what one bounded instrument may read before it gives up (ADR-016).
 use std::collections::{HashMap, HashSet};
 
 /// The order in which a map's keys arrived, for trimming it.
