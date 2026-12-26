@@ -217,7 +217,7 @@ impl Walk<'_, '_> {
                 match &placed.lies {
                     Lies::In(of) => to(*of, None),
                     Lies::Module(Some(bound)) if bound.besides => to(bound.name, None),
-                    Lies::Module(_) | Lies::Elsewhere => {}
+                    Lies::Module(_) | Lies::Elsewhere | Lies::Unread(_) => {}
                 }
             }
             Node::Part(of, part) => {

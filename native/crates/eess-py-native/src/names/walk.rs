@@ -17,7 +17,7 @@ use super::sought::{Goal, Goals, Sought};
 use super::ways::{Gap, Reading, Stand, To, Way, Ways, Word, defines};
 use super::{Asks, OfItsOwn, last_part, plain, prefixes, spelled};
 use crate::modules::Modules;
-use crate::resolve::{Found, Order};
+use crate::resolve::{Found, ModuleOrigin, Order};
 use crate::settle::{Questions, settle};
 
 pub(super) type GoalId = usize;
@@ -42,6 +42,9 @@ pub(super) enum Lies {
     In(Id),
     /// In no module of the project, where nothing is read.
     Elsewhere,
+    /// In a module of the project that is found and not read (it does not parse, or is not UTF-8), named here: it may be
+    /// anything (bugs 1000 and 1006).
+    Unread(Word),
 }
 
 /// What a package binds by the name of a module of its own, which is found.
@@ -400,7 +403,16 @@ impl<'m, 'p> Walk<'m, 'p> {
         };
         let inside = &name[module.len() + 1..];
         let Some(first) = self.of_a_module(&path, (module, package), first_of(inside)) else {
-            return Lies::Elsewhere;
+            let resolver = &self.modules.resolver;
+            let source = resolver.source_beside(&path).unwrap_or(path);
+            // What has no source is passed over, as a library's is: only a source that nobody could read is a doubt.
+            let ours = resolver.owner_at(&source) == Some(ModuleOrigin::Project)
+                && source.extension().is_some_and(|suffix| suffix == "py");
+            return if ours {
+                Lies::Unread(module.into())
+            } else {
+                Lies::Elsewhere
+            };
         };
         let taken = inside.split('.').skip(1);
         Lies::In(taken.fold(first, |of, part| {
@@ -438,6 +450,13 @@ impl<'m, 'p> Walk<'m, 'p> {
         self.modules.resolver.turn_on(ground.tops.clone());
         ground
     }
+}
+
+/// Why what comes from a module of the project that is found and not read is not known, and what to do.
+fn not_read(module: &str) -> String {
+    format!(
+        "`{module}`, which it comes from, is a module of the project that is not read; correct the file, or run the rules on the Python that it is written for"
+    )
 }
 
 /// The first part of a dotted name.
@@ -494,6 +513,20 @@ impl Grounds<'_, '_> {
                 ground.besides = placed.hidden;
                 match &placed.lies {
                     Lies::Elsewhere => (ground.other, ground.besides) = (true, true),
+                    Lies::Unread(module) => {
+                        (ground.other, ground.besides) = (true, true);
+                        let last = name.rsplit('.').next().unwrap_or(name);
+                        Arc::make_mut(&mut ground.gaps).insert(Gap {
+                            module: module.clone(),
+                            missing: false,
+                            why: not_read(module).into(),
+                            part: Some(last.into()),
+                            last: true,
+                            of_a_module: false,
+                            lacked: None,
+                            unread: true,
+                        });
+                    }
                     Lies::In(of) => ground.take(&known(of), Stand::SURE),
                     Lies::Module(None) => {
                         ground.modules.insert(name.clone(), Stand::SURE);
@@ -679,7 +712,7 @@ impl Seeking<'_, '_, '_> {
                     return said;
                 }
                 match &placed.lies {
-                    Lies::Elsewhere => said.other = !said.doubted,
+                    Lies::Elsewhere | Lies::Unread(_) => said.other = !said.doubted,
                     Lies::In(of) => said.take(&known(&(*of, goal)), Stand::SURE),
                     Lies::Module(Some(Bound {
                         name: of,

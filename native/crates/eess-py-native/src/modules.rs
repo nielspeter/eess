@@ -1105,7 +1105,9 @@ impl<'p> Modules<'p> {
         let name = import.name.as_deref();
         let alone = Named::unplaced;
         let own = self.facts_at(file);
-        let sets_package = own.as_deref().is_some_and(bindings::writes_own_package);
+        let found_as = |star: &Import| self.resolve(file, star, order).found;
+        let sets_package = own.as_deref();
+        let sets_package = sets_package.is_some_and(|own| self.sets_own_package(own, &found_as));
         if import.level > 0 && sets_package {
             return alone(Thing::Unplaced {
                 names: Vec::new(),

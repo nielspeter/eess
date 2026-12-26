@@ -22,7 +22,8 @@ Way = collections.namedtuple("Way", "to doubted counts why")
 # A module nobody knows that a name is taken from: whether its name may settle what it is not, why, the parts taken of it, the
 # last of them, and whether that is a module that is found, whose package may bind it to another.
 # `lacked`: where nothing holds the module, what a rule of imports says of it, and what to do where the project bears its name.
-Gap = collections.namedtuple("Gap", "module missing why parts last of_a_module lacked", defaults=[None])
+# `unread`: the module is one of the project's that is found and not read, and may give any name, whatever is asked for.
+Gap = collections.namedtuple("Gap", "module missing why parts last of_a_module lacked unread", defaults=[None, False])
 # What a binding says: its ways, the gaps, whether it may be what none of them says, why it is not known which of several it
 # is, whether it may be a value, and whether a class or a function is defined by the name.
 Ways = collections.namedtuple("Ways", "ways gaps rest parted value defined")
@@ -295,7 +296,9 @@ class Meaning:
         return frozenset(filter(None, map(self.asked.kept, names)))
 
     def lies(self, name: str) -> tuple:
-        """Where a dotted name lies: a `module`, a name `in` one of the project's, or `elsewhere`."""
+        """Where a dotted name lies: a `module`, a name `in` one of the project's, or `elsewhere`; with the module's name where it is
+        in one of the project's that is found and not read (it does not parse, or is not UTF-8), which may give it anything
+        (bugs 1000 and 1006)."""
         finds, parts = self.reading.finds, name.split(".")
         if finds.get(name, {}).get("found") in ("file", "namespace"):
             package, _, last = name.rpartition(".")
@@ -303,7 +306,7 @@ class Meaning:
             return "module", ("of", package, last) if over.get("found") == "file" and self.project.source_of(over) else None
         module = next((module for module in beginnings(name)[1:] if finds.get(module, {}).get("found") == "file"), None)
         if module is None or self.project.source_of(finds[module]) is None:
-            return "elsewhere", None
+            return "elsewhere", module if module and self.project.source_is_unread(finds[module]) else None
         first, *rest = parts[module.count(".") + 1:]
         return "in", (("of", module, first), tuple(rest))
 
@@ -370,6 +373,10 @@ class Meaning:
                 out["things"] |= {Thing(names, None, False, False, frozenset())} if names else set()
             else:
                 out["things"].add(Thing(names, None, False, True, frozenset()))
+                if at:
+                    last = node[1].rpartition(".")[2]
+                    why = f"`{at}`, which it comes from, is a module of the project that is not read; correct the file, or run the rules on the Python that it is written for"
+                    out["gaps"].add(Gap(at, False, why, frozenset([last]), last, False, None, True))
         else:
             ways = self.ways(node)
             by = self.names_of(name for way in ways.ways if way.to[0] == "itself" and not way.doubted for name in way.to[1])
@@ -439,8 +446,8 @@ class Meaning:
         return min(sure) if not another and not held["gaps"] and len(modules) == 1 and sure else None
 
     def hides(self, module: str) -> bool:
-        at = self.lies(module)[1]
-        ways = self.ways(at) if at else None
+        lies, at = self.lies(module)
+        ways = self.ways(at) if at and lies == "module" else None
         return bool(ways and (ways.value or ways.defined))
 
     # The verdict.
@@ -524,7 +531,7 @@ class Meaning:
                 (besides, _), (package, _, last) = self.besides(at, node[1]), node[1].rpartition(".")
                 out |= {f"`{package}` binds `{last}` to something else than its module `{node[1]}`"} if besides and is_one([node[1]]) else set()
                 at = (at, ()) if at and (besides or self.ways(at).gaps) else None
-            return [(at, wanted)] if at else []
+            return [(at, wanted)] if at and lies != "elsewhere" else []
         ways, on = self.ways(node), []
         for way in ways.ways:
             if way.to[0] == "itself":

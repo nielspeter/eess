@@ -19658,6 +19658,791 @@
      }
     ]
    }
+  },
+  {
+   "name": "a called name that only a `*` import of a module that does not parse could bind",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "star_of_bad.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`bad.py` does not parse, so what its `*` gives is not read: it may be `os.getenv` (bug 1006)",
+    "because": [
+     {
+      "file": "broken/star_of_bad.py",
+      "line": 3,
+      "says": [
+       "what `getenv()` calls is not known",
+       "`bad`, which it comes from, is a module of the project that is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a called name that only a `*` import of a module that is not UTF-8 could bind",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "star_of_latin.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`latin.py` is not UTF-8 and binds `getenv` to `os.getenv`, which Python cannot say either: the file does not load (bug 1006)",
+    "because": [
+     {
+      "file": "broken/star_of_latin.py",
+      "line": 3,
+      "says": [
+       "what `getenv()` calls is not known",
+       "`latin`, which it comes from, is a module of the project that is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a called name that the file imports itself after a `*` import of a module that does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "star_then_own.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the import after the `*` binds the name, whatever the `*` gave (bug 1006)",
+    "because": [
+     {
+      "file": "broken/star_then_own.py",
+      "line": 4,
+      "says": [
+       "`getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a called name imported from a module that does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "from_bad.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what `bad.py` binds is not read, and the rule selects another file than it (bug 1000)",
+    "because": [
+     {
+      "file": "broken/from_bad.py",
+      "line": 3,
+      "says": [
+       "what `getenv()` calls is not known",
+       "`bad`, which it comes from, is a module of the project that is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a called name taken of a module that does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "of_bad.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what `bad.py` binds is not read (bug 1000)",
+    "because": [
+     {
+      "file": "broken/of_bad.py",
+      "line": 3,
+      "says": [
+       "what `bad.getenv()` calls is not known",
+       "`bad`, which it comes from, is a module of the project that is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name read that is imported from a module that does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "reads_bad.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.environ"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what `bad.py` binds is not read (bug 1000)",
+    "because": [
+     {
+      "file": "broken/reads_bad.py",
+      "line": 3,
+      "says": [
+       "what `environ` uses is not known",
+       "`bad`, which it comes from, is a module of the project that is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a decorator imported from a module that does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "marked_by_bad.py"
+      ]
+     },
+     {
+      "name": "haveDecorator",
+      "args": [
+       "functools.cache"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what `bad.py` binds is not read, so whether the function is one of those asked for is not known (bug 1000)",
+    "because": [
+     {
+      "file": "broken/marked_by_bad.py",
+      "line": 4,
+      "says": [
+       "whether a decorator of `kept` is `functools.cache` is not known",
+       "`bad`, which it comes from, is a module of the project that is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a called name that only a `*` import of a module nobody finds could bind",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "star_of_ghost.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the stated limit: what a library hands on under a name of its own is not seen, whether it is installed or not; the same answer as the import that names it (bug 1006, its third row)",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a called name imported from a module nobody finds",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "from_ghost.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the stated limit: what a library hands on under a name of its own is not seen, whether it is installed or not; the same answer as the `*` import of it",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a called name imported from a library's module that does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "from_lib.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the stated limit: `site/unparsed.py` is a library's, and what a library hands on under a name of its own is not seen (only a module of the project that is not read is a doubt: bugs 1000 and 1006)",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a called name of another name than the one asked for, imported from a module that does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "any_from_bad.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`bad.py` may bind `fetch` to `os.getenv` (`from os import getenv as fetch`): what a source of the project that nobody could read gives is not known, whatever its name (bug 1000)",
+    "because": [
+     {
+      "file": "broken/any_from_bad.py",
+      "line": 3,
+      "says": [
+       "what `fetch()` calls is not known",
+       "`bad`, which it comes from, is a module of the project that is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a called name of another name than the one asked for, that only a `*` import of a module that does not parse could bind",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "any_star_of_bad.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`bad.py` may bind `fetch` to `os.getenv`, and the `*` takes it (bugs 1000 and 1006)",
+    "because": [
+     {
+      "file": "broken/any_star_of_bad.py",
+      "line": 3,
+      "says": [
+       "what `fetch()` calls is not known",
+       "`bad`, which it comes from, is a module of the project that is not read"
+      ]
+     }
+    ]
+   }
   }
  ],
  "runs": {

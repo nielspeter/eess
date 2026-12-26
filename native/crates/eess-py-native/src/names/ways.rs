@@ -118,6 +118,8 @@ pub(super) struct Gap {
     pub of_a_module: bool,
     /// Where nothing holds the module.
     pub lacked: Option<Lacked>,
+    /// Whether the module is one of the project's that is found and not read: it may give any name, whatever is asked for.
+    pub unread: bool,
 }
 
 /// What gives one name what it is.
@@ -151,6 +153,7 @@ impl Ways {
             last: true,
             of_a_module: false,
             lacked: None,
+            unread: false,
         }));
         (self.rest, self.parted) = (true, Some(why));
     }
@@ -646,6 +649,7 @@ impl Reading<'_, '_, '_> {
             last: true,
             of_a_module: false,
             lacked: None,
+            unread: false,
         })
     }
 
@@ -665,6 +669,7 @@ impl Reading<'_, '_, '_> {
             last: true,
             of_a_module: false,
             lacked: None,
+            unread: false,
         };
         let comes = match import.name.as_deref() {
             Some("*") => "may come",
