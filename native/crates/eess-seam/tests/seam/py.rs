@@ -995,7 +995,7 @@ fn what_a_rule_file_found_as_it_was_loaded_is_reported_at_its_own_place() {
         "eess",
         "run",
         Some(&dir),
-        json!({ "run": "eess", "format": "json", "started": 0,
+        json!({ "run": "eess", "format": "json", "started": 0, "host": python_host(),
                 "ruleFiles": [{ "file": "rules.py", "threw": { "rule": { "message": "m", "violations": found } } }] }),
     );
     let ran = said(&ended);
@@ -1017,6 +1017,99 @@ fn what_a_rule_file_found_as_it_was_loaded_is_reported_at_its_own_place() {
             [null, "eess: rule file", "rules.py", 1],
         ])
     );
+}
+
+/// A rule file that throws, one with no rules and one that printed findings while it loaded give the same findings in
+/// eess-ts's `check` and in `eess check` (plan 0686, task 101: the kernel's `rule_file`), each filed under its command
+/// and said in the words of the host that wrote the file: TypeScript's name an `export default`, Python's a `RULES`.
+#[test]
+fn a_rule_files_findings_are_the_same_in_each_host_and_said_in_its_words() {
+    let dir = scratch("py-rule-files");
+    let found = json!([
+        { "rule": "a tier is one", "ruleId": "adr/tiers", "element": "row 1", "file": "/adr/1.md", "line": 5, "message": "9 is none" },
+    ]);
+    let run = |tool: &str, host: Option<Value>| -> Vec<Value> {
+        let mut asked = json!({ "run": tool, "format": "json", "started": 0, "filters": { "baseline": null, "changed": true },
+            "ruleFiles": [
+                { "file": "threw.rules", "threw": { "error": "it raised" } },
+                { "file": "none.rules", "builders": [] },
+                { "file": "printed.rules", "leaked": true, "threw": { "rule": { "message": "m", "violations": found } } },
+                { "file": "judging.rules", "builders": [{ "threw": { "config": { "subject": "db/one", "message": "no", "cause": null } } }] },
+            ] });
+        if let Some(host) = host {
+            asked["host"] = host;
+        }
+        let ran = said(&request("eess", "run", Some(&dir), asked));
+        assert_eq!(ran["count"], 6, "{ran}");
+        let report: Value = serde_json::from_str(ran["writes"][0][1].as_str().unwrap()).unwrap();
+        report["violations"].as_array().unwrap().clone()
+    };
+    let (ts, py) = (run("eess-ts", None), run("eess", Some(python_host())));
+    let _ = std::fs::remove_dir_all(&dir);
+    // The same findings: each of the same kind, about the same thing, at the same place.
+    let kinds = |found: &[Value], tool: &str| -> Vec<Value> {
+        let kind = |v: &Value| v["rule"].as_str().unwrap().replacen(tool, "<tool>", 1);
+        let each = found.iter();
+        each.map(|v| json!([kind(v), v["element"], v["file"], v["line"]]))
+            .collect()
+    };
+    assert_eq!(kinds(&ts, "eess-ts"), kinds(&py, "eess"));
+    assert_eq!(
+        json!(kinds(&py, "eess")),
+        json!([
+            ["<tool>: rule file", "threw.rules", "threw.rules", 1],
+            ["<tool>: rule file", "none.rules", "none.rules", 1],
+            ["a tier is one", "row 1", "/adr/1.md", 5],
+            ["<tool>: rule file", "printed.rules", "printed.rules", 1],
+            ["<tool>: reporting", "printed.rules", "printed.rules", 1],
+            ["<tool>: rule file", "db/one", "judging.rules", 1],
+        ])
+    );
+    // Each in its host's words: what to do names what that host's author writes.
+    let fixes = |found: &[Value]| -> Vec<String> {
+        let each = found.iter();
+        each.map(|v| format!("{} {}", v["message"], v["suggestion"]))
+            .collect()
+    };
+    let (ts, py) = (fixes(&ts), fixes(&py));
+    for (at, in_ts, in_py) in [
+        (
+            0,
+            "If it names a builder method",
+            "it is a fault of the rule file, not a finding",
+        ),
+        (
+            1,
+            "export default [...recommended(p)]",
+            "`RULES = [rule1, rule2]`",
+        ),
+        (
+            3,
+            "stopped evaluating at the finding above",
+            "stopped at what is found above",
+        ),
+        (
+            4,
+            "`eess-ts init` scaffolds both forms",
+            "Hold this file's rules in `RULES = [rule1, rule2]`",
+        ),
+        (
+            5,
+            "db/one is misconfigured in this rule file",
+            "db/one is refused in this rule file",
+        ),
+    ] {
+        assert!(
+            ts[at].contains(in_ts) && !ts[at].contains(in_py),
+            "{}",
+            ts[at]
+        );
+        assert!(
+            py[at].contains(in_py) && !py[at].contains(in_ts),
+            "{}",
+            py[at]
+        );
+    }
 }
 
 /// The words the Python host sends with each request: its generated spelling table (`eess_py/_steps.py`), read as

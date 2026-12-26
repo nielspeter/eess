@@ -37,6 +37,8 @@ use eess_kernel::cli::{Ending, RuleFile, RunChanged, RunFilters, Summary, collec
 use eess_kernel::diff_aware::DiffFilter;
 use eess_kernel::notes::Note;
 use eess_kernel::report::OutputFormat;
+use eess_kernel::rule_file::Filters;
+use eess_kernel::words::{Language, Words};
 use eess_kernel::{CollectResult, Session, Violation};
 use serde_json::{Map, Value, json};
 
@@ -149,10 +151,20 @@ fn eess(
 enum Command {
     Check,
     Other,
-    /// `eess check` of eess's Python packages: what a rule file threw is worded in Python
-    /// (`eess_py_native::words::rule_file_findings`).
+    /// `eess check` of eess's Python packages: a `check`, said as `eess`.
     #[cfg(feature = "py")]
     Python,
+}
+
+impl Command {
+    /// The command a rule file's findings are filed under.
+    fn tool(self) -> &'static str {
+        match self {
+            Command::Check | Command::Other => "eess-ts",
+            #[cfg(feature = "py")]
+            Command::Python => "eess",
+        }
+    }
 }
 
 /// The rule files as the command found them (`"ruleFiles"`), each `{"file", "threw": <thrown>,
@@ -161,7 +173,8 @@ enum Command {
 /// error carried). A `<thrown>` is what `failureOrViolations` tells apart: `{"rule": {"message",
 /// "violations"}}` (`isArchRuleError`), `{"config": {"subject", "message", "cause"}}`
 /// (`isArchConfigError`, the cause's message or `null`), `{"error": <message>}` or `{"value":
-/// <String(error)>}`. The findings made of it are eess-ts's (`rule_file_findings`, finding 5988).
+/// <String(error)>}`. The findings made of it are the kernel's (`eess_kernel::rule_file`, finding
+/// 5988), in the host's words.
 fn rule_files(
     request: &Map<String, Value>,
     given: &mut Vec<Violation>,
@@ -183,6 +196,10 @@ fn rule_files(
             .and_then(Value::as_bool)
             == Some(true),
     };
+    let said = eess_kernel::rule_file::Command {
+        tool: command.tool(),
+        language: Words::of_host(request.get("host"))?.language(),
+    };
     let mut found = Vec::new();
     for entry in entries {
         let file = entry["file"].as_str().ok_or("a rule file with no name")?;
@@ -191,9 +208,9 @@ fn rule_files(
             let at = Loaded {
                 file,
                 total,
-                leaked: (command == Command::Check).then_some((leaked, &filters)),
+                leaked: (command != Command::Other).then_some((leaked, &filters)),
             };
-            RuleFile::Failed(thrown_of(command, thrown, given, &at)?)
+            RuleFile::Failed(thrown_of(&said, thrown, given, &at)?)
         } else {
             let mut builders = Vec::new();
             for b in entry["builders"]
@@ -206,7 +223,7 @@ fn rule_files(
                         total,
                         leaked: None,
                     };
-                    Err(thrown_of(command, thrown, given, &at)?)
+                    Err(thrown_of(&said, thrown, given, &at)?)
                 } else {
                     let mut r = receipt(&b["receipt"])?;
                     for (v, data) in r.violations.iter_mut().zip(
@@ -225,13 +242,6 @@ fn rule_files(
         found.push((file.to_string(), one));
     }
     Ok(found)
-}
-
-/// The filters a `check` run names (`--baseline <file>`, `--changed`), which a rule file that
-/// printed its own findings while it loaded escaped.
-struct Filters<'a> {
-    baseline: Option<&'a str>,
-    changed: bool,
 }
 
 /// Where a throw was met: the rule file, how many the run names, and for a `check` whose load threw,
@@ -272,71 +282,36 @@ fn carried(list: &Value, given: &mut Vec<Violation>) -> Result<Vec<Violation>, S
     Ok(violations)
 }
 
-/// The findings a command makes of what a rule file threw: eess-ts's, or, for `eess check`, Python's.
+/// The findings a command makes of what a rule file threw (`failureOrViolations`), and in a `check`,
+/// for a load that threw a rule error, that the file stopped there (`ruleFileTruncated`) and, where
+/// the run filters and the file printed findings a filter would have read, that the filters missed
+/// them (`baselineNotApplied`). They are the kernel's (`eess_kernel::rule_file`; plan 0686, task
+/// 101), said as the command's and in the words of the request's `host`; a Python command says the
+/// line of the rule file its throw is about.
 fn thrown_of(
-    command: Command,
+    said: &eess_kernel::rule_file::Command,
     thrown: &Value,
     given: &mut Vec<Violation>,
     at: &Loaded,
 ) -> Result<Vec<Violation>, String> {
-    #[cfg(feature = "py")]
-    if command == Command::Python {
-        #[expect(
-            clippy::cast_precision_loss,
-            reason = "a count of rule files, far below 2^52"
-        )]
-        let total = at.total as f64;
-        return eess_py_native::words::rule_file_findings(at.file, thrown, total, |list| {
-            carried(list, given)
-        });
-    }
-    let _ = command;
-    thrown_findings(thrown, given, at)
-}
-
-/// The findings eess-ts's command makes of what a rule file threw (`failureOrViolations`), and in
-/// `check`, for a load that threw a rule error, that the file stopped there (`ruleFileTruncated`)
-/// and, where the run filters and the file printed findings a filter would have read, that the
-/// filters missed them (`baselineNotApplied`).
-#[cfg(feature = "ts")]
-fn thrown_findings(
-    thrown: &Value,
-    given: &mut Vec<Violation>,
-    at: &Loaded,
-) -> Result<Vec<Violation>, String> {
-    use eess_ts_native::rule_file_findings::{
-        Thrown, baseline_not_applied, failure_or_violations, rule_file_truncated,
-    };
+    use eess_kernel::rule_file::{Met, Thrown, line_of};
     let error = Thrown::from_host(thrown, |list| carried(list, given))?;
     #[expect(
         clippy::cast_precision_loss,
         reason = "a count of rule files, far below 2^52"
     )]
-    let total = at.total as f64;
-    let mut out = failure_or_violations(at.file, &error, total);
-    if let (Thrown::RuleError { violations, .. }, Some((leaked, filters))) = (&error, at.leaked) {
-        out.push(rule_file_truncated(at.file, total));
-        let printed_unfiltered = violations.iter().any(|v| !v.bypass_filters);
-        let filtering = filters.baseline.is_some() || filters.changed;
-        if filtering && printed_unfiltered && leaked {
-            out.push(baseline_not_applied(
-                at.file,
-                filters.baseline,
-                filters.changed,
-            ));
-        }
-    }
-    Ok(out)
-}
-
-/// Without eess-ts's engine, what its command makes of a throw is not known here.
-#[cfg(not(feature = "ts"))]
-fn thrown_findings(
-    _thrown: &Value,
-    _given: &mut Vec<Violation>,
-    _at: &Loaded,
-) -> Result<Vec<Violation>, String> {
-    Err("a rule file that threw, which only eess-ts's engine words; this library has none".into())
+    let met = Met {
+        file: at.file,
+        line: match said.language {
+            Language::Python => line_of(thrown),
+            Language::TypeScript => 1,
+        },
+        rule_files: at.total as f64,
+    };
+    Ok(match at.leaked {
+        Some((leaked, filters)) => said.load_threw(&met, &error, leaked, filters),
+        None => said.failure_or_violations(&met, &error),
+    })
 }
 
 /// A finding whose member the host holds or wrote otherwise than as its kind: what `--fix` and

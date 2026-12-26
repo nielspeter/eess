@@ -103,6 +103,7 @@ EXPRESSION = f"{PARSER}/parser/expression.rs"
 LIB = f"{CRATE}/src/lib.rs"
 AUTHOR = f"{CRATE}/src/author.rs"
 TERMINAL = "crates/eess-kernel-native/src/terminal.rs"
+RULE_FILE = "crates/eess-kernel-native/src/rule_file.rs"
 FILTERS = "crates/eess-kernel-native/src/filters.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
 EXCLUSION = "crates/eess-kernel-native/src/exclusion_comments.rs"
@@ -1463,7 +1464,7 @@ ROWS = [
     ("waivers: the line of what was waived not kept", FILTERS, "(comment, w.line));", "(comment, 0));"),
     ("exclusions: what to do about one that waives nothing not said", FILTERS, "                Language::Python => \" Remove it, or correct it.\",", "                Language::Python => \"\","),
     ("declared empty: told twice where it has expired", TERMINAL, "            && !expired\n", ""),
-    ("rule file: its fault at its first line", WORDS, ".unwrap_or(1);\n    let base", ".map_or(1, |_| 1);\n    let base"),
+    ("rule file: its fault at its first line", RULE_FILE, "line.and_then(|line| u32::try_from(line).ok()).unwrap_or(1)", "line.and_then(|line| u32::try_from(line).ok()).map_or(1, |_| 1)"),
     # What a finding says to a Python author (plan 0686, task 43): a cause in two parts, the host's words, the lines shown, and
     # what of the project bears a name nothing holds.
     ("frames: the nothing after the last line's break shown as a line", PROJECT, "if last + 1 == source.len() && line as usize <= ends.len()", "if last + 1 > source.len() && line as usize <= ends.len()"),
@@ -1472,9 +1473,12 @@ ROWS = [
     ("words: a cause parted in a name it quotes", WORDS, "said[..*at].matches('`').count().is_multiple_of(2)", "said.len() >= *at"),
     ("words: another thing to do parted from the first", WORDS, "map_or(PARTS, |_| \", or \")", "map_or(PARTS, |_| PARTS)"),
     ("words: a name that may be nobody's told only to be declared so", WORDS, ".map_or(\"correct the name, or \", |_| \"\")", ".map_or(\"\", |_| \"\")"),
-    ("rule file: what a preset found left out", WORDS, 'attribute_to_rule_file(held(&rule["violations"])?, file);', 'attribute_to_rule_file(held(&rule["violations"])?.into_iter().take(0).collect(), file);'),
-    ("rule file: a finding of no place left with none", WORDS, 'eess_kernel::cli::attribute_to_rule_file(held(&rule["violations"])?, file)', 'held(&rule["violations"])?'),
-    ("rule file: that it stopped not said", WORDS, "        found.push(finding(\n", "        let _ = (finding(\n"),
+    ("rule file: what a preset found left out", RULE_FILE, "Language::Python => attribute_to_rule_file(violations.clone(), met.file),", "Language::Python => attribute_to_rule_file(Vec::new(), met.file),"),
+    ("rule file: a finding of no place left with none", RULE_FILE, "Language::Python => attribute_to_rule_file(violations.clone(), met.file),", "Language::Python => violations.clone(),"),
+    ("rule file: that it stopped not said", RULE_FILE, "            out.push(self.truncated(met));\n", ""),
+    # The findings of a rule file are the kernel's, said in the host's words (task 101).
+    ("rule file: the engine's fault said as the file's", RULE_FILE, "Thrown::Fault { subject, message } => vec![self.faulted(met, subject, message)],", "Thrown::Fault { .. } => vec![self.failure(met, error)],"),
+    ("rule file: what to do about a file that raised not said", RULE_FILE, "                \"Fix the error named above in this rule file: it is a fault of the rule file, not a finding about the code it checks.\"\n", "                \"\"\n"),
     ("words: the host's spelling not read", PLAN, "Words::of_host(host)?", "Words::of_host(None)?"),
     ("words: a Python comment opened as TypeScript's", PLAN, ".commenting(\"#\")", ".commenting(\"//\")"),
     ("words: the terminal's session says TypeScript's", JUDGE, "    session.words = rule.words.clone();\n", ""),

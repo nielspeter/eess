@@ -9,9 +9,18 @@
 
 use std::path::{Path, PathBuf};
 
+use eess_kernel::Violation;
 use eess_kernel::report::OutputFormat;
+use eess_kernel::rule_file::{Command, Filters, Met, Thrown, line_of};
+use eess_kernel::words::Language;
 use eess_py_native::judge::{Held, RuleAnswer, rule_request, rule_request_held, terminal_answer};
 use serde_json::{Value, json};
+
+/// `eess check`, the command of eess's Python packages.
+const EESS: Command<'static> = Command {
+    tool: "eess",
+    language: Language::Python,
+};
 
 /// A project of the test's own: a call over several lines, one waived, an import nothing holds, and a file that bears its name
 /// where no import reaches it.
@@ -179,4 +188,147 @@ fn a_comments_waiver_is_counted_as_its_language_writes_one() {
     let said = said.unwrap();
     assert_eq!(said["suppressions"][0]["comment"], "#", "{said}");
     assert_eq!(said["result"]["violations"].as_array().unwrap().len(), 1);
+}
+
+/// The findings `eess check` makes of what a Python rule file threw (the reviews of tasks 97, 56 and 57; bug 0780), each
+/// about the file and none to suppress, in Python's words: the kernel's (`eess_kernel::rule_file`; task 101), which says
+/// eess-ts's of a TypeScript rule file. `{"error": <words>}`, the file did not load or did not give its rules; `{"config":
+/// {"subject", "message"}}`, a rule or the file's `RULES` refused by name; `{"fault": {"subject", "message"}}`, the engine
+/// faulted on one rule, which is eess's to fix and leaves the file's other rules judged; `{"rule": {"violations"}}`, what a
+/// preset or a rule's `.check()` found as the file was loaded, each finding as it is and one more, that the file stopped
+/// there. Each may say its `line` in the file.
+#[test]
+fn what_a_rule_file_threw_is_a_finding_of_the_file() {
+    let held = |list: &Value| -> Result<Vec<Violation>, String> {
+        Ok(list
+            .as_array()
+            .ok_or("no list")?
+            .iter()
+            .map(|file| Violation {
+                file: file.as_str().unwrap_or_default().to_owned(),
+                line: 5,
+                ..Violation::default()
+            })
+            .collect())
+    };
+    let of = |file: &'static str, thrown: Value, total: f64| -> Result<Vec<Violation>, String> {
+        let error = Thrown::from_host(&thrown, held)?;
+        let met = Met {
+            file,
+            line: line_of(&thrown),
+            rule_files: total,
+        };
+        Ok(EESS.load_threw(&met, &error, false, &Filters::default()))
+    };
+    let one = |thrown: Value, total: f64| of("tools/eess/arch_rules.py", thrown, total);
+    let error = one(json!({ "error": "RULES holds no rule" }), 1.0).unwrap();
+    assert_eq!(error.len(), 1);
+    assert_eq!(error[0].rule, "eess: rule file");
+    assert_eq!(error[0].element, "arch_rules.py");
+    assert_eq!(error[0].file, "tools/eess/arch_rules.py");
+    assert!(error[0].bypass_filters);
+    assert_eq!(
+        error[0].message,
+        "This rule file could not be evaluated, so its rules enforced nothing in this run: RULES holds no rule."
+    );
+    assert_eq!(
+        error[0].suggestion.as_deref(),
+        Some(
+            "Fix the error named above in this rule file: it is a fault of the rule file, not a finding about the code it checks."
+        )
+    );
+    // Where Python says the line, an editor opens the file there; else at its first.
+    let at = |line: Value| {
+        let thrown = json!({ "error": "it raised", "line": line });
+        one(thrown, 1.0).unwrap()[0].line
+    };
+    assert_eq!(error[0].line, 1);
+    assert_eq!(at(7.into()), 7);
+    assert_eq!(at((1_u64 << 40).into()), 1);
+    // Of several files, the others are said to be checked; a sentence that ends is not ended twice.
+    let error = one(json!({ "error": "it raised!" }), 2.0).unwrap();
+    assert!(
+        error[0]
+            .message
+            .ends_with("it raised! The other rule files in this run were still checked."),
+        "{}",
+        error[0].message
+    );
+    let refused = one(
+        json!({ "config": { "subject": "db/one-driver", "message": "use expectMissing('x')" } }),
+        1.0,
+    )
+    .unwrap();
+    assert_eq!(refused[0].element, "db/one-driver");
+    assert_eq!(
+        refused[0].message,
+        "db/one-driver is refused in this rule file, so it enforced nothing in this run: use expectMissing('x')."
+    );
+    assert!(
+        refused[0]
+            .suggestion
+            .as_deref()
+            .unwrap()
+            .starts_with("Correct what the refusal names")
+    );
+    let fault = one(
+        json!({ "fault": { "subject": "db/one-driver", "message": "boom" } }),
+        1.0,
+    )
+    .unwrap();
+    assert!(
+        fault[0].message.contains("eess's engine faulted on it"),
+        "{}",
+        fault[0].message
+    );
+    assert!(
+        fault[0]
+            .suggestion
+            .as_deref()
+            .unwrap()
+            .starts_with("This is a fault of eess's engine")
+    );
+    // What a preset or a `.check()` found as the file was loaded: each finding at its own place, one of no place
+    // at the rule file, and that the file stopped, at the line of that call.
+    let found = one(
+        json!({ "rule": { "message": "m", "violations": ["adr/001.md", ""] }, "line": 9 }),
+        2.0,
+    )
+    .unwrap();
+    let places: Vec<(&str, u32)> = found.iter().map(|v| (v.file.as_str(), v.line)).collect();
+    assert_eq!(
+        places,
+        [
+            ("adr/001.md", 5),
+            ("tools/eess/arch_rules.py", 1),
+            ("tools/eess/arch_rules.py", 9)
+        ]
+    );
+    let stopped = &found[2];
+    assert_eq!(stopped.rule, "eess: rule file");
+    assert_eq!(stopped.element, "arch_rules.py");
+    assert!(stopped.bypass_filters);
+    assert!(
+        stopped
+            .message
+            .starts_with("This rule file stopped at what is found above:"),
+        "{}",
+        stopped.message
+    );
+    assert!(
+        stopped
+            .message
+            .ends_with(" The other rule files in this run were still checked."),
+        "{}",
+        stopped.message
+    );
+    assert!(one(json!({ "rule": { "message": "m" } }), 1.0).is_err());
+    // What is not text, and a throw that is none of the four, are no finding.
+    assert!(one(json!({ "error": 3 }), 1.0).is_err());
+    assert!(one(json!({ "config": { "subject": 3, "message": "m" } }), 1.0).is_err());
+    assert!(one(json!({ "fault": { "subject": "s", "message": null } }), 1.0).is_err());
+    assert!(one(json!({ "other": "x" }), 1.0).is_err());
+    // A file named by a folder's path ending in `/` is named by its last part.
+    let folder = of("tools/", json!({ "error": "e" }), 1.0).unwrap();
+    assert_eq!(folder[0].element, "tools");
 }
