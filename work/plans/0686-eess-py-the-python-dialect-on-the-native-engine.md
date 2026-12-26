@@ -2516,7 +2516,7 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
       reading of a package's `__path__` but the two namespace forms, and the cause of an import by a computed name are deleted from the engine
       and from the reference evaluator, the fifteen rule sets and the facts recorded again by Python 3.12 to 3.15, 117 rows of the sabotage
       matrix retired by name. Over the 314 projects of the corpus the causes of the kinds the ruling names fall from about 34,400 to about 600,
-      and 16,017 imports that were "not known" are found to be on a cycle that the source writes. Closed with it:
+      and imports that were "not known" are found to be on a cycle that the source writes, in 13,372 places. Closed with it:
       [bug 0933](../bugs/fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md) and
       [bug 0992](../bugs/fixed/0992-a-package-that-touches-builtins-is-said-to-bind-its-own-modules-otherwise.md) as fixed, seven records as out of
       scope.

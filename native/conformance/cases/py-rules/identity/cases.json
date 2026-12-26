@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "3d6ecc909b87f82a8a299cd5d07872197571026f954751560d27acbcfe24d239",
+  "rules.json": "afd9f7059bad6120bbe1e4c58e9e10bf817b0142702761f317b8ac9ebe669252",
   "fixture": "ab5ce0fe2b9af57eeb33815c7dd704761d3b59729cb004cdc1dc837ee0ed9c34"
  },
  "rules": [
@@ -369,6 +369,32 @@
   "a name set on what is a package only where one root comes first",
   "a name set on a module that is found only where one root comes first"
  ],
+ "compared": {
+  "3.12": {
+   "bound": 2572,
+   "raised": 527,
+   "skipped": 181,
+   "excused": 255
+  },
+  "3.13": {
+   "bound": 2572,
+   "raised": 527,
+   "skipped": 181,
+   "excused": 255
+  },
+  "3.14": {
+   "bound": 2693,
+   "raised": 530,
+   "skipped": 76,
+   "excused": 261
+  },
+  "3.15": {
+   "bound": 2693,
+   "raised": 530,
+   "skipped": 76,
+   "excused": 261
+  }
+ },
  "answers": {
   "3.12": {
    "environment": {

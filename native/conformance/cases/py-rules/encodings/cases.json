@@ -26,6 +26,32 @@
   "an import of a package that is in another codec",
   "an import of a package whose list is in UTF-8, by a name that 3.15 gave it"
  ],
+ "compared": {
+  "3.12": {
+   "bound": 1,
+   "raised": 2,
+   "skipped": 2,
+   "excused": 0
+  },
+  "3.13": {
+   "bound": 1,
+   "raised": 2,
+   "skipped": 2,
+   "excused": 0
+  },
+  "3.14": {
+   "bound": 1,
+   "raised": 2,
+   "skipped": 2,
+   "excused": 0
+  },
+  "3.15": {
+   "bound": 2,
+   "raised": 3,
+   "skipped": 0,
+   "excused": 0
+  }
+ },
  "answers": {
   "3.12": {
    "environment": {

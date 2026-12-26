@@ -29,6 +29,32 @@
   "an option of functions, not given",
   "the variables selected"
  ],
+ "compared": {
+  "3.12": {
+   "bound": 42,
+   "raised": 5,
+   "skipped": 5,
+   "excused": 0
+  },
+  "3.13": {
+   "bound": 46,
+   "raised": 5,
+   "skipped": 1,
+   "excused": 0
+  },
+  "3.14": {
+   "bound": 46,
+   "raised": 5,
+   "skipped": 1,
+   "excused": 0
+  },
+  "3.15": {
+   "bound": 46,
+   "raised": 5,
+   "skipped": 1,
+   "excused": 0
+  }
+ },
  "answers": {
   "3.12": {
    "environment": {

@@ -319,6 +319,32 @@
   "of a module that no part of a namespace package has, one of them the project's",
   "of either of two modules that the project's package lacks"
  ],
+ "compared": {
+  "3.12": {
+   "bound": 3114,
+   "raised": 93,
+   "skipped": 48,
+   "excused": 0
+  },
+  "3.13": {
+   "bound": 3114,
+   "raised": 93,
+   "skipped": 48,
+   "excused": 0
+  },
+  "3.14": {
+   "bound": 3114,
+   "raised": 93,
+   "skipped": 48,
+   "excused": 0
+  },
+  "3.15": {
+   "bound": 3114,
+   "raised": 93,
+   "skipped": 48,
+   "excused": 0
+  }
+ },
  "answers": {
   "3.12": {
    "environment": {

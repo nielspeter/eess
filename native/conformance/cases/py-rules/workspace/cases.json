@@ -105,6 +105,32 @@
   "a module that each order of the roots does not know for another reason",
   "the same, asked for cycles"
  ],
+ "compared": {
+  "3.12": {
+   "bound": 263,
+   "raised": 630,
+   "skipped": 129,
+   "excused": 9
+  },
+  "3.13": {
+   "bound": 263,
+   "raised": 630,
+   "skipped": 129,
+   "excused": 9
+  },
+  "3.14": {
+   "bound": 263,
+   "raised": 630,
+   "skipped": 129,
+   "excused": 9
+  },
+  "3.15": {
+   "bound": 263,
+   "raised": 630,
+   "skipped": 129,
+   "excused": 9
+  }
+ },
  "answers": {
   "3.12": {
    "environment": {

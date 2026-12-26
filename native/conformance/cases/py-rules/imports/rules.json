@@ -7779,14 +7779,229 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "As the source is written, nothing is in doubt here, and the finding is what the statements say (ADR-026 clause 7). Before the amendment of 2026-12-25: a name put together, one given with its package, one that is no module's, and `pkgutil.resolve_name`, which may name a thing in a module; `__builtins__` is the builtins",
+    "note": "a name put together (lines 6 and 8) and `pkgutil.resolve_name` are passed over, and a text that is no name is no import; a relative name given with its package as a text (line 7) is the import it writes, and `__builtins__` is the builtins (ADR-026 clauses 3 and 7)",
     "because": [
+     {
+      "file": "proj/src/app/importers/computed.py",
+      "line": 7,
+      "says": [
+       "`import_module(\"app.db\")`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
      {
       "file": "proj/src/app/importers/computed.py",
       "line": 10,
       "says": [
        "`__builtins__.__import__(\"app.db\")`",
        "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import by a name that is written out, with more beside it",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/written.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a module's name that is written out is the import it writes, whatever else the call is given, where that says all Python reads it from; where it does not (a package or a level that is computed) it is not known; a name that is computed (line 14) is passed over (ADR-026 clauses 3 and 7; the review of #454, its B1)",
+    "because": [
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 6,
+      "says": [
+       "`__import__(\"app.db\")`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 7,
+      "says": [
+       "`__import__(\"app.db\")`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 8,
+      "says": [
+       "`import_module(\"app.db\")`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 9,
+      "says": [
+       "`import_module(\"app.db\")`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 10,
+      "says": [
+       "`importlib.__import__(\"app.db\")`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 11,
+      "says": [
+       "`import_module(\"app.db\")`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 12,
+      "says": [
+       "`import_module`",
+       "it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 13,
+      "says": [
+       "`__import__`",
+       "it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the same, asked for a cycle",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/written.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a module's name that is written out is the import it writes, whatever else the call is given, where that says all Python reads it from; where it does not (a package or a level that is computed) it is not known; a name that is computed (line 14) is passed over (ADR-026 clauses 3 and 7; the review of #454, its B1)",
+    "because": [
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 12,
+      "says": [
+       "`import_module`",
+       "it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level, and a cycle"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 13,
+      "says": [
+       "`__import__`",
+       "it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level, and a cycle"
       ]
      }
     ]
