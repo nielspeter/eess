@@ -197,7 +197,7 @@ impl Importing<'_> {
 }
 
 /// Why a call that writes a module's name out imports what is not known.
-pub(crate) const UNWRITTEN: &str = "it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level";
+pub(crate) const UNWRITTEN: &str = "it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names";
 
 /// The names by which the code of the project may call one of those functions: their own, and each that an import or an
 /// assignment in it gives another of these names (`import_module as load`, `run = load`). By names alone, whatever module they
@@ -307,22 +307,35 @@ pub(crate) fn importing<'f>(
             _ => call.as_import.as_ref()?,
         };
         let written = on_one_line(&read.name, &read.parts);
-        let (written, import) = match by_name {
-            ByName::Module(name) => (
-                format!("{written}(\"{name}\")"),
-                Some(Cow::Owned(import_of(name, read.line))),
-            ),
-            ByName::Unwritten => (written, None),
-        };
-        Some(Importing {
+        let made = |written: String, import: Option<Import>| Importing {
             line: read.line,
             written,
-            import,
+            import: import.map(Cow::Owned),
             scope: Some(&read.resolved.scope),
             at: None,
+        };
+        Some(match by_name {
+            ByName::Module(name) => {
+                let import = import_of(name, read.line);
+                vec![made(format!("{written}(\"{name}\")"), Some(import))]
+            }
+            // Each name of the list is taken of the module as `from module import name` takes it.
+            ByName::From(module, names) => {
+                let each = names.iter().map(|name| {
+                    let import = Import {
+                        kind: ImportKind::From,
+                        name: Some(name.clone()),
+                        ..import_of(module, read.line)
+                    };
+                    let shown = format!("{written}(\"{module}\", fromlist=[\"{name}\"])");
+                    made(shown, Some(import))
+                });
+                each.collect()
+            }
+            ByName::Unwritten => vec![made(written, None)],
         })
     });
-    statements.chain(reads).collect()
+    statements.chain(reads.flatten()).collect()
 }
 
 /// The call that `read` is the callee of.

@@ -1066,8 +1066,10 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   it is given, read as `__import__(name, globals, locals, fromlist, level)` and as `importlib.import_module(name, package)`, each only
   where the name is a text written out that is a module's name: the module, where the call writes all that Python reads it from, with no
   `level` or a `level` of `0`, an absolute name, or a relative name and its package as a text, resolved as `importlib.util.resolve_name`
-  does; `false` where it does not: a `level` that is no literal `0`, a relative name whose package is no text, a `*` among what it is given,
-  a parameter given twice, one it has not), `decorator: true` for one that Python makes of a decorator
+  does; `{ "module", "names" }` where `__import__` is given a `fromlist` that is a list or a tuple of names, each of which is taken of
+  the module as `from module import name` takes it; `false` where it does not write it: a `level` that is no literal `0`, a relative name
+  whose package is no text, a `fromlist` that is anything else but `None` or empty, a `*` among what it is given, a parameter given twice,
+  one it has not), `decorator: true` for one that Python makes of a decorator
   that is a name alone, and its resolution, in source order;
 - `references`: `line`, `col`, `name`, `parts`, and its resolution, each name or dotted name loaded,
   taken whole, and each augmented assignment's target (`os.environ |= …` reads `os.environ`), in
@@ -1416,9 +1418,11 @@ clause 7): a path replaced, appended to or inserted into, one changed through `g
 
 A set's `rules.json` may name, in `rewritten_at_run_time`, the files of its fixture that change at run time what an import means, each by its
 path under `fixture/` with what it does. The recorder runs every import of a fixture by Python, compares each with the reading, and stops where Python did otherwise than the
-evaluator reads; but where such a file makes the import, is found as it, lies over it or over the importing file, or is one Python ran
+evaluator reads (a call that imports by name is run as the file writes it, its name, package, `fromlist` and level in their own
+text, so that Python and not the evaluator says what it imports); but where such a file makes the import, is found as it, lies over it or over the importing file, or is one Python ran
 for it, the difference is what that file does, and it is counted as excused. An import Python ran as it is read is counted as any other.
-A name that is no file of the fixture, and one that excused no difference on any Python of the recording, stop it. `cases.json` holds,
+A name that is no file of the fixture, and one that no difference on any Python of the recording has alone on its way, stop it: an
+entry is needed only where, without it, a difference would have no named file to excuse it. `cases.json` holds,
 in `compared`, for each Python: the imports that `bound` a module or `raised` as read, those `skipped`, and those `excused`.
 
 An import is resolved under every order of the roots that loads its own file as the module it is (the

@@ -37,6 +37,11 @@ def not_infra_by_name(p: Project) -> ModulesRule:
     return modules(p).that().reside_in("app/domain/**").should().not_import(modules_named("app.infra"))
 
 
+def not_the_db(p: Project) -> ModulesRule:
+    """The module alone is forbidden, and not the package that holds it."""
+    return modules(p).that().reside_in("app/domain/**").should().not_import(modules_named("app.infra.db"))
+
+
 class Criterion(NamedTuple):
     """One criterion: the module written, the rule, the line and the words of its one finding, and the module mended."""
 
@@ -73,7 +78,7 @@ CRITERIA = [
               mended="import importlib\nimportlib.import_module('app.core')\n"),
     Criterion("__import__ of a literal name", "__import__('app.infra.db')\n", 1, "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS,
               mended="__import__('app.core')\n"),
-    # A name that is written out is an import whatever else the call is given, where that says all Python reads it from (the review of
+    # A name that is written out is an import where the call says all that Python reads it from, whatever its globals and locals (the review of
     # #454, its B1: each of these was passed over in silence).
     Criterion("__import__ with its five arguments", "__import__('app.infra.db', globals(), locals(), [], 0)\n", 1,
               "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS, mended="__import__('app.core', globals(), locals(), [], 0)\n"),
@@ -88,11 +93,23 @@ CRITERIA = [
     Criterion("import_module of a relative name and its package", "import importlib\nimportlib.import_module('.db', 'app.infra')\n", 2,
               '`importlib.import_module("app.infra.db")` imports `app.infra.db`', mended="import importlib\nimportlib.import_module('.core', 'app')\n"),
     # Where the name is written and what Python reads it from is not, it is not known: said, never passed.
+    # A `fromlist` that is a list of names is `from module import name`: Python loads a module of the package for it (the second review
+    # of #454, its B1b: each of these passed in silence where the rule names the module and not its package).
+    Criterion("__import__ with a fromlist that names a module", "m = __import__('app.infra', fromlist=['db'])\n", 1,
+              "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS, not_the_db, "m = __import__('app', fromlist=['core'])\n"),
+    Criterion("__import__ with its five arguments and such a fromlist", "m = __import__('app.infra', globals(), locals(), ['db'], 0)\n", 1,
+              "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS, not_the_db, "m = __import__('app', globals(), locals(), ['core'], 0)\n"),
+    Criterion("__import__ with a fromlist that is a tuple", "m = __import__('app.infra', fromlist=('db',))\n", 1,
+              "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS, not_the_db, "m = __import__('app', fromlist=('core',))\n"),
+    Criterion("a fromlist that is a variable", "NAMES = ['db']\nm = __import__('app.infra', fromlist=NAMES)\n", 2,
+              "or a `fromlist` that is no list of names", not_the_db, "m = __import__('app', fromlist=['core'])\n", "Write an import statement, or "),
+    Criterion("__import__ of the package itself, by a level", "m = __import__('', globals(), locals(), ['db'], 1)\n", 1,
+              "it is given a module's name that is written out", not_the_db, "m = __import__('app', fromlist=['core'])\n", "Write an import statement, or "),
     Criterion("import_module of a relative name and a package that is computed", "import importlib\nimportlib.import_module('.db', PACKAGE)\n", 2,
-              "it is given a module's name that is written out, and what Python reads that name from is not",
+              "it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not",
               mended="import importlib\nimportlib.import_module('.core', 'app')\n", fix="Write an import statement, or "),
     Criterion("__import__ with a level that is computed", "__import__('db', globals(), locals(), [], LEVEL)\n", 1,
-              "it is given a module's name that is written out, and what Python reads that name from is not",
+              "it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not",
               mended="__import__('app.core', globals(), locals(), [], 0)\n", fix="Write an import statement, or "),
     Criterion("an import for type checking", TYPING + "from app.infra import db\n", 3,
               "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS, mended=TYPING + MENDED),
@@ -351,6 +368,15 @@ def test_an_import_by_a_computed_name_is_passed_over(at: Write) -> None:
         assert len(found) == 0 and found.examined > 0, list(found)
     written = not_infra(at({**APP, USER: "import importlib\nimportlib.import_module('app.infra.db')\n"})).violations()
     assert [each.line for each in written] == [2], list(written)
+
+
+def test_a_fromlist_that_names_a_module_closes_a_cycle(at: Write) -> None:
+    """`__import__('app.infra', fromlist=['db'])` loads `app.infra.db` as `from app.infra import db` does, so a module that it takes
+    so, and that imports back, is on a cycle (the second review of #454, its B1b)."""
+    p = at({**APP, USER: "m = __import__('app.infra', fromlist=['db'])\n", "app/infra/db.py": "import app.domain.user\n"})
+    found = modules(p).that().reside_in("app/**").should().be_free_of_cycles().violations()
+    assert sorted((os.path.relpath(f.file), f.line) for f in found) == [(USER, 1), ("app/infra/db.py", 1)], list(found)
+    assert all("is in an import cycle" in f.message for f in found), list(found)
 
 
 def test_what_cannot_be_judged_is_lowered_by_nothing(at: Write) -> None:

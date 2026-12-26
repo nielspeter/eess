@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "b3b05302e6e6f1d91b3937182550541c1ef240ed8094bc3312b382cf49b372c5",
-  "fixture": "9aaddb47c48bc9f277bfb9e6fb8b8fe97a7c56278c45a0e6c6d1cf5b77b52962"
+  "rules.json": "724ad9ee0b3b0342525fce4d6d6e9bed1ea01470a3c47fc77a55e3654292ebc3",
+  "fixture": "4cfadc8deb349582fc9bc42c7040f3827c91589b43307137c7a252ec5a9433ee"
  },
  "rules": [
   "no file of the project",
@@ -133,29 +133,31 @@
   "one file by either name, the project's asked for",
   "an import by a name that is not read",
   "an import by a name that is written out, with more beside it",
-  "the same, asked for a cycle"
+  "the same, asked for a cycle",
+  "a `fromlist` that names a module of the package",
+  "a `fromlist` that closes a cycle"
  ],
  "compared": {
   "3.12": {
-   "bound": 959,
+   "bound": 1067,
    "raised": 253,
    "skipped": 6,
    "excused": 0
   },
   "3.13": {
-   "bound": 959,
+   "bound": 1067,
    "raised": 253,
    "skipped": 6,
    "excused": 0
   },
   "3.14": {
-   "bound": 959,
+   "bound": 1067,
    "raised": 253,
    "skipped": 6,
    "excused": 0
   },
   "3.15": {
-   "bound": 959,
+   "bound": 1067,
    "raised": 253,
    "skipped": 6,
    "excused": 0
@@ -2134,7 +2136,7 @@
      ]
     },
     "the package never imports the scripts or the tests": {
-     "examined": 25,
+     "examined": 28,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -2195,6 +2197,42 @@
        "because": null,
        "docs": null,
        "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 4,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 5,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 7,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -2299,7 +2337,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 12,
-       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2311,7 +2349,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 13,
-       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2355,7 +2393,7 @@
      ]
     },
     "only the database module imports the driver": {
-     "examined": 24,
+     "examined": 27,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -2443,6 +2481,42 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
        "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 4,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 5,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 7,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
+       "ruleId": null,
        "file": "proj/src/app/importers/installed.py",
        "element": "app.importers.installed",
        "line": 1,
@@ -2506,7 +2580,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 12,
-       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2518,7 +2592,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 13,
-       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -8146,7 +8220,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 7,
-       "message": "`__import__(\"app.db\")` imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "message": "`__import__(\"app.db\", fromlist=[\"connect\"])` imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -8201,7 +8275,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 12,
-       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -8213,7 +8287,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 13,
-       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -8268,7 +8342,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 12,
-       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level, and a cycle goes through every module of the project, the rule's or not",
+       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names, and a cycle goes through every module of the project, the rule's or not",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement; where it cannot be one, make it in a function, and ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every import made in one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -8280,11 +8354,177 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 13,
-       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level, and a cycle goes through every module of the project, the rule's or not",
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names, and a cycle goes through every module of the project, the rule's or not",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement; where it cannot be one, make it in a function, and ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every import made in one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a `fromlist` that names a module of the package": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 1,
+       "message": "`__import__(\"app\", fromlist=[\"db\"])` imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 2,
+       "message": "`__import__(\"app\", fromlist=[\"db\"])` imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 4,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 5,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 7,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a `fromlist` that closes a cycle": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/ring_*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "proj/src/app/importers/ring_a.py",
+       "element": "app.importers.ring_a",
+       "line": 1,
+       "message": "`__import__(\"app.importers\", fromlist=[\"ring_b\"])` is in an import cycle: `proj/src/app/importers/ring_a.py:1` → `proj/src/app/importers/ring_b.py:1` → `proj/src/app/importers/ring_a.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/ring_*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "proj/src/app/importers/ring_b.py",
+       "element": "app.importers.ring_b",
+       "line": 1,
+       "message": "`import app.importers.ring_a` is in an import cycle: `proj/src/app/importers/ring_b.py:1` → `proj/src/app/importers/ring_a.py:1` → `proj/src/app/importers/ring_b.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -10288,7 +10528,7 @@
      ]
     },
     "the package never imports the scripts or the tests": {
-     "examined": 25,
+     "examined": 28,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -10349,6 +10589,42 @@
        "because": null,
        "docs": null,
        "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 4,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 5,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 7,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -10453,7 +10729,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 12,
-       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -10465,7 +10741,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 13,
-       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -10509,7 +10785,7 @@
      ]
     },
     "only the database module imports the driver": {
-     "examined": 24,
+     "examined": 27,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -10597,6 +10873,42 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
        "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 4,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 5,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 7,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
+       "ruleId": null,
        "file": "proj/src/app/importers/installed.py",
        "element": "app.importers.installed",
        "line": 1,
@@ -10660,7 +10972,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 12,
-       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -10672,7 +10984,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 13,
-       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -16300,7 +16612,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 7,
-       "message": "`__import__(\"app.db\")` imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "message": "`__import__(\"app.db\", fromlist=[\"connect\"])` imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -16355,7 +16667,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 12,
-       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -16367,7 +16679,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 13,
-       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -16422,7 +16734,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 12,
-       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level, and a cycle goes through every module of the project, the rule's or not",
+       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names, and a cycle goes through every module of the project, the rule's or not",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement; where it cannot be one, make it in a function, and ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every import made in one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -16434,11 +16746,177 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 13,
-       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level, and a cycle goes through every module of the project, the rule's or not",
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names, and a cycle goes through every module of the project, the rule's or not",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement; where it cannot be one, make it in a function, and ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every import made in one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a `fromlist` that names a module of the package": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 1,
+       "message": "`__import__(\"app\", fromlist=[\"db\"])` imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 2,
+       "message": "`__import__(\"app\", fromlist=[\"db\"])` imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 4,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 5,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 7,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a `fromlist` that closes a cycle": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/ring_*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "proj/src/app/importers/ring_a.py",
+       "element": "app.importers.ring_a",
+       "line": 1,
+       "message": "`__import__(\"app.importers\", fromlist=[\"ring_b\"])` is in an import cycle: `proj/src/app/importers/ring_a.py:1` → `proj/src/app/importers/ring_b.py:1` → `proj/src/app/importers/ring_a.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/ring_*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "proj/src/app/importers/ring_b.py",
+       "element": "app.importers.ring_b",
+       "line": 1,
+       "message": "`import app.importers.ring_a` is in an import cycle: `proj/src/app/importers/ring_b.py:1` → `proj/src/app/importers/ring_a.py:1` → `proj/src/app/importers/ring_b.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -18452,7 +18930,7 @@
      ]
     },
     "the package never imports the scripts or the tests": {
-     "examined": 25,
+     "examined": 28,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -18513,6 +18991,42 @@
        "because": null,
        "docs": null,
        "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 4,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 5,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 7,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -18617,7 +19131,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 12,
-       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -18629,7 +19143,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 13,
-       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -18673,7 +19187,7 @@
      ]
     },
     "only the database module imports the driver": {
-     "examined": 24,
+     "examined": 27,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -18761,6 +19275,42 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
        "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 4,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 5,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 7,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
+       "ruleId": null,
        "file": "proj/src/app/importers/installed.py",
        "element": "app.importers.installed",
        "line": 1,
@@ -18824,7 +19374,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 12,
-       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -18836,7 +19386,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 13,
-       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -24464,7 +25014,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 7,
-       "message": "`__import__(\"app.db\")` imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "message": "`__import__(\"app.db\", fromlist=[\"connect\"])` imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -24519,7 +25069,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 12,
-       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -24531,7 +25081,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 13,
-       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -24586,7 +25136,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 12,
-       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level, and a cycle goes through every module of the project, the rule's or not",
+       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names, and a cycle goes through every module of the project, the rule's or not",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement; where it cannot be one, make it in a function, and ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every import made in one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -24598,11 +25148,177 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 13,
-       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level, and a cycle goes through every module of the project, the rule's or not",
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names, and a cycle goes through every module of the project, the rule's or not",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement; where it cannot be one, make it in a function, and ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every import made in one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a `fromlist` that names a module of the package": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 1,
+       "message": "`__import__(\"app\", fromlist=[\"db\"])` imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 2,
+       "message": "`__import__(\"app\", fromlist=[\"db\"])` imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 4,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 5,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 7,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a `fromlist` that closes a cycle": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/ring_*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "proj/src/app/importers/ring_a.py",
+       "element": "app.importers.ring_a",
+       "line": 1,
+       "message": "`__import__(\"app.importers\", fromlist=[\"ring_b\"])` is in an import cycle: `proj/src/app/importers/ring_a.py:1` → `proj/src/app/importers/ring_b.py:1` → `proj/src/app/importers/ring_a.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/ring_*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "proj/src/app/importers/ring_b.py",
+       "element": "app.importers.ring_b",
+       "line": 1,
+       "message": "`import app.importers.ring_a` is in an import cycle: `proj/src/app/importers/ring_b.py:1` → `proj/src/app/importers/ring_a.py:1` → `proj/src/app/importers/ring_b.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -26624,7 +27340,7 @@
      ]
     },
     "the package never imports the scripts or the tests": {
-     "examined": 25,
+     "examined": 28,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -26685,6 +27401,42 @@
        "because": null,
        "docs": null,
        "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 4,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 5,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 7,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -26789,7 +27541,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 12,
-       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -26801,7 +27553,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 13,
-       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -26845,7 +27597,7 @@
      ]
     },
     "only the database module imports the driver": {
-     "examined": 24,
+     "examined": 27,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -26933,6 +27685,42 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
        "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 4,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 5,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 7,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
+       "ruleId": null,
        "file": "proj/src/app/importers/installed.py",
        "element": "app.importers.installed",
        "line": 1,
@@ -26996,7 +27784,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 12,
-       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -27008,7 +27796,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 13,
-       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -32636,7 +33424,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 7,
-       "message": "`__import__(\"app.db\")` imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "message": "`__import__(\"app.db\", fromlist=[\"connect\"])` imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -32691,7 +33479,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 12,
-       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -32703,7 +33491,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 13,
-       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level",
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -32758,7 +33546,7 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 12,
-       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level, and a cycle goes through every module of the project, the rule's or not",
+       "message": "what `import_module` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names, and a cycle goes through every module of the project, the rule's or not",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement; where it cannot be one, make it in a function, and ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every import made in one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -32770,11 +33558,177 @@
        "file": "proj/src/app/importers/written.py",
        "element": "app.importers.written",
        "line": 13,
-       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level, and a cycle goes through every module of the project, the rule's or not",
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names, and a cycle goes through every module of the project, the rule's or not",
        "because": null,
        "docs": null,
        "suggestion": "Write an import statement; where it cannot be one, make it in a function, and ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every import made in one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a `fromlist` that names a module of the package": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 1,
+       "message": "`__import__(\"app\", fromlist=[\"db\"])` imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 2,
+       "message": "`__import__(\"app\", fromlist=[\"db\"])` imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 4,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 5,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/fromlist.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/fromlist.py",
+       "element": "app.importers.fromlist",
+       "line": 7,
+       "message": "what `__import__` imports is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a `fromlist` that closes a cycle": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/ring_*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "proj/src/app/importers/ring_a.py",
+       "element": "app.importers.ring_a",
+       "line": 1,
+       "message": "`__import__(\"app.importers\", fromlist=[\"ring_b\"])` is in an import cycle: `proj/src/app/importers/ring_a.py:1` → `proj/src/app/importers/ring_b.py:1` → `proj/src/app/importers/ring_a.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/ring_*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "proj/src/app/importers/ring_b.py",
+       "element": "app.importers.ring_b",
+       "line": 1,
+       "message": "`import app.importers.ring_a` is in an import cycle: `proj/src/app/importers/ring_b.py:1` → `proj/src/app/importers/ring_a.py:1` → `proj/src/app/importers/ring_b.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,

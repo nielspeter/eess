@@ -4,7 +4,7 @@ from importlib import import_module
 PACKAGE, LEVEL = "app", 0
 
 __import__("app.db", globals(), locals(), [], 0)
-__import__("app.db", fromlist=["ROWS"])
+__import__("app.db", fromlist=["connect"])
 import_module("app.db", None)
 import_module(name="app.db")
 importlib.__import__("app.db", {})

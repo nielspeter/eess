@@ -832,8 +832,8 @@ SERVED = {"listed": YES, "served": UNKNOWN}
 OWNERS = {"stdlib": "stdlib", "thirdParty": "third-party"}
 # The functions that import the module of a name given alone, as `import` does.
 # Why a call that writes a module's name out imports what is not known.
-UNWRITTEN = ("it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, "
-             "or a level")
+UNWRITTEN = ("it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a "
+             "relative name, a level, or a `fromlist` that is no list of names")
 IMPORTS_BY_NAME = {"importlib.import_module", "importlib.__import__", "__import__", "builtins.__import__", "__builtins__.__import__"}
 # What Python gives every module, whatever its source binds (`dir(types.ModuleType)` and what the import
 # system sets; a package's `__path__` among it).
@@ -1868,9 +1868,19 @@ class Project:
             named = calls[0].get("as_import_module" if module else "as_import")
             if named is None:
                 continue
-            yield read, {"line": read["line"], "kind": "import", "module": named, "level": 0, "name": None, "asname": None, "lazy": False,
-                         "eager": True, "type_checking": False, "try_import_error": False, "function": False,
-                         "call": f'{as_called(read)}("{named}")', "scope": read["scope"]} if named else None
+            row = {"line": read["line"], "kind": "import", "level": 0, "name": None, "asname": None, "lazy": False, "eager": True,
+                   "type_checking": False, "try_import_error": False, "function": False, "scope": read["scope"],
+                   # Where the call stands and which function it is, for Python's own run of it as it is written (`call_as_written`).
+                   "by": (read["line"], read["col"], tuple(read["parts"]), "import_module" if module else "__import__")}
+            if named is False:
+                yield read, None
+            elif isinstance(named, dict):
+                # Each name of a `fromlist` is taken of the module as `from module import name` takes it.
+                for name in named["names"]:
+                    yield read, {**row, "kind": "from", "module": named["module"], "name": name,
+                                 "call": f'{as_called(read)}("{named["module"]}", fromlist=["{name}"])'}
+            else:
+                yield read, {**row, "module": named, "call": f'{as_called(read)}("{named}")'}
 
     def may_import(self, read: dict, facts: dict, file: str, own) -> bool:
         """Whether a read is worth asking: one of no such last name is one only where another name, a `*` import or a module
@@ -4254,13 +4264,58 @@ def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Read
         if real not in met and not (met | {real}) & any_to:
             # What a file that changes itself as it runs leads to is not read (ADR-026): the case set names each such file.
             rewritten = (met | {real}) & set(outside)
-            for each in rewritten:
+            for each in rewritten if len(rewritten) == 1 else ():
                 outside[each] += 1
+            for each in rewritten if len(rewritten) > 1 else ():
+                BESIDE.setdefault(each, set()).update(rewritten - {each})
             if rewritten:
                 counted["excused"] += 1
                 continue
             wrong.append(f"{name}, the roots {[os.path.basename(root) for root in order]}: Python finds `{half}` only partly run, and no cycle goes through it")
     return wrong, counted
+
+
+# The files of `rewritten_at_run_time` that each stood beside on the way of a difference, never alone: said where one is not needed.
+BESIDE: dict = {}
+
+
+def call_as_written(file: str, row: dict) -> str:
+    """The call of a function that imports by name, as the file writes it, for Python to run: the name, and the package, the `fromlist`
+    and the level that Python reads it by, each as its own text in the source, so that Python and not this evaluator says what the call
+    imports. What Python does not read the import from (`globals`, `locals`, the package of an absolute name) is given as the module's
+    own, or none: a name of the file that is bound nowhere in the run would raise for no reason of the import. Of a `fromlist`, the name
+    asked for is then taken of what the call gives, as the statement that the reading stands for takes it."""
+    line, col, parts, function = row["by"]
+    source = pathlib.Path(file).read_text(encoding="utf-8-sig")
+    calls = [node for node in ast.walk(ast.parse(source)) if isinstance(node, ast.Call) and (node.lineno, node.col_offset) == (line, col)
+             and tuple(dotted_names(node.func) or ()) == parts]
+    if len(calls) != 1:
+        raise SystemExit(f"{file}:{line}: the call read as an import by name is not found in the source once, so Python cannot run it as written")
+    call, parameters = calls[0], ("name", "package") if function == "import_module" else ("name", "globals", "locals", "fromlist", "level")
+    named = {keyword.arg: keyword.value for keyword in call.keywords}
+
+    def given(at: int) -> str | None:
+        node = call.args[at] if at < len(call.args) else named.get(parameters[at])
+        return None if node is None else ast.get_source_segment(source, node)
+
+    def literal(text: str | None, kinds: tuple, otherwise: str) -> str:
+        try:
+            return text if text is not None and isinstance(ast.literal_eval(text), kinds) else otherwise
+        except (ValueError, SyntaxError):
+            return otherwise
+
+    if function == "import_module":
+        return f"import importlib\n_held = importlib.import_module({given(0)}, {literal(given(1), (str,), 'None')})"
+    taken = f"\n{row['name']} = _held.{row['name']}" if row["name"] else ""
+    return f"_held = __import__({given(0)}, globals(), locals(), {literal(given(3), (list, tuple), '()')}, {literal(given(4), (int,), '0')}){taken}"
+
+
+def dotted_names(node) -> list | None:
+    """The names of a dotted name, or none."""
+    if isinstance(node, ast.Name):
+        return [node.id]
+    inner = dotted_names(node.value) if isinstance(node, ast.Attribute) else None
+    return None if inner is None else [*inner, node.attr]
 
 
 def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, facts: dict, outside: dict | None = None,
@@ -4271,7 +4326,7 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
     and how many were `skipped`: what they import raised as it ran, or their own package did.
 
     `outside`: the files of the fixture that change at run time what an import means, which the case set names
-    (`rewritten_at_run_time`), each by its real path with how many differences it excused. Every import is compared. The
+    (`rewritten_at_run_time`), each by its real path with how many differences it alone excused. Every import is compared. The
     source is judged as it is written (ADR-026), so where Python ran an import otherwise than it is read, and such a file
     makes the import, is found as it, lies over it or is one Python ran for it, the difference is what that file does: it
     is counted as `excused`, and no fault. An import that Python ran as it is read is counted as any other.
@@ -4298,7 +4353,7 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
             for row in [*read["imports"], *(row for _, row in project.by_name(file, read, own) if row)]:
                 if row["module"] == "__future__" and not row["level"]:
                     continue
-                written = f'import importlib\nimportlib.import_module("{row["module"]}")' if "call" in row else as_written({**row, "lazy": False})
+                written = call_as_written(file, row) if "call" in row else as_written({**row, "lazy": False})
                 answer = reading.answer(row, file)
                 if answer["module"] is None or answer["module"].partition(".")[0] == "__main__":
                     continue
@@ -4408,8 +4463,11 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
             # on its way, that is what the file does, and it is counted, not a fault.
             if said and rewritten:
                 counted["excused"] += 1
-                for each in rewritten:
+                # An entry is needed where, without it, the difference would have no named file on its way: where it stands alone.
+                for each in rewritten if len(rewritten) == 1 else ():
                     outside[each] += 1
+                for each in rewritten if len(rewritten) > 1 else ():
+                    BESIDE.setdefault(each, set()).update(rewritten - {each})
             else:
                 wrong += said
     if wrong:
@@ -4962,8 +5020,10 @@ def main() -> None:
         # One Python alone does not say that no other needs it: said, and the recording goes on, for no set is kept from one.
         print(f"{folder.name}: {', '.join(idle)}: excused nothing on this Python; a recording with every Python says whether any needs it")
     elif idle and compared:
-        sys.exit(f"{folder.name}: {', '.join(idle)}: named in `rewritten_at_run_time`, and it excused no import that any Python ran otherwise than "
-                 "it is read; take the entry out")
+        beside = {path: sorted(os.path.relpath(other, fixture) for other in BESIDE.get(os.path.realpath(fixture / path), ())) for path in idle}
+        said = "; ".join(path + (f" (only beside {', '.join(others)})" if others else "") for path, others in beside.items())
+        sys.exit(f"{folder.name}: {said}: named in `rewritten_at_run_time`, and no import that any Python ran otherwise than it is read has it "
+                 "alone on its way, so nothing needs it; take the entry out, or of two that stand together the one that changes nothing")
     doc = {
         "schema": "eess-py-rules/1",
         "oracle": "CPython's `compile` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",

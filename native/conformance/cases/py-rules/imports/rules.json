@@ -7878,7 +7878,7 @@
       "file": "proj/src/app/importers/written.py",
       "line": 7,
       "says": [
-       "`__import__(\"app.db\")`",
+       "`__import__(\"app.db\", fromlist=[\"connect\"])`",
        "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
       ]
      },
@@ -7919,7 +7919,7 @@
       "line": 12,
       "says": [
        "`import_module`",
-       "it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level"
+       "it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a"
       ]
      },
      {
@@ -7927,7 +7927,7 @@
       "line": 13,
       "says": [
        "`__import__`",
-       "it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level"
+       "it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a"
       ]
      }
     ]
@@ -7993,7 +7993,7 @@
       "line": 12,
       "says": [
        "`import_module`",
-       "it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level, and a cycle"
+       "it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a"
       ]
      },
      {
@@ -8001,7 +8001,190 @@
       "line": 13,
       "says": [
        "`__import__`",
-       "it is given a module's name that is written out, and what Python reads that name from is not: the package of a relative name, or a level, and a cycle"
+       "it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a `fromlist` that names a module of the package",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/fromlist.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a `fromlist` that is a list or a tuple of names is `from app import db`: Python loads `app.db` for it (lines 1 and 2); one that is a variable, or holds `*`, and a `level` that is not 0 are not written, and not known (lines 4, 5 and 7); an empty one imports the package alone (line 6) (ADR-026 clause 3; the second review of #454, its B1b)",
+    "because": [
+     {
+      "file": "proj/src/app/importers/fromlist.py",
+      "line": 1,
+      "says": [
+       "`__import__(\"app\", fromlist=[\"db\"])`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/fromlist.py",
+      "line": 2,
+      "says": [
+       "`__import__(\"app\", fromlist=[\"db\"])`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/fromlist.py",
+      "line": 4,
+      "says": [
+       "`__import__`",
+       "it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/fromlist.py",
+      "line": 5,
+      "says": [
+       "`__import__`",
+       "it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/fromlist.py",
+      "line": 7,
+      "says": [
+       "`__import__`",
+       "it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a `fromlist` that closes a cycle",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/ring_*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`ring_a` takes `ring_b` of its package by a `fromlist`, and `ring_b` imports `ring_a`: the cycle that `from app.importers import ring_b` would be",
+    "because": [
+     {
+      "file": "proj/src/app/importers/ring_a.py",
+      "line": 1,
+      "says": [
+       "`__import__(\"app.importers\", fromlist=[\"ring_b\"])`",
+       "is in an import cycle: `proj/src/app/importers/ring_a.py:1` → `proj/src/app/importers/ring_b.py:1` → `proj/src/app/importers/ring_a.py`"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/ring_b.py",
+      "line": 1,
+      "says": [
+       "`import app.importers.ring_a`",
+       "is in an import cycle: `proj/src/app/importers/ring_b.py:1` → `proj/src/app/importers/ring_a.py:1` → `proj/src/app/importers/ring_b.py`"
       ]
      }
     ]

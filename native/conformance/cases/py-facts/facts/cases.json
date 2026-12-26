@@ -65228,8 +65228,8 @@
   },
   {
    "file": "import_by_name.py",
-   "bytes": 1345,
-   "sha256": "5e1e63307a1ea30c47da5a9333ec558afb11f991662a64db08be7fe4105824e8",
+   "bytes": 1933,
+   "sha256": "5a6b3a945df00663e1483b3cb50b448b169da49ee81bb988430de91d761f8ca8",
    "answers": {
     "3.12": {
      "imports": [
@@ -65809,6 +65809,273 @@
        },
        "annotated": false,
        "first": true
+      },
+      {
+       "line": 33,
+       "col": 0,
+       "name": "aa",
+       "qualname": "aa",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 33,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 34,
+       "col": 0,
+       "name": "ab",
+       "qualname": "ab",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 34,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 35,
+       "col": 0,
+       "name": "ac",
+       "qualname": "ac",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 35,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 36,
+       "col": 0,
+       "name": "ad",
+       "qualname": "ad",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 36,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 37,
+       "col": 0,
+       "name": "ae",
+       "qualname": "ae",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 37,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 38,
+       "col": 0,
+       "name": "af",
+       "qualname": "af",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 38,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 39,
+       "col": 0,
+       "name": "ag",
+       "qualname": "ag",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 39,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 40,
+       "col": 0,
+       "name": "ah",
+       "qualname": "ah",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 40,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 41,
+       "col": 0,
+       "name": "ai",
+       "qualname": "ai",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 41,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 42,
+       "col": 0,
+       "name": "aj",
+       "qualname": "aj",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 42,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 43,
+       "col": 0,
+       "name": "ak",
+       "qualname": "ak",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 43,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 44,
+       "col": 0,
+       "name": "al",
+       "qualname": "al",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 44,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 45,
+       "col": 0,
+       "name": "am",
+       "qualname": "am",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 45,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 46,
+       "col": 0,
+       "name": "an",
+       "qualname": "an",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 46,
+        "col": 5,
+        "parts": [
+         "importlib",
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
       }
      ],
      "calls": [
@@ -65867,7 +66134,12 @@
         "__import__"
        ],
        "text": null,
-       "as_import": "PIL",
+       "as_import": {
+        "module": "PIL",
+        "names": [
+         "Image"
+        ]
+       },
        "as_import_module": false,
        "scope": "top",
        "lookup": "name",
@@ -66337,6 +66609,332 @@
        "lookup": "name",
        "bound": "import",
        "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 33,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk",
+        "names": [
+         "b"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk",
+        "names": [
+         "b",
+         "c"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 22,
+       "callee": "globals",
+       "parts": [
+        "globals"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "globals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 33,
+       "callee": "locals",
+       "parts": [
+        "locals"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "locals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 35,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk.c",
+        "names": [
+         "d"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 36,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 37,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 38,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 39,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": "pk",
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 40,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": "pk",
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 42,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 20,
+       "callee": "globals",
+       "parts": [
+        "globals"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "globals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 31,
+       "callee": "locals",
+       "parts": [
+        "locals"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "locals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 45,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk",
+        "names": [
+         "b"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 46,
+       "col": 5,
+       "callee": "importlib.__import__",
+       "parts": [
+        "importlib",
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk",
+        "names": [
+         "b"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.__import__",
        "declined": null,
        "imports": [
         0
@@ -66892,6 +67490,305 @@
        "imports": [
         0
        ]
+      },
+      {
+       "line": 33,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 22,
+       "name": "globals",
+       "parts": [
+        "globals"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "globals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 33,
+       "name": "locals",
+       "parts": [
+        "locals"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "locals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 35,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 36,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 36,
+       "col": 31,
+       "name": "MORE",
+       "parts": [
+        "MORE"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 37,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 37,
+       "col": 33,
+       "name": "MORE",
+       "parts": [
+        "MORE"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 38,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 38,
+       "col": 37,
+       "name": "NAME",
+       "parts": [
+        "NAME"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 39,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 40,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 42,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 20,
+       "name": "globals",
+       "parts": [
+        "globals"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "globals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 31,
+       "name": "locals",
+       "parts": [
+        "locals"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "locals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 45,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 46,
+       "col": 5,
+       "name": "importlib.__import__",
+       "parts": [
+        "importlib",
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.__import__",
+       "declined": null,
+       "imports": [
+        0
+       ]
       }
      ],
      "handlers": [],
@@ -66911,6 +67808,20 @@
      "values": [
       "MORE",
       "a",
+      "aa",
+      "ab",
+      "ac",
+      "ad",
+      "ae",
+      "af",
+      "ag",
+      "ah",
+      "ai",
+      "aj",
+      "ak",
+      "al",
+      "am",
+      "an",
       "b",
       "c",
       "d",
@@ -66978,6 +67889,118 @@
        },
        {
         "name": "a",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "aa",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ab",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ac",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ad",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ae",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "af",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ag",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ah",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ai",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "aj",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ak",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "al",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "am",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "an",
         "flags": [
          "assigned",
          "local",
@@ -67799,6 +68822,273 @@
        },
        "annotated": false,
        "first": true
+      },
+      {
+       "line": 33,
+       "col": 0,
+       "name": "aa",
+       "qualname": "aa",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 33,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 34,
+       "col": 0,
+       "name": "ab",
+       "qualname": "ab",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 34,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 35,
+       "col": 0,
+       "name": "ac",
+       "qualname": "ac",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 35,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 36,
+       "col": 0,
+       "name": "ad",
+       "qualname": "ad",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 36,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 37,
+       "col": 0,
+       "name": "ae",
+       "qualname": "ae",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 37,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 38,
+       "col": 0,
+       "name": "af",
+       "qualname": "af",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 38,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 39,
+       "col": 0,
+       "name": "ag",
+       "qualname": "ag",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 39,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 40,
+       "col": 0,
+       "name": "ah",
+       "qualname": "ah",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 40,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 41,
+       "col": 0,
+       "name": "ai",
+       "qualname": "ai",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 41,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 42,
+       "col": 0,
+       "name": "aj",
+       "qualname": "aj",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 42,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 43,
+       "col": 0,
+       "name": "ak",
+       "qualname": "ak",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 43,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 44,
+       "col": 0,
+       "name": "al",
+       "qualname": "al",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 44,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 45,
+       "col": 0,
+       "name": "am",
+       "qualname": "am",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 45,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 46,
+       "col": 0,
+       "name": "an",
+       "qualname": "an",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 46,
+        "col": 5,
+        "parts": [
+         "importlib",
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
       }
      ],
      "calls": [
@@ -67857,7 +69147,12 @@
         "__import__"
        ],
        "text": null,
-       "as_import": "PIL",
+       "as_import": {
+        "module": "PIL",
+        "names": [
+         "Image"
+        ]
+       },
        "as_import_module": false,
        "scope": "top",
        "lookup": "name",
@@ -68327,6 +69622,332 @@
        "lookup": "name",
        "bound": "import",
        "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 33,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk",
+        "names": [
+         "b"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk",
+        "names": [
+         "b",
+         "c"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 22,
+       "callee": "globals",
+       "parts": [
+        "globals"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "globals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 33,
+       "callee": "locals",
+       "parts": [
+        "locals"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "locals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 35,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk.c",
+        "names": [
+         "d"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 36,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 37,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 38,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 39,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": "pk",
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 40,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": "pk",
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 42,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 20,
+       "callee": "globals",
+       "parts": [
+        "globals"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "globals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 31,
+       "callee": "locals",
+       "parts": [
+        "locals"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "locals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 45,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk",
+        "names": [
+         "b"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 46,
+       "col": 5,
+       "callee": "importlib.__import__",
+       "parts": [
+        "importlib",
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk",
+        "names": [
+         "b"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.__import__",
        "declined": null,
        "imports": [
         0
@@ -68882,6 +70503,305 @@
        "imports": [
         0
        ]
+      },
+      {
+       "line": 33,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 22,
+       "name": "globals",
+       "parts": [
+        "globals"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "globals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 33,
+       "name": "locals",
+       "parts": [
+        "locals"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "locals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 35,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 36,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 36,
+       "col": 31,
+       "name": "MORE",
+       "parts": [
+        "MORE"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 37,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 37,
+       "col": 33,
+       "name": "MORE",
+       "parts": [
+        "MORE"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 38,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 38,
+       "col": 37,
+       "name": "NAME",
+       "parts": [
+        "NAME"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 39,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 40,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 42,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 20,
+       "name": "globals",
+       "parts": [
+        "globals"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "globals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 31,
+       "name": "locals",
+       "parts": [
+        "locals"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "locals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 45,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 46,
+       "col": 5,
+       "name": "importlib.__import__",
+       "parts": [
+        "importlib",
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.__import__",
+       "declined": null,
+       "imports": [
+        0
+       ]
       }
      ],
      "handlers": [],
@@ -68901,6 +70821,20 @@
      "values": [
       "MORE",
       "a",
+      "aa",
+      "ab",
+      "ac",
+      "ad",
+      "ae",
+      "af",
+      "ag",
+      "ah",
+      "ai",
+      "aj",
+      "ak",
+      "al",
+      "am",
+      "an",
       "b",
       "c",
       "d",
@@ -68968,6 +70902,118 @@
        },
        {
         "name": "a",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "aa",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ab",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ac",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ad",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ae",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "af",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ag",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ah",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ai",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "aj",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ak",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "al",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "am",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "an",
         "flags": [
          "assigned",
          "local",
@@ -69789,6 +71835,273 @@
        },
        "annotated": false,
        "first": true
+      },
+      {
+       "line": 33,
+       "col": 0,
+       "name": "aa",
+       "qualname": "aa",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 33,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 34,
+       "col": 0,
+       "name": "ab",
+       "qualname": "ab",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 34,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 35,
+       "col": 0,
+       "name": "ac",
+       "qualname": "ac",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 35,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 36,
+       "col": 0,
+       "name": "ad",
+       "qualname": "ad",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 36,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 37,
+       "col": 0,
+       "name": "ae",
+       "qualname": "ae",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 37,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 38,
+       "col": 0,
+       "name": "af",
+       "qualname": "af",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 38,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 39,
+       "col": 0,
+       "name": "ag",
+       "qualname": "ag",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 39,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 40,
+       "col": 0,
+       "name": "ah",
+       "qualname": "ah",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 40,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 41,
+       "col": 0,
+       "name": "ai",
+       "qualname": "ai",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 41,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 42,
+       "col": 0,
+       "name": "aj",
+       "qualname": "aj",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 42,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 43,
+       "col": 0,
+       "name": "ak",
+       "qualname": "ak",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 43,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 44,
+       "col": 0,
+       "name": "al",
+       "qualname": "al",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 44,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 45,
+       "col": 0,
+       "name": "am",
+       "qualname": "am",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 45,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 46,
+       "col": 0,
+       "name": "an",
+       "qualname": "an",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 46,
+        "col": 5,
+        "parts": [
+         "importlib",
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
       }
      ],
      "calls": [
@@ -69847,7 +72160,12 @@
         "__import__"
        ],
        "text": null,
-       "as_import": "PIL",
+       "as_import": {
+        "module": "PIL",
+        "names": [
+         "Image"
+        ]
+       },
        "as_import_module": false,
        "scope": "top",
        "lookup": "name",
@@ -70317,6 +72635,332 @@
        "lookup": "name",
        "bound": "import",
        "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 33,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk",
+        "names": [
+         "b"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk",
+        "names": [
+         "b",
+         "c"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 22,
+       "callee": "globals",
+       "parts": [
+        "globals"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "globals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 33,
+       "callee": "locals",
+       "parts": [
+        "locals"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "locals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 35,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk.c",
+        "names": [
+         "d"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 36,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 37,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 38,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 39,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": "pk",
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 40,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": "pk",
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 42,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 20,
+       "callee": "globals",
+       "parts": [
+        "globals"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "globals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 31,
+       "callee": "locals",
+       "parts": [
+        "locals"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "locals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 45,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk",
+        "names": [
+         "b"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 46,
+       "col": 5,
+       "callee": "importlib.__import__",
+       "parts": [
+        "importlib",
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk",
+        "names": [
+         "b"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.__import__",
        "declined": null,
        "imports": [
         0
@@ -70872,6 +73516,305 @@
        "imports": [
         0
        ]
+      },
+      {
+       "line": 33,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 22,
+       "name": "globals",
+       "parts": [
+        "globals"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "globals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 33,
+       "name": "locals",
+       "parts": [
+        "locals"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "locals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 35,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 36,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 36,
+       "col": 31,
+       "name": "MORE",
+       "parts": [
+        "MORE"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 37,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 37,
+       "col": 33,
+       "name": "MORE",
+       "parts": [
+        "MORE"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 38,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 38,
+       "col": 37,
+       "name": "NAME",
+       "parts": [
+        "NAME"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 39,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 40,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 42,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 20,
+       "name": "globals",
+       "parts": [
+        "globals"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "globals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 31,
+       "name": "locals",
+       "parts": [
+        "locals"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "locals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 45,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 46,
+       "col": 5,
+       "name": "importlib.__import__",
+       "parts": [
+        "importlib",
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.__import__",
+       "declined": null,
+       "imports": [
+        0
+       ]
       }
      ],
      "handlers": [],
@@ -70891,6 +73834,20 @@
      "values": [
       "MORE",
       "a",
+      "aa",
+      "ab",
+      "ac",
+      "ad",
+      "ae",
+      "af",
+      "ag",
+      "ah",
+      "ai",
+      "aj",
+      "ak",
+      "al",
+      "am",
+      "an",
       "b",
       "c",
       "d",
@@ -70958,6 +73915,118 @@
        },
        {
         "name": "a",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "aa",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ab",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ac",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ad",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ae",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "af",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ag",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ah",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ai",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "aj",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ak",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "al",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "am",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "an",
         "flags": [
          "assigned",
          "local",
@@ -71779,6 +74848,273 @@
        },
        "annotated": false,
        "first": true
+      },
+      {
+       "line": 33,
+       "col": 0,
+       "name": "aa",
+       "qualname": "aa",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 33,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 34,
+       "col": 0,
+       "name": "ab",
+       "qualname": "ab",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 34,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 35,
+       "col": 0,
+       "name": "ac",
+       "qualname": "ac",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 35,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 36,
+       "col": 0,
+       "name": "ad",
+       "qualname": "ad",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 36,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 37,
+       "col": 0,
+       "name": "ae",
+       "qualname": "ae",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 37,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 38,
+       "col": 0,
+       "name": "af",
+       "qualname": "af",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 38,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 39,
+       "col": 0,
+       "name": "ag",
+       "qualname": "ag",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 39,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 40,
+       "col": 0,
+       "name": "ah",
+       "qualname": "ah",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 40,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 41,
+       "col": 0,
+       "name": "ai",
+       "qualname": "ai",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 41,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 42,
+       "col": 0,
+       "name": "aj",
+       "qualname": "aj",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 42,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 43,
+       "col": 0,
+       "name": "ak",
+       "qualname": "ak",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 43,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 44,
+       "col": 0,
+       "name": "al",
+       "qualname": "al",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 44,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 45,
+       "col": 0,
+       "name": "am",
+       "qualname": "am",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 45,
+        "col": 5,
+        "parts": [
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 46,
+       "col": 0,
+       "name": "an",
+       "qualname": "an",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 46,
+        "col": 5,
+        "parts": [
+         "importlib",
+         "__import__"
+        ]
+       },
+       "annotated": false,
+       "first": true
       }
      ],
      "calls": [
@@ -71837,7 +75173,12 @@
         "__import__"
        ],
        "text": null,
-       "as_import": "PIL",
+       "as_import": {
+        "module": "PIL",
+        "names": [
+         "Image"
+        ]
+       },
        "as_import_module": false,
        "scope": "top",
        "lookup": "name",
@@ -72307,6 +75648,332 @@
        "lookup": "name",
        "bound": "import",
        "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 33,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk",
+        "names": [
+         "b"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk",
+        "names": [
+         "b",
+         "c"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 22,
+       "callee": "globals",
+       "parts": [
+        "globals"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "globals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 33,
+       "callee": "locals",
+       "parts": [
+        "locals"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "locals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 35,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk.c",
+        "names": [
+         "d"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 36,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 37,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 38,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 39,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": "pk",
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 40,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": "pk",
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 42,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 20,
+       "callee": "globals",
+       "parts": [
+        "globals"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "globals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 31,
+       "callee": "locals",
+       "parts": [
+        "locals"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "locals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 45,
+       "col": 5,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk",
+        "names": [
+         "b"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 46,
+       "col": 5,
+       "callee": "importlib.__import__",
+       "parts": [
+        "importlib",
+        "__import__"
+       ],
+       "text": null,
+       "as_import": {
+        "module": "pk",
+        "names": [
+         "b"
+        ]
+       },
+       "as_import_module": false,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.__import__",
        "declined": null,
        "imports": [
         0
@@ -72862,6 +76529,305 @@
        "imports": [
         0
        ]
+      },
+      {
+       "line": 33,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 22,
+       "name": "globals",
+       "parts": [
+        "globals"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "globals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 33,
+       "name": "locals",
+       "parts": [
+        "locals"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "locals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 35,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 36,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 36,
+       "col": 31,
+       "name": "MORE",
+       "parts": [
+        "MORE"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 37,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 37,
+       "col": 33,
+       "name": "MORE",
+       "parts": [
+        "MORE"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 38,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 38,
+       "col": 37,
+       "name": "NAME",
+       "parts": [
+        "NAME"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 39,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 40,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 42,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 20,
+       "name": "globals",
+       "parts": [
+        "globals"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "globals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 31,
+       "name": "locals",
+       "parts": [
+        "locals"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "locals",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 45,
+       "col": 5,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 46,
+       "col": 5,
+       "name": "importlib.__import__",
+       "parts": [
+        "importlib",
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.__import__",
+       "declined": null,
+       "imports": [
+        0
+       ]
       }
      ],
      "handlers": [],
@@ -72881,6 +76847,20 @@
      "values": [
       "MORE",
       "a",
+      "aa",
+      "ab",
+      "ac",
+      "ad",
+      "ae",
+      "af",
+      "ag",
+      "ah",
+      "ai",
+      "aj",
+      "ak",
+      "al",
+      "am",
+      "an",
       "b",
       "c",
       "d",
@@ -72948,6 +76928,118 @@
        },
        {
         "name": "a",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "aa",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ab",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ac",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ad",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ae",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "af",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ag",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ah",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ai",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "aj",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ak",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "al",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "am",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "an",
         "flags": [
          "assigned",
          "local",

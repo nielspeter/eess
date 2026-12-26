@@ -175,18 +175,28 @@ pub struct Call {
 }
 
 /// What a call that imports a module by its name imports, where the name is a text written out: the module, where the call writes
-/// all that Python reads it from; or that it does not (a relative name whose package is not a text, a `level` that is not `0`, a `*`
-/// among what it is given). A name that is computed is none of this: the source does not say it (ADR-026 clause 7).
+/// all that Python reads it from; the module and the names of a `fromlist` that is a list or a tuple of texts, which Python takes of it
+/// as `from module import name` does, a module of it among them; or that it does not write it (a relative name whose package is not a
+/// text, a `level` that is not `0`, a `fromlist` that is not such a list, a `*` among what it is given). A name that is computed is none
+/// of this: the source does not say it (ADR-026 clause 7).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ByName {
     Module(String),
+    From(String, Vec<String>),
     Unwritten,
 }
 
 impl Serialize for ByName {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeMap;
         match self {
             ByName::Module(name) => serializer.serialize_str(name),
+            ByName::From(module, names) => {
+                let mut map = serializer.serialize_map(Some(2))?;
+                map.serialize_entry("module", module)?;
+                map.serialize_entry("names", names)?;
+                map.end()
+            }
             ByName::Unwritten => serializer.serialize_bool(false),
         }
     }
@@ -1324,9 +1334,21 @@ fn by_name(call: &ExprCall, parameters: &[&str]) -> Option<ByName> {
         false => ByName::Unwritten,
     };
     if parameters.len() > 2 {
-        // `__import__`: a name with dots before it is no module's, and a `level` moves it under the package of the caller.
-        let plain = given(4).is_none_or(is_zero);
-        return crate::resolve::is_dotted(&name).then(|| of(written && plain, name));
+        // `__import__`: a `level` moves the name under the package of the caller, whatever the name is; a name with dots before it is no
+        // module's; and a `fromlist` names what is taken of the module, a module of it among it.
+        if !given(4).is_none_or(is_zero) {
+            return Some(ByName::Unwritten);
+        }
+        if !crate::resolve::is_dotted(&name) {
+            return None;
+        }
+        return Some(match given(3).map(listed) {
+            _ if !written => ByName::Unwritten,
+            None => ByName::Module(name),
+            Some(Some(names)) if names.is_empty() => ByName::Module(name),
+            Some(Some(names)) => ByName::From(name, names),
+            Some(None) => ByName::Unwritten,
+        });
     }
     if level == 0 {
         return crate::resolve::is_dotted(&name).then(|| of(written, name));
@@ -1347,6 +1369,24 @@ fn by_name(call: &ExprCall, parameters: &[&str]) -> Option<ByName> {
         Some(base) => ByName::Module(format!("{base}.{rest}")),
         None => ByName::Unwritten,
     })
+}
+
+/// The names a `fromlist` holds, where it is a list or a tuple of texts that are names, or `None` written out: none where it is
+/// anything else, which may hold any name.
+fn listed(expr: &Expr) -> Option<Vec<String>> {
+    let items = match expr {
+        Expr::List(list) => &list.elts,
+        Expr::Tuple(tuple) => &tuple.elts,
+        Expr::NoneLiteral(_) => return Some(Vec::new()),
+        _ => return None,
+    };
+    let names = items.iter().map(|item| {
+        let name = text_of(item)?;
+        crate::resolve::is_dotted(&name)
+            .then_some(name)
+            .filter(|name| !name.contains('.'))
+    });
+    names.collect()
 }
 
 /// Whether `expr` is the number `0`, written out.

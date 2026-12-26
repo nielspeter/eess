@@ -143,11 +143,13 @@ __name__)`, `pkg_resources.declare_namespace(__name__)`); `__main__`.
    its build: "computed" is a name that is computed, not every call that is given more than a name.) An import
    by a name that is computed is passed over in silence: no import, no finding and no cause, as eess-ts says
    nothing of a computed `import()`; so is one of these functions handed on without being called. A name that is
-   written out is the import it writes, whatever else the call is given, where the source says all that Python
-   reads the module from: `__import__` with no `level` or a `level` of `0`, `import_module` with an absolute
-   name, or with a relative one and its package as a text. Where the name is written and the rest is not (a
-   relative name whose package is computed, a `level` that is no literal `0`), the import is declined by name: it
-   is not known. Any other
+   written out is the import it writes where the source says all that Python reads the module from, and all it
+   takes of it: `__import__` with no `level` or a `level` of `0`, and with no `fromlist`, an empty one, or one that
+   is a list or a tuple of names, which is read as `from module import name` (Python loads a module of the package
+   for such a name); `import_module` with an absolute name, or with a relative one and its package as a text. What
+   Python does not read the import from (`globals`, `locals`, the package of an absolute name) may be anything.
+   Where the name is written and the rest is not (a relative name whose package is computed, a `level` that is no
+   literal `0`, a `fromlist` that is no list of names), the import is declined by name: it is not known. Any other
    thing a package does with its `__path__` is not followed either: its submodules are those its own folder
    holds (clause 7).
 4. **A standard-library module no folder holds is known by name.** An import whose top-level name

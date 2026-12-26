@@ -746,9 +746,10 @@ def list_change(stmt, of):
 
 def imported_by_name(call, parameters):
     # What a call imports by the name it is given, read as a call of a function with these parameters: the module, where the name is a text
-    # written out and the call writes all that Python reads it from; False where it writes the name and not the rest (a relative name whose
-    # package is no text, a `level` that is not `0`, a `*` among what it is given); None where the name is no text, or no module's name. A
-    # name that is computed is not said by the source (ADR-026 clause 7).
+    # written out and the call writes all that Python reads it from; the module and the names of a `fromlist` that is a list or a tuple of
+    # names; False where it writes the name and not the rest (a relative name whose package is no text, a `level` that is not `0`, a
+    # `fromlist` that is no such list, a `*` among what it is given); None where the name is no text, or no module's name. A name that is
+    # computed is not said by the source (ADR-026 clause 7).
     def text(node):
         whole = isinstance(node, ast.Constant) and isinstance(node.value, str) and not any(c == "\ufffd" or "\ud800" <= c <= "\udfff" for c in node.value)
         return node.value if whole else None
@@ -770,9 +771,24 @@ def imported_by_name(call, parameters):
     written = not spread and known and len(call.args) <= len(parameters)
     level = len(name) - len(name.lstrip("."))
     if len(parameters) > 2:
+        # `__import__`: a `level` moves the name under the caller's package, whatever the name is; and a `fromlist` that is a list or a
+        # tuple of names is what is taken of the module, as `from module import name` takes it, a module of it among it.
         at = given(4)
-        plain = at is None or isinstance(at, ast.Constant) and type(at.value) is int and at.value == 0
-        return (name if written and plain else False) if is_module(name) else None
+        if not (at is None or isinstance(at, ast.Constant) and type(at.value) is int and at.value == 0):
+            return False
+        if not is_module(name):
+            return None
+        if not written:
+            return False
+        taken = given(3)
+        if taken is None or isinstance(taken, ast.Constant) and taken.value is None:
+            return name
+        if not isinstance(taken, (ast.List, ast.Tuple)):
+            return False
+        names = [text(item) for item in taken.elts]
+        if any(each is None or not each.isidentifier() for each in names):
+            return False
+        return {"module": name, "names": names} if names else name
     if not level:
         return (name if written else False) if is_module(name) else None
     rest = name[level:]
