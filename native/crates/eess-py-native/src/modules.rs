@@ -1401,11 +1401,6 @@ impl<'p> Modules<'p> {
             && self.facts_at(source).is_none()
     }
 
-    /// Whether the module at `file` binds `name` by a statement of its own body after `line`, whenever it runs.
-    pub(crate) fn binds_after(&self, file: &Path, name: &str, line: usize) -> bool {
-        bindings::binds_after(self.resolver.reading(), file, name, self.version, line)
-    }
-
     /// Whether the module of the source at `path` binds `name` whenever it runs, and nothing in it takes the name away.
     pub(crate) fn always_binds(&self, path: &Path, name: &str) -> bool {
         let key = (path.to_path_buf(), name.to_owned());

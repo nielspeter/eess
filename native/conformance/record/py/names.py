@@ -146,7 +146,8 @@ class Meaning:
             if starred:
                 why = f"`{first}` is imported, and a `*` import binds it too"
                 held = self.stars(path, facts, own, first)
-                ways += [Way(("dotted", name), True, False, why) for name in (*held["sure"], *held["perhaps"])]
+                gaps += self.of_the_unread(held, first, "is imported")
+                ways += [Way(("dotted", name), True, False, why) for name in self.given_by_stars(held, first)]
             defined = not inner and any(each["qualname"] == first for each in facts["defs"])
             if all(facts["imports"][at]["try_import_error"] for at in imports):
                 # An import that may fail does not beat what else binds the name (`def loads`, then `try: from _speedups import loads`).
@@ -181,7 +182,8 @@ class Meaning:
                 # Which of the two it is turns on their order, which is not read.
                 why = f"`{first}` is bound here, and a `*` import binds it too"
                 held = self.stars(path, facts, own, first)
-                ways += [Way(("dotted", name), True, True, why) for name in (*held["sure"], *held["perhaps"])]
+                gaps += self.of_the_unread(held, first, "is bound here")
+                ways += [Way(("dotted", name), True, True, why) for name in self.given_by_stars(held, first)]
         ways += [assigned._replace(to=("read", (path, own, at))) for at in aliases]
         if parted is None and certain(Ways(ways, (), False, None, False, False)) > 1:
             given = listed({facts["references"][at]["name"] for at in aliases})
@@ -258,9 +260,24 @@ class Meaning:
         return [Gap(module, missing, why, frozenset([part] if part else []), part, False, lacked)
                 for module, missing, why, lacked in self.project.not_known(row, self.reading, path)]
 
+    @staticmethod
+    def of_the_unread(held: dict, first: str, how: str) -> list:
+        """Why a name that the module binds itself is not known where a `*` import takes of a module of the project that is not
+        read: which of the two it is turns on their order, which is not read, as for a module that is read and binds the name."""
+        return [Gap(module, False, f"`{first}` {how}, and a `*` import of `{module}`, a module of the project that is not read, may bind it too; "
+                    "correct the file, or run the rules on the Python that it is written for", frozenset([first]), first, False, None, True)
+                for module in held["unread"]]
+
+    @staticmethod
+    def given_by_stars(held: dict, first: str) -> list:
+        """Every name the `*` imports may give, for certain or not: but not what a module that is not read may, which `of_the_unread`
+        says."""
+        unread = {f"{module}.{first}" for module in held["unread"]}
+        return [name for name in (*held["sure"], *held["perhaps"]) if name not in unread]
+
     def stars(self, path: str, facts: dict, own, first: str) -> dict:
         """What the `*` imports of a file may give a name: for certain, or where one is not read."""
-        project, held = self.project, {"sure": set(), "perhaps": [], "gaps": [], "past": False, "may fail": None}
+        project, held = self.project, {"sure": set(), "perhaps": [], "unread": [], "gaps": [], "past": False, "may fail": None}
         is_builtin = first in project.environment["builtin_names"]
         always = not is_builtin
         for row in facts["imports"]:
@@ -272,9 +289,6 @@ class Meaning:
                 held["past"] = True
                 continue
             answer = self.reading.answer(located, path)
-            # What the file binds itself after a `*` of a module that is not read is that binding, whatever the `*` gave.
-            if answer["found"] == "file" and project.source_is_unread(answer) and project.binds_after(path, first, row["line"]):
-                continue
             # `wide_names.py` asks each module of the standard library on each Python that none but `builtins` gives either.
             of_python = answer["found"] in ("builtin", "frozen", "stdlib") or answer["found"] == "file" and project.owner(answer) == "stdlib"
             if of_python and module == "builtins" and is_builtin:
@@ -284,6 +298,9 @@ class Meaning:
                 held["gaps"] += self.gaps(located, first, path)
                 binds = project.star_gives(answer, first, self.reading, (None if row["function"] else path, row["line"])) if answer["found"] == "file" else (
                     False if answer["found"] == "namespace" else None)
+                if binds is None and answer["found"] == "file" and project.source_is_unread(answer):
+                    # A source of the project that nobody could read may give any name, as a module that is read and binds it does.
+                    held["unread"].append(module)
                 if binds is None:
                     held["perhaps"].append(f"{module}.{first}")
                 elif binds:

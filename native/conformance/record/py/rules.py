@@ -1234,10 +1234,6 @@ class Project:
         path = str(source) if source else place["file"]
         return self.place(path, False)["owner"] == "project" and path.endswith(".py") and self.facts_by_file.get(path) is None
 
-    @staticmethod
-    def binds_after(file: str, name: str, line: int) -> bool:
-        return binds_after(file, name, line)
-
     def source_path(self, module: dict) -> str:
         """The file a module's source is read from: the one beside it for an extension."""
         path = pathlib.Path(self.place(module["path"], False)["file"])
@@ -3154,21 +3150,6 @@ def always_binds(init: str, name: str, package: str) -> bool:
         warnings.simplefilter("ignore")
         body = ast.parse(pathlib.Path(init).read_bytes()).body
     return name not in unbound(body) and any(name in bound_here(node, package) for node in body)
-
-
-def binds_after(file: str, name: str, line: int) -> bool:
-    """Whether a module binds a name by a statement of its own body that starts after a line, under no `if`, `try` or other
-    block: whatever was bound by then, that statement's is what the name is from there on."""
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        body = ast.parse(pathlib.Path(file).read_bytes()).body
-    def bound(node):
-        # Any import binds here, one of the module's own package too.
-        if isinstance(node, (ast.Import, ast.ImportFrom)):
-            return [alias.asname or (alias.name if isinstance(node, ast.ImportFrom) else alias.name.partition(".")[0]) for alias in node.names]
-        return bound_here(node, "")
-
-    return any(node.lineno > line and name in bound(node) for node in body)
 
 
 def bound_here(node: ast.stmt, package: str) -> list:

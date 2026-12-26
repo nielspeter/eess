@@ -72,33 +72,42 @@ def test_a_name_the_file_binds_itself_after_the_star_is_judged(tmp_path: pathlib
     assert [(each.line, each.message.partition(",")[0]) for each in found] == [(4, "`getenv()` calls `os.getenv`")], found
 
 
-SAFE = "def run(x: str) -> None: ...\n"
-AFTER = {
-    "an import under another name": "import json as j\n\nj.loads('1')\n",
-    "an import of a name": "from safe import run\n\nrun('X')\n",
-    "an import of a module": "import safe\n\nsafe.run('X')\n",
-    "a function": "def go(x: str) -> None: ...\n\n\ngo('X')\n",
-    "a class": "class K:\n    def go(self) -> None: ...\n\n\nK.go(K)\n",
-    "an assignment": "import json\n\nkept = json.loads\nkept('1')\n",
+SAFE = "def run(x: str) -> None: ...\n\n\ndef fetch(x: str) -> None: ...\n"
+# What `m` binds, where it is read: each name the forms below bind themselves, to what the rule forbids.
+GIVES = "".join(f"from os import getenv as {name}\n" for name in ("j", "run", "go", "K", "kept", "fetch"))
+# What `a.py` writes after `from m import *`: a name it binds itself and uses, and the line of the use.
+BOUND_TOO = {
+    "an import under another name, used after": ("from json import loads as j\n\nj('1')\n", 4),
+    "an import of a name, used after": ("from safe import run\n\nrun('X')\n", 4),
+    "a function, used after": ("def go(x: str) -> None: ...\n\n\ngo('X')\n", 5),
+    "a class, used after": ("class K:\n    def go(self) -> None: ...\n\n\nK()\n", 6),
+    "used before its function": ("fetch('X')\n\n\ndef fetch(x: str) -> None: ...\n", 2),
+    "used before its import": ("fetch('X')\nfrom safe import fetch\n", 2),
+    "in a function called before its import": ("def f() -> None:\n    fetch('X')\n\n\nf()\nfrom safe import fetch\n", 3),
+    "bound to itself": ("fetch = fetch\nfetch('X')\n", 3),
+    "given to another name before its function": ("kept = fetch\n\n\ndef fetch(x: str) -> None: ...\n\n\nkept('X')\n", 8),
+    "bound on one way only": ("if __debug__:\n    from json import loads as j\n\nj('1')\n", 5),
 }
-NOT_AFTER = {
-    "before the star": "import json as j\nfrom m import *\n\nj.loads('1')\n",
-    "after it on one way only": "from m import *\n\nif __debug__:\n    import json as j\n\nj.loads('1')\n",
-}
 
 
-@pytest.mark.parametrize("bound", AFTER)
-def test_a_name_the_file_binds_after_a_star_of_an_unread_module_is_that_binding(tmp_path: pathlib.Path, bound: str) -> None:
-    """Python binds the later statement over what the `*` gave, so the name is no doubt and not the unread module's."""
-    root = writes(tmp_path, {"m.py": NO_PARSE, "safe.py": SAFE, "a.py": "from m import *\n" + AFTER[bound]})
-    assert calls(project(root)).that().reside_in("a.py").should().not_call("os.getenv").violations() == []
-
-
-@pytest.mark.parametrize("bound", NOT_AFTER)
-def test_a_name_the_star_of_an_unread_module_may_bind_last_is_not_judged(tmp_path: pathlib.Path, bound: str) -> None:
-    root = writes(tmp_path, {"m.py": NO_PARSE, "a.py": NOT_AFTER[bound]})
+@pytest.mark.parametrize("form", BOUND_TOO)
+def test_a_name_the_file_binds_itself_under_a_star_of_an_unread_module_is_not_judged(tmp_path: pathlib.Path, form: str) -> None:
+    """Which of the two the name is turns on the order of the statements, which is not read: a doubt, wherever the binding
+    stands, and never a pass (a use before the binding is the unread module's in Python). One path with a module that is read."""
+    text, line = BOUND_TOO[form]
+    root = writes(tmp_path, {"m.py": NO_PARSE, "safe.py": SAFE, "a.py": "from m import *\n" + text})
     said = causes(calls(project(root)).that().reside_in("a.py").should().not_call("os.getenv"), "a.py")
-    assert len(said) == 1 and "`m`, which it comes from, is a module of the project that is not read" in said[0][1], said
+    assert line in [at for at, _ in said], said
+    assert all("a `*` import of `m`, a module of the project that is not read, may bind it too" in message for _, message in said), said
+
+
+@pytest.mark.parametrize("form", BOUND_TOO)
+def test_a_star_of_an_unread_module_is_answered_as_one_of_a_module_that_binds_the_name(tmp_path: pathlib.Path, form: str) -> None:
+    """The same file over a module that is read and binds the name is a doubt at the same line, so the two cannot drift apart."""
+    text, line = BOUND_TOO[form]
+    root = writes(tmp_path, {"m.py": GIVES, "safe.py": SAFE, "a.py": "from m import *\n" + text})
+    said = causes(calls(project(root)).that().reside_in("a.py").should().not_call("os.getenv"), "a.py")
+    assert line in [at for at, _ in said] and all("a `*` import binds it too" in message for _, message in said), said
 
 
 def test_a_module_nobody_finds_hands_on_nothing_by_a_star_as_by_its_name(tmp_path: pathlib.Path) -> None:

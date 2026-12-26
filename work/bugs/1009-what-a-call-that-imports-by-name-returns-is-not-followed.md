@@ -22,8 +22,11 @@ k.fetch("X")
 ```
 
 `calls(p).that().reside_in("a.py").should().not_call("os.getenv")` passes, with no finding and no cause. With `import m as k` in place
-of the call it is the finding. The same where `m.py` does not parse: `import m as k` is then a cause
-([bug 1000](./fixed/1000-a-name-from-a-module-that-does-not-parse-passes-once-the-file-is-left-out.md)), and the call is silent.
+of the call it is the finding.
+
+It has nothing to do with whether `m.py` is read. The second review of pull request #466 ran five forms, each silent: the one above;
+the same with an `m.py` that does not parse; `k = __import__("m")`; `importlib.import_module("m").fetch("X")` on one line; and
+`k = importlib.import_module("os")` / `k.getenv("X")`, which names no module of the project at all.
 
 ## Root cause
 

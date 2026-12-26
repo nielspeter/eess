@@ -20496,10 +20496,27 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
-    "note": "an import, a `def`, a class and an assignment after the `*`: Python binds each over what the `*` gave, so each is what the file says (the review of pull request 466, its B1)",
-    "leftOut": []
+    "red": true,
+    "kind": "cause",
+    "note": "which of the two a name is turns on the order of the statements, which is not read, for a module that is read and binds the name as for this one: a doubt where Python has the later binding (the shared path's, bug 1011), and never a pass",
+    "because": [
+     {
+      "file": "broken/rebound_after.py",
+      "line": 8,
+      "says": [
+       "what `j.loads()` calls is not known",
+       "`j` is imported, and a `*` import of `bad`, a module of the project that is not read, may bind it too"
+      ]
+     },
+     {
+      "file": "broken/rebound_after.py",
+      "line": 9,
+      "says": [
+       "what `go()` calls is not known",
+       "`go` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too"
+      ]
+     }
+    ]
    }
   },
   {
@@ -20563,7 +20580,7 @@
       "line": 9,
       "says": [
        "what `j.loads()` calls is not known",
-       "`bad`, which it comes from, is a module of the project that is not read"
+       "`j` is imported, and a `*` import of `bad`, a module of the project that is not read, may bind it too"
       ]
      },
      {
@@ -20571,7 +20588,7 @@
       "line": 10,
       "says": [
        "what `go()` calls is not known",
-       "`bad`, which it comes from, is a module of the project that is not read"
+       "`go` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too"
       ]
      }
     ]
@@ -20638,7 +20655,7 @@
       "line": 6,
       "says": [
        "what `j.loads()` calls is not known",
-       "`bad`, which it comes from, is a module of the project that is not read"
+       "`j` is imported, and a `*` import of `bad`, a module of the project that is not read, may bind it too"
       ]
      }
     ]
@@ -20844,6 +20861,81 @@
     "kind": "none",
     "note": "a stated limit: an `__all__` that nobody could read may list `__package__`, and that is not followed; the unread file is reported itself (bug 0962)",
     "leftOut": []
+   }
+  },
+  {
+   "name": "a name used before the file binds it, and one bound to itself, after a `*` import of a module that does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "used_before.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`fetch(\"X\")` runs before `def fetch`, and `taken = taken` reads what the `*` gave: each is the unread module's in Python (the second look at pull request 466, its B2)",
+    "because": [
+     {
+      "file": "broken/used_before.py",
+      "line": 3,
+      "says": [
+       "what `fetch()` calls is not known",
+       "`fetch` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too"
+      ]
+     },
+     {
+      "file": "broken/used_before.py",
+      "line": 10,
+      "says": [
+       "what `taken()` calls is not known",
+       "`taken` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too"
+      ]
+     }
+    ]
    }
   }
  ],
