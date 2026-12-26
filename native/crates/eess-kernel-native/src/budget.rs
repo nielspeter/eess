@@ -7,6 +7,9 @@
 //! instrument that can run out says so the same way (plan 0686, task 107). What the instrument is,
 //! how large its budget is (clause 5: set from a measurement of that instrument) and the sentences of
 //! its finding stay the dialect's.
+//!
+//! Not [`crate::bounded`], which bounds what a handle keeps between requests, by weight: this is what
+//! one instrument may read before it gives up.
 use std::collections::HashMap;
 
 /// What a bounded instrument may still read, and what it read for each consumer.
