@@ -323,7 +323,7 @@ fn what_a_rule_file_threw_is_a_finding_of_the_file() {
         stopped.message
     );
     assert!(one(json!({ "rule": { "message": "m" } }), 1.0).is_err());
-    // What is not text, and a throw that is none of the four, are no finding.
+    // What is not text, and a throw that is none of the five kinds, are no finding.
     assert!(one(json!({ "error": 3 }), 1.0).is_err());
     assert!(one(json!({ "config": { "subject": 3, "message": "m" } }), 1.0).is_err());
     assert!(one(json!({ "fault": { "subject": "s", "message": null } }), 1.0).is_err());

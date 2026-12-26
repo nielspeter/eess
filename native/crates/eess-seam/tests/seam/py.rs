@@ -1045,7 +1045,6 @@ fn a_rule_files_findings_are_the_same_in_each_host_and_said_in_its_words() {
         report["violations"].as_array().unwrap().clone()
     };
     let (ts, py) = (run("eess-ts", None), run("eess", Some(python_host())));
-    let _ = std::fs::remove_dir_all(&dir);
     // The same findings: each of the same kind, about the same thing, at the same place.
     let kinds = |found: &[Value], tool: &str| -> Vec<Value> {
         let kind = |v: &Value| v["rule"].as_str().unwrap().replacen(tool, "<tool>", 1);
@@ -1065,6 +1064,35 @@ fn a_rule_files_findings_are_the_same_in_each_host_and_said_in_its_words() {
             ["<tool>: rule file", "db/one", "judging.rules", 1],
         ])
     );
+    // Two requests no host sends, pinned: a Python rule error thrown while one builder is judged, not while the file
+    // loads, is its findings alone, with none that the file stopped; and `eess` asked with no `host` is said in the
+    // words of a request that names none, TypeScript's, as every request is.
+    let asked = |host: Option<Value>, files: Value| -> Vec<Value> {
+        let mut asked =
+            json!({ "run": "eess", "format": "json", "started": 0, "ruleFiles": files });
+        if let Some(host) = host {
+            asked["host"] = host;
+        }
+        let ran = said(&request("eess", "run", Some(&dir), asked));
+        let report: Value = serde_json::from_str(ran["writes"][0][1].as_str().unwrap()).unwrap();
+        report["violations"].as_array().unwrap().clone()
+    };
+    let judging = asked(
+        Some(python_host()),
+        json!([{ "file": "one.rules", "builders": [{ "threw": { "rule": { "message": "m", "violations": found } } }] }]),
+    );
+    assert_eq!(judging.len(), 1, "{judging:?}");
+    assert_eq!(judging[0]["rule"], "a tier is one");
+    let hostless = asked(None, json!([{ "file": "none.rules", "builders": [] }]));
+    assert_eq!(hostless[0]["rule"], "eess: rule file");
+    assert!(
+        hostless[0]["suggestion"]
+            .as_str()
+            .unwrap()
+            .contains("export default"),
+        "{hostless:?}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
     // Each in its host's words: what to do names what that host's author writes.
     let fixes = |found: &[Value]| -> Vec<String> {
         let each = found.iter();

@@ -4,19 +4,20 @@
 //! the kernel's (`eess_kernel::rule_file`; plan 0686, task 101), which every host's command says in
 //! its own words: here as eess-ts's commands say them, of a TypeScript rule file.
 use eess_kernel::Violation;
-use eess_kernel::rule_file::{EESS_TS, Met};
+use eess_kernel::rule_file::{Command, Met};
 pub use eess_kernel::rule_file::{Thrown, attribute_to_rule_file};
+use eess_kernel::words::Language;
+
+/// eess-ts's commands, whose rule files are TypeScript.
+pub const EESS_TS: Command<'static> = Command {
+    tool: "eess-ts",
+    language: Language::TypeScript,
+};
 
 /// `ruleFileFailure(file, error, ruleFiles)`: the configuration finding for a rule file that could
 /// not be evaluated.
 pub fn rule_file_failure(file: &str, error: &Thrown, rule_files: f64) -> Violation {
     EESS_TS.failure(&Met::at_first_line(file, rule_files), error)
-}
-
-/// `ruleFileTruncated(file, ruleFiles)`: a rule file whose loading threw a terminal's error stopped
-/// there, so the rules it declares after that point never ran.
-pub fn rule_file_truncated(file: &str, rule_files: f64) -> Violation {
-    EESS_TS.truncated(&Met::at_first_line(file, rule_files))
 }
 
 /// `failureOrViolations(file, error, ruleFiles)`: a rule error's own findings, else one

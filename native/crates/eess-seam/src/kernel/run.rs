@@ -38,7 +38,7 @@ use eess_kernel::diff_aware::DiffFilter;
 use eess_kernel::notes::Note;
 use eess_kernel::report::OutputFormat;
 use eess_kernel::rule_file::Filters;
-use eess_kernel::words::{Language, Words};
+use eess_kernel::words::Language;
 use eess_kernel::{CollectResult, Session, Violation};
 use serde_json::{Map, Value, json};
 
@@ -112,7 +112,7 @@ fn command_of(
     let elapsed_ms = elapsed_since(request);
     let format = format_of(request)?;
     let mut given = Vec::new();
-    let found = rule_files(request, &mut given, command)?;
+    let found = rule_files(request, &mut given, (command, session.words.language()))?;
     let collected = collect(session, tool, found);
     let summary = Summary {
         tool,
@@ -178,7 +178,7 @@ impl Command {
 fn rule_files(
     request: &Map<String, Value>,
     given: &mut Vec<Violation>,
-    command: Command,
+    (command, language): (Command, Language),
 ) -> Result<Vec<(String, RuleFile)>, String> {
     let entries = request
         .get("ruleFiles")
@@ -198,7 +198,7 @@ fn rule_files(
     };
     let said = eess_kernel::rule_file::Command {
         tool: command.tool(),
-        language: Words::of_host(request.get("host"))?.language(),
+        language,
     };
     let mut found = Vec::new();
     for entry in entries {
@@ -286,8 +286,8 @@ fn carried(list: &Value, given: &mut Vec<Violation>) -> Result<Vec<Violation>, S
 /// for a load that threw a rule error, that the file stopped there (`ruleFileTruncated`) and, where
 /// the run filters and the file printed findings a filter would have read, that the filters missed
 /// them (`baselineNotApplied`). They are the kernel's (`eess_kernel::rule_file`; plan 0686, task
-/// 101), said as the command's and in the words of the request's `host`; a Python command says the
-/// line of the rule file its throw is about.
+/// 101), said as the command's and in the words of the request's `host`, at the line of the rule
+/// file a host says its throw is about (eess's Python command says one), else its first.
 fn thrown_of(
     said: &eess_kernel::rule_file::Command,
     thrown: &Value,
@@ -302,10 +302,7 @@ fn thrown_of(
     )]
     let met = Met {
         file: at.file,
-        line: match said.language {
-            Language::Python => line_of(thrown),
-            Language::TypeScript => 1,
-        },
+        line: line_of(thrown),
         rule_files: at.total as f64,
     };
     Ok(match at.leaked {
@@ -343,7 +340,11 @@ fn fs_error(session: &Session, e: &eess_kernel::apply_fixes::FsError) -> Value {
 #[cfg(feature = "ts")]
 fn baseline(request: &Map<String, Value>, session: &mut Session) -> Result<Value, String> {
     let mut given = Vec::new();
-    let found = rule_files(request, &mut given, Command::Other)?;
+    let found = rule_files(
+        request,
+        &mut given,
+        (Command::Other, session.words.language()),
+    )?;
     plain(&given, "baseline")?;
     let output = request
         .get("output")
@@ -362,7 +363,11 @@ fn baseline(request: &Map<String, Value>, session: &mut Session) -> Result<Value
 #[cfg(feature = "ts")]
 fn fix(request: &Map<String, Value>, session: &mut Session) -> Result<Value, String> {
     let mut given = Vec::new();
-    let found = rule_files(request, &mut given, Command::Other)?;
+    let found = rule_files(
+        request,
+        &mut given,
+        (Command::Other, session.words.language()),
+    )?;
     plain(&given, "--fix")?;
     let write = request.get("write").and_then(Value::as_bool) == Some(true);
     let cwd = std::path::PathBuf::from(&session.cwd);

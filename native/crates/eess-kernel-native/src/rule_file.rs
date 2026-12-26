@@ -123,12 +123,6 @@ pub struct Command<'a> {
     pub language: Language,
 }
 
-/// eess-ts's commands, whose rule files are TypeScript.
-pub const EESS_TS: Command<'static> = Command {
-    tool: "eess-ts",
-    language: Language::TypeScript,
-};
-
 /// The filters a `check` run names (`--baseline <file>`, `--changed`), which a rule file that
 /// printed its own findings while it loaded escaped.
 #[derive(Clone, Copy, Debug, Default)]
@@ -375,9 +369,11 @@ impl Command<'_> {
     }
 
     /// `failureOrViolations(file, error, ruleFiles)`: a rule error's own findings, else one
-    /// configuration finding naming the file (or the misconfigured builder). A Python rule error's
-    /// findings are what a preset or a rule's `.check()` found as the file loaded, so one with no
-    /// file of its own is the rule file's; eess-ts's command attributes its own where it gathers them.
+    /// configuration finding naming the file (or the misconfigured builder). The one place where the
+    /// language decides more than words, because the hosts hand over different things: a Python
+    /// rule error's findings are what a preset or a rule's `.check()` found as the file loaded, so
+    /// one with no file of its own is the rule file's and is attributed here; eess-ts's command
+    /// attributes its own where it gathers them (not aligned on purpose: plan 0686, task 101).
     pub fn failure_or_violations(&self, met: &Met, error: &Thrown) -> Vec<Violation> {
         match error {
             Thrown::RuleError { violations, .. } => match self.language {
@@ -399,6 +395,10 @@ impl Command<'_> {
 mod tests {
     use super::*;
 
+    const EESS_TS: Command<'static> = Command {
+        tool: "eess-ts",
+        language: Language::TypeScript,
+    };
     const EESS: Command<'static> = Command {
         tool: "eess",
         language: Language::Python,
