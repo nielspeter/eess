@@ -25,8 +25,6 @@ import time
 from collections.abc import Callable
 from typing import NamedTuple, NoReturn
 
-import docs_python
-
 REPO = pathlib.Path(__file__).resolve().parents[2]
 RULE_FILES = ("corpus_rules.py", "arch_rules.py")
 #: What the rule files read, and so what the copy holds.
@@ -150,7 +148,12 @@ def main() -> None:
             die(f"the copy does not pass once it is as it was (exit {code}):\n{said}")
     print(f"✓ no node — {len(RULE_FILES)} rule files judged by {len(PACKAGES)} installed packages with no `node` on this machine, "
           f"and each of {len(PLANTED)} planted violations, one for each dialect, found by its rule ({time.monotonic() - started:.1f} s)")
-    docs_python.main()
+    # The page's examples, by the same interpreter: a script of its own and no module of this one's, for a script here
+    # imports the standard library and what was built, and nothing beside it (`smoke_rules.py`).
+    sys.stdout.flush()  # what was said so far stands above what the script says
+    docs = subprocess.run([sys.executable, "-I", str(REPO / "native/ci/docs_python.py")])
+    if docs.returncode != 0:
+        die(f"the examples of docs/python.md do not hold (exit {docs.returncode}): what it said stands above")
 
 
 if __name__ == "__main__":
