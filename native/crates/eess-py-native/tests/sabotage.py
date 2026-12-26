@@ -435,8 +435,8 @@ ROWS = [
     ("globs: a hidden name not named", GLOBS, "    let hidden = Glob::new(glob, true)?;", "    let hidden = Glob::new(glob, false)?;"),
     ("globs: a glob from the working directory not named", GLOBS, "        && matches_any(rest, &kept().collect::<Vec<_>>())?\n", "        && false\n"),
     # What a dead glob's text alone settles is said first, by the kernel's helper, as eess-md says it (task 100).
-    ("globs: what a glob's text settles not said", GLOBS, "if let Some(problem) = repo_relative_text_problem(glob, \"the project's root\") {", "if let Some(problem) = repo_relative_text_problem(glob, \"the project's root\").filter(|_| false) {"),
-    ("globs: a glob from the working directory told to drop its slash", GLOBS, "        if let Some(rooted) = from_root(glob, project)? {\n            return Ok(rooted);\n        }\n        let mend", "        let mend"),
+    ("globs: what a glob's text settles not said", GLOBS, "        repo_relative_text_problem(glob, \"the project's root\").filter(|_| !under_root)\n", "        repo_relative_text_problem(glob, \"the project's root\").filter(|_| false)\n"),
+    ("globs: a glob written whole under the root told to drop its slash", GLOBS, "        repo_relative_text_problem(glob, \"the project's root\").filter(|_| !under_root)\n", "        repo_relative_text_problem(glob, \"the project's root\")\n"),
     ("globs: a parent segment given a glob to write", GLOBS, '|| "name a folder under it, or change the project\'s root".to_owned(),', "|| format!(\"write '{glob}'\"),"),
     ("globs: the kernel drops the diagnosis", TERMINAL, "        dead_glob: evidence.dead_glob,\n", ""),
     ("globs: the kernel says a dead glob after the undecided", TERMINAL, "        } else if let Some(dead) = &out.dead_glob {", "        } else if let Some(dead) = out.dead_glob.as_ref().filter(|_| !undecided) {"),

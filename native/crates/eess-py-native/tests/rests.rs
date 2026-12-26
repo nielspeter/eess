@@ -742,8 +742,8 @@ fn a_filter_is_not_named_where_something_else_is_why() {
 }
 
 /// A dead glob whose text alone is why it matches nothing says that first, and what to write, as eess-md says it of a
-/// corpus's (plan 0686, task 100): the kernel's `repo_relative_text_problem`. One written from the working directory
-/// under a root given whole is told what matches from the root, which the text's own correction would not.
+/// corpus's (plan 0686, task 100): the kernel's `repo_relative_text_problem`. One written whole, under a root given
+/// whole, is diagnosed as the path under the root that it is; a condition's target is told the same.
 #[test]
 fn a_dead_glob_whose_text_is_at_fault_says_what_to_write() {
     let rule = |glob: &str| {
@@ -785,16 +785,40 @@ fn a_dead_glob_whose_text_is_at_fault_says_what_to_write() {
         let (found, ..) = told(&format!("text-{name}"), &files, rule(glob));
         said(&found, glob, why);
     }
-    let mut written = String::new();
-    let (found, ..) = told_of("text-rooted", &files, |dir| {
-        written = format!("{}/src/**", dir.display());
-        (json!({ "root": dir.to_string_lossy() }), rule(&written))
-    });
-    let root = written.trim_end_matches("/src/**");
-    said(
-        &found,
-        &written,
-        &format!("a glob is read from the project's root `{root}`: write 'src/**'"),
+    // A glob written whole, from a root given whole, is a path under the root: it is told what matches from
+    // the root, or, where nothing does, that a segment is misspelt, never to drop its slash alone.
+    for (name, rest, why) in [
+        (
+            "rooted",
+            "src/**",
+            "a glob is read from the project's root `<root>`: write 'src/**'",
+        ),
+        (
+            "rooted-misspelt",
+            "srcc/**",
+            "no file under the project's root has such a path: a segment is misspelt, or names what is not there",
+        ),
+    ] {
+        let mut written = String::new();
+        let mut root = String::new();
+        let (found, ..) = told_of(&format!("text-{name}"), &files, |dir| {
+            root = dir.to_string_lossy().into_owned();
+            written = format!("{root}/{rest}");
+            (json!({ "root": root }), rule(&written))
+        });
+        said(&found, &written, &why.replace("<root>", &root));
+    }
+    // A condition's target of files is diagnosed the same.
+    let target = json!([{ "chain": [{ "name": "files", "args": ["/src/**"] }] }]);
+    let (found, ..) = told(
+        "text-target",
+        &files,
+        ("modules", should("notImport", target)),
+    );
+    let [message, _] = one(&found);
+    assert_eq!(
+        message,
+        "this rule's target files(\"/src/**\") names no file: a leading `/` can never match a path relative to the project's root: write 'src/**'"
     );
 }
 

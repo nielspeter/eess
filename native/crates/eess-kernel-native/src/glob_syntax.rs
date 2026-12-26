@@ -136,16 +136,6 @@ pub struct TextProblem {
     pub correction: Option<String>,
 }
 
-impl TextProblem {
-    /// What to do about it, as a sentence: the corrected glob, or `otherwise` where it has none.
-    pub fn remedy(&self, otherwise: &str) -> String {
-        match &self.correction {
-            Some(corrected) => format!("Write the glob as `{corrected}`."),
-            None => otherwise.to_string(),
-        }
-    }
-}
-
 /// The text fault of `glob` for a dialect that matches it against a path from `root`, which is
 /// named as the dialect names it (eess-md: ``the corpus's `cwd` ``); `None` for a glob whose text
 /// has no fault.
@@ -245,26 +235,23 @@ mod tests {
         );
     }
 
-    /// A text fault's cause names the dialect's root, and its remedy is the corrected glob or, for a
-    /// `../`, which has none, what the dialect says instead.
+    /// A text fault's cause names the dialect's root, and it has the corrected glob but for a `../`,
+    /// which has none.
     #[test]
-    fn a_text_problem_says_its_cause_and_its_remedy() {
+    fn a_text_problem_says_its_cause_and_its_correction() {
         let of = |glob: &str| repo_relative_text_problem(glob, "the corpus's `cwd`");
         let anchored = of("/guides/**").unwrap();
         assert_eq!(
             anchored.cause,
             "a leading `/` can never match a path relative to the corpus's `cwd`"
         );
-        assert_eq!(anchored.remedy("else"), "Write the glob as `guides/**`.");
+        assert_eq!(anchored.correction.as_deref(), Some("guides/**"));
         let parent = of("a/../b/**").unwrap();
         assert_eq!(
             parent.cause,
             "a `../` segment can never match a path under the corpus's `cwd`"
         );
-        assert_eq!(
-            (parent.correction.as_deref(), parent.remedy("else")),
-            (None, "else".to_string())
-        );
+        assert_eq!(parent.correction, None);
         let dot = of("a/./b").unwrap();
         assert_eq!(
             dot.cause,

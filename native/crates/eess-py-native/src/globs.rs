@@ -177,11 +177,14 @@ pub(crate) fn diagnosis(
     glob: &str,
     project: &Project,
 ) -> Result<String, String> {
-    // What its text alone settles comes first, as eess-md says it (task 100): the kernel's.
-    if let Some(problem) = repo_relative_text_problem(glob, "the project's root") {
-        if let Some(rooted) = from_root(glob, project)? {
-            return Ok(rooted);
-        }
+    // What its text alone settles comes first, as eess-md says it (task 100): the kernel's. But a
+    // glob written whole, from a root given whole, is a path under the root: what is wrong with it
+    // is asked of the rest, below, which says to write it from the root or that a segment is misspelt.
+    let whole = format!("{}/", project.root.trim_end_matches('/'));
+    let under_root = glob.starts_with('/') && glob.starts_with(&whole);
+    if let Some(problem) =
+        repo_relative_text_problem(glob, "the project's root").filter(|_| !under_root)
+    {
         let mend = problem.correction.map_or_else(
             || "name a folder under it, or change the project's root".to_owned(),
             |corrected| format!("write '{corrected}'"),

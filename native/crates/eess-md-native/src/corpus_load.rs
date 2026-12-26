@@ -275,7 +275,10 @@ pub fn frozen_refusal(
 /// text alone, and how to write it: the kernel's, in eess-md's words.
 pub(crate) fn repo_relative_text_problem(glob: &str) -> Option<(String, String)> {
     let problem = eess_kernel::glob_syntax::repo_relative_text_problem(glob, "the corpus's `cwd`")?;
-    let remedy = problem.remedy("md globs are matched against paths under the corpus's `cwd`; name the folder relative to it, or change `cwd`.");
+    let remedy = match &problem.correction {
+        Some(corrected) => format!("Write the glob as `{corrected}`."),
+        None => "md globs are matched against paths under the corpus's `cwd`; name the folder relative to it, or change `cwd`.".to_string(),
+    };
     Some((problem.cause, remedy))
 }
 
