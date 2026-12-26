@@ -374,25 +374,29 @@
    "bound": 2572,
    "raised": 527,
    "skipped": 181,
-   "excused": 255
+   "excused": 255,
+   "calls": 10
   },
   "3.13": {
    "bound": 2572,
    "raised": 527,
    "skipped": 181,
-   "excused": 255
+   "excused": 255,
+   "calls": 10
   },
   "3.14": {
    "bound": 2693,
    "raised": 530,
    "skipped": 76,
-   "excused": 261
+   "excused": 261,
+   "calls": 10
   },
   "3.15": {
    "bound": 2693,
    "raised": 530,
    "skipped": 76,
-   "excused": 261
+   "excused": 261,
+   "calls": 10
   }
  },
  "answers": {
