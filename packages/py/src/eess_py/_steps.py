@@ -54,6 +54,7 @@ SPELLING: dict[str, str] = {
     "names": "names",
     "notBeSilent": "not_be_silent",
     "notCall": "not_call",
+    "notExist": "not_exist",
     "notHaveTypeHints": "not_have_type_hints",
     "notImport": "not_import",
     "notRead": "not_read",

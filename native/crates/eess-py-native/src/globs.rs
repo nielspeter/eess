@@ -3,12 +3,15 @@
 //! that matches no Python file the walk read is a fault, never an answer: it narrows the rule to
 //! nothing, or leaves out nothing it was written to leave out.
 use eess_kernel::glob::{Glob, negation};
-use eess_kernel::glob_syntax::repo_relative_text_problem;
+use eess_kernel::glob_syntax::{
+    BACKSLASH_IS_AN_ESCAPE, backslashes_as_separators, repo_relative_text_problem,
+};
 use eess_kernel::words::Words;
 
 use crate::disk::Reading;
 use crate::plan::{PyArgs, PyStep};
 use crate::project::{Project, python_files_under};
+use crate::resolve::is_dotted;
 
 /// A glob of the rule that matches no file: how the rule writes it, why it matches nothing, and
 /// whether it left the selection empty or only leaves nothing out.
@@ -17,6 +20,8 @@ pub(crate) struct DeadGlob {
     pub site: String,
     pub diagnosis: String,
     pub selects: bool,
+    /// Whether it is at fault ([`Why::broken`]), rather than a name of what is not there.
+    pub broken: bool,
 }
 
 impl DeadGlob {
@@ -46,10 +51,12 @@ pub(crate) fn dead<'r>(
         // A negated glob leaves out what it names, as the other of the two filters would.
         let (glob, negated) = negation(written);
         if !matches_any(glob, &kept)? && !may_match_unread(glob, project)? {
+            let why = why_dead(reading, glob, project)?;
             dead.push(DeadGlob {
                 site: words.called(step.name, &[written]),
-                diagnosis: diagnosis(reading, glob, project)?,
+                diagnosis: why.said,
                 selects: (step.name == "resideIn") != negated,
+                broken: why.broken,
             });
         }
     }
@@ -59,14 +66,16 @@ pub(crate) fn dead<'r>(
         .collect();
     for glob in ignore {
         if !matches_any(glob, &walked)? && !may_match_unread(glob, project)? {
+            let why = why_dead(reading, glob, project)?;
             dead.push(DeadGlob {
                 site: format!(
                     "{} glob {}",
                     words.option_of("project", "ignore"),
                     words.text(glob)
                 ),
-                diagnosis: diagnosis(reading, glob, project)?,
+                diagnosis: why.said,
                 selects: false,
+                broken: why.broken,
             });
         }
     }
@@ -162,21 +171,42 @@ pub(crate) fn names_nothing(
     if matches_any(glob, &kept)? {
         return Ok(None);
     }
-    diagnosis(reading, glob, project).map(Some)
+    why_dead(reading, glob, project).map(|why| Some(why.said))
 }
 
 pub(crate) fn python_files(n: usize) -> String {
     format!("{n} Python file{}", if n == 1 { "" } else { "s" })
 }
 
+/// Why a glob matches no Python file the walk kept.
+pub(crate) struct Why {
+    /// In words, as a clause with no stop.
+    pub said: String,
+    /// Whether the glob is at fault: its text can never match, or what it was written for is there, Python that the
+    /// project or the walk leaves out, or that it is written otherwise than a glob is read to match. One that is not names
+    /// what is not there, or holds no Python, which is what a rule of absence asserts (ADR-018 clause 3): the family's
+    /// routes of a selector fault (eess-ts's `unchecked_absence`, eess-md's `selector_fault`).
+    pub broken: bool,
+}
+
+impl Why {
+    fn broken(said: String) -> Result<Why, String> {
+        Ok(Why { said, broken: true })
+    }
+
+    /// Of a glob that names what is not there, or what holds no Python.
+    fn absent(said: String) -> Result<Why, String> {
+        Ok(Why {
+            said,
+            broken: false,
+        })
+    }
+}
+
 /// Why `glob`, which matches no Python file the walk kept, matches none: what it does match, of what
 /// the walk left out and of what is not Python, or how it is written otherwise than a glob is read:
 /// first what its text alone says can never match (a leading `/`, a `../`, a `./` after the first).
-pub(crate) fn diagnosis(
-    reading: &Reading,
-    glob: &str,
-    project: &Project,
-) -> Result<String, String> {
+pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Result<Why, String> {
     // What its text alone settles comes first, as eess-md says it (task 100): the kernel's. But a
     // glob written whole, from a root given whole, is a path under the root: what is wrong with it
     // is asked of the rest, below, which says to write it from the root or that a segment is misspelt.
@@ -189,12 +219,12 @@ pub(crate) fn diagnosis(
             || "name a folder under it, or change the project's root".to_owned(),
             |corrected| format!("write '{corrected}'"),
         );
-        return Ok(format!("{}: {mend}", problem.cause));
+        return Why::broken(format!("{}: {mend}", problem.cause));
     }
     let read = Glob::new(glob, false)?;
     let ignored = project.ignored.iter().filter(|p| read.is_match(p)).count();
     if ignored > 0 {
-        return Ok(format!(
+        return Why::broken(format!(
             "it matches {} the project's ignore leaves out",
             python_files(ignored)
         ));
@@ -203,7 +233,7 @@ pub(crate) fn diagnosis(
         // What lies behind a link is another folder's, or outside the project: never listed here.
         if left.marker().is_none() {
             if glob == left.path || glob.starts_with(&format!("{}/", left.path)) {
-                return Ok(format!("it names `{}`, {}", left.path, left.reason));
+                return Why::broken(format!("it names `{}`, {}", left.path, left.reason));
             }
             continue;
         }
@@ -214,7 +244,7 @@ pub(crate) fn diagnosis(
         );
         let matched = inside.iter().filter(|p| read.is_match(p)).count();
         if matched > 0 {
-            return Ok(format!(
+            return Why::broken(format!(
                 "it matches {} in `{}`, which the walk leaves out: {}",
                 python_files(matched),
                 left.path,
@@ -222,34 +252,45 @@ pub(crate) fn diagnosis(
             ));
         }
     }
+    let kept = || project.files.iter().map(|f| f.path.as_str());
+    // Written with `\` between its folders, as eess-md says it of a corpus's glob: the kernel's reading of it.
+    if let Some((written, _)) = backslashes_as_separators(glob)
+        && matches_any(&written, &kept().collect::<Vec<_>>())?
+    {
+        return Why::broken(format!("{BACKSLASH_IS_AN_ESCAPE}: write '{written}'"));
+    }
     let other: Vec<&String> = project.others.iter().filter(|p| read.is_match(p)).collect();
     if let Some(first) = other.first() {
-        return Ok(format!(
-            "it matches no Python file, only others (`{first}`{})",
-            if other.len() == 1 {
-                String::new()
-            } else {
-                format!(" and {} more", other.len() - 1)
-            }
+        let more = if other.len() == 1 {
+            String::new()
+        } else {
+            format!(" and {} more", other.len() - 1)
+        };
+        return Why::absent(format!(
+            "it matches no Python file, only others (`{first}`{more})"
         ));
     }
-    let kept = || project.files.iter().map(|f| f.path.as_str());
     let folder = glob.trim_end_matches('/');
     if !folder.is_empty() && kept().any(|path| path.starts_with(&format!("{folder}/"))) {
-        return Ok(format!(
+        return Why::broken(format!(
             "it names a folder, and a glob matches files: write '{folder}/**'"
         ));
     }
     let hidden = Glob::new(glob, true)?;
     if let Some(path) = kept().find(|path| hidden.is_match(path)) {
-        return Ok(format!(
+        return Why::broken(format!(
             "`*` and `**` pass over a name that starts with a dot (`{path}`): write that name out"
         ));
     }
     if let Some(rooted) = from_root(glob, project)? {
-        return Ok(rooted);
+        return Why::broken(rooted);
     }
-    Ok("no file under the project's root has such a path: a segment is misspelt, or names what is not there".to_owned())
+    if let Some(as_a_path) = as_a_module(glob, project) {
+        return Why::broken(as_a_path);
+    }
+    Why::absent(
+        "no file under the project's root has such a path: a segment is misspelt, or names what is not there".to_owned(),
+    )
 }
 
 /// What to write for `glob` where it is written from the working directory and would match from the
@@ -265,6 +306,64 @@ fn from_root(glob: &str, project: &Project) -> Result<Option<String>, String> {
         )));
     }
     Ok(None)
+}
+
+/// What to write for `glob` where it is a module's name, as `.excluding()` and `modulesNamed()` take one, and the files of
+/// that module are there by its path from the project's root: its package's folder, or its file.
+fn as_a_module(glob: &str, project: &Project) -> Option<String> {
+    // A file's name is one, though each part of it could be a module's: `legacy.py` is the file that stays gone.
+    if !glob.contains('.') || !is_dotted(glob) || glob.ends_with(".py") {
+        return None;
+    }
+    let path = glob.replace('.', "/");
+    let kept = || project.files.iter().map(|f| f.path.as_str());
+    let written = if kept().any(|file| file.starts_with(&format!("{path}/"))) {
+        format!("{path}/**")
+    } else if kept().any(|file| file == format!("{path}.py")) {
+        format!("{path}.py")
+    } else {
+        return None;
+    };
+    Some(format!(
+        "it is a module's name, and a glob is a path from the project's root: write '{written}'"
+    ))
+}
+
+/// A glob's text as it is compared with another's: without the leading `./` a glob reader strips.
+fn text_of(glob: &str) -> &str {
+    glob.strip_prefix("./").unwrap_or(glob)
+}
+
+/// The filter of the rule that leaves out all that a selecting glob of it selects, with what it leaves out, each as the rule
+/// writes it: an exclusion whose text is the selecting glob's own, which is a comparison of two texts and no reading of a glob.
+/// A rule of absence over it can never find anything (ADR-018: what resolves to everything is a finding). Whether one glob
+/// covers another otherwise is the glob reader's to say, and is not asked here: two readings of the texts beside the reader
+/// each failed rules that can fail (bug 1046).
+pub(crate) fn leaves_out_all<'r>(
+    filters: impl Iterator<Item = &'r PyStep>,
+    words: &Words,
+) -> Option<(String, String)> {
+    let (mut selecting, mut excluding) = (Vec::new(), Vec::new());
+    for step in filters {
+        let ("resideIn" | "doNotResideIn", PyArgs::Glob(written)) = (step.name, &step.args) else {
+            continue;
+        };
+        let (glob, negated) = negation(written);
+        let site = words.called(step.name, &[written]);
+        if (step.name == "resideIn") != negated {
+            selecting.push((glob, site));
+        } else {
+            excluding.push((glob, site));
+        }
+    }
+    excluding.into_iter().find_map(|(glob, site)| {
+        let same = |(selects, _): &&(&str, String)| text_of(selects) == text_of(glob);
+        let (_, selector) = selecting.iter().find(same)?;
+        Some((
+            site,
+            format!("it leaves out every file that {selector} selects"),
+        ))
+    })
 }
 
 #[cfg(test)]

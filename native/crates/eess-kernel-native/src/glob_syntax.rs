@@ -159,9 +159,72 @@ pub fn repo_relative_text_problem(glob: &str, root: &str) -> Option<TextProblem>
     })
 }
 
+/// What a `\` may stand before as an escape, in a glob: before any other character an author meant a separator.
+const ESCAPED: &str = "[](){}!@+|\\ -^";
+
+/// What a glob that is written with `\` for the separator says of itself, in every dialect that matches a glob against a
+/// path written with `/` (eess-md's selector fault, eess-py's dead glob; plan 0686, task 94).
+pub const BACKSLASH_IS_AN_ESCAPE: &str = "a `\\` is an escape in a glob, not a path separator";
+
+/// `asSeparators` (eess-md's): `glob` with each `\` that escapes nothing a glob reads written as `/`, and whether one of
+/// them stood before a `*` or a `?`, which an author may have meant literally. `None` where it holds no such `\`. Whether
+/// the glob so written selects anything is its caller's to ask: only then is the `\` why the one as written selects nothing.
+pub fn backslashes_as_separators(glob: &str) -> Option<(String, bool)> {
+    let chars: Vec<char> = glob.chars().collect();
+    let mut replaced = String::new();
+    let (mut any, mut before_wildcard) = (false, false);
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        let next = chars.get(i + 1).copied();
+        match next {
+            Some(n) if c == '\\' => {
+                if ESCAPED.contains(n) {
+                    replaced.push(c);
+                    replaced.push(n);
+                    i += 1;
+                } else {
+                    replaced.push('/');
+                    any = true;
+                    if n == '*' || n == '?' {
+                        before_wildcard = true;
+                    }
+                }
+            }
+            _ => replaced.push(c),
+        }
+        i += 1;
+    }
+    any.then_some((replaced, before_wildcard))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A `\` that escapes nothing is read as the separator its author meant, one that escapes is kept, and a glob with
+    /// none has no such reading.
+    #[test]
+    fn a_backslash_that_escapes_nothing_is_written_as_a_separator() {
+        let read = backslashes_as_separators;
+        assert_eq!(
+            read("app\\domain\\**"),
+            Some(("app/domain/**".into(), true))
+        );
+        assert_eq!(
+            read("app\\domain\\a.py"),
+            Some(("app/domain/a.py".into(), false))
+        );
+        assert_eq!(read("app\\?.py"), Some(("app/?.py".into(), true)));
+        assert_eq!(read("app/\\[x\\].py"), None);
+        assert_eq!(
+            read("app/\\(a\\)\\b"),
+            Some(("app/\\(a\\)/b".into(), false))
+        );
+        assert_eq!(read("app/domain/**"), None);
+        assert_eq!(read("app\\"), None);
+        assert!(BACKSLASH_IS_AN_ESCAPE.starts_with("a `\\` is an escape"));
+    }
 
     /// eess's answers (`tests/eess_pool/record.mjs`): `isAnchored`, and `globTextFault` for each
     /// glob, kind and base, drive letters and their near misses among them.
