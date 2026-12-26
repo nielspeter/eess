@@ -2031,9 +2031,10 @@ FLOOR = 1500
 # name is retired as `"renamed: <its new name>"`, and that name must be a row the base did not hold, claimed by this
 # retirement alone. A reason is never blank, and one reason retires at most `SHARED` rows: that limit is against a
 # pasted reason, no more, for nothing here can judge what a reason says. What a reader has against a cut is the
-# number the OK line prints (`N held, M retired`) and the names in the diff. An entry may be deleted once the base no longer holds its row; one left
-# behind names nothing and is not a fault, for a fault there would red every open branch the day after its row's
-# pull request merged, and a misspelt name is seen at once: its row is then reported gone.
+# number the OK line prints (`N held, M retired`) and the names in the diff. An entry may be deleted once the base no longer holds its row, which is
+# housekeeping and never needed for green: one left behind names nothing and is not a fault, a `renamed:` one too (its new
+# name is judged only while the base still holds the old), for a fault there would red every open branch the day after
+# its row's pull request merged, and a misspelt name is seen at once: its row is then reported gone.
 RETIRED: list[tuple[str, str]] = [
     ('defined: a module given by importlib.import_module gives itself nothing', "out of scope by the owner's ruling of 2026-12-23 (ADR-026, amended): the guess that a module may give itself names (`may_add`) is gone with its readers; the row broke it so that a module given by importlib.import_module gives itself nothing"),
     ('binds: a name a module may give itself and binds nowhere is taken as not bound', "out of scope by the owner's ruling of 2026-12-23 (ADR-026, amended): the guess that a module may give itself names (`may_add`) is gone with its readers; the row broke it so that a name a module may give itself and binds nowhere is taken as not bound"),
@@ -2265,8 +2266,8 @@ def read_of(ref: str, what: str, held: list[str] | None, floor: int, target: str
 def gone(before: list[str], now: list[str], retired: list[tuple[str, str]], where: str = "RETIRED", a: str = "a row") -> list[str]:
     """What is wrong between the base's names and these: each one the base holds more times than `now` does and
     `retired` does not name; each one `retired` names that `now` still holds; and each retirement with no reason,
-    with a reason that more than `SHARED` of them share, or `renamed:` to a name that is not new or that another
-    retirement claims."""
+    with a reason that more than `SHARED` of them share, or, of a row the base still holds, `renamed:` to a name that
+    is not new or that another retirement claims."""
     named = [what for what, _ in retired]
     lost = sorted({what for what in before if before.count(what) > now.count(what) and what not in named})
     reasons = [why.strip() for _, why in retired]
@@ -2278,7 +2279,9 @@ def gone(before: list[str], now: list[str], retired: list[tuple[str, str]], wher
               for why in sorted(set(reasons)) if why and reasons.count(why) > SHARED]
     # A rename is to a name that is new: one the base does not hold as often as these do, and one that a single
     # retirement claims. `renamed:` to a row that was always there is a deletion (the second review of #441, its S1).
-    renames = [(what, why.strip()[8:].strip()) for what, why in retired if why.strip().startswith("renamed:")]
+    # judged while the base still holds the old name: once its pull request is in, the base holds the new name and not
+    # the old, and the entry names nothing (it made every branch from `eess-py` red twice, after #447 and after #454).
+    renames = [(what, why.strip()[8:].strip()) for what, why in retired if why.strip().startswith("renamed:") and what in before]
     wrong += [f"{a} retired as renamed to a name that is not new, held {now.count(new)} times here and {before.count(new)} at the base ({where}): {what} -> {new}"
               for what, new in renames if now.count(new) <= before.count(new)]
     wrong += [f"{a} retired as renamed to a name another retirement claims ({where}): {what} -> {new}"
@@ -2326,6 +2329,9 @@ def self_check() -> list[str]:
         wrong.append("gone does not tell a row renamed to one that is held from one renamed to none")
     if len(gone(["a", "b"], ["b"], [("a", "renamed: b")])) != 1:
         wrong.append("gone takes a row deleted and called renamed to a row that was always there")
+    # The same entry once its pull request is in: the base holds the new name and no longer the old, and nothing is wrong.
+    if gone(["b"], ["b"], [("a", "renamed: b")]) != []:
+        wrong.append("gone reports a rename whose old name the base no longer holds, which reds every branch from that base")
     if len(gone(["a", "c"], ["b"], [("a", "renamed: b"), ("c", "renamed: b")])) != 1:
         wrong.append("gone takes two rows renamed to one new name")
     if len(gone(["a"], [], [("a", " ")])) != 1:
