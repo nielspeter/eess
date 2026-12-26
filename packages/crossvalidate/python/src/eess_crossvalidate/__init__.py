@@ -10,7 +10,14 @@ function judges where it is called, and raises what it found:
 
 Its functions are generated from eess-crossvalidate's description (`native/api/eess-crossvalidate.json`), which is TypeScript's. Those that
 bind a TypeScript project refuse by name, for no rule about one is written in Python. An option you do not want is left out: `None`
-is refused where it is written. What eess raises is typed, and re-exported here."""
+is refused where it is written. What eess raises is typed, and re-exported here.
+
+A function of yours that one takes is asked as it judges: `table_er_agree(entity=…)` of each document, an `MdDocument`, whole, and
+`scenario_citations_resolve(extract=…)` of each line of prose, once for each text. It answers what its place takes, the entity's
+name or `None`, a list of citations (`[]` for a line that cites nothing), of every one it is asked about. What it raises,
+`CannotJudge` too, and an answer of another kind end the call with an error that names the function, however the call was to end:
+nothing is passed over for it. `KeyboardInterrupt` alone goes through as it is. A citation has its `path` and, where it names a
+scenario, its `title`, and no other key: TypeScript takes one with more, and here a key misspelt would cite less."""
 
 from eess.internal import fits
 
@@ -44,6 +51,7 @@ from eess import silent as silent
 from eess_crossvalidate._builder import *  # noqa: F403
 from eess_crossvalidate._runtime import Corpus as Corpus
 from eess_crossvalidate._runtime import FeatureSet as FeatureSet
+from eess_crossvalidate._runtime import MdDocument as MdDocument
 
 __all__ = [
     "ArchConfigError",
@@ -57,6 +65,7 @@ __all__ = [
     "ExtractedCitation",
     "FeatureSet",
     "Finding",
+    "MdDocument",
     "Pattern",
     "Predicate",
     "Receipt",

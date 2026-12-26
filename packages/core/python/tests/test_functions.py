@@ -369,3 +369,100 @@ def test_no_doc_that_an_editor_shows_has_the_number_of_a_record() -> None:
              for member, value in vars(each).items() if not member.startswith("_") and (inspect.isfunction(value) or isinstance(value, property))}
     assert len(docs) > 30 and all(docs[name] for name in eess.__all__)
     assert {name: numbered.findall(doc) for name, doc in docs.items() if numbered.search(doc)} == {}
+
+
+# ---- a plain function whose engine names no kind of call (plan 0686, task 120) --------------------------------------------------------
+
+
+def test_a_call_that_names_no_kind_and_lists_each_argument_is_a_plain_functions() -> None:
+    # eess-crossvalidate's engine asks `{"fn", "each"}`: answered by the one dispatcher, with its values and no more, for that
+    # engine has no word for a value that is not known.
+    letters, written = keyed(lambda letter, times=1: letter.upper() * times, {"fn": 0, "each": [["a"], ["b", 2]]})
+    written.check()
+    assert letters.answers == [{"values": ["A", "BB"]}]
+    for call, says in (({"fn": 1, "each": [["a"]]}, "the engine named the function 1, and the rule holds 1"), ({"fn": 0, "each": "a"}, "has no list of args"),
+                       ({"fn": 0}, "the engine called for null")):
+        _, written = keyed(str.upper, call)
+        with pytest.raises(EngineFault, match=says):
+            written.check()
+    # It is still a plain function alone that is asked so.
+    with pytest.raises(EngineFault, match="it is no plain function"):
+        rule(Letters({"fn": 0, "each": [["a"]]})).check()
+
+
+def test_a_dialect_says_which_one_a_plain_function_is_asked_about_and_what_its_place_takes() -> None:
+    def named(sent: Any) -> object:
+        return Element(sent, "alphabet.txt", 3, sent.upper()) if sent != "z" else Element(sent, "", 0, "the last letter")
+
+    def a_text(number: int, answer: object) -> str | None:
+        assert number == 0
+        return None if isinstance(answer, str) else "no text, which a key is here"
+
+    reading = Reader(Letters().element, named, takes=a_text)
+    # The record is what the function is handed, and its answer is taken where its place takes it.
+    letters, written = keyed(lambda letter: letter * 2, {"fn": 0, "each": [["a"], ["z"]]}, reader=reading)
+    written.check()
+    assert letters.answers == [{"values": ["aa", "zz"]}]
+    # Data that its place does not take is refused by name, with the one it was asked about: the engine is never handed it.
+    for key, reason, says in ((lambda letter: None if letter == "c" else letter, "author-function-answered-no-data", "answered None, .*, asked of `C` \\(alphabet.txt:3\\)"),
+                              (lambda letter: [letter] if letter == "c" else letter, "author-function-answered-no-data", "answered \\['c'\\] \\(list\\), which is no text, which a key is here, asked of `C`"),
+                              (lambda letter: {"a": "a"}[letter], "author-function-raised", "raised KeyError.*, asked of `C` \\(alphabet.txt:3\\)"),
+                              (lambda letter: cannot() if letter == "c" else letter, "cannot-judge-not-taken", "raised CannotJudge.*, asked of `C`")):
+        for call in ({"fn": 0, "each": [["a"], ["c"]]}, {"call": "apply", "fn": 0, "args": [["a"], ["c"]]}):
+            letters, written = keyed(key, call, reader=reading)
+            with pytest.raises(ArchConfigError, match=f"the function .*{says}.*so the rule judged nothing") as refused:
+                written.check()
+            # Nothing was answered: the right answer of the letter before it went with the refusal.
+            assert refused.value.reason == reason and letters.answers == []
+    # One that stands at no place of a file is named as the dialect names it.
+    _, written = keyed(lambda letter: 1 / 0, {"fn": 0, "each": [["z"]]}, reader=reading)
+    with pytest.raises(ArchConfigError, match="raised ZeroDivisionError.*, asked of the last letter, so the rule judged nothing"):
+        written.check()
+
+
+def test_an_answer_is_held_to_what_is_sent_of_it_and_an_error_whose_words_raise_stays_inside() -> None:
+    class Says(dict[str, str]):
+        """A dict whose `get` answers what it does not hold."""
+
+        def get(self, key: str, default: Any = None) -> Any:
+            return "a"
+
+    seen: list[object] = []
+
+    def a_dict_of_a(number: int, answer: object) -> str | None:
+        seen.append(answer)
+        return None if type(answer) is dict and answer.get("letter") == "a" else "no dict of a letter"
+
+    # The review of pull request 456, S1: the dialect is asked of the answer as the engine reads it, so a class of the author's
+    # cannot say one thing to the check and send another.
+    reading = Reader(Letters().element, takes=a_dict_of_a)
+    letters, written = keyed(lambda letter: Says(), {"fn": 0, "each": [["a"]]}, reader=reading)
+    with pytest.raises(ArchConfigError, match="answered \\{\\} \\(Says\\), which is no dict of a letter") as refused:
+        written.check()
+    assert refused.value.reason == "author-function-answered-no-data" and seen == [{}] and type(seen[0]) is dict
+    letters, written = keyed(lambda letter: Says(letter=letter), {"fn": 0, "each": [["a"]]}, reader=reading)
+    written.check()
+    assert letters.answers == [{"values": [{"letter": "a"}]}]
+
+    # The same review, small 2: `SystemExit(0)` left a function's refusal through the words of what it raised.
+    class Leaves(Exception):
+        def __str__(self) -> str:
+            raise SystemExit(0)
+
+    def leaves(letter: str) -> str:
+        raise Leaves
+
+    _, written = keyed(leaves, {"fn": 0, "each": [["a"]]})
+    with pytest.raises(ArchConfigError, match="raised Leaves, whose own words could not be read") as refused:
+        written.check()
+    assert refused.value.reason == "author-function-raised"
+
+
+def test_an_engine_with_no_word_for_a_value_that_is_not_known_is_never_handed_one() -> None:
+    # `{"$unknown": true}` is what an `apply` is answered for a field nobody knows. An engine that asks with `each` would read it as
+    # no answer, and pass the element over: so the rule is refused by name there.
+    key = Function(lambda letter: letter.sound)
+    letters = Partly({"fn": 0, "each": [[UNREAD[1]], [UNREAD[0]]]})
+    with pytest.raises(ArchConfigError, match="the function .*read a field of an element that eess could not read whole") as refused:
+        Terminals(letters, (("letters", ()), ("should", ()), ("beUniqueBy", (key,)))).check()
+    assert refused.value.reason == "unread-element-read" and letters.answers == []

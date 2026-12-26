@@ -548,15 +548,7 @@ class Terminals(Chain):
         """What the dialect's engine said of `request`, asked back of each function of the author's that `writing` named in it; a
         refusal and a fault raised by name. Where the dialect reads no element its engine is asked alone, and says by name what it does not
         judge."""
-        engine = self._dialect.engine
-        reader = self._dialect.reader(request.get("plan", {}), writing) if writing.functions else None
-        if reader is None:
-            return judged(engine.judge, request, self._subject)
-        mine = [Asked(function, writing.roles.get(number, "the function"),
-                      writing.kinds.get(number, "function"), writing.each.get(number))
-                for number, function in enumerate(writing.functions)]
-        answering = Answering(mine, reader, self._subject)
-        return judged(lambda text: engine.judge_with(text, answering), request, self._subject)
+        return _judged_with(self._dialect, request, request.get("plan", {}), writing, self._subject)
 
     def _subject(self) -> str:
         """What a refusal names the rule by: its id, else its sentence (`describeRule().rule`)."""
@@ -576,12 +568,32 @@ class Terminals(Chain):
         return f"{type(self).__name__}({len(self._steps)} steps)"
 
 
-def preset(dialect: Dialect, request: Mapping[str, Any], writing: Writing, name: str, options: Mapping[str, Any]) -> Receipt:
+def _judged_with(dialect: Dialect, request: Mapping[str, Any], plan: Mapping[str, Any], writing: Writing, subject: Callable[[], str]) -> dict[str, Any]:
+    """What the dialect's engine said of `request`, asked back of each function of the author's that `writing` named in `plan`: the
+    one way a rule and a preset of any dialect are judged with them. Where the dialect reads nothing for them its engine is asked
+    alone, and says by name what it does not judge."""
+    engine = dialect.engine
+    reader = dialect.reader(plan, writing) if writing.functions else None
+    if reader is None:
+        return judged(engine.judge, request, subject)
+    mine = [Asked(function, writing.roles.get(number, "the function"),
+                  writing.kinds.get(number, "function"), writing.each.get(number))
+            for number, function in enumerate(writing.functions)]
+    answering = Answering(mine, reader, subject)
+    return judged(lambda text: engine.judge_with(text, answering), request, subject)
+
+
+def preset(dialect: Dialect, request: Mapping[str, Any], writing: Writing, name: str, options: Mapping[str, Any],
+           plan: Mapping[str, Any] | None = None) -> Receipt:
     """What the preset `name` finds, judged as it is called: its rules by the dialect's engine, which `request` asks, its plan
     written by `writing`, and their findings ended by the kernel, as `options` say (`report`, `expectEmpty`, `format`, `reason`). One
-    that fails raises `ArchRuleError`, as a rule's `.check()` does; asked to warn, or to hand them back, it returns them."""
+    that fails raises `ArchRuleError`, as a rule's `.check()` does; asked to warn, or to hand them back, it returns them. With its
+    `plan`, the functions of the author's that it names are asked as a rule's are (`Dialect.reader`): what one raises, or answers
+    that its place does not take, refuses the preset by name, however it was to end."""
     __tracebackhide__ = True
-    said = judged(dialect.engine.judge, {**request, "stdoutIsTerminal": sys.stdout.isatty()}, name)
+    request = {**request, "stdoutIsTerminal": sys.stdout.isatty()}
+    # Without its plan the engine is asked alone, and refuses a function by name.
+    said = judged(dialect.engine.judge, request, name) if plan is None else _judged_with(dialect, request, plan, writing, lambda: name)
     ends = {each: options[each] for each in ("report", "expectEmpty", "format", "reason") if each in options}
     done = _verdict(finished(said, writing, name, host=dialect.host, **ends), "finish-preset")
     # What its rules said beside what they found (a comment that waives nothing, for one) comes first, as it was said.

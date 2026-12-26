@@ -229,16 +229,17 @@ def test_what_is_no_corpus_and_no_feature_files_is_refused(folder: pathlib.Path)
             ask(docs(), specs(), **options)
 
 
-def test_a_function_of_the_authors_is_refused_by_name_and_never_passed_over(folder: pathlib.Path) -> None:
+def test_a_function_of_the_authors_is_asked_and_never_passed_over(folder: pathlib.Path) -> None:
+    # Refused by name until the runtime called it (plan 0686, task 120): what it does now, and what it does that is no answer, is
+    # `test_crossvalidate_functions.py`'s.
     def cited(line: str) -> list[ExtractedCitation]:
-        return []
+        return [{"path": "specs/gone.feature"}] if "tried again" in line else []
 
-    with pytest.raises(Refused) as refused:
-        scenario_citations_resolve(docs(), specs(), extract=cited, report="return")
-    assert refused.value.subject == "scenario_citations_resolve", refused.value
-    with pytest.raises(Refused) as refused:
-        table_er_agree(docs(), table={"section": pattern("Properties"), "name": pattern("Name")}, entity=lambda doc: "Job", report="return")
-    assert refused.value.subject == "table_er_agree", refused.value
+    (found,) = scenario_citations_resolve(docs(), specs(), extract=cited, report="return")
+    assert (found.line, found.message) == (3, "cites `specs/gone.feature` — no such feature file in the set")
+    # No document here draws an entity, which is a finding and no pass.
+    with pytest.raises(ArchRuleError, match="examined"):
+        table_er_agree(docs(), table={"section": pattern("Properties"), "name": pattern("Name")}, entity=lambda doc: "Job")
 
 
 OF_A_PROJECT = sorted(
@@ -312,7 +313,7 @@ def test_each_thing_of_eess_is_handed_on_and_every_call_is_offered_or_left_out()
     assert {*eess.__all__} <= {*eess_crossvalidate.__all__} and len({*eess_crossvalidate.__all__}) == len(eess_crossvalidate.__all__)
     assert all(getattr(eess_crossvalidate, name) is getattr(eess, name) for name in eess.__all__)
     # A corpus is eess-md's own, and its feature files are eess-gherkin's.
-    assert (eess_crossvalidate.Corpus, eess_crossvalidate.FeatureSet) == (eess_md.Corpus, eess_gherkin.FeatureSet)
+    assert (eess_crossvalidate.Corpus, eess_crossvalidate.FeatureSet, eess_crossvalidate.MdDocument) == (eess_md.Corpus, eess_gherkin.FeatureSet, eess_md.MdDocument)
     judged = {SPELLING.get(f["name"], f["name"]) for f in API["functions"] if f["role"] == "judge"}
     offered = {name for name in judged if hasattr(eess_crossvalidate, name)}
     assert offered == {"scenario_citations_resolve", "table_er_agree", *(SPELLING[name] for name in OF_A_PROJECT)}
