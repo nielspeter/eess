@@ -339,13 +339,7 @@ fn fs_error(session: &Session, e: &eess_kernel::apply_fixes::FsError) -> Value {
 /// `{"code", "writes"}`, or what writing the file threw (`{"fs", "writes"}`).
 #[cfg(feature = "ts")]
 fn baseline(request: &Map<String, Value>, session: &mut Session) -> Result<Value, String> {
-    let mut given = Vec::new();
-    let found = rule_files(
-        request,
-        &mut given,
-        (Command::Other, session.words.language()),
-    )?;
-    plain(&given, "baseline")?;
+    let found = found_plainly(request, session, "baseline")?;
     let output = request
         .get("output")
         .and_then(Value::as_str)
@@ -358,17 +352,26 @@ fn baseline(request: &Map<String, Value>, session: &mut Session) -> Result<Value
     )
 }
 
+/// The rule files of a command that reports no finding of the host's own (`what`: `baseline`,
+/// `--fix`), as it found them, in the words of the session's host.
+#[cfg(feature = "ts")]
+fn found_plainly(
+    request: &Map<String, Value>,
+    session: &Session,
+    what: &str,
+) -> Result<Vec<(String, RuleFile)>, String> {
+    let mut given = Vec::new();
+    let language = session.words.language();
+    let found = rule_files(request, &mut given, (Command::Other, language))?;
+    plain(&given, what)?;
+    Ok(found)
+}
+
 /// eess-ts's `check --fix [--apply]` (`runFix`, finding 5988): `{"ruleFiles", "write"}` → `{"count",
 /// "writes"}`, or the file a fix could not read or write (`{"fs", "writes"}`).
 #[cfg(feature = "ts")]
 fn fix(request: &Map<String, Value>, session: &mut Session) -> Result<Value, String> {
-    let mut given = Vec::new();
-    let found = rule_files(
-        request,
-        &mut given,
-        (Command::Other, session.words.language()),
-    )?;
-    plain(&given, "--fix")?;
+    let found = found_plainly(request, session, "--fix")?;
     let write = request.get("write").and_then(Value::as_bool) == Some(true);
     let cwd = std::path::PathBuf::from(&session.cwd);
     Ok(
