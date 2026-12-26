@@ -1508,7 +1508,7 @@
    }
   },
   {
-   "name": "an absence over a filter that leaves out every file",
+   "name": "an absence over a filter that leaves out every file, which is not asked",
    "plan": {
     "chain": [
      {
@@ -1552,7 +1552,7 @@
    }
   },
   {
-   "name": "an absence over a negated selector that leaves out every file",
+   "name": "an absence over a negated selector that leaves out every file, which is not asked",
    "plan": {
     "chain": [
      {
@@ -1596,7 +1596,7 @@
    }
   },
   {
-   "name": "an absence over a filter that leaves out all that another selects",
+   "name": "an absence over a filter that leaves out all that another selects, which is not asked",
    "plan": {
     "chain": [
      {
@@ -1646,7 +1646,7 @@
    }
   },
   {
-   "name": "an absence over a filter that leaves out all that another selects, declared empty",
+   "name": "an absence over a selector and the same text left out, declared empty",
    "plan": {
     "chain": [
      {
@@ -1677,7 +1677,7 @@
      {
       "name": "doNotResideIn",
       "args": [
-       "app/**"
+       "app/domain/**"
       ]
      },
      {
@@ -1856,7 +1856,7 @@
    }
   },
   {
-   "name": "an absence over a file and its folder left out",
+   "name": "an absence over a file and its folder left out, which is not asked",
    "plan": {
     "chain": [
      {
@@ -1956,7 +1956,7 @@
    }
   },
   {
-   "name": "an absence over a negated selector of the folder another selects in",
+   "name": "an absence over a negated selector of the folder another selects in, which is not asked",
    "plan": {
     "chain": [
      {
@@ -2006,7 +2006,7 @@
    }
   },
   {
-   "name": "an absence over a selector and every file left out",
+   "name": "an absence over a selector and every file left out, which is not asked",
    "plan": {
     "chain": [
      {
@@ -2056,7 +2056,7 @@
    }
   },
   {
-   "name": "an absence over a selector of a dot name and its folder left out",
+   "name": "an absence over a selector of a dot name and its folder left out, which is not asked",
    "plan": {
     "chain": [
      {
@@ -2226,6 +2226,94 @@
       "name": "resideIn",
       "args": [
        "odd/\\[x\\]/**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a class that begins with an exclamation mark, which is one of its characters",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "marks/[!_]*"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a class that a caret negates",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "marks/[^_]*"
       ]
      },
      {
@@ -2780,7 +2868,7 @@
    }
   },
   {
-   "name": "a filter that leaves out all that another selects, of a rule that asserts something",
+   "name": "a selector and the same text left out, of a rule that asserts something",
    "plan": {
     "chain": [
      {
@@ -2811,7 +2899,7 @@
      {
       "name": "doNotResideIn",
       "args": [
-       "app/**"
+       "app/domain/**"
       ]
      },
      {
@@ -2830,7 +2918,7 @@
    }
   },
   {
-   "name": "an absence over a filter that leaves out every file, in a project with no Python",
+   "name": "an absence over a selector and the same text left out, in a project with no Python",
    "plan": {
     "chain": [
      {
@@ -2853,6 +2941,12 @@
      {
       "name": "that",
       "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "**"
+      ]
      },
      {
       "name": "doNotResideIn",

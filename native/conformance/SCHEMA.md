@@ -1284,9 +1284,8 @@ no finding of the kernel's, where its globs name what is not there (a misspelt s
 by the kernel's finding of a broken selector, whatever it declares, where one of them that selects can never match by its
 text (a leading `/`, a `../`, a `./` after the first), matches Python that the project or the walk leaves out, or is written
 otherwise than a glob is read to match files that are there (a folder's name, a module's name, `\` for `/`, a path from the
-working directory, a `*` over a name that starts with a dot), and where a filter leaves out all that the rule's globs
-select by the texts alone, in three forms: it is `**`, it is a selecting glob's own text, or it is `P/**` for a path `P` written
-out that a selecting glob's text begins with (plan 0686, task 94). An import names the module it
+working directory, a `*` over a name that starts with a dot), and where a filter's text is a selecting
+glob's own, a leading `./` apart; whether one glob covers another otherwise is not asked (bug 1046) (plan 0686, task 94). An import names the module it
 resolves to and, for `from m import x`, its submodule `m.x` where there is one, never the parents it
 runs; one for type checking alone, one in a function and one under `try: … except ImportError` are
 imports, and `from __future__` is none. `notImport` forbids what a target names; `onlyImport` allows an

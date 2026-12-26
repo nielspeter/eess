@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "297b8a7b547564dbfb20712d10339b462f8099f5fe5dbe45524d40816f432866",
-  "fixture": "f270fa8aae5eeb4ed1be62cb0011d4b0d30685b36087c664f8741315cd0ba5d7"
+  "rules.json": "4a6606a56061c2ea07b10be44426336640f85ab31bb27d1e5d7c20f6d219f626",
+  "fixture": "159c03e23b76528a85532192b6f18b8b94d29d56645728ba90a7b1e50d1472bb"
  },
  "rules": [
   "no broad handler in the domain, and one is there",
@@ -47,21 +47,23 @@
   "an absence over a package's name where a glob is read",
   "an absence over a module's name where a glob is read",
   "an absence over a module's name of what is not there",
-  "an absence over a filter that leaves out every file",
-  "an absence over a negated selector that leaves out every file",
-  "an absence over a filter that leaves out all that another selects",
-  "an absence over a filter that leaves out all that another selects, declared empty",
+  "an absence over a filter that leaves out every file, which is not asked",
+  "an absence over a negated selector that leaves out every file, which is not asked",
+  "an absence over a filter that leaves out all that another selects, which is not asked",
+  "an absence over a selector and the same text left out, declared empty",
   "an absence over a filter that leaves out a part of what another selects",
   "an absence over a selector and the same text as a filter that leaves out",
   "an absence over a file and the same file left out",
-  "an absence over a file and its folder left out",
+  "an absence over a file and its folder left out, which is not asked",
   "an absence over a selector and the same text left out, with a leading dot segment",
-  "an absence over a negated selector of the folder another selects in",
-  "an absence over a selector and every file left out",
-  "an absence over a selector of a dot name and its folder left out",
+  "an absence over a negated selector of the folder another selects in, which is not asked",
+  "an absence over a selector and every file left out, which is not asked",
+  "an absence over a selector of a dot name and its folder left out, which is not asked",
   "an absence over a selector by a wildcard and a folder left out by one, which is not asked",
   "an absence over a selector with a leading dot segment",
   "an absence over a glob that escapes a bracket, of a folder named so",
+  "an absence over a class that begins with an exclamation mark, which is one of its characters",
+  "an absence over a class that a caret negates",
   "an absence over a file's name that could be a module's",
   "an absence over a filter that leaves out all but one file by its name, of none",
   "an absence over a filter that leaves out all but names that begin so, of none",
@@ -73,8 +75,8 @@
   "an absence over a filter that leaves out all but one folder, of one",
   "an absence over a filter that leaves out all but what lies deeper, of one",
   "an absence over a filter that leaves out all but one file by its name, with no selector, of one",
-  "a filter that leaves out all that another selects, of a rule that asserts something",
-  "an absence over a filter that leaves out every file, in a project with no Python",
+  "a selector and the same text left out, of a rule that asserts something",
+  "an absence over a selector and the same text left out, in a project with no Python",
   "a dead selector with a leading slash, of a rule that asserts something",
   "an absence over a broken glob, declared empty",
   "an absence over a broken glob, declared non-empty",
@@ -2039,15 +2041,13 @@
       }
      ]
     },
-    "an absence over a filter that leaves out every file": {
+    "an absence over a filter that leaves out every file, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: doNotResideIn('**'): it leaves out every file whose names do not start with a dot"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -2060,15 +2060,13 @@
       }
      ]
     },
-    "an absence over a negated selector that leaves out every file": {
+    "an absence over a negated selector that leaves out every file, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: resideIn('!**'): it leaves out every file whose names do not start with a dot"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -2081,15 +2079,13 @@
       }
      ]
     },
-    "an absence over a filter that leaves out all that another selects": {
+    "an absence over a filter that leaves out all that another selects, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: doNotResideIn('app/**'): it leaves out every file that resideIn('app/domain/**') selects"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -2102,12 +2098,12 @@
       }
      ]
     },
-    "an absence over a filter that leaves out all that another selects, declared empty": {
+    "an absence over a selector and the same text left out, declared empty": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "selector-fault: doNotResideIn('app/**'): it leaves out every file that resideIn('app/domain/**') selects"
+      "selector-fault: doNotResideIn('app/domain/**'): it leaves out every file that resideIn('app/domain/**') selects"
      ],
      "findings": [],
      "red": true,
@@ -2184,15 +2180,13 @@
       }
      ]
     },
-    "an absence over a file and its folder left out": {
+    "an absence over a file and its folder left out, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: doNotResideIn('app/domain/**'): it leaves out every file that resideIn('app/domain/rough.py') selects"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -2226,15 +2220,13 @@
       }
      ]
     },
-    "an absence over a negated selector of the folder another selects in": {
+    "an absence over a negated selector of the folder another selects in, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: resideIn('!app/**'): it leaves out every file that resideIn('app/domain/**') selects"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -2247,15 +2239,13 @@
       }
      ]
     },
-    "an absence over a selector and every file left out": {
+    "an absence over a selector and every file left out, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: doNotResideIn('**'): it leaves out every file that resideIn('app/domain/**') selects"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -2268,7 +2258,7 @@
       }
      ]
     },
-    "an absence over a selector of a dot name and its folder left out": {
+    "an absence over a selector of a dot name and its folder left out, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
@@ -2347,6 +2337,90 @@
        "rule": "except handlers that reside in 'odd/\\[x\\]/**' and catch broadly should not exist",
        "ruleId": null,
        "file": "odd/[x]/m.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a class that begins with an exclamation mark, which is one of its characters": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'marks/[!_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "marks/!bang.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "except handlers that reside in 'marks/[!_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "marks/_under.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a class that a caret negates": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'marks/[^_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "marks/!bang.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "except handlers that reside in 'marks/[^_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "marks/plain.py",
        "element": "run",
        "line": 4,
        "message": "`except Exception` should not exist",
@@ -2617,12 +2691,12 @@
      "red": true,
      "leftOut": []
     },
-    "a filter that leaves out all that another selects, of a rule that asserts something": {
+    "a selector and the same text left out, of a rule that asserts something": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined: the only except handler left by `resideIn('app/domain/**')` is not one that passes `doNotResideIn('app/**')`; correct the filter"
+      "zero-examined: the only except handler left by `resideIn('app/domain/**')` is not one that passes `doNotResideIn('app/domain/**')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -2638,7 +2712,7 @@
       }
      ]
     },
-    "an absence over a filter that leaves out every file, in a project with no Python": {
+    "an absence over a selector and the same text left out, in a project with no Python": {
      "examined": 0,
      "sourceEmpty": true,
      "undecided": 0,
@@ -4947,15 +5021,13 @@
       }
      ]
     },
-    "an absence over a filter that leaves out every file": {
+    "an absence over a filter that leaves out every file, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: doNotResideIn('**'): it leaves out every file whose names do not start with a dot"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -4968,15 +5040,13 @@
       }
      ]
     },
-    "an absence over a negated selector that leaves out every file": {
+    "an absence over a negated selector that leaves out every file, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: resideIn('!**'): it leaves out every file whose names do not start with a dot"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -4989,15 +5059,13 @@
       }
      ]
     },
-    "an absence over a filter that leaves out all that another selects": {
+    "an absence over a filter that leaves out all that another selects, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: doNotResideIn('app/**'): it leaves out every file that resideIn('app/domain/**') selects"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -5010,12 +5078,12 @@
       }
      ]
     },
-    "an absence over a filter that leaves out all that another selects, declared empty": {
+    "an absence over a selector and the same text left out, declared empty": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "selector-fault: doNotResideIn('app/**'): it leaves out every file that resideIn('app/domain/**') selects"
+      "selector-fault: doNotResideIn('app/domain/**'): it leaves out every file that resideIn('app/domain/**') selects"
      ],
      "findings": [],
      "red": true,
@@ -5092,15 +5160,13 @@
       }
      ]
     },
-    "an absence over a file and its folder left out": {
+    "an absence over a file and its folder left out, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: doNotResideIn('app/domain/**'): it leaves out every file that resideIn('app/domain/rough.py') selects"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -5134,15 +5200,13 @@
       }
      ]
     },
-    "an absence over a negated selector of the folder another selects in": {
+    "an absence over a negated selector of the folder another selects in, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: resideIn('!app/**'): it leaves out every file that resideIn('app/domain/**') selects"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -5155,15 +5219,13 @@
       }
      ]
     },
-    "an absence over a selector and every file left out": {
+    "an absence over a selector and every file left out, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: doNotResideIn('**'): it leaves out every file that resideIn('app/domain/**') selects"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -5176,7 +5238,7 @@
       }
      ]
     },
-    "an absence over a selector of a dot name and its folder left out": {
+    "an absence over a selector of a dot name and its folder left out, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
@@ -5255,6 +5317,90 @@
        "rule": "except handlers that reside in 'odd/\\[x\\]/**' and catch broadly should not exist",
        "ruleId": null,
        "file": "odd/[x]/m.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a class that begins with an exclamation mark, which is one of its characters": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'marks/[!_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "marks/!bang.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "except handlers that reside in 'marks/[!_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "marks/_under.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a class that a caret negates": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'marks/[^_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "marks/!bang.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "except handlers that reside in 'marks/[^_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "marks/plain.py",
        "element": "run",
        "line": 4,
        "message": "`except Exception` should not exist",
@@ -5525,12 +5671,12 @@
      "red": true,
      "leftOut": []
     },
-    "a filter that leaves out all that another selects, of a rule that asserts something": {
+    "a selector and the same text left out, of a rule that asserts something": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined: the only except handler left by `resideIn('app/domain/**')` is not one that passes `doNotResideIn('app/**')`; correct the filter"
+      "zero-examined: the only except handler left by `resideIn('app/domain/**')` is not one that passes `doNotResideIn('app/domain/**')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -5546,7 +5692,7 @@
       }
      ]
     },
-    "an absence over a filter that leaves out every file, in a project with no Python": {
+    "an absence over a selector and the same text left out, in a project with no Python": {
      "examined": 0,
      "sourceEmpty": true,
      "undecided": 0,
@@ -7881,15 +8027,13 @@
       }
      ]
     },
-    "an absence over a filter that leaves out every file": {
+    "an absence over a filter that leaves out every file, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: doNotResideIn('**'): it leaves out every file whose names do not start with a dot"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -7902,15 +8046,13 @@
       }
      ]
     },
-    "an absence over a negated selector that leaves out every file": {
+    "an absence over a negated selector that leaves out every file, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: resideIn('!**'): it leaves out every file whose names do not start with a dot"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -7923,15 +8065,13 @@
       }
      ]
     },
-    "an absence over a filter that leaves out all that another selects": {
+    "an absence over a filter that leaves out all that another selects, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: doNotResideIn('app/**'): it leaves out every file that resideIn('app/domain/**') selects"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -7944,12 +8084,12 @@
       }
      ]
     },
-    "an absence over a filter that leaves out all that another selects, declared empty": {
+    "an absence over a selector and the same text left out, declared empty": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "selector-fault: doNotResideIn('app/**'): it leaves out every file that resideIn('app/domain/**') selects"
+      "selector-fault: doNotResideIn('app/domain/**'): it leaves out every file that resideIn('app/domain/**') selects"
      ],
      "findings": [],
      "red": true,
@@ -8026,15 +8166,13 @@
       }
      ]
     },
-    "an absence over a file and its folder left out": {
+    "an absence over a file and its folder left out, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: doNotResideIn('app/domain/**'): it leaves out every file that resideIn('app/domain/rough.py') selects"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -8068,15 +8206,13 @@
       }
      ]
     },
-    "an absence over a negated selector of the folder another selects in": {
+    "an absence over a negated selector of the folder another selects in, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: resideIn('!app/**'): it leaves out every file that resideIn('app/domain/**') selects"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -8089,15 +8225,13 @@
       }
      ]
     },
-    "an absence over a selector and every file left out": {
+    "an absence over a selector and every file left out, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: doNotResideIn('**'): it leaves out every file that resideIn('app/domain/**') selects"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -8110,7 +8244,7 @@
       }
      ]
     },
-    "an absence over a selector of a dot name and its folder left out": {
+    "an absence over a selector of a dot name and its folder left out, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
@@ -8189,6 +8323,90 @@
        "rule": "except handlers that reside in 'odd/\\[x\\]/**' and catch broadly should not exist",
        "ruleId": null,
        "file": "odd/[x]/m.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a class that begins with an exclamation mark, which is one of its characters": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'marks/[!_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "marks/!bang.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "except handlers that reside in 'marks/[!_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "marks/_under.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a class that a caret negates": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'marks/[^_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "marks/!bang.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "except handlers that reside in 'marks/[^_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "marks/plain.py",
        "element": "run",
        "line": 4,
        "message": "`except Exception` should not exist",
@@ -8459,12 +8677,12 @@
      "red": true,
      "leftOut": []
     },
-    "a filter that leaves out all that another selects, of a rule that asserts something": {
+    "a selector and the same text left out, of a rule that asserts something": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined: the only except handler left by `resideIn('app/domain/**')` is not one that passes `doNotResideIn('app/**')`; correct the filter"
+      "zero-examined: the only except handler left by `resideIn('app/domain/**')` is not one that passes `doNotResideIn('app/domain/**')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -8480,7 +8698,7 @@
       }
      ]
     },
-    "an absence over a filter that leaves out every file, in a project with no Python": {
+    "an absence over a selector and the same text left out, in a project with no Python": {
      "examined": 0,
      "sourceEmpty": true,
      "undecided": 0,
@@ -10826,15 +11044,13 @@
       }
      ]
     },
-    "an absence over a filter that leaves out every file": {
+    "an absence over a filter that leaves out every file, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: doNotResideIn('**'): it leaves out every file whose names do not start with a dot"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -10847,15 +11063,13 @@
       }
      ]
     },
-    "an absence over a negated selector that leaves out every file": {
+    "an absence over a negated selector that leaves out every file, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: resideIn('!**'): it leaves out every file whose names do not start with a dot"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -10868,15 +11082,13 @@
       }
      ]
     },
-    "an absence over a filter that leaves out all that another selects": {
+    "an absence over a filter that leaves out all that another selects, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: doNotResideIn('app/**'): it leaves out every file that resideIn('app/domain/**') selects"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -10889,12 +11101,12 @@
       }
      ]
     },
-    "an absence over a filter that leaves out all that another selects, declared empty": {
+    "an absence over a selector and the same text left out, declared empty": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "selector-fault: doNotResideIn('app/**'): it leaves out every file that resideIn('app/domain/**') selects"
+      "selector-fault: doNotResideIn('app/domain/**'): it leaves out every file that resideIn('app/domain/**') selects"
      ],
      "findings": [],
      "red": true,
@@ -10971,15 +11183,13 @@
       }
      ]
     },
-    "an absence over a file and its folder left out": {
+    "an absence over a file and its folder left out, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: doNotResideIn('app/domain/**'): it leaves out every file that resideIn('app/domain/rough.py') selects"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -11013,15 +11223,13 @@
       }
      ]
     },
-    "an absence over a negated selector of the folder another selects in": {
+    "an absence over a negated selector of the folder another selects in, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: resideIn('!app/**'): it leaves out every file that resideIn('app/domain/**') selects"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -11034,15 +11242,13 @@
       }
      ]
     },
-    "an absence over a selector and every file left out": {
+    "an absence over a selector and every file left out, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: doNotResideIn('**'): it leaves out every file that resideIn('app/domain/**') selects"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -11055,7 +11261,7 @@
       }
      ]
     },
-    "an absence over a selector of a dot name and its folder left out": {
+    "an absence over a selector of a dot name and its folder left out, which is not asked": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
@@ -11134,6 +11340,90 @@
        "rule": "except handlers that reside in 'odd/\\[x\\]/**' and catch broadly should not exist",
        "ruleId": null,
        "file": "odd/[x]/m.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a class that begins with an exclamation mark, which is one of its characters": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'marks/[!_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "marks/!bang.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "except handlers that reside in 'marks/[!_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "marks/_under.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a class that a caret negates": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'marks/[^_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "marks/!bang.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      },
+      {
+       "rule": "except handlers that reside in 'marks/[^_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "marks/plain.py",
        "element": "run",
        "line": 4,
        "message": "`except Exception` should not exist",
@@ -11404,12 +11694,12 @@
      "red": true,
      "leftOut": []
     },
-    "a filter that leaves out all that another selects, of a rule that asserts something": {
+    "a selector and the same text left out, of a rule that asserts something": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined: the only except handler left by `resideIn('app/domain/**')` is not one that passes `doNotResideIn('app/**')`; correct the filter"
+      "zero-examined: the only except handler left by `resideIn('app/domain/**')` is not one that passes `doNotResideIn('app/domain/**')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -11425,7 +11715,7 @@
       }
      ]
     },
-    "an absence over a filter that leaves out every file, in a project with no Python": {
+    "an absence over a selector and the same text left out, in a project with no Python": {
      "examined": 0,
      "sourceEmpty": true,
      "undecided": 0,

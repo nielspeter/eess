@@ -334,38 +334,11 @@ fn text_of(glob: &str) -> &str {
     glob.strip_prefix("./").unwrap_or(glob)
 }
 
-/// Whether a glob's text names a name that starts with a dot, which `*` and `**` pass over: what it selects, `**` does not
-/// leave out.
-fn names_a_dot_name(glob: &str) -> bool {
-    text_of(glob).split('/').any(|name| name.starts_with('.'))
-}
-
-/// Whether `excluded` leaves out all that `selected` selects, by the two texts alone, in one of three forms and no other
-/// (the second look at the pull request of plan 0686's task 94: a check that cannot tell all from all but one must not say
-/// all): `**`; the selector's own text; and `P/**`, where `P` is a path written out and the selector's text begins with
-/// `P/`. A selector that names a dot name is left out by neither the first nor the third.
-fn covers(excluded: &str, selected: &str) -> bool {
-    let (excluded, selected) = (text_of(excluded), text_of(selected));
-    if excluded == selected {
-        return true;
-    }
-    if names_a_dot_name(selected) {
-        return false;
-    }
-    let written_out = |path: &str| {
-        !path.is_empty()
-            && !path.contains(['*', '?', '[', ']', '{', '}', '(', ')', '!', '+', '@', '\\'])
-    };
-    excluded == "**"
-        || excluded
-            .strip_suffix("/**")
-            .is_some_and(|path| written_out(path) && selected.starts_with(&format!("{path}/")))
-}
-
-/// The filter of the rule that leaves out all that its path filters select, whatever files there are, with what it leaves
-/// out, each as the rule writes it: an exclusion that [`covers`] a selecting glob, or that is `**` where none selects. A
-/// rule of absence over it can never find anything (ADR-018: what resolves to everything is a finding). What else selects
-/// nothing by construction is not asked (bug 1046).
+/// The filter of the rule that leaves out all that a selecting glob of it selects, with what it leaves out, each as the rule
+/// writes it: an exclusion whose text is the selecting glob's own, which is a comparison of two texts and no reading of a glob.
+/// A rule of absence over it can never find anything (ADR-018: what resolves to everything is a finding). Whether one glob
+/// covers another otherwise is the glob reader's to say, and is not asked here: two readings of the texts beside the reader
+/// each failed rules that can fail (bug 1046).
 pub(crate) fn leaves_out_all<'r>(
     filters: impl Iterator<Item = &'r PyStep>,
     words: &Words,
@@ -383,21 +356,14 @@ pub(crate) fn leaves_out_all<'r>(
             excluding.push((glob, site));
         }
     }
-    for (glob, site) in excluding {
-        if selecting.is_empty() && text_of(glob) == "**" {
-            return Some((
-                site,
-                "it leaves out every file whose names do not start with a dot".to_owned(),
-            ));
-        }
-        if let Some((_, selector)) = selecting.iter().find(|(selects, _)| covers(glob, selects)) {
-            return Some((
-                site,
-                format!("it leaves out every file that {selector} selects"),
-            ));
-        }
-    }
-    None
+    excluding.into_iter().find_map(|(glob, site)| {
+        let same = |(selects, _): &&(&str, String)| text_of(selects) == text_of(glob);
+        let (_, selector) = selecting.iter().find(same)?;
+        Some((
+            site,
+            format!("it leaves out every file that {selector} selects"),
+        ))
+    })
 }
 
 #[cfg(test)]

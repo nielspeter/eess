@@ -1399,13 +1399,11 @@ ROWS = [
     ("absence: a module's name where a glob is read is none at fault", GLOBS, '        return Why::broken(as_a_path);', '        return Why::absent(as_a_path);'),
     ("absence: a package's name is read as a file's", GLOBS, '    let written = if kept().any(|file| file.starts_with(&format!("{path}/"))) {', '    let written = if false {'),
     ("absence: a module's name of what is not there is at fault", GLOBS, '    } else if kept().any(|file| file == format!("{path}.py")) {', '    } else if true {'),
-    # A filter that leaves out all the rule selects, in three forms of the texts and no other (the second look at pull request 464).
-    ('absence: a filter that leaves out every file passes', GLOBS, '        if selecting.is_empty() && text_of(glob) == "**" {', '        if selecting.is_empty() && false {'),
-    ('absence: every file left out beside a selector passes', GLOBS, '    excluded == "**"\n        || excluded', '    false\n        || excluded'),
-    ("absence: a selector's own text left out passes", GLOBS, '    if excluded == selected {\n        return true;\n    }', '    if false {\n        return true;\n    }'),
-    ('absence: a folder left out with what a selector selects in it passes', GLOBS, 'written_out(path) && selected.starts_with(&format!("{path}/"))', 'written_out(path) && false'),
-    ('absence: a folder left out by a wildcard is asked', GLOBS, 'written_out(path) && selected.starts_with(&format!("{path}/"))', 'selected.starts_with(&format!("{path}/"))'),
-    ('absence: a folder left out is said of a selector of a dot name', GLOBS, '    if names_a_dot_name(selected) {\n        return false;\n    }', '    if false {\n        return false;\n    }'),
+    # A filter whose text is a selecting glob's own leaves out all it selects; no other covering is asked (the third look at pull request
+    # 464: bug 1046).
+    ("absence: a selector's own text left out passes", GLOBS, 'text_of(selects) == text_of(glob);', 'false;'),
+    ('absence: every file left out is asked', GLOBS, 'text_of(selects) == text_of(glob);', 'text_of(selects) == text_of(glob) || text_of(glob) == "**";'),
+    ('absence: a folder left out is asked', GLOBS, 'text_of(selects) == text_of(glob);', 'text_of(selects) == text_of(glob) || text_of(glob).strip_suffix("/**").is_some_and(|path| selects.starts_with(path));'),
     ('absence: a leading dot segment makes another text', GLOBS, '    glob.strip_prefix("./").unwrap_or(glob)\n', '    glob\n'),
     ("absence: a file's name is read as a module's", GLOBS, '|| glob.ends_with(".py") {', '|| false {'),
     ('absence: a filter that leaves out all is said for the filter that kept nothing', JUDGE, '        let covered = match self.asserts_cardinality() && !project.source_empty() {', '        let covered = match !project.source_empty() {'),

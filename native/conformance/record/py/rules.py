@@ -173,7 +173,7 @@ def environment_for(python: str, names) -> dict:
 def glob_regex(glob: str, dot: bool = False) -> re.Pattern:
     """A glob as picomatch reads one: a leading `./` stripped; `**` any number of whole folders, `*` and `?` within one
     name, neither matching a name that starts with a dot but with `dot`; `{a,b}` alternatives, each a glob; a backslash
-    before a character, that character; `[…]` one character of a class, `[^…]` and `[!…]` one that is none of it; `!(a|b)` a name that is none of
+    before a character, that character; `[…]` one character of a class, `[^…]` one that is none of it (`[!…]` is a class that holds `!`); `!(a|b)` a name that is none of
     the alternatives, and `@(…)`, `+(…)`, `*(…)`, `?(…)` one, some, any number or at most one of them."""
     return re.compile(glob_body(glob.removeprefix("./"), dot, True, True) + r"\Z")
 
@@ -251,7 +251,9 @@ def glob_body(glob: str, dot: bool, start: bool, whole: bool) -> str:
         elif c == "[" and glob.find("]", i + 2) != -1:
             end = glob.find("]", i + 2)
             held = glob[i + 1:end]
-            none_of, held = held[0] in "^!", held[1:] if held[0] in "^!" else held
+            # `^` negates. `!` does not: picomatch negates by it only under `posix`, which eess never passes, so it is one of the
+            # class's characters, otherwise than `fnmatch` reads it (bug 1047).
+            none_of, held = held[0] == "^", held[1:] if held[0] == "^" else held
             out += "(?!/)[" + ("^" if none_of else "") + re.sub(r"([\\\[\]^])", r"\\\1", held) + "]"
             i = end + 1
         elif c == "{" and closing(glob, i, "{", "}") != -1 and len(alternatives(glob[i + 1:closing(glob, i, "{", "}")], ",")) > 1:
@@ -3534,30 +3536,17 @@ def as_separators(glob: str):
 
 
 def leaves_out_all(rule):
-    """The filter that leaves out all that the rule's path filters select, whatever files there are, as the rule writes it, with
-    what it leaves out, by the texts alone and in three forms (ADR-018: what resolves to everything is a finding): an
-    exclusion that is `**`; one that is a selecting glob's own text; and `P/**`, where `P` is a path written out and a
-    selecting glob's text begins with `P/`. A selector that names a name that starts with a dot is left out by neither the first
-    nor the third, for `**` passes over such a name. What else selects nothing by construction is not asked (bug 1046)."""
-    def covers(excluded: str, selected: str) -> bool:
-        if excluded == selected:
-            return True
-        if any(name.startswith(".") for name in selected.split("/")):
-            return False
-        path = excluded.removesuffix("/**")
-        return excluded == "**" or (path != excluded and path != "" and not any(c in path for c in "*?[]{}()!+@\\")
-                                    and selected.startswith(path + "/"))
-
+    """The filter that leaves out all that a selecting glob of the rule selects, as the rule writes it, with what it leaves out:
+    an exclusion whose text is the selecting glob's own, a leading `./` apart (ADR-018: what resolves to everything is a
+    finding). Whether one glob covers another otherwise is not asked (bug 1046)."""
     selecting, excluding = [], []
     for name, args in rule["steps"]:
         if name in ("resideIn", "doNotResideIn"):
             glob, negated = negation(args[0])
             (selecting if (name == "resideIn") != negated else excluding).append((glob.removeprefix("./"), f"{name}('{args[0]}')"))
     for glob, site in excluding:
-        if not selecting and glob == "**":
-            return f"{site}: it leaves out every file whose names do not start with a dot"
         for selects, selector in selecting:
-            if covers(glob, selects):
+            if glob == selects:
                 return f"{site}: it leaves out every file that {selector} selects"
     return None
 

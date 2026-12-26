@@ -156,19 +156,31 @@ def test_a_glob_written_with_backslashes_is_no_absence(at: Write) -> None:
     except_handlers(p).that().reside_in("legacy\\old\\**").catch_broadly().should().not_exist().check()
 
 
-#: Filters that leave out all the rule selects, by their texts alone and in three forms: the one named, and what it leaves out.
+#: A filter whose glob is the very glob that selects: the one named, and what it leaves out.
 LEAVE_NONE: list[tuple[str, Callable[[Project], Rule], str, str]] = [
-    ("every file", lambda p: except_handlers(p).that().do_not_reside_in("**").catch_broadly().should().not_exist(),
-     'do_not_reside_in("**")', "it leaves out every file whose names do not start with a dot"),
-    ("every file, by a negated selector", lambda p: except_handlers(p).that().reside_in("!**").catch_broadly().should().not_exist(),
-     'reside_in("!**")', "it leaves out every file whose names do not start with a dot"),
-    ("all that another selects",
-     lambda p: except_handlers(p).that().reside_in("app/domain/**").do_not_reside_in("app/**").catch_broadly().should().not_exist(),
-     'do_not_reside_in("app/**")', 'it leaves out every file that reside_in("app/domain/**") selects'),
     ("a selecting glob's own text",
      lambda p: except_handlers(p).that().reside_in("*/domain/**").do_not_reside_in("*/domain/**").catch_broadly().should().not_exist(),
      'do_not_reside_in("*/domain/**")', 'it leaves out every file that reside_in("*/domain/**") selects'),
+    ("the same text after a leading dot segment",
+     lambda p: except_handlers(p).that().reside_in("app/domain/**").do_not_reside_in("./app/domain/**").catch_broadly().should().not_exist(),
+     'do_not_reside_in("./app/domain/**")', 'it leaves out every file that reside_in("app/domain/**") selects'),
+    ("the same text as a negated selector",
+     lambda p: except_handlers(p).that().reside_in("app/domain/**").reside_in("!app/domain/**").catch_broadly().should().not_exist(),
+     'reside_in("!app/domain/**")', 'it leaves out every file that reside_in("app/domain/**") selects'),
 ]
+#: Filters that leave nothing in another way, which is not asked (bug 1046): green, as before `not_exist()` had a check of it.
+NOT_ASKED: list[tuple[str, Callable[[Project], Rule]]] = [
+    ("every file", lambda p: except_handlers(p).that().do_not_reside_in("**").catch_broadly().should().not_exist()),
+    ("the folder another selects in",
+     lambda p: except_handlers(p).that().reside_in("app/domain/**").do_not_reside_in("app/**").catch_broadly().should().not_exist()),
+]
+
+
+@pytest.mark.parametrize("rule", [pytest.param(rule, id=name) for name, rule in NOT_ASKED])
+def test_a_filter_that_leaves_nothing_in_another_way_is_not_seen(at: Write, rule: Callable[[Project], Rule]) -> None:
+    rule(at({**CLEAN, MODEL: BROAD})).check()
+
+
 #: Filters that leave out all but something: such a rule can fail, so it is none at fault. The exclusion, and the one file it leaves.
 ALL_BUT = [
     pytest.param("app/**/!(conftest).py", "app/conftest.py", id="all but one file by its name"),
