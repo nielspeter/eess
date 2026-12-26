@@ -72,6 +72,35 @@ def test_a_name_the_file_binds_itself_after_the_star_is_judged(tmp_path: pathlib
     assert [(each.line, each.message.partition(",")[0]) for each in found] == [(4, "`getenv()` calls `os.getenv`")], found
 
 
+SAFE = "def run(x: str) -> None: ...\n"
+AFTER = {
+    "an import under another name": "import json as j\n\nj.loads('1')\n",
+    "an import of a name": "from safe import run\n\nrun('X')\n",
+    "an import of a module": "import safe\n\nsafe.run('X')\n",
+    "a function": "def go(x: str) -> None: ...\n\n\ngo('X')\n",
+    "a class": "class K:\n    def go(self) -> None: ...\n\n\nK.go(K)\n",
+    "an assignment": "import json\n\nkept = json.loads\nkept('1')\n",
+}
+NOT_AFTER = {
+    "before the star": "import json as j\nfrom m import *\n\nj.loads('1')\n",
+    "after it on one way only": "from m import *\n\nif __debug__:\n    import json as j\n\nj.loads('1')\n",
+}
+
+
+@pytest.mark.parametrize("bound", AFTER)
+def test_a_name_the_file_binds_after_a_star_of_an_unread_module_is_that_binding(tmp_path: pathlib.Path, bound: str) -> None:
+    """Python binds the later statement over what the `*` gave, so the name is no doubt and not the unread module's."""
+    root = writes(tmp_path, {"m.py": NO_PARSE, "safe.py": SAFE, "a.py": "from m import *\n" + AFTER[bound]})
+    assert calls(project(root)).that().reside_in("a.py").should().not_call("os.getenv").violations() == []
+
+
+@pytest.mark.parametrize("bound", NOT_AFTER)
+def test_a_name_the_star_of_an_unread_module_may_bind_last_is_not_judged(tmp_path: pathlib.Path, bound: str) -> None:
+    root = writes(tmp_path, {"m.py": NO_PARSE, "a.py": NOT_AFTER[bound]})
+    said = causes(calls(project(root)).that().reside_in("a.py").should().not_call("os.getenv"), "a.py")
+    assert len(said) == 1 and "`m`, which it comes from, is a module of the project that is not read" in said[0][1], said
+
+
 def test_a_module_nobody_finds_hands_on_nothing_by_a_star_as_by_its_name(tmp_path: pathlib.Path) -> None:
     """The stated limit, and one answer for both forms: were the `*` a doubt, the import that names the same would be too."""
     root = writes(tmp_path, {"star.py": 'from ghost_xyz import *\n\ngetenv("X")\n', "named.py": 'from ghost_xyz import getenv\n\ngetenv("X")\n'})

@@ -37,6 +37,8 @@ would be in doubt.
 
 A module sets its own package by its own statements, or by a `*` import of a module of the project whose `__all__`, as it is written, lists `__package__` (`Modules::sets_own_package`, `native/crates/eess-py-native/src/bindings.rs`; `sets_own_package` in `native/conformance/record/py/rules.py`). The three readers that asked the first now ask both: what a relative import names, what a package binds by one, and what a `*` import of a package takes. What they say is what they said of a module that writes `__package__` itself: "this module sets its own `__package__`, from which Python reads its relative imports".
 
+One limit is kept and stated (`docs/python.md`, "What eess-py judges"): a `*` import of a module that is found and not read is not taken to give `__package__`, though an `__all__` that nobody could read may list it. A doubt there would make every relative import after a `*` of an unread module "not known"; no file of the corpus has the shape, and the unread file is reported itself (decided by the coordinator, 2026-12-26, on the review of pull request #466; pinned by the recorded rule `calls`, "a relative import after a `*` import of a module that does not parse"). A relative import written before the `*` is doubted too, which is [bug 1010](../1010-a-relative-import-before-the-star-that-takes-a-package-is-not-known.md).
+
 ## Verification
 
 - [x] A recorded case, red first: `cycles`, "a relative import of a module that takes its **package** by a `*` import", and the two beside it for what a package binds and what a `*` of it takes; `packages/py/tests/test_unread.py` through `.check()`, red on the base's wheel, for a list, a tuple and a name written in two pieces (`"__pack" "age__"`, which is one string as written).

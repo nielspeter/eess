@@ -17,7 +17,7 @@ use super::sought::{Goal, Goals, Sought};
 use super::ways::{Gap, Reading, Stand, To, Way, Ways, Word, defines};
 use super::{Asks, OfItsOwn, last_part, plain, prefixes, spelled};
 use crate::modules::Modules;
-use crate::resolve::{Found, ModuleOrigin, Order};
+use crate::resolve::{Found, Order};
 use crate::settle::{Questions, settle};
 
 pub(super) type GoalId = usize;
@@ -419,12 +419,8 @@ impl<'m, 'p> Walk<'m, 'p> {
         };
         let inside = &name[module.len() + 1..];
         let Some(first) = self.of_a_module(&path, (module, package), first_of(inside)) else {
-            let resolver = &self.modules.resolver;
-            let source = resolver.source_beside(&path).unwrap_or(path);
             // What has no source is passed over, as a library's is: only a source that nobody could read is a doubt.
-            let ours = resolver.owner_at(&source) == Some(ModuleOrigin::Project)
-                && source.extension().is_some_and(|suffix| suffix == "py");
-            return if ours {
+            return if self.modules.is_unread_source(&path) {
                 Lies::Unread(module.into())
             } else {
                 Lies::Elsewhere

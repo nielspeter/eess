@@ -853,6 +853,32 @@ pub(crate) fn always_binds(
     })
 }
 
+/// Whether the module at `path` binds `name` by a statement of its own body that starts after `line`, under no `if`, `try` or
+/// other block: whatever was bound by then, that statement's is what the name is from there on.
+pub(crate) fn binds_after(
+    reading: &crate::disk::Reading,
+    path: &Path,
+    name: &str,
+    version: PyVersion,
+    line: usize,
+) -> bool {
+    // Where the line after `line` starts, in bytes.
+    let text = reading.text(path, version).unwrap_or_default();
+    let from: usize = text.split_inclusive('\n').take(line).map(str::len).sum();
+    of_its_body(reading, path, version, |body| {
+        let after = |stmt: &&Stmt| stmt.start().to_usize() >= from;
+        let mut after = body.iter().filter(after);
+        after.any(|stmt| match stmt {
+            // Any import of a name binds here, one of the module's own package too.
+            Stmt::ImportFrom(import) => {
+                let bound = |alias: &Alias| alias.asname.as_ref().unwrap_or(&alias.name) == name;
+                import.names.iter().any(bound)
+            }
+            _ => binds_here(stmt, "", name),
+        })
+    })
+}
+
 /// How it is asked whether a module binds a name on every way ([`binds_on_every_way`]).
 #[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) struct Asked {

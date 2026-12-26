@@ -272,6 +272,9 @@ class Meaning:
                 held["past"] = True
                 continue
             answer = self.reading.answer(located, path)
+            # What the file binds itself after a `*` of a module that is not read is that binding, whatever the `*` gave.
+            if answer["found"] == "file" and project.source_is_unread(answer) and project.binds_after(path, first, row["line"]):
+                continue
             # `wide_names.py` asks each module of the standard library on each Python that none but `builtins` gives either.
             of_python = answer["found"] in ("builtin", "frozen", "stdlib") or answer["found"] == "file" and project.owner(answer) == "stdlib"
             if of_python and module == "builtins" and is_builtin:

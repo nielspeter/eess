@@ -485,6 +485,12 @@ impl Reading<'_, '_, '_> {
                 starred.past = true;
                 continue;
             };
+            // What the file binds itself after a `*` of a module that is not read is that binding, whatever the `*` gave: only
+            // where the `*` may be the last to bind the name is the name the unread module's.
+            let unread = matches!(&resolution.found, Found::File { path, .. } if self.modules.is_unread_source(path));
+            if unread && self.modules.binds_after(self.file, first, star.line) {
+                continue;
+            }
             let of_python = resolver.origin_of(&resolution.found) == Some(ModuleOrigin::Stdlib);
             if of_python && module == "builtins" && is_a_builtin {
                 always = true;

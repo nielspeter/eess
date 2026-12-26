@@ -20443,6 +20443,408 @@
      }
     ]
    }
+  },
+  {
+   "name": "names the file binds itself after a `*` import of a module that does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "rebound_after.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "an import, a `def`, a class and an assignment after the `*`: Python binds each over what the `*` gave, so each is what the file says (the review of pull request 466, its B1)",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "names the file binds itself before a `*` import of a module that does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "rebound_before.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the `*` runs after them and may bind either name again",
+    "because": [
+     {
+      "file": "broken/rebound_before.py",
+      "line": 9,
+      "says": [
+       "what `j.loads()` calls is not known",
+       "`bad`, which it comes from, is a module of the project that is not read"
+      ]
+     },
+     {
+      "file": "broken/rebound_before.py",
+      "line": 10,
+      "says": [
+       "what `go()` calls is not known",
+       "`bad`, which it comes from, is a module of the project that is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name the file binds after a `*` import of a module that does not parse, on one way only",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "rebound_on_one_way.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the import is under an `if`: where it does not run, the name is what the `*` gave",
+    "because": [
+     {
+      "file": "broken/rebound_on_one_way.py",
+      "line": 6,
+      "says": [
+       "what `j.loads()` calls is not known",
+       "`bad`, which it comes from, is a module of the project that is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a called name that comes from a module that does not parse by two imports",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "two_hops.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`hop.py` is read and takes a `*` of `bad.py`, which is not",
+    "because": [
+     {
+      "file": "broken/two_hops.py",
+      "line": 3,
+      "says": [
+       "what `getenv()` calls is not known",
+       "`bad`, which it comes from, is a module of the project that is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a called name imported from a package whose __init__ does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "from_unread_init.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the package's `__init__` is the source that is not read",
+    "because": [
+     {
+      "file": "broken/from_unread_init.py",
+      "line": 3,
+      "says": [
+       "what `getenv()` calls is not known",
+       "`unread_pkg`, which it comes from, is a module of the project that is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a relative import after a `*` import of a module that does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "pkg/star_bad.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "bad.py",
+           "pkg/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "a stated limit: an `__all__` that nobody could read may list `__package__`, and that is not followed; the unread file is reported itself (bug 0962)",
+    "leftOut": []
+   }
   }
  ],
  "runs": {

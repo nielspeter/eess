@@ -57,7 +57,7 @@ A dotted name that lies in a source of the project that is found and not read (a
 
 What settles the three points above: whose the module is is asked by its owner alone (the project's); the cause says to correct the file or to run the rules on the Python it is written for; and the recorded verdict "a decorator's name that a file with no facts may bind" keeps its answer, for its file takes nothing from the unread one.
 
-A module of the project with no source (an extension module) and a library's module are passed over as before: only a source that nobody could read is a doubt. The count over the corpus is in [bug 1006](./1006-a-call-of-a-name-that-only-an-unread-star-module-could-bind-passes.md).
+A module of the project with no source (an extension module) and a library's module are passed over as before: only a source that nobody could read is a doubt. The first is a stated limit (`docs/python.md`) and [bug 1008](../1008-a-module-of-the-project-with-no-source-is-passed-over.md). The count over the corpus is in [bug 1006](./1006-a-call-of-a-name-that-only-an-unread-star-module-could-bind-passes.md).
 
 ## Verification
 

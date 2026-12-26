@@ -1391,6 +1391,21 @@ impl<'p> Modules<'p> {
         ours
     }
 
+    /// Whether the module found at `path` is a source of the project's own that nobody could read (it does not parse, or is not
+    /// UTF-8). What has no source is none, as a library's is none: what those hand on is passed over.
+    pub(crate) fn is_unread_source(&self, path: &Path) -> bool {
+        let source = self.resolver.source_beside(path);
+        let source = source.as_deref().unwrap_or(path);
+        self.resolver.owner_at(source) == Some(ModuleOrigin::Project)
+            && source.extension().is_some_and(|suffix| suffix == "py")
+            && self.facts_at(source).is_none()
+    }
+
+    /// Whether the module at `file` binds `name` by a statement of its own body after `line`, whenever it runs.
+    pub(crate) fn binds_after(&self, file: &Path, name: &str, line: usize) -> bool {
+        bindings::binds_after(self.resolver.reading(), file, name, self.version, line)
+    }
+
     /// Whether the module of the source at `path` binds `name` whenever it runs, and nothing in it takes the name away.
     pub(crate) fn always_binds(&self, path: &Path, name: &str) -> bool {
         let key = (path.to_path_buf(), name.to_owned());
