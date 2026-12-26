@@ -1276,7 +1276,16 @@ which needs no hint, but for a `staticmethod`'s; its options: `ignoreStarArgs`, 
 the conditions judged), `leftOut`, and the kernel's outcome for the rule's shape (`kernel`: `zero-loaded: …` with what the walk left out,
 `zero-examined: …` with the first filter that leaves no subject, of how many, and what to correct, the `expect*` declarations,
 a rule that asserts nothing and why, `dead-glob: …` for a
-selector and `dead-exclusion: …` for a glob that leaves nothing out, each with its diagnosis). An import names the module it
+selector and `dead-exclusion: …` for a glob that leaves nothing out, each with its diagnosis, and `selector-fault: …` for a
+rule of absence whose selector is at fault, with how the rule writes it and why). `notExist`, on every subject, finds each
+element the filters select, by what a reader finds on its line (a handler as `except …`, a call as `f()`); a rule whose
+every condition it is asserts cardinality, as the family's rules of absence do, so one that selects nothing is green, with
+no finding of the kernel's, where its globs name what is not there (a misspelt segment reads the same, and passes) or what holds no Python, and red
+by the kernel's finding of a broken selector, whatever it declares, where one of them that selects can never match by its
+text (a leading `/`, a `../`, a `./` after the first), matches Python that the project or the walk leaves out, or is written
+otherwise than a glob is read to match files that are there (a folder's name, a module's name, `\` for `/`, a path from the
+working directory, a `*` over a name that starts with a dot), and where a filter's text is a selecting
+glob's own, a leading `./` apart; whether one glob covers another otherwise is not asked (bug 1046) (plan 0686, task 94). An import names the module it
 resolves to and, for `from m import x`, its submodule `m.x` where there is one, never the parents it
 runs; one for type checking alone, one in a function and one under `try: … except ImportError` are
 imports, and `from __future__` is none. `notImport` forbids what a target names; `onlyImport` allows an

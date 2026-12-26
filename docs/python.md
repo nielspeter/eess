@@ -40,6 +40,10 @@ RULES = [
     .should().not_be_silent()
     .rule(id="no-silent-handler", because="a swallowed error is found by a customer"),
 
+    except_handlers(p).that().reside_in("app/domain/**").and_().catch_broadly()
+    .should().not_exist()
+    .rule(id="no-broad-handler", because="the domain names the errors it has an answer to"),
+
     functions(p).that().reside_in(app).and_().are_public()
     .should().have_type_hints()
     .rule(id="typed-functions", because="mypy checks no body whose function has no hint"),
@@ -58,6 +62,8 @@ Write your own folders and names in it, and take out the rules you do not want. 
 
 - a glob that matches no file, in `do_not_reside_in` too: you have no `app/config.py`, or no `app/domain/`;
 - nothing for the rule to look at, such as a project with no `# type: ignore`. End that rule's chain with `.expect_empty()`; when the first one comes, the rule fails and tells you to take it out again.
+
+A glob is read as eess-ts and eess-md read theirs, which is not always as `fnmatch` does: `[^_]*` is "a name that does not begin with an underscore", and `[!_]*` is not, for there `!` is one of the characters the name may begin with.
 
 ```sh
 uv run eess check tools/eess/arch_rules.py
@@ -361,6 +367,40 @@ with contextlib.suppress(Exception):  # not seen
 ```
 
 `contextlib.suppress` is a call, so ban it as one: `.not_call("contextlib.suppress")`. That bans `suppress(FileNotFoundError)` too.
+
+### `no-broad-handler`
+
+`.should().not_exist()` says that the filters select nothing, and names each thing they do select: here, no broad handler in the domain, silent or not. Every subject has it: `comments(p).that().reside_in("app/domain/**").and_().are_type_ignores().should().not_exist()` is "no `# type: ignore` in the domain". When there is none, the rule passes; so it does where the folder is not there at all, misspelt or gone (below).
+
+```python
+# app/domain/orders.py
+def total(lines):
+    try:
+        return sum(line.price for line in lines)
+    except Exception as error:  # found
+        raise ValueError("no total") from error
+
+
+def count(lines):
+    try:
+        return len(lines)
+    except TypeError:
+        return 0
+```
+
+```python
+# app/api.py
+try:
+    ...
+except Exception:  # not seen: the rule is about the domain
+    raise
+```
+
+`.expect_empty()` says the same with no condition, and fails with a count the day something is selected. `not_exist()` names each one, so a finding can be waived on its line.
+
+A rule like this cannot tell a folder that is gone from a folder whose name is misspelt: `reside_in("app/domian/**")` selects nothing and passes. Where the folder must exist, end the rule with `.expect_non_empty()`. eess-py fails the rule for what it can see is wrong: a glob that matches files the project's `ignore` or the walk leaves out, a folder's name without `/**`, a module's name (`app.domain`) where a path is read, `\` written for `/`, a path written from the working directory instead of the project's root, a leading `/`, and a filter that leaves out the very glob that selects (`reside_in(g).do_not_reside_in(g)`). Filters that leave nothing in another way, `do_not_reside_in("**")` among them, are not seen. The finding begins "This absence rule examined nothing because its selector … is broken", and `.expect_empty()` does not silence it.
+
+A name that names nothing (`call("os.sytem")`) fails the rule as anywhere. So does a file that does not parse, or a handler whose exception types eess-py cannot read: either might be what the rule forbids. With another condition beside it (`.and_should().not_be_silent()`) it is an ordinary rule again: selecting nothing is then reported, not passed.
 
 ### `typed-functions`
 
