@@ -110,6 +110,27 @@ own. If the sabotage shows that a verdict does rest on one, B is wrong for that 
 that stopped answers "not every file was read" and "not all of it could be read", the uncertain side, which is what a folder
 that cannot be read answers today. Their pull request shows by sabotage what turns on those answers before it caps anything.
 
+## The sabotage of walks 2 and 3 (added 2026-12-26)
+
+Each walk broken to find nothing, then eess-py's unit tests, its recorded rule cases against the reference evaluator and
+its verdicts written by hand, on `eess-py` cf772243 with the kernel's budget beside it.
+
+| broken to find nothing      | recorded cases that differ | what differs                                                                                                               | verdicts that move |
+| --------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| the count (walk 2)          | 1,980 of 5,728             | the number in `leftOut`, in all 1,980; in 4 of them also the words of the kernel's finding of a source that loaded nothing | none               |
+| the dead-glob walk (walk 3) | 24                         | the words of a dead glob's finding (12) and of a target that names no file (12)                                            | none               |
+
+Of the 3,732 verdicts written by hand, 280 differ under the first, each in a count only: none in whether the rule is red or
+by what kind of finding. So on `eess-py` as it is, no verdict rests on either walk, as read.
+
+**That does not hold once `not_exist()` is in.** The same break of walk 3 on the branch that brings it
+(`eess-py-conditions` at 9f5814a0, in review) moves four recorded verdicts from red to green: the case "an absence over a
+glob of what the walk leaves out", under each of the four Pythons. There a dead glob is at fault, and the rule of absence
+red, where the glob matches Python in a folder left out; with the walk finding nothing the glob reads as a name of what is
+not there, which is what the rule asserts. A walk that stopped at a cap before its match would answer the same: a pass by
+running out, which clause 1 of the ADR forbids. So design B is wrong for walk 3 as decided, from the day that branch
+merges; it stands for walk 2. What walk 3 does instead is the coordinator's to decide, on this.
+
 ## What the kernel owns, and the order
 
 - The kernel: a `Budget` (what may still be read, counted for each consumer before it is checked) and an `Exhaustion` (what
