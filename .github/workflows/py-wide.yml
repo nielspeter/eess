@@ -2,22 +2,34 @@ name: py-wide
 
 # eess-py's wide comparison of rules (plan 0686, task 65; spike 1020): the rules of
 # `native/conformance/record/py/wide_rules.py`, judged over five real projects with their packages
-# installed, by the engine and by the reference evaluator over CPython's facts, on the lowest and
-# the highest Python eess-py claims. It is red where the two differ on a rule, and where a count
-# differs from `wide-expected.json`, which holds what was recorded.
+# installed (a sixth, Ruff, is cloned for its files alone), by the engine and by the reference
+# evaluator over CPython's facts, on the lowest and the highest Python eess-py claims.
 #
-# Not a job of `ci.yml`, and no check a merge needs (spike 1020). It takes longer than a pull
-# request should wait for, and its counts move with every change to the engine, so on every pull
-# request it would fail the ones that had not recorded them again. It runs each week and when asked,
-# and on a pull request only where that changes the comparison itself: its recorders, its recorded
-# counts or this file. Such a pull request is the one that can make it green again.
+# It compares two things, and one command's exit says both (bug 1022):
+#   1. the engine against the evaluator, rule by rule. No machine's venvs can move this one: both
+#      read the same files. A line that says DIFFER is a defect of the engine or of the evaluator.
+#   2. both against the counts `wide-expected.json` holds, which were recorded on one machine.
+#      Another machine may make other venvs (bug 1021), and every change to the engine moves them.
+# So a red run is read before it is believed: its output is kept with the run (`py-wide-output`),
+# and only the first is a defect. It is no check a merge needs.
+#
+# Not a job of `ci.yml` (spike 1020): it takes 36 minutes from a cache, and its counts move with
+# every change to the engine. It runs each week and when asked, and on a pull request only where
+# that changes this file: a pull request that changes the job is the one that must see it run.
+# The recorders and the recorded counts are not among its paths while bug 1021 is open, for until
+# the venvs are the same on every machine a pull request that touches them could be red for the
+# runner's sake; when it is closed, `native/conformance/record/py/wide*.py` and
+# `wide-expected.json` join them. Until `eess-py` is in the default branch neither the schedule nor
+# the dispatch exists, so the counts are recorded, and this run read, in the pull request that
+# brings it there (plan 0686, "Done").
 #
 # Every input is written down: the projects by commit (`wide.py`'s `CORPORA`), what each installs
 # by its lock, Django's by a date (`wide_resolve.py`'s `EXCLUDE_NEWER`), uv, and both interpreters
-# to the patch, as uv installs them (the builds the counts were recorded on). It draws no seed. One
-# input is not: a package with no wheel is built from its source, which the machine's compilers
-# and libraries decide (spike 1020), so the venvs are part of the cache's key by the runner's
-# image, and a venv made from other inputs is refused by its fingerprint.
+# to the patch, as uv installs them (the builds the counts were recorded on); the recorders run on
+# the lower of the two. It draws no seed. One input is not: a package with no wheel is built from
+# its source, which the machine's compilers and libraries decide (bug 1021). The venvs are cached
+# under a key of all of that and of the runner's image and its version; this job checks no venv
+# but by that key (`wide_resolve.py compare` reads their fingerprints, and is not run here).
 on:
   schedule:
     # Mondays, 03:17 UTC.
@@ -26,8 +38,6 @@ on:
   pull_request:
     paths:
       - '.github/workflows/py-wide.yml'
-      - 'native/conformance/record/py/wide*.py'
-      - 'native/conformance/record/py/wide-expected.json'
 
 permissions:
   contents: read
@@ -62,23 +72,24 @@ jobs:
         run: |
           python -m pip install "uv==$UV_VERSION"
           uv python install "$PYTHON_LOW" "$PYTHON_HIGH"
-          low=$(uv python find --no-project "$PYTHON_LOW"); high=$(uv python find --no-project "$PYTHON_HIGH")
+          low=$(uv python find --managed-python --no-project "$PYTHON_LOW"); high=$(uv python find --managed-python --no-project "$PYTHON_HIGH")
           "$low" -I -c "import platform; assert platform.python_version() == '$PYTHON_LOW', platform.python_version()"
           "$high" -I -c "import platform; assert platform.python_version() == '$PYTHON_HIGH', platform.python_version()"
           echo "low=$low" >> "$GITHUB_OUTPUT"
           echo "high=$high" >> "$GITHUB_OUTPUT"
-          echo "image=${ImageOS:-none}" >> "$GITHUB_OUTPUT"
+          echo "image=${ImageOS:-none}-${ImageVersion:-none}" >> "$GITHUB_OUTPUT"
       # The projects and their venvs (3.2 GB). The key is what they are made from: the two files that
-      # pin the projects and say how a venv is made, uv, the interpreters and the image.
+      # pin the projects and say how a venv is made, uv, the interpreters, the image and its version
+      # (rebuilt about weekly: a new image makes the venvs again, with its own compilers and headers).
       - uses: actions/cache/restore@v4
         id: cache
         with:
           path: ~/.cache/eess-py-wide
           key: py-wide-${{ steps.pythons.outputs.image }}-uv${{ env.UV_VERSION }}-${{ env.PYTHON_LOW }}-${{ env.PYTHON_HIGH }}-${{ hashFiles('native/conformance/record/py/wide.py', 'native/conformance/record/py/wide_resolve.py') }}
       - name: The six projects, each at its pinned commit
-        run: python3 -I native/conformance/record/py/wide.py clone
+        run: '"${{ steps.pythons.outputs.low }}" -I native/conformance/record/py/wide.py clone'
       # Not made again where they were restored: a lock that does not install is tried again each
-      # time, and `compare` refuses a venv whose fingerprint is another.
+      # time (352 s, spike 1020). The key is then the only check that they are made from these inputs.
       - name: A venv for each project on each interpreter
         if: steps.cache.outputs.cache-hit != 'true'
         env:
@@ -86,7 +97,7 @@ jobs:
           # waits for the one that builds it: zstandard took 547 s on 3.15, and uv gives up after
           # 300 (spike 1020: a cold run was red by that alone).
           UV_LOCK_TIMEOUT: 3600
-        run: python3 -I native/conformance/record/py/wide_resolve.py venvs "${{ steps.pythons.outputs.low }}" "${{ steps.pythons.outputs.high }}"
+        run: '"${{ steps.pythons.outputs.low }}" -I native/conformance/record/py/wide_resolve.py venvs "${{ steps.pythons.outputs.low }}" "${{ steps.pythons.outputs.high }}"'
       # Saved here, before the comparison: a red comparison keeps the venvs it was red on.
       - uses: actions/cache/save@v4
         if: steps.cache.outputs.cache-hit != 'true'
@@ -96,5 +107,16 @@ jobs:
       - name: The engine, built once
         working-directory: native
         run: cargo build --profile quick --offline --locked -p eess-seam --no-default-features --features py --example judge
+      # The evaluator runs in the recorder's own process: on the lower interpreter, to the patch.
       - name: The rules over the projects, the engine against the evaluator, held to the recorded counts
-        run: python3 -I native/conformance/record/py/wide_rules.py compare "${{ steps.pythons.outputs.low }}" "${{ steps.pythons.outputs.high }}" --jobs 4
+        run: |
+          set -o pipefail
+          "${{ steps.pythons.outputs.low }}" -I native/conformance/record/py/wide_rules.py compare "${{ steps.pythons.outputs.low }}" "${{ steps.pythons.outputs.high }}" --jobs 4 2>&1 | tee "$RUNNER_TEMP/py-wide-output.txt"
+      # What it printed, kept with the run: a red run is read from here, and the counts it found are in it.
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: py-wide-output
+          path: ${{ runner.temp }}/py-wide-output.txt
+          if-no-files-found: warn
+          retention-days: 30

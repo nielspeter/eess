@@ -81,8 +81,9 @@ machine's: its times are to be read from its first run, not from here.
    has no wheel for 3.15 and took 547 s to build; the other project that needs it waited for uv's lock, and uv gives up after
    300 s. The workflow sets `UV_LOCK_TIMEOUT` to an hour for that step, and the step was green.
 2. **Making the venvs again costs 352 s where all of them are there**, for each lock that does not install is tried again.
-   So the step is skipped where the cache was restored. That loses nothing: a venv whose fingerprint is another's is refused
-   by `compare`.
+   So the step is skipped where the cache was restored. The key of the cache is then the only check that the venvs are made from
+   these inputs: `wide_resolve.py compare` reads their fingerprints, and `wide_rules.py compare`, which the job runs, does not
+   ([bug 1022](../bugs/1022-the-wide-comparison-of-rules-says-two-things-with-one-exit.md)).
 3. **The venvs are saved before the comparison**, so a red comparison keeps the venvs it was red on, and the next run is not
    from nothing.
 4. **The machine is an input** ([bug 1021](../bugs/1021-the-wide-comparisons-venvs-are-what-one-machine-could-build.md)):
@@ -103,11 +104,12 @@ machine's: its times are to be read from its first run, not from here.
 
 `.github/workflows/py-wide.yml`: one job, `py-wide (3.12, 3.15)`.
 
-- **When:** Mondays 03:17 UTC, `workflow_dispatch`, and a pull request that touches the workflow, `record/py/wide*.py` or
-  `wide-expected.json`. GitHub runs a schedule and a dispatch only from the default branch, so until `eess-py` is merged the
+- **When:** Mondays 03:17 UTC, `workflow_dispatch`, and a pull request that touches the workflow. The recorders and the
+  recorded counts were among its paths as first built; the review took them out until [bug 1021](../bugs/1021-the-wide-comparisons-venvs-are-what-one-machine-could-build.md) is closed, for a pull
+  request that touches them could be red for the runner's sake. GitHub runs a schedule and a dispatch only from the default branch, so until `eess-py` is merged the
   pull requests are its only runs; the first is the pull request that brings it.
 - **What makes it red:** a project at another commit; a venv that does not install for a cause other than "no wheel and no
-  build"; a venv with another fingerprint; the engine not building; a rule on which the engine and the evaluator differ; what
+  build"; the engine not building; a rule on which the engine and the evaluator differ; what
   Python has on a cycle as it loads a project, or a name of the standard library, answered otherwise; and any count that is
   not `wide-expected.json`'s.
 - **What it caches:** `~/.cache/eess-py-wide` (the clones and the venvs), under the image, uv, both interpreters and the hash
@@ -129,7 +131,7 @@ machine's: its times are to be read from its first run, not from here.
 
 ## Not measured
 
-- **A runner.** Nothing here was pushed. Its times, whether the cache of 3.2 GB restores faster than the venvs are made, and
+- **A runner.** Not by this spike: the first run is #455's. Its times, whether the cache of 3.2 GB restores faster than the venvs are made, and
   whether its venvs are this machine's, are the first run's to say.
 - **Why `pydantic-core`, `jiter`, `tiktoken`, `ormsgpack` and `pyarrow` do not build on 3.15 here.**
 - **macOS and Windows.** The comparison was only ever run on Linux.
