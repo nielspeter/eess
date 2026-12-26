@@ -7,42 +7,14 @@ use crate::collect_result::{CollectResult, Evidence};
 use crate::dedupe::dedupe_config_findings;
 use crate::diff_aware::{DiffFilter, diff_aware};
 use crate::emitter::is_emitter_finding;
-use crate::paths;
 use crate::report::{
     OutputFormat, PresetReportOptions, ReportMode, finish_preset, report_violations_with,
     write_report_with,
 };
+use crate::rule_file::Command;
+pub use crate::rule_file::attribute_to_rule_file;
 use crate::session::{Session, suppression_notice};
 use crate::violation::{MemberWriter, Thrown, Violation};
-
-/// `attributeToRuleFile`: a finding about the rule itself is located at the file that wrote it.
-pub fn attribute_to_rule_file(violations: Vec<Violation>, file: &str) -> Vec<Violation> {
-    violations
-        .into_iter()
-        .map(|mut v| {
-            if v.file.is_empty() {
-                v.file = file.to_string();
-                v.line = 1;
-            }
-            v
-        })
-        .collect()
-}
-
-/// `ruleFileContributedNoRules`
-pub fn rule_file_contributed_no_rules(tool: &str, file: &str) -> Violation {
-    Violation {
-        rule: format!("{tool}: rule file"),
-        element: paths::basename(file).to_string(),
-        file: file.to_string(),
-        line: 1,
-        message: "This rule file loaded without error but contributed no rules, so it enforced nothing in this run. A green result here would mean \"every rule passed\" when what happened is \"there were no rules\".".to_string(),
-        because: Some("A gate that checks nothing cannot fail, and a passing build is only evidence if something was actually examined.".to_string()),
-        suggestion: Some("Check what this file's default export actually contains. The usual cause is a preset spread without `report: 'builders'` — `export default [...recommended(p)]` spreads the preset's RESULT, which on a codebase with no violations is an empty array. Use `recommended(p, { report: 'builders' })`. If the file is deliberately empty, delete it rather than leaving a rule file that enforces nothing.".to_string()),
-        bypass_filters: true,
-        ..Violation::default()
-    }
-}
 
 /// `finishPreset(receipt, { report: 'return' })`: the evidence gate, what a run that reports itself
 /// (ADR-008) does with a receipt before it filters (`checkAll`'s merged one).
@@ -92,6 +64,15 @@ pub fn collect(session: &mut Session, tool: &str, files: Vec<(String, RuleFile)>
         files: check.files,
         rules: check.rule_count,
         failed_rules: check.failed_rules,
+    }
+}
+
+/// Who says a rule file's findings in this run: the command, in the words of the host whose rule
+/// files it reads (the request's `host`, which the session holds).
+fn said<'a>(tool: &'a str, session: &Session) -> Command<'a> {
+    Command {
+        tool,
+        language: session.words.language(),
     }
 }
 
@@ -181,7 +162,7 @@ impl Check {
         };
         if builders.is_empty() {
             self.collected
-                .push(rule_file_contributed_no_rules(&self.tool, file));
+                .push(said(&self.tool, session).contributed_no_rules(file));
             self.failed_rules += 1;
         }
         self.rule_count += builders.len();
@@ -554,7 +535,7 @@ pub fn baseline_found(
             RuleFile::Loaded(builders) => builders,
         };
         if builders.is_empty() {
-            violations.push(rule_file_contributed_no_rules(tool, &file));
+            violations.push(said(tool, session).contributed_no_rules(&file));
             continue;
         }
         for builder in builders {
@@ -613,7 +594,7 @@ pub fn run_fix_found(
             RuleFile::Loaded(builders) => builders,
         };
         if builders.is_empty() {
-            no_rules.push(rule_file_contributed_no_rules(tool, &file));
+            no_rules.push(said(tool, session).contributed_no_rules(&file));
             continue;
         }
         for builder in builders {
@@ -951,30 +932,6 @@ mod tests {
             .lines()
             .rfind(|l| l.contains(" — "))
             .unwrap_or_default()
-    }
-
-    /// `ruleFileContributedNoRules`: located at the file, line 1, and not baselinable.
-    #[test]
-    fn a_rule_file_that_contributed_no_rules_is_located_at_it_and_bypasses_filters() {
-        let v = rule_file_contributed_no_rules("eess-ts", "arch/rules.ts");
-        assert_eq!(v.rule, "eess-ts: rule file");
-        assert_eq!(v.element, "rules.ts");
-        assert_eq!((v.file.as_str(), v.line), ("arch/rules.ts", 1));
-        assert!(
-            v.message
-                .starts_with("This rule file loaded without error but contributed no rules")
-        );
-        assert!(
-            v.because
-                .as_deref()
-                .is_some_and(|b| b.starts_with("A gate that checks nothing"))
-        );
-        assert!(
-            v.suggestion
-                .as_deref()
-                .is_some_and(|s| s.starts_with("Check what this file's default export"))
-        );
-        assert!(v.bypass_filters);
     }
 
     /// `ms < 1000 ? '<ms>ms' : '<s.ss>s'`, at the edge.

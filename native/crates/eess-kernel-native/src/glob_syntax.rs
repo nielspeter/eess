@@ -124,6 +124,41 @@ pub fn repo_relative_correction(glob: &str, fault: GlobTextFault) -> Option<Stri
     }
 }
 
+/// Why a glob can never match a repository-relative path, from its text alone, and its corrected
+/// form where one is unique (`repoRelativeTextProblem`, eess-md's): one owner for every dialect that
+/// matches a glob against a path from a root (eess-md's corpus, eess-py's project; plan 0686, task
+/// 100), each naming its root as its users know it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TextProblem {
+    /// Why it matches nothing, as a clause with no stop.
+    pub cause: String,
+    /// The glob written so that it can match ([`repo_relative_correction`]).
+    pub correction: Option<String>,
+}
+
+/// The text fault of `glob` for a dialect that matches it against a path from `root`, which is
+/// named as the dialect names it (eess-md: ``the corpus's `cwd` ``); `None` for a glob whose text
+/// has no fault.
+pub fn repo_relative_text_problem(glob: &str, root: &str) -> Option<TextProblem> {
+    let fault = glob_text_fault(glob, "file-path", TextBase::RepoRelative)?;
+    let cause = match fault {
+        GlobTextFault::Anchored => {
+            format!("a leading `/` can never match a path relative to {root}")
+        }
+        GlobTextFault::ParentSegment => {
+            format!("a `../` segment can never match a path under {root}")
+        }
+        GlobTextFault::DotSegment => {
+            "a `./` segment after the first can never match a path".to_string()
+        }
+        GlobTextFault::Unanchored => return None,
+    };
+    Some(TextProblem {
+        cause,
+        correction: repo_relative_correction(glob, fault),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -198,5 +233,32 @@ mod tests {
             repo_relative_correction("//x", GlobTextFault::Anchored).as_deref(),
             Some("x")
         );
+    }
+
+    /// A text fault's cause names the dialect's root, and it has the corrected glob but for a `../`,
+    /// which has none.
+    #[test]
+    fn a_text_problem_says_its_cause_and_its_correction() {
+        let of = |glob: &str| repo_relative_text_problem(glob, "the corpus's `cwd`");
+        let anchored = of("/guides/**").unwrap();
+        assert_eq!(
+            anchored.cause,
+            "a leading `/` can never match a path relative to the corpus's `cwd`"
+        );
+        assert_eq!(anchored.correction.as_deref(), Some("guides/**"));
+        let parent = of("a/../b/**").unwrap();
+        assert_eq!(
+            parent.cause,
+            "a `../` segment can never match a path under the corpus's `cwd`"
+        );
+        assert_eq!(parent.correction, None);
+        let dot = of("a/./b").unwrap();
+        assert_eq!(
+            dot.cause,
+            "a `./` segment after the first can never match a path"
+        );
+        assert_eq!(dot.correction.as_deref(), Some("a/b"));
+        assert_eq!(of("./guides/**"), None);
+        assert_eq!(of("guides/**"), None);
     }
 }
