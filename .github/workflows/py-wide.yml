@@ -1,0 +1,100 @@
+name: py-wide
+
+# eess-py's wide comparison of rules (plan 0686, task 65; spike 1020): the rules of
+# `native/conformance/record/py/wide_rules.py`, judged over five real projects with their packages
+# installed, by the engine and by the reference evaluator over CPython's facts, on the lowest and
+# the highest Python eess-py claims. It is red where the two differ on a rule, and where a count
+# differs from `wide-expected.json`, which holds what was recorded.
+#
+# Not a job of `ci.yml`, and no check a merge needs (spike 1020). It takes longer than a pull
+# request should wait for, and its counts move with every change to the engine, so on every pull
+# request it would fail the ones that had not recorded them again. It runs each week and when asked,
+# and on a pull request only where that changes the comparison itself: its recorders, its recorded
+# counts or this file. Such a pull request is the one that can make it green again.
+#
+# Every input is written down: the projects by commit (`wide.py`'s `CORPORA`), what each installs
+# by its lock, Django's by a date (`wide_resolve.py`'s `EXCLUDE_NEWER`), uv, and both interpreters
+# to the patch, as uv installs them (the builds the counts were recorded on). It draws no seed. One
+# input is not: a package with no wheel is built from its source, which the machine's compilers
+# and libraries decide (spike 1020), so the venvs are part of the cache's key by the runner's
+# image, and a venv made from other inputs is refused by its fingerprint.
+on:
+  schedule:
+    # Mondays, 03:17 UTC.
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/py-wide.yml'
+      - 'native/conformance/record/py/wide*.py'
+      - 'native/conformance/record/py/wide-expected.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: py-wide-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: 0.13.1
+  PYTHON_LOW: 3.12.15
+  PYTHON_HIGH: 3.15.0
+
+jobs:
+  py-wide:
+    name: py-wide (3.12, 3.15)
+    # Named, not `ubuntu-latest`: the image is an input of the venvs.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: ./.github/actions/rust
+        with:
+          cache-key: py-wide
+      - name: uv, and the two interpreters as uv installs them
+        id: pythons
+        run: |
+          python -m pip install "uv==$UV_VERSION"
+          uv python install "$PYTHON_LOW" "$PYTHON_HIGH"
+          low=$(uv python find --no-project "$PYTHON_LOW"); high=$(uv python find --no-project "$PYTHON_HIGH")
+          "$low" -I -c "import platform; assert platform.python_version() == '$PYTHON_LOW', platform.python_version()"
+          "$high" -I -c "import platform; assert platform.python_version() == '$PYTHON_HIGH', platform.python_version()"
+          echo "low=$low" >> "$GITHUB_OUTPUT"
+          echo "high=$high" >> "$GITHUB_OUTPUT"
+          echo "image=${ImageOS:-none}" >> "$GITHUB_OUTPUT"
+      # The projects and their venvs (3.2 GB). The key is what they are made from: the two files that
+      # pin the projects and say how a venv is made, uv, the interpreters and the image.
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: ~/.cache/eess-py-wide
+          key: py-wide-${{ steps.pythons.outputs.image }}-uv${{ env.UV_VERSION }}-${{ env.PYTHON_LOW }}-${{ env.PYTHON_HIGH }}-${{ hashFiles('native/conformance/record/py/wide.py', 'native/conformance/record/py/wide_resolve.py') }}
+      - name: The six projects, each at its pinned commit
+        run: python3 -I native/conformance/record/py/wide.py clone
+      # Not made again where they were restored: a lock that does not install is tried again each
+      # time, and `compare` refuses a venv whose fingerprint is another.
+      - name: A venv for each project on each interpreter
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          # Four venvs are made side by side, and each that needs a package built from its source
+          # waits for the one that builds it: zstandard took 547 s on 3.15, and uv gives up after
+          # 300 (spike 1020: a cold run was red by that alone).
+          UV_LOCK_TIMEOUT: 3600
+        run: python3 -I native/conformance/record/py/wide_resolve.py venvs "${{ steps.pythons.outputs.low }}" "${{ steps.pythons.outputs.high }}"
+      # Saved here, before the comparison: a red comparison keeps the venvs it was red on.
+      - uses: actions/cache/save@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: ~/.cache/eess-py-wide
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+      - name: The engine, built once
+        working-directory: native
+        run: cargo build --profile quick --offline --locked -p eess-seam --no-default-features --features py --example judge
+      - name: The rules over the projects, the engine against the evaluator, held to the recorded counts
+        run: python3 -I native/conformance/record/py/wide_rules.py compare "${{ steps.pythons.outputs.low }}" "${{ steps.pythons.outputs.high }}" --jobs 4
