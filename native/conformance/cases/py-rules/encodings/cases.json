@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "cf4c34860e0b87cded2e5342e95d24640f2f8362c44e518cb4902a3dc425c314",
+  "rules.json": "54fa9117c3136662e3d12e9711578c73560c90e981d5c2898c3bbc625c6ec8ee",
   "fixture": "f26b83f1b0033b5d5924a5bfaaee61903c4b157f2aa6eca14616bb813b0e7876"
  },
  "rules": [
@@ -26,6 +26,32 @@
   "an import of a package that is in another codec",
   "an import of a package whose list is in UTF-8, by a name that 3.15 gave it"
  ],
+ "compared": {
+  "3.12": {
+   "bound": 1,
+   "raised": 2,
+   "skipped": 2,
+   "excused": 0
+  },
+  "3.13": {
+   "bound": 1,
+   "raised": 2,
+   "skipped": 2,
+   "excused": 0
+  },
+  "3.14": {
+   "bound": 1,
+   "raised": 2,
+   "skipped": 2,
+   "excused": 0
+  },
+  "3.15": {
+   "bound": 2,
+   "raised": 3,
+   "skipped": 0,
+   "excused": 0
+  }
+ },
  "answers": {
   "3.12": {
    "environment": {
@@ -807,10 +833,10 @@
        "file": "packages/imports_starred.py",
        "element": "imports_starred",
        "line": 1,
-       "message": "what `import starred.gone` imports is not known: no folder holds `starred.gone`, and the package `starred` sets, or may set, its own `__path__`",
+       "message": "what `import starred.gone` imports is not known: `starred.gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -829,10 +855,10 @@
        "file": "packages/imports_named.py",
        "element": "imports_named",
        "line": 1,
-       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the package `named` sets, or may set, its own `__path__`",
+       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the `__init__` of the package `named` is not read, so whether it extends its own `__path__` is not known",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the package's `__init__`, or save it as UTF-8, so that it is read. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -851,10 +877,10 @@
        "file": "packages/imports_newer.py",
        "element": "imports_newer",
        "line": 1,
-       "message": "what `import newer.gone` imports is not known: no folder holds `newer.gone`, and the package `newer` sets, or may set, its own `__path__`",
+       "message": "what `import newer.gone` imports is not known: `newer.gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1634,10 +1660,10 @@
        "file": "packages/imports_starred.py",
        "element": "imports_starred",
        "line": 1,
-       "message": "what `import starred.gone` imports is not known: no folder holds `starred.gone`, and the package `starred` sets, or may set, its own `__path__`",
+       "message": "what `import starred.gone` imports is not known: `starred.gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1656,10 +1682,10 @@
        "file": "packages/imports_named.py",
        "element": "imports_named",
        "line": 1,
-       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the package `named` sets, or may set, its own `__path__`",
+       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the `__init__` of the package `named` is not read, so whether it extends its own `__path__` is not known",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the package's `__init__`, or save it as UTF-8, so that it is read. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1678,10 +1704,10 @@
        "file": "packages/imports_newer.py",
        "element": "imports_newer",
        "line": 1,
-       "message": "what `import newer.gone` imports is not known: no folder holds `newer.gone`, and the package `newer` sets, or may set, its own `__path__`",
+       "message": "what `import newer.gone` imports is not known: `newer.gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2471,10 +2497,10 @@
        "file": "packages/imports_starred.py",
        "element": "imports_starred",
        "line": 1,
-       "message": "what `import starred.gone` imports is not known: no folder holds `starred.gone`, and the package `starred` sets, or may set, its own `__path__`",
+       "message": "what `import starred.gone` imports is not known: `starred.gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2493,10 +2519,10 @@
        "file": "packages/imports_named.py",
        "element": "imports_named",
        "line": 1,
-       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the package `named` sets, or may set, its own `__path__`",
+       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the `__init__` of the package `named` is not read, so whether it extends its own `__path__` is not known",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the package's `__init__`, or save it as UTF-8, so that it is read. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2515,10 +2541,10 @@
        "file": "packages/imports_newer.py",
        "element": "imports_newer",
        "line": 1,
-       "message": "what `import newer.gone` imports is not known: no folder holds `newer.gone`, and the package `newer` sets, or may set, its own `__path__`",
+       "message": "what `import newer.gone` imports is not known: `newer.gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3316,10 +3342,10 @@
        "file": "packages/imports_starred.py",
        "element": "imports_starred",
        "line": 1,
-       "message": "what `import starred.gone` imports is not known: no folder holds `starred.gone`, and the package `starred` sets, or may set, its own `__path__`",
+       "message": "what `import starred.gone` imports is not known: `starred.gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3338,10 +3364,10 @@
        "file": "packages/imports_named.py",
        "element": "imports_named",
        "line": 1,
-       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the package `named` sets, or may set, its own `__path__`",
+       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the `__init__` of the package `named` is not read, so whether it extends its own `__path__` is not known",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the package's `__init__`, or save it as UTF-8, so that it is read. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

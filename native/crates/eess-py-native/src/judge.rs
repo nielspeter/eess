@@ -2293,51 +2293,6 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// Bug 0876: an import rule asks of a module, for each of its imports and for each name taken of it, whether it may give
-    /// itself names (`globals()`, `exec`, …), and looking at every read the module has for each answer made most of the
-    /// rule's cost on a large project. A module's reads are looked at once, as its text is read, whatever number of imports and
-    /// names a rule asks about, and never again by a later rule of the handle; and its text is read once, by the project and
-    /// for what its imports reach alike.
-    #[test]
-    fn what_a_module_may_give_itself_is_worked_out_once_for_its_text_and_not_for_each_import() {
-        let dir = std::env::temp_dir().join(format!("eess-py-looked-at-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        let each = |line: fn(usize) -> String| (0..40).map(line).collect::<String>();
-        let core = each(|at| format!("def f{at}(x):\n    return len(x)\n"));
-        std::fs::write(dir.join("core.py"), core).unwrap();
-        let app = each(|at| format!("from core import f{at}\n")) + "import os\n";
-        std::fs::write(dir.join("app.py"), app).unwrap();
-        std::thread::sleep(eess_kernel::stamp::RACY + std::time::Duration::from_millis(200));
-        let (roots, environment) = (root_at(&dir), of_os(true));
-        let mut held = Held::default();
-        let mut ask = |module: &str| {
-            let named = json!([{ "chain": [step("modulesNamed", json!([module]))] }]);
-            let steps = [step("should", json!([])), step("notImport", named)];
-            let before = crate::defined::READS_LOOKED_AT.get();
-            let answer = answered(
-                &json!({ "chain": chain("modules", json!(steps)) }),
-                false,
-                &dir.to_string_lossy(),
-                PyVersion::Py312,
-                &environment,
-                &given(&roots),
-                (&mut held, &mut None),
-            );
-            let found = answer.said["findings"].as_array().map(Vec::len);
-            (found, crate::defined::READS_LOOKED_AT.get() - before)
-        };
-        let (first, again, another) = (ask("os"), ask("os"), ask("core"));
-        let _ = std::fs::remove_dir_all(&dir);
-        assert_eq!((first.0, again.0, another.0), (Some(1), Some(1), Some(40)));
-        assert_eq!(first.1, 2, "two files, each read and looked at once");
-        assert_eq!(
-            (again.1, another.1),
-            (0, 0),
-            "looked at again by a later rule"
-        );
-    }
-
     /// What an author's function was not asked about is not known, as a predicate and as a condition: nothing here leaves one unasked, and
     /// what did would be red, never passed over (plan 0686, task 58). So is an element that has no record to be asked by, should
     /// `satisfy()` ever be read on its subject.
@@ -2900,7 +2855,8 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("eess-py-kept-host-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("pack")).unwrap();
-        std::fs::write(dir.join("pack/__init__.py"), "__path__ = [input()]\n").unwrap();
+        let extends = "__path__ = __import__('pkgutil').extend_path(__path__, __name__)\n";
+        std::fs::write(dir.join("pack/__init__.py"), extends).unwrap();
         std::fs::write(dir.join("use.py"), "from pack import f\nf.getenv()\n").unwrap();
         std::thread::sleep(std::time::Duration::from_millis(2200));
         let steps = json!([
@@ -2928,6 +2884,43 @@ mod tests {
             assert_eq!(kept, ask(&mut Held::default()), "on the kept handle");
         }
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A module that is no package has no `__path__`, whatever its text says: a name that it serves by a `__getattr__`, and that another
+    /// file of the project bears, is the project's, and a rule about third parties passes over it. Read as a package that extends its
+    /// path, it could be anyone's.
+    #[test]
+    fn a_module_that_is_no_package_extends_no_path() {
+        let dir = std::env::temp_dir().join(format!("eess-py-plain-path-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("lib/m")).unwrap();
+        let plain = "from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\ndef __getattr__(name): ...\n";
+        std::fs::write(dir.join("m.py"), plain).unwrap();
+        std::fs::write(dir.join("lib/m/x.py"), "").unwrap();
+        std::fs::write(dir.join("a.py"), "from m import x\n").unwrap();
+        let third = json!([{ "chain": [step("thirdParty", json!([]))] }]);
+        let steps = json!([
+            step("that", json!([])),
+            step("resideIn", json!(["a.py"])),
+            step("should", json!([])),
+            step("notImport", third)
+        ]);
+        let plan = json!({ "chain": chain("modules", steps) });
+        let (roots, environment, cwd) = (root_at(&dir), with_os(), dir.to_string_lossy());
+        let on = (&mut Held::default(), &mut None);
+        let version = PyVersion::Py312;
+        let said = answered(
+            &plan,
+            false,
+            &cwd,
+            version,
+            &environment,
+            &given(&roots),
+            on,
+        )
+        .said;
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(said["findings"], json!([]), "{said}");
     }
 
     /// The command that installs a project's packages is of the request that gives it, on a kept handle too.
@@ -3715,7 +3708,7 @@ mod tests {
             std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
             std::fs::write(dir.join(file), text).unwrap();
         };
-        let plug = "import os\n\n__path__ = os.environ['PLUGS'].split(':')\n";
+        let plug = "import pkgutil\n\n__path__ = pkgutil.extend_path(__path__, __name__)\n";
         let store = "def go(): ...\n\n\nclass Store:\n    def commit(self): ...\n";
         for (file, text) in [
             // A call in each run.

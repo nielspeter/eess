@@ -363,20 +363,19 @@ def test_what_the_author_wrote_and_the_code_says_come_back_letter_for_letter(app
 # --- A cause's fix, and the name of an import that nothing holds.
 
 def test_a_causes_fix_begins_with_what_to_do(app: pathlib.Path) -> None:
-    module(app, "import importlib\n\n\ndef load(name):\n    return importlib.import_module(name)\n")
+    module(app, "import importlib\n\n\ndef load():\n    from ..... import far\n")
     [_, cause] = in_the_app().violations()
-    assert cause.message == "what `importlib.import_module` imports is not known: it imports a module by name when it runs", cause
+    assert cause.message == "what `from ..... import far` imports is not known: it goes past the top-level package, or its file is no module of a root", cause
     assert cause.suggestion is not None, cause
-    assert cause.suggestion.startswith("Write an import statement, or leave this module out of the rule"), cause.suggestion
+    assert cause.suggestion.startswith("Write the module's full name"), cause.suggestion
     assert cause.suggestion.endswith(f". {NOTHING}"), cause.suggestion
 
 
-def test_a_cycles_cause_names_the_option_as_python_writes_it(app: pathlib.Path) -> None:
+def test_a_cycles_finding_names_the_option_as_python_writes_it(app: pathlib.Path) -> None:
     module(app, "import app.b\n")
-    module(app, "import importlib\nimportlib.import_module(f'{__name__}.c')\n", "app/b.py")
-    [cause] = [found for found in modules(project()).that().reside_in("app/**").should().be_free_of_cycles().violations()
-                   if "is not known" in found.message]
-    assert cause.suggestion is not None and 'ask with `be_free_of_cycles(ignoring="deferred-imports")`' in cause.suggestion, cause
+    module(app, "import app.a\n", "app/b.py")
+    [found, _] = modules(project()).that().reside_in("app/**").should().be_free_of_cycles().violations()
+    assert found.suggestion is not None and 'a rule that asks `be_free_of_cycles(ignoring="deferred-imports")`' in found.suggestion, found
 
 
 def test_a_handler_that_may_catch_broadly_is_told_each_way_out(app: pathlib.Path) -> None:

@@ -5778,14 +5778,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "Python raises under both orders",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: Python raises under both orders",
     "because": [
      {
       "file": "away/a/tests/test_moved.py",
       "line": 1,
       "says": [
        "`import moved.deep`",
-       "`away/a/tests/moved/deep.py` (or another file, or none: `moved` sets, or may set, its own `__path__`) or `away/b/tests/moved.py` (which is no package), by which root comes first"
+       "it is `away/a/tests/moved/deep.py` or `away/b/tests/moved.py` (which is no package), by which root comes first"
       ]
      }
     ]
@@ -7487,5 +7487,8 @@
     ]
    }
   }
- ]
+ ],
+ "rewritten_at_run_time": {
+  "away/a/tests/moved/__init__.py": "replaces its `__path__` by another folder"
+ }
 }

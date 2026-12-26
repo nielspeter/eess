@@ -730,19 +730,10 @@
     "imports"
    ],
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "what it imports is in no source",
-    "because": [
-     {
-      "file": "imports/app/lazy.py",
-      "line": 5,
-      "says": [
-       "what `import_module` imports is not known",
-       "write an import statement"
-      ]
-     }
-    ]
+    "red": false,
+    "kind": "none",
+    "note": "As the source is written, the rule finds nothing: what the code does to itself as it runs is not followed (ADR-026 clause 7). Before the amendment of 2026-12-25: what it imports is in no source",
+    "leftOut": []
    }
   },
   {
@@ -2388,19 +2379,10 @@
     "loops"
    ],
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "it may lead to any module",
-    "because": [
-     {
-      "file": "loops/plug.py",
-      "line": 5,
-      "says": [
-       "what `importlib.import_module` imports is not known",
-       "write an import statement"
-      ]
-     }
-    ]
+    "red": false,
+    "kind": "none",
+    "note": "As the source is written, the rule finds nothing: what the code does to itself as it runs is not followed (ADR-026 clause 7). Before the amendment of 2026-12-25: it may lead to any module",
+    "leftOut": []
    }
   },
   {
@@ -2452,19 +2434,10 @@
     "loops"
    ],
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "it may lead to any module",
-    "because": [
-     {
-      "file": "loops/plug.py",
-      "line": 5,
-      "says": [
-       "what `importlib.import_module` imports is not known",
-       "write an import statement"
-      ]
-     }
-    ]
+    "red": false,
+    "kind": "none",
+    "note": "As the source is written, the rule finds nothing: what the code does to itself as it runs is not followed (ADR-026 clause 7). Before the amendment of 2026-12-25: it may lead to any module",
+    "leftOut": []
    }
   },
   {
@@ -2523,19 +2496,10 @@
     "paths"
    ],
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "another file may be found first",
-    "because": [
-     {
-      "file": "paths/uses.py",
-      "line": 1,
-      "says": [
-       "what `import pkg.sub` imports is not known",
-       "make it a namespace package"
-      ]
-     }
-    ]
+    "red": false,
+    "kind": "none",
+    "note": "As the source is written, the rule finds nothing: what the code does to itself as it runs is not followed (ADR-026 clause 7). Before the amendment of 2026-12-25: another file may be found first",
+    "leftOut": []
    }
   },
   {
@@ -2596,14 +2560,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "it may lie anywhere",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: it may lie anywhere",
     "because": [
      {
       "file": "paths/lost.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "and name the folder the module is imported from in project({ scriptDirs })"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -6919,49 +6883,6 @@
    ]
   },
   {
-   "rule": "an import of a computed name",
-   "file": "imports/app/lazy.py",
-   "line": 5,
-   "try": "write an import statement",
-   "says": "write an import statement",
-   "edits": [
-    [
-     "imports/app/lazy.py",
-     "from importlib import import_module\n",
-     "import json\n"
-    ],
-    [
-     "imports/app/lazy.py",
-     "    return import_module(name)",
-     "    return json"
-    ]
-   ],
-   "clears": 1
-  },
-  {
-   "rule": "an import of a computed name",
-   "file": "imports/app/lazy.py",
-   "line": 5,
-   "try": "leave the module out",
-   "says": "leave this module out of the rule",
-   "edits": [],
-   "clears": 1,
-   "steps": [
-    {
-     "name": "doNotResideIn",
-     "args": [
-      "app/lazy.py"
-     ]
-    },
-    {
-     "name": "resideIn",
-     "args": [
-      "app/{db,lazy}.py"
-     ]
-    }
-   ]
-  },
-  {
    "rule": "an import that nothing holds",
    "file": "imports/app/broken.py",
    "line": 2,
@@ -7492,114 +7413,6 @@
     "root": "cookies",
     "ignore": [
      "old.py"
-    ]
-   }
-  },
-  {
-   "rule": "a computed import that may close a cycle",
-   "file": "loops/plug.py",
-   "line": 5,
-   "try": "write an import statement",
-   "says": "write an import statement",
-   "edits": [
-    [
-     "loops/plug.py",
-     "PLUGIN = importlib.import_module(NAME)",
-     "import shared\n\nPLUGIN = shared"
-    ]
-   ],
-   "clears": 1
-  },
-  {
-   "rule": "a computed import that may close a cycle",
-   "file": "loops/plug.py",
-   "line": 5,
-   "try": "make it in a function",
-   "says": "make it in a function",
-   "edits": [
-    [
-     "loops/plug.py",
-     "PLUGIN = importlib.import_module(NAME)",
-     "\n\ndef plugin() -> object:\n    return importlib.import_module(NAME)"
-    ]
-   ],
-   "clears": 1,
-   "steps": [
-    {
-     "name": "beFreeOfCycles",
-     "args": [
-      {
-       "ignoring": "deferred-imports"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "rule": "a computed import that may close a cycle, deferred imports left out",
-   "file": "loops/plug.py",
-   "line": 5,
-   "try": "write an import statement",
-   "says": "write an import statement",
-   "edits": [
-    [
-     "loops/plug.py",
-     "PLUGIN = importlib.import_module(NAME)",
-     "import shared\n\nPLUGIN = shared"
-    ]
-   ],
-   "clears": 1
-  },
-  {
-   "rule": "a computed import that may close a cycle, deferred imports left out",
-   "file": "loops/plug.py",
-   "line": 5,
-   "try": "make it in a function",
-   "says": "make it in a function",
-   "edits": [
-    [
-     "loops/plug.py",
-     "PLUGIN = importlib.import_module(NAME)",
-     "\n\ndef plugin() -> object:\n    return importlib.import_module(NAME)"
-    ]
-   ],
-   "clears": 1
-  },
-  {
-   "rule": "a module of a package that sets its path",
-   "file": "paths/uses.py",
-   "line": 1,
-   "try": "make it a namespace package",
-   "says": "make it a namespace package (no `__init__.py`)",
-   "edits": [],
-   "clears": 1,
-   "remove": [
-    "paths/pkg/__init__.py"
-   ]
-  },
-  {
-   "rule": "a module that no folder holds, of a package that sets its path",
-   "file": "paths/lost.py",
-   "line": 1,
-   "try": "a namespace package, and the folder it is imported from",
-   "says": "make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs })",
-   "edits": [],
-   "clears": 1,
-   "runs": false,
-   "remove": [
-    "paths/pkg/__init__.py"
-   ],
-   "write": {
-    "paths/more/pkg/gone.py": ""
-   },
-   "roots": [
-    "paths",
-    "paths/more"
-   ],
-   "project": {
-    "root": "paths",
-    "scriptDirs": [
-     "more"
     ]
    }
   },
@@ -8725,5 +8538,8 @@
    "clears": 1,
    "without": "expectMissing"
   }
- ]
+ ],
+ "rewritten_at_run_time": {
+  "paths/pkg/__init__.py": "replaces its `__path__` by another folder"
+ }
 }

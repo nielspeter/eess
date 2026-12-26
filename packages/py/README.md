@@ -267,10 +267,14 @@ annotation. A rule that fails or warns says them after its report. `.violations(
 
 ## What it cannot judge
 
-A line eess-py cannot judge fails the rule, and nothing waives it. Most often it is an import by a computed name
-(`importlib.import_module(name)`). Write an import statement, or move the call into a module of its own and leave that module
-out: `.and_().do_not_reside_in("…/that_module.py")`. A rule it cannot judge at all is refused with an `ArchConfigError` that
-gives the reason. Code run by `exec()` or `eval()` from a text is not read, and nothing says so.
+A line eess-py cannot judge fails the rule, and nothing waives it. Most often it is an import of a package that is not
+installed where the rules run, or a file that does not parse. Install it, or correct the file. A rule it cannot judge at all is
+refused with an `ArchConfigError` that gives the reason.
+
+What eess-py does not look at is another matter, and nothing is said of it: it judges your project as its source is written.
+An import by a computed name (`importlib.import_module(name)`), the putting of a module into `sys.modules` under another name, a name a
+module gives itself by `globals()` or `setattr`, and code run by `exec()` or `eval()` from a text are passed over
+([What eess-py judges](https://github.com/NielsPeter/eess/blob/main/docs/python.md#what-eess-py-judges)).
 
 ## A uv workspace of several members
 

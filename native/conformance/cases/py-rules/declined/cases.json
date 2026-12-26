@@ -31,6 +31,32 @@
   "references of what does not read",
   "variables of what does not read"
  ],
+ "compared": {
+  "3.12": {
+   "bound": 0,
+   "raised": 0,
+   "skipped": 0,
+   "excused": 0
+  },
+  "3.13": {
+   "bound": 0,
+   "raised": 0,
+   "skipped": 0,
+   "excused": 0
+  },
+  "3.14": {
+   "bound": 0,
+   "raised": 0,
+   "skipped": 0,
+   "excused": 0
+  },
+  "3.15": {
+   "bound": 0,
+   "raised": 0,
+   "skipped": 0,
+   "excused": 0
+  }
+ },
  "answers": {
   "3.12": {
    "environment": {

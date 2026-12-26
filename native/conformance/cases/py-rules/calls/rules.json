@@ -4596,14 +4596,22 @@
    },
    "verdict": {
     "red": true,
-    "kind": "cause",
-    "note": "whether the module gives one is not read",
+    "kind": "target",
+    "note": "As the source is written, no statement binds the name, so the rule names nothing; `.expectMissing()` says so where it is meant (ADR-026 clause 7). Before the amendment of 2026-12-25: whether the module gives one is not read",
     "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "notCall('adds.print')",
+       "`adds` binds no `print`"
+      ]
+     },
      {
       "file": "open/star_adds.py",
       "line": 3,
       "says": [
-       "what `print()` calls is not known",
+       "`print()`",
        "a `*` import may bind `print`"
       ]
      }
@@ -8515,9 +8523,19 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
-    "note": "it is there, or its module does not say",
+    "red": true,
+    "kind": "target",
+    "note": "As the source is written, no statement binds the name, so the rule names nothing; `.expectMissing()` says so where it is meant (ADR-026 clause 7). Before the amendment of 2026-12-25: it is there, or its module does not say",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "notCall('adds.other')",
+       "`adds` binds no `other`"
+      ]
+     }
+    ],
     "leftOut": []
    }
   },
@@ -11937,14 +11955,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "what is not read may give it",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: what is not read may give it",
     "because": [
      {
       "file": "open/vouched_user.py",
       "line": 3,
       "says": [
-       "what `getenv()` calls is not known",
-       "the package `vouched` sets, or may set, its own `__path__`"
+       "`getenv()`",
+       "no folder holds `vouched.getenv`, and whether `vouched` binds `getenv` is not read"
       ]
      }
     ]
@@ -13477,9 +13495,19 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
-    "note": "`_convert_` gives a module the names of the members",
+    "red": true,
+    "kind": "target",
+    "note": "As the source is written, no statement binds the name, so the rule names nothing; `.expectMissing()` says so where it is meant (ADR-026 clause 7). Before the amendment of 2026-12-25: `_convert_` gives a module the names of the members",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "notCall('counts.TWO')",
+       "`counts` binds no `TWO`"
+      ]
+     }
+    ],
     "leftOut": []
    }
   },

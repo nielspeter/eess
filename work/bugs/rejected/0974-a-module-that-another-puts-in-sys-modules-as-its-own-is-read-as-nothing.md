@@ -2,9 +2,9 @@
 
 ## Status
 
-- **State:** Draft
+- **State:** Rejected — 2026-12-25, out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25): a module put into `sys.modules` under another name is registered as the code runs. To a rule, an import by that name (`requests.packages.urllib3`, in 4 of the 314 projects) names what no file holds, and is not known, a cause, whether `requests` is installed or not (measured by the review of the pull request: `from requests.packages import urllib3` is "binds no `urllib3` that can be read", `import requests.packages.urllib3` is "neither a module of the project nor installed"); it is never the finding of what it stands for, and never a pass. `docs/python.md` ("What eess-py judges") names the form with this example's shape.
 - **Severity:** High: a false green, of a form that a much used package has. `requests` gives `urllib3` as `requests.packages.urllib3`, and 4 of 314 public projects import it by that name.
-- **Origin:** self-found · measuring the second review of [bug 0854](./fixed/0854-a-name-a-star-gives-only-where-a-package-s-own-module-is-there-is-read-as-given.md)
+- **Origin:** self-found · measuring the second review of [bug 0854](../fixed/0854-a-name-a-star-gives-only-where-a-package-s-own-module-is-there-is-read-as-given.md)
 - **Reported:** 2026-12-23
 
 ## Symptom
@@ -49,4 +49,4 @@ a rule that names modules: each `from m import x` where `m` has no `x` that can 
 
 ## Verification
 
-- [ ] Red test written first, by Python: each row above, as a case
+- [x] dropped-on-purpose — a module registered under another name at run time is not followed (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): Red test written first, by Python: each row above, as a case

@@ -34,7 +34,6 @@ use eess_kernel::stamp::Kind;
 use eess_kernel::words::Words;
 
 mod orders;
-mod stars;
 use orders::Question;
 pub(crate) use orders::{Order, Orders};
 
@@ -109,9 +108,12 @@ pub enum Decline {
     MetaPathFinder,
     /// No file found while a `.pth` line runs code; `by` the lines.
     PthImport,
-    /// A submodule no file holds, of a package whose `__init__` names its own `__path__`; `by` the
-    /// package.
+    /// A submodule no file holds, of a package whose `__init__` extends its own `__path__` by a namespace form
+    /// (`pkgutil.extend_path`, `pkg_resources.declare_namespace`); `by` the package.
     AssignsPath,
+    /// A submodule no file holds, of a package whose `__init__` cannot be read or does not parse, so that whether it
+    /// extends its `__path__` is not known; `by` the package.
+    InitNotRead,
     /// `__main__`, the script that runs.
     Main,
     /// A name under a module of the standard library that no folder holds; `by` that module.
@@ -140,7 +142,12 @@ impl Decline {
             }
             Decline::AssignsPath => {
                 format!(
-                    "no folder holds `{name}`, and the package `{by}` sets, or may set, its own `__path__`"
+                    "no folder holds `{name}`, and the package `{by}` extends its own `__path__`"
+                )
+            }
+            Decline::InitNotRead => {
+                format!(
+                    "no folder holds `{name}`, and the `__init__` of the package `{by}` is not read, so whether it extends its own `__path__` is not known"
                 )
             }
             Decline::Main => "`__main__` is whichever script runs".to_owned(),
@@ -176,6 +183,10 @@ impl Decline {
                 "make the package a namespace package (no `__init__.py`), and {}",
                 named("the module is imported from")
             ),
+            Decline::InitNotRead => {
+                "correct the package's `__init__`, or save it as UTF-8, so that it is read"
+                    .to_owned()
+            }
             Decline::Main => "import the module by its name, not as `__main__`".to_owned(),
             Decline::StdlibByName => "run the rules with a Python that has it".to_owned(),
         }
@@ -269,7 +280,6 @@ pub struct Resolver {
     /// Whose each found file or folder is.
     owners: RefCell<BTreeMap<PathBuf, Option<ModuleOrigin>>>,
     /// What each package does with its own `__path__`, by its name, its `__init__` and the order it was found in.
-    path_uses: RefCell<BTreeMap<(String, PathBuf, Order), Asked<PathUse>>>,
     /// The Python that reads them.
     version: PyVersion,
     /// The files the walk of the project met, each its real path: none of them is an installed one.
@@ -307,7 +317,6 @@ impl Resolver {
             questions: RefCell::new(BTreeMap::new()),
             turned_on: RefCell::new(BTreeSet::new()),
             owners: RefCell::new(BTreeMap::new()),
-            path_uses: RefCell::new(BTreeMap::new()),
             version,
             walked: Arc::default(),
         }
@@ -335,14 +344,6 @@ impl Resolver {
             ..Resolver::new(reading, self.environment.clone(), roots, self.version)
         };
         with.find_by_finders(name, Order::default())
-    }
-
-    /// Whether the file at `path` lies in what is installed, and is none the walk of the project met.
-    fn is_installed(&self, path: &Path) -> bool {
-        let owner = self.owner_at(path);
-        let real = || self.reading.real_path(path).unwrap_or_else(|| normal(path));
-        matches!(owner, Some(ModuleOrigin::ThirdParty | ModuleOrigin::Stdlib))
-            && !self.walked.contains(&real())
     }
 
     /// The module a file of the project is, by the longest root that holds it (pytest's reading):
@@ -602,34 +603,24 @@ impl Resolver {
         let over = std::iter::successors(Some(parent), |name| {
             name.rsplit_once('.').map(|(parent, _)| parent)
         });
-        let assigns = |name: &&str| match self.find_by_finders(name, order) {
+        let assigns = |name: &str| match self.find_by_finders(name, order) {
             Found::File {
                 path,
                 package: true,
                 ..
-            } => self.path_use(name, &path, order) != PathUse::Reads,
-            _ => false,
+            } => match self.path_use(&path) {
+                PathUse::Reads => None,
+                PathUse::Adds => Some(Decline::AssignsPath),
+                PathUse::NotRead => Some(Decline::InitNotRead),
+            },
+            _ => None,
         };
-        over.into_iter()
-            .find(assigns)
-            .map_or(Found::NotFound, |by| Found::Declined {
-                reason: Decline::AssignsPath,
+        let mut over = over.into_iter();
+        over.find_map(|by| Some((assigns(by)?, by)))
+            .map_or(Found::NotFound, |(reason, by)| Found::Declined {
+                reason,
                 by: by.to_owned(),
             })
-    }
-
-    /// What the package `name`, whose `__init__` is at `path`, does with its own `__path__`, asked once in each
-    /// order of the roots.
-    pub(crate) fn path_use(&self, name: &str, path: &Path, order: Order) -> PathUse {
-        let key = (name.to_owned(), path.to_path_buf(), order);
-        let known = self.path_uses.borrow().get(&key).cloned();
-        let (used, asked) = known.unwrap_or_else(|| {
-            let answer = self.turning_on(|| self.path_use_of(name, path, order));
-            self.path_uses.borrow_mut().insert(key, answer.clone());
-            answer
-        });
-        self.turned_on.borrow_mut().extend(asked);
-        used
     }
 
     /// What `ask` answers, and the questions about the order of the roots that turned on, which are kept with it:
@@ -645,28 +636,15 @@ impl Resolver {
         self.turned_on.borrow_mut().extend(asked);
     }
 
-    /// What the package `name`, whose `__init__` is at `path`, does with its own `__path__` ([`PathUse`]). What may
-    /// change it without naming it only adds to it, as far as is known: a module its own folder holds is taken for
-    /// the one found, which is a limit the plan states; and of an installed package it is not asked at all, which is
-    /// another.
-    fn path_use_of(&self, name: &str, path: &Path, order: Order) -> PathUse {
-        let read = self.reading.own_path(path, self.version, || {
+    /// What the package whose `__init__` is at `path` does with its own `__path__` ([`PathUse`]), read once.
+    pub(crate) fn path_use(&self, path: &Path) -> PathUse {
+        *self.reading.own_path(path, self.version, || {
             let at = self.source_beside(path);
             let at = at.as_deref().unwrap_or(path);
             let source = self.reading.text(at, self.version);
             let read = source.map(|source| own_path::read(&source, self.version));
-            read.unwrap_or_else(own_path::OwnPath::not_read)
-        });
-        if read.how == PathUse::Replaces || self.is_installed(path) {
-            return read.how;
-        }
-        let unseen = if read.unseen {
-            PathUse::Adds
-        } else {
-            PathUse::Reads
-        };
-        let given = self.path_of_stars(name, &read.stars, order);
-        read.how.max(unseen).max(given)
+            read.unwrap_or(PathUse::NotRead)
+        })
     }
 
     /// The Python source beside the extension module at `path`, if it is one and has one.
@@ -1019,7 +997,7 @@ impl Resolver {
 
     /// About what the answers it has kept weigh, in bytes: a kept resolver is weighed with its read (spike 0800).
     pub(crate) fn weight(&self) -> usize {
-        let found = self.found.borrow().len() + self.path_uses.borrow().len();
+        let found = self.found.borrow().len();
         let other = self.questions.borrow().len() + self.owners.borrow().len();
         let names = self.by_name.get().map_or(0, |(names, _)| names.len());
         KEPT_ANSWER * (found + other + names)

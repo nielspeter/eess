@@ -2,10 +2,10 @@
 
 ## Status
 
-- **State:** Draft. Reproduced and counted. Its fix waits for what becomes of [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md), see "What is left of it".
+- **State:** Rejected — 2026-12-25, out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25): `globals()["__package__"] = …` changes the module as it runs, and eess-py judges the source as it is written. The relative imports of such a module are read from the package its place gives it, and nothing is said. `docs/python.md` ("What eess-py judges") names the form.
 - **Severity:** High by the board's scale, for it is a false green, and written out: the module's own `__package__` is set, and its relative imports are read as if it were not. But no module of the 314 projects of
   the reviews that has a `*` import beside one of the builtins below spells `__package__`.
-- **Origin:** self-found · building [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)
+- **Origin:** self-found · building [bug 0933](../fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)
 - **Reported:** 2026-12-23
 
 ## Symptom
@@ -43,11 +43,11 @@ relative import, and three of those are in doubt today for another reason. That 
 
 ## What is left of it
 
-The false green is real on eess-py as it is, and the fix is small: a name that the `*` may leave a builtin counts as that builtin in `may_add_by`. What has changed is its price. It was to be built on a rule of [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md) that
+The false green is real on eess-py as it is, and the fix is small: a name that the `*` may leave a builtin counts as that builtin in `may_add_by`. What has changed is its price. It was to be built on a rule of [bug 0933](../fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md) that
 knew a harmless place from another, and then 16 modules would have become a cause. That rule is out. As it is, every `setattr` and every `globals()` is a cause, so the fix would put all 40 in doubt, none of which was seen to set
-its package, and each of httpx's `*` imports in its `__init__` would be a finding that no waiver applies to. So it waits: with a declaration by the rule's author, as [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md) proposes next, the 40 can be declared, and then it can be built. If the declaration does not
+its package, and each of httpx's `*` imports in its `__init__` would be a finding that no waiver applies to. So it waits: with a declaration by the rule's author, as [bug 0933](../fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md) proposes next, the 40 can be declared, and then it can be built. If the declaration does not
 come, the choice is between this false green and those 40.
 
 ## Verification
 
-- [ ] Red test written first: `globals()["__package__"]` beside a `*` import, a cause
+- [x] dropped-on-purpose — code that changes itself as it runs is not judged (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): Red test written first: `globals()["__package__"]` beside a `*` import, a cause

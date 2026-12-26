@@ -744,10 +744,61 @@ def list_change(stmt, of):
         return method_change(stmt.value, of)
     return None
 
+def imported_by_name(call, parameters):
+    # What a call imports by the name it is given, read as a call of a function with these parameters: the module, where the name is a text
+    # written out and the call writes all that Python reads it from; the module and the names of a `fromlist` that is a list or a tuple of
+    # names; False where it writes the name and not the rest (a relative name whose package is no text, a `level` that is not `0`, a
+    # `fromlist` that is no such list, a `*` among what it is given); None where the name is no text, or no module's name. A name that is
+    # computed is not said by the source (ADR-026 clause 7).
+    def text(node):
+        whole = isinstance(node, ast.Constant) and isinstance(node.value, str) and not any(c == "\ufffd" or "\ud800" <= c <= "\udfff" for c in node.value)
+        return node.value if whole else None
 
-# What each call calls: its dotted name's parts and what they resolve to.
-CALLED = {}
+    def is_module(name):
+        return bool(name) and all(part.isidentifier() for part in name.split("."))
 
+    named = {keyword.arg: keyword.value for keyword in call.keywords if keyword.arg}
+
+    def given(at):
+        return call.args[at] if at < len(call.args) else named.get(parameters[at]) if at < len(parameters) else None
+
+    first = given(0)
+    name = text(first) if first is not None else None
+    if name is None:
+        return None
+    spread = any(isinstance(arg, ast.Starred) for arg in call.args) or any(keyword.arg is None for keyword in call.keywords)
+    known = all(keyword.arg in parameters and parameters.index(keyword.arg) >= len(call.args) for keyword in call.keywords if keyword.arg)
+    written = not spread and known and len(call.args) <= len(parameters)
+    level = len(name) - len(name.lstrip("."))
+    if len(parameters) > 2:
+        # `__import__`: a `level` moves the name under the caller's package, whatever the name is; and a `fromlist` that is a list or a
+        # tuple of names is what is taken of the module, as `from module import name` takes it, a module of it among it.
+        at = given(4)
+        if not (at is None or isinstance(at, ast.Constant) and type(at.value) is int and at.value == 0):
+            return False
+        if not is_module(name):
+            return None
+        if not written:
+            return False
+        taken = given(3)
+        if taken is None or isinstance(taken, ast.Constant) and taken.value is None:
+            return name
+        if not isinstance(taken, (ast.List, ast.Tuple)):
+            return False
+        names = [text(item) for item in taken.elts]
+        if any(each is None or not each.isidentifier() for each in names):
+            return False
+        return {"module": name, "names": names} if names else name
+    if not level:
+        return (name if written else False) if is_module(name) else None
+    rest = name[level:]
+    if rest and not is_module(rest):
+        return None
+    package = text(given(1)) if written and given(1) is not None else None
+    bits = package.rsplit(".", level - 1) if package else []
+    if len(bits) < level or not is_module(bits[0]):
+        return False
+    return f"{bits[0]}.{rest}" if rest else bits[0]
 
 class Facts:
     def __init__(self):
@@ -1188,11 +1239,14 @@ class Facts:
             return
         if isinstance(node, ast.Call):
             parts = dotted_parts(node.func)
-            CALLED[id(node)] = parts, self.resolution(parts, first_name(node.func), (node.lineno, node.col_offset))
+            # What it imports where it is `__import__`, and where it is `importlib.import_module`, as far as it writes that.
+            by_name = {key: said for key, said in (("as_import", imported_by_name(node, ("name", "globals", "locals", "fromlist", "level"))),
+                                                   ("as_import_module", imported_by_name(node, ("name", "package")))) if said is not None}
             self.calls.append({
                 "line": node.lineno, "col": node.col_offset, "callee": segment(node.func), "parts": parts,
                 "text": node.args[0].value if len(node.args) == 1 and not node.keywords and isinstance(node.args[0], ast.Constant)
                 and isinstance(node.args[0].value, str) and not any(c == "\ufffd" or "\ud800" <= c <= "\udfff" for c in node.args[0].value) else None,
+                **by_name,
                 **self.resolution(parts, first_name(node.func), (node.lineno, node.col_offset)),
             })
         if isinstance(node, ast.Lambda):
@@ -1298,57 +1352,11 @@ IMPORTED = sorted(({"name": name, "import": at} for name in names | {name for na
                   key=lambda given: (given["name"], given["import"]))
 
 
-def written_out(value):
-    # Whether what an expression gives is written out there, so that it is no module: what a call gives, or a name, may be one.
-    if isinstance(value, ast.UnaryOp):
-        return isinstance(value.operand, ast.Constant)
-    return isinstance(value, (ast.Constant, ast.JoinedStr, ast.List, ast.Tuple, ast.Set, ast.Dict, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp, ast.Lambda))
-
-
-def stored(node):
-    # What a node sets names on, a dotted name's expression, and the names it writes out, each with whether what it is given is too (bug 0850).
-    def text(expr, given):
-        whole = isinstance(expr, ast.Constant) and isinstance(expr.value, str) and not any(0xD800 <= ord(c) < 0xE000 or c == "\ufffd" for c in expr.value)
-        return [(expr.value, given)] if whole else []
-
-    def builtin(call, name):
-        # By its name, which a `*` import may bind too, or by its module's.
-        parts, read = CALLED.get(id(call), (None, None))
-        return bool(parts) and ((read["qualified"] or "").removeprefix("builtins.") == name or parts == [name] and read["declined"] == "star-import")
-
-    def whose(expr):
-        if isinstance(expr, ast.Attribute) and expr.attr in ("__dict__", "__globals__"):
-            return expr.value
-        return expr.args[0] if builtin(expr, "vars") and len(expr.args) == 1 and not expr.keywords else None
-
-    if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):
-        return node.value, [(node.attr, id(node) in GIVEN)]
-    if isinstance(node, ast.Subscript) and isinstance(node.ctx, ast.Store):
-        return whose(node.value), text(node.slice, id(node) in GIVEN)
-    if builtin(node, "setattr"):
-        return (node.args[0], text(node.args[1], written_out(node.args[2]))) if len(node.args) == 3 else (None, [])
-    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-        if node.func.attr == "setdefault":
-            return whose(node.func.value), [name for key in node.args[:1] for name in text(key, all(map(written_out, node.args[1:])))]
-        if node.func.attr == "update":
-            given = [name for arg in node.args if isinstance(arg, ast.Dict) for key, value in zip(arg.keys, arg.values) for name in text(key, written_out(value))]
-            return whose(node.func.value), given + [(each.arg, written_out(each.value)) for each in node.keywords if each.arg]
-    return None, []
-
-
-# An annotation alone sets nothing, and an augmented assignment only what is there.
-NOT_SET = {id(node.target) for node in ast.walk(tree) if isinstance(node, ast.AugAssign) or isinstance(node, ast.AnnAssign) and node.value is None}
-# The targets that an assignment gives the whole of what is written out.
-GIVEN = {id(target) for node in ast.walk(tree) if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value is not None and written_out(node.value)
-         for target in (node.targets if isinstance(node, ast.Assign) else [node.target])}
-STORES = [{"line": node.lineno, "reference": PLACES[on.lineno, on.col_offset], "name": name, "written": given}
-          for node in ast.walk(tree) if id(node) not in NOT_SET for on, names in [stored(node)] if on is not None and dotted_parts(on) for name, given in names]
-STORES.sort(key=lambda store: (store["line"], store["reference"], store["name"], store["written"]))
 answer = {
     "imports": facts.imports, "defs": facts.defs, "type_aliases": facts.type_aliases,
     "variables": facts.variables, "calls": facts.calls,
     "references": facts.references, "handlers": facts.handlers, "all": facts.all,
-    "lazy_modules": facts.lazy_modules, "aliases": MODULE_ALIASES, "stores": STORES, "imported": IMPORTED, "values": VALUES, "scopes": SCOPES,
+    "lazy_modules": facts.lazy_modules, "aliases": MODULE_ALIASES, "imported": IMPORTED, "values": VALUES, "scopes": SCOPES,
     "comments": comments,
 }
 if REMOVED:

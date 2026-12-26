@@ -51,6 +51,32 @@
   "silent or not, asked of what is no handler",
   "broad, asked of what is no handler"
  ],
+ "compared": {
+  "3.12": {
+   "bound": 76,
+   "raised": 6,
+   "skipped": 2,
+   "excused": 0
+  },
+  "3.13": {
+   "bound": 76,
+   "raised": 6,
+   "skipped": 2,
+   "excused": 0
+  },
+  "3.14": {
+   "bound": 76,
+   "raised": 6,
+   "skipped": 2,
+   "excused": 0
+  },
+  "3.15": {
+   "bound": 76,
+   "raised": 6,
+   "skipped": 2,
+   "excused": 0
+  }
+ },
  "answers": {
   "3.12": {
    "environment": {

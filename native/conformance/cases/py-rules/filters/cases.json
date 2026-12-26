@@ -83,6 +83,32 @@
   "a selection of nothing",
   "a selection in a project with no Python"
  ],
+ "compared": {
+  "3.12": {
+   "bound": 14,
+   "raised": 1,
+   "skipped": 0,
+   "excused": 0
+  },
+  "3.13": {
+   "bound": 14,
+   "raised": 1,
+   "skipped": 0,
+   "excused": 0
+  },
+  "3.14": {
+   "bound": 14,
+   "raised": 1,
+   "skipped": 0,
+   "excused": 0
+  },
+  "3.15": {
+   "bound": 14,
+   "raised": 1,
+   "skipped": 0,
+   "excused": 0
+  }
+ },
  "answers": {
   "3.12": {
    "environment": {

@@ -251,7 +251,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
                 Some(import) => self.depend(&mut link, import),
                 None => {
                     link.any = true;
-                    link.why = Some((link.line, self.unnamed(&importing.written, later)));
+                    link.why = Some((link.line, self.unwritten(&importing.written, later)));
                 }
             }
             if let Some(statement) = importing.at {
@@ -344,9 +344,9 @@ impl<'r, 'p> Cycles<'r, 'p> {
         link
     }
 
-    /// Why what `written` imports is not known, where no name says it, and what helps: a cycle is asked of the whole project,
-    /// so leaving the module out of the rule does not.
-    fn unnamed(&self, written: &str, later: bool) -> String {
+    /// Why what `written` imports is not known, where it writes a module's name and not all that the name is read from, and what
+    /// helps: a cycle is asked of the whole project, so leaving the module out of the rule does not.
+    fn unwritten(&self, written: &str, later: bool) -> String {
         let ignoring = &self.ignoring;
         let else_ = match (later, self.ignoring_deferred) {
             (true, _) => format!(
@@ -360,8 +360,9 @@ impl<'r, 'p> Cycles<'r, 'p> {
                 "; where it cannot be one, make it in a function, and ask with `{ignoring}`, which leaves out every import made in one"
             ),
         };
+        let unwritten = imports::UNWRITTEN;
         format!(
-            "what `{written}` imports is not known: it imports a module by name when it runs, and a cycle goes through every module of the project, the rule's or not; write an import statement{else_}"
+            "what `{written}` imports is not known: {unwritten}, and a cycle goes through every module of the project, the rule's or not; write an import statement{else_}"
         )
     }
 
@@ -457,12 +458,9 @@ impl<'r, 'p> Cycles<'r, 'p> {
             .or_else(|| named.star_takes_either(thing));
         match (either, thing) {
             (Some(either), Thing::Module(_)) => {
-                let Either {
-                    package, module, ..
-                } = either;
-                let instead = either.set.map_or_else(
-                    || format!("`{package}` may bind that name to something else than its module `{module}`"),
-                    |set| format!("{set}, so it may take that and not the module `{module}`"),
+                let Either { package, module } = either;
+                let instead = format!(
+                    "`{package}` may bind that name to something else than its module `{module}`"
                 );
                 // An import of the package would be one more of what a read asks too early.
                 let how = match link.read {

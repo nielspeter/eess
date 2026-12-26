@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 
 use crate::bindings::{OF_EVERY_MODULE, is_set_elsewhere, is_symbol};
 use crate::classes::{Under, under_a_class};
-use crate::facts::{Facts, Reference};
+
 use crate::imports::Fault;
 use crate::modules::{INSTALL_OR_CORRECT, Modules, held_by_nothing, only_another_run_finds};
 use crate::names::prefixes;
@@ -681,7 +681,7 @@ fn holding(
         module: module.to_owned(),
         stars: stars.collect(),
         next: 0,
-        known: !is_symbol(&facts, "__getattr__") && !may_add(&facts),
+        known: !is_symbol(&facts, "__getattr__"),
     })
 }
 
@@ -696,59 +696,6 @@ pub(crate) fn source(module: &str, found: &Found, modules: &Modules<'_>) -> Opti
 
 pub(crate) fn is_init(path: &Path) -> bool {
     path.file_stem().is_some_and(|stem| stem == "__init__")
-}
-
-/// Whether a module may give itself names that nothing in it writes, by Python's data model, where a module's names are its
-/// `__dict__`: by that dictionary as a whole (`globals()`, and `locals()` and `vars()` at its top); by code it runs (`exec`,
-/// `eval`); by a frame's (`sys._getframe`, `inspect.currentframe`); by the module object itself, as `sys.modules`,
-/// `importlib.import_module` and `__import__` give it, which `setattr`, `__dict__`, a new `__class__` or another object in its
-/// place then change; or by `enum`'s way of giving a module the members of an enumeration (`ssl`, `signal`). The module
-/// importing itself by its name, the last way to the object, is asked where the name is known (`what_from_takes`, bug 0842).
-///
-/// It is read with the module's facts ([`Facts::may_add`]) and only looked up here, for every import of a module and every name
-/// asked of one turns on it (bug 0876).
-pub(crate) fn may_add(facts: &Facts) -> bool {
-    facts.may_add
-}
-
-#[cfg(test)]
-thread_local! {
-    /// How many times the reads of a module were looked at on this thread for what it may give itself (bug 0876).
-    pub(crate) static READS_LOOKED_AT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
-}
-
-/// What [`may_add`] says of the module whose reads are `references`, all of them looked at.
-pub(crate) fn may_add_by(references: &[Reference]) -> bool {
-    #[cfg(test)]
-    READS_LOOKED_AT.with(|looked| looked.set(looked.get() + 1));
-    let converts = |read: &Reference| {
-        let last = read.parts.last().map(String::as_str);
-        matches!(last, Some("_convert_" | "_convert"))
-    };
-    if references.iter().any(converts) {
-        return true;
-    }
-    let by = [
-        "globals",
-        "locals",
-        "vars",
-        "exec",
-        "eval",
-        "setattr",
-        "sys.modules",
-        "sys._getframe",
-        "inspect.currentframe",
-        "importlib.import_module",
-        "__import__",
-    ];
-    references.iter().any(|read| {
-        let names = read.resolved.qualified.as_deref().unwrap_or_default();
-        let names = names.strip_prefix("builtins.").unwrap_or(names);
-        by.iter().any(|by| {
-            let rest = names.strip_prefix(by);
-            rest.is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
-        })
-    })
 }
 
 /// Whether some module of the project binds `name`, at any depth.

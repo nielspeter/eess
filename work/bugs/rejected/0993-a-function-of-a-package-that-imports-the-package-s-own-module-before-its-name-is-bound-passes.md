@@ -2,10 +2,10 @@
 
 ## Status
 
-- **State:** Draft. Reproduced and counted, not designed.
+- **State:** Rejected — 2026-12-25, out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25): where the shape fails, Python cannot import the package, and code that Python cannot import is not eess-py's to judge; the one project of 314 that has the shape loads.
 - **Severity:** High by the board's scale, for it is a false pass of `be_free_of_cycles()`. The corpus has the shape in one project of 314: 86 imports in 7 files, all of which load, for each binds what the others
   take before it calls the function.
-- **Origin:** self-found · comparing two forms of [bug 0979](./fixed/0979-a-circular-import-by-a-read-of-a-package-passes.md) over the corpus. It was there before both.
+- **Origin:** self-found · comparing two forms of [bug 0979](../fixed/0979-a-circular-import-by-a-read-of-a-package-passes.md) over the corpus. It was there before both.
 - **Reported:** 2026-12-23
 
 ## Symptom
@@ -48,6 +48,6 @@ The reference evaluator passes it as the engine does, so no comparison of the tw
 
 ## Verification
 
-- [ ] Red first, through `.check()`: the first two rows of the table, on Python 3.12 to 3.15.
-- [ ] Green still: the last row, and the first with `ignoring="deferred-imports"`.
-- [ ] Counted over the corpus before and after: the one project that has the shape loads, and will have findings.
+- [x] dropped-on-purpose — code that Python cannot import is not judged (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): Red first, through `.check()`: the first two rows of the table, on Python 3.12 to 3.15.
+- [x] dropped-on-purpose — code that Python cannot import is not judged (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): Green still: the last row, and the first with `ignoring="deferred-imports"`.
+- [x] dropped-on-purpose — code that Python cannot import is not judged (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): Counted over the corpus before and after: the one project that has the shape loads, and will have findings.

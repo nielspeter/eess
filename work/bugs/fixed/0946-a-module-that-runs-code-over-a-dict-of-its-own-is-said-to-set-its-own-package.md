@@ -2,9 +2,9 @@
 
 ## Status
 
-- **State:** Draft
+- **State:** Fixed — 2026-12-26, out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25): the guess that a module which runs `exec` or `eval`, over a dict of its own or not, may set its own `__package__` is gone with [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)'s, and the relative imports of such a module are read from the package its place gives it. Measured at the head of the pull request by its review: `from .other import X` beside `exec("y = 1", names)` is the finding where it was a cause. No exact reading of what `exec` is given was built: there is nothing left for it to decide.
 - **Severity:** Low: a false red that no waiver applies to, but few modules have no other reason for it: 14 of the 544 modules it holds of, over 317 installed packages.
-- **Origin:** self-found · the wide comparison of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), whose rule over attrs gave 14 causes where 1 was recorded
+- **Origin:** self-found · the wide comparison of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), whose rule over attrs gave 14 causes where 1 was recorded
 - **Reported:** 2026-12-23
 - **Scope:** eess-py: every rule that reads a relative import. The same reading as [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)'s, whose rules keep `exec` and `eval` a cause however they are called.
 
@@ -21,7 +21,7 @@ exec("y = 1", names)
 
 ## Root cause
 
-[Bug 0846](./fixed/0846-a-package-a-module-sets-through-its-globals-is-not-read.md) takes any module that `may_add_by` (`native/crates/eess-py-native/src/defined.rs`) holds of for one that
+[Bug 0846](./0846-a-package-a-module-sets-through-its-globals-is-not-read.md) takes any module that `may_add_by` (`native/crates/eess-py-native/src/defined.rs`) holds of for one that
 may set its own `__package__`. That asks only whether `exec` or `eval` is read, and not what it is given.
 
 ## What Python does
@@ -63,7 +63,7 @@ attrs is not one of the 14: its `_make.py` runs `eval(bytecode, globs, locs)`, a
 
 ## Decision
 
-Of 2026-12-23, by the coordinator of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md):
+Of 2026-12-23, by the coordinator of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md):
 
 - **The exact part is not built yet.** It was begun on the branch of [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md), whose narrowing of the same reading was taken out after its
   reviews. Whether it can stand without that is asked after tasks 58 and 117.
@@ -71,6 +71,6 @@ Of 2026-12-23, by the coordinator of [plan 0686](../plans/0686-eess-py-the-pytho
 
 ## Verification
 
-- [ ] Red test written first: the module above is judged; each row of the table that loads `q`'s stays a cause
-- [ ] `ran_as_found` (Python's run of the imports) over the same forms
-- [ ] The causes of the five projects counted again
+- [x] dropped-on-purpose — the guess is gone, and with it the exact reading (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): Red test written first: the module above is judged; each row of the table that loads `q`'s stays a cause
+- [x] dropped-on-purpose — the guess is gone, and with it the exact reading (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): `ran_as_found` (Python's run of the imports) over the same forms
+- [x] dropped-on-purpose — the guess is gone, and with it the exact reading (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): The causes of the five projects counted again
