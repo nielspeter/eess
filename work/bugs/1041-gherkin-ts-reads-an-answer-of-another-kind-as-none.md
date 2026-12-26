@@ -53,6 +53,19 @@ for a scenario tagged `@wip`, which a test cites, and `false` for the others:
 The bold row is red in 1.0.5 too, by another finding. With `expectEmpty: true` it is green there (no finding,
 examined 0), where stock still reports the stale exemption: measured.
 
+### Read right today, and to stay so
+
+[Bug 1040](./fixed/1040-an-answer-of-another-kind-passes-a-document-or-a-line-over.md)'s first writing lost
+these, since the host no longer wrote an answer as `JSON.stringify` does; its review found them, and
+`packages/crossvalidate/tests/an-answer-of-another-kind.test.ts` holds them. A fix of this record keeps them:
+
+| call and answer                                                                       | stock, 1.0.5 and now                        |
+| ------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `scenariosCovered`, `include` answers `new Boolean(true)` or `{ toJSON: () => true }` | 2 findings, examined 4                      |
+| `scenarioExemptionsCurrent`, `isExempt` answers the same                              | the stale exemption, examined 1             |
+| `scenarioTestsResolve`, `extract` answers `{ path, title: new String('Nope') }`       | 3 findings, examined 3                      |
+| `scenarioTestsResolve`, `extract` answers an object whose `toJSON` gives the record   | 3 findings, examined 3 (stock: `TypeError`) |
+
 ## Reproduction
 
 The calls above. The script that made the tables is not kept; each row is one call.

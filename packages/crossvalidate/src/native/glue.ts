@@ -258,27 +258,48 @@ const WRITTEN_DEEP = 3
 
 /**
  * What the caller's function answered, as the engine reads it: the engine decides what kind each
- * place takes, so nothing may reach it as another value than it was. `undefined` is `null`, and
- * every value JSON would write as `null`, drop or refuse is named instead, as eess-md's call back
- * names them: `null` is `{ $null: true }`, a number that is not finite `{ $number }`, a bigint
- * `{ $bigint }`, a function or a symbol `{ $opaque }`. A record's member that is `undefined` is
- * left out, as a spread of the record reads it. Deeper than {@link WRITTEN_DEEP} nothing is read:
- * `{ $opaque: 'deep' }`, which also ends a value that holds itself (bug 1040).
+ * place takes, so nothing may reach it as another value than it was (bug 1040).
+ *
+ * Read first as `JSON.stringify` read it up to 1.0.5, which every function's reader was written
+ * against ({@link asJson}). Then: `undefined` is `null`, as it always was on this wire, and a value
+ * JSON would write as `null`, drop or refuse is named. `null` is `{ $null: true }`: eess-md's host
+ * sends the other pair (`undefined` tagged, `null` bare), and this wire keeps `undefined` bare, as
+ * 1.0 sent it and as a host whose "none" is `null` sends it. A number that is not finite is
+ * `{ $number }`, a bigint `{ $bigint }`, a function or a symbol `{ $opaque }`, as eess-md's host
+ * names them; a thenable is `{ $opaque: 'promise' }`, since no function here is awaited. A record's
+ * member that is `undefined` is left out, as a spread of the record reads it. Deeper than
+ * {@link WRITTEN_DEEP} nothing is read: `{ $deep: true }`, which also ends a value that holds itself.
  */
 function written(value: unknown, level = 0): unknown {
-  if (value === undefined) return null
-  if (typeof value === 'string' || typeof value === 'boolean') return value
-  if (typeof value === 'number') return Number.isFinite(value) ? value : { $number: String(value) }
-  if (typeof value === 'bigint') return { $bigint: String(value) }
-  if (typeof value !== 'object') return { $opaque: typeof value }
-  if (value === null) return { $null: true }
-  if (level >= WRITTEN_DEEP) return { $opaque: 'deep' }
-  if (Array.isArray(value)) return value.map((v: unknown) => written(v, level + 1))
+  const read = asJson(value)
+  if (read === undefined) return null
+  if (typeof read === 'string' || typeof read === 'boolean') return read
+  if (typeof read === 'number') return Number.isFinite(read) ? read : { $number: String(read) }
+  if (typeof read === 'bigint') return { $bigint: String(read) }
+  if (typeof read !== 'object') return { $opaque: typeof read }
+  if (read === null) return { $null: true }
+  if (typeof member(read, 'then') === 'function') return { $opaque: 'promise' }
+  if (level >= WRITTEN_DEEP) return { $deep: true }
+  if (Array.isArray(read)) return read.map((v: unknown) => written(v, level + 1))
   return Object.fromEntries(
-    Object.entries(value)
+    Object.entries(read)
       .filter(([, v]: [string, unknown]) => v !== undefined)
       .map(([k, v]: [string, unknown]) => [k, written(v, level + 1)]),
   )
+}
+
+/**
+ * The value `JSON.stringify` writes in place of `value`: what its `toJSON` answers, asked once,
+ * and the primitive a `String`, `Number` or `Boolean` object holds. Any other value is itself.
+ */
+function asJson(value: unknown): unknown {
+  if (value === null || typeof value !== 'object') return value
+  const toJSON = member(value, 'toJSON')
+  const read: unknown = typeof toJSON === 'function' ? Reflect.apply(toJSON, value, ['']) : value
+  if (read instanceof String) return String(read)
+  if (read instanceof Number) return Number(read)
+  if (read instanceof Boolean) return read.valueOf()
+  return read
 }
 
 /** What the argument holding a method `name` answers of it (`scenarios()`, `documents()`), or `[]`. */

@@ -25,8 +25,8 @@ export interface TableErAgreeOptions extends PresetReportOptions {
   }
   /**
    * Which diagram entity a document describes — e.g. `JobSchedule` from an
-   * `# Entity: Job Schedule` heading. Return `undefined` to skip the
-   * document; an answer that is neither refuses the call (bug 1040).
+   * `# Entity: Job Schedule` heading. Return `undefined` (or `null`) to skip
+   * the document; any other answer that is no text refuses the call (bug 1040).
    */
   readonly entity: (doc: MdDocument) => string | undefined
 }

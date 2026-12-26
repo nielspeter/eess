@@ -10,6 +10,14 @@ import {
   defaultExtract,
   type ScenarioCitationsResolveOptions,
 } from '../src/md-gherkin.js'
+import { project } from '@nielspeter/eess-ts'
+import {
+  scenarioTestsResolve,
+  scenariosCovered,
+  scenarioExemptionsCurrent,
+  defaultExtract as defaultTestExtract,
+  type ScenarioTestsResolveOptions,
+} from '../src/gherkin-ts.js'
 
 // Bug 1040. A function of the caller's that answers a value of another kind than its place takes
 // refuses the call by name. Before, the engine read such an answer as "none": the document, or the
@@ -65,9 +73,33 @@ describe('tableErAgree(): an `entity` that answers no text (bug 1040)', () => {
     expect(result.examined).toBe(1)
   })
 
+  it('`null` passes the document over, as `undefined` does', () => {
+    const result = tableErAgree(docs(), { ...options(null), report: 'return' })
+    expect(result).toHaveLength(0)
+    expect(result.examined).toBe(1)
+    expect(tableErStats(docs(), options(null)).docs).toBe(1)
+  })
+
+  // What `JSON.stringify` wrote of an answer up to 1.0.5 is still what is read: a boxed text is
+  // the text, and an object with a `toJSON` is what that answers.
+  it.each([
+    ['a `String` object', new String('JobSchedule')],
+    ['an object whose `toJSON` answers the name', { toJSON: () => 'JobSchedule' }],
+  ])('%s is the name', (_kind, value) => {
+    const result = tableErAgree(docs(), { ...options(value), report: 'return' })
+    expect(result.map((v) => v.message)).toEqual([
+      "erDiagram attribute 'phantomField' of 'JobSchedule' is not a row of the property table",
+    ])
+    expect(result.examined).toBe(2)
+  })
+
   const kinds: [string, unknown, RegExp][] = [
-    ['null', null, /answered null for the document bad-extra-attribute\.md/],
-    ['a number', 5, /answered the number 5 for/],
+    ['a number', 5, /answered the number 5 for the document bad-extra-attribute\.md/],
+    [
+      'a promise',
+      Promise.resolve('JobSchedule'),
+      /answered a promise \(the function is not awaited: make it synchronous\) for/,
+    ],
     ['a list', ['JobSchedule'], /answered a list for/],
     ['an object', { name: 'JobSchedule' }, /answered an object for/],
     ['true', true, /answered true for/],
@@ -89,6 +121,12 @@ describe('tableErAgree(): an `entity` that answers no text (bug 1040)', () => {
     )
   })
 
+  it.each(kinds)('%s refuses tableErAgree() that warns', (_kind, value) => {
+    expect(() => tableErAgree(docs(), { ...options(value), report: 'warn' })).toThrow(
+      /\(value-not-data\)/,
+    )
+  })
+
   it.each(kinds)('%s refuses tableErStats()', (_kind, value) => {
     expect(() => tableErStats(docs(), options(value))).toThrow(
       /declined rule "tableErStats\(\)" \(value-not-data\)/,
@@ -96,7 +134,7 @@ describe('tableErAgree(): an `entity` that answers no text (bug 1040)', () => {
   })
 
   it('the refusal says what `entity` answers', () => {
-    expect(() => tableErAgree(docs(), options(null))).toThrow(
+    expect(() => tableErAgree(docs(), options(5))).toThrow(
       /a text, the name of the entity the document describes, or `undefined` to pass the document over/,
     )
   })
@@ -144,17 +182,59 @@ describe('scenarioCitationsResolve(): an `extract` that answers no list of citat
     expect(result.examined).toBe(4)
   })
 
+  // As for `entity`: what `JSON.stringify` wrote of an answer up to 1.0.5 is still what is read.
+  it.each([
+    ['a path that is a `String` object', [{ path: new String('customer-sync.feature') }]],
+    [
+      'an object whose `toJSON` answers the list',
+      { toJSON: () => [{ path: 'customer-sync.feature' }] },
+    ],
+  ])('%s is the citation', (_kind, value) => {
+    const result = scenarioCitationsResolve(docs(), set(), {
+      extract: extract(value),
+      report: 'return',
+    })
+    expect(result.map((v) => v.message)).toEqual([dangling])
+    expect(result.examined).toBe(4)
+  })
+
+  it('a citation with a member named as a tag is a citation', () => {
+    const result = scenarioCitationsResolve(docs(), set(), {
+      extract: extract([{ path: 'customer-sync.feature', $null: true }]),
+      report: 'return',
+    })
+    expect(result.map((v) => v.message)).toEqual([dangling])
+  })
+
+  it('the refusal names the first document and line that hold the line', () => {
+    expect(() => scenarioCitationsResolve(docs(), set(), { extract: extract(null) })).toThrow(
+      /for line 3 of docs\/bad-missing-feature\.md \("See `customer-sync\.feature`/,
+    )
+  })
+
+  const holes = (): unknown[] => {
+    const list: unknown[] = new Array<unknown>(2)
+    list[1] = { path: 'customer-sync.feature' }
+    return list
+  }
+
   const kinds: [string, unknown, RegExp][] = [
-    ['null', null, /answered null for the line "See `customer-sync\.feature`/],
-    ['undefined', undefined, /answered `undefined` for the line/],
-    ['a text', 'customer-sync.feature', /answered a text for the line/],
-    ['an empty text', '', /answered a text for the line/],
-    ['a number', 5, /answered the number 5 for the line/],
+    ['null', null, /answered null for line 3 of/],
+    [
+      'a promise',
+      Promise.resolve([]),
+      /answered a promise \(the function is not awaited: make it synchronous\) for/,
+    ],
+    ['a list with a hole', holes(), /a citation that is `undefined`/],
+    ['undefined', undefined, /answered `undefined` for line 3 of/],
+    ['a text', 'customer-sync.feature', /answered a text for line 3 of/],
+    ['an empty text', '', /answered a text for line 3 of/],
+    ['a number', 5, /answered the number 5 for line 3 of/],
     ['one citation that is no list', { path: 'customer-sync.feature' }, /answered an object for/],
     ['a list of lists', [['customer-sync.feature']], /a citation that is a list/],
     ['a list of null', [null], /a citation that is null/],
     ['a list of `undefined`', [undefined], /a citation that is `undefined`/],
-    ['a citation with no path', [{}], /a citation with no `path`/],
+    ['a citation with no path', [{}], /a citation with no `path` of its own/],
     ['a path that is a number', [{ path: 5 }], /a citation whose `path` is the number 5/],
     [
       'a title that is a number',
@@ -188,6 +268,12 @@ describe('scenarioCitationsResolve(): an `extract` that answers no list of citat
       ).toThrow(/\(value-not-data\)/)
     },
   )
+
+  it.each(kinds)('%s refuses scenarioCitationsResolve() that warns', (_kind, value) => {
+    expect(() =>
+      scenarioCitationsResolve(docs(), set(), { extract: extract(value), report: 'warn' }),
+    ).toThrow(/\(value-not-data\)/)
+  })
 
   it.each(kinds)('%s refuses scenarioCitationStats()', (_kind, value) => {
     expect(() => scenarioCitationStats(docs(), set(), { extract: extract(value) })).toThrow(
@@ -229,5 +315,75 @@ describe('scenarioCitationsResolve(): an `extract` that answers no list of citat
     })
     expect(result.map((v) => v.message)).toEqual([dangling])
     expect(result.examined).toBe(4)
+  })
+})
+
+// The three functions of gherkin↔ts are not fixed here (bug 1041), and what they are handed of an
+// answer is what `JSON.stringify` wrote of it up to 1.0.5: a boxed value is its primitive, and an
+// object with a `toJSON` is what that answers. The first writing of this fix walked such a value's
+// own members instead, and each of these calls lost a finding.
+describe('gherkin↔ts: an answer is handed over as it was (bug 1040)', () => {
+  const root = join(fixtures, 'gherkin-ts')
+  const set = () => features({ cwd: root, roots: ['features/**'] })
+  const proj = (name: string) => project(join(root, name, 'tsconfig.json'))
+  const asTrue: [string, unknown][] = [
+    ['a `Boolean` object', new Boolean(true)],
+    ['an object whose `toJSON` answers true', { toJSON: () => true }],
+  ]
+
+  it.each(asTrue)('scenariosCovered(): an `include` answering %s is true', (_kind, value) => {
+    // No test cites `A dup scenario`: it is a finding where `include` holds for it.
+    const covered = (answer: unknown) =>
+      scenariosCovered(proj('green'), set(), {
+        include: (s) => (s.title === 'A dup scenario' ? answering<boolean>(answer)() : true),
+        report: 'return',
+      })
+    const plain = covered(true)
+    expect(plain).toHaveLength(2)
+    expect(plain.examined).toBe(4)
+    const result = covered(value)
+    expect(result.map((v) => v.element)).toEqual(plain.map((v) => v.element))
+    expect(result.examined).toBe(4)
+  })
+
+  it.each(asTrue)(
+    'scenarioExemptionsCurrent(): an `isExempt` answering %s is true',
+    (_kind, value) => {
+      // A test cites the scenario tagged `@wip`: the exemption is stale where `isExempt` holds for it.
+      const current = (answer: unknown) =>
+        scenarioExemptionsCurrent(proj('covered'), set(), {
+          isExempt: (s) => (s.tags.includes('wip') ? answering<boolean>(answer)() : false),
+          report: 'return',
+        })
+      const plain = current(true)
+      expect(plain.map((v) => v.ruleId)).toEqual(['crossval/scenario-exemption-stale'])
+      const result = current(value)
+      expect(result.map((v) => v.message)).toEqual(plain.map((v) => v.message))
+      expect(result.examined).toBe(1)
+    },
+  )
+
+  type TestExtract = NonNullable<ScenarioTestsResolveOptions['extract']>
+  it.each([
+    ['a title that is a `String` object', { path: 'ghost.feature', title: new String('Nope') }],
+    [
+      'an object whose `toJSON` answers the record',
+      { toJSON: () => ({ path: 'ghost.feature', title: 'Nope' }) },
+    ],
+  ])('scenarioTestsResolve(): an `extract` answering %s is the citation', (_kind, value) => {
+    // One test of the project cites `ghost.feature`, which is not there.
+    const resolved = (answer: unknown) =>
+      scenarioTestsResolve(proj('red'), set(), {
+        extract: (title) =>
+          title.includes('ghost')
+            ? answering<ReturnType<TestExtract>>(answer)()
+            : defaultTestExtract(title),
+        report: 'return',
+      })
+    const plain = resolved({ path: 'ghost.feature', title: 'Nope' })
+    expect(plain).toHaveLength(3)
+    const result = resolved(value)
+    expect(result.map((v) => v.message)).toEqual(plain.map((v) => v.message))
+    expect(result.examined).toBe(3)
   })
 })

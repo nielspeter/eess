@@ -358,9 +358,10 @@ fn call_back(
 }
 
 /// What a function of the caller's answered, in the words a refusal says it with. The host writes
-/// `undefined` as `null`, and names what JSON does not hold as eess-md's call back names them:
-/// `null` as `{"$null"}`, a number that is not finite as `{"$number"}`, a bigint as `{"$bigint"}`, a
-/// function, a symbol or a value nested too deep as `{"$opaque"}`.
+/// `undefined` as `null`, and names what JSON does not hold: `null` as `{"$null"}`, a number that
+/// is not finite as `{"$number"}`, a bigint as `{"$bigint"}`, a function, a symbol or a promise as
+/// `{"$opaque"}`, a value nested too deep as `{"$deep"}`. eess-md's host uses the last five names
+/// for the same values; it sends `undefined` tagged and `null` bare, the other way round.
 fn kind_of(v: &Value) -> String {
     match v {
         Value::Null => "`undefined`".to_string(),
@@ -372,25 +373,23 @@ fn kind_of(v: &Value) -> String {
     }
 }
 
-/// What the host named in `o` where JSON holds no such value, or none: `o` is a record.
+/// What the host named with `o` where JSON holds no such value, or none: `o` is a record. A name
+/// is a record of that one member, as the kernel's reader has it: a record that holds a member so
+/// named beside others is the caller's own.
 fn named(o: &Map<String, Value>) -> Option<String> {
-    if o.contains_key("$null") {
-        return Some("null".to_string());
-    }
-    if let Some(n) = o.get("$number").and_then(Value::as_str) {
-        return Some(format!("the number {n}"));
-    }
-    if o.contains_key("$bigint") {
-        return Some("a bigint".to_string());
-    }
-    o.get("$opaque").map(|what| {
-        match what.as_str() {
-            Some("function") => "a function",
-            Some("symbol") => "a symbol",
-            _ => "a value nested too deep to read",
+    let (tag, what) = o.iter().next().filter(|_| o.len() == 1)?;
+    match (tag.as_str(), what.as_str()) {
+        ("$null", _) => Some("null".to_string()),
+        ("$number", Some(n)) => Some(format!("the number {n}")),
+        ("$bigint", _) => Some("a bigint".to_string()),
+        ("$deep", _) => Some("a value nested too deep to read".to_string()),
+        ("$opaque", Some("promise")) => {
+            Some("a promise (the function is not awaited: make it synchronous)".to_string())
         }
-        .to_string()
-    })
+        ("$opaque", Some("symbol")) => Some("a symbol".to_string()),
+        ("$opaque", _) => Some("a function".to_string()),
+        _ => None,
+    }
 }
 
 /// The refusal of a call whose function `option` answered `said` for `of`, where its place takes
@@ -408,10 +407,15 @@ fn another_kind(function: &str, option: &str, said: &str, of: &str, takes: &str)
 /// What `entity` answers.
 const ENTITY_TAKES: &str = "a text, the name of the entity the document describes, or `undefined` to pass the document over";
 
-/// The entity `entity` answered for the document `rel`: its name, or none for `undefined`.
+/// The entity `entity` answered for the document `rel`: its name, or none for `undefined` and for
+/// `null`. `null` is none on purpose (bug 1040): it is what `m && m[1]` answers for a document with
+/// no heading, every version before passed such a document over where it has no diagram, and it
+/// hides nothing `undefined` does not. Where the document has a diagram stock wrote the value into
+/// a finding ("does not declare entity 'null'"), which this does not reproduce.
 fn entity_answered(function: &str, rel: &str, v: &Value) -> Result<Option<String>, Refusal> {
     match v {
         Value::Null => Ok(None),
+        Value::Object(o) if o.len() == 1 && o.contains_key("$null") => Ok(None),
         Value::String(name) => Ok(Some(name.clone())),
         other => Err(another_kind(
             function,
@@ -445,7 +449,7 @@ fn citations_answered(v: &Value) -> Result<Vec<(String, Option<String>)>, String
                 Some(other) => {
                     return Err(format!("a citation whose `path` is {}", kind_of(other)));
                 }
-                None => return Err("a citation with no `path`".to_string()),
+                None => return Err("a citation with no `path` of its own".to_string()),
             };
             match record.get("title") {
                 None => Ok((path, None)),
@@ -456,15 +460,37 @@ fn citations_answered(v: &Value) -> Result<Vec<(String, Option<String>)>, String
         .collect()
 }
 
-/// A prose line as a refusal names it: its text, cut where it is long.
-fn line_named(line: &[u16]) -> String {
+/// A prose line as a refusal names it: the first document of `dir` that holds it and its number
+/// there, since `extract` is asked once for a line's text wherever it stands, and the text, cut
+/// where it is long.
+fn line_named(corpus: &Corpus, dir: &str, line: &[u16]) -> String {
     const SHOWN: usize = 80;
     let text = String::from_utf16_lossy(line);
-    if text.chars().count() <= SHOWN {
-        return format!("the line \"{text}\"");
+    let shown = if text.chars().count() <= SHOWN {
+        text
+    } else {
+        let cut: String = text.chars().take(SHOWN).collect();
+        format!("{cut}…")
+    };
+    let held = eess_kernel::glob::Glob::negatable(dir, false)
+        .ok()
+        .and_then(|in_dir| {
+            corpus
+                .docs
+                .iter()
+                .filter(|doc| in_dir.is_match(&doc.rel))
+                .find_map(|doc| {
+                    let at = doc
+                        .prose_lines()
+                        .iter()
+                        .position(|l| l.as_slice() == line)?;
+                    Some(format!("line {} of {}", at + 1, doc.rel))
+                })
+        });
+    match held {
+        Some(place) => format!("{place} (\"{shown}\")"),
+        None => format!("the line \"{shown}\""),
     }
-    let cut: String = text.chars().take(SHOWN).collect();
-    format!("the line \"{cut}…\"")
 }
 
 /// What the caller's `extract` read of each test title: the cited path and title, or nothing.
@@ -576,7 +602,7 @@ fn line_citations_of(
                 function,
                 "extract",
                 &said,
-                &line_named(&line),
+                &line_named(corpus, dir, &line),
                 CITATIONS_TAKE,
             )),
         })
@@ -1232,14 +1258,17 @@ mod tests {
             "erDiagram attribute 'phantom' of 'Job' is not a row of the property table",
             "{named}"
         );
-        let passed_over = fx.table_er("tableErAgree", &Value::Null);
-        assert_eq!(passed_over["receipt"]["examined"], 0, "{passed_over}");
-        assert_eq!(
-            fx.table_er("tableErStats", &Value::Null)["returned"]["docs"],
-            0
-        );
+        // `undefined`, and `null`, which is none on purpose.
+        for none in [Value::Null, json!({ "$null": true })] {
+            let passed_over = fx.table_er("tableErAgree", &none);
+            assert_eq!(passed_over["receipt"]["examined"], 0, "{passed_over}");
+            assert_eq!(
+                fx.table_er("tableErStats", &none)["returned"]["docs"],
+                0,
+                "{none}"
+            );
+        }
         for (value, said) in [
-            (json!({ "$null": true }), "null"),
             (json!(5), "the number 5"),
             (json!({ "$number": "NaN" }), "the number NaN"),
             (json!({ "$bigint": "5" }), "a bigint"),
@@ -1249,9 +1278,12 @@ mod tests {
             (json!({ "$opaque": "function" }), "a function"),
             (json!({ "$opaque": "symbol" }), "a symbol"),
             (
-                json!({ "$opaque": "deep" }),
-                "a value nested too deep to read",
+                json!({ "$opaque": "promise" }),
+                "a promise (the function is not awaited: make it synchronous)",
             ),
+            (json!({ "$deep": true }), "a value nested too deep to read"),
+            // A record that holds a member named as a tag beside others is the caller's own.
+            (json!({ "$null": true, "name": "Job" }), "an object"),
         ] {
             for function in ["tableErAgree", "tableErStats"] {
                 let a = fx.table_er(function, &value);
@@ -1305,7 +1337,11 @@ mod tests {
             (json!([null]), "a citation that is `undefined`"),
             (json!([{ "$null": true }]), "a citation that is null"),
             (json!([5]), "a citation that is the number 5"),
-            (json!([{}]), "a citation with no `path`"),
+            (json!([{}]), "a citation with no `path` of its own"),
+            (
+                json!({ "$opaque": "promise" }),
+                "a promise (the function is not awaited: make it synchronous)",
+            ),
             (
                 json!([{ "path": 5 }]),
                 "a citation whose `path` is the number 5",
@@ -1333,7 +1369,7 @@ mod tests {
                 assert_eq!(
                     a["detail"],
                     format!(
-                        "{function}()'s `extract` answered {said} for the line \"# Story\". It answers {CITATIONS_TAKE}. An answer of another kind is not read as none, since the call would pass without what it was asked of: correct the function."
+                        "{function}()'s `extract` answered {said} for line 1 of docs/story.md (\"# Story\"). It answers {CITATIONS_TAKE}. An answer of another kind is not read as none, since the call would pass without what it was asked of: correct the function."
                     ),
                     "{value}"
                 );
@@ -1377,14 +1413,41 @@ mod tests {
         assert_eq!(left_out["receipt"]["examined"], 1, "{left_out}");
     }
 
-    /// A line is named by its text, cut where it is long.
+    /// A citation that holds a member named as a tag beside its own is a citation, as stock read it.
     #[test]
-    fn a_long_line_is_named_by_its_start() {
-        let short: Vec<u16> = "See `a.feature`".encode_utf16().collect();
-        assert_eq!(line_named(&short), "the line \"See `a.feature`\"");
-        let long: Vec<u16> = "é".repeat(81).encode_utf16().collect();
+    fn a_citation_with_a_member_named_as_a_tag_is_a_citation() {
+        let fx = Answers::new();
+        let cited = fx.citations(
+            "scenarioCitationStats",
+            json!({ "extract": { "host": 0 } }),
+            &json!([{ "path": "specs/job.feature", "$null": true }]),
+        );
+        assert_eq!(cited["returned"]["citations"], 4, "{cited}");
+    }
+
+    /// A line is named by the first document that holds it and its number there, and by its text,
+    /// cut where it is long; by its text alone where no document of the corpus holds it.
+    #[test]
+    fn a_line_is_named_by_its_place_and_its_text() {
+        let fx = Answers::new();
+        let corpus = corpus_of(
+            &fx.made("corpus", "docs/**"),
+            "/",
+            &mut SourceText::default(),
+        )
+        .ok()
+        .expect("the corpus");
+        let line = |text: &str| -> Vec<u16> { text.encode_utf16().collect() };
         assert_eq!(
-            line_named(&long),
+            line_named(&corpus, "**", &line("See `specs/gone.feature` for it.")),
+            "line 3 of docs/story.md (\"See `specs/gone.feature` for it.\")"
+        );
+        assert_eq!(
+            line_named(&corpus, "docs/job.md", &line("# Story")),
+            "the line \"# Story\""
+        );
+        assert_eq!(
+            line_named(&corpus, "**", &line(&"é".repeat(81))),
             format!("the line \"{}…\"", "é".repeat(80))
         );
     }

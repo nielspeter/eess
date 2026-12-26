@@ -4,7 +4,7 @@
 
 - **State:** Fixed — 2026-12-26, on `fix-crossvalidate-wrong-kind-answer`: `entity` of `tableErAgree` and
   `extract` of `scenarioCitationsResolve` answer a value of the kind their place takes, or the call is
-  refused by name.
+  refused by name. `entity` answering `null` is none, as `undefined` is.
 - **Severity:** High — **false green**, and one the engine before 1.0 did not have: a finding is gone and the
   call passes. Reached from a rule file in JavaScript, and from TypeScript where the answer's type is not
   checked: a value typed `any` (`JSON.parse`, an untyped import), or `null` where `strictNullChecks` is off.
@@ -93,59 +93,101 @@ of the caller's was read by `host_id` as the option left out.
 
 The host could not have said more: `answerHost` (`packages/crossvalidate/src/native/glue.ts`) sent
 `undefined` as `null`, and `JSON.stringify` then wrote `null` for `null`, `NaN` and a function alike, and
-left out a member that was a function. So the engine could not tell `undefined`, which `entity` may answer,
-from `null`, which it may not.
+left out a member that was a function. So the engine could not tell `undefined` from `null`, nor either from
+a function.
 
 ## Fix
 
 - **The engine decides, since it knows what each place takes** (`entity_answered`, `citations_answered` in
-  `call.rs`). `entity` answers a text, or `undefined` to pass the document over. `extract` answers a list of
-  records, each with a `path` that is a text and a `title` that is a text or is not there; an empty list is a
-  line that cites nothing. Any other answer refuses the call, and the refusal names the function, what it
-  answered, the document or the line it was asked of, and what it answers:
+  `call.rs`). `entity` answers a text, or `undefined` or `null` to pass the document over. `extract` answers a
+  list of records, each with a `path` that is a text and a `title` that is a text or is not there; an empty
+  list is a line that cites nothing. Any other answer refuses the call, and the refusal names the function,
+  what it answered, the document or the line it was asked of, and what it answers:
 
   ```
-  eess-native declined rule "tableErAgree()" (value-not-data): tableErAgree()'s `entity` answered null for the document bad-extra-attribute.md. It answers a text, the name of the entity the document describes, or `undefined` to pass the document over. An answer of another kind is not read as none, since the call would pass without what it was asked of: correct the function.
+  eess-native declined rule "tableErAgree()" (value-not-data): tableErAgree()'s `entity` answered the number 5 for the document bad-extra-attribute.md. It answers a text, the name of the entity the document describes, or `undefined` to pass the document over. An answer of another kind is not read as none, since the call would pass without what it was asked of: correct the function.
   ```
+
+  A line is named by the first document that holds it, its number there and its text
+  (`for line 3 of docs/bad-missing-feature.md ("See …")`): `extract` is asked once for a line's text,
+  wherever it stands. A promise is named as one, with "the function is not awaited: make it synchronous",
+  since an `async` function is the likeliest way to get here.
 
 - **By a reason that was there.** `value-not-data`, "a value in the plan that is not data" in the closed list
   of [ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 5:
   the reason this crate already refuses a function with no host by. No reason was added. The `eess-py`
-  branch has a reason of its own for an author's function that answers no data; when that branch is merged,
-  these two refusals take it.
+  branch has a reason of its own for an author's function that answers no data. Decided for this fix:
+  `value-not-data` stands until that reason is on `main`; the release that renames it says so, since a
+  caller may match on the name.
 - **At every door.** The four functions read the answers through the same code, so `tableErAgree` and
-  `scenarioCitationsResolve` throw the refusal whether they report or hand their findings back, and
+  `scenarioCitationsResolve` throw the refusal whether they report, warn or hand their findings back, and
   `tableErStats` and `scenarioCitationStats` throw it too. No receipt is made.
-- **The host says what the function answered** (`written` in `glue.ts`). `undefined` is still `null`. A value
-  JSON would write as `null`, leave out or refuse is named, with the names eess-md's call back uses:
-  `{ $null }`, `{ $number }` for `NaN` and the infinities, `{ $bigint }`, `{ $opaque }` for a function or a
-  symbol. A record's member that is `undefined` is left out, which is how stock's spread of the record reads
-  it. Nothing deeper than a list of records and their members is written, which also ends a value that holds
-  itself.
+- **The host says what the function answered** (`written` in `glue.ts`), for every function of the caller's,
+  those of gherkin↔ts too.
+  - It first reads the answer as `JSON.stringify` read it up to 1.0.5 (`asJson`): an object with a `toJSON`
+    is what that answers, and a `String`, `Number` or `Boolean` object is its primitive. The first writing
+    of this fix did not, and walked such an object's own members: `include` answering `new Boolean(true)`
+    reached gherkin↔ts's reader as a record, which it reads as false, and a finding that 1.0.5 and stock
+    both report was gone. Review found it; six tests hold it now.
+  - `undefined` is `null`, as it was. `null` is `{ $null: true }`. This is the other way round from
+    eess-md's host, which sends `undefined` tagged and `null` bare: this wire keeps `undefined` bare, as 1.0
+    sent it and as a host whose "none" is `null` sends it. A host written "as eess-md's" would send
+    `{ $undefined: true }`, which this engine reads as an object, and refuses.
+  - `{ $number }` for `NaN` and the infinities, `{ $bigint }`, `{ $opaque }` for a function or a symbol,
+    `{ $deep }` for what is nested deeper than a list of records and their members (which also ends a value
+    that holds itself): eess-md's host's names for the same values. `{ $opaque: 'promise' }` for a thenable
+    is new here.
+  - A name is a record of that one member, as the kernel's reader has it, so a citation
+    `{ path, $null: true }` is a citation. An `entity` that answers the object `{ $null: true }` itself is
+    read as `null`.
+  - A record's member that is `undefined` is left out, which is how stock's spread of the record reads it.
+    Only a record's own members are read, so a citation whose `path` is a getter of its class has "no
+    `path` of its own".
 - **An `extract` that is no function is refused** (`rule-kind-not-ported`, as `entity` already was), with
-  what it is. `null` and `undefined` are the option left out, as stock's `??` reads them.
+  what it is. `null` and `undefined` are the option left out, as stock's `??` reads them. `extract: NaN` and
+  `extract: Symbol()` were refused before this fix, by `value-not-data`, where the arguments are written:
+  that path is older and is left as it is.
 
 ### What was decided, form by form
 
 Stock is the measure of what "none" means; where stock itself did not fail, the option's type is.
 
-| answer                                              | stock              | now              | why                                                                                                   |
-| --------------------------------------------------- | ------------------ | ---------------- | ----------------------------------------------------------------------------------------------------- |
-| `entity`: `undefined`                               | passed over        | passed over      | the option's own words                                                                                |
-| `entity`: `null`                                    | a finding          | refused          | not "none" in stock, nor in the type (`string \| undefined`)                                          |
-| `entity`: a number, a list, an object, a function   | a finding          | refused          | stock's finding named `'[object Object]'`: a refusal says what is wrong                               |
-| `entity`: `''`                                      | a finding          | the same finding | a text                                                                                                |
-| `extract`: `[]`, `[{ path, title: undefined }]`     | read               | read             | the type                                                                                              |
-| `extract`: no list, or a citation that is no record | `TypeError`        | refused          | both fail the call; the refusal names the line                                                        |
-| `extract`: a `title` that is no text                | looked for as text | refused          | the type; read as text it names a scenario no file has                                                |
-| `extract`: `''`                                     | **no citation**    | **refused**      | on purpose: a text is no list, and "an empty text" as none would be the one kind read by its content  |
-| `extract`: a `Set`, a generator                     | **iterated**       | **refused**      | on purpose: the type is an array; 1.0.5 read them as no citation, so no caller of 1.0 loses a reading |
-| `extract: null` (the option)                        | the default        | the default      | stock's `??`                                                                                          |
-| `extract: 5`, `'x'`, `{}`, `false` (the option)     | `TypeError`        | refused          | both fail the call                                                                                    |
+| answer                                                 | stock              | now              | why                                                                                                   |
+| ------------------------------------------------------ | ------------------ | ---------------- | ----------------------------------------------------------------------------------------------------- |
+| `entity`: `undefined`                                  | passed over        | passed over      | the option's own words                                                                                |
+| `entity`: `null`, the document has no diagram          | passed over        | passed over      | nothing to compare; green and right in every version                                                  |
+| `entity`: `null`, the document has a diagram           | **a finding**      | **passed over**  | on purpose, a decided answer of this record: see below                                                |
+| `entity`: a number, a list, an object, a function      | a finding          | refused          | stock's finding named `'[object Object]'`: a refusal says what is wrong                               |
+| `entity`: a promise                                    | a finding          | refused          | named as a promise                                                                                    |
+| `entity`: `''`                                         | a finding          | the same finding | a text                                                                                                |
+| `entity`: a `String` object, an object with a `toJSON` | a finding          | read             | what `JSON.stringify` wrote of it, which 1.0.5 read                                                   |
+| `extract`: `[]`, `[{ path, title: undefined }]`        | read               | read             | the type                                                                                              |
+| `extract`: `null`, `undefined`                         | `TypeError`        | refused          | stock threw; its "none" is `[]`                                                                       |
+| `extract`: no list, or a citation that is no record    | `TypeError`        | refused          | both fail the call; the refusal names the line                                                        |
+| `extract`: a list with a hole                          | `TypeError`        | refused          | 1.0.5 read the list without the hole                                                                  |
+| `extract`: a `title` that is no text                   | looked for as text | refused          | the type; read as text it names a scenario no file has                                                |
+| `extract`: a `path` that is a `String` object          | read               | read             | as `JSON.stringify` wrote it                                                                          |
+| `extract`: `''`                                        | **no citation**    | **refused**      | on purpose: a text is no list, and "an empty text" as none would be the one kind read by its content  |
+| `extract`: a `Set`, a generator                        | **iterated**       | **refused**      | on purpose: the type is an array; 1.0.5 read them as no citation, so no caller of 1.0 loses a reading |
+| `extract: null` (the option)                           | the default        | the default      | stock's `??`                                                                                          |
+| `extract: 5`, `'x'`, `{}`, `false` (the option)        | `TypeError`        | refused          | both fail the call                                                                                    |
 
-Two rows differ from stock on purpose and can turn a call that stock passed into a refusal: `extract`
+**`entity` answering `null` is none, as `undefined` is.** Decided 2026-12-26, after review. It is what
+`m && m[1]` answers for a document with no heading. For a document with no diagram every released version and
+stock passed it over, green and right. Python's `None` arrives as `null` and is none. And it opens no risk
+`undefined` does not already have. Where the document has a diagram stock reported
+`erDiagram does not declare entity 'null'`: that was JavaScript writing the value into a message, not a
+judgement of the document, and this one form now differs from stock on purpose. No recorded case holds it
+(below), so no `decided.json` is written: this paragraph is the decision.
+
+Two more rows differ from stock on purpose and can turn a call that stock passed into a refusal: `extract`
 answering `''`, and `extract` answering an iterable that is no array. Under 1.0.5 both already read as no
-citation, so the first is a caller who was green and is now refused; the changeset says so.
+citation.
+
+**What 1.0.5 read and this refuses** is every bold row of the Symptom tables but that of `entity` answering `null`, wherever the function answered
+so, also for a document or a line with nothing to find: an `extract` that answers `null` for a line without a
+citation was green and right in 1.0.5 (stock threw), and throws now. The changeset lists each with what to
+write instead.
 
 For `entity`, a refusal stands where stock made a finding. Both fail the run. The finding is not
 reproduced because its text came from JavaScript's writing of the value (`'[object Object]'`,
@@ -156,15 +198,22 @@ know a caller's function only by its exact text (`KNOWN_FUNCTIONS` in
 `native/crates/eess-crossvalidate-native/tests/function_cases.rs`). So no recorded answer changes, and no
 decided answer is written.
 
+`native/code-quality/baseline.json`: this crate's duplicated lines are lowered to what the ratchet counts
+now, as it asks when a count falls. What `main` counted before this change was not measured.
+
 ## Verification
 
 - [x] Red test written first, through the public functions:
-      `packages/crossvalidate/tests/an-answer-of-another-kind.test.ts`, 74 of 80 red on `main`, 80 green now.
+      `packages/crossvalidate/tests/an-answer-of-another-kind.test.ts`. Its first 80 tests: 74 red on `main`.
+      After review 123 tests, 21 of them red on the first writing of this fix, all green now.
 - [x] The engine's own tests, in `call.rs`: `an_entity_of_another_kind_refuses_the_call`,
       `an_extract_of_another_kind_refuses_the_call`, `an_extract_that_is_no_function_refuses_the_call`,
-      `a_long_line_is_named_by_its_start`.
-- [x] What stays: `undefined` passes a document over, `[]` cites nothing, a `title` that is `undefined` is a
-      citation of the file, `extract: null` is the default. Each has a test.
+      `a_citation_with_a_member_named_as_a_tag_is_a_citation`, `a_line_is_named_by_its_place_and_its_text`.
+- [x] What stays: `undefined` and `null` pass a document over, `[]` cites nothing, a `title` that is
+      `undefined` is a citation of the file, `extract: null` is the default. Each has a test.
+- [x] The three functions of gherkin↔ts are handed a `Boolean` or `String` object and an object with a
+      `toJSON` as before: six tests, each the same findings as `true` or the plain record.
+- [x] Each refused answer is refused where the preset warns (`report: 'warn'`), too.
 - [x] The package's other tests are unchanged and green.
 - [ ] deferred→[bug 1041](../1041-gherkin-ts-reads-an-answer-of-another-kind-as-none.md): the same reading
       in the three functions of gherkin↔ts (`extract`, `include`, `isExempt`), measured there. It needs a
