@@ -1419,7 +1419,8 @@ clause 7): a path replaced, appended to or inserted into, one changed through `g
 A set's `rules.json` may name, in `rewritten_at_run_time`, the files of its fixture that change at run time what an import means, each by its
 path under `fixture/` with what it does. The recorder runs every import of a fixture by Python, compares each with the reading, and stops where Python did otherwise than the
 evaluator reads (a call that imports by name is run as the file writes it, its name, package, `fromlist` and level in their own
-text, so that Python and not the evaluator says what it imports); but where such a file makes the import, is found as it, lies over it or over the importing file, or is one Python ran
+text, so that Python and not the evaluator says what it imports; and what the call loads of the project beside the modules that its rows name,
+once those have been imported by their names, stops the recording too: a reading that names too little of a call); but where such a file makes the import, is found as it, lies over it or over the importing file, or is one Python ran
 for it, the difference is what that file does, and it is counted as excused. An import Python ran as it is read is counted as any other.
 A name that is no file of the fixture, and one that no difference on any Python of the recording has alone on its way, stop it: an
 entry is needed only where, without it, a difference would have no named file to excuse it. `cases.json` holds,
