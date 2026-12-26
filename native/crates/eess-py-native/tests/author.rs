@@ -545,7 +545,7 @@ fn a_selection_is_made_by_an_authors_predicate_too() {
     let one = select(&|_, name| json!(name == "one"));
     assert_eq!(
         one["elements"],
-        json!([{ "element": "one", "file": "app/a.py", "line": 1 }]),
+        json!([{ "element": "one", "file": app.0.join("app/a.py").to_string_lossy(), "line": 1 }]),
         "{one}"
     );
     let unknown = select(&|_, name| {
