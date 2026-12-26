@@ -22,6 +22,8 @@ One rule, `modules(p).should().not_import(modules_named("sqlite3"))`, on a new h
 
 Each of those files had been parsed for its facts already.
 
+Measured again 2026-12-26 by [spike 1027](../spikes/1027-where-the-time-and-the-memory-of-eess-pys-rules-go.md), at cf772243, with a timer on every parse whoever asked it: 8,036 parses of Django's 2,922 texts, 5,114 beyond the facts' own, about 3.2 s of the 6.0 s that the first rule about imports judges for (8.0 s with the read); on pydantic 672 beyond 463, about 0.5 of 0.9 s. That count is of every asker, so it is the most this bug's cure removes, not what it removes.
+
 ## Root cause
 
 `bindings::binds_on_every_way` and `bindings::always_binds` read the statements of a module's body, which its facts do not hold,
