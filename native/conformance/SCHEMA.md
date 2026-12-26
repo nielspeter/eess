@@ -1276,7 +1276,16 @@ which needs no hint, but for a `staticmethod`'s; its options: `ignoreStarArgs`, 
 the conditions judged), `leftOut`, and the kernel's outcome for the rule's shape (`kernel`: `zero-loaded: …` with what the walk left out,
 `zero-examined: …` with the first filter that leaves no subject, of how many, and what to correct, the `expect*` declarations,
 a rule that asserts nothing and why, `dead-glob: …` for a
-selector and `dead-exclusion: …` for a glob that leaves nothing out, each with its diagnosis). An import names the module it
+selector and `dead-exclusion: …` for a glob that leaves nothing out, each with its diagnosis, and `selector-fault: …` for a
+rule of absence whose selector is at fault, with how the rule writes it and why). `notExist`, on every subject, finds each
+element the filters select, by what a reader finds on its line (a handler as `except …`, a call as `f()`); a rule whose
+every condition it is asserts cardinality, as the family's rules of absence do, so one that selects nothing is green, with
+no finding of the kernel's, where its globs name what is not there (a misspelt segment reads the same, and passes) or what holds no Python, and red
+by the kernel's finding of a broken selector, whatever it declares, where one of them that selects can never match by its
+text (a leading `/`, a `../`, a `./` after the first), matches Python that the project or the walk leaves out, or is written
+otherwise than a glob is read to match files that are there (a folder's name, a module's name, `\` for `/`, a path from the
+working directory, a `*` over a name that starts with a dot), and where a filter's text is a selecting
+glob's own, a leading `./` apart; whether one glob covers another otherwise is not asked (bug 1046) (plan 0686, task 94). An import names the module it
 resolves to and, for `from m import x`, its submodule `m.x` where there is one, never the parents it
 runs; one for type checking alone, one in a function and one under `try: … except ImportError` are
 imports, and `from __future__` is none. `notImport` forbids what a target names; `onlyImport` allows an
@@ -1419,11 +1428,13 @@ clause 7): a path replaced, appended to or inserted into, one changed through `g
 A set's `rules.json` may name, in `rewritten_at_run_time`, the files of its fixture that change at run time what an import means, each by its
 path under `fixture/` with what it does. The recorder runs every import of a fixture by Python, compares each with the reading, and stops where Python did otherwise than the
 evaluator reads (a call that imports by name is run as the file writes it, its name, package, `fromlist` and level in their own
-text, so that Python and not the evaluator says what it imports); but where such a file makes the import, is found as it, lies over it or over the importing file, or is one Python ran
+text, so that Python and not the evaluator says what it imports; and what the call loads beside the modules that its rows name, whoever owns it but the standard library, whose own loading as a
+call runs is no import of the call,
+once those have been imported by their names, stops the recording too: a reading that names too little of a call); but where such a file makes the import, is found as it, lies over it or over the importing file, or is one Python ran
 for it, the difference is what that file does, and it is counted as excused. An import Python ran as it is read is counted as any other.
 A name that is no file of the fixture, and one that no difference on any Python of the recording has alone on its way, stop it: an
 entry is needed only where, without it, a difference would have no named file to excuse it. `cases.json` holds,
-in `compared`, for each Python: the imports that `bound` a module or `raised` as read, those `skipped`, and those `excused`.
+in `compared`, for each Python: the imports that `bound` a module or `raised` as read, those `skipped`, those `excused`, and the `calls` by name that were asked what they load beside what their rows name (a set whose rows have such calls and that asks none stops).
 
 An import is resolved under every order of the roots that loads its own file as the module it is (the
 host sends the roots in one order, and a runner may put any first): one answer is the answer, two

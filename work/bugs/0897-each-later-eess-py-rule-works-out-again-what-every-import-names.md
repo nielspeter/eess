@@ -21,6 +21,8 @@ import names, though the project, its environment and its runs are the same:
 | pydantic | 6,774                           | 0.33 to 0.40 s      |
 | fastapi  | 5,788                           | 0.38 to 0.44 s      |
 
+Measured again 2026-12-26 by [spike 1027](../spikes/1027-where-the-time-and-the-memory-of-eess-pys-rules-go.md), at cf772243, by timers in an example: a later import rule on Django 0.89 to 1.06 s, 0.70 to 0.74 s of it what the imports name (19,427 worked out again); a later cycle rule 1.5 s, 0.93 to 0.98 s of it the same (29,967).
+
 ## Root cause
 
 `Modules::readings` is kept nowhere. What it asks of the disk, of the resolver and of each module's place is kept
@@ -39,3 +41,4 @@ function that works a reading out is to be given what has no such field, and the
 - [ ] A test counts the readings worked out by a second rule on one handle: none.
 - [ ] The kept law of `random_rules.py` green, and red with a rule's own names left in a kept answer.
 - [ ] What the memo weighs counted with the read.
+- [ ] A second cycle rule on Django measured again: what is left of the 1.5 s is the graph of cycles built again for each condition, and whether it is kept is decided on that figure ([spike 1027](../spikes/1027-where-the-time-and-the-memory-of-eess-pys-rules-go.md)).

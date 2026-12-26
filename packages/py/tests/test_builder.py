@@ -181,6 +181,7 @@ def recorded_plans() -> list[tuple[str, dict[str, Any]]]:
 NOT_OFFERED, NO_SIGNATURE, NEVER_WRITTEN = AttributeError, TypeError, ValueError
 #: What the engine refuses, does not judge, or reads as asserting nothing: the builder's types keep an author out.
 REFUSED: dict[str, tuple[type[Exception], str, str]] = {
+    "absence: an absence before should": (NOT_OFFERED, "not_exist", "a condition before should()"),
     "calls: no name given": (NO_SIGNATURE, "not_call", "not_call() with no name"),
     "calls: a condition of another subject": (NOT_OFFERED, "not_read", "a condition of references(), on calls()"),
     "comments: a reason asked of what is no comment": (NOT_OFFERED, "have_a_reason", "a condition of comments(), on modules()"),

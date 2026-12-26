@@ -64,13 +64,13 @@ own_path, meant = load("own_path"), load("names")
 # eess-py's own steps judged so far, on the subjects they are judged on (plan 0686, tasks 30 and 33 to 41).
 JUDGED = {
     "functions": {"resideIn", "doNotResideIn", "arePublic", "areMethods", "areAsync", "haveDecorator",
-                  "haveTypeHints", "notHaveTypeHints", "expectMissing"},
-    "calls": {"resideIn", "doNotResideIn", "call", "notCall", "expectMissing"},
-    "references": {"resideIn", "doNotResideIn", "notRead", "expectMissing"},
-    "modules": {"resideIn", "doNotResideIn", "notImport", "onlyImport", "beFreeOfCycles", "expectMissing"},
-    "variables": {"resideIn", "doNotResideIn", "arePublic", "areClassFields", "haveTypeHints", "notHaveTypeHints"},
-    "exceptHandlers": {"resideIn", "doNotResideIn", "catchBroadly", "notBeSilent"},
-    "comments": {"resideIn", "doNotResideIn", "areTypeIgnores", "haveAReason"},
+                  "haveTypeHints", "notHaveTypeHints", "expectMissing", "notExist"},
+    "calls": {"resideIn", "doNotResideIn", "call", "notCall", "expectMissing", "notExist"},
+    "references": {"resideIn", "doNotResideIn", "notRead", "expectMissing", "notExist"},
+    "modules": {"resideIn", "doNotResideIn", "notImport", "onlyImport", "beFreeOfCycles", "expectMissing", "notExist"},
+    "variables": {"resideIn", "doNotResideIn", "arePublic", "areClassFields", "haveTypeHints", "notHaveTypeHints", "notExist"},
+    "exceptHandlers": {"resideIn", "doNotResideIn", "catchBroadly", "notBeSilent", "notExist"},
+    "comments": {"resideIn", "doNotResideIn", "areTypeIgnores", "haveAReason", "notExist"},
 }
 # The steps that ask for what a module defines, by its name.
 DEFINED = ("call", "haveDecorator", "notCall", "notRead")
@@ -171,16 +171,71 @@ def environment_for(python: str, names) -> dict:
 
 
 def glob_regex(glob: str, dot: bool = False) -> re.Pattern:
-    """A glob as picomatch reads one: `**` any number of whole folders, `*` and `?` within one name,
-    neither matching a name that starts with a dot but with `dot`; `{a,b}` alternatives."""
+    """A glob as picomatch reads one: a leading `./` stripped; `**` any number of whole folders, `*` and `?` within one
+    name, neither matching a name that starts with a dot but with `dot`; `{a,b}` alternatives, each a glob; a backslash
+    before a character, that character; `[…]` one character of a class, `[^…]` one that is none of it (`[!…]` is a class that holds `!`); `!(a|b)` a name that is none of
+    the alternatives, and `@(…)`, `+(…)`, `*(…)`, `?(…)` one, some, any number or at most one of them."""
+    return re.compile(glob_body(glob.removeprefix("./"), dot, True, True) + r"\Z")
+
+
+def closing(glob: str, at: int, opens: str, closes: str) -> int:
+    """Where the bracket that opens at `at` closes, those inside it counted; -1 where it does not."""
+    depth, i = 0, at
+    while i < len(glob):
+        if glob[i] == "\\":
+            i += 1
+        elif glob[i] == opens:
+            depth += 1
+        elif glob[i] == closes:
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return -1
+
+
+def alternatives(text: str, between: str) -> list:
+    """`text` split at each `between` that no bracket holds."""
+    out, depth, last, i = [], 0, 0, 0
+    while i < len(text):
+        if text[i] == "\\":
+            i += 1
+        elif text[i] in "({":
+            depth += 1
+        elif text[i] in ")}":
+            depth -= 1
+        elif text[i] == between and depth == 0:
+            out.append(text[last:i])
+            last = i + 1
+        i += 1
+    return [*out, text[last:]]
+
+
+def glob_body(glob: str, dot: bool, start: bool, whole: bool) -> str:
+    """The regular expression of a glob, or of a part of one: `start`, where the part begins a name; `whole`, where nothing
+    follows it."""
     out, i = "", 0
     name = r"(?!\.{1,2}(?:/|\Z))" if dot else r"(?!\.)"
     while i < len(glob):
         c = glob[i]
-        if glob.startswith("**/", i):
+        begins = (start and i == 0) or (i > 0 and glob[i - 1] == "/")
+        group = closing(glob, i + 1, "(", ")") if c in "!@+*?" and glob.startswith("(", i + 1) else -1
+        if c == "\\" and i + 1 < len(glob):
+            out += re.escape(glob[i + 1])
+            i += 2
+        elif group != -1:
+            any_of = "(?:" + "|".join(glob_body(each, dot, begins, False) for each in alternatives(glob[i + 2:group], "|")) + ")"
+            if c == "!":
+                # A name that is none of them, with what follows it: what follows is read again after it.
+                after = glob_body(glob[group + 1:], dot, False, whole) + r"\Z" if whole else r"(?=/|\Z)"
+                out += f"(?:(?!{any_of}{after}){name if begins else ''}[^/]*?)"
+            else:
+                out += any_of + {"@": "", "+": "+", "*": "*", "?": "?"}[c]
+            i = group + 1
+        elif glob.startswith("**/", i):
             out += rf"(?:{name}[^/]*/)*"
             i += 3
-        elif glob.startswith("/**", i) and i + 3 == len(glob):
+        elif glob.startswith("/**", i) and i + 3 == len(glob) and whole:
             out += rf"(?:/{name}[^/]*)*"
             i += 3
         elif glob.startswith("**", i):
@@ -188,25 +243,40 @@ def glob_regex(glob: str, dot: bool = False) -> re.Pattern:
             i += 2
         elif c == "*":
             # A `*` that begins a name never matches one that starts with a dot.
-            out += rf"{name}[^/]*" if i == 0 or glob[i - 1] == "/" else r"[^/]*"
+            out += rf"{name}[^/]*" if begins else r"[^/]*"
             i += 1
         elif c == "?":
             out += r"[^/]"
             i += 1
-        elif c == "{":
-            end = glob.index("}", i)
-            out += "(?:" + "|".join(re.escape(a) for a in glob[i + 1:end].split(",")) + ")"
+        elif c == "[" and glob.find("]", i + 2) != -1:
+            end = glob.find("]", i + 2)
+            held = glob[i + 1:end]
+            # `^` negates. `!` does not: picomatch negates by it only under `posix`, which eess never passes, so it is one of the
+            # class's characters, otherwise than `fnmatch` reads it (bug 1047).
+            none_of, held = held[0] == "^", held[1:] if held[0] == "^" else held
+            out += "(?!/)[" + ("^" if none_of else "") + re.sub(r"([\\\[\]^])", r"\\\1", held) + "]"
+            i = end + 1
+        elif c == "{" and closing(glob, i, "{", "}") != -1 and len(alternatives(glob[i + 1:closing(glob, i, "{", "}")], ",")) > 1:
+            end = closing(glob, i, "{", "}")
+            out += "(?:" + "|".join(glob_body(each, dot, begins, False) for each in alternatives(glob[i + 1:end], ",")) + ")"
             i = end + 1
         else:
             out += re.escape(c)
             i += 1
-    return re.compile(out + r"\Z")
+    return out
+
+
+def negation(written: str) -> tuple:
+    """A glob without the `!`s that negate it, and whether an odd number does: `!(` opens a group, and negates nothing."""
+    negated = False
+    while written.startswith("!") and not written.startswith("!("):
+        written, negated = written[1:], not negated
+    return written, negated
 
 
 def matches(glob: str, path: str) -> bool:
-    if glob.startswith("!"):
-        return not glob_regex(glob[1:]).match(path)
-    return bool(glob_regex(glob).match(path))
+    glob, negated = negation(glob)
+    return bool(glob_regex(glob).match(path)) != negated
 
 
 def leave_out(folder: pathlib.Path, name: str):
@@ -714,6 +784,7 @@ FIXES = {
     "notRead": "Remove the use, or move what needs it to a module the rule does not select.",
     "beFreeOfCycles": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`.",
     "beFreeOfCycles, deferred": "Break the cycle: move what its modules share to a module that imports none of them, or import it inside the function that uses it.",
+    "notExist": "Remove it, or change it so that the rule's filters no longer select it.",
 }
 # A silent handler's: a waiver is offered by the rule's id, for one of a rule that has none waives nothing.
 RAISE, NARROW = "Log the exception or raise it again", "catch only the exceptions the code has an answer to"
@@ -3379,6 +3450,25 @@ def plural(n: int) -> str:
 def diagnose(glob: str, root: pathlib.Path, project: dict, files: list, left_out: list, seen: dict) -> str:
     """Why a glob that matches no kept Python file matches none: what it matches of what was not kept, or
     how it is written otherwise than a glob is read."""
+    why = diagnosed(glob, root, project, files, left_out, seen)
+    return why if isinstance(why, str) else why[0]
+
+
+def is_broken(glob: str, root: pathlib.Path, project: dict, files: list, left_out: list, seen: dict) -> bool:
+    """Whether a glob that matches no kept Python file is at fault: what it was written for is there, Python that the
+    project or the walk leaves out or that it is written otherwise than a glob is read to match. One that is not names
+    what is not there, or what holds no Python: what a rule of absence asserts (ADR-018 clause 3; plan 0686, task 94)."""
+    return isinstance(diagnosed(glob, root, project, files, left_out, seen), str)
+
+
+def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_out: list, seen: dict):
+    """`diagnose`'s words: alone where the glob is at fault (`is_broken`), in a tuple where it names what is not there."""
+    base = project.get("root", ".").rstrip("/")
+    # What its text alone settles comes first (bug 1025): but a glob written whole, from a root given whole, is a path under
+    # the root, and what is wrong with it is asked of the rest.
+    problem = None if glob.startswith("/") and glob.startswith(base + "/") else text_problem(glob)
+    if problem:
+        return problem
     read = glob_regex(glob)
     ignored = sum(bool(read.match(path)) for path in seen["ignored"])
     if ignored:
@@ -3393,10 +3483,13 @@ def diagnose(glob: str, root: pathlib.Path, project: dict, files: list, left_out
         matched = sum(bool(read.match(path)) for path in inside)
         if matched:
             return f"it matches {plural(matched)} in `{at}`, which the walk leaves out: {reason}"
+    slashed = as_separators(glob)
+    if slashed and any(matches(slashed, path) for path in files):
+        return f"a `\\` is an escape in a glob, not a path separator: write '{slashed}'"
     others = [path for path in seen["others"] if read.match(path)]
     if others:
         more = f" and {len(others) - 1} more" if len(others) > 1 else ""
-        return f"it matches no Python file, only others (`{others[0]}`{more})"
+        return (f"it matches no Python file, only others (`{others[0]}`{more})",)
     folder = glob.rstrip("/")
     if folder and any(path.startswith(folder + "/") for path in files):
         return f"it names a folder, and a glob matches files: write '{folder}/**'"
@@ -3404,36 +3497,85 @@ def diagnose(glob: str, root: pathlib.Path, project: dict, files: list, left_out
     for path in files:
         if hidden.match(path):
             return f"`*` and `**` pass over a name that starts with a dot (`{path}`): write that name out"
-    at = project.get("root", ".").rstrip("/")
-    if glob.startswith(at + "/") and any(matches(glob[len(at) + 1:], path) for path in files):
-        return f"a glob is read from the project's root `{at}`: write '{glob[len(at) + 1:]}'"
-    return "no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+    if glob.startswith(base + "/") and any(matches(glob[len(base) + 1:], path) for path in files):
+        return f"a glob is read from the project's root `{base}`: write '{glob[len(base) + 1:]}'"
+    # A file's name is one, though each part of it could be a module's: `legacy.py` is the file that stays gone.
+    if "." in glob and dotted(glob) and not glob.endswith(".py"):
+        path = glob.replace(".", "/")
+        written = f"{path}/**" if any(file.startswith(path + "/") for file in files) else f"{path}.py" if f"{path}.py" in files else None
+        if written:
+            return f"it is a module's name, and a glob is a path from the project's root: write '{written}'"
+    return ("no file under the project's root has such a path: a segment is misspelt, or names what is not there",)
+
+
+def text_problem(glob: str):
+    """Why a glob can never match a path from the project's root, by its text alone, and what to write: a leading `/`, a
+    `../` anywhere, a `./` after the first (picomatch strips a leading one)."""
+    if glob.startswith("/"):
+        return f"a leading `/` can never match a path relative to the project's root: write '{glob.lstrip('/')}'"
+    if glob.startswith("../") or "/../" in glob:
+        return "a `../` segment can never match a path under the project's root: name a folder under it, or change the project's root"
+    if "/./" in glob:
+        return f"a `./` segment after the first can never match a path: write '{re.sub(r'/(?:[.]/)+', '/', glob)}'"
+    return None
+
+
+def as_separators(glob: str):
+    """A glob with each `\\` that escapes nothing a glob reads written as `/`; none where it holds no such `\\`."""
+    out, i, any_ = "", 0, False
+    while i < len(glob):
+        c, after = glob[i], glob[i + 1:i + 2]
+        if c == "\\" and after and after in "[](){}!@+|\\ -^":
+            out, i = out + c + after, i + 1
+        elif c == "\\" and after:
+            out, any_ = out + "/", True
+        else:
+            out += c
+        i += 1
+    return out if any_ else None
+
+
+def leaves_out_all(rule):
+    """The filter that leaves out all that a selecting glob of the rule selects, as the rule writes it, with what it leaves out:
+    an exclusion whose text is the selecting glob's own, a leading `./` apart (ADR-018: what resolves to everything is a
+    finding). Whether one glob covers another otherwise is not asked (bug 1046)."""
+    selecting, excluding = [], []
+    for name, args in rule["steps"]:
+        if name in ("resideIn", "doNotResideIn"):
+            glob, negated = negation(args[0])
+            (selecting if (name == "resideIn") != negated else excluding).append((glob.removeprefix("./"), f"{name}('{args[0]}')"))
+    for glob, site in excluding:
+        for selects, selector in selecting:
+            if glob == selects:
+                return f"{site}: it leaves out every file that {selector} selects"
+    return None
 
 
 def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict):
     """The kernel's finding for each glob that leaves nothing out, and the diagnosis of those that select
-    nothing."""
-    selecting, excluding = [], []
+    nothing; and of the first of those that is at fault, how the rule writes it and why (`is_broken`)."""
+    selecting, excluding, broken = [], [], []
     if not files:
-        return selecting, excluding
+        return selecting, excluding, None
     project = rule["project"]
     for name, args in rule["steps"]:
         if name not in ("resideIn", "doNotResideIn"):
             continue
-        glob = args[0].lstrip("!")
+        glob, negated = negation(args[0])
         if any(matches(glob, path) for path in files):
             continue
         why = diagnose(glob, root, project, files, left_out, seen)
-        negated = (len(args[0]) - len(glob)) % 2 == 1
         if (name == "resideIn") != negated:
             selecting.append(f"{name}('{args[0]}') matches no file: {why}")
+            if is_broken(glob, root, project, files, left_out, seen):
+                broken.append(f"{name}('{args[0]}'): {why}")
         else:
             excluding.append(f"{name}('{args[0]}') matches no file, so it leaves nothing out — {why}")
     for glob in project.get("ignore", []):
         if not any(matches(glob, path) for path in files + seen["ignored"]):
             why = diagnose(glob, root, project, files, left_out, seen)
             excluding.append(f"project({{ ignore }}) glob '{glob}' matches no file, so it leaves nothing out — {why}")
-    return selecting, excluding
+    return selecting, excluding, (broken or [None])[0]
 
 
 def admitted_path(rule, path: str) -> bool:
@@ -3538,8 +3680,11 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                     "message": f"whether a decorator of `{element['qualname']}` is {' or '.join(f'`{a}`' for a in asked)} is not known: {holds}"})
     outcome, findings, examined = [], [], len(selected)
     source_empty = not files
-    selecting, excluding = dead_globs(rule, root, files, left_out, seen)
+    selecting, excluding, broken = dead_globs(rule, root, files, left_out, seen)
     asserts_nothing = bool(selected) and rule["expect"] is None and (not conditions or misplaced)
+    # A rule whose every condition is that nothing is selected asserts cardinality, as the family's does (ADR-010): an empty
+    # selection is what it asks for.
+    absence = bool(conditions) and all(name == "notExist" for name, _ in conditions)
     faults = []
     if files and (targets_of(rule) or any(name in DEFINED for name, _ in rule["steps"])):
         faults, open_ = target_faults(rule, imports, fixture, root, files, left_out, seen)
@@ -3565,7 +3710,9 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                             findings.append({"rule": said, "ruleId": rule["id"], "file": file, "element": at["element"], "line": at["line"],
                                              "message": message, **meant, "suggestion": rule["suggestion"] or fix_of(name, rule, deferred)})
                     continue
-                if name in ("notCall", "notRead"):
+                if name == "notExist":
+                    found = [(*not_to_exist(rule["subject"], element, own or file), False)]
+                elif name in ("notCall", "notRead"):
                     named, verb = (written_call(element), "calls") if name == "notCall" else (as_called(element), "uses")
                     held, which = imports.asks(element, str(root / path), own, args, name == "notRead", lacked=True) if element["parts"] else (False, None)
                     message = f"`{which}` is used here, which the rule forbids" if held is True and named == which else f"`{named}` {verb} `{which}`, which the rule forbids" if held is True else f"what `{named}` {verb} is not known: {held}"
@@ -3620,8 +3767,13 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     if examined == 0:
         if source_empty:
             outcome.append("zero-loaded: " + no_python(project, left_out))
+        elif absence and (broken or leaves_out_all(rule)):
+            # It checked no absence: a selector of it is at fault, which outranks what it declares (bug 0460).
+            outcome.append("selector-fault: " + (broken or leaves_out_all(rule)))
         elif rule["expect"] == "expectNonEmpty":
             outcome.append("unmet-expect-non-empty")
+        elif absence:
+            pass
         elif rule["expect"] is None and selecting and not selected:
             outcome.append("dead-glob: " + "; ".join(selecting))
         elif rule["expect"] is None and not counted:
@@ -3633,6 +3785,23 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     outcome += [f"dead-exclusion: {site}" for site in excluding]
     return {"examined": examined, "sourceEmpty": source_empty, "undecided": len(counted), "kernel": outcome,
             "findings": findings, "red": bool(outcome or findings), "leftOut": left_out}
+
+
+def not_to_exist(subject: str, element, module: str) -> tuple:
+    """What `notExist` says of an element the filters select: its name, its line, and that it should not exist, by what a
+    reader finds on that line."""
+    if subject == "modules":
+        name, line, shown = module, 1, module
+    elif subject == "exceptHandlers":
+        name, line, shown = element["within"] or module, element["line"], written_handler(element)
+    elif subject == "comments":
+        name, line, shown = element["text"], element["line"], element["text"]
+    elif subject in ("calls", "references"):
+        name, line = as_called(element), element["line"]
+        shown = written_call(element) if subject == "calls" else name
+    else:
+        name, line, shown = element["qualname"], element.get("first_line", element["line"]), element["qualname"]
+    return name, line, f"`{shown}` should not exist"
 
 
 def kept_nothing(rule, files, root, reads, facts, imports, at_roots) -> str:
@@ -4176,7 +4345,42 @@ def run(own, package, statement, module, name, asname):
     return {"bound": modules, "took": took + ([file for m, file in modules.items() if m.startswith(module + ".")] if name == "*" else []) + ran, "held": held + before}
 
 
-print("\n" + repr([run(*job) for job in asked["jobs"]]))
+def more(own, package, statement, named):
+    # What a call that imports by name loads beside what its reading names: the modules that are there after the call, as the
+    # file writes it, and were not after each module the reading names was imported by its name. What those modules import
+    # themselves is there both times, so what is left is what the call alone asked for.
+    for loaded in set(sys.modules) - keep:
+        del sys.modules[loaded]
+    parent = own if package else own.rpartition(".")[0] if own else ""
+    try:
+        around = own.rpartition(".")[0] if package else parent
+        if around:
+            importlib.import_module(around)
+        for ran in [m for m in sys.modules if package and f"{m}.".startswith(own + ".")]:
+            del sys.modules[ran]
+        if package:
+            sys.modules[own] = importlib.util.module_from_spec(importlib.util.find_spec(own))
+    except BaseException:
+        # Not asked: the module that makes the call does not load here.
+        return None
+    for name in named:
+        try:
+            importlib.import_module(name)
+        except BaseException:
+            pass
+    there = set(sys.modules)
+    inside = {"__name__": own or "__main__", "__package__": parent,
+              "__spec__": machinery.ModuleSpec(own or "x", None, is_package=package)}
+    try:
+        exec(statement, inside)
+    except BaseException:
+        pass
+    return {name: file_of(sys.modules[name]) for name in set(sys.modules) - there if sys.modules.get(name) is not None}
+
+
+# One line, the last: what a module prints as it runs comes before it.
+loaded = [more(*job) for job in asked.get("calls", [])]
+print("\n" + repr(([run(*job) for job in asked["jobs"]], loaded)))
 """
 
 
@@ -4345,7 +4549,7 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
 
     def run(order_reading: tuple) -> tuple:
         order, reading = order_reading
-        jobs, rows = [], []
+        jobs, rows, calls, written_out = [], [], {}, set()
         for file, read in facts.items():
             own, package = module_name(pathlib.Path(file), at_roots)
             if own is None or reading not in project.orders(file, own):
@@ -4353,15 +4557,23 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
             for row in [*read["imports"], *(row for _, row in project.by_name(file, read, own) if row)]:
                 if row["module"] == "__future__" and not row["level"]:
                     continue
+                written_out.update({(file, row["by"])} if "call" in row else ())
                 written = call_as_written(file, row) if "call" in row else as_written({**row, "lazy": False})
                 answer = reading.answer(row, file)
                 if answer["module"] is None or answer["module"].partition(".")[0] == "__main__":
                     continue
                 jobs.append((own, package, written, answer["module"], row["name"], row["asname"]))
                 rows.append((file, row, answer))
+                if "call" in row:
+                    # The rows of one call, with each module they name: the module, and of a `fromlist` its module of each name.
+                    call = calls.setdefault((file, row["by"]), (own, package, call_as_written(file, {**row, "name": None}), set()))
+                    call[3].update({answer["module"]} | ({f"{answer['module']}.{row['name']}"} if row["name"] else set()))
         search = [*map(str, order), *environment["sys_path"]]
-        out = interpreter(python, RAN, repr({"search": search, "jobs": jobs}))
-        return order, reading, rows, jobs, ast.literal_eval(out.strip().splitlines()[-1])
+        asked_of = [(own, package, written, sorted(named)) for own, package, written, named in calls.values()]
+        out = interpreter(python, RAN, repr({"search": search, "jobs": jobs, "calls": asked_of}))
+        every_ran, loaded = ast.literal_eval(out.strip().splitlines()[-1])
+        called = [(file, by, written, each) for ((file, by), (_, _, written, _)), each in zip(calls.items(), loaded, strict=True)]
+        return order, reading, rows, jobs, every_ran, (called, len(written_out))
 
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         runs = list(pool.map(run, zip(orders_of(at_roots), readings)))
@@ -4372,7 +4584,21 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
             else:
                 refused += found
             counted += how_many
-    for order, reading, rows, jobs, every_ran in runs:
+    for order, reading, rows, jobs, every_ran, (called, written_out) in runs:
+        counted["calls written"] += written_out
+        # What a call that imports by name loaded of the project, and no row of it names: the reading says too little of it, which
+        # Python's run of each row alone cannot show (the last review of #454, its N1b).
+        for file, by, written, loaded in called:
+            if loaded is None:
+                continue
+            # Whoever owns it: a module of an installed package that no row names is a miss as one of the project is. But for Python's own:
+            # what the standard library loads for itself as a call runs (a codec, `importlib`'s parts) is no import of the call.
+            unnamed = sorted(name for name, path in loaded.items() if path and project.place(path, False)["owner"] != "stdlib"
+                             and os.path.realpath(path) not in outside and os.path.realpath(file) not in outside)
+            counted["calls"] += 1
+            if unnamed:
+                wrong.append(f"{pathlib.Path(file).relative_to(fixture)}:{by[0]} `{written.splitlines()[-1]}`, the roots "
+                             f"{[str(r.relative_to(fixture)) for r in order]}: Python loads {', '.join(unnamed)} for the call, and no row of it names that")
         for (file, row, answer), (own, _, written, *_), ran in zip(rows, jobs, every_ran, strict=True):
             if "parent" in ran or "other" in ran:
                 counted["skipped"] += 1
@@ -5008,8 +5234,13 @@ def main() -> None:
             if not all(has[what] for what in ("hinted", "bare", "enumerations", "declared")):
                 sys.exit(f"{folder.name} · {minor}: Python has no name of some kind, and so said nothing of it")
         print(f"{folder.name} · {minor}: run by Python as the evaluator reads them, {ran['bound']} imports bound a module, "
-              f"{ran['raised']} raised, {ran['skipped']} skipped; {ran['excused']} that Python ran otherwise are excused: a file that changes itself as it runs is on their way")
-        compared_as[minor] = {key: ran[key] for key in ("bound", "raised", "skipped", "excused")}
+              f"{ran['raised']} raised, {ran['skipped']} skipped; {ran['excused']} that Python ran otherwise are excused: a file that changes itself as it runs is on their way; "
+              f"{ran['calls']} calls by name asked what they load beside what their rows name")
+        compared_as[minor] = {key: ran[key] for key in ("bound", "raised", "skipped", "excused", "calls")}
+        # A fixture that writes a call by name whose module the reading names, and none was asked: the comparison said nothing of them.
+        if ran["calls written"] and not ran["calls"]:
+            sys.exit(f"{folder.name} · {minor}: the fixture writes {ran['calls written']} calls that import by a name written out (each counted under each "
+                     "order of the roots), and none was asked what it loads")
         took_out |= {path for path in rewritten if outside[os.path.realpath(fixture / path)]}
         compared = compared or bool(ran)
         if ran and not ran["bound"]:

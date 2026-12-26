@@ -352,8 +352,20 @@
      }
     },
     {
+     "name": "notExist",
+     "doc": "No function is one of these: each that the filters select is a finding, at its first line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "FunctionsRule"
+      }
+     }
+    },
+    {
      "name": "expectEmpty",
-     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\" (the engine judges it; task 94's `not_exist` is its condition form).",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each.",
      "role": "step",
      "kind": "declaration",
      "params": [],
@@ -626,8 +638,20 @@
      }
     },
     {
+     "name": "notExist",
+     "doc": "No module is one of these: each that the filters select is a finding, at its first line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ModulesRule"
+      }
+     }
+    },
+    {
      "name": "expectEmpty",
-     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\" (the engine judges it; task 94's `not_exist` is its condition form).",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each.",
      "role": "step",
      "kind": "declaration",
      "params": [],
@@ -847,8 +871,20 @@
      }
     },
     {
+     "name": "notExist",
+     "doc": "No call is one of these: each that the filters select is a finding, at its line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "CallsRule"
+      }
+     }
+    },
+    {
      "name": "expectEmpty",
-     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\" (the engine judges it; task 94's `not_exist` is its condition form).",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each.",
      "role": "step",
      "kind": "declaration",
      "params": [],
@@ -1043,8 +1079,20 @@
      }
     },
     {
+     "name": "notExist",
+     "doc": "No use of a name is one of these: each that the filters select is a finding, at its line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ReferencesRule"
+      }
+     }
+    },
+    {
      "name": "expectEmpty",
-     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\" (the engine judges it; task 94's `not_exist` is its condition form).",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each.",
      "role": "step",
      "kind": "declaration",
      "params": [],
@@ -1234,8 +1282,20 @@
      }
     },
     {
+     "name": "notExist",
+     "doc": "No handler is one of these, \"no broad handler here\": each that the filters select is a finding, at its line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ExceptHandlersRule"
+      }
+     }
+    },
+    {
      "name": "expectEmpty",
-     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\" (the engine judges it; task 94's `not_exist` is its condition form).",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each.",
      "role": "step",
      "kind": "declaration",
      "params": [],
@@ -1459,8 +1519,20 @@
      }
     },
     {
+     "name": "notExist",
+     "doc": "No variable is one of these: each that the filters select is a finding, at its line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "VariablesRule"
+      }
+     }
+    },
+    {
      "name": "expectEmpty",
-     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\" (the engine judges it; task 94's `not_exist` is its condition form).",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each.",
      "role": "step",
      "kind": "declaration",
      "params": [],
@@ -1625,8 +1697,20 @@
      }
     },
     {
+     "name": "notExist",
+     "doc": "No comment is one of these, \"no type ignore here\": each that the filters select is a finding, at its line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "CommentsRule"
+      }
+     }
+    },
+    {
      "name": "expectEmpty",
-     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\" (the engine judges it; task 94's `not_exist` is its condition form).",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each.",
      "role": "step",
      "kind": "declaration",
      "params": [],

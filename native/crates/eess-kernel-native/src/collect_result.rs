@@ -42,6 +42,16 @@ pub enum WhyNothing {
         /// What to do where something should have passed: `correct the filter`.
         mend: String,
     },
+    /// A selector of it is broken, so that the absence the rule asserts was never checked: what `cardinalitySelectorFault()`
+    /// answers (ADR-010, bug 0460). Said only of a rule that asserts cardinality, of which it outranks every declaration.
+    Broken {
+        /// The selector, as the rule writes it: `resideIn('src/**')`.
+        origin: String,
+        /// Why it selects nothing, as a clause with no stop.
+        cause: String,
+        /// What to do, a sentence.
+        remedy: String,
+    },
 }
 
 fn is_zero(n: &i64) -> bool {

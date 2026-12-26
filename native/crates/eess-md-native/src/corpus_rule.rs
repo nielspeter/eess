@@ -1228,38 +1228,6 @@ pub fn section_scan(
 
 // ---------------------------------------------------------------- the selector fault
 
-const ESCAPED: &str = "[](){}!@+|\\ -^";
-
-/// `asSeparators`
-fn as_separators(glob: &str) -> Option<(String, bool)> {
-    let chars: Vec<char> = glob.chars().collect();
-    let mut replaced = String::new();
-    let (mut any, mut before_wildcard) = (false, false);
-    let mut i = 0;
-    while i < chars.len() {
-        let c = chars[i];
-        let next = chars.get(i + 1).copied();
-        match next {
-            Some(n) if c == '\\' => {
-                if ESCAPED.contains(n) {
-                    replaced.push(c);
-                    replaced.push(n);
-                    i += 1;
-                } else {
-                    replaced.push('/');
-                    any = true;
-                    if n == '*' || n == '?' {
-                        before_wildcard = true;
-                    }
-                }
-            }
-            _ => replaced.push(c),
-        }
-        i += 1;
-    }
-    any.then_some((replaced, before_wildcard))
-}
-
 /// `mdSelectorFault(globs, corpus)`: per positive selector site, the text fault, the unloaded
 /// fault, the separator fault.
 pub fn selector_fault(sites: &[(String, String)], c: &MdCorpus) -> Option<SelectorFault> {
@@ -1326,7 +1294,9 @@ pub fn selector_fault_over(
             }
         }
         // The separator fault.
-        if let Some((replaced, before_wildcard)) = as_separators(glob) {
+        if let Some((replaced, before_wildcard)) =
+            eess_kernel::glob_syntax::backslashes_as_separators(glob)
+        {
             let mut paths: Vec<&str> = Vec::new();
             for p in loaded.iter().chain(on_disk.iter()) {
                 if !paths.contains(p) {
@@ -1345,7 +1315,8 @@ pub fn selector_fault_over(
                     };
                     return fault(
                         format!(
-                            "a `\\` is an escape in a glob, not a path separator, so it selects no file, while `{replaced}` selects {selected}"
+                            "{}, so it selects no file, while `{replaced}` selects {selected}",
+                            eess_kernel::glob_syntax::BACKSLASH_IS_AN_ESCAPE
                         ),
                         format!("Write the glob as `{replaced}`.{literal}"),
                     );
