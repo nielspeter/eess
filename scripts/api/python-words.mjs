@@ -128,7 +128,7 @@ export const WORDS = new Map([
   ],
   [
     'TerminalBuilder.excluding',
-    'Waives the findings whose element, file or message is one of these texts, or holds one of these patterns (`pattern`), as the kernel matches them (a file by the absolute path a finding names); one that waives nothing is noted, `Unused exclusion`, as in every dialect, unless it is `silent()`.',
+    'Waives the findings whose element, file or message is one of these texts, or holds one of these patterns (`pattern`), as the kernel matches them (a file by the absolute path a finding names); one that waives nothing is noted, `Unused exclusion`, as in every dialect, unless it is `silent()`. To waive what is found in one file, write the end of its path as a pattern, `pattern(r"/docs/index\\.md$")`: a text is the whole of what it waives, and that of a file is its absolute path.',
   ],
   [
     'TerminalBuilder.expectEmpty',
@@ -490,6 +490,133 @@ export const WORDS = new Map([
   ['MdTaskItem', 'A box, `- [ ]`'],
   ['MdTerm', 'A value under a label'],
   ['ParsedCodeBlock', 'A code block, with the verdict of its parser'],
+  ['MdLink.doc', 'The document it is in.'],
+  [
+    'MdLink.urlEnd',
+    "Where the link's address ends in its line's text, counted as `url_start` is; `None` for a link that is HTML.",
+  ],
+  [
+    'MdLink.sectionPath',
+    'The sections that hold this link, outermost first, as `MdTable.section_path` has them: a heading in a list item or a blockquote starts no section, and is never among them.',
+  ],
+  ['MdMention.doc', 'The document it is in.'],
+  ['MdPointer.doc', 'The document it is in.'],
+  ['MdPointer.pathEnd', "Where the path ends in its line's text, counted as `path_start` is."],
+  ['MdSectionElement.doc', 'The document it is in.'],
+  [
+    'MdTaskItem.state',
+    'What the box\'s mark says: `"open"`, `"done"`, or `"unjudged"` for a mark the rule was told nothing of.',
+  ],
+  ['MdTaskItem.doc', 'The document it is in.'],
+  ['MdTerm.doc', 'The document it is in.'],
+  ['MdTerm.line', 'The line the value is on, the first line of the document being 1.'],
+  ['ParsedCodeBlock.doc', 'The document it is in.'],
+  ['ParsedCodeBlock.block', 'The code block: its language, its text and its line.'],
+  [
+    'ParsedCodeBlock.verdict',
+    'What the parser said of the block; `None` where the parser answered nothing for it, which the rule reports.',
+  ],
+  ['MdLinkBlock.line', 'The line the block starts on, the first line of the document being 1.'],
+  ['MdLinkBlock.text', "The block's text, as the document writes it."],
+  ['MdMentionLink.url', 'The address the link writes.'],
+  [
+    'MdMentionLink.text',
+    "The link's whole text, joined as a heading's is, so that it compares with a title: inline code keeps its backticks, an image adds nothing, the ends are trimmed. Not the `text` of an `MdLink`, which drops the backticks.",
+  ],
+  [
+    'MdMentionLink.target',
+    "Where the link leads, as `links()` resolves one, with the rule's own options for resolving.",
+  ],
+  ['MdMentionSpan.start', "Where the match starts in its line's text."],
+  ['MdMentionSpan.end', "Where the match ends in its line's text."],
+  [
+    'MdCodeBlock.lang',
+    'The language its fence names, in the letters the document writes; `None` where it names none.',
+  ],
+  [
+    'ParsedCodeBlockVerdict.outcome',
+    'What the parser said: `"valid"`, `"invalid"`, or `"unrecognised"` for a text it does not take as its language at all.',
+  ],
+  [
+    'ParsedCodeBlockVerdict.message',
+    'What the parser said is wrong; `None` of a block that is valid.',
+  ],
+  [
+    'ParsedCodeBlockVerdict.line',
+    "The line the parser names, the first line of the block's text being 1; `None` where it names none.",
+  ],
+  [
+    'ParsedCodeBlockVerdict.remedy',
+    'What to do about it, as the parser says; `None` of a block that is valid.',
+  ],
+  ['LinkTarget', 'Where a link leads, as one named case (`kind`), each with what is known of it.'],
+  [
+    'LinkTarget.kind',
+    'Which case: `"external"`, an address outside the corpus\'s folder, which is not followed; `"self"`, the linking document; `"document"`, a document of the corpus; `"not-in-corpus"`, a file the corpus did not load; `"directory"`, a folder; `"missing"`, nothing.',
+  ],
+  [
+    'LinkTarget.fragment',
+    "What the link's `#fragment` found in its target; `None` where the address has none, or the case judges none.",
+  ],
+  [
+    'LinkTarget.path',
+    "The file or folder it leads to, from the corpus's root; `None` of the cases that name none.",
+  ],
+  ['LinkTarget.doc', 'The document it leads to, where `kind` is `"document"`.'],
+  [
+    'LinkTarget.reasons',
+    'Why a file that is there is no document of the corpus, every reason that holds: `"not-markdown"`, `"ignored"`, `"outside-roots"`. Where `kind` is `"not-in-corpus"`.',
+  ],
+  ['LinkTarget.tried', 'Every path that was tried, in order, where `kind` is `"missing"`.'],
+  [
+    'FragmentVerdict',
+    "What a link's fragment found in its target: an anchor, none, a text that does not decode, a line past the end, or nothing that could be judged.",
+  ],
+  [
+    'FragmentVerdict.kind',
+    'Which: `"found"`, `"absent"`, `"malformed"`, `"out-of-range"` or `"not-judged"`. Every other field is `None` where its case is another.',
+  ],
+  ['FragmentVerdict.fragment', 'The fragment as the link writes it, without its `#`.'],
+  ['FragmentVerdict.column', "The column that is past its line's end, with that line's length."],
+  ['FragmentVerdict.reason', 'Why the fragment was not judged.'],
+  [
+    'FragmentVerdictUncounted',
+    "An element of HTML and its attribute that the fragment names, and that the renderer's rule does not count as an anchor.",
+  ],
+  ['FragmentVerdictUncounted.element', "The element's name."],
+  ['FragmentVerdictUncounted.attribute', 'The attribute: `id` or `name`.'],
+  ['FragmentVerdictColumn', 'A column past the end of its line.'],
+  ['FragmentVerdictColumn.column', 'The column the fragment names.'],
+  ['FragmentVerdictColumn.length', 'How long the line is.'],
+  [
+    'MdPointer.endLine',
+    'The last line of code it points to: `start_line` where it names one line.',
+  ],
+  ['MdPointer.pathStart', "Where the path starts in the document's text, in characters."],
+  [
+    'MdMentionLink.offset',
+    'Where the mention starts in `text`, in characters. `None` in three cases: the mention begins before the link; it sits in the link\'s title; or the link holds inline HTML or a hard line break, so that no place in `text` is known. `None` never means a place: read it as "not known to start in `text`".',
+  ],
+  ['ArchClass.name', "The class's name, as the diagram writes it."],
+  [
+    'ArchClass.stereotypes',
+    'Its stereotypes, each without its angle brackets: `"service"` of `<<service>>`.',
+  ],
+  ['ArchClass.memberNames', 'The names of its attributes, in the order they are drawn.'],
+  ['ArchClass.methodNames', 'The names of its methods, in the order they are drawn.'],
+  ['ParsedCodeBlockVerdict', 'What a parser said of one code block.'],
+  [
+    'MdDocument.sections',
+    'Its sections, in the order of the document: each heading that starts one, with its level and its line.',
+  ],
+  [
+    'MdDocument.tables',
+    'Its tables, in the order of the document, each with its header, its rows and the sections it stands in.',
+  ],
+  [
+    'MdDocument.codeBlocks',
+    'Its fenced code blocks at any depth, in the order of the document, one in a list item or a blockquote among them, whose `value` has the markers of what holds it taken off.',
+  ],
   ['FieldRegion', 'The sections a value is read in.'],
   ['FieldRegion.section', 'The name of the section: a text exactly, or a `pattern()`.'],
   ['FieldRegion.depth', 'The level of its heading, where only one counts.'],

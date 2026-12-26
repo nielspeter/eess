@@ -11,7 +11,7 @@ import inspect
 import json
 import os
 import re
-from collections.abc import Callable, Mapping, Sequence, Sized
+from collections.abc import Callable, Iterable, Mapping, Sequence, Sized
 from typing import TYPE_CHECKING, Any, Generic, TypeVar, final
 
 from eess._functions import called
@@ -81,6 +81,9 @@ class _Written(InPlan):
     def in_plan(self, writing: Writing) -> dict[str, Any]:
         number = writing.function(self.call)
         writing.roles[number] = f'the {self.kind} "{self.description}"'
+        writing.kinds[number] = self.kind
+        if self.message is not None:
+            writing.each[number] = self.message
         written = {"host": number, "as": self.kind, "description": self.description}
         return written if self.message is None else {**written, "each": self.message}
 
@@ -109,19 +112,19 @@ def each[T](test: Callable[[T], bool], message: str) -> Each[T]:
 
 def define_predicate[T](description: str, test: Callable[[T], bool], /) -> Predicate[T]:
     """A filter of your own, for `.that().satisfy(…)`: `test` is given each element and says whether it is judged. `description`
-    says it in the rule's sentence. Annotate the parameter of `test` with the element the rule is about, or as `Any` to read the
-    fields of one that has none typed yet."""
+    says it in the rule's sentence. Annotate the parameter of `test` with the element the rule is about (`MdLink`, `Function`): a
+    record of what its file writes, whose fields a type checker knows. It raises `CannotJudge("why")` for one it cannot judge."""
     __tracebackhide__ = True
     return Predicate(_Written("predicate", *_described("define_predicate", description, test)))
 
 
 def define_condition[T](description: str, evaluate: Each[T] | Callable[[list[T], ConditionContext], list[Finding]], /) -> Condition[T]:
-    """A condition of your own, for `.should().satisfy(…)`. Where the dialect has `each`, write one that is asked of one element at
-    a time, `define_condition("take no flag", each(takes_no_flag, "takes a flag"))`: such a dialect (eess-py) takes no other yet.
+    """A condition of your own, for `.should().satisfy(…)`. One that judges an element by itself is written with `each`, and is
+    asked of one at a time: `define_condition("take no flag", each(takes_no_flag, "takes a flag"))`. eess-py takes no other yet.
 
-    Elsewhere `evaluate` is given the elements judged and what the rule says of itself (`ConditionContext`), and answers a finding
-    for each that fails: `Finding(rule=context["rule"], element=…, file=…, line=…, message=…)`. The fields of an element may not be
-    typed yet: annotate the elements as `list[Any]` to read them."""
+    One that needs them all at once (two of one name, say) is a function `evaluate`: it is given the elements judged, each a record
+    of what its file writes, and what the rule says of itself (`ConditionContext`), and answers a list with a finding for each that
+    fails: `Finding(rule=context["rule"], element=…, file=…, line=…, message=…)`."""
     __tracebackhide__ = True
     if isinstance(evaluate, Each):
         described, test = _described("define_condition", description, evaluate.test)
@@ -230,7 +233,16 @@ class Takes:
         if callable(value) and self._called and not isinstance(value, InPlan):
             return Function(value)
         given, write = _said(value), None
-        if isinstance(value, str) and self._listed is not None:
+        # What is nearly it, with what to write (plan 0686, task 118): a path where a text stands, a set or a generator where a list
+        # does, and a list where a value does that a function of the dialect's makes of one.
+        of_a_list = next((made for made in (getattr(each, "of_a_list", None) for each in self._value) if isinstance(made, str)), None)
+        if isinstance(value, os.PathLike) and self._text:
+            write = f"`{where}=str(…)`" if where.isidentifier() else "`str(…)` of it"
+        elif self._listed is not None and isinstance(value, Iterable) and not isinstance(value, (str, bytes, Mapping)):
+            write = f"`{where}=[*…]`"
+        elif of_a_list and isinstance(value, (list, tuple, set, frozenset)):
+            write = f"`{of_a_list}`"
+        elif isinstance(value, str) and self._listed is not None:
             given, write = "one text", f"`{where}=[{json.dumps(value, ensure_ascii=False)}]`"
         elif isinstance(value, str) and Pattern in self._value:
             write = f"`{raw_pattern(value)}`"

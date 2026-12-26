@@ -3,7 +3,8 @@
 
 from __future__ import annotations
 
-from typing import Self
+from dataclasses import dataclass
+from typing import Any, Self
 
 from eess import Condition, Pattern, Predicate, Rule
 from eess.internal import Chain
@@ -25,8 +26,27 @@ __all__ = [
 ]
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
 class DiagramClass:
-    """A class drawn in the diagram, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+    """A class drawn in the diagram."""
+
+    name: str
+    """The class's name, as the diagram writes it."""
+    stereotypes: tuple[str, ...]
+    """Its stereotypes, each without its angle brackets: `"service"` of `<<service>>`."""
+    member_names: tuple[str, ...]
+    """The names of its attributes, in the order they are drawn."""
+    method_names: tuple[str, ...]
+    """The names of its methods, in the order they are drawn."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            name=sent["name"],
+            stereotypes=tuple(sent["stereotypes"]),
+            member_names=tuple(sent["memberNames"]),
+            method_names=tuple(sent["methodNames"]),
+        )
 
 
 class ClassesFilters(Chain):

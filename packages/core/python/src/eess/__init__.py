@@ -12,6 +12,7 @@ from eess._builder import and_ as and_
 from eess._builder import not_ as not_
 from eess._builder import or_ as or_
 from eess._builder import silent as silent
+from eess._functions import CannotJudge as CannotJudge
 from eess._refusals import ArchConfigError as ArchConfigError
 from eess._refusals import ArchRuleError as ArchRuleError
 from eess._refusals import EngineFault as EngineFault
@@ -28,11 +29,13 @@ from eess._values import Predicate as Predicate
 from eess._values import SilentExclusion as SilentExclusion
 from eess._values import define_condition as define_condition
 from eess._values import define_predicate as define_predicate
+from eess._values import each as each
 
 __all__ = [
     "ArchConfigError",
     "ArchRuleError",
     "ArchWarning",
+    "CannotJudge",
     "Condition",
     "ConditionContext",
     "EngineFault",
@@ -46,6 +49,7 @@ __all__ = [
     "and_",
     "define_condition",
     "define_predicate",
+    "each",
     "not_",
     "or_",
     "pattern",
@@ -55,5 +59,5 @@ __all__ = [
 ]
 
 # Where an author finds them, and so what a traceback and pytest's summary call them: not the file they are written in.
-for _public in (ArchConfigError, ArchRuleError, EngineFault, Refused, ArchWarning):
+for _public in (ArchConfigError, ArchRuleError, EngineFault, Refused, ArchWarning, CannotJudge):
     _public.__module__ = __name__

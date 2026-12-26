@@ -32,7 +32,6 @@ from eess import rules_of as rules_of
 from eess import rules_test as rules_test
 
 from eess_py._builder import *  # noqa: F403
-from eess_py._builder import __all__ as _built
 from eess_py._elements import Function as Function
 from eess_py._elements import Parameter as Parameter
 from eess_py._environment import EnvironmentNotRead as EnvironmentNotRead
@@ -41,8 +40,57 @@ from eess_py._runtime import CannotJudge as CannotJudge
 from eess_py._runtime import DeclarationContradicted as DeclarationContradicted
 from eess_py._runtime import Receipt as Receipt
 
+# Written out name by name, the builder's first and in its order: a type checker reads no list that is made as this is imported.
 __all__ = [
-    *_built,
+    "Calls",
+    "CallsConditions",
+    "CallsFilters",
+    "CallsRule",
+    "Comments",
+    "CommentsConditions",
+    "CommentsFilters",
+    "CommentsRule",
+    "ExceptHandlers",
+    "ExceptHandlersConditions",
+    "ExceptHandlersFilters",
+    "ExceptHandlersRule",
+    "Functions",
+    "FunctionsConditions",
+    "FunctionsFilters",
+    "FunctionsRule",
+    "Made",
+    "Modules",
+    "ModulesConditions",
+    "ModulesFilters",
+    "ModulesRule",
+    "Pattern",
+    "Project",
+    "References",
+    "ReferencesConditions",
+    "ReferencesFilters",
+    "ReferencesRule",
+    "Rule",
+    "Variables",
+    "VariablesConditions",
+    "VariablesFilters",
+    "VariablesRule",
+    "calls",
+    "comments",
+    "define_condition",
+    "define_predicate",
+    "each",
+    "except_handlers",
+    "files",
+    "functions",
+    "modules",
+    "modules_named",
+    "pattern",
+    "project",
+    "references",
+    "silent",
+    "stdlib",
+    "third_party",
+    "variables",
     "ArchConfigError",
     "ArchRuleError",
     "ArchWarning",
