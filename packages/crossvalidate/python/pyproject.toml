@@ -42,7 +42,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 dependencies = ["eess>=1.0.5,<2", "eess-gherkin>=1.0.1", "eess-md>=1.0.5"]
 classifiers = [
-  "Development Status :: 2 - Pre-Alpha",
+  "Development Status :: 4 - Beta",
   "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
