@@ -8,7 +8,7 @@ use std::sync::Arc;
 use super::{OfItsOwn, listed};
 use crate::bindings::{Binds, is_set_elsewhere, is_symbol};
 use crate::facts::{Binder, Facts, Import, ImportKind, Resolution};
-use crate::imports::{Lacked, held_import, import_of};
+use crate::imports::{Held, Lacked, held_import, import_of};
 use crate::modules::{Modules, Named, Thing, Written, not_read};
 use crate::resolve::{Found, ModuleOrigin, Order, first_name};
 
@@ -118,7 +118,8 @@ pub(super) struct Gap {
     pub of_a_module: bool,
     /// Where nothing holds the module.
     pub lacked: Option<Lacked>,
-    /// Whether the module is one of the project's that is found and not read: it may give any name, whatever is asked for.
+    /// Whether it may give any name, whatever is asked for: the module is one of the project's that is found and not read, or
+    /// what a call imports whose module the source does not say, of which `part` is taken.
     pub unread: bool,
 }
 
@@ -310,7 +311,7 @@ impl Reading<'_, '_, '_> {
         // A name given what a call that imports a module by name returns is the module, as `import m as k` binds it, where
         // the call is such a function for certain and writes the name out (bug 1009); what any other call gives it is what
         // no name says, beside that, as for a name that an import binds and a call gives a value too.
-        let held = self.held(first, &told.held);
+        let (held, doubts) = self.held(first, &told.held);
         let alone = told.held_alone && held.len() == told.held.len();
         let followed = Told {
             opaque: told.opaque && !alone,
@@ -405,6 +406,7 @@ impl Reading<'_, '_, '_> {
                 format!("`{first}` is assigned {given}").into()
             });
         }
+        self.add_doubts(&mut ways, first, &doubts, None);
         ways
     }
 
@@ -435,12 +437,13 @@ impl Reading<'_, '_, '_> {
         ways: &mut Ways,
         module: (&str, bool),
         first: &str,
-    ) -> Vec<String> {
+    ) -> (Vec<String>, Vec<Held>) {
         let held = self.facts.held.iter();
         let held = held.filter(|held| held.name == first);
         let held: Vec<usize> = held.map(|held| held.call).collect();
+        let (held, doubts) = self.held(first, &held);
         let mut names = Vec::new();
-        for import in &self.held(first, &held) {
+        for import in &held {
             let resolution = self.modules.resolve_in_it(module, import, self.order);
             let Some(from) = resolution.module else {
                 continue;
@@ -451,14 +454,65 @@ impl Reading<'_, '_, '_> {
             ways.add(To::Dotted(name.clone()), Stand::SURE, None);
             names.push(name);
         }
-        names
+        (names, doubts)
     }
 
-    /// The import that each call makes whose value `first` is given and that imports a module by a name written out
-    /// ([`imports::held_import`]).
-    fn held(&self, first: &str, calls: &[usize]) -> Vec<Import> {
-        let import = |at: &usize| held_import(*at, first, self.facts, self.file, self.modules);
-        calls.iter().filter_map(import).collect()
+    /// The import that each call makes whose value `first` is given and that imports a module by a name written out, for
+    /// certain; and what the others say that may ([`imports::held_import`]).
+    fn held(&self, first: &str, calls: &[usize]) -> (Vec<Import>, Vec<Held>) {
+        let held = |at: &usize| held_import(*at, first, self.facts, self.file, self.modules);
+        let (mut imports, mut doubts) = (Vec::new(), Vec::new());
+        for held in calls.iter().flat_map(held) {
+            match held {
+                Held::Import(import) => imports.push(import),
+                doubt => doubts.push(doubt),
+            }
+        }
+        (imports, doubts)
+    }
+
+    /// Adds what a call gives `first` that may import a module by name and is not known to: the module, in doubt, where which
+    /// function the call is of is not known (a `*` import may bind `__import__`), said as for a call of that function itself;
+    /// and that what is taken of the name may be anything, where the call does not write all that Python reads the module
+    /// from, as the import is not known to the rules of imports. `module`: the module whose name it is, where others take it of that.
+    fn add_doubts(
+        &self,
+        ways: &mut Ways,
+        first: &str,
+        doubts: &[Held],
+        module: Option<(&str, bool)>,
+    ) {
+        for doubt in doubts {
+            match doubt {
+                Held::Import(_) => {}
+                Held::Perhaps(import, why) => {
+                    let located = self.modules.located(self.file, import);
+                    let resolution = match module {
+                        Some(module) => self.modules.resolve_in_it(module, import, self.order),
+                        None => self.modules.resolve(self.file, &located, self.order),
+                    };
+                    let Some(found) = resolution.module else {
+                        continue;
+                    };
+                    ways.gaps.extend(self.gaps_of(&located, None));
+                    let to = To::Dotted(named_by(import, found));
+                    if !ways.ways.iter().any(|way| way.to == to) {
+                        ways.add(to, Stand::DOUBTED, Some(&why.as_str().into()));
+                    }
+                }
+                Held::NotKnown(why) => ways.gaps.push(Gap {
+                    module: first.into(),
+                    missing: false,
+                    why: why.as_str().into(),
+                    // It is a module, whichever: what is not known is what is taken of it.
+                    part: None,
+                    last: true,
+                    of_a_module: false,
+                    lacked: None,
+                    unread: true,
+                }),
+            }
+        }
     }
 
     /// Whether every import that binds the name is in a `try` that catches `ImportError`, and so may not bind it.
@@ -714,7 +768,8 @@ impl Reading<'_, '_, '_> {
             names.extend(read.map(|read| read.name.clone()));
         }
         // What calls that import a module by name give it is the module, as the module's own code reads it (bug 1009).
-        names.extend(self.held_of_the_module(&mut ways, module, first));
+        let (held, doubts) = self.held_of_the_module(&mut ways, module, first);
+        names.extend(held);
         // A class or a function of the module's own beside what else binds the name is one of them too.
         if ways.defined && !ways.ways.is_empty() {
             let own = format!("{}.{first}", module.0);
@@ -747,6 +802,7 @@ impl Reading<'_, '_, '_> {
                 ways.add(To::Dotted(name), Stand::ASIDE, Some(&why));
             }
         }
+        self.add_doubts(&mut ways, first, &doubts, Some(module));
         ways
     }
 

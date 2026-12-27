@@ -124,7 +124,7 @@ class Meaning:
         # A name given what a call that imports a module by name returns is the module, as `import m as k` binds it, where the
         # call is such a function for certain and writes the name out (bug 1009); what any other call gives it is what no name
         # says, beside that, as for a name that an import binds and a call gives a value too.
-        holds = project.held(held, first, facts, path, own)
+        holds, doubts = self.held(project.held(held, first, facts, path, own))
         opaque, value = (False, False) if holds and held_alone and len(holds) == len(held) else (opaque, value)
         ways, gaps, rest, parted = [], [], False, None
         starred = not inner and any(row["name"] == "*" for row in facts["imports"])
@@ -197,6 +197,10 @@ class Meaning:
         if parted is None and certain(Ways(ways, (), False, None, False, False)) > 1:
             given = listed({facts["references"][at]["name"] for at in aliases} | {row["module"] for row in holds})
             parted = f"`{first}` is given by a `*` import, and assigned {given}" if declined else f"`{first}` is assigned {given}"
+        for row in doubts:
+            located = project.located(row, path, own) if "doubt" in row else None
+            gaps += self.gaps(located, None, path) if located else []
+            self.add_doubt(ways, gaps, first, row, named_by(row, project.absolute(located, path, own)) if located else None)
         defined = not inner and any(each["qualname"] == first for each in facts["defs"])
         return Ways(ways, gaps, rest, parted, value, (path, first) if defined else None)
 
@@ -231,7 +235,7 @@ class Meaning:
                 ways.append(Way(("read", (path, project.name_of(path), alias["reference"])), False, True, None))
                 names.add(facts["references"][alias["reference"]]["name"])
         # What calls that import a module by name give it is the module, as the module's own code reads it (bug 1009).
-        held = project.held([each["call"] for each in facts.get("held", ()) if each["name"] == first], first, facts, path, project.name_of(path))
+        held, doubts = self.held(project.held([each["call"] for each in facts.get("held", ()) if each["name"] == first], first, facts, path, project.name_of(path)))
         for row in held:
             gaps += self.gaps(project.asked_of(row, over, self.reading), None, path)
             ways.append(Way(("dotted", named_by(row, project.absolute_in(row, over))), False, True, None))
@@ -257,7 +261,26 @@ class Meaning:
         # What a `*` import that is not read may give: where nothing else gives the name, what nothing holds is a gap already.
         otherwise = bool(ways or defined or first in facts["values"])
         ways += [Way(("dotted", name), True, False, may_be_starred(first)) for name, followed in unread if otherwise or followed]
+        for row in doubts:
+            gaps += self.gaps(project.asked_of(row, over, self.reading), None, path) if "doubt" in row else []
+            self.add_doubt(ways, gaps, first, row, named_by(row, project.absolute_in(row, over)) if "doubt" in row else None)
         return Ways(ways, gaps, rest, parted, first in facts["values"], (project.source_path(over), first) if defined else None)
+
+    @staticmethod
+    def held(rows: list) -> tuple:
+        """What calls that may import a module by name give a name: the imports that they make for certain, and what the others say."""
+        return [row for row in rows if "doubt" not in row and "not_known" not in row], [row for row in rows if "doubt" in row or "not_known" in row]
+
+    @staticmethod
+    def add_doubt(ways: list, gaps: list, first: str, row: dict, module) -> None:
+        """Adds what a call gives a name that may import a module by name and is not known to: the module, in doubt, where which
+        function the call is of is not known, said as for a call of that function itself; and that what is taken of the name may be
+        anything, where the call does not write all that Python reads the module from."""
+        if module is None:
+            # It is a module, whichever: what is not known is what is taken of it.
+            gaps.append(Gap(first, False, row["not_known"], frozenset(), None, False, None, True))
+        elif not any(way.to == ("dotted", module) for way in ways):
+            ways.append(Way(("dotted", module), True, True, row["doubt"]))
 
     def own_module(self, path: str, first: str, bound):
         """The module of a package's own that a name of its `__init__` that nothing binds is: importing a submodule binds its name

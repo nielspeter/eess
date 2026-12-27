@@ -21,6 +21,10 @@ JUDGED = {
     "py/stdlib-and-the-binding-only": ("packages/py/src/eess_py", "_environment.py"),
 }
 
+#: The rule that eess-crossvalidate reads eess-md by its doors (bug 1033): the last of the file, over eess-crossvalidate's modules.
+DOORS = "py/eess-crossvalidate-reads-eess-md-by-its-doors"
+RULES = len(JUDGED) + 1
+
 
 @pytest.fixture
 def copy(tmp_path: pathlib.Path) -> pathlib.Path:
@@ -37,11 +41,12 @@ def eess(folder: pathlib.Path) -> subprocess.CompletedProcess[str]:
 
 def test_the_package_as_it_is_passes_and_each_of_its_modules_is_examined(copy: pathlib.Path) -> None:
     ran = eess(copy)
-    assert ran.returncode == 0 and f"{len(JUDGED)} rules across 1 file · 0 failing" in ran.stderr, ran.stdout + ran.stderr
+    assert ran.returncode == 0 and f"{RULES} rules across 1 file · 0 failing" in ran.stderr, ran.stdout + ran.stderr
     judged = subprocess.run([sys.executable, "-c", "from arch_rules import RULES; print(*(rule.violations().examined for rule in RULES))"],
                             cwd=copy, capture_output=True, text=True, check=True)
     there = [len(list((REPO / folder).rglob("*.py"))) for folder, _ in JUDGED.values()]
-    assert [int(examined) for examined in judged.stdout.split()] == there and min(there) > 3
+    doors = len(list((REPO / JUDGED["py/eess-crossvalidate-stands-on-what-it-binds"][0]).rglob("*.py")))
+    assert [int(examined) for examined in judged.stdout.split()] == [*there, doors] and min(there) > 3
 
 
 @pytest.mark.parametrize("rule", JUDGED)
@@ -58,5 +63,16 @@ def test_a_planted_import_fails_it(copy: pathlib.Path, rule: str, planted: str, 
     line = len((copy / where).read_text(encoding="utf-8").splitlines())
     ran = eess(copy)
     said = ran.stdout + ran.stderr
-    assert ran.returncode == 1 and f"1 of {len(JUDGED)} rules failing · 1 violation" in said, said
+    assert ran.returncode == 1 and f"1 of {RULES} rules failing · 1 violation" in said, said
     assert f"Rule: {rule} — " in said and says in said and f"{where}:{line} " in said, said
+
+
+def test_a_private_module_of_eess_md_imported_by_eess_crossvalidate_fails_it(copy: pathlib.Path) -> None:
+    where = "/".join(JUDGED["py/eess-crossvalidate-stands-on-what-it-binds"])
+    with (copy / where).open("a", encoding="utf-8") as module:
+        module.write("\nfrom eess_md._steps import SPELLING as PRIVATE\n")
+    line = len((copy / where).read_text(encoding="utf-8").splitlines())
+    ran = eess(copy)
+    said = ran.stdout + ran.stderr
+    assert ran.returncode == 1 and f"1 of {RULES} rules failing · 1 violation" in said, said
+    assert f"Rule: {DOORS} — " in said and "imports `eess_md._steps`, which the rule forbids" in said and f"{where}:{line} " in said, said

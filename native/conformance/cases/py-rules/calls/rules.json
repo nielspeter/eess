@@ -21241,6 +21241,1523 @@
      }
     ]
    }
+  },
+  {
+   "name": "calls of what is taken of a call that imports by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what is taken of a call of `importlib.import_module` or `__import__`, with the module's name written out, in the call's own expression, is a name of that module, as after `import os as k`; which function the call is of is asked as for an import. What a function returns is not followed (bug 1012)",
+    "because": [
+     {
+      "file": "runs/taken.py",
+      "line": 11,
+      "says": [
+       "`__import__(\"os\").getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/taken.py",
+      "line": 12,
+      "says": [
+       "`importlib.import_module(\"os\").getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/taken.py",
+      "line": 15,
+      "says": [
+       "`taken()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/taken.py",
+      "line": 16,
+      "says": [
+       "`__import__(\"os.path\").getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/taken.py",
+      "line": 21,
+      "says": [
+       "calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read of what is taken of a call that imports by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.environ"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what is taken of a call of `importlib.import_module` or `__import__`, with the module's name written out, in the call's own expression, is a name of that module, as after `import os as k`; which function the call is of is asked as for an import. What a function returns is not followed (bug 1012)",
+    "because": [
+     {
+      "file": "runs/taken.py",
+      "line": 13,
+      "says": [
+       "`renamed(\"os\").environ`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a call of what is taken of `__import__` with a `fromlist`",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.path.join"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what is taken of a call of `importlib.import_module` or `__import__`, with the module's name written out, in the call's own expression, is a name of that module, as after `import os as k`; which function the call is of is asked as for an import. What a function returns is not followed (bug 1012)",
+    "because": [
+     {
+      "file": "runs/taken.py",
+      "line": 17,
+      "says": [
+       "calls `os.path.join`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/taken.py",
+      "line": 20,
+      "says": [
+       "`importlib.import_module(\"os\").path.join()` calls `os.path.join`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a call of what is taken of a call that imports by name, in a file with a `*` import",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken_starred.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the `*` import is of a module of the project that is read, and binds no `__import__`: the finding, and no doubt. One that is not read through may bind it, which is a cause (bug 1012)",
+    "because": [
+     {
+      "file": "runs/taken_starred.py",
+      "line": 6,
+      "says": [
+       "`__import__(\"os\").getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a decorator taken of a call that imports by name, written without a call of its own",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "functools.lru_cache"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a decorator that is a name alone is called with what it decorates: of the calls that start at its place, that call is the one around, and the call that the name is taken of is the one within (the review of pull request #473, B1)",
+    "because": [
+     {
+      "file": "runs/taken.py",
+      "line": 26,
+      "says": [
+       "`@__import__(\"functools\").lru_cache` calls `functools.lru_cache`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a call of what is taken of a call that imports by name, in a file with a `*` import that is not read through",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken_past_a_star.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the `*` import may bind `__import__` to another function, as it may bind `open`: what is taken of the call, and a name that is given it, is the module in doubt, said as a call of the builtin is in such a file (the review of pull request #473, B2)",
+    "because": [
+     {
+      "file": "runs/taken_past_a_star.py",
+      "line": 8,
+      "says": [
+       "what `__import__(\"os\").getenv()` calls is not known",
+       "a `*` import may bind `__import__`"
+      ]
+     },
+     {
+      "file": "runs/taken_past_a_star.py",
+      "line": 9,
+      "says": [
+       "what `HELD.getenv()` calls is not known",
+       "`HELD` is bound here, and a `*` import binds it too"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read of what is taken of a call that imports by name, in a file with a `*` import that is not read through",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken_past_a_star.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.environ"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "as for the call",
+    "because": [
+     {
+      "file": "runs/taken_past_a_star.py",
+      "line": 10,
+      "says": [
+       "what `__import__(\"os\").environ` uses is not known",
+       "a `*` import may bind `__import__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "another name than the one asked for, taken of a call that imports by name in a file with a `*` import that is not read through",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken_past_a_star.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.path.join"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": false,
+    "note": "the doubt is said only where what is asked for is what would be taken of the module",
+    "kind": "none",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a call of what is taken of a call that imports by name, in a file with a `*` import of a module nobody finds",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken_star_of_ghost.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a module that is not installed may give `__import__` too",
+    "because": [
+     {
+      "file": "broken/taken_star_of_ghost.py",
+      "line": 4,
+      "says": [
+       "what `__import__(\"os\").getenv()` calls is not known",
+       "a `*` import may bind `__import__`"
+      ]
+     },
+     {
+      "file": "broken/taken_star_of_ghost.py",
+      "line": 5,
+      "says": [
+       "what `HELD.getenv()` calls is not known",
+       "`HELD` is bound here, and a `*` import binds it too"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that another module gives a call that imports by name beside a `*` import of a module nobody finds, taken from there",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "takes_of_star_of_ghost.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the doubt is the name's, wherever it is read",
+    "because": [
+     {
+      "file": "broken/takes_of_star_of_ghost.py",
+      "line": 3,
+      "says": [
+       "what `HELD.getenv()` calls is not known",
+       "a `*` import may bind `__import__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what is taken of a call that may be `import_module`, read as that function reads a dotted name",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken_star_of_importlib.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.path.join"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "which of the functions it would be is not known either: `import_module(\"os.path\")` returns `os.path`, and `__import__(\"os.path\")` returns `os`",
+    "because": [
+     {
+      "file": "broken/taken_star_of_importlib.py",
+      "line": 3,
+      "says": [
+       "what `import_module(\"os.path\").join()` calls is not known",
+       "a `*` import may bind `import_module`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what is taken of a call that may be `__import__`, read as that function reads a dotted name",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken_star_of_importlib.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "as above, the other way",
+    "because": [
+     {
+      "file": "broken/taken_star_of_importlib.py",
+      "line": 4,
+      "says": [
+       "what `__import__(\"os.path\").getenv()` calls is not known",
+       "a `*` import may bind `__import__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a call of what is taken of a call that imports by name, in a file with a `*` import of a module that does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken_star_of_bad.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what `bad.py` binds is not read",
+    "because": [
+     {
+      "file": "broken/taken_star_of_bad.py",
+      "line": 3,
+      "says": [
+       "what `__import__(\"os\").getenv()` calls is not known",
+       "a `*` import may bind `__import__`"
+      ]
+     },
+     {
+      "file": "broken/taken_star_of_bad.py",
+      "line": 3,
+      "says": [
+       "what `__import__()` calls is not known",
+       "`bad`, which it comes from, is a module of the project that is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "another name than the one asked for, taken of a call that imports by name in a file with a `*` import of a module that does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken_star_of_bad.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.path.join"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the cause is of `__import__`, which `bad.py` may bind; what the call returns is no name of the file's, so the `*` import gives that nothing, and of what is taken of it nothing is said",
+    "because": [
+     {
+      "file": "broken/taken_star_of_bad.py",
+      "line": 3,
+      "says": [
+       "what `__import__()` calls is not known",
+       "`bad`, which it comes from, is a module of the project that is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a call of what is taken of a call that imports a module that does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken_of_bad.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "broken"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a module that the call names and that is not read is the cause it is for an import: never a pass (bug 1012)",
+    "because": [
+     {
+      "file": "broken/taken_of_bad.py",
+      "line": 3,
+      "says": [
+       "what `importlib.import_module(\"bad\").getenv()` calls is not known",
+       "`bad`, which it comes from, is a module of the project that is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a call of what is taken of a call that writes a module's name and not the rest",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "unwritten"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "pkg/taken.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "unwritten"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the package of a relative name that is no text, and a `fromlist` that is no list of names: what the call imports is not known to the rules of imports, and what is taken of what it returns, or of a name that is given it, is not known either (ADR-026 clause 3; the review of pull request #473, S1)",
+    "because": [
+     {
+      "file": "unwritten/pkg/taken.py",
+      "line": 9,
+      "says": [
+       "what `importlib.import_module(\".low\", __package__).getenv()` calls is not known",
+       "what Python reads that name from, or takes of it, is not"
+      ]
+     },
+     {
+      "file": "unwritten/pkg/taken.py",
+      "line": 10,
+      "says": [
+       "what `HELD.getenv()` calls is not known",
+       "what Python reads that name from, or takes of it, is not"
+      ]
+     },
+     {
+      "file": "unwritten/pkg/taken.py",
+      "line": 11,
+      "says": [
+       "what `__import__(\"os.path\", fromlist=[\"*\"]).getenv()` calls is not known",
+       "what Python reads that name from, or takes of it, is not"
+      ]
+     },
+     {
+      "file": "unwritten/pkg/taken.py",
+      "line": 12,
+      "says": [
+       "what `__import__(\"os.path\", fromlist=NAMES).getenv()` calls is not known",
+       "what Python reads that name from, or takes of it, is not"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read of what is taken of a call that writes a module's name and not the rest",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "unwritten"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "pkg/taken.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.environ"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "unwritten"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "as for the call",
+    "because": [
+     {
+      "file": "unwritten/pkg/taken.py",
+      "line": 9,
+      "says": [
+       "what `importlib.import_module(\".low\", __package__).getenv` uses is not known",
+       "what Python reads that name from, or takes of it, is not"
+      ]
+     },
+     {
+      "file": "unwritten/pkg/taken.py",
+      "line": 10,
+      "says": [
+       "what `HELD.getenv` uses is not known",
+       "what Python reads that name from, or takes of it, is not"
+      ]
+     },
+     {
+      "file": "unwritten/pkg/taken.py",
+      "line": 11,
+      "says": [
+       "what `__import__(\"os.path\", fromlist=[\"*\"]).getenv` uses is not known",
+       "what Python reads that name from, or takes of it, is not"
+      ]
+     },
+     {
+      "file": "unwritten/pkg/taken.py",
+      "line": 12,
+      "says": [
+       "what `__import__(\"os.path\", fromlist=NAMES).getenv` uses is not known",
+       "what Python reads that name from, or takes of it, is not"
+      ]
+     },
+     {
+      "file": "unwritten/pkg/taken.py",
+      "line": 13,
+      "says": [
+       "what `__import__(\"os.path\", fromlist=NAMES).environ` uses is not known",
+       "what Python reads that name from, or takes of it, is not"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that another module gives a call that writes a module's name and not the rest, taken from there",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "unwritten"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "uses.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "unwritten"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what is not known is the name's, wherever it is read; read alone it is a module, and no doubt",
+    "because": [
+     {
+      "file": "unwritten/uses.py",
+      "line": 3,
+      "says": [
+       "what `HELD.getenv()` calls is not known",
+       "what Python reads that name from, or takes of it, is not"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "such a name read alone, under a rule that asks for a module",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "unwritten"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "pkg/whole.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "pkg.low"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "unwritten"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "which module the name is is what the rule asks: read alone it is the doubt there, and nothing where no module is asked for (the second look at pull request #473)",
+    "because": [
+     {
+      "file": "unwritten/pkg/whole.py",
+      "line": 11,
+      "says": [
+       "what `HELD` uses is not known",
+       "what Python reads that name from, or takes of it, is not"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name given `__import__` of a name with no dot and a `fromlist` that is no list, read alone",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "unwritten"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "pkg/whole.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "unwritten"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`__import__(\"os\", fromlist=…)` returns `os` whatever the list holds: the finding, and no doubt. The name beside it that is given a relative name is the doubt, for a module is asked for",
+    "because": [
+     {
+      "file": "unwritten/pkg/whole.py",
+      "line": 12,
+      "says": [
+       "`TOP` uses `os`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "unwritten/pkg/whole.py",
+      "line": 13,
+      "says": [
+       "`__import__(\"os\", fromlist=[\"*\"]).getenv` uses `os`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "unwritten/pkg/whole.py",
+      "line": 11,
+      "says": [
+       "what `HELD` uses is not known",
+       "what Python reads that name from, or takes of it, is not"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what is taken of `__import__` of a name with no dot and a `fromlist` that is no list",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "unwritten"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "pkg/whole.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "unwritten"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "as above",
+    "because": [
+     {
+      "file": "unwritten/pkg/whole.py",
+      "line": 13,
+      "says": [
+       "`__import__(\"os\", fromlist=[\"*\"]).getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "such names under a rule that asks for no module",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "unwritten"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "pkg/whole.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.environ"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "unwritten"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "leftOut": [],
+    "note": "read alone the one is a module, whichever, and the other is `os`: neither is `os.environ`"
+   }
   }
  ],
  "runs": {
@@ -21265,7 +22782,8 @@
    "limits.py:25 function is sorted",
    "limits.py:33 reader is os.getenv",
    "held.py:41 returned.getenv is os.getenv",
-   "held.py:44 stored.getenv is os.getenv"
+   "held.py:44 stored.getenv is os.getenv",
+   "taken.py:19 made().getenv is os.getenv"
   ],
   "wider": [
    "classes"

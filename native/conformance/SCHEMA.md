@@ -1067,8 +1067,10 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   where the name is a text written out that is a module's name: the module, where the call writes all that Python reads it from, with no
   `level` or a `level` of `0`, an absolute name, or a relative name and its package as a text, resolved as `importlib.util.resolve_name`
   does; `{ "module", "names" }` where `__import__` is given a `fromlist` that is a list or a tuple of names, each of which is taken of
-  the module as `from module import name` takes it; `false` where it does not write it: a `level` that is no literal `0`, a relative name
-  whose package is no text, a `fromlist` that is anything else but `None` or empty, a `*` among what it is given, a parameter given twice,
+  the module as `from module import name` takes it; `{ "module", "names": null }` where `__import__` is given a name with no dot and a
+  `fromlist` that is anything else, for the call returns that module whatever the list holds, and what it takes of it is not written;
+  `false` where it does not write it: a `level` that is no literal `0`, a relative name
+  whose package is no text, such a `fromlist` with a dotted name, a `*` among what it is given, a parameter given twice,
   one it has not), `decorator: true` for one that Python makes of a decorator
   that is a name alone, and its resolution, in source order;
 - `references`: `line`, `col`, `name`, `parts`, and its resolution, each name or dotted name loaded,
@@ -1381,7 +1383,9 @@ says (a `__getattr__`, a module that gives itself names by code, a compiled one 
 module is dead, for nothing calls one. `record/py/wide_names.py` asks every name of every module of the standard library, and one of each that it has not.
 
 The set `calls` is **run by Python** beside (`runs` in its `rules.json`): `sys.monitoring` says of every call what is called, and the bytecode of
-each read what is read, by identity with what is asked for, at its line and column. Each is found by the evaluator and none
+each read what is read, by identity with what is asked for, at where it starts and where it ends (of two that start at one place, as `__import__("os").getenv("X")`
+and its `__import__("os")`, each is its own; the call that Python makes of a decorator written as a name alone is over the decorator). Where the facts and Python's tree
+disagree on how many start at a place, or Python called or read something asked for where no fact ends, the recording stops. Each is found by the evaluator and none
 besides, but for `limits`, which lists each that the paragraph above does not follow, and `wider`, the files where a name is
 bound twice and the evaluator rightly says more than one run shows.
 

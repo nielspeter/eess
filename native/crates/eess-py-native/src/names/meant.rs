@@ -156,7 +156,7 @@ impl<'m, 'p> Meant<'m, 'p> {
             return known.clone();
         }
         let answer = match self.judge(asked) {
-            Names::No if asked.of_the_lacked => self.lacked().map_or(Names::No, Names::Open),
+            Names::No if asked.of_the_lacked => self.lacked(asked).map_or(Names::No, Names::Open),
             known => known,
         };
         asked.answered.borrow_mut().insert(self.id, answer.clone());
@@ -209,12 +209,19 @@ impl<'m, 'p> Meant<'m, 'p> {
     }
 
     /// Why it may be anything: a module of the project's own that it is taken of is not found, or is found and not read.
-    fn lacked(&self) -> Option<String> {
+    fn lacked(&self, asked: &Asked) -> Option<String> {
+        // Whether one of the names asked for is a module's own: then which module a name is is what is asked. A name of
+        // `builtins` is the name alone.
+        let is_a_module = |name: &String| module_of_name(plain(name), self.modules) == plain(name);
+        let of_a_module = asked.names.iter().any(is_a_module);
         let gaps = self.names.gaps.iter().flat_map(|gaps| gaps.iter());
         let whys = gaps.filter_map(|gap| match &gap.lacked {
             Some(lacked) => why_its_own_is_lacked(self.modules, &gap.module, lacked),
-            // A module of the project that is found and not read (bug 1000).
-            None => gap.unread.then(|| gap.why.to_string()),
+            // A module of the project that is found and not read (bug 1000), or one that a call imports and does not write
+            // out: what is taken of it, and the module itself only where a module is asked for.
+            None => {
+                (gap.unread && (gap.part.is_some() || of_a_module)).then(|| gap.why.to_string())
+            }
         });
         whys.min()
     }
