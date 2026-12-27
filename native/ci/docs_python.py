@@ -10,7 +10,7 @@ by block. Every fenced block is one of three things, and anything else is refuse
 
 - a file, named by its first line as a comment of its own language (`# docs_rules.py`, `<!-- docs/guide.md -->`,
   `%% docs/shop.mmd`): written where it stands on the page, so one shown a second time is the file as it was mended;
-- a command, in a `sh` block: `eess check <rule files>`, `python <file>` or `python -m pytest -v <file>`, run there
+- a command, in a `sh` block: `eess check <rule files>`, `eess baseline <rule files>`, `python <file>` or `python -m pytest -v <file>`, run there
   and then (a line that installs is not run);
 - what the command said, in the block after it: each run of lines there, between lines of `…` where the page cuts,
   stands in what the command wrote, in that order, and a time is compared as a time, whatever it was. It shows a pass
@@ -149,11 +149,13 @@ def command(line: str) -> list[str] | None:
     if words[:2] == ["eess", "check"] and len(words) > 2:
         # The format of a terminal, said: on GitHub's runners the report is annotations where no format is given.
         return [str(pathlib.Path(sys.executable).parent / "eess"), "check", *words[2:], "--format", "terminal"]
+    if words[:2] == ["eess", "baseline"] and len(words) > 2:
+        return [str(pathlib.Path(sys.executable).parent / "eess"), *words[1:]]
     if words[:4] == ["python", "-m", "pytest", "-v"] and len(words) == 5:
         return [sys.executable, "-m", "pytest", "-v", "-p", "no:cacheprovider", words[4]]
     if words[:1] == ["python"] and len(words) == 2 and words[1].endswith(".py"):
         return [sys.executable, words[1]]
-    die(f"`{line}` is no command this check runs: `eess check <files>`, `python <file>.py` or `python -m pytest -v <file>`")
+    die(f"`{line}` is no command this check runs: `eess check <files>`, `eess baseline <files>`, `python <file>.py` or `python -m pytest -v <file>`")
 
 
 def ran(given: list[str], folder: pathlib.Path) -> tuple[int, str]:
@@ -206,6 +208,9 @@ def judged(block: Block, given: list[str], shown: Block | None, folder: pathlib.
     if not told:
         die(f"line {shown.line}: what `{typed}` said is cut to nothing, which any run would match")
     passes = any(line.startswith("✓ ") or re.fullmatch(r"=* ?\d+ passed \(a time\) ?=*", line) for line in told)
+    if given[1:2] == ["baseline"]:
+        # `eess baseline` has no summary line: it passes where it says what it wrote and lists nothing it left out.
+        passes = any(line.startswith("Written to: ") for line in told) and not any("could NOT be baselined" in line for line in told)
     if (code == 0) != passes or code not in (0, 1):
         die(f"line {block.line}: `{typed}` exited {code}, and the page shows a run that {'passes' if passes else 'fails'}:\n{said}")
     lacking = missing(shown.text, said)
@@ -215,6 +220,7 @@ def judged(block: Block, given: list[str], shown: Block | None, folder: pathlib.
         ended = raised(said)
         if ended is None or ended not in told:
             die(f"line {shown.line}: `{typed}` failed, and the page does not show the line it ended on, so a script that broke would do as well:\n{ended}")
+    # A run with a baseline is not `.check()`'s to repeat, which takes none: its files are more than the one rule file.
     rule_files = given[2:-2] if given[1:2] == ["check"] else []
     if len(rule_files) != 1:
         return False

@@ -59,7 +59,10 @@ export const LEFT_OUT = new Map([
     'diffAware',
     "an option of the terminals, which come with the kernel's `terminal` (plan 0686, task 99)",
   ],
-  ['withBaseline', 'as `diffAware()`'],
+  [
+    'withBaseline',
+    "as `diffAware()`: a baseline is the command line's, `eess baseline` and `eess check --baseline` (plan 1063)",
+  ],
   [
     'globAnyOf',
     "the globs a predicate written by hand declares. Decided to stay out: a function of the author's reads a record and names no glob, so it has none that could match nothing; a glob is given to a filter of eess's own, which says so",

@@ -83,6 +83,13 @@ From the audit of eess-py against the family of 2026-12-18.
 | 45   | baselines, as the kernel keeps them: the `run` request's own `filters`, `baseline` and `diff`, and the `terminal` op's options, on one handle for each run; `haveAReason`'s 616 findings of 635 in the five projects are why it needs one                                                                                                                                                                                                       | none of its own                                            | 99, whose proof is a baseline through the `terminal` op | 328 findings of one rule behind a baseline; a new one fails                                                                                 |
 | 102  | a cycle's identity: `cycles.rs` gives each edge the kernel's `cycle-edge::from->to` identity, as eess-ts's `eval_rest` does                                                                                                                                                                                                                                                                                                                     | none of its own                                            | nothing                                                 | an `.excluding()` that matches two edges of a cycle is named by the kernel's notice                                                         |
 
+**Task 45's command line is built** ([plan 1063](./completed/1063-a-baseline-for-rules-written-in-python.md),
+2026-12-27, for which eess-py's first release waited): `eess baseline` and `eess check --baseline`, on the
+`run` request's own `filters`, for the rules of every dialect. Its proof stands there, on a baseline that
+knows a finding by its file too and counts it, since the family's identity let a new finding through for
+eess-py. What stays of the row here, after task 99: the `terminal` op's options (`.check(baseline=…)`, so
+a rule under pytest), `diff`, and one handle for each run.
+
 ### E. eess-crossvalidate in Python (the rest of task 120)
 
 `table_er_agree(entity=…)` and `scenario_citations_resolve(extract=…)` are built. Left, by that task's

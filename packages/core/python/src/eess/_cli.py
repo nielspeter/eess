@@ -9,7 +9,14 @@ default export holds its builders: a rule bound anywhere else is not one of the 
 chain is never judged by being named. A file that defines no `RULES`, or an entry that is no rule, is a
 configuration finding of the file's; a file that does not load is one too, its error named and no
 stack written; a rule the engine refuses is a finding naming the refusal, and fails the run as a
-violation does. One command for the rules of every dialect, as `eess-ts check` is in TypeScript: it asks each rule for its
+violation does.
+
+`eess baseline <rules.py>… --output <file>` and `eess check --baseline <file>` (plan 1063) are eess-ts's two, by the same
+names: the first writes what the rules find now, the second passes on those and fails on a new one. Both ends are the
+kernel's, as the run's is: this reads the flags and hands the file's name on. What may not be filtered (a cause, a rule that
+examined nothing) is in no baseline, and fails both.
+
+One command for the rules of every dialect, as `eess-ts check` is in TypeScript: it asks each rule for its
 receipt and knows no dialect. Standard library and `eess_binding` only."""
 
 from __future__ import annotations
@@ -35,18 +42,30 @@ from eess._runtime import HOST, Terminals, one_run, rules_of
 
 __all__ = ["main"]
 
-USAGE = """Usage: eess check [--format terminal|json|github|auto] <rules.py>...
+USAGE = """Usage: eess check [--format terminal|json|github|auto] [--baseline <file>] <rules.py>...
+       eess baseline [--output <file>] <rules.py>...
 
 Judges the rules each file holds in `RULES` (a list of rules, or a function returning one), from the
 folder it is run in, which is where `project(".")` points. Exits 1 where a finding is left, 0 where none is.
 
+  --baseline <file>   check: pass on the findings the file holds, fail on a new one
+  --output <file>     baseline: where to write what the rules find now (default: arch-baseline.json)
+
   eess check tools/arch_rules.py
+  eess baseline tools/arch_rules.py --output arch-baseline.json
+  eess check tools/arch_rules.py --baseline arch-baseline.json
   eess --version"""
 
 #: A requirement of `eess` itself: what stands on it is a dialect.
 _ON_EESS = re.compile(r"eess(?![\w.-])")
 
 FORMATS = ("terminal", "json", "github", "auto")
+
+#: Where `eess baseline` writes with no `--output`: eess-ts's default.
+BASELINE = "arch-baseline.json"
+
+#: The options that take a value, by the command that reads each.
+OPTIONS = {"check": ("--format", "--baseline"), "baseline": ("--output",)}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -59,36 +78,44 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(_version())
         return 0
     command, rest = args[0], args[1:]
-    if command != "check":
+    if command not in OPTIONS:
         print(f'Error: Unknown command "{command}". Use --help for usage.', file=sys.stderr)
         return 1
-    format = "auto"
+    given: dict[str, str] = {}
     files: list[str] = []
     while rest:
         arg = rest.pop(0)
-        if arg == "--format":
-            if not rest or rest[0] not in FORMATS:
-                print(f"Error: --format takes one of {', '.join(FORMATS)}.", file=sys.stderr)
-                return 1
-            format = rest.pop(0)
-        elif arg.startswith("--format="):
-            format = arg.split("=", 1)[1]
-            if format not in FORMATS:
-                print(f"Error: --format takes one of {', '.join(FORMATS)}.", file=sys.stderr)
-                return 1
+        name, equals, value = arg.partition("=")
+        if name in OPTIONS[command]:
+            if not equals:
+                if not rest:
+                    print(f"Error: {name} takes a value. Use --help for usage.", file=sys.stderr)
+                    return 1
+                value = rest.pop(0)
+            given[name] = value
         elif arg.startswith("-"):
             print(f'Error: Unknown option "{arg}". Use --help for usage.', file=sys.stderr)
             return 1
         else:
             files.append(arg)
-    if not files:
-        print("Error: name the rule files to check: eess check <rules.py>...", file=sys.stderr)
+    format = given.get("--format", "auto")
+    if format not in FORMATS:
+        print(f"Error: --format takes one of {', '.join(FORMATS)}.", file=sys.stderr)
         return 1
-    return check(files, format)
+    if "" in (given.get("--baseline"), given.get("--output")):
+        print("Error: name the baseline's file. Use --help for usage.", file=sys.stderr)
+        return 1
+    if not files:
+        print(f"Error: name the rule files: eess {command} <rules.py>...", file=sys.stderr)
+        return 1
+    if command == "baseline":
+        return baseline(files, given.get("--output", BASELINE))
+    return check(files, format, given.get("--baseline"))
 
 
-def check(files: Sequence[str], format: str = "auto") -> int:
-    """`eess check`: each file's rules judged, the run ended by the kernel. Its exit code."""
+def check(files: Sequence[str], format: str = "auto", baseline: str | None = None) -> int:
+    """`eess check`: each file's rules judged, the run ended by the kernel. Its exit code. `baseline` names the file whose
+    findings the run passes on, read by the kernel as the run ends."""
     started = int(time.time() * 1000)
     waived: list[dict[str, Any]] = []
     notes: list[dict[str, Any]] = []
@@ -97,7 +124,7 @@ def check(files: Sequence[str], format: str = "auto") -> int:
         # One run of the tool: each environment is read once for all its rules (`one_run`; bug 0832).
         with one_run():
             rule_files = [_rule_file(file, waived, notes) for file in files]
-        said = _ended(rule_files, waived, notes, format, started)
+        said = _ended(rule_files, waived, notes, format, started, baseline)
     except (ArchConfigError, EngineFault) as error:
         name = error.fault if isinstance(error, EngineFault) else error.reason
         print(f"eess: the run could not be ended ({name}): {getattr(error, 'detail', error)}", file=sys.stderr)
@@ -112,8 +139,38 @@ def check(files: Sequence[str], format: str = "auto") -> int:
     return 1 if not isinstance(count, int) or count > 0 else 0
 
 
+def baseline(files: Sequence[str], output: str = BASELINE) -> int:
+    """`eess baseline`: each file's rules judged, and what they find now written to `output` by the kernel, which says what it
+    wrote and lists what no baseline accepts. Its exit code: the kernel's, 1 where anything was left out or nothing was written."""
+    try:
+        reset()
+        with one_run():
+            rule_files = [_rule_file(file, [], []) for file in files]
+        said = asked(reporter().judge, {
+            "version": "eess-plan/1",
+            "dialect": "eess",
+            "op": "run",
+            "run": "eess-baseline",
+            "cwd": os.getcwd(),
+            "env": eess_binding.environment(),
+            "host": HOST,
+            "ruleFiles": rule_files,
+            "output": output,
+        }, "eess baseline")
+    except (ArchConfigError, EngineFault) as error:
+        name = error.fault if isinstance(error, EngineFault) else error.reason
+        print(f"eess: the baseline could not be written ({name}): {getattr(error, 'detail', error)}", file=sys.stderr)
+        return 1
+    _written(said)
+    code = said.get("code")
+    if isinstance(said.get("fs"), dict):
+        print(f"eess: the baseline could not be written: {said['fs'].get('message', said['fs'])}", file=sys.stderr)
+        return 1
+    return code if isinstance(code, int) and not isinstance(code, bool) and code >= 0 and "raise" not in said else 1
+
+
 def _ended(rule_files: list[dict[str, Any]], waived: list[dict[str, Any]], notes: list[dict[str, Any]],
-           format: str, started: int) -> dict[str, Any]:
+           format: str, started: int, baseline: str | None = None) -> dict[str, Any]:
     """The end of the run, on the engine that ended its rules (`reporter`), whose report counts what each of them waived. What an
     engine that ends its dialect's rules itself (eess-py's) waived is taken in first, by the kernel's `state`."""
     run = reporter()
@@ -133,6 +190,8 @@ def _ended(rule_files: list[dict[str, Any]], waived: list[dict[str, Any]], notes
         "ruleFiles": rule_files,
         # What the rules' verdicts rest on, which the kernel says once beside the run's summary (task 42).
         "notes": notes,
+        # The baseline's file, which the kernel reads and filters by as the run ends (plan 1063); none where none is named.
+        **({} if baseline is None else {"filters": {"baseline": baseline, "changed": False}}),
     }, "eess check")
 
 
