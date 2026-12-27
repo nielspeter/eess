@@ -56,9 +56,9 @@ pub(super) enum Assigned {
     Name(TextSize),
     /// What no name says: what a call gives, an item, one of a `for`'s or a `with`'s.
     Other,
-    /// What a call gives whose callee's last name is one of those that import a module by name (`importlib.import_module("m")`,
-    /// `__import__("m")`), by where the call is written: the module, where the call is that function and writes the name out
-    /// (bug 1009). What no name says, like any other call's, until that is known.
+    /// What a call of a dotted name gives (`importlib.import_module("m")`, `load("m")`, `f()`), by where the call is written:
+    /// the module, where the callee is a function that imports a module by name and the call writes the name out (bug 1009).
+    /// What no name says, like any other call's, until that is asked where the name is read.
     Held(TextSize),
     /// What is none of one name's, and holds what others may name: a parameter's value, a tuple.
     Value,
@@ -220,22 +220,11 @@ fn given(value: &Expr) -> Option<Assigned> {
         Expr::Named(named) => given(&named.value),
         Expr::Tuple(tuple) if !tuple.elts.is_empty() => Some(Assigned::Value),
         _ if is_loaded_name(value) => Some(Assigned::Name(value.start())),
-        Expr::Call(call) if imports_by_its_name(&call.func) => Some(Assigned::Held(call.start())),
+        Expr::Call(call) if is_loaded_name(&call.func) => Some(Assigned::Held(call.start())),
         Expr::TString(_) => None,
         _ if is_a_display(value) => None,
         _ => Some(Assigned::Other),
     }
-}
-
-/// Whether a callee's last name is that of a function that imports a module by name: which function it is is asked where
-/// the call is read.
-fn imports_by_its_name(callee: &Expr) -> bool {
-    let last = match callee {
-        Expr::Name(name) => name.id.as_str(),
-        Expr::Attribute(attribute) => attribute.attr.as_str(),
-        _ => return false,
-    };
-    matches!(last, "import_module" | "__import__")
 }
 
 /// The scopes of the module `parsed`, read from `source`, as `version` reads it, and where its calls

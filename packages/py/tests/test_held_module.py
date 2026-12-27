@@ -1,6 +1,7 @@
 """A name that is given what `importlib.import_module` or `__import__` returns, with the module's name written out, is the module,
 as `import m as k` binds it (bug 1009): `k = importlib.import_module("m")`, then `k.fetch()`, was passed over, whatever `m.fetch`
-is. What is handed on, returned, stored or used on the call's own line is not followed (plan 0686, a limit): pinned here."""
+is. Which function the call is of is asked as the rules of imports ask it, through `as` and an assignment. What a function returns
+or a list holds is not followed (plan 0686, a limit), and the call used in its own expression is not yet (bug 1012): pinned here."""
 
 from __future__ import annotations
 
@@ -22,15 +23,21 @@ FOLLOWED = {
     "in a function": ("import importlib\n\n\ndef f() -> None:\n    k = importlib.import_module('m')\n    k.fetch('X')\n", 6),
     "given on to another name": ("import importlib\n\nk = importlib.import_module('m')\nj = k\nj.fetch('X')\n", 5),
     "taken by another module": ("from holder import k\n\nk.fetch('X')\n", 3),
+    "the function under another name": ("from importlib import import_module as im\n\nk = im('m')\nk.fetch('X')\n", 4),
+    "the module under another name": ("import importlib as il\n\nk = il.import_module('m')\nk.fetch('X')\n", 4),
+    "the function handed on": ("import importlib\n\nload = importlib.import_module\nk = load('m')\nk.fetch('X')\n", 5),
+    "given another call's value first": ("import importlib\n\nk = len('x')\nk = importlib.import_module('m')\nk.fetch('X')\n", 5),
+    "given another call's value after, as `import m as k` is": ("import importlib\n\nk = importlib.import_module('m')\nk = len('x')\nk.fetch('X')\n", 5),
+    "one of two calls writes the name": ("import importlib\n\nname = 'm'\nk = importlib.import_module('m')\nk = importlib.import_module(name)\nk.fetch('X')\n", 6),
 }
+# The same, written as the statement: the name given a call's value and bound by an import, in both orders.
+AS_A_STATEMENT = ["k = len('x')\nimport m as k\n\nk.fetch('X')\n", "import m as k\n\nk = len('x')\nk.fetch('X')\n"]
 NOT_FOLLOWED = {
     "used on the call's own line": "import importlib\n\nimportlib.import_module('m').fetch('X')\n",
-    "the function handed on": "import importlib\n\nload = importlib.import_module\nk = load('m')\nk.fetch('X')\n",
     "returned by a function": "import importlib\n\n\ndef made() -> object:\n    return importlib.import_module('m')\n\n\nk = made()\nk.fetch('X')\n",
     "stored in a list": "import importlib\n\nbox = [importlib.import_module('m')]\nk = box[0]\nk.fetch('X')\n",
     "a name that is computed": "import importlib\n\nname = 'm'\nk = importlib.import_module(name)\nk.fetch('X')\n",
     "a function of the file's own by that name": "def import_module(name: str) -> object: ...\n\n\nk = import_module('m')\nk.fetch('X')\n",
-    "given another call's value too": "import importlib\n\nk = importlib.import_module('m')\nk = len('x')\nk.fetch('X')\n",
     "__import__ with a fromlist, which returns the last": "k = __import__('os.path', fromlist=['join'])\nk.getenv('X')\n",
 }
 
@@ -79,9 +86,16 @@ def test_two_modules_given_one_name_are_not_told_apart(tmp_path: pathlib.Path) -
     assert found.line == 7 and found.data["bypassFilters"] and "`k` is assigned `json` and `m`" in found.message, found
 
 
+@pytest.mark.parametrize("text", AS_A_STATEMENT)
+def test_the_statement_gives_what_the_call_gives_beside_another_calls_value(tmp_path: pathlib.Path, text: str) -> None:
+    """The held form never says less than its statement: both are the finding, in both orders (the order is not read)."""
+    found = calls(project(writes(tmp_path, text))).that().reside_in("a.py").should().not_call("os.getenv").violations()
+    assert [each.line for each in found] == [4] and "calls `os.getenv`" in found[0].message, found
+
+
 @pytest.mark.parametrize("form", NOT_FOLLOWED)
-def test_what_is_handed_on_returned_stored_or_not_written_out_is_not_followed(tmp_path: pathlib.Path, form: str) -> None:
-    """The stated limit, pinned: none of these is the module to eess-py, and each passes."""
+def test_what_is_returned_stored_or_not_written_out_is_not_followed(tmp_path: pathlib.Path, form: str) -> None:
+    """Pinned: none of these is the module to eess-py, and each passes. The first is bug 1012, which is to be built."""
     rule = calls(project(writes(tmp_path, NOT_FOLLOWED[form]))).that().reside_in("a.py").should().not_call("os.getenv")
     assert rule.violations() == []
 

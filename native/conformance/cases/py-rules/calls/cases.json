@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "955b6efb8d8f53cd3f281cd0b4098569517cab913b934de64fd10719ccf62180",
-  "fixture": "38dd0951309a7c9369695ce740835d5b079a587d56e798a3cee7cb30ded3582b"
+  "rules.json": "aeed4020a9103388e1d2fcd0874c0c8fdd124908456ad361e2e231644e4858c9",
+  "fixture": "e7ba6734e7063a9cf07e18a32da7d1ccb5e551c9c1aabf59e71fe727d7882378"
  },
  "rules": [
   "calls by each import",
@@ -344,32 +344,32 @@
  ],
  "compared": {
   "3.12": {
-   "bound": 3148,
+   "bound": 3154,
    "raised": 95,
    "skipped": 65,
    "excused": 0,
-   "calls": 18
+   "calls": 22
   },
   "3.13": {
-   "bound": 3148,
+   "bound": 3154,
    "raised": 95,
    "skipped": 65,
    "excused": 0,
-   "calls": 18
+   "calls": 22
   },
   "3.14": {
-   "bound": 3147,
+   "bound": 3153,
    "raised": 95,
    "skipped": 66,
    "excused": 0,
-   "calls": 18
+   "calls": 22
   },
   "3.15": {
-   "bound": 3147,
+   "bound": 3153,
    "raised": 95,
    "skipped": 66,
    "excused": 0,
-   "calls": 18
+   "calls": 22
   }
  },
  "answers": {
@@ -3010,7 +3010,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 127,
+     "examined": 132,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -9575,7 +9575,7 @@
      "leftOut": []
     },
     "calls of a name that is given what a call that imports by name returns": {
-     "examined": 20,
+     "examined": 25,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -9585,7 +9585,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "AT_THE_TOP.getenv",
-       "line": 6,
+       "line": 7,
        "message": "`AT_THE_TOP.getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -9596,7 +9596,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "by_module.getenv",
-       "line": 15,
+       "line": 16,
        "message": "`by_module.getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -9607,7 +9607,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "top.getenv",
-       "line": 19,
+       "line": 20,
        "message": "`top.getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -9618,8 +9618,52 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "again.getenv",
-       "line": 23,
+       "line": 24,
        "message": "`again.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/held.py",
+       "element": "by_another_name.getenv",
+       "line": 27,
+       "message": "`by_another_name.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/held.py",
+       "element": "handed.getenv",
+       "line": 30,
+       "message": "`handed.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/held.py",
+       "element": "partly.getenv",
+       "line": 35,
+       "message": "`partly.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/held.py",
+       "element": "mixed.getenv",
+       "line": 38,
+       "message": "`mixed.getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
@@ -9629,7 +9673,7 @@
      "leftOut": []
     },
     "a read of a name that is given what a call that imports by name returns": {
-     "examined": 25,
+     "examined": 31,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -9639,7 +9683,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "by_name.environ",
-       "line": 17,
+       "line": 18,
        "message": "`by_name.environ` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -9671,7 +9715,7 @@
      "leftOut": []
     },
     "a call of a name that is given what `__import__` with a `fromlist` returns": {
-     "examined": 20,
+     "examined": 25,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -9681,7 +9725,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "leaf.join",
-       "line": 21,
+       "line": 22,
        "message": "`leaf.join()` calls `os.path.join`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -12339,7 +12383,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 127,
+     "examined": 132,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -18904,7 +18948,7 @@
      "leftOut": []
     },
     "calls of a name that is given what a call that imports by name returns": {
-     "examined": 20,
+     "examined": 25,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -18914,7 +18958,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "AT_THE_TOP.getenv",
-       "line": 6,
+       "line": 7,
        "message": "`AT_THE_TOP.getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -18925,7 +18969,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "by_module.getenv",
-       "line": 15,
+       "line": 16,
        "message": "`by_module.getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -18936,7 +18980,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "top.getenv",
-       "line": 19,
+       "line": 20,
        "message": "`top.getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -18947,8 +18991,52 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "again.getenv",
-       "line": 23,
+       "line": 24,
        "message": "`again.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/held.py",
+       "element": "by_another_name.getenv",
+       "line": 27,
+       "message": "`by_another_name.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/held.py",
+       "element": "handed.getenv",
+       "line": 30,
+       "message": "`handed.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/held.py",
+       "element": "partly.getenv",
+       "line": 35,
+       "message": "`partly.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/held.py",
+       "element": "mixed.getenv",
+       "line": 38,
+       "message": "`mixed.getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
@@ -18958,7 +19046,7 @@
      "leftOut": []
     },
     "a read of a name that is given what a call that imports by name returns": {
-     "examined": 25,
+     "examined": 31,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -18968,7 +19056,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "by_name.environ",
-       "line": 17,
+       "line": 18,
        "message": "`by_name.environ` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -19000,7 +19088,7 @@
      "leftOut": []
     },
     "a call of a name that is given what `__import__` with a `fromlist` returns": {
-     "examined": 20,
+     "examined": 25,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -19010,7 +19098,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "leaf.join",
-       "line": 21,
+       "line": 22,
        "message": "`leaf.join()` calls `os.path.join`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -21693,7 +21781,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 127,
+     "examined": 132,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -28258,7 +28346,7 @@
      "leftOut": []
     },
     "calls of a name that is given what a call that imports by name returns": {
-     "examined": 20,
+     "examined": 25,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -28268,7 +28356,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "AT_THE_TOP.getenv",
-       "line": 6,
+       "line": 7,
        "message": "`AT_THE_TOP.getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -28279,7 +28367,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "by_module.getenv",
-       "line": 15,
+       "line": 16,
        "message": "`by_module.getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -28290,7 +28378,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "top.getenv",
-       "line": 19,
+       "line": 20,
        "message": "`top.getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -28301,8 +28389,52 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "again.getenv",
-       "line": 23,
+       "line": 24,
        "message": "`again.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/held.py",
+       "element": "by_another_name.getenv",
+       "line": 27,
+       "message": "`by_another_name.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/held.py",
+       "element": "handed.getenv",
+       "line": 30,
+       "message": "`handed.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/held.py",
+       "element": "partly.getenv",
+       "line": 35,
+       "message": "`partly.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/held.py",
+       "element": "mixed.getenv",
+       "line": 38,
+       "message": "`mixed.getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
@@ -28312,7 +28444,7 @@
      "leftOut": []
     },
     "a read of a name that is given what a call that imports by name returns": {
-     "examined": 25,
+     "examined": 31,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -28322,7 +28454,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "by_name.environ",
-       "line": 17,
+       "line": 18,
        "message": "`by_name.environ` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -28354,7 +28486,7 @@
      "leftOut": []
     },
     "a call of a name that is given what `__import__` with a `fromlist` returns": {
-     "examined": 20,
+     "examined": 25,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -28364,7 +28496,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "leaf.join",
-       "line": 21,
+       "line": 22,
        "message": "`leaf.join()` calls `os.path.join`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -31059,7 +31191,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 127,
+     "examined": 132,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -37624,7 +37756,7 @@
      "leftOut": []
     },
     "calls of a name that is given what a call that imports by name returns": {
-     "examined": 20,
+     "examined": 25,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -37634,7 +37766,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "AT_THE_TOP.getenv",
-       "line": 6,
+       "line": 7,
        "message": "`AT_THE_TOP.getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -37645,7 +37777,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "by_module.getenv",
-       "line": 15,
+       "line": 16,
        "message": "`by_module.getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -37656,7 +37788,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "top.getenv",
-       "line": 19,
+       "line": 20,
        "message": "`top.getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -37667,8 +37799,52 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "again.getenv",
-       "line": 23,
+       "line": 24,
        "message": "`again.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/held.py",
+       "element": "by_another_name.getenv",
+       "line": 27,
+       "message": "`by_another_name.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/held.py",
+       "element": "handed.getenv",
+       "line": 30,
+       "message": "`handed.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/held.py",
+       "element": "partly.getenv",
+       "line": 35,
+       "message": "`partly.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/held.py",
+       "element": "mixed.getenv",
+       "line": 38,
+       "message": "`mixed.getenv()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
@@ -37678,7 +37854,7 @@
      "leftOut": []
     },
     "a read of a name that is given what a call that imports by name returns": {
-     "examined": 25,
+     "examined": 31,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -37688,7 +37864,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "by_name.environ",
-       "line": 17,
+       "line": 18,
        "message": "`by_name.environ` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
@@ -37720,7 +37896,7 @@
      "leftOut": []
     },
     "a call of a name that is given what `__import__` with a `fromlist` returns": {
-     "examined": 20,
+     "examined": 25,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -37730,7 +37906,7 @@
        "ruleId": null,
        "file": "runs/held.py",
        "element": "leaf.join",
-       "line": 21,
+       "line": 22,
        "message": "`leaf.join()` calls `os.path.join`, which the rule forbids",
        "because": null,
        "docs": null,

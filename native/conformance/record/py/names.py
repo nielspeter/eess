@@ -108,7 +108,7 @@ class Meaning:
             raise SystemExit(f"a binding the evaluator does not read: {read['lookup']}, {read['bound']}, {read['declined']}")
         key = ("read", path, read["parts"][0], tuple(read["imports"]), tuple(read.get("aliases", ())), read["bound"], read["declined"],
                read["lookup"] in ("fast", "cell", "free", "class_or_free"), bool(read.get("opaque")), bool(read.get("value")), as_written,
-               tuple(read.get("held", ())))
+               tuple(read.get("held", ())), bool(read.get("held_alone")))
         self.firsts.setdefault(key, own)
         return key
 
@@ -119,12 +119,13 @@ class Meaning:
 
     def of_a_read(self, node: tuple) -> Ways:
         """What gives a name what it is, as a file reads it."""
-        _, path, first, imports, aliases, bound, declined, inner, opaque, value, as_written, held = node
+        _, path, first, imports, aliases, bound, declined, inner, opaque, value, as_written, held, held_alone = node
         project, own, facts = self.project, self.firsts[node], self.project.read_at_path(path)
-        # A name given what calls that import a module by name return is the module, as `import m as k` binds it, where each of
-        # them is such a function for certain and writes the name out (bug 1009); else it is what any call gives.
+        # A name given what a call that imports a module by name returns is the module, as `import m as k` binds it, where the
+        # call is such a function for certain and writes the name out (bug 1009); what any other call gives it is what no name
+        # says, beside that, as for a name that an import binds and a call gives a value too.
         holds = project.held(held, first, facts, path, own)
-        opaque, value = (opaque, value) if not holds else (False, False)
+        opaque, value = (False, False) if holds and held_alone and len(holds) == len(held) else (opaque, value)
         ways, gaps, rest, parted = [], [], False, None
         starred = not inner and any(row["name"] == "*" for row in facts["imports"])
         if bound in ("local", "import") and not inner and project.may_be_the_builtin(path, facts, first):

@@ -3302,6 +3302,75 @@
     "note": "`made.abi3.so` is compiled: what a module with no source binds is passed over, as a library's is (a limit; only a source that nobody could read is a doubt, bug 1000)",
     "leftOut": []
    }
+  },
+  {
+   "name": "a name that is given a module by a call that imports by name, as what a handler catches",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "held.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`alone` is the module `json`, as `import json as alone` binds it: no value, and nothing broad; `partly` is given what another call returns too, which no name says, so what it holds is not read (bug 1009)",
+    "because": [
+     {
+      "file": "open/held.py",
+      "line": 19,
+      "says": [
+       "whether `except partly` catches broadly is not known",
+       "holds is not read"
+      ]
+     }
+    ]
+   }
   }
  ],
  "catches": {

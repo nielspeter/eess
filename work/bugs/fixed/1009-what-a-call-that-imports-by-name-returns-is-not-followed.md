@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-27, for a name that a plain assignment gives what such a call returns. What is handed on, returned, stored or used on the call's own line stays the stated limit (`docs/python.md`), pinned.
+- **State:** Fixed — 2026-12-27, for a name that an assignment gives what such a call returns. The call used in its own expression is [bug 1012](../1012-a-call-that-imports-by-name-used-in-its-own-expression-passes.md).
 - **Severity:** High by the board's scale: a false pass on source as written. A forbidden call is not found, and nothing says that the rule could not judge it.
 - **Origin:** self-found · the review of pull request #466 (its case W24). It is older than that change.
 - **Reported:** 2026-12-26
@@ -48,34 +48,40 @@ binds the name to the same would make it: `import m as k` for `importlib.import_
 (`imports::held_import`, asked in `Reading::of_a_read` and `of_the_module`, `native/crates/eess-py-native/src/names/ways.rs`; `held`
 in `native/conformance/record/py/rules.py`), so a module that is not read, not found or found twice is said as it is for an import.
 
-It holds where three things do, and the name is what a call gives, as before, where one does not:
-
-- every assignment that gives the name what no name says is such a call. The facts say which (`held`, of a read and of the
-  module, by CPython's `ast` in the oracle): a call whose callee's last name is `import_module` or `__import__`. A name that is
-  given another call's value too, a tuple or a parameter's value is not followed;
-- each of those calls is that function for certain, asked as the rules of imports ask it, so one of the file's own by that name is none;
-- each writes out all that Python reads the module from, as [ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 7 has it for the import.
+- **Which calls.** The facts say, of a read and of the module, the calls of a dotted name whose value assignments give the name
+  (`held`, and `held_alone` where nothing else gives it what no name says), by CPython's `ast` in the oracle. Every such call,
+  whatever its callee is spelled.
+- **Which function.** Asked where the name is read, as the rules of imports ask it of the same call (`imports::importing`): through
+  `as` (`from importlib import import_module as im`), through an assignment (`load = importlib.import_module`) and through what a
+  module of the project hands on. There is one way of knowing that a call is `import_module`, not two. A function of the file's
+  own by that name is none.
+- **Written out.** The call writes all that Python reads the module from, as [ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 7 has it for the import.
+- **Beside another call's value.** A name that is given such a call and another call's value too is the module, as a name that an
+  import binds and a call gives a value is (`k = f()`, `import m as k`): the finding in both orders, for the order of statements is
+  not read there either ([bug 1011](../1011-a-name-bound-here-and-by-a-star-too-is-a-doubt-whatever-the-order.md) is of that
+  kind). The held form never says less than its statement.
 
 Two such calls of different modules for one name are not told apart, and say so ("`k` is assigned `json` and `m`"). Names that
 turn on each other (`a = b.import_module("m")`, `b = a.import_module("m")`) are not followed.
 
-**The stated limit, pinned by tests and by the recorded limits of the `calls` set, which Python runs:** the call used on its own
-line (`importlib.import_module("m").fetch()`), the function handed on first (`load = importlib.import_module`), a module that a
-function returns or a list holds, a name given two such calls of which one does not write the name out, and a name given another
-call's value too. The last is a false pass in one order of the
-statements (`k = f()`, then `k = importlib.import_module("m")`, then `k.fetch()`): the order of assignments is not read for any name.
+**Not followed, pinned by tests and by the listed limits of the `calls` set, which Python runs:** a module that a function returns
+or that a list holds (the stated limit of `docs/python.md`), and a relative name whose package is computed, of which the rules of
+imports say "not known". **Not followed yet:** the call used in its own expression (`__import__("os").system()`), which is
+[bug 1012](../1012-a-call-that-imports-by-name-used-in-its-own-expression-passes.md), a false pass that is next.
+
+The first form of this fix took only calls whose callee's last name is `import_module` or `__import__`, and followed a name only
+where no other call gave it a value. The review of pull request #470 found the function under another name silent
+(`from importlib import import_module as im`), though the rules of imports find the same call, and the second a false pass in one
+order of the statements. Both are gone.
 
 Measured over the 314 projects with seven rules: 776 names of the corpus are given such a call with a written name, in 56
-projects. Against the base, 146 places gained, each a cause and none a finding (the rules ask for `os.getenv`, `os.environ` and
-the like, which none of these modules is), in 13 projects; nothing lost; no rule of any project changes between pass, cause and
-finding. Twelve read: each is a name taken from a module that the call names and that is not installed here, where a file of the
-project bears its name: what `import zmq as k` says there too.
+projects. CORPUS
 
 ## Verification
 
 - [x] The count over the 314 projects of the corpus, with twelve places read: above.
 - [x] Red first, through `.check()`: `packages/py/tests/test_held_module.py`, the review's five forms among them (four a finding
-      or a cause, the one-line form the pinned limit).
+      or a cause, the one-line form pinned as [bug 1012](../1012-a-call-that-imports-by-name-used-in-its-own-expression-passes.md)).
 - [x] By Python's own run: `calls`, `runs/held.py` and `runs/takes_held.py`, where the recorder has Python run each call and read
-      and compares what it is with what the evaluator names; the four limits are listed there and nothing else is missed.
+      and compares what it is with what the evaluator names; the two limits are listed there and nothing else is missed.
 - [x] The facts by CPython: `py-facts`, `inputs/held_calls.py`, on Python 3.12 to 3.15.

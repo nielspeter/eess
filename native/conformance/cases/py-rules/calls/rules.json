@@ -20987,11 +20987,11 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "a name given what `importlib.import_module` or `__import__` returns, with the module's name written out, is the module, as `import os as k` binds it; `__import__(\"os.path\")` returns `os`. What is handed on, returned or stored is not followed (bug 1009)",
+    "note": "a name given what `importlib.import_module` or `__import__` returns, with the module's name written out, is the module, as `import os as k` binds it; `__import__(\"os.path\")` returns `os`. Which function the call is of is asked through `as` and an assignment; what another call gives the name too is beside the module. What a function returns or a list holds is not followed (bug 1009)",
     "because": [
      {
       "file": "runs/held.py",
-      "line": 6,
+      "line": 7,
       "says": [
        "`AT_THE_TOP.getenv()` calls `os.getenv`",
        "the rule forbids"
@@ -20999,7 +20999,7 @@
      },
      {
       "file": "runs/held.py",
-      "line": 15,
+      "line": 16,
       "says": [
        "`by_module.getenv()` calls `os.getenv`",
        "the rule forbids"
@@ -21007,7 +21007,7 @@
      },
      {
       "file": "runs/held.py",
-      "line": 19,
+      "line": 20,
       "says": [
        "`top.getenv()` calls `os.getenv`",
        "the rule forbids"
@@ -21015,9 +21015,41 @@
      },
      {
       "file": "runs/held.py",
-      "line": 23,
+      "line": 24,
       "says": [
        "`again.getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/held.py",
+      "line": 27,
+      "says": [
+       "`by_another_name.getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/held.py",
+      "line": 30,
+      "says": [
+       "`handed.getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/held.py",
+      "line": 35,
+      "says": [
+       "`partly.getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/held.py",
+      "line": 38,
+      "says": [
+       "`mixed.getenv()` calls `os.getenv`",
        "the rule forbids"
       ]
      }
@@ -21077,7 +21109,7 @@
     "because": [
      {
       "file": "runs/held.py",
-      "line": 17,
+      "line": 18,
       "says": [
        "`by_name.environ`",
        "the rule forbids"
@@ -21201,7 +21233,7 @@
     "because": [
      {
       "file": "runs/held.py",
-      "line": 21,
+      "line": 22,
       "says": [
        "`leaf.join()` calls `os.path.join`",
        "the rule forbids"
@@ -21232,10 +21264,8 @@
    "limits.py:25 function is os.getenv",
    "limits.py:25 function is sorted",
    "limits.py:33 reader is os.getenv",
-   "held.py:28 partly.getenv is os.getenv",
-   "held.py:32 handed.getenv is os.getenv",
-   "held.py:34 returned.getenv is os.getenv",
-   "held.py:37 stored.getenv is os.getenv"
+   "held.py:41 returned.getenv is os.getenv",
+   "held.py:44 stored.getenv is os.getenv"
   ],
   "wider": [
    "classes"

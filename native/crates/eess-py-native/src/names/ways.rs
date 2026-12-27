@@ -169,8 +169,13 @@ impl Ways {
 pub(super) struct Told {
     imports: Vec<usize>,
     aliases: Vec<usize>,
-    /// The calls whose value it is given, where no other assignment gives it what no name says ([`Resolution::held`]).
+    /// The calls of a dotted name whose value it is given, and whether nothing else gives it what no name says
+    /// ([`Resolution::held`]).
     held: Vec<usize>,
+    held_alone: bool,
+    /// Whether one of those calls is known to import a module by a name written out: the name is that module, whatever else
+    /// it is given, as a name that an import binds is.
+    followed: bool,
     binding: Binding,
     /// Whether the scopes declined to resolve it.
     declined: bool,
@@ -184,7 +189,7 @@ impl Told {
     /// How the name itself stands: what an assignment gives it that no name says is nothing against the names that others do.
     fn beside_others(&self) -> Stand {
         // One that is the module each call it is given imports has those beside it, as the names it is assigned are.
-        if !self.held.is_empty() && !self.opaque {
+        if self.followed {
             return Stand::ITSELF;
         }
         if self.aliases.is_empty() {
@@ -199,6 +204,8 @@ impl Told {
             imports: resolved.imports.clone(),
             aliases: resolved.aliases.clone(),
             held: resolved.held.clone(),
+            held_alone: resolved.held_alone,
+            followed: false,
             binding: Binding::of(resolved),
             declined: resolved.declined.is_some(),
             // A function's own, and none of the module's, whatever the module calls by it.
@@ -300,12 +307,15 @@ impl Starred {
 impl Reading<'_, '_, '_> {
     /// What gives `first` what it is, as the module itself reads it.
     pub(super) fn of_a_read(&self, first: &str, told: &Told) -> Ways {
-        // A name given what calls that import a module by name return is the module, as `import m as k` binds it, where each
-        // of them is such a function for certain and writes the name out (bug 1009); else it is what any call gives.
+        // A name given what a call that imports a module by name returns is the module, as `import m as k` binds it, where
+        // the call is such a function for certain and writes the name out (bug 1009); what any other call gives it is what
+        // no name says, beside that, as for a name that an import binds and a call gives a value too.
         let held = self.held(first, &told.held);
+        let alone = told.held_alone && held.len() == told.held.len();
         let followed = Told {
-            opaque: false,
-            value: false,
+            opaque: told.opaque && !alone,
+            value: told.value && !alone,
+            followed: true,
             ..told.clone()
         };
         let told = if held.is_empty() { told } else { &followed };
@@ -444,12 +454,11 @@ impl Reading<'_, '_, '_> {
         names
     }
 
-    /// The import each call makes whose value `first` is given ([`imports::held_import`]); none where one of them is no call
-    /// that imports a module by a name written out, for then the name is what a call gives.
+    /// The import that each call makes whose value `first` is given and that imports a module by a name written out
+    /// ([`imports::held_import`]).
     fn held(&self, first: &str, calls: &[usize]) -> Vec<Import> {
         let import = |at: &usize| held_import(*at, first, self.facts, self.file, self.modules);
-        let held: Option<Vec<Import>> = calls.iter().map(import).collect();
-        held.unwrap_or_default()
+        calls.iter().filter_map(import).collect()
     }
 
     /// Whether every import that binds the name is in a `try` that catches `ImportError`, and so may not bind it.

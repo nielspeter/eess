@@ -153,12 +153,14 @@ pub struct Resolution {
     pub(crate) import_at: Vec<TextSize>,
     #[serde(skip)]
     pub(crate) alias_at: Vec<TextSize>,
-    /// The calls whose value assignments give it there, each by its index in the module's calls, where every assignment that
-    /// gives it what no name says is a call whose callee's last name is one of those that import a module by name
-    /// (`k = importlib.import_module("m")`): the name is the module where each of them is that function, with the name
-    /// written out (bug 1009).
+    /// The calls of a dotted name whose value assignments give it there (`k = importlib.import_module("m")`, `k = f()`), each
+    /// by its index in the module's calls: the name is the module of each that is a function which imports a module by name,
+    /// with the name written out (bug 1009).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub held: Vec<usize>,
+    /// Whether nothing else there gives it what no name says: no item, no `for`'s, no tuple, no parameter's value.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub held_alone: bool,
     #[serde(skip)]
     pub(crate) held_at: Vec<TextSize>,
 }
@@ -190,6 +192,7 @@ pub(crate) fn resolution(
             import_at: Vec::new(),
             alias_at: Vec::new(),
             held: Vec::new(),
+            held_alone: false,
             held_at: Vec::new(),
         };
     };
@@ -240,7 +243,8 @@ pub(crate) fn resolution(
             || place.assigned.contains(&Assigned::Value)
             || is_held(&place.assigned),
         held: Vec::new(),
-        held_at: held_alone(&place.assigned),
+        held_alone: is_held(&place.assigned) && held_alone(&place.assigned),
+        held_at: held_of(&place.assigned),
         import_at: place.imports.clone(),
         alias_at: place
             .assigned
@@ -265,12 +269,14 @@ fn is_held(assigned: &BTreeSet<Assigned>) -> bool {
         .any(|given| matches!(given, Assigned::Held(_)))
 }
 
-/// The calls that may import a module by name whose value a name is given, where nothing else gives it what no name says.
-fn held_alone(assigned: &BTreeSet<Assigned>) -> Vec<TextSize> {
+/// Whether nothing but calls of a dotted name gives a name what no name says.
+fn held_alone(assigned: &BTreeSet<Assigned>) -> bool {
     let other = |given: &Assigned| matches!(given, Assigned::Other | Assigned::Value);
-    if assigned.iter().any(other) {
-        return Vec::new();
-    }
+    !assigned.iter().any(other)
+}
+
+/// The calls of a dotted name whose value a name is given.
+fn held_of(assigned: &BTreeSet<Assigned>) -> Vec<TextSize> {
     let held = assigned.iter().filter_map(|given| match given {
         Assigned::Held(at) => Some(*at),
         _ => None,
@@ -301,11 +307,10 @@ impl Bindings {
         })
     }
 
-    /// The module's own names that are given what a call that may import a module by name gives, and nothing else that no name
-    /// says, each with where the call is written.
+    /// The module's own names that are given what a call of a dotted name gives, each with where the call is written.
     pub(crate) fn module_held(&self) -> impl Iterator<Item = (&str, TextSize)> {
         self.of_the_module.iter().flat_map(|(name, given)| {
-            let held = held_alone(given).into_iter();
+            let held = held_of(given).into_iter();
             held.map(move |at| (name.as_str(), at))
         })
     }

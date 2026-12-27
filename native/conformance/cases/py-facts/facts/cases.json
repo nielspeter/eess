@@ -797,7 +797,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        7
+       ],
+       "held_alone": true
       },
       {
        "line": 24,
@@ -1861,7 +1865,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        7
+       ],
+       "held_alone": true
       },
       {
        "line": 21,
@@ -2362,7 +2370,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        7
+       ],
+       "held_alone": true
       },
       {
        "line": 50,
@@ -3855,6 +3867,12 @@
       ]
      },
      "comments": [],
+     "held": [
+      {
+       "name": "called",
+       "call": 7
+      }
+     ],
      "removed": [
       [
        96,
@@ -4645,7 +4663,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        7
+       ],
+       "held_alone": true
       },
       {
        "line": 24,
@@ -5709,7 +5731,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        7
+       ],
+       "held_alone": true
       },
       {
        "line": 21,
@@ -6210,7 +6236,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        7
+       ],
+       "held_alone": true
       },
       {
        "line": 50,
@@ -7703,6 +7733,12 @@
       ]
      },
      "comments": [],
+     "held": [
+      {
+       "name": "called",
+       "call": 7
+      }
+     ],
      "removed": [
       [
        96,
@@ -8493,7 +8529,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        7
+       ],
+       "held_alone": true
       },
       {
        "line": 24,
@@ -9557,7 +9597,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        7
+       ],
+       "held_alone": true
       },
       {
        "line": 21,
@@ -10058,7 +10102,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        7
+       ],
+       "held_alone": true
       },
       {
        "line": 50,
@@ -11537,6 +11585,12 @@
       ]
      },
      "comments": [],
+     "held": [
+      {
+       "name": "called",
+       "call": 7
+      }
+     ],
      "removed": [
       [
        96,
@@ -12327,7 +12381,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        7
+       ],
+       "held_alone": true
       },
       {
        "line": 24,
@@ -13391,7 +13449,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        7
+       ],
+       "held_alone": true
       },
       {
        "line": 21,
@@ -13892,7 +13954,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        7
+       ],
+       "held_alone": true
       },
       {
        "line": 50,
@@ -15371,6 +15437,12 @@
       ]
      },
      "comments": [],
+     "held": [
+      {
+       "name": "called",
+       "call": 7
+      }
+     ],
      "removed": [
       [
        96,
@@ -21327,6 +21399,12 @@
        "kind": "type_ignore",
        "text": "# type: ignore"
       }
+     ],
+     "held": [
+      {
+       "name": "x",
+       "call": 0
+      }
      ]
     },
     "3.13": {
@@ -21450,6 +21528,12 @@
        "line": 1,
        "kind": "type_ignore",
        "text": "# type: ignore"
+      }
+     ],
+     "held": [
+      {
+       "name": "x",
+       "call": 0
       }
      ]
     },
@@ -21575,6 +21659,12 @@
        "kind": "type_ignore",
        "text": "# type: ignore"
       }
+     ],
+     "held": [
+      {
+       "name": "x",
+       "call": 0
+      }
      ]
     },
     "3.15": {
@@ -21698,6 +21788,12 @@
        "line": 1,
        "kind": "type_ignore",
        "text": "# type: ignore"
+      }
+     ],
+     "held": [
+      {
+       "name": "x",
+       "call": 0
       }
      ]
     }
@@ -32249,6 +32345,12 @@
       ]
      },
      "comments": [],
+     "held": [
+      {
+       "name": "debugging",
+       "call": 10
+      }
+     ],
      "removed": [
       [
        7,
@@ -33406,6 +33508,12 @@
       ]
      },
      "comments": [],
+     "held": [
+      {
+       "name": "debugging",
+       "call": 10
+      }
+     ],
      "removed": [
       [
        7,
@@ -34550,6 +34658,12 @@
       ]
      },
      "comments": [],
+     "held": [
+      {
+       "name": "debugging",
+       "call": 10
+      }
+     ],
      "removed": [
       [
        7,
@@ -35694,6 +35808,12 @@
       ]
      },
      "comments": [],
+     "held": [
+      {
+       "name": "debugging",
+       "call": 10
+      }
+     ],
      "removed": [
       [
        7,
@@ -62750,8 +62870,8 @@
   },
   {
    "file": "held_calls.py",
-   "bytes": 1653,
-   "sha256": "145f92bc0a7a7a0fbf5f1cd8f46d21e2c469be1ee0852228bafc6b06e798ab92",
+   "bytes": 2722,
+   "sha256": "d7fe00b1269249f43caa5ecd4d3f838a6259e2bf7ae45f225faf253fbb30d2a8",
    "answers": {
     "3.12": {
      "imports": [
@@ -62775,6 +62895,19 @@
        "level": 0,
        "name": "import_module",
        "asname": null,
+       "lazy": false,
+       "eager": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 49,
+       "kind": "from",
+       "module": "importlib",
+       "level": 0,
+       "name": "import_module",
+       "asname": "renamed",
        "lazy": false,
        "eager": false,
        "type_checking": false,
@@ -62816,6 +62949,40 @@
        "kind": "class",
        "bases": [],
        "base_names": []
+      },
+      {
+       "line": 68,
+       "name": "Holder",
+       "qualname": "Holder",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 68,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 69,
+       "name": "__init__",
+       "qualname": "Holder.__init__",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 69,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
       }
      ],
      "type_aliases": [],
@@ -63205,6 +63372,276 @@
        },
        "annotated": false,
        "first": true
+      },
+      {
+       "line": 52,
+       "col": 4,
+       "name": "in_a_try",
+       "qualname": "in_a_try",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 52,
+        "col": 15,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 54,
+       "col": 4,
+       "name": "in_a_try",
+       "qualname": "in_a_try",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": false
+      },
+      {
+       "line": 56,
+       "col": 4,
+       "name": "under_an_if",
+       "qualname": "under_an_if",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 56,
+        "col": 18,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 58,
+       "col": 4,
+       "name": "in_both",
+       "qualname": "in_both",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 58,
+        "col": 14,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 60,
+       "col": 4,
+       "name": "in_both",
+       "qualname": "in_both",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 60,
+        "col": 14,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": false
+      },
+      {
+       "line": 61,
+       "col": 0,
+       "name": "first",
+       "qualname": "first",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 61,
+       "col": 8,
+       "name": "second",
+       "qualname": "second",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 62,
+       "col": 0,
+       "name": "either",
+       "qualname": "either",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 63,
+       "col": 0,
+       "name": "or_none",
+       "qualname": "or_none",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 65,
+       "col": 4,
+       "name": "as_a_with",
+       "qualname": "as_a_with",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 65,
+        "col": 16,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 73,
+       "col": 0,
+       "name": "deleted",
+       "qualname": "deleted",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 73,
+        "col": 10,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 75,
+       "col": 0,
+       "name": "deleted",
+       "qualname": "deleted",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": false
+      },
+      {
+       "line": 76,
+       "col": 0,
+       "name": "in_a_comprehension",
+       "qualname": "in_a_comprehension",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 76,
+        "col": 21,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 78,
+       "col": 0,
+       "name": "by_another_name",
+       "qualname": "by_another_name",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 78,
+        "col": 18,
+        "parts": [
+         "renamed"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 79,
+       "col": 0,
+       "name": "of_any_call",
+       "qualname": "of_any_call",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 79,
+        "col": 14,
+        "parts": [
+         "len"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 80,
+       "col": 0,
+       "name": "of_a_method",
+       "qualname": "of_a_method",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 80,
+        "col": 14,
+        "parts": [
+         "alone",
+         "path",
+         "join"
+        ]
+       },
+       "annotated": false,
+       "first": true
       }
      ],
      "calls": [
@@ -63474,7 +63911,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 21,
@@ -63707,6 +64145,291 @@
        "imports": [
         1
        ]
+      },
+      {
+       "line": 52,
+       "col": 15,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 56,
+       "col": 18,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 58,
+       "col": 14,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 60,
+       "col": 14,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "json",
+       "as_import": "json",
+       "as_import_module": "json",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 61,
+       "col": 17,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 62,
+       "col": 9,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 63,
+       "col": 18,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 64,
+       "col": 5,
+       "callee": "open",
+       "parts": [
+        "open"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "open",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 65,
+       "col": 16,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 70,
+       "col": 22,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top/Holder/__init__",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 73,
+       "col": 10,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 76,
+       "col": 21,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 78,
+       "col": 18,
+       "callee": "renamed",
+       "parts": [
+        "renamed"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 79,
+       "col": 14,
+       "callee": "len",
+       "parts": [
+        "len"
+       ],
+       "text": "x",
+       "as_import": "x",
+       "as_import_module": "x",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "len",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 80,
+       "col": 14,
+       "callee": "alone.path.join",
+       "parts": [
+        "alone",
+        "path",
+        "join"
+       ],
+       "text": null,
+       "as_import": "a",
+       "as_import_module": "a",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       }
      ],
      "references": [
@@ -63856,7 +64579,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 14,
@@ -63892,7 +64616,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 15,
@@ -63911,7 +64636,8 @@
        "value": true,
        "held": [
         1
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 16,
@@ -63964,7 +64690,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 19,
@@ -64002,7 +64729,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 21,
@@ -64199,7 +64927,8 @@
        "value": true,
        "held": [
         21
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 33,
@@ -64216,7 +64945,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        22
+       ]
       },
       {
        "line": 37,
@@ -64252,7 +64984,8 @@
        "value": true,
        "held": [
         23
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 41,
@@ -64304,7 +65037,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -64324,7 +65058,8 @@
        "value": true,
        "held": [
         1
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -64344,7 +65079,8 @@
        "value": true,
        "held": [
         2
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -64365,7 +65101,8 @@
        "held": [
         3,
         4
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -64382,7 +65119,12 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        5,
+        6
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -64405,7 +65147,8 @@
        "value": true,
        "held": [
         7
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -64422,7 +65165,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        8
+       ]
       },
       {
        "line": 45,
@@ -64442,7 +65188,8 @@
        "value": true,
        "held": [
         9
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -64459,7 +65206,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        10
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -64496,7 +65247,8 @@
        "value": true,
        "held": [
         13
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -64516,7 +65268,8 @@
        "value": true,
        "held": [
         14
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -64536,7 +65289,8 @@
        "value": true,
        "held": [
         15
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -64556,7 +65310,8 @@
        "value": true,
        "held": [
         16
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 46,
@@ -64576,7 +65331,8 @@
        "value": true,
        "held": [
         17
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 46,
@@ -64612,7 +65368,8 @@
        "value": true,
        "held": [
         20
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 46,
@@ -64629,13 +65386,683 @@
        "declined": null,
        "imports": [],
        "opaque": true,
+       "value": true,
+       "held": [
+        25
+       ]
+      },
+      {
+       "line": 52,
+       "col": 15,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 53,
+       "col": 7,
+       "name": "ImportError",
+       "parts": [
+        "ImportError"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "ImportError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 55,
+       "col": 3,
+       "name": "alone",
+       "parts": [
+        "alone"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 56,
+       "col": 18,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 57,
+       "col": 3,
+       "name": "alone",
+       "parts": [
+        "alone"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 58,
+       "col": 14,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 60,
+       "col": 14,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 61,
+       "col": 17,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 62,
+       "col": 9,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 62,
+       "col": 32,
+       "name": "alone",
+       "parts": [
+        "alone"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 63,
+       "col": 18,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 64,
+       "col": 5,
+       "name": "open",
+       "parts": [
+        "open"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "open",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 64,
+       "col": 10,
+       "name": "__file__",
+       "parts": [
+        "__file__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__file__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 65,
+       "col": 16,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 70,
+       "col": 8,
+       "name": "self",
+       "parts": [
+        "self"
+       ],
+       "scope": "top/Holder/__init__",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
        "value": true
+      },
+      {
+       "line": 70,
+       "col": 22,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top/Holder/__init__",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 73,
+       "col": 10,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 75,
+       "col": 10,
+       "name": "print",
+       "parts": [
+        "print"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 76,
+       "col": 21,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 77,
+       "col": 1,
+       "name": "in_a_comprehension",
+       "parts": [
+        "in_a_comprehension"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 78,
+       "col": 18,
+       "name": "renamed",
+       "parts": [
+        "renamed"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 79,
+       "col": 14,
+       "name": "len",
+       "parts": [
+        "len"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "len",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 80,
+       "col": 14,
+       "name": "alone.path.join",
+       "parts": [
+        "alone",
+        "path",
+        "join"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 0,
+       "name": "in_a_try.getenv",
+       "parts": [
+        "in_a_try",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        26
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 17,
+       "name": "under_an_if.getenv",
+       "parts": [
+        "under_an_if",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        27
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 37,
+       "name": "in_both.getenv",
+       "parts": [
+        "in_both",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        28,
+        29
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 53,
+       "name": "first.getenv",
+       "parts": [
+        "first",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        30
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 67,
+       "name": "second.getenv",
+       "parts": [
+        "second",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        30
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 82,
+       "name": "either.getenv",
+       "parts": [
+        "either",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true
+      },
+      {
+       "line": 82,
+       "col": 97,
+       "name": "or_none.getenv",
+       "parts": [
+        "or_none",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true
+      },
+      {
+       "line": 82,
+       "col": 113,
+       "name": "as_a_with.getenv",
+       "parts": [
+        "as_a_with",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        34
+       ]
+      },
+      {
+       "line": 83,
+       "col": 0,
+       "name": "deleted.getenv",
+       "parts": [
+        "deleted",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "aliases": [
+        69
+       ],
+       "opaque": true,
+       "value": true,
+       "held": [
+        36
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 83,
+       "col": 16,
+       "name": "in_a_comprehension.getenv",
+       "parts": [
+        "in_a_comprehension",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        37
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 83,
+       "col": 43,
+       "name": "by_another_name.getenv",
+       "parts": [
+        "by_another_name",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        38
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 83,
+       "col": 67,
+       "name": "of_any_call.getenv",
+       "parts": [
+        "of_any_call",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        39
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 83,
+       "col": 87,
+       "name": "of_a_method.getenv",
+       "parts": [
+        "of_a_method",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        40
+       ],
+       "held_alone": true
       }
      ],
-     "handlers": [],
+     "handlers": [
+      {
+       "line": 53,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "catches": [
+        {
+         "line": 53,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
+       ],
+       "body": null,
+       "within": null,
+       "raises": false,
+       "calls": false,
+       "uses": false
+      }
+     ],
      "all": [],
      "lazy_modules": [],
      "aliases": [
+      {
+       "name": "deleted",
+       "reference": 69
+      },
       {
        "name": "with_a_name",
        "reference": 8
@@ -64649,6 +66076,10 @@
       {
        "name": "importlib",
        "import": 0
+      },
+      {
+       "name": "renamed",
+       "import": 2
       }
      ],
      "values": [
@@ -64656,15 +66087,28 @@
       "alone",
       "also",
       "annotated",
+      "as_a_with",
+      "by_another_name",
       "by_global",
       "by_name",
       "by_walrus",
       "called_twice",
+      "deleted",
       "dunder",
+      "either",
+      "first",
+      "in_a_comprehension",
+      "in_a_try",
+      "in_both",
       "looped",
       "not_one",
+      "of_a_method",
       "of_an_object",
+      "of_any_call",
+      "or_none",
+      "second",
       "twice",
+      "under_an_if",
       "unpacked",
       "with_a_literal",
       "with_a_name",
@@ -64681,6 +66125,28 @@
         "flags": [
          "assigned",
          "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Holder",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ImportError",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "__file__",
+        "flags": [
+         "referenced",
          "global"
         ]
        },
@@ -64728,6 +66194,24 @@
         ]
        },
        {
+        "name": "as_a_with",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "by_another_name",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "by_global",
         "flags": [
          "referenced",
@@ -64763,7 +66247,34 @@
         ]
        },
        {
+        "name": "deleted",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "dunder",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "either",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "first",
         "flags": [
          "assigned",
          "referenced",
@@ -64792,6 +66303,33 @@
         "name": "importlib",
         "flags": [
          "imported",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "in_a_comprehension",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "in_a_try",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "in_both",
+        "flags": [
+         "assigned",
          "referenced",
          "local",
          "global"
@@ -64830,6 +66368,15 @@
         ]
        },
        {
+        "name": "of_a_method",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "of_an_object",
         "flags": [
          "assigned",
@@ -64839,7 +66386,66 @@
         ]
        },
        {
+        "name": "of_any_call",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "open",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "or_none",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "print",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "renamed",
+        "flags": [
+         "imported",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "second",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "twice",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "under_an_if",
         "flags": [
          "assigned",
          "referenced",
@@ -64963,6 +66569,45 @@
          }
         ],
         "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Holder",
+        "line": 68,
+        "symbols": [
+         {
+          "name": "__init__",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "__init__",
+          "line": 69,
+          "symbols": [
+           {
+            "name": "import_module",
+            "flags": [
+             "referenced",
+             "global"
+            ]
+           },
+           {
+            "name": "self",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
        }
       ]
      },
@@ -64981,6 +66626,14 @@
        "call": 17
       },
       {
+       "name": "as_a_with",
+       "call": 34
+      },
+      {
+       "name": "by_another_name",
+       "call": 38
+      },
+      {
        "name": "by_global",
        "call": 20
       },
@@ -64993,12 +66646,56 @@
        "call": 14
       },
       {
+       "name": "deleted",
+       "call": 36
+      },
+      {
        "name": "dunder",
        "call": 2
       },
       {
+       "name": "first",
+       "call": 30
+      },
+      {
+       "name": "in_a_comprehension",
+       "call": 37
+      },
+      {
+       "name": "in_a_try",
+       "call": 26
+      },
+      {
+       "name": "in_both",
+       "call": 28
+      },
+      {
+       "name": "in_both",
+       "call": 29
+      },
+      {
+       "name": "looped",
+       "call": 25
+      },
+      {
+       "name": "not_one",
+       "call": 10
+      },
+      {
+       "name": "of_a_method",
+       "call": 40
+      },
+      {
        "name": "of_an_object",
        "call": 13
+      },
+      {
+       "name": "of_any_call",
+       "call": 39
+      },
+      {
+       "name": "second",
+       "call": 30
       },
       {
        "name": "twice",
@@ -65007,6 +66704,10 @@
       {
        "name": "twice",
        "call": 4
+      },
+      {
+       "name": "under_an_if",
+       "call": 27
       },
       {
        "name": "unpacked",
@@ -65019,6 +66720,18 @@
       {
        "name": "with_a_name",
        "call": 7
+      },
+      {
+       "name": "with_a_tuple",
+       "call": 8
+      },
+      {
+       "name": "with_another_call",
+       "call": 5
+      },
+      {
+       "name": "with_another_call",
+       "call": 6
       }
      ]
     },
@@ -65049,6 +66762,19 @@
        "type_checking": false,
        "try_import_error": false,
        "function": false
+      },
+      {
+       "line": 49,
+       "kind": "from",
+       "module": "importlib",
+       "level": 0,
+       "name": "import_module",
+       "asname": "renamed",
+       "lazy": false,
+       "eager": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
       }
      ],
      "defs": [
@@ -65085,6 +66811,40 @@
        "kind": "class",
        "bases": [],
        "base_names": []
+      },
+      {
+       "line": 68,
+       "name": "Holder",
+       "qualname": "Holder",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 68,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 69,
+       "name": "__init__",
+       "qualname": "Holder.__init__",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 69,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
       }
      ],
      "type_aliases": [],
@@ -65474,6 +67234,276 @@
        },
        "annotated": false,
        "first": true
+      },
+      {
+       "line": 52,
+       "col": 4,
+       "name": "in_a_try",
+       "qualname": "in_a_try",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 52,
+        "col": 15,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 54,
+       "col": 4,
+       "name": "in_a_try",
+       "qualname": "in_a_try",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": false
+      },
+      {
+       "line": 56,
+       "col": 4,
+       "name": "under_an_if",
+       "qualname": "under_an_if",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 56,
+        "col": 18,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 58,
+       "col": 4,
+       "name": "in_both",
+       "qualname": "in_both",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 58,
+        "col": 14,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 60,
+       "col": 4,
+       "name": "in_both",
+       "qualname": "in_both",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 60,
+        "col": 14,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": false
+      },
+      {
+       "line": 61,
+       "col": 0,
+       "name": "first",
+       "qualname": "first",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 61,
+       "col": 8,
+       "name": "second",
+       "qualname": "second",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 62,
+       "col": 0,
+       "name": "either",
+       "qualname": "either",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 63,
+       "col": 0,
+       "name": "or_none",
+       "qualname": "or_none",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 65,
+       "col": 4,
+       "name": "as_a_with",
+       "qualname": "as_a_with",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 65,
+        "col": 16,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 73,
+       "col": 0,
+       "name": "deleted",
+       "qualname": "deleted",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 73,
+        "col": 10,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 75,
+       "col": 0,
+       "name": "deleted",
+       "qualname": "deleted",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": false
+      },
+      {
+       "line": 76,
+       "col": 0,
+       "name": "in_a_comprehension",
+       "qualname": "in_a_comprehension",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 76,
+        "col": 21,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 78,
+       "col": 0,
+       "name": "by_another_name",
+       "qualname": "by_another_name",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 78,
+        "col": 18,
+        "parts": [
+         "renamed"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 79,
+       "col": 0,
+       "name": "of_any_call",
+       "qualname": "of_any_call",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 79,
+        "col": 14,
+        "parts": [
+         "len"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 80,
+       "col": 0,
+       "name": "of_a_method",
+       "qualname": "of_a_method",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 80,
+        "col": 14,
+        "parts": [
+         "alone",
+         "path",
+         "join"
+        ]
+       },
+       "annotated": false,
+       "first": true
       }
      ],
      "calls": [
@@ -65743,7 +67773,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 21,
@@ -65976,6 +68007,291 @@
        "imports": [
         1
        ]
+      },
+      {
+       "line": 52,
+       "col": 15,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 56,
+       "col": 18,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 58,
+       "col": 14,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 60,
+       "col": 14,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "json",
+       "as_import": "json",
+       "as_import_module": "json",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 61,
+       "col": 17,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 62,
+       "col": 9,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 63,
+       "col": 18,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 64,
+       "col": 5,
+       "callee": "open",
+       "parts": [
+        "open"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "open",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 65,
+       "col": 16,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 70,
+       "col": 22,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top/Holder/__init__",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 73,
+       "col": 10,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 76,
+       "col": 21,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 78,
+       "col": 18,
+       "callee": "renamed",
+       "parts": [
+        "renamed"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 79,
+       "col": 14,
+       "callee": "len",
+       "parts": [
+        "len"
+       ],
+       "text": "x",
+       "as_import": "x",
+       "as_import_module": "x",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "len",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 80,
+       "col": 14,
+       "callee": "alone.path.join",
+       "parts": [
+        "alone",
+        "path",
+        "join"
+       ],
+       "text": null,
+       "as_import": "a",
+       "as_import_module": "a",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       }
      ],
      "references": [
@@ -66125,7 +68441,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 14,
@@ -66161,7 +68478,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 15,
@@ -66180,7 +68498,8 @@
        "value": true,
        "held": [
         1
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 16,
@@ -66233,7 +68552,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 19,
@@ -66271,7 +68591,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 21,
@@ -66468,7 +68789,8 @@
        "value": true,
        "held": [
         21
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 33,
@@ -66485,7 +68807,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        22
+       ]
       },
       {
        "line": 37,
@@ -66521,7 +68846,8 @@
        "value": true,
        "held": [
         23
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 41,
@@ -66573,7 +68899,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -66593,7 +68920,8 @@
        "value": true,
        "held": [
         1
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -66613,7 +68941,8 @@
        "value": true,
        "held": [
         2
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -66634,7 +68963,8 @@
        "held": [
         3,
         4
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -66651,7 +68981,12 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        5,
+        6
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -66674,7 +69009,8 @@
        "value": true,
        "held": [
         7
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -66691,7 +69027,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        8
+       ]
       },
       {
        "line": 45,
@@ -66711,7 +69050,8 @@
        "value": true,
        "held": [
         9
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -66728,7 +69068,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        10
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -66765,7 +69109,8 @@
        "value": true,
        "held": [
         13
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -66785,7 +69130,8 @@
        "value": true,
        "held": [
         14
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -66805,7 +69151,8 @@
        "value": true,
        "held": [
         15
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -66825,7 +69172,8 @@
        "value": true,
        "held": [
         16
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 46,
@@ -66845,7 +69193,8 @@
        "value": true,
        "held": [
         17
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 46,
@@ -66881,7 +69230,8 @@
        "value": true,
        "held": [
         20
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 46,
@@ -66898,13 +69248,683 @@
        "declined": null,
        "imports": [],
        "opaque": true,
+       "value": true,
+       "held": [
+        25
+       ]
+      },
+      {
+       "line": 52,
+       "col": 15,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 53,
+       "col": 7,
+       "name": "ImportError",
+       "parts": [
+        "ImportError"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "ImportError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 55,
+       "col": 3,
+       "name": "alone",
+       "parts": [
+        "alone"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 56,
+       "col": 18,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 57,
+       "col": 3,
+       "name": "alone",
+       "parts": [
+        "alone"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 58,
+       "col": 14,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 60,
+       "col": 14,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 61,
+       "col": 17,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 62,
+       "col": 9,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 62,
+       "col": 32,
+       "name": "alone",
+       "parts": [
+        "alone"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 63,
+       "col": 18,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 64,
+       "col": 5,
+       "name": "open",
+       "parts": [
+        "open"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "open",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 64,
+       "col": 10,
+       "name": "__file__",
+       "parts": [
+        "__file__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__file__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 65,
+       "col": 16,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 70,
+       "col": 8,
+       "name": "self",
+       "parts": [
+        "self"
+       ],
+       "scope": "top/Holder/__init__",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
        "value": true
+      },
+      {
+       "line": 70,
+       "col": 22,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top/Holder/__init__",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 73,
+       "col": 10,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 75,
+       "col": 10,
+       "name": "print",
+       "parts": [
+        "print"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 76,
+       "col": 21,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 77,
+       "col": 1,
+       "name": "in_a_comprehension",
+       "parts": [
+        "in_a_comprehension"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 78,
+       "col": 18,
+       "name": "renamed",
+       "parts": [
+        "renamed"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 79,
+       "col": 14,
+       "name": "len",
+       "parts": [
+        "len"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "len",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 80,
+       "col": 14,
+       "name": "alone.path.join",
+       "parts": [
+        "alone",
+        "path",
+        "join"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 0,
+       "name": "in_a_try.getenv",
+       "parts": [
+        "in_a_try",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        26
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 17,
+       "name": "under_an_if.getenv",
+       "parts": [
+        "under_an_if",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        27
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 37,
+       "name": "in_both.getenv",
+       "parts": [
+        "in_both",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        28,
+        29
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 53,
+       "name": "first.getenv",
+       "parts": [
+        "first",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        30
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 67,
+       "name": "second.getenv",
+       "parts": [
+        "second",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        30
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 82,
+       "name": "either.getenv",
+       "parts": [
+        "either",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true
+      },
+      {
+       "line": 82,
+       "col": 97,
+       "name": "or_none.getenv",
+       "parts": [
+        "or_none",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true
+      },
+      {
+       "line": 82,
+       "col": 113,
+       "name": "as_a_with.getenv",
+       "parts": [
+        "as_a_with",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        34
+       ]
+      },
+      {
+       "line": 83,
+       "col": 0,
+       "name": "deleted.getenv",
+       "parts": [
+        "deleted",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "aliases": [
+        69
+       ],
+       "opaque": true,
+       "value": true,
+       "held": [
+        36
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 83,
+       "col": 16,
+       "name": "in_a_comprehension.getenv",
+       "parts": [
+        "in_a_comprehension",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        37
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 83,
+       "col": 43,
+       "name": "by_another_name.getenv",
+       "parts": [
+        "by_another_name",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        38
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 83,
+       "col": 67,
+       "name": "of_any_call.getenv",
+       "parts": [
+        "of_any_call",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        39
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 83,
+       "col": 87,
+       "name": "of_a_method.getenv",
+       "parts": [
+        "of_a_method",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        40
+       ],
+       "held_alone": true
       }
      ],
-     "handlers": [],
+     "handlers": [
+      {
+       "line": 53,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "catches": [
+        {
+         "line": 53,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
+       ],
+       "body": null,
+       "within": null,
+       "raises": false,
+       "calls": false,
+       "uses": false
+      }
+     ],
      "all": [],
      "lazy_modules": [],
      "aliases": [
+      {
+       "name": "deleted",
+       "reference": 69
+      },
       {
        "name": "with_a_name",
        "reference": 8
@@ -66918,6 +69938,10 @@
       {
        "name": "importlib",
        "import": 0
+      },
+      {
+       "name": "renamed",
+       "import": 2
       }
      ],
      "values": [
@@ -66925,15 +69949,28 @@
       "alone",
       "also",
       "annotated",
+      "as_a_with",
+      "by_another_name",
       "by_global",
       "by_name",
       "by_walrus",
       "called_twice",
+      "deleted",
       "dunder",
+      "either",
+      "first",
+      "in_a_comprehension",
+      "in_a_try",
+      "in_both",
       "looped",
       "not_one",
+      "of_a_method",
       "of_an_object",
+      "of_any_call",
+      "or_none",
+      "second",
       "twice",
+      "under_an_if",
       "unpacked",
       "with_a_literal",
       "with_a_name",
@@ -66950,6 +69987,28 @@
         "flags": [
          "assigned",
          "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Holder",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ImportError",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "__file__",
+        "flags": [
+         "referenced",
          "global"
         ]
        },
@@ -66997,6 +70056,24 @@
         ]
        },
        {
+        "name": "as_a_with",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "by_another_name",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "by_global",
         "flags": [
          "referenced",
@@ -67032,7 +70109,34 @@
         ]
        },
        {
+        "name": "deleted",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "dunder",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "either",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "first",
         "flags": [
          "assigned",
          "referenced",
@@ -67061,6 +70165,33 @@
         "name": "importlib",
         "flags": [
          "imported",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "in_a_comprehension",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "in_a_try",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "in_both",
+        "flags": [
+         "assigned",
          "referenced",
          "local",
          "global"
@@ -67099,6 +70230,15 @@
         ]
        },
        {
+        "name": "of_a_method",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "of_an_object",
         "flags": [
          "assigned",
@@ -67108,7 +70248,66 @@
         ]
        },
        {
+        "name": "of_any_call",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "open",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "or_none",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "print",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "renamed",
+        "flags": [
+         "imported",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "second",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "twice",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "under_an_if",
         "flags": [
          "assigned",
          "referenced",
@@ -67232,6 +70431,45 @@
          }
         ],
         "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Holder",
+        "line": 68,
+        "symbols": [
+         {
+          "name": "__init__",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "__init__",
+          "line": 69,
+          "symbols": [
+           {
+            "name": "import_module",
+            "flags": [
+             "referenced",
+             "global"
+            ]
+           },
+           {
+            "name": "self",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
        }
       ]
      },
@@ -67250,6 +70488,14 @@
        "call": 17
       },
       {
+       "name": "as_a_with",
+       "call": 34
+      },
+      {
+       "name": "by_another_name",
+       "call": 38
+      },
+      {
        "name": "by_global",
        "call": 20
       },
@@ -67262,12 +70508,56 @@
        "call": 14
       },
       {
+       "name": "deleted",
+       "call": 36
+      },
+      {
        "name": "dunder",
        "call": 2
       },
       {
+       "name": "first",
+       "call": 30
+      },
+      {
+       "name": "in_a_comprehension",
+       "call": 37
+      },
+      {
+       "name": "in_a_try",
+       "call": 26
+      },
+      {
+       "name": "in_both",
+       "call": 28
+      },
+      {
+       "name": "in_both",
+       "call": 29
+      },
+      {
+       "name": "looped",
+       "call": 25
+      },
+      {
+       "name": "not_one",
+       "call": 10
+      },
+      {
+       "name": "of_a_method",
+       "call": 40
+      },
+      {
        "name": "of_an_object",
        "call": 13
+      },
+      {
+       "name": "of_any_call",
+       "call": 39
+      },
+      {
+       "name": "second",
+       "call": 30
       },
       {
        "name": "twice",
@@ -67276,6 +70566,10 @@
       {
        "name": "twice",
        "call": 4
+      },
+      {
+       "name": "under_an_if",
+       "call": 27
       },
       {
        "name": "unpacked",
@@ -67288,6 +70582,18 @@
       {
        "name": "with_a_name",
        "call": 7
+      },
+      {
+       "name": "with_a_tuple",
+       "call": 8
+      },
+      {
+       "name": "with_another_call",
+       "call": 5
+      },
+      {
+       "name": "with_another_call",
+       "call": 6
       }
      ]
     },
@@ -67318,6 +70624,19 @@
        "type_checking": false,
        "try_import_error": false,
        "function": false
+      },
+      {
+       "line": 49,
+       "kind": "from",
+       "module": "importlib",
+       "level": 0,
+       "name": "import_module",
+       "asname": "renamed",
+       "lazy": false,
+       "eager": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
       }
      ],
      "defs": [
@@ -67354,6 +70673,40 @@
        "kind": "class",
        "bases": [],
        "base_names": []
+      },
+      {
+       "line": 68,
+       "name": "Holder",
+       "qualname": "Holder",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 68,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 69,
+       "name": "__init__",
+       "qualname": "Holder.__init__",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 69,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
       }
      ],
      "type_aliases": [],
@@ -67743,6 +71096,276 @@
        },
        "annotated": false,
        "first": true
+      },
+      {
+       "line": 52,
+       "col": 4,
+       "name": "in_a_try",
+       "qualname": "in_a_try",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 52,
+        "col": 15,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 54,
+       "col": 4,
+       "name": "in_a_try",
+       "qualname": "in_a_try",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": false
+      },
+      {
+       "line": 56,
+       "col": 4,
+       "name": "under_an_if",
+       "qualname": "under_an_if",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 56,
+        "col": 18,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 58,
+       "col": 4,
+       "name": "in_both",
+       "qualname": "in_both",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 58,
+        "col": 14,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 60,
+       "col": 4,
+       "name": "in_both",
+       "qualname": "in_both",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 60,
+        "col": 14,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": false
+      },
+      {
+       "line": 61,
+       "col": 0,
+       "name": "first",
+       "qualname": "first",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 61,
+       "col": 8,
+       "name": "second",
+       "qualname": "second",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 62,
+       "col": 0,
+       "name": "either",
+       "qualname": "either",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 63,
+       "col": 0,
+       "name": "or_none",
+       "qualname": "or_none",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 65,
+       "col": 4,
+       "name": "as_a_with",
+       "qualname": "as_a_with",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 65,
+        "col": 16,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 73,
+       "col": 0,
+       "name": "deleted",
+       "qualname": "deleted",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 73,
+        "col": 10,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 75,
+       "col": 0,
+       "name": "deleted",
+       "qualname": "deleted",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": false
+      },
+      {
+       "line": 76,
+       "col": 0,
+       "name": "in_a_comprehension",
+       "qualname": "in_a_comprehension",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 76,
+        "col": 21,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 78,
+       "col": 0,
+       "name": "by_another_name",
+       "qualname": "by_another_name",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 78,
+        "col": 18,
+        "parts": [
+         "renamed"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 79,
+       "col": 0,
+       "name": "of_any_call",
+       "qualname": "of_any_call",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 79,
+        "col": 14,
+        "parts": [
+         "len"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 80,
+       "col": 0,
+       "name": "of_a_method",
+       "qualname": "of_a_method",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 80,
+        "col": 14,
+        "parts": [
+         "alone",
+         "path",
+         "join"
+        ]
+       },
+       "annotated": false,
+       "first": true
       }
      ],
      "calls": [
@@ -68012,7 +71635,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 21,
@@ -68245,6 +71869,291 @@
        "imports": [
         1
        ]
+      },
+      {
+       "line": 52,
+       "col": 15,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 56,
+       "col": 18,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 58,
+       "col": 14,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 60,
+       "col": 14,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "json",
+       "as_import": "json",
+       "as_import_module": "json",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 61,
+       "col": 17,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 62,
+       "col": 9,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 63,
+       "col": 18,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 64,
+       "col": 5,
+       "callee": "open",
+       "parts": [
+        "open"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "open",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 65,
+       "col": 16,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 70,
+       "col": 22,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top/Holder/__init__",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 73,
+       "col": 10,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 76,
+       "col": 21,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 78,
+       "col": 18,
+       "callee": "renamed",
+       "parts": [
+        "renamed"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 79,
+       "col": 14,
+       "callee": "len",
+       "parts": [
+        "len"
+       ],
+       "text": "x",
+       "as_import": "x",
+       "as_import_module": "x",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "len",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 80,
+       "col": 14,
+       "callee": "alone.path.join",
+       "parts": [
+        "alone",
+        "path",
+        "join"
+       ],
+       "text": null,
+       "as_import": "a",
+       "as_import_module": "a",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       }
      ],
      "references": [
@@ -68394,7 +72303,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 14,
@@ -68430,7 +72340,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 15,
@@ -68449,7 +72360,8 @@
        "value": true,
        "held": [
         1
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 16,
@@ -68502,7 +72414,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 19,
@@ -68540,7 +72453,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 21,
@@ -68737,7 +72651,8 @@
        "value": true,
        "held": [
         21
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 33,
@@ -68754,7 +72669,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        22
+       ]
       },
       {
        "line": 37,
@@ -68790,7 +72708,8 @@
        "value": true,
        "held": [
         23
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 41,
@@ -68842,7 +72761,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -68862,7 +72782,8 @@
        "value": true,
        "held": [
         1
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -68882,7 +72803,8 @@
        "value": true,
        "held": [
         2
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -68903,7 +72825,8 @@
        "held": [
         3,
         4
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -68920,7 +72843,12 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        5,
+        6
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -68943,7 +72871,8 @@
        "value": true,
        "held": [
         7
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -68960,7 +72889,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        8
+       ]
       },
       {
        "line": 45,
@@ -68980,7 +72912,8 @@
        "value": true,
        "held": [
         9
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -68997,7 +72930,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        10
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -69034,7 +72971,8 @@
        "value": true,
        "held": [
         13
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -69054,7 +72992,8 @@
        "value": true,
        "held": [
         14
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -69074,7 +73013,8 @@
        "value": true,
        "held": [
         15
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -69094,7 +73034,8 @@
        "value": true,
        "held": [
         16
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 46,
@@ -69114,7 +73055,8 @@
        "value": true,
        "held": [
         17
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 46,
@@ -69150,7 +73092,8 @@
        "value": true,
        "held": [
         20
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 46,
@@ -69167,13 +73110,683 @@
        "declined": null,
        "imports": [],
        "opaque": true,
+       "value": true,
+       "held": [
+        25
+       ]
+      },
+      {
+       "line": 52,
+       "col": 15,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 53,
+       "col": 7,
+       "name": "ImportError",
+       "parts": [
+        "ImportError"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "ImportError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 55,
+       "col": 3,
+       "name": "alone",
+       "parts": [
+        "alone"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 56,
+       "col": 18,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 57,
+       "col": 3,
+       "name": "alone",
+       "parts": [
+        "alone"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 58,
+       "col": 14,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 60,
+       "col": 14,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 61,
+       "col": 17,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 62,
+       "col": 9,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 62,
+       "col": 32,
+       "name": "alone",
+       "parts": [
+        "alone"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 63,
+       "col": 18,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 64,
+       "col": 5,
+       "name": "open",
+       "parts": [
+        "open"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "open",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 64,
+       "col": 10,
+       "name": "__file__",
+       "parts": [
+        "__file__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__file__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 65,
+       "col": 16,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 70,
+       "col": 8,
+       "name": "self",
+       "parts": [
+        "self"
+       ],
+       "scope": "top/Holder/__init__",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
        "value": true
+      },
+      {
+       "line": 70,
+       "col": 22,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top/Holder/__init__",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 73,
+       "col": 10,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 75,
+       "col": 10,
+       "name": "print",
+       "parts": [
+        "print"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 76,
+       "col": 21,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 77,
+       "col": 1,
+       "name": "in_a_comprehension",
+       "parts": [
+        "in_a_comprehension"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 78,
+       "col": 18,
+       "name": "renamed",
+       "parts": [
+        "renamed"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 79,
+       "col": 14,
+       "name": "len",
+       "parts": [
+        "len"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "len",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 80,
+       "col": 14,
+       "name": "alone.path.join",
+       "parts": [
+        "alone",
+        "path",
+        "join"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 0,
+       "name": "in_a_try.getenv",
+       "parts": [
+        "in_a_try",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        26
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 17,
+       "name": "under_an_if.getenv",
+       "parts": [
+        "under_an_if",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        27
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 37,
+       "name": "in_both.getenv",
+       "parts": [
+        "in_both",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        28,
+        29
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 53,
+       "name": "first.getenv",
+       "parts": [
+        "first",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        30
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 67,
+       "name": "second.getenv",
+       "parts": [
+        "second",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        30
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 82,
+       "name": "either.getenv",
+       "parts": [
+        "either",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true
+      },
+      {
+       "line": 82,
+       "col": 97,
+       "name": "or_none.getenv",
+       "parts": [
+        "or_none",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true
+      },
+      {
+       "line": 82,
+       "col": 113,
+       "name": "as_a_with.getenv",
+       "parts": [
+        "as_a_with",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        34
+       ]
+      },
+      {
+       "line": 83,
+       "col": 0,
+       "name": "deleted.getenv",
+       "parts": [
+        "deleted",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "aliases": [
+        69
+       ],
+       "opaque": true,
+       "value": true,
+       "held": [
+        36
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 83,
+       "col": 16,
+       "name": "in_a_comprehension.getenv",
+       "parts": [
+        "in_a_comprehension",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        37
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 83,
+       "col": 43,
+       "name": "by_another_name.getenv",
+       "parts": [
+        "by_another_name",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        38
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 83,
+       "col": 67,
+       "name": "of_any_call.getenv",
+       "parts": [
+        "of_any_call",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        39
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 83,
+       "col": 87,
+       "name": "of_a_method.getenv",
+       "parts": [
+        "of_a_method",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        40
+       ],
+       "held_alone": true
       }
      ],
-     "handlers": [],
+     "handlers": [
+      {
+       "line": 53,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "catches": [
+        {
+         "line": 53,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
+       ],
+       "body": null,
+       "within": null,
+       "raises": false,
+       "calls": false,
+       "uses": false
+      }
+     ],
      "all": [],
      "lazy_modules": [],
      "aliases": [
+      {
+       "name": "deleted",
+       "reference": 69
+      },
       {
        "name": "with_a_name",
        "reference": 8
@@ -69187,6 +73800,10 @@
       {
        "name": "importlib",
        "import": 0
+      },
+      {
+       "name": "renamed",
+       "import": 2
       }
      ],
      "values": [
@@ -69194,15 +73811,28 @@
       "alone",
       "also",
       "annotated",
+      "as_a_with",
+      "by_another_name",
       "by_global",
       "by_name",
       "by_walrus",
       "called_twice",
+      "deleted",
       "dunder",
+      "either",
+      "first",
+      "in_a_comprehension",
+      "in_a_try",
+      "in_both",
       "looped",
       "not_one",
+      "of_a_method",
       "of_an_object",
+      "of_any_call",
+      "or_none",
+      "second",
       "twice",
+      "under_an_if",
       "unpacked",
       "with_a_literal",
       "with_a_name",
@@ -69219,6 +73849,28 @@
         "flags": [
          "assigned",
          "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Holder",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ImportError",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "__file__",
+        "flags": [
+         "referenced",
          "global"
         ]
        },
@@ -69266,6 +73918,24 @@
         ]
        },
        {
+        "name": "as_a_with",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "by_another_name",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "by_global",
         "flags": [
          "referenced",
@@ -69301,7 +73971,34 @@
         ]
        },
        {
+        "name": "deleted",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "dunder",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "either",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "first",
         "flags": [
          "assigned",
          "referenced",
@@ -69336,6 +74033,33 @@
         ]
        },
        {
+        "name": "in_a_comprehension",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "in_a_try",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "in_both",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "len",
         "flags": [
          "referenced",
@@ -69361,6 +74085,15 @@
         ]
        },
        {
+        "name": "of_a_method",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "of_an_object",
         "flags": [
          "assigned",
@@ -69370,7 +74103,66 @@
         ]
        },
        {
+        "name": "of_any_call",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "open",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "or_none",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "print",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "renamed",
+        "flags": [
+         "imported",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "second",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "twice",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "under_an_if",
         "flags": [
          "assigned",
          "referenced",
@@ -69494,6 +74286,45 @@
          }
         ],
         "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Holder",
+        "line": 68,
+        "symbols": [
+         {
+          "name": "__init__",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "__init__",
+          "line": 69,
+          "symbols": [
+           {
+            "name": "import_module",
+            "flags": [
+             "referenced",
+             "global"
+            ]
+           },
+           {
+            "name": "self",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
        }
       ]
      },
@@ -69512,6 +74343,14 @@
        "call": 17
       },
       {
+       "name": "as_a_with",
+       "call": 34
+      },
+      {
+       "name": "by_another_name",
+       "call": 38
+      },
+      {
        "name": "by_global",
        "call": 20
       },
@@ -69524,12 +74363,56 @@
        "call": 14
       },
       {
+       "name": "deleted",
+       "call": 36
+      },
+      {
        "name": "dunder",
        "call": 2
       },
       {
+       "name": "first",
+       "call": 30
+      },
+      {
+       "name": "in_a_comprehension",
+       "call": 37
+      },
+      {
+       "name": "in_a_try",
+       "call": 26
+      },
+      {
+       "name": "in_both",
+       "call": 28
+      },
+      {
+       "name": "in_both",
+       "call": 29
+      },
+      {
+       "name": "looped",
+       "call": 25
+      },
+      {
+       "name": "not_one",
+       "call": 10
+      },
+      {
+       "name": "of_a_method",
+       "call": 40
+      },
+      {
        "name": "of_an_object",
        "call": 13
+      },
+      {
+       "name": "of_any_call",
+       "call": 39
+      },
+      {
+       "name": "second",
+       "call": 30
       },
       {
        "name": "twice",
@@ -69538,6 +74421,10 @@
       {
        "name": "twice",
        "call": 4
+      },
+      {
+       "name": "under_an_if",
+       "call": 27
       },
       {
        "name": "unpacked",
@@ -69550,6 +74437,18 @@
       {
        "name": "with_a_name",
        "call": 7
+      },
+      {
+       "name": "with_a_tuple",
+       "call": 8
+      },
+      {
+       "name": "with_another_call",
+       "call": 5
+      },
+      {
+       "name": "with_another_call",
+       "call": 6
       }
      ]
     },
@@ -69580,6 +74479,19 @@
        "type_checking": false,
        "try_import_error": false,
        "function": false
+      },
+      {
+       "line": 49,
+       "kind": "from",
+       "module": "importlib",
+       "level": 0,
+       "name": "import_module",
+       "asname": "renamed",
+       "lazy": false,
+       "eager": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
       }
      ],
      "defs": [
@@ -69616,6 +74528,40 @@
        "kind": "class",
        "bases": [],
        "base_names": []
+      },
+      {
+       "line": 68,
+       "name": "Holder",
+       "qualname": "Holder",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 68,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 69,
+       "name": "__init__",
+       "qualname": "Holder.__init__",
+       "in_class": true,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 69,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
       }
      ],
      "type_aliases": [],
@@ -70005,6 +74951,276 @@
        },
        "annotated": false,
        "first": true
+      },
+      {
+       "line": 52,
+       "col": 4,
+       "name": "in_a_try",
+       "qualname": "in_a_try",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 52,
+        "col": 15,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 54,
+       "col": 4,
+       "name": "in_a_try",
+       "qualname": "in_a_try",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": false
+      },
+      {
+       "line": 56,
+       "col": 4,
+       "name": "under_an_if",
+       "qualname": "under_an_if",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 56,
+        "col": 18,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 58,
+       "col": 4,
+       "name": "in_both",
+       "qualname": "in_both",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 58,
+        "col": 14,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 60,
+       "col": 4,
+       "name": "in_both",
+       "qualname": "in_both",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 60,
+        "col": 14,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": false
+      },
+      {
+       "line": 61,
+       "col": 0,
+       "name": "first",
+       "qualname": "first",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 61,
+       "col": 8,
+       "name": "second",
+       "qualname": "second",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 62,
+       "col": 0,
+       "name": "either",
+       "qualname": "either",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 63,
+       "col": 0,
+       "name": "or_none",
+       "qualname": "or_none",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 65,
+       "col": 4,
+       "name": "as_a_with",
+       "qualname": "as_a_with",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 65,
+        "col": 16,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 73,
+       "col": 0,
+       "name": "deleted",
+       "qualname": "deleted",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 73,
+        "col": 10,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 75,
+       "col": 0,
+       "name": "deleted",
+       "qualname": "deleted",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": false
+      },
+      {
+       "line": 76,
+       "col": 0,
+       "name": "in_a_comprehension",
+       "qualname": "in_a_comprehension",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 76,
+        "col": 21,
+        "parts": [
+         "import_module"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 78,
+       "col": 0,
+       "name": "by_another_name",
+       "qualname": "by_another_name",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 78,
+        "col": 18,
+        "parts": [
+         "renamed"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 79,
+       "col": 0,
+       "name": "of_any_call",
+       "qualname": "of_any_call",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 79,
+        "col": 14,
+        "parts": [
+         "len"
+        ]
+       },
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 80,
+       "col": 0,
+       "name": "of_a_method",
+       "qualname": "of_a_method",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": {
+        "line": 80,
+        "col": 14,
+        "parts": [
+         "alone",
+         "path",
+         "join"
+        ]
+       },
+       "annotated": false,
+       "first": true
       }
      ],
      "calls": [
@@ -70274,7 +75490,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 21,
@@ -70507,6 +75724,291 @@
        "imports": [
         1
        ]
+      },
+      {
+       "line": 52,
+       "col": 15,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 56,
+       "col": 18,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 58,
+       "col": 14,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 60,
+       "col": 14,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "json",
+       "as_import": "json",
+       "as_import_module": "json",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 61,
+       "col": 17,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 62,
+       "col": 9,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 63,
+       "col": 18,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 64,
+       "col": 5,
+       "callee": "open",
+       "parts": [
+        "open"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "open",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 65,
+       "col": 16,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 70,
+       "col": 22,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top/Holder/__init__",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 73,
+       "col": 10,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 76,
+       "col": 21,
+       "callee": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 78,
+       "col": 18,
+       "callee": "renamed",
+       "parts": [
+        "renamed"
+       ],
+       "text": "os",
+       "as_import": "os",
+       "as_import_module": "os",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 79,
+       "col": 14,
+       "callee": "len",
+       "parts": [
+        "len"
+       ],
+       "text": "x",
+       "as_import": "x",
+       "as_import_module": "x",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "len",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 80,
+       "col": 14,
+       "callee": "alone.path.join",
+       "parts": [
+        "alone",
+        "path",
+        "join"
+       ],
+       "text": null,
+       "as_import": "a",
+       "as_import_module": "a",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       }
      ],
      "references": [
@@ -70656,7 +76158,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 14,
@@ -70692,7 +76195,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 15,
@@ -70711,7 +76215,8 @@
        "value": true,
        "held": [
         1
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 16,
@@ -70764,7 +76269,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 19,
@@ -70802,7 +76308,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 21,
@@ -70999,7 +76506,8 @@
        "value": true,
        "held": [
         21
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 33,
@@ -71016,7 +76524,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        22
+       ]
       },
       {
        "line": 37,
@@ -71052,7 +76563,8 @@
        "value": true,
        "held": [
         23
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 41,
@@ -71104,7 +76616,8 @@
        "value": true,
        "held": [
         0
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -71124,7 +76637,8 @@
        "value": true,
        "held": [
         1
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -71144,7 +76658,8 @@
        "value": true,
        "held": [
         2
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -71165,7 +76680,8 @@
        "held": [
         3,
         4
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -71182,7 +76698,12 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        5,
+        6
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -71205,7 +76726,8 @@
        "value": true,
        "held": [
         7
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 44,
@@ -71222,7 +76744,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        8
+       ]
       },
       {
        "line": 45,
@@ -71242,7 +76767,8 @@
        "value": true,
        "held": [
         9
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -71259,7 +76785,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        10
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -71296,7 +76826,8 @@
        "value": true,
        "held": [
         13
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -71316,7 +76847,8 @@
        "value": true,
        "held": [
         14
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -71336,7 +76868,8 @@
        "value": true,
        "held": [
         15
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 45,
@@ -71356,7 +76889,8 @@
        "value": true,
        "held": [
         16
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 46,
@@ -71376,7 +76910,8 @@
        "value": true,
        "held": [
         17
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 46,
@@ -71412,7 +76947,8 @@
        "value": true,
        "held": [
         20
-       ]
+       ],
+       "held_alone": true
       },
       {
        "line": 46,
@@ -71429,13 +76965,683 @@
        "declined": null,
        "imports": [],
        "opaque": true,
+       "value": true,
+       "held": [
+        25
+       ]
+      },
+      {
+       "line": 52,
+       "col": 15,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 53,
+       "col": 7,
+       "name": "ImportError",
+       "parts": [
+        "ImportError"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "ImportError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 55,
+       "col": 3,
+       "name": "alone",
+       "parts": [
+        "alone"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 56,
+       "col": 18,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 57,
+       "col": 3,
+       "name": "alone",
+       "parts": [
+        "alone"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 58,
+       "col": 14,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 60,
+       "col": 14,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 61,
+       "col": 17,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 62,
+       "col": 9,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 62,
+       "col": 32,
+       "name": "alone",
+       "parts": [
+        "alone"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 63,
+       "col": 18,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 64,
+       "col": 5,
+       "name": "open",
+       "parts": [
+        "open"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "open",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 64,
+       "col": 10,
+       "name": "__file__",
+       "parts": [
+        "__file__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__file__",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 65,
+       "col": 16,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 70,
+       "col": 8,
+       "name": "self",
+       "parts": [
+        "self"
+       ],
+       "scope": "top/Holder/__init__",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
        "value": true
+      },
+      {
+       "line": 70,
+       "col": 22,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top/Holder/__init__",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 73,
+       "col": 10,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 75,
+       "col": 10,
+       "name": "print",
+       "parts": [
+        "print"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 76,
+       "col": 21,
+       "name": "import_module",
+       "parts": [
+        "import_module"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 77,
+       "col": 1,
+       "name": "in_a_comprehension",
+       "parts": [
+        "in_a_comprehension"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 78,
+       "col": 18,
+       "name": "renamed",
+       "parts": [
+        "renamed"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "importlib.import_module",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 79,
+       "col": 14,
+       "name": "len",
+       "parts": [
+        "len"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "len",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 80,
+       "col": 14,
+       "name": "alone.path.join",
+       "parts": [
+        "alone",
+        "path",
+        "join"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 0,
+       "name": "in_a_try.getenv",
+       "parts": [
+        "in_a_try",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        26
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 17,
+       "name": "under_an_if.getenv",
+       "parts": [
+        "under_an_if",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        27
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 37,
+       "name": "in_both.getenv",
+       "parts": [
+        "in_both",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        28,
+        29
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 53,
+       "name": "first.getenv",
+       "parts": [
+        "first",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        30
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 67,
+       "name": "second.getenv",
+       "parts": [
+        "second",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        30
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 82,
+       "col": 82,
+       "name": "either.getenv",
+       "parts": [
+        "either",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true
+      },
+      {
+       "line": 82,
+       "col": 97,
+       "name": "or_none.getenv",
+       "parts": [
+        "or_none",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true
+      },
+      {
+       "line": 82,
+       "col": 113,
+       "name": "as_a_with.getenv",
+       "parts": [
+        "as_a_with",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        34
+       ]
+      },
+      {
+       "line": 83,
+       "col": 0,
+       "name": "deleted.getenv",
+       "parts": [
+        "deleted",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "aliases": [
+        69
+       ],
+       "opaque": true,
+       "value": true,
+       "held": [
+        36
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 83,
+       "col": 16,
+       "name": "in_a_comprehension.getenv",
+       "parts": [
+        "in_a_comprehension",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        37
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 83,
+       "col": 43,
+       "name": "by_another_name.getenv",
+       "parts": [
+        "by_another_name",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        38
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 83,
+       "col": 67,
+       "name": "of_any_call.getenv",
+       "parts": [
+        "of_any_call",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        39
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 83,
+       "col": 87,
+       "name": "of_a_method.getenv",
+       "parts": [
+        "of_a_method",
+        "getenv"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        40
+       ],
+       "held_alone": true
       }
      ],
-     "handlers": [],
+     "handlers": [
+      {
+       "line": 53,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "catches": [
+        {
+         "line": 53,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
+       ],
+       "body": null,
+       "within": null,
+       "raises": false,
+       "calls": false,
+       "uses": false
+      }
+     ],
      "all": [],
      "lazy_modules": [],
      "aliases": [
+      {
+       "name": "deleted",
+       "reference": 69
+      },
       {
        "name": "with_a_name",
        "reference": 8
@@ -71449,6 +77655,10 @@
       {
        "name": "importlib",
        "import": 0
+      },
+      {
+       "name": "renamed",
+       "import": 2
       }
      ],
      "values": [
@@ -71456,15 +77666,28 @@
       "alone",
       "also",
       "annotated",
+      "as_a_with",
+      "by_another_name",
       "by_global",
       "by_name",
       "by_walrus",
       "called_twice",
+      "deleted",
       "dunder",
+      "either",
+      "first",
+      "in_a_comprehension",
+      "in_a_try",
+      "in_both",
       "looped",
       "not_one",
+      "of_a_method",
       "of_an_object",
+      "of_any_call",
+      "or_none",
+      "second",
       "twice",
+      "under_an_if",
       "unpacked",
       "with_a_literal",
       "with_a_name",
@@ -71481,6 +77704,28 @@
         "flags": [
          "assigned",
          "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Holder",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ImportError",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "__file__",
+        "flags": [
+         "referenced",
          "global"
         ]
        },
@@ -71528,6 +77773,24 @@
         ]
        },
        {
+        "name": "as_a_with",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "by_another_name",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "by_global",
         "flags": [
          "referenced",
@@ -71563,7 +77826,34 @@
         ]
        },
        {
+        "name": "deleted",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "dunder",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "either",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "first",
         "flags": [
          "assigned",
          "referenced",
@@ -71598,6 +77888,33 @@
         ]
        },
        {
+        "name": "in_a_comprehension",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "in_a_try",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "in_both",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "len",
         "flags": [
          "referenced",
@@ -71623,6 +77940,15 @@
         ]
        },
        {
+        "name": "of_a_method",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "of_an_object",
         "flags": [
          "assigned",
@@ -71632,7 +77958,66 @@
         ]
        },
        {
+        "name": "of_any_call",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "open",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "or_none",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "print",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "renamed",
+        "flags": [
+         "imported",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "second",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "twice",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "under_an_if",
         "flags": [
          "assigned",
          "referenced",
@@ -71756,6 +78141,45 @@
          }
         ],
         "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Holder",
+        "line": 68,
+        "symbols": [
+         {
+          "name": "__init__",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "__init__",
+          "line": 69,
+          "symbols": [
+           {
+            "name": "import_module",
+            "flags": [
+             "referenced",
+             "global"
+            ]
+           },
+           {
+            "name": "self",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
        }
       ]
      },
@@ -71774,6 +78198,14 @@
        "call": 17
       },
       {
+       "name": "as_a_with",
+       "call": 34
+      },
+      {
+       "name": "by_another_name",
+       "call": 38
+      },
+      {
        "name": "by_global",
        "call": 20
       },
@@ -71786,12 +78218,56 @@
        "call": 14
       },
       {
+       "name": "deleted",
+       "call": 36
+      },
+      {
        "name": "dunder",
        "call": 2
       },
       {
+       "name": "first",
+       "call": 30
+      },
+      {
+       "name": "in_a_comprehension",
+       "call": 37
+      },
+      {
+       "name": "in_a_try",
+       "call": 26
+      },
+      {
+       "name": "in_both",
+       "call": 28
+      },
+      {
+       "name": "in_both",
+       "call": 29
+      },
+      {
+       "name": "looped",
+       "call": 25
+      },
+      {
+       "name": "not_one",
+       "call": 10
+      },
+      {
+       "name": "of_a_method",
+       "call": 40
+      },
+      {
        "name": "of_an_object",
        "call": 13
+      },
+      {
+       "name": "of_any_call",
+       "call": 39
+      },
+      {
+       "name": "second",
+       "call": 30
       },
       {
        "name": "twice",
@@ -71800,6 +78276,10 @@
       {
        "name": "twice",
        "call": 4
+      },
+      {
+       "name": "under_an_if",
+       "call": 27
       },
       {
        "name": "unpacked",
@@ -71812,6 +78292,18 @@
       {
        "name": "with_a_name",
        "call": 7
+      },
+      {
+       "name": "with_a_tuple",
+       "call": 8
+      },
+      {
+       "name": "with_another_call",
+       "call": 5
+      },
+      {
+       "name": "with_another_call",
+       "call": 6
       }
      ]
     }
@@ -77450,6 +83942,10 @@
        "call": 23
       },
       {
+       "name": "u",
+       "call": 24
+      },
+      {
        "name": "v",
        "call": 25
       },
@@ -80619,6 +87115,10 @@
       {
        "name": "t",
        "call": 23
+      },
+      {
+       "name": "u",
+       "call": 24
       },
       {
        "name": "v",
@@ -83792,6 +90292,10 @@
        "call": 23
       },
       {
+       "name": "u",
+       "call": 24
+      },
+      {
        "name": "v",
        "call": 25
       },
@@ -86961,6 +93465,10 @@
       {
        "name": "t",
        "call": 23
+      },
+      {
+       "name": "u",
+       "call": 24
       },
       {
        "name": "v",
@@ -88704,7 +95212,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 13,
@@ -88724,7 +95235,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 14,
@@ -88742,7 +95256,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 15,
@@ -88809,7 +95326,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 12,
@@ -88826,7 +95346,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 13,
@@ -88843,7 +95366,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 14,
@@ -88860,7 +95386,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 14,
@@ -88904,7 +95433,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 17,
@@ -88920,7 +95452,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 18,
@@ -89738,7 +96273,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "__lazy_modules__",
+       "call": 3
+      }
+     ]
     },
     "3.13": {
      "imports": [
@@ -90319,7 +96860,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 13,
@@ -90339,7 +96883,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 14,
@@ -90357,7 +96904,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 15,
@@ -90424,7 +96974,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 12,
@@ -90441,7 +96994,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 13,
@@ -90458,7 +97014,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 14,
@@ -90475,7 +97034,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 14,
@@ -90519,7 +97081,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 17,
@@ -90535,7 +97100,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 18,
@@ -91353,7 +97921,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "__lazy_modules__",
+       "call": 3
+      }
+     ]
     },
     "3.14": {
      "imports": [
@@ -91934,7 +98508,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 13,
@@ -91954,7 +98531,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 14,
@@ -91972,7 +98552,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 15,
@@ -92039,7 +98622,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 12,
@@ -92056,7 +98642,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 13,
@@ -92073,7 +98662,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 14,
@@ -92090,7 +98682,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 14,
@@ -92134,7 +98729,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 17,
@@ -92150,7 +98748,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 18,
@@ -92961,7 +99562,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "__lazy_modules__",
+       "call": 3
+      }
+     ]
     },
     "3.15": {
      "imports": [
@@ -93542,7 +100149,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 13,
@@ -93562,7 +100172,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 14,
@@ -93580,7 +100193,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 15,
@@ -93647,7 +100263,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 12,
@@ -93664,7 +100283,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 13,
@@ -93681,7 +100303,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 14,
@@ -93698,7 +100323,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 14,
@@ -93742,7 +100370,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 17,
@@ -93758,7 +100389,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        3
+       ]
       },
       {
        "line": 18,
@@ -94569,7 +101203,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "__lazy_modules__",
+       "call": 3
+      }
+     ]
     }
    }
   },
@@ -94705,6 +101345,12 @@
        "kind": "type_ignore",
        "text": "# type: ignore"
       }
+     ],
+     "held": [
+      {
+       "name": "x",
+       "call": 0
+      }
      ]
     },
     "3.13": {
@@ -94833,6 +101479,12 @@
        "line": 3,
        "kind": "type_ignore",
        "text": "# type: ignore"
+      }
+     ],
+     "held": [
+      {
+       "name": "x",
+       "call": 0
       }
      ]
     },
@@ -94963,6 +101615,12 @@
        "kind": "type_ignore",
        "text": "# type: ignore"
       }
+     ],
+     "held": [
+      {
+       "name": "x",
+       "call": 0
+      }
      ]
     },
     "3.15": {
@@ -95091,6 +101749,12 @@
        "line": 3,
        "kind": "type_ignore",
        "text": "# type: ignore"
+      }
+     ],
+     "held": [
+      {
+       "name": "x",
+       "call": 0
       }
      ]
     }
@@ -101510,7 +108174,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        4
+       ]
       },
       {
        "line": 43,
@@ -101914,7 +108581,17 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "path",
+       "call": 0
+      },
+      {
+       "name": "total",
+       "call": 4
+      }
+     ]
     },
     "3.13": {
      "imports": [
@@ -102847,7 +109524,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        4
+       ]
       },
       {
        "line": 43,
@@ -103251,7 +109931,17 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "path",
+       "call": 0
+      },
+      {
+       "name": "total",
+       "call": 4
+      }
+     ]
     },
     "3.14": {
      "imports": [
@@ -104184,7 +110874,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        4
+       ]
       },
       {
        "line": 43,
@@ -104567,7 +111260,17 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "path",
+       "call": 0
+      },
+      {
+       "name": "total",
+       "call": 4
+      }
+     ]
     },
     "3.15": {
      "imports": [
@@ -105500,7 +112203,10 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        4
+       ]
       },
       {
        "line": 43,
@@ -105883,7 +112589,17 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "path",
+       "call": 0
+      },
+      {
+       "name": "total",
+       "call": 4
+      }
+     ]
     }
    }
   },
@@ -126513,7 +133229,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       }
      ],
      "references": [
@@ -126548,7 +133268,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       },
       {
        "line": 5,
@@ -126564,7 +133288,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       }
      ],
      "handlers": [],
@@ -126606,7 +133334,13 @@
       ],
       "children": []
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "print",
+       "call": 0
+      }
+     ]
     },
     "3.13": {
      "imports": [
@@ -126684,7 +133418,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       }
      ],
      "references": [
@@ -126719,7 +133457,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       },
       {
        "line": 5,
@@ -126735,7 +133477,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       }
      ],
      "handlers": [],
@@ -126777,7 +133523,13 @@
       ],
       "children": []
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "print",
+       "call": 0
+      }
+     ]
     },
     "3.14": {
      "imports": [
@@ -126855,7 +133607,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       }
      ],
      "references": [
@@ -126890,7 +133646,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       },
       {
        "line": 5,
@@ -126906,7 +133666,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       }
      ],
      "handlers": [],
@@ -126948,7 +133712,13 @@
       ],
       "children": []
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "print",
+       "call": 0
+      }
+     ]
     },
     "3.15": {
      "imports": [
@@ -127026,7 +133796,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       }
      ],
      "references": [
@@ -127061,7 +133835,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       },
       {
        "line": 5,
@@ -127077,7 +133855,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       }
      ],
      "handlers": [],
@@ -127119,7 +133901,13 @@
       ],
       "children": []
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "print",
+       "call": 0
+      }
+     ]
     }
    }
   },
@@ -128699,7 +135487,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        4
+       ],
+       "held_alone": true
       },
       {
        "line": 23,
@@ -128972,7 +135764,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        4
+       ],
+       "held_alone": true
       },
       {
        "line": 23,
@@ -129522,7 +136318,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "joined",
+       "call": 0
+      }
+     ]
     },
     "3.13": {
      "imports": [
@@ -129937,7 +136739,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        4
+       ],
+       "held_alone": true
       },
       {
        "line": 23,
@@ -130210,7 +137016,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        4
+       ],
+       "held_alone": true
       },
       {
        "line": 23,
@@ -130760,7 +137570,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "joined",
+       "call": 0
+      }
+     ]
     },
     "3.14": {
      "imports": [
@@ -131175,7 +137991,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        4
+       ],
+       "held_alone": true
       },
       {
        "line": 23,
@@ -131448,7 +138268,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        4
+       ],
+       "held_alone": true
       },
       {
        "line": 23,
@@ -131998,7 +138822,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "joined",
+       "call": 0
+      }
+     ]
     },
     "3.15": {
      "imports": [
@@ -132413,7 +139243,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        4
+       ],
+       "held_alone": true
       },
       {
        "line": 23,
@@ -132686,7 +139520,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        4
+       ],
+       "held_alone": true
       },
       {
        "line": 23,
@@ -133236,7 +140074,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "joined",
+       "call": 0
+      }
+     ]
     }
    }
   },
@@ -162622,7 +169466,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "total",
+       "call": 1
+      }
+     ]
     },
     "3.13": {
      "imports": [],
@@ -164154,7 +171004,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "total",
+       "call": 1
+      }
+     ]
     },
     "3.14": {
      "imports": [],
@@ -165686,7 +172542,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "total",
+       "call": 1
+      }
+     ]
     },
     "3.15": {
      "imports": [],
@@ -167218,7 +174080,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "total",
+       "call": 1
+      }
+     ]
     }
    }
   },
@@ -187948,7 +194816,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        9
+       ],
+       "held_alone": true
       },
       {
        "line": 37,
@@ -187964,7 +194836,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        10
+       ],
+       "held_alone": true
       },
       {
        "line": 41,
@@ -190281,7 +197157,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        9
+       ],
+       "held_alone": true
       },
       {
        "line": 37,
@@ -190297,7 +197177,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        10
+       ],
+       "held_alone": true
       },
       {
        "line": 41,
@@ -192614,7 +199498,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        9
+       ],
+       "held_alone": true
       },
       {
        "line": 37,
@@ -192630,7 +199518,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        10
+       ],
+       "held_alone": true
       },
       {
        "line": 41,
@@ -194905,7 +201797,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        9
+       ],
+       "held_alone": true
       },
       {
        "line": 37,
@@ -194921,7 +201817,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        10
+       ],
+       "held_alone": true
       },
       {
        "line": 41,
@@ -222884,7 +229784,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        1
+       ],
+       "held_alone": true
       },
       {
        "line": 27,
@@ -224007,7 +230911,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "MADE",
+       "call": 1
+      }
+     ]
     },
     "3.13": {
      "imports": [
@@ -224749,7 +231659,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        1
+       ],
+       "held_alone": true
       },
       {
        "line": 27,
@@ -225872,7 +232786,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "MADE",
+       "call": 1
+      }
+     ]
     },
     "3.14": {
      "imports": [
@@ -226614,7 +233534,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        1
+       ],
+       "held_alone": true
       },
       {
        "line": 27,
@@ -227737,7 +234661,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "MADE",
+       "call": 1
+      }
+     ]
     },
     "3.15": {
      "imports": [
@@ -228479,7 +235409,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        1
+       ],
+       "held_alone": true
       },
       {
        "line": 27,
@@ -229602,7 +236536,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "MADE",
+       "call": 1
+      }
+     ]
     }
    }
   },
@@ -230579,7 +237519,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       },
       {
        "line": 27,
@@ -231216,7 +238160,41 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "Point",
+       "call": 2
+      },
+      {
+       "name": "T",
+       "call": 0
+      },
+      {
+       "name": "U",
+       "call": 1
+      },
+      {
+       "name": "left",
+       "call": 3
+      },
+      {
+       "name": "one",
+       "call": 4
+      },
+      {
+       "name": "pair",
+       "call": 5
+      },
+      {
+       "name": "right",
+       "call": 3
+      },
+      {
+       "name": "shared",
+       "call": 6
+      }
+     ]
     },
     "3.13": {
      "imports": [
@@ -232186,7 +239164,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       },
       {
        "line": 27,
@@ -232823,7 +239805,41 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "Point",
+       "call": 2
+      },
+      {
+       "name": "T",
+       "call": 0
+      },
+      {
+       "name": "U",
+       "call": 1
+      },
+      {
+       "name": "left",
+       "call": 3
+      },
+      {
+       "name": "one",
+       "call": 4
+      },
+      {
+       "name": "pair",
+       "call": 5
+      },
+      {
+       "name": "right",
+       "call": 3
+      },
+      {
+       "name": "shared",
+       "call": 6
+      }
+     ]
     },
     "3.14": {
      "imports": [
@@ -233793,7 +240809,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       },
       {
        "line": 27,
@@ -234402,7 +241422,41 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "Point",
+       "call": 2
+      },
+      {
+       "name": "T",
+       "call": 0
+      },
+      {
+       "name": "U",
+       "call": 1
+      },
+      {
+       "name": "left",
+       "call": 3
+      },
+      {
+       "name": "one",
+       "call": 4
+      },
+      {
+       "name": "pair",
+       "call": 5
+      },
+      {
+       "name": "right",
+       "call": 3
+      },
+      {
+       "name": "shared",
+       "call": 6
+      }
+     ]
     },
     "3.15": {
      "imports": [
@@ -235372,7 +242426,11 @@
        "declined": null,
        "imports": [],
        "opaque": true,
-       "value": true
+       "value": true,
+       "held": [
+        0
+       ],
+       "held_alone": true
       },
       {
        "line": 27,
@@ -235981,7 +243039,41 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "Point",
+       "call": 2
+      },
+      {
+       "name": "T",
+       "call": 0
+      },
+      {
+       "name": "U",
+       "call": 1
+      },
+      {
+       "name": "left",
+       "call": 3
+      },
+      {
+       "name": "one",
+       "call": 4
+      },
+      {
+       "name": "pair",
+       "call": 5
+      },
+      {
+       "name": "right",
+       "call": 3
+      },
+      {
+       "name": "shared",
+       "call": 6
+      }
+     ]
     }
    }
   },
@@ -237331,7 +244423,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "walrus",
+       "call": 1
+      }
+     ]
     },
     "3.13": {
      "imports": [
@@ -238674,7 +245772,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "held": [
+      {
+       "name": "walrus",
+       "call": 1
+      }
+     ]
     },
     "3.14": {
      "imports": [
@@ -239955,6 +247059,12 @@
       ]
      },
      "comments": [],
+     "held": [
+      {
+       "name": "walrus",
+       "call": 1
+      }
+     ],
      "removed": [
       [
        55,
@@ -241241,6 +248351,12 @@
       ]
      },
      "comments": [],
+     "held": [
+      {
+       "name": "walrus",
+       "call": 1
+      }
+     ],
      "removed": [
       [
        55,
