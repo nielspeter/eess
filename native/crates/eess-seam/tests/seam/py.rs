@@ -1019,6 +1019,260 @@ fn what_a_rule_file_found_as_it_was_loaded_is_reported_at_its_own_place() {
     );
 }
 
+/// A baseline for rules written in Python (plan 1063): `eess baseline` writes what the rules find now, through the
+/// kernel's own `baseline` command, and leaves out and lists what may not be filtered (a cause, a rule that examined
+/// nothing), answering 1 for it; `eess check --baseline` reads the file its `filters` name, holds back what it knows
+/// and says how many, fails on a new finding with that one alone, never holds back a cause, and says of a baseline
+/// whose rule was edited what a Python author runs. A finding is known by its rule, its file and its text, as often as
+/// the file holds it: one more of a known text is new, in another file (alone in the report) or in the same (that
+/// file's shown, with the count that grew). eess-ts's run, which names the same file and is handed no baseline,
+/// filters nothing: its own is called back, and its `withBaseline` refuses a file `eess baseline` wrote, by name.
+#[test]
+fn a_python_run_writes_a_baseline_and_fails_only_on_what_is_new() {
+    let dir = scratch("py-baseline");
+    std::fs::create_dir_all(dir.join(".git")).unwrap();
+    let rule = "comments should have a reason";
+    let here = dir.display().to_string();
+    // Every finding says the same, as eess-py's of a comment do: only its file and its line tell two apart.
+    let at = |file: &str, line: usize| {
+        json!({ "rule": rule, "ruleId": "app/reasons", "element": "# type: ignore",
+        "file": format!("{here}/{file}"), "line": line, "message": "`# type: ignore` gives no reason" })
+    };
+    let finding = |n: usize| at(&format!("app/m{n}.py"), n);
+    let cause = json!({ "rule": rule, "element": "app/open.py", "file": "app/open.py", "line": 1,
+        "message": "whether it has a reason is not known", "bypassFilters": true });
+    let files = |found: Vec<Value>, examined: usize| {
+        let receipt = json!({ "violations": found, "evidence": { "examined": examined } });
+        json!([{ "file": "rules.py", "builders": [{ "receipt": receipt }] }])
+    };
+    let ask = |run: &str, more: Value| {
+        let mut asked =
+            json!({ "run": run, "format": "terminal", "started": 0, "host": python_host() });
+        asked
+            .as_object_mut()
+            .unwrap()
+            .extend(more.as_object().unwrap().clone());
+        said(&request("eess", "run", Some(&dir), asked))
+    };
+    let writes = |ran: &Value| -> String {
+        let all = ran["writes"].as_array().unwrap().iter();
+        all.map(|w| w[1].as_str().unwrap()).collect()
+    };
+    let three: Vec<Value> = (1..=3).map(finding).collect();
+    let file = || -> Value {
+        serde_json::from_str(&std::fs::read_to_string(dir.join("base.json")).unwrap()).unwrap()
+    };
+
+    // Written: three entries, and exit 0. With a cause beside them: the three, the cause listed, exit 1.
+    let wrote = ask(
+        "eess-baseline",
+        json!({ "ruleFiles": files(three.clone(), 9), "output": "base.json" }),
+    );
+    assert_eq!(wrote["code"], 0, "{wrote}");
+    assert!(
+        writes(&wrote).contains("Baseline created: 3 entries accepted"),
+        "{wrote}"
+    );
+    assert_eq!(
+        (&file()["count"], &file()["hashVersion"], &file()["root"]),
+        (&json!(3), &json!(5), &json!("."))
+    );
+    assert_eq!(file()["identity"], "file-and-count");
+    let with_cause = [three.clone(), vec![cause.clone()]].concat();
+    let refused = ask(
+        "eess-baseline",
+        json!({ "ruleFiles": files(with_cause.clone(), 9), "output": "base.json" }),
+    );
+    assert_eq!(refused["code"], 1, "{refused}");
+    assert!(
+        writes(&refused).contains("1 finding(s) could NOT be baselined"),
+        "{refused}"
+    );
+    assert!(
+        writes(&refused).contains("whether it has a reason is not known"),
+        "{refused}"
+    );
+    assert_eq!(file()["count"], 3, "the cause is in no baseline");
+    // A rule that examined nothing is no baseline's to accept: the gate's finding is listed, and the run fails.
+    let empty = ask(
+        "eess-baseline",
+        json!({ "ruleFiles": files(Vec::new(), 0), "output": "empty.json" }),
+    );
+    assert_eq!(empty["code"], 1, "{empty}");
+    assert!(writes(&empty).contains("could NOT be baselined"), "{empty}");
+    // A rule file with no `RULES` is said as `eess`'s, in the command that writes a baseline too.
+    let none = ask(
+        "eess-baseline",
+        json!({ "ruleFiles": [{ "file": "none.py", "builders": [] }], "output": "none.json" }),
+    );
+    assert!(writes(&none).contains("eess: rule file"), "{none}");
+    assert_eq!(none["code"], 1, "{none}");
+
+    // Applied: the three are held back, and the summary says so; without it, they fail the run.
+    let named = json!({ "baseline": "base.json", "changed": false });
+    let check = |found: Vec<Value>, examined: usize, filters: Value| {
+        ask(
+            "eess",
+            json!({ "ruleFiles": files(found, examined), "filters": filters }),
+        )
+    };
+    let bare = check(
+        three.clone(),
+        9,
+        json!({ "baseline": null, "changed": false }),
+    );
+    assert_eq!(bare["count"], 3, "{bare}");
+    assert!(!writes(&bare).contains("held back"), "{bare}");
+    let held = check(three.clone(), 9, named.clone());
+    assert_eq!(held["count"], 0, "{held}");
+    assert!(
+        writes(&held)
+            .contains("✓ eess — 1 rule across 1 file · 0 failing · 3 held back by the baseline"),
+        "{held}"
+    );
+    // A new finding fails the run, alone in its report; a moved line is the finding it was.
+    let mut moved = three.clone();
+    moved[0]["line"] = json!(400);
+    let grown = check([moved, vec![finding(4)]].concat(), 9, named.clone());
+    assert_eq!(
+        (&grown["count"], &grown["written"]),
+        (&json!(1), &json!(1)),
+        "{grown}"
+    );
+    let said_grown = writes(&grown);
+    assert!(
+        said_grown.contains("app/m4.py:4") && !said_grown.contains("app/m1.py"),
+        "{said_grown}"
+    );
+    assert!(
+        said_grown.contains("1 violation · 3 held back by the baseline"),
+        "{said_grown}"
+    );
+    // One more of the same text in a file that holds one: that file's two, and the count that grew; two are held back.
+    let same = check(
+        [three.clone(), vec![at("app/m2.py", 9)]].concat(),
+        9,
+        named.clone(),
+    );
+    let said_same = writes(&same);
+    assert_eq!(same["count"], 3, "the file's two, and what grew: {same}");
+    assert!(
+        said_same.contains("accepted 1 of")
+            && said_same.contains("in app/m2.py, and this run finds 2: 1 of them is new"),
+        "{said_same}"
+    );
+    assert!(
+        said_same.contains("app/m2.py:2") && said_same.contains("app/m2.py:9"),
+        "{said_same}"
+    );
+    assert!(
+        !said_same.contains("app/m1.py") && said_same.contains("2 held back by the baseline"),
+        "{said_same}"
+    );
+    // One mended and one added in a file: the count the baseline holds. The limit that stays.
+    let swapped = check(
+        vec![finding(1), at("app/m2.py", 77), finding(3)],
+        9,
+        named.clone(),
+    );
+    assert_eq!(swapped["count"], 0, "{swapped}");
+    // A cause is never held back, whatever the file says: nor is a rule that examined nothing.
+    let open = check(with_cause, 9, named.clone());
+    assert_eq!(open["count"], 1, "{open}");
+    assert!(
+        writes(&open).contains("whether it has a reason is not known"),
+        "{open}"
+    );
+    assert_eq!(check(Vec::new(), 0, named.clone())["count"], 1);
+    // The rule edited: every finding is new, and the baseline says why, and what a Python author runs.
+    let edited: Vec<Value> = three
+        .iter()
+        .cloned()
+        .map(|mut v| {
+            v["rule"] = json!("comments should give a reason");
+            v
+        })
+        .collect();
+    let stale = check(edited, 9, named.clone());
+    assert_eq!(stale["count"], 4, "{stale}");
+    let said_stale = writes(&stale);
+    assert!(
+        said_stale.contains("no longer matches 1 rule whose description changed"),
+        "{said_stale}"
+    );
+    assert!(
+        said_stale.contains("`eess baseline <your-rule-files> --output "),
+        "{said_stale}"
+    );
+    assert!(!said_stale.contains("npx"), "{said_stale}");
+    assert!(
+        said_stale.contains("0 held back by the baseline"),
+        "{said_stale}"
+    );
+    // A baseline another command wrote (eess-ts's knows a finding by its rule and text alone) is said, and not read.
+    let mut theirs = file();
+    theirs.as_object_mut().unwrap().remove("identity");
+    std::fs::write(dir.join("theirs.json"), theirs.to_string()).unwrap();
+    let other = check(
+        three.clone(),
+        9,
+        json!({ "baseline": "theirs.json", "changed": false }),
+    );
+    assert_eq!(other["count"], 4, "{other}");
+    let said_other = writes(&other);
+    assert!(
+        said_other.contains("was not written by `eess baseline`")
+            && said_other.contains("0 held back by the baseline"),
+        "{said_other}"
+    );
+    // And eess-ts refuses the one `eess baseline` wrote, before a rule runs, naming what to write.
+    let with_baseline = |path: &str| {
+        let call = json!({ "function": "withBaseline", "args": [path, {}] });
+        said(&request("eess-ts", "call", Some(&dir), call))
+    };
+    let refused = with_baseline("base.json");
+    let message = refused["threw"]["message"].as_str().unwrap_or_default();
+    assert!(
+        message.contains("was not written by eess-ts")
+            && message.contains("\"identity\": \"file-and-count\"")
+            && message.contains("`npx eess-ts baseline <your-rule-files> --output "),
+        "{refused}"
+    );
+    let own = with_baseline("theirs.json");
+    assert_eq!(
+        own["value"]["known"].as_array().map(Vec::len),
+        Some(3),
+        "its own file is read as it was: {own}"
+    );
+    // A file that is not there is an empty baseline, as the family reads it: everything is new.
+    let missing = check(
+        three.clone(),
+        9,
+        json!({ "baseline": "nowhere.json", "changed": false }),
+    );
+    assert_eq!(missing["count"], 3, "{missing}");
+    // One that is no JSON ends the run, by name: no verdict is made of it.
+    std::fs::write(dir.join("broken.json"), "{").unwrap();
+    let asked = json!({ "run": "eess", "format": "terminal", "started": 0, "host": python_host(),
+        "ruleFiles": files(three.clone(), 9), "filters": { "baseline": "broken.json", "changed": false } });
+    let broken = judged(&request("eess", "run", Some(&dir), asked));
+    assert!(
+        broken["stdout"].is_null() && broken.to_string().contains("baseline-not-read"),
+        "{broken}"
+    );
+    // eess-ts's command names the file and hands its own baseline, called back: named alone, nothing is filtered here.
+    let ts = said(&request(
+        "eess",
+        "run",
+        Some(&dir),
+        json!({ "run": "eess-ts", "format": "terminal", "started": 0,
+        "ruleFiles": files(three, 9), "filters": named }),
+    ));
+    assert_eq!(ts["count"], 3, "{ts}");
+    assert!(!writes(&ts).contains("held back"), "{ts}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// A rule file that throws, one with no rules and one that printed findings while it loaded give the same findings in
 /// eess-ts's `check` and in `eess check` (plan 0686, task 101: the kernel's `rule_file`), each filed under its command
 /// and said in the words of the host that wrote the file: TypeScript's name an `export default`, Python's a `RULES`.

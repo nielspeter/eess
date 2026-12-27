@@ -527,6 +527,15 @@ fn with_baseline(args: &[Value], cwd: &str) -> Result<Called, String> {
         }
         Err(ReadError::Unanswerable(why)) => return Err(format!("{function}: {why}")),
     };
+    // A file `eess baseline` wrote for rules written in Python knows a finding by its file too, and
+    // counted (plan 1063): the `Baseline` this answers holds no such thing, so it is refused here,
+    // by name, before a rule runs. Read as eess-ts's own it would match nothing or by accident.
+    if let Some(identity) = &read.identity {
+        let place = read.source_path.as_deref().unwrap_or(path);
+        return Ok(Called::Threw(json!({ "name": "Error", "message": format!(
+            "Baseline at {place} was not written by eess-ts: it says `\"identity\": \"{identity}\"` (`eess baseline` writes that for rules written in Python: a finding is known by its file too, as many times as the file holds it), which eess-ts does not read. Write eess-ts's own: `npx eess-ts baseline <your-rule-files> --output {place}`."
+        ) })));
+    }
     // The root, a recorded rule and an accepted unit as JavaScript holds them (finding 5360).
     let accepted = |(hash, value, unit): &(String, f64, Option<JsString>)| json!({ "hash": hash, "value": host_number(*value), "unit": unit.as_ref().map(JsString::to_host) });
     Ok(Called::Value(

@@ -17,6 +17,7 @@ use crate::paths;
 use crate::report::RuleError;
 use crate::session::Session;
 use crate::violation::{MemberWriter, Thrown, Violation, Writing, subject_of};
+use crate::words::Language;
 
 // ---- identity-root.ts ----
 
@@ -859,6 +860,63 @@ pub mod dialect {
         pub subjects: Vec<(String, JsString)>,
         /// Hash -> the measurement accepted and its unit.
         pub accepted: Vec<(String, f64, Option<JsString>)>,
+        /// What the file says its entries are known by (`"identity"`), where it says so: a file
+        /// `eess baseline` wrote says [`FILE_AND_COUNT`]; eess-ts's says nothing.
+        pub identity: Option<String>,
+        /// How many entries the file holds of each hash.
+        pub counts: HashMap<String, usize>,
+    }
+
+    /// The `"identity"` of a baseline whose entries are known by their file too, each as many
+    /// times as the file holds it (plan 1063): what `eess baseline` writes for rules written in
+    /// Python, whose findings name an element by its text (`# type: ignore`), so that a hash of the
+    /// rule and the text alone is one for every such comment of a project.
+    pub const FILE_AND_COUNT: &str = "file-and-count";
+
+    /// What a baseline's entries are known by.
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+    pub enum Identity {
+        /// The rule and the subject (eess-ts's, `hashViolation`): known once, however many.
+        #[default]
+        Subject,
+        /// The rule, the file from the identity root and the subject, counted ([`FILE_AND_COUNT`]).
+        FileAndCount,
+    }
+
+    impl Identity {
+        /// What a file of this identity says in its `"identity"`.
+        fn marker(self) -> Option<&'static str> {
+            match self {
+                Self::Subject => None,
+                Self::FileAndCount => Some(FILE_AND_COUNT),
+            }
+        }
+
+        /// A finding's hash: [`hash_violation`], with its file from `root` where the identity
+        /// holds it.
+        pub(super) fn hash(self, v: &Violation, root: &str) -> String {
+            match self {
+                Self::Subject => hash_violation(v, Some(root)),
+                Self::FileAndCount => sha16(&format!(
+                    "{}::{}::{}",
+                    normalize_identity_text(&v.rule, root),
+                    to_portable_path(&v.file, root),
+                    portable_subject(v, Some(root))
+                )),
+            }
+        }
+
+        /// A finding's subject hash: [`hash_subject`], likewise.
+        pub(super) fn subject(self, v: &Violation, root: &str) -> String {
+            match self {
+                Self::Subject => hash_subject(v, Some(root)),
+                Self::FileAndCount => sha16(&format!(
+                    "{}::{}",
+                    to_portable_path(&v.file, root),
+                    portable_subject(v, Some(root))
+                )),
+            }
+        }
     }
 
     /// A `Map`'s `set` over a list of pairs: a key set again keeps its place and takes the value.
@@ -894,6 +952,8 @@ pub mod dialect {
             root: JsString::Text(root),
             hash_version: f64::from(HASH_VERSION),
             source_path: None,
+            identity: None,
+            counts: HashMap::new(),
             subjects: Vec::new(),
             accepted: Vec::new(),
         };
@@ -923,7 +983,19 @@ pub mod dialect {
                 set(&mut accepted, hash, (value, unit));
             }
         }
+        let mut counts: HashMap<String, usize> = HashMap::new();
+        for hash in entries
+            .iter()
+            .filter_map(|e| entry_text(e, "hash")?.as_str())
+        {
+            *counts.entry(hash.to_string()).or_default() += 1;
+        }
         Ok(Read {
+            identity: parsed.get("identity").map(|said| {
+                said.as_js_string()
+                    .map_or_else(|| "(not a text)".to_string(), JsString::to_string_lossy)
+            }),
+            counts,
             known: hash_set(entries.iter().filter_map(|e| entry_text(e, "hash"))),
             root,
             hash_version: hash_version_of(&parsed),
@@ -950,6 +1022,15 @@ pub mod dialect {
         accepted: HashMap<String, Accepted>,
         /// The findings it is handed carry half of a surrogate pair alone ([`Baseline::carrying`]).
         carrying: bool,
+        /// The language its rules are written in ([`Baseline::said_in`]): what it says of itself
+        /// names that host's command.
+        language: Language,
+        /// What its reader knows a finding by ([`Baseline::known_by_file`]).
+        identity: Identity,
+        /// What the file read says its entries are known by, where a file was read and says so.
+        written_as: Option<String>,
+        /// How many entries the file holds of each hash: what a counted identity accepts.
+        counts: HashMap<String, usize>,
     }
 
     /// A finding a baseline makes about itself, with its message as JavaScript holds it: it may
@@ -1030,6 +1111,10 @@ pub mod dialect {
                 subjects: held.subjects,
                 accepted: accepted_by_hash(held.accepted),
                 carrying: false,
+                language: Language::TypeScript,
+                identity: Identity::Subject,
+                written_as: held.identity,
+                counts: held.counts,
             })
         }
 
@@ -1054,6 +1139,10 @@ pub mod dialect {
                 subjects,
                 accepted: accepted_by_hash(accepted),
                 carrying: false,
+                language: Language::TypeScript,
+                identity: Identity::Subject,
+                written_as: None,
+                counts: HashMap::new(),
             }
         }
 
@@ -1068,7 +1157,40 @@ pub mod dialect {
             }
         }
 
+        /// The baseline of rules written in `language` (plan 1063): what it says of itself tells
+        /// that host's author what to run, `eess baseline` for Python where TypeScript's says
+        /// `npx eess-ts baseline`, and names no function of another host's.
+        #[must_use]
+        pub fn said_in(self, language: Language) -> Self {
+            Self { language, ..self }
+        }
+
+        /// The baseline read as one whose entries are known by their file too, each as many times
+        /// as the file holds it ([`Identity::FileAndCount`], plan 1063): `eess check --baseline`'s.
+        /// A file that does not say it was written so is not read ([`Baseline::filter_new_said`]).
+        #[must_use]
+        pub fn known_by_file(self) -> Self {
+            Self {
+                identity: Identity::FileAndCount,
+                ..self
+            }
+        }
+
+        /// The command that writes this baseline again, as its host's author types it.
+        fn regenerate(&self) -> String {
+            let (tool, place) = (&self.tool, self.place());
+            match self.language {
+                Language::TypeScript => {
+                    format!("npx {tool} baseline <your-rule-files> --output {place}")
+                }
+                Language::Python => format!("{tool} baseline <your-rule-files> --output {place}"),
+            }
+        }
+
         fn hash(&self, violation: &Violation) -> String {
+            if self.identity == Identity::FileAndCount {
+                return self.identity.hash(violation, &self.root.to_string_lossy());
+            }
             if self.carrying {
                 hash_violation_carried(violation, Some(&self.root))
             } else {
@@ -1077,6 +1199,11 @@ pub mod dialect {
         }
 
         fn subject_hash(&self, violation: &Violation) -> String {
+            if self.identity == Identity::FileAndCount {
+                return self
+                    .identity
+                    .subject(violation, &self.root.to_string_lossy());
+            }
             if self.carrying {
                 hash_subject_carried(violation, Some(&self.root))
             } else {
@@ -1179,6 +1306,11 @@ pub mod dialect {
 
         /// `filterNew`, as what the baseline has to say about itself, then what it does not know.
         pub fn filter_new_said(&self, violations: Vec<Violation>) -> (Vec<Said>, Vec<Violation>) {
+            // A file written for another identity is said and not read: its hashes are of other
+            // texts, and none of them is a finding of this run's.
+            if let Some(said) = self.other_identity_finding() {
+                return (vec![said], violations);
+            }
             let (mut matched, mut matchable) = (0usize, 0usize);
             for v in violations.iter().filter(|v| !v.bypass_filters) {
                 matchable += 1;
@@ -1192,11 +1324,101 @@ pub mod dialect {
                 self.description_change_finding(&violations)
                     .or_else(|| self.unmatched_finding(matched, matchable)),
             );
+            if self.identity == Identity::FileAndCount {
+                let (grown, kept) = self.counted(violations);
+                said.extend(grown);
+                return (said, kept);
+            }
             let kept = violations
                 .into_iter()
                 .filter(|v| v.bypass_filters || !self.is_known(v))
                 .collect();
             (said, kept)
+        }
+
+        /// What a counted baseline does not know ([`Identity::FileAndCount`]): a finding of no
+        /// entry, and every finding of a hash the run finds more of than the file holds, with what
+        /// grew said once for each (the file, the count accepted and the count found). Which of
+        /// findings that say the same in one file is the new one cannot be told, so they are all
+        /// shown, and no other file's.
+        fn counted(&self, violations: Vec<Violation>) -> (Vec<Said>, Vec<Violation>) {
+            let hashes: Vec<Option<String>> = violations
+                .iter()
+                .map(|v| (!v.bypass_filters && self.is_known(v)).then(|| self.hash(v)))
+                .collect();
+            let mut found: HashMap<&str, usize> = HashMap::new();
+            for hash in hashes.iter().flatten() {
+                *found.entry(hash).or_default() += 1;
+            }
+            let accepted = |hash: &str| self.counts.get(hash).copied().unwrap_or(0);
+            let mut told: HashSet<&str> = HashSet::new();
+            let mut said = Vec::new();
+            let mut kept = Vec::new();
+            for (v, hash) in violations.into_iter().zip(&hashes) {
+                let Some(hash) = hash.as_deref() else {
+                    kept.push(v);
+                    continue;
+                };
+                let (was, now) = (accepted(hash), found.get(hash).copied().unwrap_or(0));
+                if now <= was {
+                    continue;
+                }
+                if told.insert(hash) {
+                    said.push(self.grown_finding(&v, was, now));
+                }
+                kept.push(v);
+            }
+            (said, kept)
+        }
+
+        /// A file's findings of one text that the run finds more of than the baseline holds.
+        fn grown_finding(&self, v: &Violation, was: usize, now: usize) -> Said {
+            let place = self.place();
+            let file = to_portable_path(&v.file, &self.root.to_string_lossy());
+            let new = now - was;
+            let mut said = self.finding(
+                JsString::Text(format!(
+                    "Baseline at {place} accepted {was} of \"{}\" in {file}, and this run finds {now}: {new} of them {} new. They say the same, so which cannot be told: all {now} of that file are reported, and no other file's.",
+                    v.message,
+                    if new == 1 { "is" } else { "are" }
+                )),
+                "A baseline knows a finding by its rule, its file and its text, as many times as it held it when it was written. One more is a new violation, wherever in the file it is.",
+                format!("Mend {new} of them. Only if the new one is to be accepted too, write the baseline again: `{}`.", self.regenerate()),
+            );
+            said.finding.file.clone_from(&v.file);
+            said
+        }
+
+        /// The finding of a file that was written for another identity than its reader's: `eess
+        /// baseline`'s file read by another command, or another's read by `eess check`.
+        fn other_identity_finding(&self) -> Option<Said> {
+            self.source_path.as_ref()?;
+            let written = self.written_as.as_deref();
+            if written == self.identity.marker() {
+                return None;
+            }
+            let place = self.place();
+            let entries = self.known.len();
+            let tool = &self.tool;
+            let what = match (written, self.identity) {
+                (None, _) => format!(
+                    "Baseline at {place} was not written by `{tool} baseline`: it does not say `\"identity\": \"{FILE_AND_COUNT}\"`, so its entries know a finding by its rule and its text alone, and not by its file."
+                ),
+                (Some(FILE_AND_COUNT), _) => format!(
+                    "Baseline at {place} was written by `eess baseline`, for rules written in Python (`\"identity\": \"{FILE_AND_COUNT}\"`: a finding is known by its file too, as many times as the file holds it), which {tool} does not read."
+                ),
+                (Some(other), _) => format!(
+                    "Baseline at {place} says `\"identity\": \"{other}\"`, which this version of {tool} does not read."
+                ),
+            };
+            Some(self.finding(
+                JsString::Text(format!(
+                    "{what} None of its {entries} {} is read, and every finding of this run is reported.",
+                    if entries == 1 { "entry" } else { "entries" }
+                )),
+                "A baseline read by another identity than it was written in matches by accident or not at all: it would hold back findings nobody accepted, or report everything with no word of why.",
+                format!("Write this command's own: `{}`.", self.regenerate()),
+            ))
         }
 
         fn stale_measurement_finding(&self, violations: &[Violation]) -> Option<Said> {
@@ -1249,7 +1471,7 @@ pub mod dialect {
             Some(self.finding(
                 message,
                 "An accepted ceiling is a number in a unit. Comparing this run against a ceiling recorded in a different unit does not measure a regression — it moves the bar, and the build stays green while the code gets worse.",
-                format!("Check that each element above is genuinely acceptable at its NEW number, then regenerate: `npx {} baseline <your-rule-files> --output {place}`. Re-accepting without reading it re-baselines whatever drift the old unit was hiding.", self.tool),
+                format!("Check that each element above is genuinely acceptable at its NEW number, then regenerate: `{}`. Re-accepting without reading it re-baselines whatever drift the old unit was hiding.", self.regenerate()),
             ))
         }
 
@@ -1277,8 +1499,15 @@ pub mod dialect {
             }
             let place = self.place();
             let one = changed.len() == 1;
+            // What changed a description without an edit is a release of eess-ts's; no Python rule met it.
+            let how = match self.language {
+                Language::TypeScript => {
+                    "the rule was edited, or its conditions accumulated (v0.23.0)"
+                }
+                Language::Python => "the rule was edited",
+            };
             let head = format!(
-                "Baseline at {place} no longer matches {} {} whose description changed, so already-accepted violations of {} are being reported as new. This is not new rot in your code — the rule was edited, or its conditions accumulated (v0.23.0):",
+                "Baseline at {place} no longer matches {} {} whose description changed, so already-accepted violations of {} are being reported as new. This is not new rot in your code — {how}:",
                 changed.len(),
                 if one { "rule" } else { "rules" },
                 if one { "it" } else { "them" }
@@ -1292,7 +1521,7 @@ pub mod dialect {
             Some(self.finding(
                 message,
                 "A violation's identity includes the rule description, so editing a rule re-reports every violation it had already accepted — indistinguishable from a regression unless it is named.",
-                format!("Regenerate the baseline: `npx {} baseline <your-rule-files> --output {place}`. Review the diff: the entries that vanish are the ones listed above, and their replacements should be the same violations under the new description.", self.tool),
+                format!("Regenerate the baseline: `{}`. Review the diff: the entries that vanish are the ones listed above, and their replacements should be the same violations under the new description.", self.regenerate()),
             ))
         }
 
@@ -1318,10 +1547,35 @@ pub mod dialect {
             } else {
                 "The identity format is unchanged, so one of its INPUTS moved.\n  This code cannot tell which. In order of likelihood:\n    1. you upgraded, and a shipped rule description or default pattern changed —\n       check the CHANGELOG entry for the version you moved to, which says so when\n       it happens. If this is it, regenerating is correct and expected.\n    2. you upgraded, and a metric changed WHAT IT COUNTS (bug 0171). Those entries\n       normally still match and report themselves — but a rule edited in the same\n       release moves the identity too, and then they land here instead.\n    3. the baseline was generated against a different repository root — see the\n       `root` option on withBaseline()/generateBaseline().\n    4. the rules themselves were edited.".to_string()
             };
+            // The third cause names two functions of TypeScript's; Python's is the file's own `root`.
+            let cause = match self.language {
+                Language::TypeScript => cause,
+                Language::Python => cause.replace(
+                    "see the\n       `root` option on withBaseline()/generateBaseline().",
+                    "the\n       file records it as `root`, from its own folder.",
+                ),
+            };
+            // A baseline that knows a finding by its file has one cause more.
+            let last = "4. the rules themselves were edited.";
+            let cause = if self.identity == Identity::FileAndCount && cause.ends_with(last) {
+                format!(
+                    "{cause}\n    5. the files were moved or renamed: this baseline knows a finding by its file."
+                )
+            } else {
+                cause
+            };
             Some(self.finding(
                 JsString::Text(format!("Baseline at {place} matched 0 of its {entries} {} against {matchable} finding(s) in this run, so every one of them is being reported as new. {cause}", if entries == 1 { "entry" } else { "entries" })),
                 "A baseline that matches nothing is indistinguishable from a mass regression, and silently reporting the whole set as new hides which of the two happened (bug 0010).",
-                if newer { format!("Upgrade {tool} to a version that reads this format.") } else { format!("Regenerate it: `npx {tool} baseline <your-rule-files> --output {place}` (rule files are implied if an {tool} config lists them). Review the diff first — entries that vanish were never matching here.") },
+                if newer {
+                    format!("Upgrade {tool} to a version that reads this format.")
+                } else {
+                    let implied = match self.language {
+                        Language::TypeScript => format!(" (rule files are implied if an {tool} config lists them)"),
+                        Language::Python => String::new(),
+                    };
+                    format!("Regenerate it: `{}`{implied}. Review the diff first — entries that vanish were never matching here.", self.regenerate())
+                },
             ))
         }
     }
@@ -1361,6 +1615,24 @@ pub mod dialect {
         output_path: &str,
         option_root: Option<&str>,
     ) -> Result<Delta, GenerateError> {
+        generate_baseline_as(
+            session,
+            violations,
+            output_path,
+            option_root,
+            Identity::Subject,
+        )
+    }
+
+    /// [`generate_baseline`] of a baseline whose entries are known by `identity`: the file says
+    /// which, where it is not eess-ts's own, whose file is as it always was.
+    pub fn generate_baseline_as(
+        session: &Session,
+        violations: &[Violation],
+        output_path: &str,
+        option_root: Option<&str>,
+        identity: Identity,
+    ) -> Result<Delta, GenerateError> {
         let resolved = paths::resolve(&session.cwd, output_path);
         let dir = paths::dirname(&resolved).to_string();
         let root = match option_root {
@@ -1372,12 +1644,12 @@ pub mod dialect {
             .iter()
             .filter(|v| !v.bypass_filters)
             .map(|v| {
-                let hash = hash_violation(v, Some(&root));
+                let hash = identity.hash(v, &root);
                 if !written.contains(&hash) {
                     written.push(hash.clone());
                 }
                 with_measurement(
-                    json!({ "rule": v.rule, "file": to_portable_path(&v.file, &root), "line": v.line, "hash": hash, "subject": hash_subject(v, Some(&root)) }),
+                    json!({ "rule": v.rule, "file": to_portable_path(&v.file, &root), "line": v.line, "hash": hash, "subject": identity.subject(v, &root) }),
                     v,
                 )
             })
@@ -1401,7 +1673,17 @@ pub mod dialect {
                 Err(_) => Some((HashSet::new(), 0, None, true)),
             };
         let relative_root = paths::relative(&session.cwd, &dir, &root);
-        let file = json!({ "generatedAt": iso_now(), "hashVersion": HASH_VERSION, "root": if relative_root.is_empty() { ".".to_string() } else { relative_root }, "count": entries.len(), "violations": entries });
+        let mut file = json!({ "generatedAt": iso_now(), "hashVersion": HASH_VERSION });
+        if let Some(marker) = identity.marker() {
+            file["identity"] = json!(marker);
+        }
+        file["root"] = json!(if relative_root.is_empty() {
+            ".".to_string()
+        } else {
+            relative_root
+        });
+        file["count"] = json!(entries.len());
+        file["violations"] = json!(entries);
         std::fs::create_dir_all(&dir).map_err(|error| {
             GenerateError::Fs(FsError {
                 error,
@@ -1877,6 +2159,330 @@ mod tests {
             current.contains("The identity format is unchanged"),
             "{current}"
         );
+    }
+
+    /// What a baseline says of itself tells the author of its rules what to run, in the host they
+    /// are written in (plan 1063): Python's names `eess baseline`, no `npx`, no function of
+    /// TypeScript's and no release of eess-ts's; TypeScript's sentences are as they were.
+    #[test]
+    fn a_baseline_of_python_rules_says_what_a_python_author_runs() {
+        let finding = measured_finding();
+        let hash = hash_violation(&finding, Some("/p"));
+        let subject = hash_subject(&finding, Some("/p"));
+        let of = |given: Value, language: Language| -> Violation {
+            let baseline = Baseline::from_host("eess", &given).unwrap();
+            baseline
+                .said_in(language)
+                .filter_new(vec![finding.clone()])
+                .remove(0)
+        };
+        let unmatched = json!({ "known": ["00"], "root": "/p", "sourcePath": "/p/b.json" });
+        let edited = json!({ "known": ["00"], "root": "/p", "sourcePath": "/p/b.json",
+            "subjects": [[subject, "methods should be shorter"]] });
+        let unit = json!({ "known": [hash], "root": "/p", "sourcePath": "/p/b.json",
+            "accepted": [{ "hash": hash, "value": 40, "unit": "statements" }] });
+        let command = "`eess baseline <your-rule-files> --output /p/b.json`";
+        for given in [&unmatched, &edited, &unit] {
+            let python = of(given.clone(), Language::Python);
+            let said = format!(
+                "{}\n{}",
+                python.message,
+                python.suggestion.as_deref().unwrap()
+            );
+            assert_eq!(python.rule, "eess: baseline");
+            assert!(python.bypass_filters);
+            assert!(said.contains(command), "{said}");
+            for another in [
+                "npx",
+                "withBaseline",
+                "generateBaseline",
+                "config",
+                "v0.23.0",
+            ] {
+                assert!(!said.contains(another), "{another}: {said}");
+            }
+            let typescript = of(given.clone(), Language::TypeScript);
+            assert!(
+                typescript
+                    .suggestion
+                    .as_deref()
+                    .unwrap()
+                    .contains("`npx eess baseline <your-rule-files> --output /p/b.json`"),
+                "{typescript:?}"
+            );
+        }
+        let python = of(unmatched.clone(), Language::Python).message;
+        assert!(
+            python.contains("the\n       file records it as `root`, from its own folder."),
+            "{python}"
+        );
+        let typescript = of(unmatched, Language::TypeScript);
+        assert!(
+            typescript
+                .message
+                .contains("`root` option on withBaseline()/generateBaseline()")
+                && typescript
+                    .suggestion
+                    .as_deref()
+                    .unwrap()
+                    .contains("(rule files are implied if an eess config lists them)")
+        );
+        assert!(
+            of(edited, Language::TypeScript)
+                .message
+                .contains("or its conditions accumulated (v0.23.0):")
+        );
+    }
+
+    /// A baseline known by the file too, and counted (plan 1063), written and read back: a finding
+    /// of a text the file holds is known as many times as it holds it there, wherever its line; one
+    /// more in that file is said with the count that grew, and that file's are kept, no other's;
+    /// one in a file that held none is new; one mended and one added in a file are the count held.
+    #[test]
+    fn a_counted_baseline_knows_a_finding_by_its_file_as_often_as_it_holds_it() {
+        use dialect::{FILE_AND_COUNT, Identity, generate_baseline_as};
+        let dir =
+            std::env::temp_dir().join(format!("eess-kernel-baseline-count-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join(".git")).unwrap();
+        let cwd = std::fs::canonicalize(&dir).unwrap().display().to_string();
+        let comment = |file: &str, line: u32| Violation {
+            rule: "comments should have a reason".to_string(),
+            element: "# type: ignore".to_string(),
+            file: format!("{cwd}/{file}"),
+            line,
+            message: "`# type: ignore` gives no reason".to_string(),
+            ..Violation::default()
+        };
+        let mut session = Session::new(cwd.as_str());
+        let accepted = [
+            comment("app/m.py", 1),
+            comment("app/m.py", 2),
+            comment("lib/o.py", 1),
+        ];
+        let counted = Identity::FileAndCount;
+        let delta = generate_baseline_as(&session, &accepted, "b.json", None, counted).unwrap();
+        assert_eq!((delta.after, delta.added), (3, 3), "an entry for each");
+        let written: Value =
+            serde_json::from_str(&std::fs::read_to_string(dir.join("b.json")).unwrap()).unwrap();
+        let keys: Vec<&String> = written.as_object().unwrap().keys().collect();
+        assert_eq!(
+            keys,
+            [
+                "generatedAt",
+                "hashVersion",
+                "identity",
+                "root",
+                "count",
+                "violations"
+            ]
+        );
+        assert_eq!(written["identity"], FILE_AND_COUNT);
+        let entries = written["violations"].as_array().unwrap();
+        assert_eq!(
+            entries[0]["hash"], entries[1]["hash"],
+            "the same file and text"
+        );
+        assert_ne!(entries[0]["hash"], entries[2]["hash"], "another file");
+        assert_ne!(entries[0]["subject"], entries[2]["subject"]);
+        assert_eq!(entries[0]["hash"], counted.hash(&accepted[0], &cwd));
+        assert_ne!(
+            entries[0]["hash"],
+            Identity::Subject.hash(&accepted[0], &cwd)
+        );
+        assert_eq!(
+            Identity::Subject.hash(&accepted[0], &cwd),
+            hash_violation(&accepted[0], Some(&cwd))
+        );
+        assert_eq!(
+            Identity::Subject.subject(&accepted[0], &cwd),
+            hash_subject(&accepted[0], Some(&cwd))
+        );
+
+        let load = |session: &mut Session| {
+            Baseline::load(session, "eess", "b.json")
+                .unwrap()
+                .said_in(Language::Python)
+                .known_by_file()
+        };
+        let baseline = load(&mut session);
+        let lines = |kept: &[Violation]| -> Vec<(String, u32)> {
+            let named = kept.iter().filter(|v| !v.bypass_filters);
+            named
+                .map(|v| (v.file.replace(&format!("{cwd}/"), ""), v.line))
+                .collect()
+        };
+        // What it accepted, each moved: known.
+        let moved = vec![
+            comment("app/m.py", 40),
+            comment("app/m.py", 41),
+            comment("lib/o.py", 7),
+        ];
+        assert!(baseline.filter_new(moved).is_empty());
+        // Fewer than it holds: known. One mended and one added in the file: the count it holds.
+        assert!(baseline.filter_new(vec![comment("app/m.py", 9)]).is_empty());
+        // One more in a file that holds two: said once, and that file's three kept.
+        let grown = vec![
+            comment("app/m.py", 1),
+            comment("lib/o.py", 1),
+            comment("app/m.py", 2),
+            comment("app/m.py", 3),
+        ];
+        let (said, kept) = baseline.filter_new_said(grown);
+        assert_eq!(
+            lines(&kept),
+            [
+                ("app/m.py".to_string(), 1),
+                ("app/m.py".to_string(), 2),
+                ("app/m.py".to_string(), 3)
+            ]
+        );
+        assert_eq!(said.len(), 1);
+        let own = &said[0].finding;
+        assert!(
+            own.bypass_filters
+                && own.rule == "eess: baseline"
+                && own.file == format!("{cwd}/app/m.py")
+        );
+        assert_eq!(
+            own.message,
+            format!(
+                "Baseline at {cwd}/b.json accepted 2 of \"`# type: ignore` gives no reason\" in app/m.py, and this run finds 3: 1 of them is new. They say the same, so which cannot be told: all 3 of that file are reported, and no other file's."
+            )
+        );
+        assert!(
+            own.suggestion
+                .as_deref()
+                .unwrap()
+                .contains("`eess baseline <your-rule-files> --output ")
+        );
+        // Two more: "are new". One in a file that held none, and one of another text: new, with nothing said.
+        let two_more: Vec<Violation> = (1..=4).map(|line| comment("app/m.py", line)).collect();
+        assert!(
+            baseline.filter_new_said(two_more).0[0]
+                .finding
+                .message
+                .contains("finds 4: 2 of them are new")
+        );
+        let other_text = Violation {
+            message: "another".to_string(),
+            ..comment("app/m.py", 5)
+        };
+        let (said, kept) = baseline.filter_new_said(vec![
+            comment("new/n.py", 1),
+            other_text,
+            comment("lib/o.py", 2),
+        ]);
+        assert!(said.is_empty(), "nothing grew");
+        assert_eq!(
+            lines(&kept),
+            [("new/n.py".to_string(), 1), ("app/m.py".to_string(), 5)]
+        );
+        // What may not be filtered is kept, whatever the file holds.
+        let cause = Violation {
+            bypass_filters: true,
+            ..comment("app/m.py", 1)
+        };
+        assert_eq!(baseline.filter_new(vec![cause]).len(), 1);
+        // The rule edited: the file's subject is known under the description it was accepted by.
+        let edited = Violation {
+            rule: "comments should give a reason".to_string(),
+            ..comment("lib/o.py", 1)
+        };
+        let said = baseline.filter_new(vec![edited]);
+        assert!(
+            said[0].message.contains(
+                "was: comments should have a reason\n  now: comments should give a reason"
+            ),
+            "{}",
+            said[0].message
+        );
+
+        // Read by a command that knows a finding by its rule and text alone: said, and not read.
+        let plain = Baseline::load(&mut session, "eess-ts", "b.json").unwrap();
+        let (said, kept) = plain.filter_new_said(vec![comment("app/m.py", 1)]);
+        assert_eq!(kept.len(), 1, "nothing is held back");
+        assert!(said[0].finding.bypass_filters);
+        assert_eq!(
+            said[0].finding.message,
+            format!(
+                "Baseline at {cwd}/b.json was written by `eess baseline`, for rules written in Python (`\"identity\": \"file-and-count\"`: a finding is known by its file too, as many times as the file holds it), which eess-ts does not read. None of its 2 entries is read, and every finding of this run is reported."
+            )
+        );
+        assert!(
+            said[0]
+                .finding
+                .suggestion
+                .as_deref()
+                .unwrap()
+                .contains("`npx eess-ts baseline <your-rule-files> --output ")
+        );
+        // eess-ts's own file, read by `eess check`: said, and not read, though its text would match by accident.
+        dialect::generate_baseline(&session, &accepted, "b.json", None).unwrap();
+        let theirs: Value =
+            serde_json::from_str(&std::fs::read_to_string(dir.join("b.json")).unwrap()).unwrap();
+        assert!(
+            theirs.get("identity").is_none(),
+            "eess-ts's file is as it was"
+        );
+        let (said, kept) = load(&mut session).filter_new_said(vec![comment("app/m.py", 1)]);
+        assert_eq!(kept.len(), 1);
+        assert_eq!(
+            said[0].finding.message,
+            format!(
+                "Baseline at {cwd}/b.json was not written by `eess baseline`: it does not say `\"identity\": \"file-and-count\"`, so its entries know a finding by its rule and its text alone, and not by its file. None of its 1 entry is read, and every finding of this run is reported."
+            )
+        );
+        // An identity no version of this reads, and one that is no text: each said, by either reader.
+        for (identity, named) in [(json!("by-line"), "by-line"), (json!(7), "(not a text)")] {
+            let mut file = theirs.clone();
+            file["identity"] = identity;
+            std::fs::write(dir.join("b.json"), file.to_string()).unwrap();
+            let said = load(&mut session).filter_new(vec![comment("app/m.py", 1)]);
+            assert!(
+                said[0].message.contains(&format!(
+                    "says `\"identity\": \"{named}\"`, which this version of eess does not read"
+                )),
+                "{}",
+                said[0].message
+            );
+            let said = Baseline::load(&mut session, "eess-ts", "b.json")
+                .unwrap()
+                .filter_new(Vec::new());
+            assert!(
+                said[0]
+                    .message
+                    .contains("which this version of eess-ts does not read")
+            );
+        }
+        // Every file moved: nothing matches, and a counted baseline names that cause too; eess-ts's does not.
+        generate_baseline_as(&session, &accepted, "b.json", None, counted).unwrap();
+        let said = load(&mut session).filter_new(vec![comment("moved/m.py", 1)]);
+        assert!(
+            said[0].message.contains("matched 0 of its 2 entries")
+                && said[0].message.ends_with("\n    5. the files were moved or renamed: this baseline knows a finding by its file."),
+            "{}",
+            said[0].message
+        );
+        dialect::generate_baseline(&session, &accepted, "b.json", None).unwrap();
+        let theirs = Baseline::load(&mut session, "eess-ts", "b.json").unwrap();
+        let other = Violation {
+            element: "another".to_string(),
+            ..comment("app/m.py", 1)
+        };
+        assert!(
+            theirs.filter_new(vec![other])[0]
+                .message
+                .ends_with("4. the rules themselves were edited.")
+        );
+        // No file: an empty baseline, of either identity, with nothing to say.
+        std::fs::remove_file(dir.join("b.json")).unwrap();
+        assert_eq!(
+            load(&mut session)
+                .filter_new(vec![comment("app/m.py", 1)])
+                .len(),
+            1
+        );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// A `hashVersion` is read as the number written, never cut to an integer (finding 5042):
