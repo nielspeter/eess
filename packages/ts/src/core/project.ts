@@ -47,6 +47,15 @@ export interface ArchProject {
 const cache = new Map<string, ArchProject>()
 
 /**
+ * A tsconfig path as its call is recorded: resolved in the folder the process stands in as the call
+ * is made, so what the call made keeps that folder (bug 0971). What is no text is recorded as given:
+ * the call's own body refuses it.
+ */
+function recordedPath(tsConfigPath: unknown): unknown {
+  return typeof tsConfigPath === 'string' ? path.resolve(tsConfigPath) : tsConfigPath
+}
+
+/**
  * Load a TypeScript project from a tsconfig.json path.
  *
  * Returns a cached instance if the same tsconfig has been loaded before.
@@ -57,50 +66,57 @@ const cache = new Map<string, ArchProject>()
  * @throws {Error} If the tsconfig file does not exist
  */
 export function project(tsConfigPath: string): ArchProject {
-  return nativeCalled('project', '@nielspeter/eess-ts', nativePassed([tsConfigPath]), () => {
-    const resolved = path.resolve(tsConfigPath)
+  // The call is recorded with the path resolved, as the project is kept (bug 0971): the engine reads
+  // the project again from its recorded call, in the folder the process stands in by then.
+  return nativeCalled(
+    'project',
+    '@nielspeter/eess-ts',
+    nativePassed([recordedPath(tsConfigPath)]),
+    () => {
+      const resolved = path.resolve(tsConfigPath)
 
-    const cached = cache.get(resolved)
-    if (cached) {
-      return cached
-    }
-
-    // Whether it exists, and the refusal, are the kernel's (finding 5956).
-    nativeKernelDecided('tsconfigNotFound', ['project', [resolved]])
-
-    // ADR-025 clause 6 (finding 4345): the native engine reads the project, and its files
-    // are its views; a ts-morph project is made only for a caller who asks for one (`_project`) or for
-    // an element of a file the engine builds no view of (finding 4923).
-    let loaded: Project | undefined
-    const tsMorph = (): Project => {
-      if (nativeProbing()) throw nativeProbeStop('probing')
-      if (loaded === undefined) {
-        loaded = tsMorphProject(resolved)
-        loadedFrom.set(loaded, [resolved])
+      const cached = cache.get(resolved)
+      if (cached) {
+        return cached
       }
-      return loaded
-    }
 
-    const archProject: ArchProject = {
-      tsConfigPath: resolved,
-      get _project() {
-        return handedOut(archProject, tsMorph())
-      },
-      getSourceFiles() {
-        return filesOf(archProject, loaded, { tsconfig: resolved })
-      },
-      getCompilerOptions() {
-        return optionsOf(archProject, loaded, [resolved])
-      },
-    }
+      // Whether it exists, and the refusal, are the kernel's (finding 5956).
+      nativeKernelDecided('tsconfigNotFound', ['project', [resolved]])
 
-    cache.set(resolved, archProject)
-    ownTsMorph.set(resolved, {
-      make: tsMorph,
-      made: () => (callerHeld.has(archProject) ? loaded : undefined),
-    }) // finding 4675: the checker reads it without handing it out; bug 0725: only once the caller holds it
-    return archProject
-  })
+      // ADR-025 clause 6 (finding 4345): the native engine reads the project, and its files
+      // are its views; a ts-morph project is made only for a caller who asks for one (`_project`) or for
+      // an element of a file the engine builds no view of (finding 4923).
+      let loaded: Project | undefined
+      const tsMorph = (): Project => {
+        if (nativeProbing()) throw nativeProbeStop('probing')
+        if (loaded === undefined) {
+          loaded = tsMorphProject(resolved)
+          loadedFrom.set(loaded, [resolved])
+        }
+        return loaded
+      }
+
+      const archProject: ArchProject = {
+        tsConfigPath: resolved,
+        get _project() {
+          return handedOut(archProject, tsMorph())
+        },
+        getSourceFiles() {
+          return filesOf(archProject, loaded, { tsconfig: resolved })
+        },
+        getCompilerOptions() {
+          return optionsOf(archProject, loaded, [resolved])
+        },
+      }
+
+      cache.set(resolved, archProject)
+      ownTsMorph.set(resolved, {
+        make: tsMorph,
+        made: () => (callerHeld.has(archProject) ? loaded : undefined),
+      }) // finding 4675: the checker reads it without handing it out; bug 0725: only once the caller holds it
+      return archProject
+    },
+  )
 }
 
 /**
@@ -271,7 +287,11 @@ const workspaceCache = new Map<string, ArchProject>()
  *   .check()
  */
 export function workspace(tsConfigPaths: string[]): ArchProject {
-  return nativeCalled('workspace', '@nielspeter/eess-ts', nativePassed([tsConfigPaths]), () => {
+  // Recorded with each path resolved, in the order given, as `project()`'s is (bug 0971).
+  const recorded: unknown = Array.isArray(tsConfigPaths)
+    ? tsConfigPaths.map(recordedPath)
+    : tsConfigPaths
+  return nativeCalled('workspace', '@nielspeter/eess-ts', nativePassed([recorded]), () => {
     if (tsConfigPaths.length === 0) {
       throw new ArchConfigError(
         'workspace',

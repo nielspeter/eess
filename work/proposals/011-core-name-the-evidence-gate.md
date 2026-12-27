@@ -381,5 +381,13 @@ every finding it can accept, prints each configuration finding and throws, follo
 `eess-ts baseline` (`packages/ts/src/cli/commands/baseline.ts`). That sink's falsifier is restated:
 "a configuration finding reaches `generateBaseline` and the call does not throw". Ask C's remaining
 sinks are eess-ts's `collectViolations`, which its records already name, and eess-ts's own
-`generateBaseline`, recorded as [bug 0638](../bugs/0638-eess-ts-generate-baseline-drops-a-configuration-finding-without-a-word.md). Ask C stays held; this note changes no
+`generateBaseline`, recorded as [bug 0638](../bugs/fixed/0638-eess-ts-generate-baseline-drops-a-configuration-finding-without-a-word.md). Ask C stays held; this note changes no
 ruling.
+
+## Note — 2026-12-23
+
+[Bug 0638](../bugs/fixed/0638-eess-ts-generate-baseline-drops-a-configuration-finding-without-a-word.md) is fixed: eess-ts's `generateBaseline` writes what it can accept,
+prints each configuration finding and returns them as `refused`. It does not throw, as the kernel's does:
+that is a break, recorded as [bug 0917](../bugs/0917-a-script-that-writes-a-baseline-over-a-rule-that-could-not-judge-exits-0.md). Ask C's other remaining sink is eess-ts's
+`collectViolations`, which hands on a builder's findings without its evidence. Ask C stays held; this
+note changes no ruling.

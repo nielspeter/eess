@@ -46,6 +46,8 @@ const p = project('tsconfig.json')
 
 The project is read by eess's native engine and cached per path. Subsequent calls to `project('tsconfig.json')` return the same instance. This means multiple rules in the same test file share the same loaded project -- no duplicate parsing. eess makes a [ts-morph](https://ts-morph.com/) `Project` only when it needs one, as when your code reads `_project`.
 
+If the project holds a source file that cannot be read (no permission, a name that is not UTF-8, a name in `files` that is not there), no rule can judge the project: each one fails and names the file, the reason and what to do. It is the same for a file only an import reaches.
+
 ### Monorepo: `workspace()`
 
 For monorepos with multiple tsconfigs, use `workspace()` to unify the import graph across packages:
@@ -339,12 +341,27 @@ const violations = collectViolations(rule1, rule2, rule3)
 generateBaseline(violations, 'arch-baseline.json')
 ```
 
+A rule that could not judge (its selector matched nothing, or an instrument of
+its own failed) is nothing a baseline can accept. `generateBaseline` writes the
+file for every other finding, then prints each of these configuration findings
+to stderr and returns them as `refused`. It does not fail the script, where
+`eess-ts baseline` exits 1, so a script that should stop says so:
+
+```typescript
+const { refused } = generateBaseline(violations, 'arch-baseline.json')
+if (refused) process.exitCode = 1
+```
+
+Fix what each one names, and run it again. Until then `eess-ts check --baseline`
+fails on it: no baseline can accept it.
+
 ::: warning This route bypasses the evidence gate
-`collectViolations` is typed to accept a bare array and documented as not
-throwing, so this pair will happily write a baseline from builders that examined
-nothing — the verdict [ADR-014](../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) exists to refuse. `eess-ts baseline` gates per rule
-file and refuses instead. Closing the helper is a public-API decision, not a
-wiring one; it is tracked as [proposal 011](../work/proposals/011-core-name-the-evidence-gate.md) ask C.
+`collectViolations` is typed to accept a bare array and hands on the findings
+without their evidence, so a builder of your own that examined nothing and
+returns an empty list leaves no trace in the baseline — the verdict [ADR-014](../adr/014-the-emitter-refuses-a-verdict-without-evidence.md)
+exists to refuse. `eess-ts baseline` gates per rule file and refuses instead.
+Closing the helper is a public-API decision, not a wiring one; it is tracked as
+[proposal 011](../work/proposals/011-core-name-the-evidence-gate.md) ask C.
 :::
 
 ## Diff-Aware Mode

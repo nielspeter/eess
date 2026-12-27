@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "eess-mermaid"
-version = "1.0.1"
+version = "1.0.2"
 description = "Rules about Mermaid class diagrams, written in Python and judged by eess's native engine (in the making)."
 readme = { content-type = "text/markdown", text = """
 Rules about Mermaid class diagrams, written in Python and judged by [eess](https://github.com/nielspeter/eess)'s native engine: which role a class
@@ -36,7 +36,7 @@ refuses to judge anywhere else. In the making: what a rule says may still change
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = ["eess>=1.0.1,<2"]
+dependencies = ["eess>=1.0.5,<2"]
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
   "Programming Language :: Python :: 3 :: Only",

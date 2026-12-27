@@ -11,11 +11,13 @@ import { nativeCalled } from '@nielspeter/eess/internal'
  * **This bypasses the evidence gate, deliberately and knowingly.** ADR-014
  * requires every emitter to refuse a verdict it has no evidence for, and
  * `eess-ts check` / `--fix` / `baseline` / `checkAll()` all do. This helper does
- * not: it is typed to accept a bare array and documented as not throwing, so
- * `collectViolations(...) + generateBaseline(...)` still mints a baseline from
- * builders that certified nothing. **Prefer `eess-ts baseline`**, which gates
- * per rule file and refuses. Closing this is a public-API decision — see
- * proposal 011 ask C — not a wiring one.
+ * not: it is typed to accept a bare array and documented as not throwing, and it
+ * hands on the findings without their evidence. `generateBaseline` prints a
+ * configuration finding among them and returns it in `refused` (bug 0638); a
+ * builder that certified nothing and returned a bare empty array leaves nothing
+ * to print. **Prefer `eess-ts baseline`**, which gates per rule file and refuses.
+ * Closing this is a public-API decision — see proposal 011 ask C — not a wiring
+ * one.
  *
  * @example
  * const violations = collectViolations(

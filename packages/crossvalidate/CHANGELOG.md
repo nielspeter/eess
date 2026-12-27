@@ -1,5 +1,176 @@
 # @nielspeter/eess-crossvalidate
 
+## 1.0.6
+
+### Patch Changes
+
+- 576c2a7: A project that holds a source file eess-ts cannot read is now refused, and every rule over it fails
+  (bugs 0910 and 0945). Up to 1.0.5 such a file was in the project with nothing in it: every rule passed
+  over its code, nothing said so, and `eess-ts check` exited 0.
+
+  **A check that was green can turn red, though you changed nothing.** Who is affected: a project that holds
+  - a file the user who runs eess-ts may not read, whether `files` or `include` in the tsconfig takes it in
+    or only an import or a reference reaches it;
+  - a file the tsconfig takes in, in a folder that user may list but not enter;
+  - a file whose name is not UTF-8;
+  - a name in the tsconfig's `files` that is not there, or that is a folder.
+
+  `tsc` fails on most of these (`TS6053`), but not on all: it accepts `import './x.js'` over a file it cannot
+  read. As before are: an import of a file that is not there, one that leads into a folder the user may not
+  enter, and a package's file in `node_modules`.
+
+  The failure names the file, says what the system says, and what to do:
+
+  ```
+  Architecture Violation [1 of 1]
+
+    Rule: eess-ts: rule file
+
+    no-eval could not be judged, so it enforced nothing in this run: eess-native declined rule "no-eval" (source-file-not-read): /app/tsconfig.json: this project holds a source file that cannot be read, so no rule can judge the project: EACCES: permission denied, open '/app/src/pay.ts'
+    arch.rules.ts:1 — no-eval
+    Fix: give the user who runs eess-ts permission to read the file and to enter its folder. If no rule should judge it, take it out of the project instead: in the tsconfig, and by importing it from no file of the project.
+
+  ✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (193ms)
+  ```
+
+  `eess-ts check` reports it once for each rule and exits 1. `.check()`, `.warn()`, `.violations()`, the
+  presets and `collectViolations` throw an `ArchConfigError`, and so do eess-crossvalidate's bindings that
+  read a TypeScript project. It cannot be waived, no baseline takes it, and `--changed` keeps it.
+
+  A large project is slow to fail this way, because each rule reads it again: 40 rules over 3,450 files took
+  61 s, and 5 s where every file can be read. It has not hung.
+
+  **What to do now:** upgrade and run your checks. Where one fails this way, do what its `Fix:` line says:
+  let the user who runs eess-ts read the file, rename it, correct `files`, or take the file out of the
+  project: in the tsconfig, and in what imports it. Then read the findings: a rule may have one in that file
+  that was never shown.
+
+  Two smaller changes come with it, both as `tsc` does it. A name in `files` with no extension (`"src/app"`)
+  is the file with `.ts`, `.tsx` or `.d.ts` added. A named pipe with a source file's name is passed over;
+  the run used to wait on it for ever.
+
+- 80311aa: A rule judged after the process changed folder now answers for the folder its project, feature set or
+  diagram was made in, and a binding for the folder each of its inputs was made in (bug 0971). eess-md's
+  own rules are not fixed: see below. Before, a value made from a relative path
+  (`project('tsconfig.json')`, `workspace([…])`, `features({ roots })` with no `cwd` or a relative one,
+  `diagram('d.mmd')`) was read again at each `.check()` from the folder the process stood in by then. Where
+  that folder held clean files of the same paths, the rule passed over them, and nothing said which folder
+  was read.
+
+  **A check that passed can fail, though you changed nothing.** Who is affected: a process that makes a
+  value in one folder and judges a rule over it after `process.chdir()`: a test that runs after another
+  test changed folder, a runner that visits several packages in one process, a script that enters a folder
+  before it checks. Such a rule is now judged over the files the value was made from. Where those files are
+  gone, it fails or is refused. A process that never changes folder sees no difference.
+
+  What changes, per package:
+  - **eess-ts**: `project()` and `workspace()` keep the tsconfig paths as they resolved when called. A
+    finding's `file` was absolute and is; the terminal shows it from where the process stands
+    (`../a/src/x.ts`). `project(<absolute path>)` after `project('tsconfig.json')` of the same file is now
+    right too.
+  - **eess-gherkin**: `features()` keeps its folder. With no `cwd`, a finding's `file` is absolute, as
+    before. With a relative `cwd`, it is written under that `cwd` as before while the process stands in the
+    folder the set was made in, and from another folder it leads back to the file from there
+    (`../a/g/x.feature`), where `g/x.feature` would name another file.
+  - **eess-mermaid**: `diagram(<path>)` keeps its folder; a finding's `file` is the path as given in the
+    folder it was made in, and leads back to it from another (`../a/d.mmd`). A diagram given as its own text
+    is as before.
+  - **eess-crossvalidate**: every binding judges each input in the folder that input was made in, a
+    `corpus()` too: a binding read a corpus made with no `cwd`, or a relative one, from the folder the
+    process stood in.
+  - **eess-md**: `corpus()` now records its folder for the bindings above. **eess-md's own rules are not
+    fixed after a change of folder.** They judge the documents of the folder the corpus was made in, but a
+    corpus made with a relative `cwd` (`cwd: 'docs'`) then reads two things from the folder the process stands
+    in: a waiver comment in that folder's `docs/x.md` waives the finding, and a pointer (`src/a.ts:9`) is
+    checked against that folder's file. Either can make a rule pass that should fail. Its finding's `file`
+    (`docs/x.md`) names that folder's document too. A corpus made with no `cwd`, or an absolute one, is right.
+    Until it is fixed: give `corpus()` an absolute `cwd` if your process changes folder.
+  - **The command lines** `eess-ts` and `eess-mermaid` stand in the folder the run began in for every rule
+    file and every rule. Every rule file, given as an argument or in the config's `rules`, is looked for from
+    there, and a relative `project('tsconfig.json')` or `diagram('d.mmd')` in it is the one there. Before, a
+    rule file that called `process.chdir` as it loaded moved both for the rule files after it:
+    `eess-ts check mover.rules.ts plain.rules.ts` could judge another folder's rule file, or this folder's
+    rule file over another folder's project, and exit 0.
+
+    **What changes for a rule file that moves the process on purpose:** its move lasts through its load, not
+    through its rules. If a rule file calls `process.chdir()` as it loads (often
+    `process.chdir(import.meta.dirname)`) and a predicate, a condition or a lazily made value of its own reads
+    a relative path while the rule is judged (`./allowlist.json`), that read was from the folder the file
+    moved to and is now from the folder the command was run in. It reads another file, or throws where none is
+    there. What to do: name such a file by an absolute path (`path.join(import.meta.dirname, …)`), or read it
+    as the rule file loads.
+
+    **A limit:** the working directory is one for the whole process. A rule file that leaves a timer which
+    moves the process later (`setTimeout(() => process.chdir(…))`) can still move a later rule file that
+    awaits at top level before it names its project, and such a run can pass over the wrong folder. Not fixed.
+
+  - **eess** (the kernel): the plan a rule is judged by is written with these paths from where the process
+    stands. No public API changes.
+
+  **What to do now:** upgrade and run your checks. If one fails that passed, read its findings: they are in
+  the folder the value was made in, which the rule never judged after the change of folder.
+
+- 26762bd: `tableErAgree` and `scenarioCitationsResolve` no longer pass a document or a line over when the function
+  you gave them answers a value of another kind than its type says (bug 1040). In 1.0.0 to 1.0.5 such an
+  answer was read as "none": the document's entity was not compared, or the line cited nothing, the finding
+  was gone and the call was green. The engine before 1.0 reported it or threw.
+
+  TypeScript's types forbid each of these answers, so a typed rule file reaches them only where the answer is
+  typed `any` (`JSON.parse`, an untyped import) or, for `null` and `undefined`, where `strictNullChecks` is
+  off. A rule file in JavaScript reaches all of them.
+
+  **A check that was green can turn red, though you changed nothing.** The call now throws, naming the
+  function, what it answered, the document or line it was asked of, and what it answers:
+
+  ```
+  eess-native declined rule "tableErAgree()" (value-not-data): tableErAgree()'s `entity` answered the number 5 for the document docs/job.md. It answers a text, the name of the entity the document describes, or `undefined` to pass the document over. An answer of another kind is not read as none, since the call would pass without what it was asked of: correct the function.
+  ```
+
+  `tableErStats` and `scenarioCitationStats` throw the same, and so do the two presets with
+  `report: 'return'` and `report: 'warn'`. Nothing waives it.
+
+  Every answer 1.0.0 to 1.0.5 read, and this version refuses:
+
+  | the function answers                                                              | 1.0.0 to 1.0.5 read it as               | write instead                              |
+  | --------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------ |
+  | `entity`: `false`, `0`, a list, an object, or any other value that is no text     | no entity: the document was passed over | the name as a text, or `undefined` to skip |
+  | `entity`: a promise (an `async` function)                                         | no entity: the document was passed over | a function that is not `async`             |
+  | `extract`: `null`, `undefined`, `''`, another text, a number, `true`              | a line that cites nothing               | `[]` for a line that cites nothing         |
+  | `extract`: one citation that is not in a list, a `Set`, a generator               | a line that cites nothing               | an array of the citations                  |
+  | `extract`: a promise (an `async` function)                                        | a line that cites nothing               | a function that is not `async`             |
+  | `extract`: a list with a hole, or with an item that is no `{ path }`              | the list without that item              | an array of `{ path, title? }` only        |
+  | `extract`: a citation whose `path` is no text                                     | the list without that citation          | `path` as a text                           |
+  | `extract`: a citation whose `title` is `null`, a number or another value, no text | a citation of the whole file            | leave `title` out, or give it as a text    |
+  | the option `extract: 5`, or any other value that is no function                   | the option left out                     | a function, or leave the option out        |
+
+  Where the function answered so for a document or a line that had nothing to find, the call was green and
+  right, and it throws now all the same: `(line) => line.includes('.feature') ? cite(line) : null` must
+  answer `[]`, and `(doc) => m !== null && m[1]` must answer `undefined` where it answered `false`.
+
+  Unchanged:
+  - `entity` answering `undefined`, and `entity` answering `null`, pass the document over. `null` is what
+    `m && m[1]` answers; it is read as `undefined` is.
+  - `extract` answering `[]`, or a citation whose `title` is `undefined`.
+  - `extract: null` or `undefined` as the option left out.
+  - A `String` object, and an object with a `toJSON`, are read as what `JSON.stringify` writes of them.
+
+  **What to do:** upgrade and run your checks. Where one throws this way, correct the function as the table
+  says. Then read the findings: the document or line that was passed over may have one that was never shown.
+
+  Against the engine before 1.0: it threw a `TypeError` for most of these, and made a finding that named
+  `entity`'s answer (`erDiagram does not declare entity '5'`). It read an `extract` that answered `''`, a `Set`
+  or a generator, which are refused, and it reported `entity` answering `null` for a document with a diagram
+  (`… entity 'null'`), which is passed over.
+
+  The same reading in `scenarioTestsResolve`, `scenariosCovered` and `scenarioExemptionsCurrent` is not fixed
+  here: bug 1041.
+
+- Updated dependencies [6f5a5f6]
+- Updated dependencies [6db54c5]
+- Updated dependencies [576c2a7]
+- Updated dependencies [80311aa]
+  - @nielspeter/eess@1.0.5
+
 ## 1.0.5
 
 ### Patch Changes

@@ -1323,6 +1323,26 @@
      "warnings": []
     }
    }
+  },
+  "7c0af61823e0": {
+   "record": "bug 0638",
+   "cause": "bug 0638: intended, fixed in this repository after the native release: stock (8595143) leaves a configuration finding out of the baseline and returns a delta that does not say so. Native writes the same file, and answers in the delta which findings it left out (`refused`, their places in the list it was given), which the host returns as the caller's own findings; each is printed to stderr, which this runner does not hear",
+   "answer": {
+    "value": {
+     "added": 1,
+     "after": 1,
+     "refused": [
+      0
+     ],
+     "removed": 0
+    },
+    "written": [
+     {
+      "path": "/tmp/ts-archunit-baseline-qnI1va/baseline.json",
+      "text": "{\n  \"generatedAt\": \"<time>\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"should not contain call to parseInt\",\n      \"file\": \"/project/src/services/product.ts\",\n      \"line\": 42,\n      \"hash\": \"4134b6ef7b656f83\",\n      \"subject\": \"f5baa9d5edd62e28\"\n    }\n  ]\n}\n"
+     }
+    ]
+   }
   }
  }
 }

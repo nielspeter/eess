@@ -17,6 +17,7 @@ import {
   nativeAskRead,
   nativeDecline,
   nativeRecipes,
+  nativeMadeHere,
   registerNativeCollector,
   isRecord,
   nativeMember as member,
@@ -226,8 +227,12 @@ export function nativeCollectRelationships(project: ArchProject): ArchRelationsh
   })
 }
 
-/** `diagram(input)`, loaded by the engine; its tree is the engine's, parsed when it is read. */
+/**
+ * `diagram(input)`, loaded by the engine; its tree is the engine's, parsed when it is read. One read
+ * from a file keeps the folder it was made in (bug 0971); a diagram's own text names no folder.
+ */
 export function nativeDiagram(input: string): ArchProject {
+  const made = nativeMadeHere((shown) => [shown(input)])
   const said = nativeAskRead(DIALECT, 'diagram()', { op: 'diagram', input })
   if (said['ok'] !== true) throw new MermaidParseError(strings(said['errors']))
   const given = said['source']
@@ -245,7 +250,14 @@ export function nativeDiagram(input: string): ArchProject {
       return ast
     },
   }
-  nativeRecipes.set(project, [{ name: 'diagram', from: FROM, args: [input] }])
+  nativeRecipes.set(project, [
+    {
+      name: 'diagram',
+      from: FROM,
+      args: [input],
+      ...(typeof filePath === 'string' ? { made } : {}),
+    },
+  ])
   return project
 }
 

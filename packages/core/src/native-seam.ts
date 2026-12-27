@@ -16,7 +16,7 @@
  */
 import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
-import { posix, relative } from 'node:path'
+import { isAbsolute, posix, relative, resolve } from 'node:path'
 import { availableParallelism } from 'node:os'
 import { types } from 'node:util'
 import { collectResult, hasEvidence } from './collect-result.js'
@@ -41,6 +41,46 @@ export interface Step {
   from?: string
   args: unknown[]
   unrecorded?: string
+  /** Where a call that reads a path was made, which its plan is written from ({@link madeHere}). */
+  made?: MadeIn
+}
+
+/**
+ * Where a recorded call that reads a relative path was made (bug 0971). What the call made keeps
+ * that folder: the engine makes it again from the call at each request, in the folder the process
+ * stands in by then, so a plan written from another folder gives each path the call reads from
+ * there ({@link chainToPlan}).
+ */
+export interface MadeIn {
+  /** The folder the process stood in when the call was made. */
+  readonly cwd: string
+  /**
+   * The call's arguments as another folder reads them: each path it reads from `cwd` given through
+   * `shown`, which writes it from where the process stands now (an absolute one stays as written).
+   */
+  readonly elsewhere: (shown: (path: string) => string, cwd: string) => unknown[]
+}
+
+/** {@link MadeIn} of a call being made now: the folder the process stands in, and `elsewhere`. */
+export function madeHere(elsewhere: MadeIn['elsewhere']): MadeIn {
+  return { cwd: process.cwd(), elsewhere }
+}
+
+/**
+ * A step's arguments as its plan has them: as written while the process stands in the folder the
+ * call was made in, so a plan is what it was before bug 0971; from another folder, each path the
+ * call reads written from there (`../a/d.mmd`), so the engine reads the files the value was made
+ * from, and a finding's path leads to its file from where the process stands.
+ */
+function argsFromHere(step: Step): unknown[] {
+  const made = step.made
+  if (made === undefined) return step.args
+  const here = process.cwd()
+  if (here === made.cwd) return step.args
+  return made.elsewhere(
+    (path) => (isAbsolute(path) ? path : relative(here, resolve(made.cwd, path)) || '.'),
+    made.cwd,
+  )
 }
 
 interface Handle {
@@ -405,22 +445,34 @@ export function isLibraryRefusal(error: unknown): boolean {
 }
 
 /**
+ * The reason a project is refused by for a source file it holds that cannot be read (bug 0910). An
+ * engine's answer that says why in one text opens with it: `source-file-not-read: …`.
+ */
+const SOURCE_FILE_NOT_READ = 'source-file-not-read'
+
+/**
  * A rule the native engine does not judge: counted by its reason, and a failure. `reason` is one
- * of clause 5's closed list; `detail` says what, for the reader. Where no library eess can use
- * loaded, the refusal is the library's, not `subject`'s.
+ * of clause 5's closed list, or the one `detail` opens with ({@link SOURCE_FILE_NOT_READ}); `detail`
+ * says what, for the reader. Where no library eess can use loaded, the refusal is the library's, not
+ * `subject`'s. Where a source file cannot be read, no engine is at fault, and the refusal speaks
+ * of no other.
  */
 export function decline(dialect: string, subject: string, reason: string, detail: string): never {
+  const opening = `${SOURCE_FILE_NOT_READ}: `
+  if (detail.startsWith(opening))
+    return decline(dialect, subject, SOURCE_FILE_NOT_READ, detail.slice(opening.length))
   if (COUNTS) binding().countDeclined?.(dialect, reason, detail)
-  throw reason === 'no-binary-for-this-platform'
-    ? refusal(
-        'the native library',
-        `eess-native found no native library it can use (${reason}): ${detail}\n${NO_LIBRARY}`,
-        true,
-      )
-    : refusal(
-        subject,
-        `eess-native declined rule "${subject}" (${reason}): ${detail}\nNo JavaScript engine answers in its place.`,
-      )
+  if (reason === 'no-binary-for-this-platform')
+    throw refusal(
+      'the native library',
+      `eess-native found no native library it can use (${reason}): ${detail}\n${NO_LIBRARY}`,
+      true,
+    )
+  const said = `eess-native declined rule "${subject}" (${reason}): ${detail}`
+  throw refusal(
+    subject,
+    reason === SOURCE_FILE_NOT_READ ? said : `${said}\nNo JavaScript engine answers in its place.`,
+  )
 }
 
 /** What the engine's answer must hold, or a refusal that names what it lacked (clause 5). */
@@ -1389,7 +1441,7 @@ export function chainToPlan(steps: readonly Step[], ctx: PlanContext, level = 0)
     return {
       name: s.name,
       ...(s.from !== undefined ? { from: s.from } : {}),
-      args: s.args.map((a) => toPlan(a, ctx, level + 1)),
+      args: argsFromHere(s).map((a) => toPlan(a, ctx, level + 1)),
     }
   })
 }

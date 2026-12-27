@@ -108,23 +108,45 @@ impl<'a, Input: InputIndexer> MatchAttempter<'a, Input> {
         pos: Input::Position,
         loop_fields: &LoopFields,
         loop_data: &mut LoopData<Input::Position>,
+        // eess-native patch 4: the round the loop is at, as `run_loop` was given it.
+        iteration: usize,
     ) {
         bts.push(BacktrackInsn::SetLoopData {
             id: loop_fields.loop_id,
             data: *loop_data,
         });
-        loop_data.iters += 1;
+        loop_data.iters = iteration + 1;
         loop_data.entry = pos;
     }
 
+    /// eess-native patch 4: upstream's 941e2d8312 ("Fix a hang in certain nested loops"), after
+    /// 0.12.0 and in no release. Entering a loop set its count to zero and pushed nothing that sets
+    /// it back, so a backtrack into an earlier round of a loop around it found the count lost: the
+    /// loop went past its maximum, or round for ever. The round is passed in instead, and the count
+    /// is overwritten only once `prepare_to_enter_loop` has pushed it.
+    ///
+    /// Executes a loop starting at the given instruction pointer.
+    ///
+    /// # Arguments
+    ///
+    /// * `loop_fields` - Metadata describing the loop.
+    /// * `pos` - The current position in the input.
+    /// * `ip` - The instruction pointer of the loop itself.
+    /// * `iteration` - Which iteration of the loop this is.
+    ///   This is generally the same as `loop_data.iteration`, except on the `EnterLoop` instruction.
+    ///   In that case `iteration` is 0, and `loop_data.iteration` contains the iteration to restore.
+    ///
+    /// # Returns
+    ///
+    /// The next instruction pointer, or `None` if execution cannot continue.
     fn run_loop(
         &mut self,
         loop_fields: &'a LoopFields,
         pos: Input::Position,
         ip: IP,
+        iteration: usize,
     ) -> Option<IP> {
         let loop_data = &mut self.s.loops[loop_fields.loop_id as usize];
-        let iteration = loop_data.iters;
 
         let do_taken = iteration < loop_fields.max_iters;
         let do_not_taken = iteration >= loop_fields.min_iters;
@@ -151,7 +173,14 @@ impl<'a, Input: InputIndexer> MatchAttempter<'a, Input> {
             }
             (true, false) => {
                 // Only entering is viable.
-                MatchAttempter::prepare_to_enter_loop(&mut self.bts, pos, loop_fields, loop_data);
+                // eess-native patch 4: at the round passed in.
+                MatchAttempter::prepare_to_enter_loop(
+                    &mut self.bts,
+                    pos,
+                    loop_fields,
+                    loop_data,
+                    iteration,
+                );
                 Some(loop_taken_ip)
             }
             (true, true) if !loop_fields.greedy => {
@@ -161,7 +190,11 @@ impl<'a, Input: InputIndexer> MatchAttempter<'a, Input> {
                 self.bts.push(BacktrackInsn::EnterNonGreedyLoop {
                     ip,
                     orig_pos,
-                    data: *loop_data,
+                    // eess-native patch 4: at the round passed in.
+                    data: LoopData {
+                        iters: iteration,
+                        entry: pos,
+                    },
                 });
                 Some(loop_not_taken_ip)
             }
@@ -172,7 +205,14 @@ impl<'a, Input: InputIndexer> MatchAttempter<'a, Input> {
                     ip: loop_not_taken_ip,
                     pos,
                 });
-                MatchAttempter::prepare_to_enter_loop(&mut self.bts, pos, loop_fields, loop_data);
+                // eess-native patch 4: at the round passed in.
+                MatchAttempter::prepare_to_enter_loop(
+                    &mut self.bts,
+                    pos,
+                    loop_fields,
+                    loop_data,
+                    iteration,
+                );
                 Some(loop_taken_ip)
             }
         }
@@ -541,11 +581,12 @@ impl<'a, Input: InputIndexer> MatchAttempter<'a, Input> {
                     };
                     let loop_data = self.s.loops.mat(loop_fields.loop_id as usize);
                     // Need to restore the position should we backtrack out of the loop (#131).
+                    // eess-native patch 4: Also restore the count (#206).
                     *bt = BacktrackInsn::SetLoopData {
                         id: loop_fields.loop_id,
                         data: LoopData {
                             entry: orig_pos,
-                            ..data
+                            iters: loop_data.iters,
                         },
                     };
                     *loop_data = data;
@@ -554,6 +595,8 @@ impl<'a, Input: InputIndexer> MatchAttempter<'a, Input> {
                         *pos,
                         loop_fields,
                         loop_data,
+                        // eess-native patch 4
+                        data.iters,
                     );
                     return true;
                 }
@@ -925,8 +968,8 @@ impl<'a, Input: InputIndexer> MatchAttempter<'a, Input> {
 
                     Insn::EnterLoop(fields) => {
                         // Entering a loop, not re-entering it.
-                        self.s.loops.mat(fields.loop_id as usize).iters = 0;
-                        match self.run_loop(fields, pos, ip) {
+                        // eess-native patch 4: Pass 0 as this is the first iteration.
+                        match self.run_loop(fields, pos, ip, 0) {
                             Some(next_ip) => {
                                 ip = next_ip;
                                 continue 'nextinsn;
@@ -939,7 +982,11 @@ impl<'a, Input: InputIndexer> MatchAttempter<'a, Input> {
 
                     &Insn::LoopAgain { begin } => {
                         let act = match re.insns.iat(begin as IP) {
-                            Insn::EnterLoop(fields) => self.run_loop(fields, pos, begin as IP),
+                            Insn::EnterLoop(fields) => {
+                                // eess-native patch 4: the rounds already made.
+                                let iteration = self.s.loops.mat(fields.loop_id as usize).iters;
+                                self.run_loop(fields, pos, begin as IP, iteration)
+                            }
                             _ => rs_unreachable!("EnterLoop should always refer to loop field"),
                         };
                         match act {
