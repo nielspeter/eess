@@ -366,6 +366,15 @@ pub struct Alias {
     pub reference: usize,
 }
 
+/// A name of a module that assignments give what a call that may import a module by name gives, and nothing else that no
+/// name says ([`Resolution::held`]), in the module's own code or in a function that declares it global.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Held {
+    pub name: String,
+    /// The call, by its index in the module's calls.
+    pub call: usize,
+}
+
 /// A name of a module that an import gives it: one in its own code, not in a class's, or in a function or a class that
 /// declares the name global.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
@@ -408,6 +417,9 @@ pub struct Facts {
     pub lazy_modules: Vec<AllChange>,
     /// The module's own names that an assignment gives another name's value (`getenv = os.getenv`).
     pub aliases: Vec<Alias>,
+    /// The module's own names that are given what a call that may import a module by name gives (`k = importlib.import_module("m")`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub held: Vec<Held>,
     /// The module's own names that an import gives it.
     pub imported: Vec<ImportedName>,
     /// The module's own names that an assignment gives a value that no one name says ([`Resolution::value`]).
@@ -442,6 +454,7 @@ pub(crate) fn read(
             all: Vec::new(),
             lazy_modules: Vec::new(),
             aliases: Vec::new(),
+            held: Vec::new(),
             comments: Vec::new(),
             scopes,
         },
@@ -453,6 +466,7 @@ pub(crate) fn read(
         scopes: Vec::new(),
         import_index: BTreeMap::new(),
         reference_at: BTreeMap::new(),
+        call_at: BTreeMap::new(),
     };
     collector.visit_body(&parsed.syntax().body);
     collector.read_comments();
@@ -479,6 +493,9 @@ pub(crate) fn read(
         places.binary_search(place).ok()
     };
     collector.facts.aliases = collector.aliases(reference_at);
+    let called = collector.called();
+    let call_at = |at: &TextSize| call_index(&collector.call_at, &called, at);
+    let held = collector.held(call_at);
     collector.facts.imported = collector.imported_names();
     let index = &collector.import_index;
     let values = collector.bindings.module_values().into_iter();
@@ -506,7 +523,10 @@ pub(crate) fn read(
         let aliases = resolution.alias_at.iter();
         resolution.aliases = aliases.filter_map(reference_at).collect();
         resolution.aliases.sort_unstable();
+        resolution.held = resolution.held_at.iter().filter_map(call_at).collect();
+        resolution.held.sort_unstable();
     }
+    collector.facts.held = held;
     // A `try`'s handlers are met before a `try` in its body.
     collector
         .facts
@@ -551,6 +571,8 @@ struct Collector<'a> {
     import_index: BTreeMap<TextSize, usize>,
     /// Each reference's line and column, by where it is written.
     reference_at: BTreeMap<TextSize, (usize, usize)>,
+    /// Each call's line and column, by where it is written.
+    call_at: BTreeMap<TextSize, (usize, usize)>,
 }
 
 /// A function's or a class's scope.
@@ -565,6 +587,18 @@ struct Scope {
     globals: Vec<String>,
 }
 
+/// The index of the call written at `at` among `called`, each by its line and column as `places` has them: of two that start
+/// at one place (`f()()`), the one around, which is the first.
+fn call_index(
+    places: &BTreeMap<TextSize, (usize, usize)>,
+    called: &[(usize, usize)],
+    at: &TextSize,
+) -> Option<usize> {
+    let place = places.get(at)?;
+    let index = called.partition_point(|call| call < place);
+    (called.get(index) == Some(place)).then_some(index)
+}
+
 impl Collector<'_> {
     /// The module's own names that an assignment gives another name's value; `reference_at`: the index of the reference that starts there.
     fn aliases(&self, reference_at: impl Fn(&TextSize) -> Option<usize>) -> Vec<Alias> {
@@ -577,6 +611,25 @@ impl Collector<'_> {
         let mut aliases: Vec<Alias> = aliases.collect();
         aliases.sort_by(|a, b| (&a.name, a.reference).cmp(&(&b.name, b.reference)));
         aliases
+    }
+
+    /// Where each call is, in the order of the calls.
+    fn called(&self) -> Vec<(usize, usize)> {
+        let calls = self.facts.calls.iter();
+        calls.map(|call| (call.line, call.col)).collect()
+    }
+
+    /// The module's own names that are given what a call that may import a module by name gives; `call_at`: the index of the
+    /// call that starts there.
+    fn held(&self, call_at: impl Fn(&TextSize) -> Option<usize>) -> Vec<Held> {
+        let held = self.bindings.module_held().filter_map(|(name, at)| {
+            let name = name.to_owned();
+            let call = call_at(&at)?;
+            Some(Held { name, call })
+        });
+        let mut held: Vec<Held> = held.collect();
+        held.sort_by(|a, b| (&a.name, a.call).cmp(&(&b.name, b.call)));
+        held
     }
 
     /// The module's own names that an import gives it, in order.
@@ -1164,6 +1217,8 @@ impl<'a> Visitor<'a> for Collector<'_> {
     fn visit_expr(&mut self, expr: &'a Expr) {
         if let Expr::Call(call) = expr {
             let start = call.start();
+            self.call_at
+                .insert(start, (self.line(start), self.col(start)));
             let parts = dotted_parts(&call.func);
             let mut resolved = self.resolution(first_name_start(&call.func), parts.as_deref());
             resolved.scope = self.call_scope(start);

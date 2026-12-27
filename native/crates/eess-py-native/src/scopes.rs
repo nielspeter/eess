@@ -56,6 +56,10 @@ pub(super) enum Assigned {
     Name(TextSize),
     /// What no name says: what a call gives, an item, one of a `for`'s or a `with`'s.
     Other,
+    /// What a call of a dotted name gives (`importlib.import_module("m")`, `load("m")`, `f()`), by where the call is written:
+    /// the module, where the callee is a function that imports a module by name and the call writes the name out (bug 1009).
+    /// What no name says, like any other call's, until that is asked where the name is read.
+    Held(TextSize),
     /// What is none of one name's, and holds what others may name: a parameter's value, a tuple.
     Value,
 }
@@ -216,6 +220,7 @@ fn given(value: &Expr) -> Option<Assigned> {
         Expr::Named(named) => given(&named.value),
         Expr::Tuple(tuple) if !tuple.elts.is_empty() => Some(Assigned::Value),
         _ if is_loaded_name(value) => Some(Assigned::Name(value.start())),
+        Expr::Call(call) if is_loaded_name(&call.func) => Some(Assigned::Held(call.start())),
         Expr::TString(_) => None,
         _ if is_a_display(value) => None,
         _ => Some(Assigned::Other),

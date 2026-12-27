@@ -107,7 +107,8 @@ class Meaning:
         if read["lookup"] not in LOOKUPS or (read["bound"], read["declined"]) not in BINDINGS:
             raise SystemExit(f"a binding the evaluator does not read: {read['lookup']}, {read['bound']}, {read['declined']}")
         key = ("read", path, read["parts"][0], tuple(read["imports"]), tuple(read.get("aliases", ())), read["bound"], read["declined"],
-               read["lookup"] in ("fast", "cell", "free", "class_or_free"), bool(read.get("opaque")), bool(read.get("value")), as_written)
+               read["lookup"] in ("fast", "cell", "free", "class_or_free"), bool(read.get("opaque")), bool(read.get("value")), as_written,
+               tuple(read.get("held", ())), bool(read.get("held_alone")))
         self.firsts.setdefault(key, own)
         return key
 
@@ -118,8 +119,13 @@ class Meaning:
 
     def of_a_read(self, node: tuple) -> Ways:
         """What gives a name what it is, as a file reads it."""
-        _, path, first, imports, aliases, bound, declined, inner, opaque, value, as_written = node
+        _, path, first, imports, aliases, bound, declined, inner, opaque, value, as_written, held, held_alone = node
         project, own, facts = self.project, self.firsts[node], self.project.read_at_path(path)
+        # A name given what a call that imports a module by name returns is the module, as `import m as k` binds it, where the
+        # call is such a function for certain and writes the name out (bug 1009); what any other call gives it is what no name
+        # says, beside that, as for a name that an import binds and a call gives a value too.
+        holds = project.held(held, first, facts, path, own)
+        opaque, value = (False, False) if holds and held_alone and len(holds) == len(held) else (opaque, value)
         ways, gaps, rest, parted = [], [], False, None
         starred = not inner and any(row["name"] == "*" for row in facts["imports"])
         if bound in ("local", "import") and not inner and project.may_be_the_builtin(path, facts, first):
@@ -127,7 +133,7 @@ class Meaning:
             fails = bound == "import" and all(facts["imports"][at]["try_import_error"] for at in imports)
             ways.append(Way(("itself", (first,)), True, fails, f"`{first}` is bound only where a condition holds, and is the builtin where it does not"))
         assigned = Way(None, False, True, None)
-        itself = Way(("itself", (first,)), False, not aliases, None)
+        itself = Way(("itself", (first,)), False, not aliases and not holds, None)
         if bound == "import":
             names, past = set(), []
             for row in (project.located(facts["imports"][at], path, own) for at in imports):
@@ -185,8 +191,11 @@ class Meaning:
                 gaps += self.of_the_unread(held, first, "is bound here")
                 ways += [Way(("dotted", name), True, True, why) for name in self.given_by_stars(held, first)]
         ways += [assigned._replace(to=("read", (path, own, at))) for at in aliases]
+        for row in (project.located(row, path, own) for row in holds):
+            gaps += self.gaps(row, None, path)
+            ways.append(assigned._replace(to=("dotted", named_by(row, project.absolute(row, path, own)))))
         if parted is None and certain(Ways(ways, (), False, None, False, False)) > 1:
-            given = listed({facts["references"][at]["name"] for at in aliases})
+            given = listed({facts["references"][at]["name"] for at in aliases} | {row["module"] for row in holds})
             parted = f"`{first}` is given by a `*` import, and assigned {given}" if declined else f"`{first}` is assigned {given}"
         defined = not inner and any(each["qualname"] == first for each in facts["defs"])
         return Ways(ways, gaps, rest, parted, value, (path, first) if defined else None)
@@ -221,6 +230,12 @@ class Meaning:
             if alias["name"] == first:
                 ways.append(Way(("read", (path, project.name_of(path), alias["reference"])), False, True, None))
                 names.add(facts["references"][alias["reference"]]["name"])
+        # What calls that import a module by name give it is the module, as the module's own code reads it (bug 1009).
+        held = project.held([each["call"] for each in facts.get("held", ()) if each["name"] == first], first, facts, path, project.name_of(path))
+        for row in held:
+            gaps += self.gaps(project.asked_of(row, over, self.reading), None, path)
+            ways.append(Way(("dotted", named_by(row, project.absolute_in(row, over))), False, True, None))
+            names.add(named_by(row, project.absolute_in(row, over)))
         defined = any(each["qualname"] == first for each in facts["defs"])
         if defined and ways:
             # A class or a function of the module's own beside what else binds the name is one of them too.

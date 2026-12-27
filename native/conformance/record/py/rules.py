@@ -1101,7 +1101,7 @@ class Project:
                 self.links.append((self.real / left["path"], at.resolve()))
         self.placed, self.named, self.bearers, self.spellings, self.enums = {}, {}, None, {}, None
         # Whether each first name of an import is the project's, and the names the rule declares missing.
-        self.tops, self.declared = {}, set()
+        self.tops, self.declared, self.holding = {}, set(), set()
         # Each name the project's code sets on what a reference gives, and on which modules.
         # Not where the names walk asks, whoever asks the walk: what sets a name on which module is what the walk says.
         self.walks = threading.local()
@@ -2046,6 +2046,36 @@ class Project:
                                  "call": f'{as_called(read)}("{named["module"]}", fromlist=["{name}"])'}
             else:
                 yield read, {**row, "module": named, "call": f'{as_called(read)}("{named}")'}
+
+    def held(self, calls, name: str, facts: dict, file: str, own) -> list:
+        """The import that each call makes whose value a name is given and that imports a module by a name written out, as the row
+        of the statement that binds the name to the same: `import m as name` for `importlib.import_module("m")` and for
+        `__import__("m")` with a `fromlist`, which return the module; `import a.b` for `__import__("a.b")`, which returns `a`. A
+        call that is not for certain such a function, asked as `by_name` asks it, or that does not write out all that Python reads
+        the module from, makes none: what it returns is what a call gives. One asked while it is being asked makes none either
+        (bug 1009)."""
+        rows = []
+        for at in calls:
+            call, key = facts["calls"][at], (file, at)
+            read = next((read for read in facts["references"] if call["parts"] is not None and
+                         (read["line"], read["col"], read["parts"]) == (call["line"], call["col"], call["parts"])), None)
+            if read is None or key in self.holding or not self.may_import(read, facts, file, own):
+                continue
+            self.holding.add(key)
+            try:
+                module = self.asks(read, file, own, ["importlib.import_module"], False)[0] is True
+                other = not module and self.asks(read, file, own, sorted(IMPORTS_BY_NAME - {"importlib.import_module"}), False)[0] is True
+            finally:
+                self.holding.discard(key)
+            named = call.get("as_import_module" if module else "as_import") if module or other else None
+            if not isinstance(named, (str, dict)) or module and isinstance(named, dict):
+                continue
+            to, itself = (named["module"], True) if isinstance(named, dict) else (named, module)
+            rows.append({"line": call["line"], "kind": "import", "module": to, "level": 0, "name": None, "asname": name if itself else None,
+                         "lazy": False, "eager": True, "type_checking": False, "try_import_error": False, "function": False,
+                         # Asked of by its name, as the call that it is.
+                         "call": f'{as_called(read)}("{to}")'})
+        return rows
 
     def may_import(self, read: dict, facts: dict, file: str, own) -> bool:
         """Whether a read is worth asking: one of no such last name is one only where another name, a `*` import or a module

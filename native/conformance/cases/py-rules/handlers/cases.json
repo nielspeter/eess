@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "eca014a0841167d0b32955870d021d8524772177646105204d180ada6a05b09a",
-  "fixture": "bf382680d74769202ccd93717c267043f962a6452e7e90430f321367c6910e24"
+  "rules.json": "e25ee851b4bf712a93f4a423cafc94df3b1000f4851ad6f19b053a1854b49090",
+  "fixture": "5f9e9335e11e033e07b3e3f679989fc84c43ff7685176ae1eb101c453eabcba5"
  },
  "rules": [
   "every way to catch broadly, each silent",
@@ -51,36 +51,37 @@
   "silent or not, asked of what is no handler",
   "broad, asked of what is no handler",
   "a name from a module of the project that does not parse",
-  "a name from a module of the project that has no source"
+  "a name from a module of the project that has no source",
+  "a name that is given a module by a call that imports by name, as what a handler catches"
  ],
  "compared": {
   "3.12": {
-   "bound": 76,
+   "bound": 79,
    "raised": 8,
    "skipped": 4,
    "excused": 0,
-   "calls": 0
+   "calls": 2
   },
   "3.13": {
-   "bound": 76,
+   "bound": 79,
    "raised": 8,
    "skipped": 4,
    "excused": 0,
-   "calls": 0
+   "calls": 2
   },
   "3.14": {
-   "bound": 76,
+   "bound": 79,
    "raised": 8,
    "skipped": 4,
    "excused": 0,
-   "calls": 0
+   "calls": 2
   },
   "3.15": {
-   "bound": 76,
+   "bound": 79,
    "raised": 8,
    "skipped": 4,
    "excused": 0,
-   "calls": 0
+   "calls": 2
   }
  },
  "answers": {
@@ -2902,6 +2903,28 @@
      "findings": [],
      "red": false,
      "leftOut": []
+    },
+    "a name that is given a module by a call that imports by name, as what a handler catches": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'held.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "open/held.py",
+       "element": "of_one_call_of_two",
+       "line": 19,
+       "message": "whether `except partly` catches broadly is not known: what `partly` holds is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name the exceptions in the handler itself, or log the exception or raise it again, for then what it catches does not matter. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -5713,6 +5736,28 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a name that is given a module by a call that imports by name, as what a handler catches": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'held.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "open/held.py",
+       "element": "of_one_call_of_two",
+       "line": 19,
+       "message": "whether `except partly` catches broadly is not known: what `partly` holds is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name the exceptions in the handler itself, or log the exception or raise it again, for then what it catches does not matter. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     }
    }
@@ -8535,6 +8580,28 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a name that is given a module by a call that imports by name, as what a handler catches": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'held.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "open/held.py",
+       "element": "of_one_call_of_two",
+       "line": 19,
+       "message": "whether `except partly` catches broadly is not known: what `partly` holds is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name the exceptions in the handler itself, or log the exception or raise it again, for then what it catches does not matter. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     }
    }
@@ -11365,6 +11432,28 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a name that is given a module by a call that imports by name, as what a handler catches": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'held.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "open/held.py",
+       "element": "of_one_call_of_two",
+       "line": 19,
+       "message": "whether `except partly` catches broadly is not known: what `partly` holds is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name the exceptions in the handler itself, or log the exception or raise it again, for then what it catches does not matter. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     }
    }
