@@ -229,6 +229,13 @@ pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Resu
             python_files(ignored)
         ));
     }
+    // The text as a folder's path: without the one leading `./` a glob's reader strips, and without a trailing `/`.
+    let named = text_of(glob).trim_end_matches('/');
+    let names_kept = !named.is_empty()
+        && project
+            .files
+            .iter()
+            .any(|f| f.path.starts_with(&format!("{named}/")));
     for left in &project.left_out {
         // What lies behind a link is another folder's, or outside the project: never listed here.
         if left.marker().is_none() {
@@ -262,13 +269,14 @@ pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Resu
         }
         // The folder's fault and the separator's, asked of what the walk left out as of what it kept (bug 1053). The
         // first is the kept files' own question: whether the text is the path of a folder that holds Python. The second
-        // gives the glob with its `\` written as `/` to the reader. Neither reads the glob's text as a glob.
-        let folder = glob.trim_end_matches('/');
-        let under = |path: &&String| path.starts_with(&format!("{folder}/"));
+        // gives the glob with its `\` written as `/` to the reader. Neither reads the glob's text as a glob. A folder
+        // that holds kept files is the kept files' to say, below, with what to write: a folder left out inside it is
+        // not what its author named.
+        let under = |path: &&String| path.starts_with(&format!("{named}/"));
         let held = inside.iter().filter(under).count();
-        if !folder.is_empty() && held > 0 {
+        if !named.is_empty() && !names_kept && held > 0 {
             return Why::broken(format!(
-                "it names a folder, and a glob matches files: the folder holds {}, in `{}`, which the walk leaves out: {}",
+                "it names a folder, and a glob matches files: the folder holds {}, in `{}`, which the walk leaves out ({}): the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders",
                 python_files(held),
                 left.path,
                 left.reason
@@ -305,10 +313,9 @@ pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Resu
             "it matches no Python file, only others (`{first}`{more})"
         ));
     }
-    let folder = glob.trim_end_matches('/');
-    if !folder.is_empty() && kept().any(|path| path.starts_with(&format!("{folder}/"))) {
+    if names_kept {
         return Why::broken(format!(
-            "it names a folder, and a glob matches files: write '{folder}/**'"
+            "it names a folder, and a glob matches files: write '{named}/**'"
         ));
     }
     let hidden = Glob::new(glob, true)?;

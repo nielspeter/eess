@@ -34,10 +34,14 @@ be at fault for a kept folder is a name of what is not there for one left out.
 
 In `globs::why_dead`, for each folder left out, after the glob itself is asked of the files its bounded walk lists:
 
-- **The folder's fault** is the kept files' own question, asked of those files: whether the glob's text, without a
-  trailing `/`, is the path of a folder that holds Python there. It is no reading of the text as a glob, so `*` is not
-  taken for a folder's name. The finding: "it names a folder, and a glob matches files: the folder holds 1 Python file,
-  in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg".
+- **The folder's fault** is the kept files' own question, asked of those files: whether the glob's text, without one
+  leading `./` and a trailing `/`, is the path of a folder that holds Python there. It is no reading of the text as a
+  glob, so `*` is not taken for a folder's name. The finding: "it names a folder, and a glob matches files: the folder
+  holds 1 Python file, in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg): the rule is about a folder
+  that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders".
+- **A folder that holds kept files is asked first**, and keeps the finding it had, with what to write ("write
+  'app/\*\*'"), whatever lies left out below it: a `node_modules` under `app` is not what `reside_in("app")` named (the
+  review of the pull request, which also found `./env` green: the one leading `./` is taken off for both questions).
 - **The separator's fault** gives the glob with its `\` written as `/` (the kernel's `backslashes_as_separators`, as
   for kept files) to the glob's reader over those files: "a `\` is an escape in a glob, not a path separator:
   `'env/lib/**'` matches 1 Python file in `env`, which the walk leaves out: …".
@@ -45,7 +49,8 @@ In `globs::why_dead`, for each folder left out, after the glob itself is asked o
   the rule is red by it.
 
 The reference evaluator asks the same two. A glob with both mistakes at once (`env\lib`) is still read as a name of what
-is not there, as `app\domain` is for a kept folder: neither fault is asked of the other's rewriting.
+is not there, as `app\domain` is for a kept folder: neither fault is asked of the other's rewriting. That is a row of
+[bug 1043](../1043-a-glob-written-almost-right-passes-a-rule-of-absence-in-eess-py.md) now.
 
 **The link is not built.** The reader asked of the link's own name answers wrongly both ways: `link/lib/**`, which the
 comparison of texts catches today, does not match `link`; and `l*/**` does not match it either, for after a name that
@@ -54,8 +59,8 @@ by listing what lies there, a new walk of a link's target on which a verdict wou
 
 ## Verification
 
-- [x] The first two rows are red with a finding that names the folder: `a_folder_left_out_named_as_a_folder_or_with_backslashes_is_at_fault` (`native/crates/eess-py-native/tests/rests.rs`), seven globs, each beside a twin of what is truly not there that is green, and past the bound the walk's answer.
-- [x] Red first through `.check()`: `test_a_rule_of_absence_about_a_folder_left_out_is_red_however_the_folder_is_written` (`packages/py/tests/test_dead_globs.py`), seven of seven "DID NOT RAISE" on a wheel of the tree before the fix, the six twins green before and after.
-- [x] Recorded: six rules in the set `absence`, on four Pythons (`env`, `env/lib`, `env\lib\**` red; `legacy`, `env/legacy`, `env\legacy\**` green), the engine answering each as the evaluator; no other recorded answer moved.
-- [x] Four sabotage rows (`left out: …`), two that take a fault out and two that say it of every folder.
+- [x] The first two rows are red with a finding that names the folder: `a_folder_left_out_named_as_a_folder_or_with_backslashes_is_at_fault` (`native/crates/eess-py-native/tests/rests.rs`), seven globs, each beside a twin of what is truly not there that is green, `./env`, a kept folder with a folder left out below it, and past the bound the walk's answer.
+- [x] Red first through `.check()`: `test_a_rule_of_absence_about_a_folder_left_out_is_red_however_the_folder_is_written` (`packages/py/tests/test_dead_globs.py`), seven of seven "DID NOT RAISE" on a wheel of the tree before the fix, the six twins green before and after; `./env` and the kept folder were added after the review.
+- [x] Recorded: nine rules in the set `absence`, on four Pythons (`env`, `env/lib`, `env\lib\**`, `./env` red by the folder left out; `./app/domain` red with what to write; `legacy`, `env/legacy`, `env\legacy\**`, `./legacy` green), and two in `bounds`, whose fixture gains a hidden folder below `app` (`app` red with "write", `app/.gen` red by the folder left out), the engine answering each as the evaluator. No other recorded verdict moved; every answer of `bounds` names the new folder among what the walk leaves out.
+- [x] Six sabotage rows (`left out: …`): two that take a fault out, two that say it of every folder, one that asks the folder left out before the kept files, one that compares the text after `./` as written.
 - [x] The third row: deferred to [bug 1057](../1057-a-link-named-through-a-wildcard-is-read-as-a-name-of-what-is-not-there.md).

@@ -13,6 +13,8 @@ A link `link` to a folder, and `except_handlers(p).that().reside_in(glob).catch_
 
 - `link/**` and `link`: red, "it names `link`, a symbolic link to …".
 - `l*/**` and `lin?/**`: green, "a segment is misspelt, or names what is not there".
+- `link\lib\**`: green too, the link and the separator together: the glob with its `\` written as `/` is not compared
+  with a link's name.
 
 ## Root cause
 

@@ -757,6 +757,7 @@ fn a_folder_left_out_named_as_a_folder_or_with_backslashes_is_at_fault() {
         ("env/pyvenv.cfg", ""),
         ("env/lib/site.py", broad),
         ("node_modules/p/y.py", broad),
+        ("app/node_modules/q/z.py", broad),
     ];
     let asked = |name: &str, glob: &str, walked: i64| {
         let filters = json!([["resideIn", [glob]], ["catchBroadly", []]]);
@@ -768,34 +769,24 @@ fn a_folder_left_out_named_as_a_folder_or_with_backslashes_is_at_fault() {
     let enough = Bounds::default().walked;
     let venv = "which the walk leaves out: a venv: it holds pyvenv.cfg";
     let store = "which the walk leaves out: node_modules, which is not the project's source";
+    // The folder's finding says the reason in brackets, and then what to do.
+    let folder = |held: &str, why: &str| {
+        format!(
+            "it names a folder, and a glob matches files: the folder holds 1 Python file, in `{held}`, which the walk leaves out ({why}): the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders"
+        )
+    };
+    let (a_venv, a_store) = (
+        "a venv: it holds pyvenv.cfg",
+        "node_modules, which is not the project's source",
+    );
     for (name, glob, said) in [
-        (
-            "left-folder",
-            "env",
-            format!(
-                "it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, {venv}"
-            ),
-        ),
-        (
-            "left-folder-slash",
-            "env/",
-            format!(
-                "it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, {venv}"
-            ),
-        ),
-        (
-            "left-folder-inside",
-            "env/lib",
-            format!(
-                "it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, {venv}"
-            ),
-        ),
+        ("left-folder", "env", folder("env", a_venv)),
+        ("left-folder-slash", "env/", folder("env", a_venv)),
+        ("left-folder-inside", "env/lib", folder("env", a_venv)),
         (
             "left-folder-store",
             "node_modules",
-            format!(
-                "it names a folder, and a glob matches files: the folder holds 1 Python file, in `node_modules`, {store}"
-            ),
+            folder("node_modules", a_store),
         ),
         (
             "left-backslash",
@@ -824,6 +815,32 @@ fn a_folder_left_out_named_as_a_folder_or_with_backslashes_is_at_fault() {
         assert!(message.contains(&said), "{glob}: {message}");
         assert_eq!(found[0]["bypassFilters"], true, "{found:?}");
     }
+    // Written after `./`, which a glob's reader strips, the folder is the same folder; and a folder that is not there is not.
+    for (name, glob) in [
+        ("left-dot-slash", "./env"),
+        ("left-dot-slash-slash", "./env/"),
+    ] {
+        let found = asked(name, glob, enough);
+        assert!(
+            one(&found)[0].contains(&folder("env", a_venv)),
+            "{glob}: {found:?}"
+        );
+    }
+    assert!(asked("left-dot-slash-twin", "./gone", enough).is_empty());
+    // A folder that holds kept files is the kept files' to say, with what to write: the folder left out inside it is not
+    // what its author named, and the sentence that clears the finding is said.
+    for (name, glob) in [
+        ("kept-over-left", "app"),
+        ("kept-over-left-dot-slash", "./app/"),
+    ] {
+        let found = asked(name, glob, enough);
+        let [message, _] = one(&found);
+        assert!(
+            message.contains("it names a folder, and a glob matches files: write 'app/**'")
+                && !message.contains("node_modules"),
+            "{glob}: {message}"
+        );
+    }
     // The twins: the same way of writing, of what is truly not there, is what the rule asserts.
     for (name, glob) in [
         ("left-twin-folder", "gone"),
@@ -835,10 +852,11 @@ fn a_folder_left_out_named_as_a_folder_or_with_backslashes_is_at_fault() {
     ] {
         assert!(asked(name, glob, enough).is_empty(), "{glob}");
     }
-    // Past the bound nothing of the folder was read, so neither fault can be said of it: the walk's own answer stands.
+    // Past the bound nothing of a folder was read, so neither fault can be said: the walk's own answer stands, of the
+    // first folder left out that was not read.
     let found = asked("left-folder-past", "env", 1);
     assert!(
-        one(&found)[0].contains("it may match files in `env`"),
+        one(&found)[0].contains("it may match files in `app/node_modules`"),
         "{found:?}"
     );
 }

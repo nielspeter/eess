@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "e0124709b5caca750189250b37b5e82457769b91a853f9bbf9e9d14049a83eee",
+  "rules.json": "23d8ed460acd8dac6afb61ca51568653c92e5704184d02fc298ab2cf0990fcbf",
   "fixture": "159c03e23b76528a85532192b6f18b8b94d29d56645728ba90a7b1e50d1472bb"
  },
  "rules": [
@@ -97,7 +97,10 @@
   "an absence over a folder that is not there, named as a folder",
   "an absence over a folder that is not there inside what the walk leaves out, named as a folder",
   "an absence over a glob written with backslashes, of what the walk leaves out",
-  "an absence over a glob written with backslashes, of what is not there in what the walk leaves out"
+  "an absence over a glob written with backslashes, of what is not there in what the walk leaves out",
+  "an absence over a folder the walk leaves out, named as a folder after `./`",
+  "an absence over a kept folder, named as a folder after `./`",
+  "an absence over a folder that is not there, named as a folder after `./`"
  ],
  "compared": {
   "3.12": {
@@ -3108,7 +3111,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "selector-fault: resideIn('env'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+      "selector-fault: resideIn('env'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg): the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders"
      ],
      "findings": [],
      "red": true,
@@ -3129,7 +3132,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "selector-fault: resideIn('env/lib'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+      "selector-fault: resideIn('env/lib'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg): the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders"
      ],
      "findings": [],
      "red": true,
@@ -3205,6 +3208,67 @@
      ]
     },
     "an absence over a glob written with backslashes, of what is not there in what the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a folder the walk leaves out, named as a folder after `./`": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('./env'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg): the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a kept folder, named as a folder after `./`": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('./app/domain'): it names a folder, and a glob matches files: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a folder that is not there, named as a folder after `./`": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
@@ -6208,7 +6272,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "selector-fault: resideIn('env'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+      "selector-fault: resideIn('env'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg): the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders"
      ],
      "findings": [],
      "red": true,
@@ -6229,7 +6293,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "selector-fault: resideIn('env/lib'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+      "selector-fault: resideIn('env/lib'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg): the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders"
      ],
      "findings": [],
      "red": true,
@@ -6305,6 +6369,67 @@
      ]
     },
     "an absence over a glob written with backslashes, of what is not there in what the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a folder the walk leaves out, named as a folder after `./`": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('./env'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg): the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a kept folder, named as a folder after `./`": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('./app/domain'): it names a folder, and a glob matches files: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a folder that is not there, named as a folder after `./`": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
@@ -9334,7 +9459,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "selector-fault: resideIn('env'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+      "selector-fault: resideIn('env'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg): the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders"
      ],
      "findings": [],
      "red": true,
@@ -9355,7 +9480,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "selector-fault: resideIn('env/lib'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+      "selector-fault: resideIn('env/lib'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg): the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders"
      ],
      "findings": [],
      "red": true,
@@ -9431,6 +9556,67 @@
      ]
     },
     "an absence over a glob written with backslashes, of what is not there in what the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a folder the walk leaves out, named as a folder after `./`": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('./env'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg): the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a kept folder, named as a folder after `./`": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('./app/domain'): it names a folder, and a glob matches files: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a folder that is not there, named as a folder after `./`": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
@@ -12471,7 +12657,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "selector-fault: resideIn('env'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+      "selector-fault: resideIn('env'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg): the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders"
      ],
      "findings": [],
      "red": true,
@@ -12492,7 +12678,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "selector-fault: resideIn('env/lib'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+      "selector-fault: resideIn('env/lib'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg): the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders"
      ],
      "findings": [],
      "red": true,
@@ -12568,6 +12754,67 @@
      ]
     },
     "an absence over a glob written with backslashes, of what is not there in what the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a folder the walk leaves out, named as a folder after `./`": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('./env'): it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg): the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a kept folder, named as a folder after `./`": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('./app/domain'): it names a folder, and a glob matches files: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a folder that is not there, named as a folder after `./`": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
