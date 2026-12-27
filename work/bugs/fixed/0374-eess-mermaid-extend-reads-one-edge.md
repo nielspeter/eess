@@ -12,6 +12,7 @@
   [ADR-017](../../../adr/017-a-heritage-predicate-names-a-relation-not-a-clause.md) and shipped
   in `eess-ts` only, to keep the change reviewable in one sitting.
 - **Reported:** 2026-10-04
+- **PR:** #172 (from the board's row, 2026-12-23)
 
 ## Symptom
 

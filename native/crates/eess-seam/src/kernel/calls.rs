@@ -1,6 +1,6 @@
 //! The kernel's functions a host exports under eess's name that read or judge, answered by the
 //! kernel library (finding 5209): the baseline, the diff filter, the identity root, the violation
-//! helpers, the configuration-finding dedupe, the glob-text faults, a path universe's views, the
+//! helpers, the configuration-finding dedupe, the glob-text and pattern faults, a path universe's views, the
 //! assertion advice, the findings and refusal for subjects a predicate cannot judge, and the
 //! receipt's evidence gate (`mergeCollectResults` and the emitter's `noReceiptViolation`), and
 //! the two sentences a host keeps as its own text (`UNSUPPRESSABLE`, `DECLARE_INSTEAD`). Each is
@@ -22,6 +22,7 @@ use eess_kernel::baseline::{
     normalize_identity_text, portable_subject_of, portable_tokens, to_portable_path,
 };
 use eess_kernel::diff_aware::{DiffFilter, diff_aware};
+use eess_kernel::jsre::pattern_fault;
 use eess_kernel::session::Session;
 use serde_json::{Map, Value, json};
 
@@ -47,6 +48,9 @@ pub(super) fn called(
         | "isEmitterFinding"
         | "dedupeConfigFindings" => violations(function, args),
         "globTextFault" | "repoRelativeCorrection" | "viewsFor" => globs(function, args),
+        // Asked at the call by a host whose own patterns are not ECMAScript's (ADR-027 clause 4).
+        "patternFault" => text(function, args, 0)
+            .and_then(|source| Ok(json!(pattern_fault(source, text(function, args, 1)?)))),
         "assertionAdviceFor" | "undecidedViolations" | "refuseUndecided" => rules(function, args),
         "mergeCollectResults" | "noReceiptViolation" => receipts(function, args),
         // The two sentences the host keeps as its own text (finding 5291), answered so a test pins
@@ -222,36 +226,25 @@ fn violations(function: &str, args: &[Value]) -> Result<Value, String> {
         }
         _ => {
             let given = list(function, arg(args, 0))?;
-            let deduped = eess_kernel::dedupe::dedupe_config_findings(given.clone());
-            json!(folded(&given, &deduped))
+            let listed = eess_kernel::dedupe::listed(given.clone());
+            json!(folded(&given, &listed))
         }
     })
 }
 
-/// `dedupeConfigFindings`' answer as places in what it was given: each kept finding by its place,
-/// with its `message` and `suggestion` when it folded others into it (a copy, in eess).
-fn folded(given: &[Violation], deduped: &[Violation]) -> Vec<Value> {
-    let mut next = 0;
-    deduped
-        .iter()
-        .filter_map(|v| {
-            let same = |g: &Violation| {
-                g.rule == v.rule
-                    && g.rule_id == v.rule_id
-                    && g.element == v.element
-                    && g.file == v.file
-            };
-            let k = (next..given.len()).find(|&k| same(&given[k]))?;
-            next = k + 1;
-            let mut at = Map::new();
-            at.insert("at".into(), json!(k));
-            if given[k].message != v.message {
-                at.insert("message".into(), json!(v.message));
-                at.insert("suggestion".into(), json!(v.suggestion));
-            }
-            Some(Value::Object(at))
-        })
-        .collect()
+/// `dedupeConfigFindings`' answer as places in what it was given: each finding it lists by the place the kernel says it has there,
+/// with its `message` and `suggestion` when it was told more than once (a copy, in eess).
+fn folded(given: &[Violation], listed: &[(usize, Violation)]) -> Vec<Value> {
+    let one = |(place, v): &(usize, Violation)| {
+        let mut at = Map::new();
+        at.insert("at".into(), json!(place));
+        if given.get(*place).is_none_or(|g| g.message != v.message) {
+            at.insert("message".into(), json!(v.message));
+            at.insert("suggestion".into(), json!(v.suggestion));
+        }
+        Value::Object(at)
+    };
+    listed.iter().map(one).collect()
 }
 
 fn globs(function: &str, args: &[Value]) -> Result<Value, String> {
@@ -329,6 +322,7 @@ fn rules(function: &str, args: &[Value]) -> Result<Value, String> {
                         .as_str()
                         .ok_or("a cause with no message")?
                         .into(),
+                    advice: None,
                 })
             })
             .collect::<Result<Vec<_>, &str>>()
@@ -357,6 +351,7 @@ fn rules(function: &str, args: &[Value]) -> Result<Value, String> {
         "undecidedViolations" => {
             let context = arg(args, 1);
             let rule = RuleOf {
+                words: &eess_kernel::words::TYPESCRIPT,
                 rule: context["rule"]
                     .as_str()
                     .ok_or_else(|| format!("{function}: a context with no rule"))?,

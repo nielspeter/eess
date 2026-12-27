@@ -100,6 +100,18 @@
  *                 drives parseCodeBlocks + codeBlocks().should().parse() with a stub
  *                 parser over bad-code-block-parse/; each row asserts its own finding's
  *                 message — the instrument rows share one rule id.
+ *   api/{builder-method-undescribed,step-without-a-kind,description-edited,
+ *                 description-missing,step-class-unrecorded,recorded-and-not-exported,
+ *                 builder-in-another-form,type-without-a-word,word-that-says-less,
+ *                 type-without-a-name,asked-of-what-is-not-described,exception-stale,
+ *                 doc-no-python-author-reads,
+ *                 generated-method-edited,element-differs,elements-the-engine-does-not-say,
+ *                 element-not-described,host-without-a-dialect,not-yet-stale,not-yet-without-a-home}
+ *                 (plan 0686 tasks 76 and 108, fixture tier) scripts/nonvacuity/bad-api.mjs calls check-api.mjs's
+ *                 `apiFindings` with the defect in its overlay, so no file is touched; each row asserts
+ *                 its own findings' rule ids and messages, and a row that plants several forms at once
+ *                 (builder-in-another-form, word-that-says-less, exception-stale, doc-no-python-author-reads,
+ *                 not-yet-without-a-home) asks for each.
  *   mermaid-parses/{manifesto-break,stale-exclusion,no-block,dot-directory,unsafe-path,
  *                 untracked,deleted-file}
  *                 (plan 0427, production script) scripts/check-mermaid-parses.mjs, the repo's own
@@ -6239,6 +6251,154 @@ const gates = [
         'surface/suffix-twin-of-a-method',
       ]),
   ],
+  // Plan 0686, task 76 (ADR-027 clause 3): a builder method no description holds and an edited
+  // generated method are the two its row asks for; the rest are the gate's other ways to fail. Each
+  // plants its defect in the texts the gate reads, and touches no file.
+  [
+    'api/builder-method-undescribed',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/builder-method-undescribed reported', [
+        'api/builder-method-undescribed',
+      ]),
+  ],
+  [
+    'api/step-without-a-kind',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/step-without-a-kind reported', [
+        'api/step-without-a-kind',
+      ]),
+  ],
+  [
+    'api/description-edited',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/description-edited reported', [
+        'api/description-edited',
+      ]),
+  ],
+  [
+    'api/description-missing',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/description-missing reported', [
+        'api/description-missing',
+      ]),
+  ],
+  [
+    'api/step-class-unrecorded',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/step-class-unrecorded reported', [
+        'api/step-class-unrecorded',
+      ]),
+  ],
+  [
+    'api/recorded-and-not-exported',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/recorded-and-not-exported reported', [
+        'api/recorded-and-not-exported',
+      ]),
+  ],
+  [
+    'api/builder-in-another-form',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/builder-in-another-form reported', [
+        'api/builder-in-another-form',
+      ]),
+  ],
+  [
+    'api/type-without-a-word',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/type-without-a-word reported', [
+        'api/type-without-a-word',
+      ]),
+  ],
+  [
+    'api/word-that-says-less',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/word-that-says-less reported', [
+        'api/word-that-says-less',
+      ]),
+  ],
+  [
+    'api/type-without-a-name',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/type-without-a-name reported', [
+        'api/type-without-a-name',
+      ]),
+  ],
+  [
+    'api/asked-of-what-is-not-described',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/asked-of-what-is-not-described reported', [
+        'api/asked-of-what-is-not-described',
+      ]),
+  ],
+  [
+    'api/exception-stale',
+    () => gateNode('bad-api.mjs', 'bad-api: api/exception-stale reported', ['api/exception-stale']),
+  ],
+  [
+    'api/doc-no-python-author-reads',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/doc-no-python-author-reads reported', [
+        'api/doc-no-python-author-reads',
+      ]),
+  ],
+  [
+    'api/generated-method-edited',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/generated-method-edited reported', [
+        'api/generated-method-edited',
+      ]),
+  ],
+  [
+    'api/element-differs',
+    () => gateNode('bad-api.mjs', 'bad-api: api/element-differs reported', ['api/element-differs']),
+  ],
+  [
+    'api/elements-the-engine-does-not-say',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/elements-the-engine-does-not-say reported', [
+        'api/elements-the-engine-does-not-say',
+      ]),
+  ],
+  [
+    'api/element-not-described',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/element-not-described reported', [
+        'api/element-not-described',
+      ]),
+  ],
+  [
+    'api/element-held-by-a-test-that-holds-nothing',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/element-held-by-a-test-that-holds-nothing reported', [
+        'api/element-held-by-a-test-that-holds-nothing',
+      ]),
+  ],
+  [
+    'api/element-field-without-a-word',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/element-field-without-a-word reported', [
+        'api/element-field-without-a-word',
+      ]),
+  ],
+  [
+    'api/host-without-a-dialect',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/host-without-a-dialect reported', [
+        'api/host-without-a-dialect',
+      ]),
+  ],
+  [
+    'api/not-yet-stale',
+    () => gateNode('bad-api.mjs', 'bad-api: api/not-yet-stale reported', ['api/not-yet-stale']),
+  ],
+  [
+    'api/not-yet-without-a-home',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/not-yet-without-a-home reported', [
+        'api/not-yet-without-a-home',
+      ]),
+  ],
   [
     'docs-code/fence-does-not-compile',
     () =>
@@ -6832,6 +6992,30 @@ const GATE_FOR = {
     'docs-code/changeset-side-effect-import',
     'docs-code/root-doc-fence',
     'docs-code/migration-page-fence',
+  ],
+  'check:api': [
+    'api/builder-method-undescribed',
+    'api/step-without-a-kind',
+    'api/description-edited',
+    'api/description-missing',
+    'api/step-class-unrecorded',
+    'api/recorded-and-not-exported',
+    'api/builder-in-another-form',
+    'api/type-without-a-word',
+    'api/word-that-says-less',
+    'api/type-without-a-name',
+    'api/asked-of-what-is-not-described',
+    'api/exception-stale',
+    'api/doc-no-python-author-reads',
+    'api/generated-method-edited',
+    'api/element-differs',
+    'api/elements-the-engine-does-not-say',
+    'api/element-not-described',
+    'api/element-field-without-a-word',
+    'api/element-held-by-a-test-that-holds-nothing',
+    'api/host-without-a-dialect',
+    'api/not-yet-stale',
+    'api/not-yet-without-a-home',
   ],
   // ADR-011 clause 1's gate, which blocks on the KERNEL ROOT (scenario 2 of the same probe), and
   // ADR-023 clause 2's, which blocks on every package: a suffix twin of a free export, and one of a

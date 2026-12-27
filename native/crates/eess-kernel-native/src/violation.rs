@@ -54,6 +54,11 @@ pub struct Violation {
     /// A configuration finding: it reports that the rule enforces nothing, and no filter removes it.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub bypass_filters: bool,
+    /// The last line of what the finding at `line` is about, where a waiver above any line up to it waives it: the `def` of a
+    /// function whose finding is at its first decorator (bug 0859). 0: `line` alone. Read where the finding is made, never
+    /// serialised.
+    #[serde(skip)]
+    pub to_line: u32,
     /// The keys of the host's object for this finding, in order, as the JavaScript constructor that
     /// made it writes them (finding 4496); `None`: `createViolation`'s, the form the host has always
     /// built. How the object is written, not what the finding says: never serialised; what the

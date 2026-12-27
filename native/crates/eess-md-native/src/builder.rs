@@ -14,8 +14,9 @@ use std::sync::Arc;
 
 use eess_kernel::exclusion_comments::parse_exclusion_comments;
 use eess_kernel::filters::{Exclusion, Flavor, RuleContext, WaiverSource, Waivers, apply_filters};
-use eess_kernel::terminal::assertion_less_violation;
+use eess_kernel::terminal::assertion_less_violation_in;
 use eess_kernel::vacuity::{self, RuleFacts};
+use eess_kernel::words::Words;
 use eess_kernel::{Session, Violation};
 use serde_json::{Value, json};
 
@@ -76,6 +77,8 @@ pub struct Ctx {
     pub rule_id: Option<String>,
     pub suggestion: Option<String>,
     pub docs: Option<String>,
+    /// The words a condition's findings are said in: the rule's ([`Terminal::words`]).
+    pub words: Words,
 }
 
 impl Ctx {
@@ -106,9 +109,34 @@ pub struct Terminal {
     /// The receipt is wanted before the kernel's filters (`evidencedViolations()`), for a caller
     /// that runs the filters itself (`judge.rs`); `violations()` then hands the evidence back as is.
     pub unfiltered: bool,
+    /// The words of the host that wrote the rule (plan 0686, task 43): how its findings and its
+    /// refusals name a step, an option or a waiver.
+    pub words: Words,
 }
 
 impl Terminal {
+    /// The rule as the kernel's filters read it, its sentence among it: what they are run with here,
+    /// and what the kernel's `terminal` is asked with (`RuleContext::said`). Every member a rule can
+    /// say; what this reader refuses (`silent()`, `imperative`) never gets here.
+    fn filtered_by(&self, sentence: &str) -> Result<RuleContext, String> {
+        let exclusions = self.exclusions.iter().map(|x| match x {
+            Excluded::Text(text) => Ok(Exclusion::Text(text.clone())),
+            Excluded::Pattern { source, flags } => Exclusion::pattern(source, flags),
+        });
+        let m = self.metadata.clone().unwrap_or_default();
+        Ok(RuleContext {
+            words: self.words.clone(),
+            reason: self.reason.clone(),
+            describe: Some(sentence.to_string()),
+            id: m.id,
+            because: m.because,
+            suggestion: m.suggestion,
+            docs: m.docs,
+            exclusions: exclusions.collect::<Result<_, _>>()?,
+            expect_all_excluded: self.expect_all_excluded,
+            silent: HashSet::new(),
+        })
+    }
     /// `.that()`
     pub fn that(&mut self) {
         self.in_conditions = false;
@@ -155,6 +183,7 @@ impl Terminal {
             rule_id: m.id,
             suggestion: m.suggestion,
             docs: m.docs,
+            words: self.words.clone(),
         }
     }
 
@@ -205,7 +234,7 @@ impl Terminal {
             }
         });
         // The object `assertionLessViolation` makes: its keys, in its order (finding 5474).
-        let v = assertion_less_violation(&id, &self.advice(conditions));
+        let v = assertion_less_violation_in(&id, &self.advice(conditions), &self.words);
         let given = v
             .keys
             .as_ref()
@@ -218,6 +247,7 @@ impl Terminal {
 
     fn facts<'a>(&'a self, sentence: &'a str) -> RuleFacts<'a> {
         RuleFacts {
+            words: &self.words,
             rule: Some(sentence),
             id: self.id(),
             class_name: "",
@@ -319,6 +349,11 @@ pub struct Receipt {
     pub dead_glob: Option<String>,
     /// `undecided`, zero where the receipt has none.
     pub undecided: usize,
+    /// What the rule says to the kernel's `terminal`, which filters and reports this receipt:
+    /// written by the reader that judged it ([`Terminal::filtered_by`]), or why it has no such form,
+    /// where the receipt is handed over before its filters. `None` where they ran here, and for a
+    /// preset, which has no one rule.
+    pub rule: Option<Result<Value, String>>,
 }
 
 /// `SelectorFault`: why an absence rule's selector cannot select anything.
@@ -359,7 +394,7 @@ pub fn evidenced(
     if examined == 0 {
         // `zeroExaminedFinding`
         let zero = if source_empty {
-            Some(vacuity::zero_loaded_source_violation(&facts))
+            Some(vacuity::zero_loaded_source_violation(&facts, None))
         } else if let Some(f) = &fault {
             Some(vacuity::cardinality_selector_fault_violation(
                 &facts, &f.origin, &f.cause, &f.remedy,
@@ -391,6 +426,7 @@ pub fn evidenced(
         declared_empty,
         dead_glob,
         undecided,
+        rule: None,
     }
 }
 
@@ -419,27 +455,12 @@ pub fn violations(
     waivers: &mut dyn WaiverSource,
 ) -> Result<Receipt, String> {
     if t.unfiltered {
-        return Ok(evidenced);
-    }
-    let mut exclusions = Vec::new();
-    for x in &t.exclusions {
-        exclusions.push(match x {
-            Excluded::Text(s) => Exclusion::Text(s.clone()),
-            Excluded::Pattern { source, flags } => Exclusion::pattern(source, flags)?,
+        return Ok(Receipt {
+            rule: Some(t.filtered_by(sentence).map(|rule| rule.said())),
+            ..evidenced
         });
     }
-    let m = t.metadata.clone().unwrap_or_default();
-    let ctx = RuleContext {
-        reason: t.reason.clone(),
-        describe: Some(sentence.to_string()),
-        id: m.id,
-        because: m.because,
-        suggestion: m.suggestion,
-        docs: m.docs,
-        exclusions,
-        expect_all_excluded: t.expect_all_excluded,
-        silent: HashSet::new(),
-    };
+    let ctx = t.filtered_by(sentence)?;
     // Each finding's place in the list is its identity through the filters, so the fix it carries
     // is found again.
     let mut given: Vec<Option<Found>> = Vec::new();
@@ -478,6 +499,32 @@ pub fn violations(
         })
         .collect();
     Ok(Receipt { found, ..evidenced })
+}
+
+/// The receipt as the kernel's `terminal` reads one: the findings in the kernel's own form, each
+/// with the fix it carries, which the kernel does not read and the host keeps, and the evidence.
+pub fn terminal_json(r: &Receipt) -> Value {
+    let violations: Vec<Value> = r
+        .found
+        .iter()
+        .map(|f| {
+            let mut v = json!(f.v);
+            if let (Some(fix), Value::Object(members)) = (&f.fix, &mut v) {
+                members.insert("fix".into(), fix.clone());
+            }
+            v
+        })
+        .collect();
+    let evidence = eess_kernel::collect_result::Evidence {
+        examined: i64_of(r.examined),
+        source_empty: r.source_empty,
+        declared_empty: r.declared_empty,
+        not_run: false,
+        dead_glob: r.dead_glob.clone(),
+        undecided: i64_of(r.undecided),
+        why_nothing: None,
+    };
+    json!({ "violations": violations, "evidence": evidence })
 }
 
 /// A finding as the recorder writes it: the seventeen members, absent ones `null`.

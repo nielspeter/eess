@@ -1,0 +1,2185 @@
+{
+ "format": "eess-api/1",
+ "dialect": "eess-py",
+ "package": "eess-py",
+ "source": "this file is the source of eess-py's Python API: its classes, their layout, the names and keyword or positional form of each parameter, and the docs. The steps themselves (each one's kind, subjects and arguments) are authored in native/crates/eess-py-native/src/plan.rs's STEPS, written out as steps.json: packages/py/tests/test_builder.py holds this file to steps.json, and to the kernel's rule steps (eess-kernel-native's recorded_rule.rs) for the steps every builder shares. Its format is every description's, native/api/eess-api-1.schema.json.",
+ "subjects": [
+  "functions",
+  "modules",
+  "calls",
+  "references",
+  "exceptHandlers",
+  "variables",
+  "comments"
+ ],
+ "classes": [
+  {
+   "name": "Rule",
+   "doc": "What every rule of eess-py writes after its first condition: the kernel's steps (`eess.Rule`); and the terminals, `check()`, `warn()` and `violations()`, which are the runtime's (`Terminals`): a chain with no condition has none.",
+   "runtime": "Terminals",
+   "extends": [
+    {
+     "name": "TerminalBuilder",
+     "dialect": "kernel"
+    }
+   ],
+   "methods": [
+    {
+     "name": "check",
+     "doc": "Judges the rule and raises `ArchRuleError`, the kernel's report its message, where it fails; a pass returns. `format` is the report's (`terminal` where it is left out).",
+     "role": "terminal",
+     "runtime": true,
+     "params": [
+      {
+       "name": "format",
+       "type": {
+        "oneOf": [
+         "terminal",
+         "json",
+         "github"
+        ]
+       },
+       "optional": true,
+       "by": "keyword"
+      }
+     ],
+     "returns": {
+      "is": "nothing"
+     }
+    },
+    {
+     "name": "warn",
+     "doc": "Judges the rule and writes its findings as warnings; raises `ArchRuleError` only for what no warning may pass (a configuration finding, an undecided subject), as eess-ts's `warn()`.",
+     "role": "terminal",
+     "runtime": true,
+     "params": [
+      {
+       "name": "format",
+       "type": {
+        "oneOf": [
+         "terminal",
+         "json",
+         "github"
+        ]
+       },
+       "optional": true,
+       "by": "keyword"
+      }
+     ],
+     "returns": {
+      "is": "nothing"
+     }
+    },
+    {
+     "name": "violations",
+     "doc": "Judges the rule and returns its findings, the filters applied, with what it examined beside them (ADR-014): a rule that examined nothing returns the kernel's finding that says so.",
+     "role": "terminal",
+     "runtime": true,
+     "params": [],
+     "returns": {
+      "runtime": "Receipt"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Functions",
+   "doc": "Each function and method of the project's files. Its filters may follow at once, or after `that()`.",
+   "subject": "functions",
+   "extends": [
+    {
+     "name": "FunctionsFilters"
+    }
+   ],
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Then the filters: which of them the rule is about.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "FunctionsFilters"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "FunctionsFilters",
+   "doc": "The filters of `functions`.",
+   "subject": "functions",
+   "methods": [
+    {
+     "name": "resideIn",
+     "doc": "Keeps the elements in files the glob matches, relative to the project folder.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "is": "glob"
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "doNotResideIn",
+     "doc": "Keeps the elements in files the glob does not match.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "is": "glob"
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "arePublic",
+     "doc": "Keeps the public ones: no part of the qualified name starts with an underscore, and a module's `__all__` names it where it has one.",
+     "role": "step",
+     "kind": "filter",
+     "params": [],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "areMethods",
+     "doc": "Keeps the functions a class defines.",
+     "role": "step",
+     "kind": "filter",
+     "params": [],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "areAsync",
+     "doc": "Keeps the `async def` functions.",
+     "role": "step",
+     "kind": "filter",
+     "params": [],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "haveDecorator",
+     "doc": "Keeps the functions decorated by one of these dotted names, each resolved to what it defines. A decorator that an object has is named by that object, where a module binds it (`app.web.app.route`), and not by its class (`flask.Flask.route`). Passed over in silence: a library's second name for one of these, whether it is installed or not.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "names": "definition"
+       },
+       "by": "position"
+      },
+      {
+       "name": "names",
+       "type": {
+        "names": "definition"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "satisfy",
+     "doc": "Keeps the ones that a predicate of your own (`definePredicate`) answers `True` for. It is asked of what the other filters keep, those written after it too.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "predicate",
+       "type": {
+        "value": {
+         "name": "Predicate",
+         "dialect": "kernel",
+         "typeArgs": [
+          {
+           "element": {
+            "name": "Function"
+           }
+          }
+         ]
+        }
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "and",
+     "doc": "Another filter.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "should",
+     "doc": "Then the conditions they must meet.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "FunctionsConditions"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "FunctionsConditions",
+   "doc": "The conditions of `functions`.",
+   "subject": "functions",
+   "methods": [
+    {
+     "name": "haveTypeHints",
+     "doc": "Each parameter and the return is annotated (a function), or some statement annotates the name (a variable).",
+     "role": "step",
+     "kind": "condition",
+     "params": [
+      {
+       "name": "options",
+       "type": {
+        "options": [
+         {
+          "name": "ignoreStarArgs",
+          "type": {
+           "is": "flag"
+          },
+          "optional": true,
+          "subjects": [
+           "functions"
+          ]
+         },
+         {
+          "name": "ignoreInitReturn",
+          "type": {
+           "is": "flag"
+          },
+          "optional": true,
+          "subjects": [
+           "functions"
+          ]
+         },
+         {
+          "name": "refuseAny",
+          "type": {
+           "is": "flag"
+          },
+          "optional": true
+         }
+        ]
+       },
+       "optional": true,
+       "by": "keyword"
+      }
+     ],
+     "returns": {
+      "class": {
+       "name": "FunctionsRule"
+      }
+     }
+    },
+    {
+     "name": "notHaveTypeHints",
+     "doc": "Nothing is annotated.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "FunctionsRule"
+      }
+     }
+    },
+    {
+     "name": "satisfy",
+     "doc": "What a condition of your own (`defineCondition`) asks of each. One it answers `False` for is a finding.",
+     "role": "step",
+     "kind": "condition",
+     "asked": true,
+     "params": [
+      {
+       "name": "condition",
+       "type": {
+        "value": {
+         "name": "Condition",
+         "dialect": "kernel",
+         "typeArgs": [
+          {
+           "element": {
+            "name": "Function"
+           }
+          }
+         ]
+        }
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "class": {
+       "name": "FunctionsRule"
+      }
+     }
+    },
+    {
+     "name": "notExist",
+     "doc": "No function is one of these: each that the filters select is a finding, at its first line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "FunctionsRule"
+      }
+     }
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "FunctionsRule"
+      }
+     }
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declares, with no condition, that the filters select something.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "FunctionsRule"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "FunctionsRule",
+   "doc": "A rule about `functions`, after a condition.",
+   "subject": "functions",
+   "extends": [
+    {
+     "name": "Rule"
+    }
+   ],
+   "methods": [
+    {
+     "name": "andShould",
+     "doc": "Another condition they must meet as well.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "FunctionsConditions"
+      }
+     }
+    },
+    {
+     "name": "expectMissing",
+     "doc": "Declares names that no environment that runs these rules holds: a target or a step may then name one, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing: each is a finding of the rule itself that nothing lowers.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "names": "missing"
+       },
+       "by": "position"
+      },
+      {
+       "name": "names",
+       "type": {
+        "names": "missing"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Modules",
+   "doc": "Each module of the project's files, with its imports. Its filters may follow at once, or after `that()`.",
+   "subject": "modules",
+   "extends": [
+    {
+     "name": "ModulesFilters"
+    }
+   ],
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Then the filters: which of them the rule is about.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ModulesFilters"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ModulesFilters",
+   "doc": "The filters of `modules`.",
+   "subject": "modules",
+   "methods": [
+    {
+     "name": "resideIn",
+     "doc": "Keeps the elements in files the glob matches, relative to the project folder.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "is": "glob"
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "doNotResideIn",
+     "doc": "Keeps the elements in files the glob does not match.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "is": "glob"
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "and",
+     "doc": "Another filter.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "should",
+     "doc": "Then the conditions they must meet.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ModulesConditions"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ModulesConditions",
+   "doc": "The conditions of `modules`.",
+   "subject": "modules",
+   "methods": [
+    {
+     "name": "notImport",
+     "doc": "Imports none of the targets: files of the project, modules by name, the standard library or third-party code.",
+     "role": "step",
+     "kind": "condition",
+     "params": [
+      {
+       "name": "target",
+       "type": {
+        "made": [
+         "files",
+         "modulesNamed",
+         "stdlib",
+         "thirdParty"
+        ]
+       },
+       "by": "position"
+      },
+      {
+       "name": "targets",
+       "type": {
+        "made": [
+         "files",
+         "modulesNamed",
+         "stdlib",
+         "thirdParty"
+        ]
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "class": {
+       "name": "ModulesRule"
+      }
+     }
+    },
+    {
+     "name": "onlyImport",
+     "doc": "Imports nothing but the targets.",
+     "role": "step",
+     "kind": "condition",
+     "params": [
+      {
+       "name": "target",
+       "type": {
+        "made": [
+         "files",
+         "modulesNamed",
+         "stdlib",
+         "thirdParty"
+        ]
+       },
+       "by": "position"
+      },
+      {
+       "name": "targets",
+       "type": {
+        "made": [
+         "files",
+         "modulesNamed",
+         "stdlib",
+         "thirdParty"
+        ]
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "class": {
+       "name": "ModulesRule"
+      }
+     }
+    },
+    {
+     "name": "beFreeOfCycles",
+     "doc": "No module is on a cycle of imports; `ignoring=\"deferred-imports\"` leaves out the imports made inside a function.",
+     "role": "step",
+     "kind": "condition",
+     "params": [
+      {
+       "name": "options",
+       "type": {
+        "options": [
+         {
+          "name": "ignoring",
+          "type": {
+           "oneOf": [
+            "deferred-imports"
+           ]
+          },
+          "optional": true
+         }
+        ]
+       },
+       "optional": true,
+       "by": "keyword"
+      }
+     ],
+     "returns": {
+      "class": {
+       "name": "ModulesRule"
+      }
+     }
+    },
+    {
+     "name": "notExist",
+     "doc": "No module is one of these: each that the filters select is a finding, at its first line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ModulesRule"
+      }
+     }
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ModulesRule"
+      }
+     }
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declares, with no condition, that the filters select something.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ModulesRule"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ModulesRule",
+   "doc": "A rule about `modules`, after a condition.",
+   "subject": "modules",
+   "extends": [
+    {
+     "name": "Rule"
+    }
+   ],
+   "methods": [
+    {
+     "name": "andShould",
+     "doc": "Another condition they must meet as well.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ModulesConditions"
+      }
+     }
+    },
+    {
+     "name": "expectMissing",
+     "doc": "Declares names that no environment that runs these rules holds: a target or a step may then name one, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing: each is a finding of the rule itself that nothing lowers.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "names": "missing"
+       },
+       "by": "position"
+      },
+      {
+       "name": "names",
+       "type": {
+        "names": "missing"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Calls",
+   "doc": "Each call the project's files make. Its filters may follow at once, or after `that()`.",
+   "subject": "calls",
+   "extends": [
+    {
+     "name": "CallsFilters"
+    }
+   ],
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Then the filters: which of them the rule is about.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "CallsFilters"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "CallsFilters",
+   "doc": "The filters of `calls`.",
+   "subject": "calls",
+   "methods": [
+    {
+     "name": "resideIn",
+     "doc": "Keeps the elements in files the glob matches, relative to the project folder.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "is": "glob"
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "doNotResideIn",
+     "doc": "Keeps the elements in files the glob does not match.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "is": "glob"
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "call",
+     "doc": "Keeps the calls of these dotted names, however the file imports them: for a call that must be there, `reside_in(\"app/main.py\").call(\"logging.config.dictConfig\").should().expect_non_empty()`. To forbid a call, write `not_call`. Several names go in one `call()`. A method of a class's objects (`subprocess.Popen.wait`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.commit`). Passed over in silence: a library's second name for a function, whether it is installed or not (name both: `sqlalchemy.create_engine`, `sqlalchemy.engine.create_engine`), a function handed on (`partial(subprocess.run)`) or reached through a parameter, `getattr` or an attribute of an object or a class (`self.run()`), and a module that `import_module` gives. `references(p).should().not_read(…)` finds more of these.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "names": "definition"
+       },
+       "by": "position"
+      },
+      {
+       "name": "names",
+       "type": {
+        "names": "definition"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "and",
+     "doc": "Another filter.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "should",
+     "doc": "Then the conditions they must meet.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "CallsConditions"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "CallsConditions",
+   "doc": "The conditions of `calls`.",
+   "subject": "calls",
+   "methods": [
+    {
+     "name": "notCall",
+     "doc": "Calls none of these dotted names, however the file imports them. A method of a class's objects (`subprocess.Popen.wait`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.commit`). Passed over in silence: a library's second name for a function, whether it is installed or not (name both: `sqlalchemy.create_engine`, `sqlalchemy.engine.create_engine`), a function handed on (`partial(subprocess.run)`) or reached through a parameter, `getattr` or an attribute of an object or a class (`self.run()`), and a module that `import_module` gives. `references(p).should().not_read(…)` finds more of these, for it asks wherever the name is read.",
+     "role": "step",
+     "kind": "condition",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "names": "definition"
+       },
+       "by": "position"
+      },
+      {
+       "name": "names",
+       "type": {
+        "names": "definition"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "class": {
+       "name": "CallsRule"
+      }
+     }
+    },
+    {
+     "name": "notExist",
+     "doc": "No call is one of these: each that the filters select is a finding, at its line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "CallsRule"
+      }
+     }
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "CallsRule"
+      }
+     }
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declares, with no condition, that the filters select something.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "CallsRule"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "CallsRule",
+   "doc": "A rule about `calls`, after a condition.",
+   "subject": "calls",
+   "extends": [
+    {
+     "name": "Rule"
+    }
+   ],
+   "methods": [
+    {
+     "name": "andShould",
+     "doc": "Another condition they must meet as well.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "CallsConditions"
+      }
+     }
+    },
+    {
+     "name": "expectMissing",
+     "doc": "Declares names that no environment that runs these rules holds: a target or a step may then name one, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing: each is a finding of the rule itself that nothing lowers.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "names": "missing"
+       },
+       "by": "position"
+      },
+      {
+       "name": "names",
+       "type": {
+        "names": "missing"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "References",
+   "doc": "Each name or dotted name the project's files read. Its filters may follow at once, or after `that()`.",
+   "subject": "references",
+   "extends": [
+    {
+     "name": "ReferencesFilters"
+    }
+   ],
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Then the filters: which of them the rule is about.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ReferencesFilters"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ReferencesFilters",
+   "doc": "The filters of `references`.",
+   "subject": "references",
+   "methods": [
+    {
+     "name": "resideIn",
+     "doc": "Keeps the elements in files the glob matches, relative to the project folder.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "is": "glob"
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "doNotResideIn",
+     "doc": "Keeps the elements in files the glob does not match.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "is": "glob"
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "and",
+     "doc": "Another filter.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "should",
+     "doc": "Then the conditions they must meet.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ReferencesConditions"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ReferencesConditions",
+   "doc": "The conditions of `references`.",
+   "subject": "references",
+   "methods": [
+    {
+     "name": "notRead",
+     "doc": "Reads none of these dotted names. What an object of a class has (`subprocess.Popen.pid`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.bind`). Passed over in silence: a library's second name for one of these, whether it is installed or not.",
+     "role": "step",
+     "kind": "condition",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "names": "definition"
+       },
+       "by": "position"
+      },
+      {
+       "name": "names",
+       "type": {
+        "names": "definition"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "class": {
+       "name": "ReferencesRule"
+      }
+     }
+    },
+    {
+     "name": "notExist",
+     "doc": "No use of a name is one of these: each that the filters select is a finding, at its line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ReferencesRule"
+      }
+     }
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ReferencesRule"
+      }
+     }
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declares, with no condition, that the filters select something.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ReferencesRule"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ReferencesRule",
+   "doc": "A rule about `references`, after a condition.",
+   "subject": "references",
+   "extends": [
+    {
+     "name": "Rule"
+    }
+   ],
+   "methods": [
+    {
+     "name": "andShould",
+     "doc": "Another condition they must meet as well.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ReferencesConditions"
+      }
+     }
+    },
+    {
+     "name": "expectMissing",
+     "doc": "Declares names that no environment that runs these rules holds: a target or a step may then name one, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing: each is a finding of the rule itself that nothing lowers.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "names": "missing"
+       },
+       "by": "position"
+      },
+      {
+       "name": "names",
+       "type": {
+        "names": "missing"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "ExceptHandlers",
+   "doc": "Each `except` clause of the project's files. Its filters may follow at once, or after `that()`.",
+   "subject": "exceptHandlers",
+   "extends": [
+    {
+     "name": "ExceptHandlersFilters"
+    }
+   ],
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Then the filters: which of them the rule is about.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ExceptHandlersFilters"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ExceptHandlersFilters",
+   "doc": "The filters of `exceptHandlers`.",
+   "subject": "exceptHandlers",
+   "methods": [
+    {
+     "name": "resideIn",
+     "doc": "Keeps the elements in files the glob matches, relative to the project folder.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "is": "glob"
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "doNotResideIn",
+     "doc": "Keeps the elements in files the glob does not match.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "is": "glob"
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "catchBroadly",
+     "doc": "Keeps the handlers that catch `Exception`, `BaseException` or everything.",
+     "role": "step",
+     "kind": "filter",
+     "params": [],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "and",
+     "doc": "Another filter.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "should",
+     "doc": "Then the conditions they must meet.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ExceptHandlersConditions"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ExceptHandlersConditions",
+   "doc": "The conditions of `exceptHandlers`.",
+   "subject": "exceptHandlers",
+   "methods": [
+    {
+     "name": "notBeSilent",
+     "doc": "The handler raises, calls something (a log's method, say) or uses the exception it caught. One that only returns is silent.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ExceptHandlersRule"
+      }
+     }
+    },
+    {
+     "name": "notExist",
+     "doc": "No handler is one of these, \"no broad handler here\": each that the filters select is a finding, at its line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ExceptHandlersRule"
+      }
+     }
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ExceptHandlersRule"
+      }
+     }
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declares, with no condition, that the filters select something.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ExceptHandlersRule"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ExceptHandlersRule",
+   "doc": "A rule about `exceptHandlers`, after a condition.",
+   "subject": "exceptHandlers",
+   "extends": [
+    {
+     "name": "Rule"
+    }
+   ],
+   "methods": [
+    {
+     "name": "andShould",
+     "doc": "Another condition they must meet as well.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ExceptHandlersConditions"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Variables",
+   "doc": "Each name an assignment binds at a module's top or in a class. Its filters may follow at once, or after `that()`.",
+   "subject": "variables",
+   "extends": [
+    {
+     "name": "VariablesFilters"
+    }
+   ],
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Then the filters: which of them the rule is about.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "VariablesFilters"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "VariablesFilters",
+   "doc": "The filters of `variables`.",
+   "subject": "variables",
+   "methods": [
+    {
+     "name": "resideIn",
+     "doc": "Keeps the elements in files the glob matches, relative to the project folder.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "is": "glob"
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "doNotResideIn",
+     "doc": "Keeps the elements in files the glob does not match.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "is": "glob"
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "arePublic",
+     "doc": "Keeps the public ones: no part of the qualified name starts with an underscore, and a module's `__all__` names it where it has one.",
+     "role": "step",
+     "kind": "filter",
+     "params": [],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "areClassFields",
+     "doc": "Keeps the names a class body binds.",
+     "role": "step",
+     "kind": "filter",
+     "params": [],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "and",
+     "doc": "Another filter.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "should",
+     "doc": "Then the conditions they must meet.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "VariablesConditions"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "VariablesConditions",
+   "doc": "The conditions of `variables`.",
+   "subject": "variables",
+   "methods": [
+    {
+     "name": "haveTypeHints",
+     "doc": "Each parameter and the return is annotated (a function), or some statement annotates the name (a variable).",
+     "role": "step",
+     "kind": "condition",
+     "params": [
+      {
+       "name": "options",
+       "type": {
+        "options": [
+         {
+          "name": "ignoreStarArgs",
+          "type": {
+           "is": "flag"
+          },
+          "optional": true,
+          "subjects": [
+           "functions"
+          ]
+         },
+         {
+          "name": "ignoreInitReturn",
+          "type": {
+           "is": "flag"
+          },
+          "optional": true,
+          "subjects": [
+           "functions"
+          ]
+         },
+         {
+          "name": "refuseAny",
+          "type": {
+           "is": "flag"
+          },
+          "optional": true
+         }
+        ]
+       },
+       "optional": true,
+       "by": "keyword"
+      }
+     ],
+     "returns": {
+      "class": {
+       "name": "VariablesRule"
+      }
+     }
+    },
+    {
+     "name": "notHaveTypeHints",
+     "doc": "Nothing is annotated.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "VariablesRule"
+      }
+     }
+    },
+    {
+     "name": "notExist",
+     "doc": "No variable is one of these: each that the filters select is a finding, at its line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "VariablesRule"
+      }
+     }
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "VariablesRule"
+      }
+     }
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declares, with no condition, that the filters select something.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "VariablesRule"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "VariablesRule",
+   "doc": "A rule about `variables`, after a condition.",
+   "subject": "variables",
+   "extends": [
+    {
+     "name": "Rule"
+    }
+   ],
+   "methods": [
+    {
+     "name": "andShould",
+     "doc": "Another condition they must meet as well.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "VariablesConditions"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Comments",
+   "doc": "Each comment of the project's files that a rule asks for. Its filters may follow at once, or after `that()`.",
+   "subject": "comments",
+   "extends": [
+    {
+     "name": "CommentsFilters"
+    }
+   ],
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Then the filters: which of them the rule is about.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "CommentsFilters"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "CommentsFilters",
+   "doc": "The filters of `comments`.",
+   "subject": "comments",
+   "methods": [
+    {
+     "name": "resideIn",
+     "doc": "Keeps the elements in files the glob matches, relative to the project folder.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "is": "glob"
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "doNotResideIn",
+     "doc": "Keeps the elements in files the glob does not match.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "is": "glob"
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "areTypeIgnores",
+     "doc": "Keeps the `type: ignore` comments (and pyright's, ty's and pyrefly's).",
+     "role": "step",
+     "kind": "filter",
+     "params": [],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "and",
+     "doc": "Another filter.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "should",
+     "doc": "Then the conditions they must meet.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "CommentsConditions"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "CommentsConditions",
+   "doc": "The conditions of `comments`.",
+   "subject": "comments",
+   "methods": [
+    {
+     "name": "haveAReason",
+     "doc": "The comment gives words beside the instructions to tools.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "CommentsRule"
+      }
+     }
+    },
+    {
+     "name": "notExist",
+     "doc": "No comment is one of these, \"no type ignore here\": each that the filters select is a finding, at its line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "CommentsRule"
+      }
+     }
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "CommentsRule"
+      }
+     }
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declares, with no condition, that the filters select something.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "CommentsRule"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "CommentsRule",
+   "doc": "A rule about `comments`, after a condition.",
+   "subject": "comments",
+   "extends": [
+    {
+     "name": "Rule"
+    }
+   ],
+   "methods": [
+    {
+     "name": "andShould",
+     "doc": "Another condition they must meet as well.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "CommentsConditions"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "functions": [
+  {
+   "name": "project",
+   "doc": "The project the rules judge: its folder, the folders scripts run from, the files left out, and how a workspace runs its tests. Its folder is read from the one the process stands in as `project()` is called, wherever its rules are judged. Its roots are derived (`eess_py._roots`).",
+   "role": "value",
+   "params": [
+    {
+     "name": "root",
+     "type": {
+      "is": "folder"
+     },
+     "optional": true
+    },
+    {
+     "name": "scriptDirs",
+     "type": {
+      "is": "folders"
+     },
+     "optional": true,
+     "by": "keyword"
+    },
+    {
+     "name": "ignore",
+     "type": {
+      "is": "globs"
+     },
+     "optional": true,
+     "by": "keyword"
+    },
+    {
+     "name": "runs",
+     "type": {
+      "oneOf": [
+       "members",
+       "together"
+      ]
+     },
+     "optional": true,
+     "by": "keyword",
+     "inPlan": false
+    }
+   ],
+   "returns": {
+    "runtime": "Project"
+   }
+  },
+  {
+   "name": "functions",
+   "doc": "Each function and method of the project's files.",
+   "role": "entry",
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "runtime": "Project"
+     }
+    }
+   ],
+   "returns": {
+    "class": {
+     "name": "Functions"
+    }
+   }
+  },
+  {
+   "name": "modules",
+   "doc": "Each module of the project's files, with its imports.",
+   "role": "entry",
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "runtime": "Project"
+     }
+    }
+   ],
+   "returns": {
+    "class": {
+     "name": "Modules"
+    }
+   }
+  },
+  {
+   "name": "calls",
+   "doc": "Each call the project's files make.",
+   "role": "entry",
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "runtime": "Project"
+     }
+    }
+   ],
+   "returns": {
+    "class": {
+     "name": "Calls"
+    }
+   }
+  },
+  {
+   "name": "references",
+   "doc": "Each name or dotted name the project's files read.",
+   "role": "entry",
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "runtime": "Project"
+     }
+    }
+   ],
+   "returns": {
+    "class": {
+     "name": "References"
+    }
+   }
+  },
+  {
+   "name": "exceptHandlers",
+   "doc": "Each `except` clause of the project's files.",
+   "role": "entry",
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "runtime": "Project"
+     }
+    }
+   ],
+   "returns": {
+    "class": {
+     "name": "ExceptHandlers"
+    }
+   }
+  },
+  {
+   "name": "variables",
+   "doc": "Each name an assignment binds at a module's top or in a class.",
+   "role": "entry",
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "runtime": "Project"
+     }
+    }
+   ],
+   "returns": {
+    "class": {
+     "name": "Variables"
+    }
+   }
+  },
+  {
+   "name": "comments",
+   "doc": "Each comment of the project's files that a rule asks for.",
+   "role": "entry",
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "runtime": "Project"
+     }
+    }
+   ],
+   "returns": {
+    "class": {
+     "name": "Comments"
+    }
+   }
+  },
+  {
+   "name": "files",
+   "doc": "The project's files these globs match.",
+   "role": "value",
+   "params": [
+    {
+     "name": "glob",
+     "type": {
+      "is": "glob"
+     },
+     "by": "position"
+    },
+    {
+     "name": "globs",
+     "type": {
+      "is": "glob"
+     },
+     "rest": true
+    }
+   ],
+   "returns": {
+    "runtime": "Made"
+   }
+  },
+  {
+   "name": "modulesNamed",
+   "doc": "The modules of these dotted names, wherever they are found.",
+   "role": "value",
+   "params": [
+    {
+     "name": "name",
+     "type": {
+      "is": "moduleName"
+     },
+     "by": "position"
+    },
+    {
+     "name": "names",
+     "type": {
+      "is": "moduleName"
+     },
+     "rest": true
+    }
+   ],
+   "returns": {
+    "runtime": "Made"
+   }
+  },
+  {
+   "name": "stdlib",
+   "doc": "The standard library of the interpreter that runs the rules.",
+   "role": "value",
+   "params": [],
+   "returns": {
+    "runtime": "Made"
+   }
+  },
+  {
+   "name": "thirdParty",
+   "doc": "Everything installed that is neither the project's nor the standard library.",
+   "role": "value",
+   "params": [],
+   "returns": {
+    "runtime": "Made"
+   }
+  },
+  {
+   "name": "each",
+   "doc": "What `defineCondition` takes: a function of one element, and what a finding says of one that it answers `False` for.",
+   "role": "value",
+   "typeParams": [
+    {
+     "name": "E"
+    }
+   ],
+   "params": [
+    {
+     "name": "test",
+     "type": {
+      "function": {
+       "params": [
+        {
+         "name": "element",
+         "type": {
+          "typeParam": "E"
+         }
+        }
+       ],
+       "returns": {
+        "is": "flag"
+       }
+      }
+     }
+    },
+    {
+     "name": "message",
+     "type": {
+      "is": "text"
+     }
+    }
+   ],
+   "returns": {
+    "value": {
+     "name": "Each",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "typeParam": "E"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "reExports": [
+  {
+   "name": "defineCondition",
+   "dialect": "kernel"
+  },
+  {
+   "name": "definePredicate",
+   "dialect": "kernel"
+  },
+  {
+   "name": "pattern",
+   "dialect": "kernel"
+  },
+  {
+   "name": "silent",
+   "dialect": "kernel"
+  }
+ ],
+ "options": [],
+ "elements": [
+  {
+   "name": "Function",
+   "doc": "A function or a method, as its file writes it. A text here is what the file spells, not what it means: `\"bool\"` in quotes, `bool | None` and an alias are other texts than `bool`. What a name means is a filter's to say, as `haveDecorator` does.",
+   "subject": "functions",
+   "fields": [
+    {
+     "name": "name",
+     "doc": "Its own name.",
+     "type": {
+      "is": "text"
+     }
+    },
+    {
+     "name": "qualname",
+     "doc": "Its name from its module: `Store.load`, `outer.<locals>.inner`.",
+     "type": {
+      "is": "text"
+     }
+    },
+    {
+     "name": "isAsync",
+     "doc": "Whether it is an `async def`.",
+     "type": {
+      "is": "flag"
+     }
+    },
+    {
+     "name": "inClass",
+     "doc": "Whether a class defines it: a method.",
+     "type": {
+      "is": "flag"
+     }
+    },
+    {
+     "name": "params",
+     "doc": "Its parameters in the order they are written, `self` among them.",
+     "type": {
+      "list": {
+       "element": {
+        "name": "Parameter"
+       }
+      }
+     }
+    },
+    {
+     "name": "returns",
+     "doc": "The annotation of what it returns, as written; `None` where it has none.",
+     "type": {
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "file",
+     "doc": "Its file's absolute path.",
+     "type": {
+      "is": "text"
+     }
+    },
+    {
+     "name": "path",
+     "doc": "Its file's path from the project's folder, as `resideIn` matches it.",
+     "type": {
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "The line a finding about it is on: its first decorator's where it has one, else that of its `def`.",
+     "type": {
+      "is": "number"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Parameter",
+   "doc": "One parameter of a function, as its file writes it.",
+   "fields": [
+    {
+     "name": "name",
+     "doc": "Its name, without the stars of `*args` and `**kwargs`.",
+     "type": {
+      "is": "text"
+     }
+    },
+    {
+     "name": "kind",
+     "doc": "How it is given: the names of `inspect.Parameter.kind`, in small letters and with hyphens.",
+     "type": {
+      "oneOf": [
+       "positional-only",
+       "positional-or-keyword",
+       "var-positional",
+       "keyword-only",
+       "var-keyword"
+      ]
+     }
+    },
+    {
+     "name": "annotation",
+     "doc": "Its annotation, as written; `None` where it has none.",
+     "type": {
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "hasDefault",
+     "doc": "Whether it has a default.",
+     "type": {
+      "is": "flag"
+     }
+    }
+   ]
+  }
+ ]
+}

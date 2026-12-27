@@ -59,12 +59,20 @@ jobs:
       # is the gate, and the last point where a changeset can still be added.
       - run: npm run check:release
         if: github.event_name == 'pull_request'
+      # Each row of eess-py's sabotage matrix names text its file holds exactly once, the matrix holds its floor of rows,
+      # and no row changes nothing (bug 0830, the enforcement review of #399): the matrix itself is run by hand, so
+      # nothing else would say a row went dead. It runs no row and builds nothing; it is here, in a job merges need.
+      - run: python3 -I native/crates/eess-py-native/tests/sabotage.py --check
       # Workspace guardrails: no phantom deps, all @nielspeter/eess* locally linked.
       - run: npm run check:integrity
       # Dogfood: eess-ts validates the family's own architecture (kernel purity, dialect isolation).
       - run: npm run check:arch
       # Dogfood: eess-ts validates each sibling dialect's standalone re-export completeness (plan 0089).
       - run: npm run check:family
+      # Each dialect's rule-writing API extracted again from its TypeScript builders, and every host's
+      # generated builders written again: neither may differ from what is checked in (ADR-027 clause 3).
+      # Then the descriptions against the packages built above, which is not the extractor's look.
+      - run: npm run check:api
       # Dogfood: the shipped `recommended` preset over this repo, against its baseline.
       - run: npm run check:baseline
       - run: npm run check:guardrails
@@ -79,6 +87,9 @@ jobs:
       - run: npm run check:mermaid-parses
       # Dogfood: honesty at close — a done record carries no undisposed `- [ ]`.
       - run: npm run check:ledger
+      # The bug board, written from the records into this job's summary: its rows are committed nowhere, so no two
+      # branches meet in them (scripts/bugs-board.mjs). A view, not a gate.
+      - run: node scripts/bugs-board.mjs --stdout >> "$GITHUB_STEP_SUMMARY"
       # Dogfood: eess-ts binds README Packages table + CLAUDE ADR-index to the code.
       - run: npm run check:spec
       # Work-item numbers are unique across every lane (plans, bugs, proposals).
@@ -255,6 +266,7 @@ jobs:
     outputs:
       native: ${{ steps.diff.outputs.native }}
       packages: ${{ steps.diff.outputs.packages }}
+      py: ${{ steps.diff.outputs.py }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -266,9 +278,13 @@ jobs:
           changed=$(git diff --name-only "$BASE"...HEAD)
           if grep -qE '^(native/|packages/binding/|\.github/)' <<< "$changed"; then native=true; else native=false; fi
           if grep -qE '^packages/' <<< "$changed"; then packages=true; else packages=false; fi
+          # What py-tests reads outside native/ and packages/binding/, which `native` covers (plan 0686).
+          # The last four are what `corpus_rules.py` judges, in `py-no-node`.
+          if grep -qE '^(packages/py/|packages/[a-z]+/python/|scripts/api/|docs/python\.md$|arch_rules\.py$|corpus_rules\.py$|adr/|docs/crossvalidate\.md$|docs/architecture\.mmd$|packages/crossvalidate/specs/|packages/crossvalidate/tests/fixtures/authors-functions/|packages/crossvalidate/tests/authors-functions-in-two-languages\.test\.ts$)' <<< "$changed"; then py=true; else py=false; fi
           echo "native=$native" >> "$GITHUB_OUTPUT"
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
-          echo "native/ or the binding changed: $native; packages/ changed: $packages"
+          echo "py=$py" >> "$GITHUB_OUTPUT"
+          echo "native/ or the binding changed: $native; packages/ changed: $packages; eess-py changed: $py"
 
   # The Rust gates: formatting, clippy with warnings denied (the denied lints are in
   # native/Cargo.toml), the quality ratchet against its baseline, cargo-deny's licence policy, and the
@@ -306,7 +322,7 @@ jobs:
       - name: The binding's third-party notices are what native/Cargo.lock gives
         run: node packages/binding/scripts/notices.mjs --check
 
-  # The crates' tests, the recorded cases among them, in three groups by crate. The gate mutations
+  # The crates' tests, the recorded cases among them, in four groups by crate. The gate mutations
   # (726 real gate runs) are their own job below.
   native-test:
     needs: changes
@@ -324,17 +340,24 @@ jobs:
             crates: -p eess-md-native -p eess-kernel-native -p eess-gherkin-native -p eess-mermaid-native
           - name: seam crossvalidate
             crates: -p eess-seam -p eess-seam-node -p eess-seam-python -p eess-crossvalidate-native
+          # eess-py's engine: CPython's recorded answers (plan 0686).
+          - name: py
+            crates: -p eess-py-native
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+      # The py group replays CPython's recorded answers, and asks this Python of projects made at random:
+      # no Node, no stock eess.
       - uses: actions/setup-node@v6
+        if: matrix.name != 'py'
         with:
           node-version: 24
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - uses: ./.github/actions/stock
+        if: matrix.name != 'py'
       - uses: ./.github/actions/rust
         with:
           cache-key: native-test
@@ -345,6 +368,167 @@ jobs:
           --skip corpus_gate_on_every_recorded_mutation
           --skip ledger_gate_on_every_recorded_mutation
           --skip crossval_gate_on_every_recorded_mutation
+      # The shapes no recorded case holds, made from a seed that is written down here, so that this step can
+      # only go red by what the pull request changes. With a new seed on every run it also went red on
+      # defects that `eess-py` already had (bugs 0979, 0994, 0849: seven red runs on 2026-12-23, none caused
+      # by the pull request it failed), which made it a search for bugs and not a gate. The search is not
+      # run by CI until it has a schedule of its own: `random_rules.py python3` with no `--seed` draws one,
+      # prints it and says how to make the same projects again; what it finds is recorded as a case of
+      # `cases/py-rules/identity` and fixed, and its seed may then be written here beside this one.
+      - name: eess-py's import rules over projects made from a written seed
+        if: matrix.name == 'py'
+        run: python3 -I native/conformance/record/py/random_rules.py python3 --seed 253804189 --refused 0
+      # How the wide comparison of rules ends for each of its two comparisons (1 where the engine and the
+      # evaluator differ, 3 where only a recorded count does), its parts stood in for: `py-wide` reads that exit.
+      - name: The wide comparison's exits
+        if: matrix.name == 'py'
+        run: python3 -I native/conformance/record/py/test_wide_rules.py
+
+  # eess-py's Python packages (plan 0686), on the lowest and the highest Python it claims (ADR-020). One job
+  # for both: the binding's wheel is abi3, so a release builds it once too, and building it is half this job.
+  # The roots' oracles need uv. That the generated builder is what its description gives is `check:api`'s, in
+  # the `test` job.
+  py-tests:
+    needs: changes
+    if: needs.changes.outputs.native == 'true' || needs.changes.outputs.py == 'true'
+    name: py-tests (3.12, 3.15)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          # The last is `python`, which builds.
+          python-version: |
+            3.15
+            3.12
+      - uses: ./.github/actions/rust
+        with:
+          cache-key: py-tests
+      - name: Build tools (maturin, uv)
+        run: python -m pip install 'maturin==1.16.0' 'uv==0.13.1'
+      - name: The binding's wheel, as wheels.py builds it
+        run: python native/crates/eess-seam-python/wheels.py --profile binding-quick --only platform --out "$RUNNER_TEMP/wheels"
+      # For `py-no-node` below, which installs them from their files on an image without Node or Rust.
+      - name: The wheels of eess and of every dialect
+        run: python native/crates/eess-seam-python/wheels.py --only py --out "$RUNNER_TEMP/wheels"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: py-wheels
+          path: ${{ runner.temp }}/wheels/*.whl
+          if-no-files-found: error
+          retention-days: 1
+      - name: A venv for each Python, with the wheel, eess, its dialects and their test tools
+        run: |
+          for python in 3.12 3.15; do
+            venv="$RUNNER_TEMP/venv"; if [ "$python" != 3.12 ]; then venv="$venv-$python"; fi
+            "python$python" -m venv "$venv"
+            "$venv/bin/python" -c "import sys; print(sys.version); assert '%d.%d' % sys.version_info[:2] == '$python'"
+            "$venv/bin/pip" install --no-index "$RUNNER_TEMP"/wheels/eess_binding-*-abi3-*.whl
+            "$venv/bin/pip" install --no-deps -e packages/core/python -e packages/md/python -e packages/gherkin/python -e packages/mermaid/python -e packages/crossvalidate/python -e packages/py
+            "$venv/bin/pip" install 'pytest>=9' 'pytest-xdist>=3' 'mypy==2.5.0' 'jsonschema>=4' types-jsonschema
+          done
+      - name: eess's tests
+        working-directory: packages/core/python
+        run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
+      - name: eess-md's tests in Python
+        working-directory: packages/md/python
+        run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
+      - name: eess-gherkin's tests in Python
+        working-directory: packages/gherkin/python
+        run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
+      - name: eess-mermaid's tests in Python
+        working-directory: packages/mermaid/python
+        run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
+      - name: eess-crossvalidate's tests in Python
+        working-directory: packages/crossvalidate/python
+        run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
+      - name: eess-py's tests
+        working-directory: packages/py
+        run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
+      - name: The engine's calls back to a caller's functions
+        run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_host_calls.py'
+      - name: A forked process, refused or judged
+        run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_forked.py'
+      - name: mypy --strict
+        run: '"$RUNNER_TEMP/venv/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/md/python packages/gherkin/python packages/mermaid/python packages/crossvalidate/python packages/py/src packages/py/tests scripts/api/replay_python.py arch_rules.py corpus_rules.py native/ci/no_node.py native/ci/docs_python.py native/ci/pypi_projects.py native/ci/smoke_rules.py'
+      # Dogfood: eess-py judges its own package by the repository's rule file in Python (plan 0686, task 62).
+      - name: eess check arch_rules.py
+        run: '"$RUNNER_TEMP/venv/bin/eess" check arch_rules.py'
+      - name: The same eight on 3.15
+        run: |
+          (cd packages/core/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
+          (cd packages/md/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
+          (cd packages/gherkin/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
+          (cd packages/mermaid/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
+          (cd packages/crossvalidate/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
+          (cd packages/py && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
+          "$RUNNER_TEMP/venv-3.15/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/md/python packages/gherkin/python packages/mermaid/python packages/crossvalidate/python packages/py/src packages/py/tests arch_rules.py corpus_rules.py native/ci/no_node.py native/ci/docs_python.py native/ci/pypi_projects.py native/ci/smoke_rules.py
+          "$RUNNER_TEMP/venv-3.15/bin/eess" check arch_rules.py
+      # The binding's own tests: the script that builds its wheels, the wheel as installed, and the fallback
+      # that a machine without a library gets, alone in a venv, which refuses every request.
+      - name: The binding's wheels, platform and fallback
+        run: |
+          python native/crates/eess-seam-python/wheels.py --only fallback --out "$RUNNER_TEMP/fallback"
+          python -m venv "$RUNNER_TEMP/venv-fallback"
+          "$RUNNER_TEMP/venv-fallback/bin/pip" install --no-index "$RUNNER_TEMP"/fallback/eess_binding-*-none-any.whl
+          tests=native/crates/eess-seam-python/tests
+          python "$tests/test_wheels_script.py"
+          "$RUNNER_TEMP/venv/bin/python" "$tests/test_wheel.py"
+          "$RUNNER_TEMP/venv-3.15/bin/python" "$tests/test_wheel.py"
+          "$RUNNER_TEMP/venv-fallback/bin/python" "$tests/test_fallback.py"
+      # What `publish-pypi` runs before a release's first upload, against a stand-in for PyPI (no network).
+      - name: The projects a release needs on PyPI, against a stand-in
+        run: python native/ci/test_pypi_projects.py
+      # Each plan recorded of TypeScript's eess-md, written as its rule in Python, is the same plan (ADR-027 clause 4).
+      # Its cases are read with the description's extractor, which is TypeScript's own compiler; nothing is built.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: The case replay in Python
+        run: node --test scripts/api/replay-python.test.mjs
+        env:
+          EESS_PYTHON: ${{ runner.temp }}/venv/bin/python
+
+  # Python writes every dialect, with no Node (ADR-027; plan 0686, task 90): on a Python image that has no
+  # `node`, the wheels `py-tests` built are installed from their files into a venv, and the repository's
+  # rule files in Python are judged over its own files: a Markdown, a Gherkin and a Mermaid rule and
+  # eess-crossvalidate's citations (`corpus_rules.py`), and eess-py's own (`arch_rules.py`). The script
+  # refuses to run where `node` is found, and breaks one thing for each dialect in a copy, which its rule
+  # must find. The actions' own Node is the runner's, mounted outside the image's PATH.
+  py-no-node:
+    needs: [changes, py-tests]
+    if: needs.changes.outputs.native == 'true' || needs.changes.outputs.py == 'true'
+    runs-on: ubuntu-latest
+    # Debian 13, glibc 2.41: the wheel `py-tests` builds on the runner needs the runner's glibc (2.39).
+    container: python:3.12-slim-trixie
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: py-wheels
+          path: wheels
+      - name: No Node on this image
+        run: |
+          if command -v node || command -v nodejs; then echo "node is on this image"; exit 1; fi
+          python --version
+      - name: A venv with eess and every dialect, from the wheels' files alone
+        run: |
+          python -m venv /tmp/venv
+          /tmp/venv/bin/pip install --no-index --find-links wheels eess-py eess-md eess-gherkin eess-mermaid eess-crossvalidate
+          # `arch_rules.py` judges eess's own packages against what is installed, and `eess` imports pytest
+          # where pytest runs it: the one package here that is not eess's.
+          /tmp/venv/bin/pip install 'pytest>=9'
+          /tmp/venv/bin/eess --version
+      - name: Every dialect's rule judged, and a planted violation of each found
+        run: /tmp/venv/bin/python native/ci/no_node.py
 
   # The gates eess-md-native and eess-crossvalidate-native port, run on every recorded mutation of
   # eess's own corpus, ledger and cross-validation (the cases under native/conformance/cases/gates).
@@ -443,9 +627,10 @@ jobs:
 
   # The library on every platform built (the binding profile), loaded and judged on a clean runner
   # of each at the lowest and highest Node, and the cases replayed on the platforms not above.
+  # Also for eess-py's package alone: its tests run from the macOS wheel built there (plan 0686).
   native-platforms:
     needs: changes
-    if: needs.changes.outputs.native == 'true'
+    if: needs.changes.outputs.native == 'true' || needs.changes.outputs.py == 'true'
     uses: ./.github/workflows/native-platforms.yml
     with:
       conformance-linux-x64: false
@@ -458,7 +643,17 @@ jobs:
   # skip them all into a green.
   native:
     needs:
-      [changes, native-lint, native-test, gate-mutations, host-replays, coverage, native-platforms]
+      [
+        changes,
+        native-lint,
+        native-test,
+        gate-mutations,
+        host-replays,
+        coverage,
+        native-platforms,
+        py-tests,
+        py-no-node,
+      ]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

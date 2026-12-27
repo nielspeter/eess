@@ -1,20 +1,22 @@
 //! `terminal-builder.ts`: what a rule builder's terminal does with what the rule collected. The
 //! vacuity findings for a selection that examined nothing, the filters, and `.check()`.
 use crate::baseline::Baseline;
-use crate::collect_result::{CollectResult, Evidence};
+use crate::collect_result::{CollectResult, Evidence, WhyNothing};
 use crate::diff_aware::DiffFilter;
 use crate::filters::{DiskWaivers, Exclusion, Flavor, RuleContext, WaiverSource, apply_filters};
 use crate::format::{FormatOptions, format_shown};
 use crate::format_github::format_shown_github;
-use crate::format_json::format_shown_json;
+use crate::format_json::{Beside, format_shown_json};
 use crate::report::{OutputFormat, RuleError, report_violations_with};
 use crate::rows::Shown;
 use crate::session::Session;
 use crate::vacuity::{
-    RuleFacts, expired_expect_empty_violation, unmet_expect_non_empty_violation,
+    RuleFacts, cardinality_selector_fault_violation, dead_glob_violation,
+    expired_expect_empty_violation, nothing_selected_violation, unmet_expect_non_empty_violation,
     zero_examined_violation, zero_loaded_source_violation,
 };
-use crate::violation::{MemberWriter, Severity, UNSUPPRESSABLE, Violation, severity_for};
+use crate::violation::{MemberWriter, Severity, Violation, severity_for};
+use crate::words::Language;
 
 /// What a rule is, as far as its terminal cares.
 #[derive(Clone, Debug, Default)]
@@ -30,44 +32,87 @@ pub struct TerminalRule {
     pub asserts_cardinality: bool,
     /// `.expectAllExcluded()`: its exclusions may suppress every finding (eess bug 0233).
     pub expect_all_excluded: bool,
+    /// The words its findings are said in: its host's spelling, its files' comments (plan 0686, task 43).
+    pub words: crate::words::Words,
 }
 
 impl TerminalRule {
     /// `described.id ?? described.rule`: an empty description is still a string, so `??` keeps it.
-    fn facts(&self) -> RuleFacts<'_> {
+    pub fn facts(&self) -> RuleFacts<'_> {
         RuleFacts {
             rule: Some(&self.description),
             id: self.id.as_deref(),
             class_name: "",
             reason: self.reason.as_deref(),
+            words: &self.words,
         }
     }
 }
 
-/// `TerminalBuilder.evidencedViolations()`, for a rule whose selector cannot be at fault and that
-/// has no dead-glob diagnosis. A receipt with no evidence is read as one that examined nothing.
+/// `TerminalBuilder.evidencedViolations()`, for a rule whose selector cannot be at fault. A receipt's
+/// `dead_glob`, the diagnosis of a selector that matches nothing, is what a rule that examined
+/// nothing says instead of the generic finding, as a host's `deadGlob()` is
+/// ([`crate::host_rule`]); its `why_nothing`, why the source loaded nothing or which filter kept nothing, is said in the
+/// kernel's finding of that. A receipt with no evidence is read as one that examined nothing.
 pub fn evidenced(rule: &TerminalRule, collected: CollectResult) -> CollectResult {
     let evidence = collected.evidence.unwrap_or_default();
     let examined = evidence.examined;
     let undecided = evidence.undecided != 0;
     let mut violations = collected.violations;
+    // What contradicts the declaration is said below, once where the host is Python: stock's emitter says it again, in the
+    // same words under an id of its own, of evidence that still claims it.
+    let expired = rule.expect_empty == Some(true)
+        && examined > 0
+        && rule.words.language() == Language::Python;
+    // An absence rule that examined nothing over a broken selector checked no absence: asked after an empty source and
+    // before every declaration, as `host_rule`'s and eess-md's are (bug 0460).
+    let broken = match evidence.why_nothing.as_deref() {
+        Some(WhyNothing::Broken {
+            origin,
+            cause,
+            remedy,
+        }) if examined == 0 && !evidence.source_empty && rule.asserts_cardinality => {
+            Some((origin, cause, remedy))
+        }
+        _ => None,
+    };
     let out = Evidence {
         examined,
         source_empty: evidence.source_empty,
-        declared_empty: !undecided
+        declared_empty: broken.is_none()
+            && !undecided
+            && !expired
             && (rule.expect_empty == Some(true) || (examined == 0 && rule.asserts_cardinality)),
         undecided: evidence.undecided,
+        dead_glob: evidence.dead_glob,
         ..Evidence::default()
     };
     let facts = rule.facts();
     if examined == 0 {
         if out.source_empty {
-            violations.push(zero_loaded_source_violation(&facts));
+            let why = evidence.why_nothing.as_deref();
+            let why = why.and_then(|why| match why {
+                WhyNothing::Loaded(why) => Some(why.as_str()),
+                WhyNothing::Selected { .. } | WhyNothing::Broken { .. } => None,
+            });
+            violations.push(zero_loaded_source_violation(&facts, why));
+        } else if let Some((origin, cause, remedy)) = broken {
+            violations.push(cardinality_selector_fault_violation(
+                &facts, origin, cause, remedy,
+            ));
         } else if rule.expect_empty == Some(true) {
         } else if rule.expect_empty == Some(false) {
             violations.push(unmet_expect_non_empty_violation(&facts));
-        } else if !rule.asserts_cardinality && !undecided {
-            violations.push(zero_examined_violation(&facts));
+        } else if rule.asserts_cardinality {
+        } else if let Some(dead) = &out.dead_glob {
+            violations.push(dead_glob_violation(&facts, dead));
+        } else if !undecided {
+            violations.push(match evidence.why_nothing.as_deref() {
+                Some(WhyNothing::Selected { why, mend }) => {
+                    nothing_selected_violation(&facts, why, mend)
+                }
+                _ => zero_examined_violation(&facts),
+            });
         }
     } else if rule.expect_empty == Some(true) {
         violations.push(expired_expect_empty_violation(&facts, examined));
@@ -89,6 +134,15 @@ const ASSERTION_LESS: [&str; 7] = [
 
 /// `assertionLessViolation`
 pub fn assertion_less_violation(rule_id: &str, advice: &str) -> Violation {
+    assertion_less_violation_in(rule_id, advice, &crate::words::TYPESCRIPT)
+}
+
+/// [`assertion_less_violation`] said in the rule's `words` (plan 0686, task 43).
+pub fn assertion_less_violation_in(
+    rule_id: &str,
+    advice: &str,
+    words: &crate::words::Words,
+) -> Violation {
     Violation {
         keys: Some(ASSERTION_LESS.to_vec()),
         rule: rule_id.to_string(),
@@ -97,7 +151,9 @@ pub fn assertion_less_violation(rule_id: &str, advice: &str) -> Violation {
             "Rule '{rule_id}' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing."
         ),
         suggestion: Some(format!(
-            "{advice} (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) {UNSUPPRESSABLE}"
+            "{advice} (`.{}()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) {}",
+            words.step("expectNonEmpty"),
+            words.unsuppressable()
         )),
         bypass_filters: true,
         ..Violation::default()
@@ -154,6 +210,7 @@ pub fn filter_context(rule: &TerminalRule, exclusions: Vec<(Exclusion, bool)>) -
         exclusions: exclusions.into_iter().map(|(e, _)| e).collect(),
         silent,
         expect_all_excluded: rule.expect_all_excluded,
+        words: rule.words.clone(),
         ..RuleContext::default()
     }
 }
@@ -421,8 +478,11 @@ pub fn write_warnings_shown(
                 filtered,
                 reason,
                 examined,
-                &[],
-                session.comment_suppressions(),
+                Beside {
+                    suppressed: session.comment_suppressions(),
+                    notes: session.notes(),
+                    ..Beside::default()
+                },
                 writer,
             );
             session.write_made(made, |s, text| {
@@ -605,6 +665,45 @@ mod tests {
         assert!(!evidence.declared_empty);
     }
 
+    /// The diagnosis of a dead selector is said instead of the generic finding, and is kept in the
+    /// evidence; a declaration, a source with no units and a rule that examined something each come
+    /// before it, as in `host_rule`'s.
+    #[test]
+    fn a_dead_glob_is_said_for_the_generic_finding_of_nothing_examined() {
+        let dead = |examined, undecided, source_empty| {
+            let mut receipt = receipt(examined, undecided, source_empty);
+            receipt.evidence.as_mut().unwrap().dead_glob = Some("`x/**` matches no file".into());
+            receipt
+        };
+        for undecided in [0, 1] {
+            let out = evidenced(&rule(), dead(0, undecided, false));
+            assert_eq!(
+                messages(&out),
+                ["this rule examined zero units — `x/**` matches no file"]
+            );
+            assert_eq!(
+                out.evidence.unwrap().dead_glob.as_deref(),
+                Some("`x/**` matches no file")
+            );
+        }
+        let out = evidenced(&rule(), dead(0, 0, true));
+        assert!(messages(&out)[0].starts_with("this rule's source loaded zero units"));
+        assert!(messages(&evidenced(&rule(), dead(2, 0, false))).is_empty());
+        let declared = |expect_empty| TerminalRule {
+            expect_empty: Some(expect_empty),
+            ..rule()
+        };
+        assert!(messages(&evidenced(&declared(true), dead(0, 0, false))).is_empty());
+        let unmet = evidenced(&declared(false), dead(0, 0, false));
+        assert_eq!(messages(&unmet).len(), 1);
+        assert!(messages(&unmet)[0].starts_with("this rule declared .expectNonEmpty()"));
+        let asserting = TerminalRule {
+            asserts_cardinality: true,
+            ..rule()
+        };
+        assert!(messages(&evidenced(&asserting, dead(0, 0, false))).is_empty());
+    }
+
     #[test]
     fn a_rule_left_undecided_on_nothing_examined_is_not_a_vacuity_finding() {
         let out = evidenced(&rule(), receipt(0, 2, false));
@@ -630,6 +729,61 @@ mod tests {
         let evidence = out.evidence.unwrap();
         assert_eq!(evidence.examined, 4);
         assert!(!evidence.declared_empty);
+    }
+
+    /// An absence rule whose selector is broken checked no absence (bug 0460): one finding, which
+    /// outranks its emptiness and every declaration, and no emptiness claimed; a source with no
+    /// units comes before it, and a rule that asserts something, or examined something, has none.
+    #[test]
+    fn a_broken_selector_outranks_what_an_absence_rule_asserts_and_declares() {
+        let broken = |examined, source_empty| {
+            let mut receipt = receipt(examined, 0, source_empty);
+            receipt.evidence.as_mut().unwrap().why_nothing = Some(Box::new(WhyNothing::Broken {
+                origin: "resideIn('lib')".into(),
+                cause: "it names a folder".into(),
+                remedy: "Write 'lib/**'.".into(),
+            }));
+            receipt
+        };
+        let asserting = |expect_empty| TerminalRule {
+            asserts_cardinality: true,
+            expect_empty,
+            ..rule()
+        };
+        for declared in [None, Some(true), Some(false)] {
+            let out = evidenced(&asserting(declared), broken(0, false));
+            assert_eq!(
+                messages(&out),
+                [
+                    "This absence rule examined nothing because its selector resideIn('lib') is broken: it names a folder. It has not been enforcing anything. Correct the selector; do not delete the rule."
+                ],
+                "{declared:?}"
+            );
+            assert_eq!(
+                out.violations[0].suggestion.as_deref(),
+                Some("Write 'lib/**'.")
+            );
+            assert!(out.violations[0].bypass_filters);
+            let evidence = out.evidence.unwrap();
+            assert!(!evidence.declared_empty, "{declared:?}");
+            assert_eq!(evidence.why_nothing, None);
+        }
+        // Of a source that loaded nothing no selector is asked: the receipt is the one of a rule with none broken.
+        let out = evidenced(&asserting(None), broken(0, true));
+        assert!(messages(&out)[0].starts_with("this rule's source loaded zero units"));
+        assert_eq!(messages(&out).len(), 1);
+        assert_eq!(
+            out.evidence,
+            evidenced(&asserting(None), receipt(0, 0, true)).evidence
+        );
+        assert!(messages(&evidenced(&asserting(None), broken(2, false))).is_empty());
+        // What it examined is found by its conditions, and the selector says nothing of it: as with none broken.
+        let out = evidenced(&asserting(Some(true)), broken(2, false));
+        assert_eq!(out.violations.len(), 1);
+        assert!(out.evidence.unwrap().declared_empty);
+        let out = evidenced(&rule(), broken(0, false));
+        assert_eq!(messages(&out).len(), 1);
+        assert!(messages(&out)[0].contains("examined zero units"));
     }
 
     #[test]
@@ -1683,15 +1837,12 @@ mod tests {
             crate::session::kept_file_name(1)
         );
         let later = Answering::new("/t/a.md", None);
-        let report = format_violations_json(
-            &[],
-            None,
-            None,
-            &[],
-            session.comment_suppressions(),
-            Some(&later),
-        )
-        .unwrap_or_default();
+        let waived = Beside {
+            suppressed: session.comment_suppressions(),
+            ..Beside::default()
+        };
+        let report =
+            format_violations_json(&[], None, None, waived, Some(&later)).unwrap_or_default();
         assert!(
             report.contains("\"ruleId\": \"q\",\n      \"file\": \"docs/q.md\""),
             "{report}"
@@ -1707,9 +1858,28 @@ mod tests {
         );
         assert_eq!(later.said(), "kept json 1 file, kept text 1");
         // With no host to write it, a JSON report that reads it says so.
-        assert!(
-            format_violations_json(&[], None, None, &[], session.comment_suppressions(), None)
-                .is_err()
+        assert!(format_violations_json(&[], None, None, waived, None).is_err());
+    }
+
+    /// A waiver of a Python host's keeps the line it is at, which the JSON report gives as the notice does. One in a `//`
+    /// comment, whose line stock's report does not have, is written as it was.
+    #[test]
+    fn a_report_gives_the_line_of_a_waiver_that_has_one() {
+        let mut session = session();
+        session.record_comment_suppression_in("a/b", "app.py", ("#", 3));
+        session.record_comment_suppression("c/d", "app.ts");
+        let waived = Beside {
+            suppressed: session.comment_suppressions(),
+            ..Beside::default()
+        };
+        let report = format_violations_json(&[], None, None, waived, None).unwrap_or_default();
+        let report: serde_json::Value = serde_json::from_str(&report).unwrap();
+        assert_eq!(
+            report["commentSuppressed"],
+            serde_json::json!([
+                { "ruleId": "a/b", "file": "app.py", "line": 3 },
+                { "ruleId": "c/d", "file": "app.ts" },
+            ])
         );
     }
 

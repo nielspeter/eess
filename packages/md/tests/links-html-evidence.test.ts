@@ -1,4 +1,5 @@
 import type { ArchViolation, Undecided } from '@nielspeter/eess'
+import { dedupeConfigFindings } from '@nielspeter/eess/internal'
 import { describe, expect, it } from 'vitest'
 import { corpusFromText, links, sections, UNREAD_LINK } from '../src/index.js'
 
@@ -51,6 +52,16 @@ describe('sections().haveLink() after .should(): an unread link is reported, not
       "Quote `href`'s and `title`'s values: write each in double quotes.",
       "Quote `href`'s and `data-x`'s values: write each in double quotes.",
     ])
+  })
+
+  it('two causes on one line are both in the report of a run (bug 0621)', () => {
+    const c = corpusFromText({
+      'docs/p.md':
+        '# R\n\n## A\n\nsee <a href=./a.md title=a/b>x</a> and <a href=./b.md data-x=c/d>y</a>\n',
+    })
+    const v = sections(c).that().areNamed('A').should().haveLink().violations()
+    expect([...dedupeConfigFindings(v)]).toEqual([...v])
+    expect(v).toHaveLength(2)
   })
 
   it('reports a site once per rule, however many nested sections contain it', () => {

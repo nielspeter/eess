@@ -1,0 +1,898 @@
+{
+ "rules": [
+  {
+   "name": "no condition",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "no should",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a filter after should",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/**"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "reside in app",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "do not reside in app",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "doNotResideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "a negated glob",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "!app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "both filters",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "**/*.py"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "doNotResideIn",
+      "args": [
+       "app/db.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "a selector that matches nothing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "nothing/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "declared empty and empty",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "nothing/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "declared empty and not empty",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "declared non-empty and empty",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "nothing/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "a project with no Python",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "docs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "a source whose Python all lies in folders the walk leaves out, declared empty",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hidden"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "the caller's ignore",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "ignore": [
+             "tools/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "a condition not judged yet",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "host": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "declared non-empty and not empty",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "a filter after should, then that",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "a glob that names a hidden package",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       ".pkg/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "two ignore globs over one folder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "ignore": [
+             "app/**",
+             "app/*.py"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "a hidden script folder the rule names",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "scriptDirs": [
+             ".ci"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    ".",
+    ".ci"
+   ]
+  },
+  {
+   "name": "a folder on the way to one the rule names",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "scriptDirs": [
+             ".github/scripts"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    ".",
+    ".github/scripts"
+   ]
+  },
+  {
+   "name": "a request root a venv marker would leave out",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    ".",
+    "vlib"
+   ]
+  },
+  {
+   "name": "a root behind a link",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    ".",
+    "linked"
+   ]
+  },
+  {
+   "name": "a script folder that is not there",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "scriptDirs": [
+             "nothere"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    ".",
+    "nothere"
+   ]
+  },
+  {
+   "name": "a script folder outside the project's root",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "app",
+            "scriptDirs": [
+             "../tools"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "app",
+    "tools"
+   ]
+  },
+  {
+   "name": "two levels beside the way",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "scriptDirs": [
+             ".github/actions/deploy"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    ".",
+    ".github/actions/deploy"
+   ]
+  },
+  {
+   "name": "an ignore glob over a hidden package",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "ignore": [
+             "**/m.py"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
+  }
+ ]
+}

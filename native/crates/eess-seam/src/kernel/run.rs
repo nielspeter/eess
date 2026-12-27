@@ -10,6 +10,14 @@
 //!   and the rule file located on a finding about the rule itself, deduped, filtered, reported
 //!   once, and the summary line said: `{"writes", "count", "written"}`, `count` what `runCheck`
 //!   returns (the errors left).
+//! - `"eess"`, the `eess check` command of eess's Python packages (plan 0686, task 57): as
+//!   `"eess-ts"`, its summary said as `eess`, what it finds said in the words of the request's `host`,
+//!   and each declaration a builder carries beside its receipt (`"declared"`) that the project's
+//!   configuration contradicts said beside the summary.
+//!   The baseline it filters by is the file its `filters` name (`{"baseline": <path>}`), read here
+//!   as the kernel's own `check` reads it; its summary says how many findings that held back (plan 1063).
+//! - `"eess-baseline"`, the `eess baseline` command of eess's Python packages (plan 1063): as
+//!   `"eess-ts-baseline"` below, what it finds of a rule file said as `eess`.
 //! - `"checkAll"`: `{"receipt", "format"?, "baseline"?, "diff"?, "aggregating"}`, the merged receipt
 //!   of `checkAll(rules, options)`: gated, deduped, filtered and reported as `checkAll` reports it:
 //!   `{"writes", "threw": {"violations": [<ref>…]} | null, "written"}`, the errors it throws.
@@ -29,9 +37,15 @@
 //! filter the host calls back; a `diff` the caller wrote names its `size` and `baseBranch` too, as
 //! its notice reads them). A finding's member the host holds is written as a terminal's is.
 use eess_kernel::baseline::Baseline;
+use eess_kernel::baseline::dialect::Baseline as NamedBaseline;
+#[cfg(any(feature = "ts", feature = "py"))]
+use eess_kernel::baseline::dialect::Identity;
 use eess_kernel::cli::{Ending, RuleFile, RunChanged, RunFilters, Summary, collect, finish_run};
 use eess_kernel::diff_aware::DiffFilter;
+use eess_kernel::notes::Note;
 use eess_kernel::report::OutputFormat;
+use eess_kernel::rule_file::Filters;
+use eess_kernel::words::Language;
 use eess_kernel::{CollectResult, Session, Violation};
 use serde_json::{Map, Value, json};
 
@@ -46,6 +60,10 @@ pub(super) fn run(
 ) -> Result<Value, String> {
     match request.get("run").and_then(Value::as_str) {
         Some("eess-ts") => command(request, session, host),
+        #[cfg(feature = "py")]
+        Some("eess") => eess(request, session, host),
+        #[cfg(feature = "py")]
+        Some("eess-baseline") => eess_baseline(request, session),
         #[cfg(feature = "ts")]
         Some("eess-ts-baseline") => baseline(request, session),
         #[cfg(feature = "ts")]
@@ -89,17 +107,29 @@ fn command(
     session: &mut Session,
     host: Option<&mut HostFn<'_>>,
 ) -> Result<Value, String> {
+    command_of(("eess-ts", None), Command::Check, request, session, host)
+}
+
+/// A dialect's `check` command over the rule files as it found them, its summary said as `tool`.
+fn command_of(
+    (tool, loaded): (&str, Option<&NamedBaseline>),
+    command: Command,
+    request: &Map<String, Value>,
+    session: &mut Session,
+    host: Option<&mut HostFn<'_>>,
+) -> Result<Value, String> {
     let elapsed_ms = elapsed_since(request);
     let format = format_of(request)?;
     let mut given = Vec::new();
-    let found = rule_files(request, &mut given, Command::Check)?;
-    let collected = collect(session, "eess-ts", found);
+    let found = rule_files(request, &mut given, (command, session.words.language()))?;
+    let collected = collect(session, tool, found);
     let summary = Summary {
-        tool: "eess-ts",
+        tool,
         rules: collected.rules,
         files: collected.files,
         failed_rules: collected.failed_rules,
         elapsed_ms,
+        says_held_back: loaded.is_some(),
     };
     finished(
         request,
@@ -108,7 +138,52 @@ fn command(
         &given,
         collected.violations,
         format,
-        &Ending::Command(summary),
+        (&Ending::Command(summary), loaded),
+    )
+}
+
+/// The baseline file a run names (`"filters": {"baseline": <path>}`), read here as the kernel's own
+/// `check` reads it (`eess_kernel::cli::Check::begin`): the dialect's baseline, with what it has to
+/// say of a file that no longer matches, in the words of the host that wrote the rules. `eess check
+/// --baseline` of eess's Python packages hands no baseline of its own (plan 1063): its reporting
+/// handle is asked with data only, never a function to call back as eess-ts's command is.
+#[cfg(feature = "py")]
+fn baseline_named(
+    request: &Map<String, Value>,
+    session: &mut Session,
+    tool: &str,
+) -> Result<Option<NamedBaseline>, String> {
+    let named = request
+        .get("filters")
+        .and_then(|f| f.get("baseline"))
+        .and_then(Value::as_str);
+    let Some(path) = named else {
+        return Ok(None);
+    };
+    let language = session.words.language();
+    NamedBaseline::load(session, tool, path)
+        .map(|baseline| Some(baseline.said_in(language).known_by_file()))
+        .map_err(|error| {
+            format!("baseline-not-read: the baseline `{path}` could not be read: {error}")
+        })
+}
+
+/// The `eess check` command of eess's Python packages (plan 0686, task 57): eess-ts's `check` over the
+/// rule files as the Python command found them, the same `ruleFiles`, its summary said as `eess`, and
+/// what the run finds of a rule's receipt said as its host writes rules (task 43), as every request's is.
+#[cfg(feature = "py")]
+fn eess(
+    request: &Map<String, Value>,
+    session: &mut Session,
+    host: Option<&mut HostFn<'_>>,
+) -> Result<Value, String> {
+    let loaded = baseline_named(request, session, "eess")?;
+    command_of(
+        ("eess", loaded.as_ref()),
+        Command::Python,
+        request,
+        session,
+        host,
     )
 }
 
@@ -119,6 +194,36 @@ fn command(
 enum Command {
     Check,
     Other,
+    /// `eess check` of eess's Python packages: a `check`, said as `eess`.
+    #[cfg(feature = "py")]
+    Python,
+    /// `eess baseline` of eess's Python packages (plan 1063): as [`Command::Other`], said as `eess`.
+    #[cfg(feature = "py")]
+    PythonOther,
+}
+
+impl Command {
+    /// The command a rule file's findings are filed under.
+    fn tool(self) -> &'static str {
+        match self {
+            Command::Check | Command::Other => "eess-ts",
+            #[cfg(feature = "py")]
+            Command::Python | Command::PythonOther => "eess",
+        }
+    }
+
+    /// Whether the command is a `check`, which says of a rule file whose load threw that it stopped
+    /// there, and that what it printed escaped the run's filters.
+    fn checks(self) -> bool {
+        match self {
+            Command::Check => true,
+            Command::Other => false,
+            #[cfg(feature = "py")]
+            Command::Python => true,
+            #[cfg(feature = "py")]
+            Command::PythonOther => false,
+        }
+    }
 }
 
 /// The rule files as the command found them (`"ruleFiles"`), each `{"file", "threw": <thrown>,
@@ -127,11 +232,12 @@ enum Command {
 /// error carried). A `<thrown>` is what `failureOrViolations` tells apart: `{"rule": {"message",
 /// "violations"}}` (`isArchRuleError`), `{"config": {"subject", "message", "cause"}}`
 /// (`isArchConfigError`, the cause's message or `null`), `{"error": <message>}` or `{"value":
-/// <String(error)>}`. The findings made of it are eess-ts's (`rule_file_findings`, finding 5988).
+/// <String(error)>}`. The findings made of it are the kernel's (`eess_kernel::rule_file`, finding
+/// 5988), in the host's words.
 fn rule_files(
     request: &Map<String, Value>,
     given: &mut Vec<Violation>,
-    command: Command,
+    (command, language): (Command, Language),
 ) -> Result<Vec<(String, RuleFile)>, String> {
     let entries = request
         .get("ruleFiles")
@@ -149,6 +255,10 @@ fn rule_files(
             .and_then(Value::as_bool)
             == Some(true),
     };
+    let said = eess_kernel::rule_file::Command {
+        tool: command.tool(),
+        language,
+    };
     let mut found = Vec::new();
     for entry in entries {
         let file = entry["file"].as_str().ok_or("a rule file with no name")?;
@@ -157,9 +267,9 @@ fn rule_files(
             let at = Loaded {
                 file,
                 total,
-                leaked: (command == Command::Check).then_some((leaked, &filters)),
+                leaked: command.checks().then_some((leaked, &filters)),
             };
-            RuleFile::Failed(thrown_findings(thrown, given, &at)?)
+            RuleFile::Failed(thrown_of(&said, thrown, given, &at)?)
         } else {
             let mut builders = Vec::new();
             for b in entry["builders"]
@@ -172,7 +282,7 @@ fn rule_files(
                         total,
                         leaked: None,
                     };
-                    Err(thrown_findings(thrown, given, &at)?)
+                    Err(thrown_of(&said, thrown, given, &at)?)
                 } else {
                     let mut r = receipt(&b["receipt"])?;
                     for (v, data) in r.violations.iter_mut().zip(
@@ -191,13 +301,6 @@ fn rule_files(
         found.push((file.to_string(), one));
     }
     Ok(found)
-}
-
-/// The filters a `check` run names (`--baseline <file>`, `--changed`), which a rule file that
-/// printed its own findings while it loaded escaped.
-struct Filters<'a> {
-    baseline: Option<&'a str>,
-    changed: bool,
 }
 
 /// Where a throw was met: the rule file, how many the run names, and for a `check` whose load threw,
@@ -231,53 +334,40 @@ pub(super) fn fix_of(f: &Value) -> Result<eess_kernel::apply_fixes::Fix, String>
     })
 }
 
-/// The findings eess-ts's command makes of what a rule file threw (`failureOrViolations`), and in
-/// `check`, for a load that threw a rule error, that the file stopped there (`ruleFileTruncated`)
-/// and, where the run filters and the file printed findings a filter would have read, that the
-/// filters missed them (`baselineNotApplied`).
-#[cfg(feature = "ts")]
-fn thrown_findings(
+/// The findings a rule error carried, which are the host's own (`given`).
+fn carried(list: &Value, given: &mut Vec<Violation>) -> Result<Vec<Violation>, String> {
+    let violations = findings(list)?;
+    given.extend(violations.iter().cloned());
+    Ok(violations)
+}
+
+/// The findings a command makes of what a rule file threw (`failureOrViolations`), and in a `check`,
+/// for a load that threw a rule error, that the file stopped there (`ruleFileTruncated`) and, where
+/// the run filters and the file printed findings a filter would have read, that the filters missed
+/// them (`baselineNotApplied`). They are the kernel's (`eess_kernel::rule_file`; plan 0686, task
+/// 101), said as the command's and in the words of the request's `host`, at the line of the rule
+/// file a host says its throw is about (eess's Python command says one), else its first.
+fn thrown_of(
+    said: &eess_kernel::rule_file::Command,
     thrown: &Value,
     given: &mut Vec<Violation>,
     at: &Loaded,
 ) -> Result<Vec<Violation>, String> {
-    use eess_ts_native::rule_file_findings::{
-        Thrown, baseline_not_applied, failure_or_violations, rule_file_truncated,
-    };
-    let error = Thrown::from_host(thrown, |list| {
-        let violations = findings(list)?;
-        given.extend(violations.iter().cloned());
-        Ok(violations)
-    })?;
+    use eess_kernel::rule_file::{Met, Thrown, line_of};
+    let error = Thrown::from_host(thrown, |list| carried(list, given))?;
     #[expect(
         clippy::cast_precision_loss,
         reason = "a count of rule files, far below 2^52"
     )]
-    let total = at.total as f64;
-    let mut out = failure_or_violations(at.file, &error, total);
-    if let (Thrown::RuleError { violations, .. }, Some((leaked, filters))) = (&error, at.leaked) {
-        out.push(rule_file_truncated(at.file, total));
-        let printed_unfiltered = violations.iter().any(|v| !v.bypass_filters);
-        let filtering = filters.baseline.is_some() || filters.changed;
-        if filtering && printed_unfiltered && leaked {
-            out.push(baseline_not_applied(
-                at.file,
-                filters.baseline,
-                filters.changed,
-            ));
-        }
-    }
-    Ok(out)
-}
-
-/// Without eess-ts's engine, what its command makes of a throw is not known here.
-#[cfg(not(feature = "ts"))]
-fn thrown_findings(
-    _thrown: &Value,
-    _given: &mut Vec<Violation>,
-    _at: &Loaded,
-) -> Result<Vec<Violation>, String> {
-    Err("a rule file that threw, which only eess-ts's engine words; this library has none".into())
+    let met = Met {
+        file: at.file,
+        line: line_of(thrown),
+        rule_files: at.total as f64,
+    };
+    Ok(match at.leaked {
+        Some((leaked, filters)) => said.load_threw(&met, &error, leaked, filters),
+        None => said.failure_or_violations(&met, &error),
+    })
 }
 
 /// A finding whose member the host holds or wrote otherwise than as its kind: what `--fix` and
@@ -308,28 +398,65 @@ fn fs_error(session: &Session, e: &eess_kernel::apply_fixes::FsError) -> Value {
 /// `{"code", "writes"}`, or what writing the file threw (`{"fs", "writes"}`).
 #[cfg(feature = "ts")]
 fn baseline(request: &Map<String, Value>, session: &mut Session) -> Result<Value, String> {
-    let mut given = Vec::new();
-    let found = rule_files(request, &mut given, Command::Other)?;
-    plain(&given, "baseline")?;
+    baseline_of(
+        ("eess-ts", Identity::Subject),
+        Command::Other,
+        request,
+        session,
+    )
+}
+
+/// `eess baseline` of eess's Python packages (plan 1063): eess-ts's `baseline` command over the rule
+/// files as the Python command found them, what it finds of a rule file said as `eess`: `{"ruleFiles",
+/// "output"}` → `{"code", "writes"}`, or what writing the file threw (`{"fs", "writes"}`).
+#[cfg(feature = "py")]
+fn eess_baseline(request: &Map<String, Value>, session: &mut Session) -> Result<Value, String> {
+    let known_by = ("eess", Identity::FileAndCount);
+    baseline_of(known_by, Command::PythonOther, request, session)
+}
+
+/// A `baseline` command's end, said as `tool`: every receipt gated, the file written, its delta said,
+/// and what could not be baselined listed (`eess_kernel::cli::baseline_found`).
+#[cfg(any(feature = "ts", feature = "py"))]
+fn baseline_of(
+    (tool, identity): (&str, Identity),
+    command: Command,
+    request: &Map<String, Value>,
+    session: &mut Session,
+) -> Result<Value, String> {
+    let found = found_plainly(request, session, (command, "baseline"))?;
     let output = request
         .get("output")
         .and_then(Value::as_str)
         .ok_or("a baseline run with no output")?;
     Ok(
-        match eess_kernel::cli::baseline_found(session, "eess-ts", found, output) {
+        match eess_kernel::cli::baseline_found_as(session, tool, found, output, identity) {
             Ok(code) => json!({ "code": code, "writes": session.writes_in_order() }),
             Err(eess_kernel::baseline::dialect::GenerateError::Fs(e)) => fs_error(session, &e),
         },
     )
 }
 
+/// The rule files of a command that reports no finding of the host's own (`what`: `baseline`,
+/// `--fix`), as it found them, in the words of the session's host.
+#[cfg(any(feature = "ts", feature = "py"))]
+fn found_plainly(
+    request: &Map<String, Value>,
+    session: &Session,
+    (command, what): (Command, &str),
+) -> Result<Vec<(String, RuleFile)>, String> {
+    let mut given = Vec::new();
+    let language = session.words.language();
+    let found = rule_files(request, &mut given, (command, language))?;
+    plain(&given, what)?;
+    Ok(found)
+}
+
 /// eess-ts's `check --fix [--apply]` (`runFix`, finding 5988): `{"ruleFiles", "write"}` → `{"count",
 /// "writes"}`, or the file a fix could not read or write (`{"fs", "writes"}`).
 #[cfg(feature = "ts")]
 fn fix(request: &Map<String, Value>, session: &mut Session) -> Result<Value, String> {
-    let mut given = Vec::new();
-    let found = rule_files(request, &mut given, Command::Other)?;
-    plain(&given, "--fix")?;
+    let found = found_plainly(request, session, (Command::Other, "--fix"))?;
     let write = request.get("write").and_then(Value::as_bool) == Some(true);
     let cwd = std::path::PathBuf::from(&session.cwd);
     Ok(
@@ -469,7 +596,7 @@ fn check_all(
         &given,
         gated,
         format,
-        &Ending::CheckAll { aggregating },
+        (&Ending::CheckAll { aggregating }, None),
     )
 }
 
@@ -482,7 +609,7 @@ fn finished(
     given: &[Violation],
     collected: Vec<Violation>,
     format: OutputFormat,
-    ending: &Ending,
+    (ending, loaded): (&Ending, Option<&NamedBaseline>),
 ) -> Result<Value, String> {
     let by_caller = |key: &str| request.get(key).is_some_and(|v| v["caller"] == true);
     let baseline = match request.get("baseline") {
@@ -496,9 +623,11 @@ fn finished(
         Some(held) => Some(DiffFilter::from_host(held)?),
     };
     let callers = Callers::writing(host, Given::Found(given));
-    let known = |list: Vec<Violation>| match &baseline {
-        Some(b) => b.filter_new_with(list, Some(&callers)),
-        None => Ok(callers.call("filterNew", &list, false).0),
+    let known = |list: Vec<Violation>| match (loaded, &baseline) {
+        // The file the run named, read here: what it says of itself, then what it does not know.
+        (Some(named), _) => Ok(named.filter_new(list)),
+        (None, Some(b)) => b.filter_new_with(list, Some(&callers)),
+        (None, None) => Ok(callers.call("filterNew", &list, false).0),
     };
     let changed = |list: Vec<Violation>| match &diff {
         Some(d) => d.filter_to_changed(list),
@@ -506,10 +635,8 @@ fn finished(
     };
     let caller_diff = request.get("diff").filter(|_| by_caller("diff"));
     let filters = RunFilters {
-        known: request
-            .get("baseline")
-            .filter(|b| !b.is_null())
-            .map(|_| &known as &dyn Fn(_) -> _),
+        known: (loaded.is_some() || request.get("baseline").is_some_and(|b| !b.is_null()))
+            .then_some(&known as &dyn Fn(_) -> _),
         changed: match (&diff, caller_diff) {
             (Some(d), _) => Some(RunChanged {
                 filter: &changed,
@@ -524,6 +651,15 @@ fn finished(
             (None, None) => None,
         },
     };
+    // What the verdict rests on, as each rule's answer said it (task 42).
+    for note in request
+        .get("notes")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        session.note(Note::of_host(note)?);
+    }
     let done = finish_run(session, collected, format, &filters, ending, Some(&callers));
     answered(session, callers.ended(), || match ending {
         Ending::Command(_) => json!({ "count": done.errors, "written": done.written }),

@@ -13,6 +13,7 @@
   [0284](./0284-a-declared-vocabulary-disjoint-from-its-terminal-set-turns-the-gate-off.md)
   fix, recorded rather than folded in.
 - **Reported:** 2026-10-04
+- **PR:** #176 (from the board's row, 2026-12-23)
 
 ## Symptom
 

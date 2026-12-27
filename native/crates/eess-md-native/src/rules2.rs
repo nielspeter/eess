@@ -1,5 +1,6 @@
 //! The gate's `extends`, `lanes` and `proposals` rules, and the record-mention target join.
 use crate::num::usize_of;
+use eess_kernel::words::TYPESCRIPT;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
@@ -247,7 +248,7 @@ impl<'a> ExtendsRule<'a> {
                 continue;
             }
             let (named, message, suggestion) =
-                crate::link_rule::linked_back_reason(target, &l.url, source, |path| {
+                crate::link_rule::linked_back_reason(target, &l.url, source, &TYPESCRIPT, |path| {
                     self.frozen.is_match(path)
                 });
             let at = l.definition.as_ref().map_or(l.line, |def| def.1);

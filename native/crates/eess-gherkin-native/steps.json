@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "class": "ScenarioRuleBuilder",
+      "name": "haveTag",
+      "kind": "filter"
+    },
+    {
+      "class": "ScenarioRuleBuilder",
+      "name": "resideInFeatureFile",
+      "kind": "filter"
+    },
+    {
+      "class": "ScenarioRuleBuilder",
+      "name": "haveUniqueTitles",
+      "kind": "condition"
+    }
+  ]
+}

@@ -1,0 +1,8399 @@
+{
+ "rules": [
+  {
+   "name": "no file of the project",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/forms.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/app/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "no files of two globs",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/forms.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/app/schemas.py",
+           "src/app/db2.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "no module named, part by part",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/forms.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "no module under a package",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/forms.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "no third-party module by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/forms.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "no submodule by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/forms.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml.nodes"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "no module of the standard library by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/forms.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os.path"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "nothing of the standard library",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/forms.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "nothing third-party",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/forms.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "two targets",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/forms.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.schemas"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "only the standard library",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/forms.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "only what it imports",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/forms.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/app/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "only by name, the package not among them",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/forms.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml",
+           "app.db",
+           "app.db2",
+           "app.schemas",
+           "app.importers"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a module that imports nothing forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/app/**"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "only the standard library, which holds",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "the package never imports the scripts or the tests",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/**"
+      ]
+     },
+     {
+      "name": "doNotResideIn",
+      "args": [
+       "src/app/importers/o*.py"
+      ]
+     },
+     {
+      "name": "doNotResideIn",
+      "args": [
+       "src/app/importers/l*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "scripts/**",
+           "tests/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj",
+    "proj/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "only the database module imports the driver",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/**"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "doNotResideIn",
+      "args": [
+       "src/app/db.py"
+      ]
+     },
+     {
+      "name": "doNotResideIn",
+      "args": [
+       "src/app/importers/o*.py"
+      ]
+     },
+     {
+      "name": "doNotResideIn",
+      "args": [
+       "src/app/importers/l*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml",
+           "single"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj",
+    "proj/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a file through a link to its folder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/links.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "shared/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a module through a link to its folder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/links.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "shared"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "the link's own name for a module",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/links.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.vendored"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a file through a link to it",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/links.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/app/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a link to a file, as a file of its own",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/links.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/app/alias.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "only a linked folder's files",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/links.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "shared/**",
+           "src/app/*.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a link to what the walk does not read, outside",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/outside.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "shared/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a link to what the walk does not read, by another name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/outside.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "shared"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a link to what the walk does not read, forbidden by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/outside.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.outside"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a link to what the walk does not read, asked only where it comes from",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/outside.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what the link leads to is not known, whatever is asked of it",
+    "because": [
+     {
+      "file": "proj/src/app/importers/outside.py",
+      "line": 1,
+      "says": [
+       "`import app.outside.far`",
+       "reached through a link to what the walk does not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a link to a folder left out",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/left_out.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/app/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "only files, through a link to what the walk does not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/outside.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a namespace package's portions",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/namespaces.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "extra/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj/extra"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "only one portion of a namespace package",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/namespaces.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/plugins/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj/extra"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "only files, one portion behind a link to what the walk does not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/spread.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/spread/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj/extra"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a package whose portion lies behind such a link, by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/spread.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "spread"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj/extra"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "files one portion may hold, the linked one last",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/spread.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "shared/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj/extra"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one portion of the package leads out of what the walk reads, whichever comes first",
+    "because": [
+     {
+      "file": "proj/src/app/importers/spread.py",
+      "line": 1,
+      "says": [
+       "`import spread`",
+       "reached through a link to what the walk does not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "files one portion may hold, the linked one first",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/spread.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "shared/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/extra",
+    "proj/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one portion of the package leads out of what the walk reads, whichever comes first",
+    "because": [
+     {
+      "file": "proj/src/app/importers/spread.py",
+      "line": 1,
+      "says": [
+       "`import spread`",
+       "reached through a link to what the walk does not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "only files, one portion behind a link, the linked one first",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/spread.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/spread/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/extra",
+    "proj/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a namespace package by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/namespaces.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "plugins"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj/extra"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "the project's file found through the interpreter's path",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/namespaces.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "extra/plugins/two.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "proj/extra"
+    ]
+   }
+  },
+  {
+   "name": "a package's file found through the interpreter's path",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/links.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "proj"
+    ]
+   }
+  },
+  {
+   "name": "an ignored file",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj",
+            "ignore": [
+             "src/gen/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/generated.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a file by the name of either root",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/rooted.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "tests.world"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj",
+    "proj/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a file by the name of the longest root",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/rooted.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "world"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj",
+    "proj/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a file by a package another root names",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/rooted.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "tests"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj",
+    "proj/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a file that is no module",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "tools/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an optional import, by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/optional.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "psycopg"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an optional import, declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/optional.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "psycopg"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "psycopg"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an optional import, another forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/optional.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an optional import, its submodule asked for",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/optional.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "driver.pool"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "driver.pool"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an optional import, where files are asked for",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/optional.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/app/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an optional import, where the standard library is asked for",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/optional.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an optional import, where third parties are asked for",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/optional.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an optional import, allowed by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/optional.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "psycopg",
+           "driver"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "psycopg",
+       "driver"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an optional import, not allowed by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/optional.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a target that names no file",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/app/databse.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a target that names only ignored files",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj",
+            "ignore": [
+             "src/gen/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/gen/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a target that names only left-out files",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           ".old/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "one of two globs that names no file",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/forms.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/app/db.py",
+           "lib/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a target that names no module",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/forms.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.databse"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a target that names no module of the standard library",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "oss"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a target that names an attribute",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db.connect"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a declaration that has expired",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "yaml"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a declaration that has expired, of the standard library",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "sys"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "sys"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a declaration that has expired, of the project",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "app.db"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a declaration that has expired, of a namespace package",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "plugins"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "plugins"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a declaration of no target",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "psycopg"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a declaration of no target, asked for its selection",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "psycopg"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "select": true
+  },
+  {
+   "name": "two declarations of no target",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "psycopg",
+       "nothere"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a declaration of no target, in a project with no Python",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "nopy"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "psycopg"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "nopy"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a declaration before should",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "psycopg"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "psycopg"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a target that names nothing, where nothing is selected",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/none.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.databse"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a target that names nothing, in a project with no Python",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj/docs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.databse"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "x/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/docs"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a finding with the rule's id",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/links.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "shared"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "py/no-shared",
+        "because": "shared is frozen"
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "two conditions, the second's target naming nothing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.databse"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "no target",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a target that is no made value",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       "os"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a target made by another factory",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "folders",
+          "args": [
+           "src"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "files with no glob",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "files with a negated glob",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/**",
+           "!src/app/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "modules named by a glob",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.*"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "the standard library given a name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "not imports, before should",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an import that resolves to nothing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/unresolved.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an import that resolves to nothing, where files are asked for",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/unresolved.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/app/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an import that resolves to nothing, where the standard library is asked for",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/unresolved.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an import that resolves to nothing, forbidden by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/unresolved.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.nope"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "app.nope"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an import that resolves to nothing, allowed by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/unresolved.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app",
+           "gone"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "gone"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an import that resolves to nothing, allowed by no name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/unresolved.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an import past the top-level package",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/past.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a relative import of a file that is no module",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "tools/4_relative.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an import another finder may find",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/unresolved.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ],
+    "meta_path_finders": [
+     "_distutils_hack.DistutilsMetaFinder"
+    ]
+   }
+  },
+  {
+   "name": "an import a .pth line may make",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/unresolved.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ],
+    "pth_import_lines": [
+     "import _virtualenv",
+     "import cov_core"
+    ]
+   }
+  },
+  {
+   "name": "an optional import another finder may find",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/optional.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ],
+    "meta_path_finders": [
+     "_distutils_hack.DistutilsMetaFinder"
+    ]
+   }
+  },
+  {
+   "name": "a submodule of a package that sets its path",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/dyn.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a submodule of a package that sets its path, by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/dyn.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "dyn.sub"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "the script that runs",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/main.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an import made when it runs",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/dynamic.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an import made when it runs, where only some are allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/dynamic.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a star import that may give import_module",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/star_dynamic.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a star import of another module",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/star_other.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "single"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a star import of an installed package, a module of it asked for",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/star_other.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml.nodes"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a target another finder may find",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "psycopg"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ],
+    "meta_path_finders": [
+     "_distutils_hack.DistutilsMetaFinder"
+    ]
+   }
+  },
+  {
+   "name": "a target another finder may find, declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "psycopg"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "psycopg"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ],
+    "meta_path_finders": [
+     "_distutils_hack.DistutilsMetaFinder"
+    ]
+   }
+  },
+  {
+   "name": "a target a .pth line may make",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "psycopg"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "py/no-driver"
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ],
+    "pth_import_lines": [
+     "import _virtualenv",
+     "import cov_core"
+    ]
+   }
+  },
+  {
+   "name": "a target under a package that sets its path",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "dyn.sub"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a target that is the script that runs",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "__main__"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a violation beside what is not known",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/mixed.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "what is not known, asked twice",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/unresolved.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/app/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "what is not known, where nothing is selected",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/none.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "psycopg"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ],
+    "meta_path_finders": [
+     "_distutils_hack.DistutilsMetaFinder"
+    ]
+   }
+  },
+  {
+   "name": "what a package that sets its path may hold, where files are asked for",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/dyn_from.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/app/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "what a package that sets its path may hold, by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/dyn_from.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "dyn.plugin"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "dyn.plugin"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "what a package that sets its path may hold, by the package's name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/dyn_from.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "dyn"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "what a package that sets its path may hold, another name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/dyn_from.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "what a package that sets its path may hold, allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/dyn_from.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "dyn",
+           "vendored_dyn"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "what a package that sets its path may hold, only files",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/dyn_from.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/dyn/**"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "what a package that sets its path may hold, of a third party",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/dyn_from.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a package installed inside the project's folder is a third party's",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/installed.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "proj/.deps"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`inner` lies in a folder of the interpreter's path, inside the project's",
+    "because": [
+     {
+      "file": "proj/src/app/importers/installed.py",
+      "line": 1,
+      "says": [
+       "`import inner` imports `inner`",
+       "third-party modules"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the same, beside a target that names it",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/installed.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "inner"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "proj/.deps"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what a target names first changes nothing of whose the file is",
+    "because": [
+     {
+      "file": "proj/src/app/importers/installed.py",
+      "line": 1,
+      "says": [
+       "`import inner` imports `inner`",
+       "modules named 'inner'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the same, as a file of the project",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/installed.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/app/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "proj/.deps"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the file is installed, and no glob names it",
+    "leftOut": [
+     {
+      "path": ".deps",
+      "files": 1
+     },
+     {
+      "path": ".old",
+      "files": 1
+     },
+     {
+      "path": "extra/spread"
+     },
+     {
+      "path": "src/app/old",
+      "files": 1
+     },
+     {
+      "path": "src/app/outside"
+     },
+     {
+      "path": "src/app/vendored"
+     },
+     {
+      "path": "src/vend",
+      "files": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "one file, the project's by one name and a third party's by another",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/twofold.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "proj/src/vend"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the file lies in an entry of the interpreter's path, a venv's, so it is a third party's whichever name reaches it",
+    "because": [
+     {
+      "file": "proj/src/app/importers/twofold.py",
+      "line": 1,
+      "says": [
+       "`import vend.thing`",
+       "third-party modules"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/twofold.py",
+      "line": 2,
+      "says": [
+       "`import thing`",
+       "third-party modules"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "one file by either name, the third party's asked for",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/twofold.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "thing"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "proj/src/vend"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "one file, two names",
+    "because": [
+     {
+      "file": "proj/src/app/importers/twofold.py",
+      "line": 1,
+      "says": [
+       "`import vend.thing`",
+       "modules named 'thing'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/twofold.py",
+      "line": 2,
+      "says": [
+       "`import thing`",
+       "modules named 'thing'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "one file by either name, the project's asked for",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/twofold.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vend.thing"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "proj/src/vend"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "one file, two names",
+    "because": [
+     {
+      "file": "proj/src/app/importers/twofold.py",
+      "line": 1,
+      "says": [
+       "`import vend.thing`",
+       "modules named 'vend.thing'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/twofold.py",
+      "line": 2,
+      "says": [
+       "`import thing`",
+       "modules named 'vend.thing'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import by a name that is not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/computed.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a name put together (lines 6 and 8) and `pkgutil.resolve_name` are passed over, and a text that is no name is no import; a relative name given with its package as a text (line 7) is the import it writes, and `__builtins__` is the builtins (ADR-026 clauses 3 and 7)",
+    "because": [
+     {
+      "file": "proj/src/app/importers/computed.py",
+      "line": 7,
+      "says": [
+       "`import_module(\"app.db\")`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/computed.py",
+      "line": 10,
+      "says": [
+       "`__builtins__.__import__(\"app.db\")`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import by a name that is written out, with more beside it",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/written.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a module's name that is written out is the import it writes, whatever else the call is given, where that says all Python reads it from; where it does not (a package or a level that is computed) it is not known; a name that is computed (line 14) is passed over (ADR-026 clauses 3 and 7; the review of #454, its B1)",
+    "because": [
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 6,
+      "says": [
+       "`__import__(\"app.db\")`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 7,
+      "says": [
+       "`__import__(\"app.db\", fromlist=[\"connect\"])`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 8,
+      "says": [
+       "`import_module(\"app.db\")`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 9,
+      "says": [
+       "`import_module(\"app.db\")`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 10,
+      "says": [
+       "`importlib.__import__(\"app.db\")`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 11,
+      "says": [
+       "`import_module(\"app.db\")`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 12,
+      "says": [
+       "`import_module`",
+       "it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 13,
+      "says": [
+       "`__import__`",
+       "it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the same, asked for a cycle",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/written.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a module's name that is written out is the import it writes, whatever else the call is given, where that says all Python reads it from; where it does not (a package or a level that is computed) it is not known; a name that is computed (line 14) is passed over (ADR-026 clauses 3 and 7; the review of #454, its B1)",
+    "because": [
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 12,
+      "says": [
+       "`import_module`",
+       "it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/written.py",
+      "line": 13,
+      "says": [
+       "`__import__`",
+       "it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a `fromlist` that names a module of the package",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/fromlist.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a `fromlist` that is a list or a tuple of names is `from app import db`: Python loads `app.db` for it (lines 1 and 2); one that is a variable, or holds `*`, and a `level` that is not 0 are not written, and not known (lines 4, 5 and 7); an empty one imports the package alone (line 6) (ADR-026 clause 3; the second review of #454, its B1b)",
+    "because": [
+     {
+      "file": "proj/src/app/importers/fromlist.py",
+      "line": 1,
+      "says": [
+       "`__import__(\"app\", fromlist=[\"db\"])`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/fromlist.py",
+      "line": 2,
+      "says": [
+       "`__import__(\"app\", fromlist=[\"db\"])`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/fromlist.py",
+      "line": 4,
+      "says": [
+       "`__import__`",
+       "it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/fromlist.py",
+      "line": 5,
+      "says": [
+       "`__import__`",
+       "it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/fromlist.py",
+      "line": 7,
+      "says": [
+       "`__import__`",
+       "it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a `fromlist` that closes a cycle",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/ring_*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`ring_a` takes `ring_b` of its package by a `fromlist`, and `ring_b` imports `ring_a`: the cycle that `from app.importers import ring_b` would be",
+    "because": [
+     {
+      "file": "proj/src/app/importers/ring_a.py",
+      "line": 1,
+      "says": [
+       "`__import__(\"app.importers\", fromlist=[\"ring_b\"])`",
+       "is in an import cycle: `proj/src/app/importers/ring_a.py:1` → `proj/src/app/importers/ring_b.py:1` → `proj/src/app/importers/ring_a.py`"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/ring_b.py",
+      "line": 1,
+      "says": [
+       "`import app.importers.ring_a`",
+       "is in an import cycle: `proj/src/app/importers/ring_b.py:1` → `proj/src/app/importers/ring_a.py:1` → `proj/src/app/importers/ring_b.py`"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

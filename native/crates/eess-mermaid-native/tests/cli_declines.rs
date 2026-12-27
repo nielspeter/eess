@@ -277,3 +277,23 @@ fn a_command_without_its_operands() {
         "{stderr}"
     );
 }
+
+/// A pattern the engine cannot read is named, with the step it was given to (bug 0866).
+#[test]
+fn a_pattern_the_engine_cannot_read() {
+    let mut rule = classes_of(diagram(DIAGRAM));
+    let steps = rule["chain"].as_array_mut().expect("the chain");
+    steps.push(json!({ "name": "excluding", "args": [{ "regex": "(?P<x>A)", "flags": "" }] }));
+    let (code, stdout, stderr) = with_plan(
+        "pattern",
+        "check",
+        Some(&plan(json!({ "entries": [rule] }))),
+    );
+    assert_eq!((code, stdout.as_str()), (Some(3), ""), "{stderr}");
+    assert!(
+        stderr.starts_with(
+            "eess-mermaid-native: not ported: excluding(): pattern /(?P<x>A)/ is not read by the native engine: "
+        ),
+        "{stderr}"
+    );
+}

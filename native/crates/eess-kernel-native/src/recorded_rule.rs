@@ -13,8 +13,11 @@
 use serde_json::{Map, Value, json};
 
 use crate::collect_result::CollectResult;
+use crate::filters::{Exclusion, RuleContext};
 pub use crate::host_rule::{Host, Stopped};
+use crate::jsre::why_refused;
 use crate::violation::{Violation, from_host, host_answer};
+use crate::words::{TYPESCRIPT, Words};
 
 /// One call to `host`: its answer, or what the function threw (`Err`: the host could not answer,
 /// or the function threw).
@@ -113,16 +116,58 @@ pub fn evaluated(
 }
 
 /// The seam's answer for a judged rule: its evidenced receipt before the filters, each finding the
-/// host's object with `keys`, and the evidence beside them.
+/// host's object with `keys`, and the evidence beside them: `undecided` and `deadGlob` only where the
+/// receipt has them, as [`Evidence`](crate::collect_result::Evidence) writes them (spike 0695,
+/// point 9).
 pub fn receipt_answer(receipt: &CollectResult) -> Value {
     let evidence = receipt.evidence.clone().unwrap_or_default();
-    json!({
+    let mut answer = json!({
         "judged": true,
         "findings": receipt.violations.iter().map(host_answer).collect::<Vec<_>>(),
         "examined": evidence.examined,
         "sourceEmpty": evidence.source_empty,
         "declaredEmpty": evidence.declared_empty,
-    })
+    });
+    if evidence.undecided != 0 {
+        answer["undecided"] = evidence.undecided.into();
+    }
+    if let Some(dead_glob) = evidence.dead_glob {
+        answer["deadGlob"] = dead_glob.into();
+    }
+    answer
+}
+
+/// The seam's answer for a judged rule as the kernel's `terminal` takes it (`"context": true`): the
+/// receipt before the filters and the rule they filter by, which the host hands on unread, so that a
+/// verdict hangs on nothing the host took apart (plan 0686, task 82).
+pub fn terminal_answer(receipt: &CollectResult, rule: &RuleContext) -> Value {
+    json!({ "judged": true, "receipt": receipt, "rule": rule.said() })
+}
+
+/// The seam's answer for a judged rule as its `request` takes it: with `"context": true`
+/// [`terminal_answer`], of the rule `filtered_by` says, and [`receipt_answer`] without.
+pub fn asked_answer(
+    request: &Map<String, Value>,
+    receipt: &CollectResult,
+    filtered_by: impl FnOnce() -> RuleContext,
+) -> Value {
+    if request.get("context") == Some(&Value::Bool(true)) {
+        terminal_answer(receipt, &filtered_by())
+    } else {
+        receipt_answer(receipt)
+    }
+}
+
+/// The seam's answer to a `request` that carries a `plan`: what `judge` makes of it, in the words of
+/// the request's `host`, or why not. One for every dialect that reads its rule off the plan alone.
+pub fn plan_answer(
+    request: &Map<String, Value>,
+    judge: impl FnOnce(&Value, Words) -> Result<Value, Stopped>,
+) -> Value {
+    Words::of_host(request.get("host"))
+        .map_err(Stopped::Refused)
+        .and_then(|words| judge(request.get("plan").unwrap_or(&Value::Null), words))
+        .unwrap_or_else(stopped_answer)
 }
 
 /// The seam's answer for `.select()`: the indices of the elements every predicate admits, and
@@ -140,10 +185,423 @@ pub fn stopped_answer(stopped: Stopped) -> Value {
     }
 }
 
+/// The seam's answer to `{"op": "rule", "plan": {"chain"}, "describe": true}`: `describeRule()` of
+/// the rule `describe` reads off the plan's chain, `{"judged": true, "described": …}`, or
+/// `{"judged": false, "reason"}` for a plan with no chain or one the dialect does not read. One
+/// answer for every dialect that reads its rule off the chain alone, loading nothing.
+pub fn described_answer(
+    plan: &Value,
+    describe: impl FnOnce(&[Value]) -> Result<Value, String>,
+) -> Value {
+    let Some(chain) = plan["chain"].as_array() else {
+        return stopped_answer(Stopped::Refused("a plan with no chain".to_owned()));
+    };
+    match describe(chain) {
+        Ok(described) => json!({ "judged": true, "described": described }),
+        Err(why) => stopped_answer(Stopped::Refused(why_refused(plan, &TYPESCRIPT, why))),
+    }
+}
+
+/// One step of a rule's chain after its subject, as the steps every builder of the family shares
+/// leave it: a phase marker, or a step of the dialect's own.
+#[derive(Clone, Debug, PartialEq)]
+pub enum RuleStep<T> {
+    /// `.that()`: back to the predicate phase.
+    That,
+    /// `.should()`: the condition phase begins.
+    Should,
+    /// A step the dialect reads.
+    Dialect(T),
+}
+
+/// The steps every builder of the family shares, read once for every dialect that reads its rule
+/// with [`read_rule_steps`] (spike 0695, point 5): the phases, the rule's metadata and reason as
+/// `TerminalBuilder` keeps them, its exclusions and its declarations.
+#[derive(Clone, Debug)]
+pub struct RuleSteps<T> {
+    pub steps: Vec<RuleStep<T>>,
+    pub id: Option<String>,
+    pub because: Option<String>,
+    pub suggestion: Option<String>,
+    pub docs: Option<String>,
+    pub imperative: Option<String>,
+    /// What `.excluding(…)` was given, in order, each `true` in `silent()` ([`read_exclusion`]).
+    pub exclusions: Vec<(Exclusion, bool)>,
+    /// `.expectEmpty()` is `Some(true)`, `.expectNonEmpty()` is `Some(false)`.
+    pub expect_empty: Option<bool>,
+    pub expect_all_excluded: bool,
+}
+
+impl<T> Default for RuleSteps<T> {
+    fn default() -> Self {
+        Self {
+            steps: Vec::new(),
+            id: None,
+            because: None,
+            suggestion: None,
+            docs: None,
+            imperative: None,
+            exclusions: Vec::new(),
+            expect_empty: None,
+            expect_all_excluded: false,
+        }
+    }
+}
+
+/// A text argument as a plan writes one: absent is `None`, never `null` (ADR-027 clause 4).
+fn text_arg(value: Option<&Value>, what: &str) -> Result<Option<String>, String> {
+    match value {
+        None => Ok(None),
+        Some(Value::String(s)) => Ok(Some(s.clone())),
+        Some(Value::Null) => Err(format!(
+            "{what} is null, where a plan writes an absent value by leaving it out"
+        )),
+        Some(other) => Err(format!("{what} is {other}, not a text")),
+    }
+}
+
+/// `rule({ id, because, suggestion, docs, imperative })`: only those keys, each a text.
+fn rule_metadata<T>(
+    arg: Option<&Value>,
+    into: &mut RuleSteps<T>,
+) -> Result<Option<String>, String> {
+    let fields = arg
+        .and_then(Value::as_object)
+        .ok_or("rule() was not given an object")?;
+    let mut because = None;
+    into.id = None;
+    into.suggestion = None;
+    into.docs = None;
+    into.imperative = None;
+    for (key, value) in fields {
+        let value = text_arg(Some(value), &format!("rule({{ {key} }})"))?;
+        match key.as_str() {
+            "id" => into.id = value,
+            "because" => because = value,
+            "suggestion" => into.suggestion = value,
+            "docs" => into.docs = value,
+            "imperative" => into.imperative = value,
+            other => return Err(format!("the rule() field `{other}` is not read natively")),
+        }
+    }
+    Ok(because)
+}
+
+/// One argument of `.excluding(…)`: the element, file or message it waives, as a text or as a pattern; `true` where it
+/// is wrapped in `silent()`, which gives no advice where it waives nothing.
+pub fn read_exclusion(arg: &Value) -> Result<(Exclusion, bool), String> {
+    let (given, silent) = match arg["chain"].as_array().map(Vec::as_slice) {
+        Some([made]) if made["name"] == "silent" => (&made["args"][0], true),
+        _ => (arg, false),
+    };
+    let exclusion = match (given, given["regex"].as_str(), given["flags"].as_str()) {
+        (Value::String(text), ..) => Exclusion::Text(text.clone()),
+        (_, Some(source), Some(flags)) => Exclusion::pattern(source, flags)?,
+        _ if given.get("regex").is_some() => {
+            return Err(format!(
+                "excluding() was given a pattern that is not text: {given}"
+            ));
+        }
+        _ => {
+            return Err(format!(
+                "excluding() was given {arg}: it takes texts and patterns, each an element, a file or a message it waives"
+            ));
+        }
+    };
+    Ok((exclusion, silent))
+}
+
+/// How a dialect reads one of its own steps, given its name and its arguments, or refuses it by name.
+pub type DialectStep<'a, T> = dyn FnMut(&str, &[Value]) -> Result<T, String> + 'a;
+
+/// Reads the steps of a chain after its subject: the steps every builder shares (`that`, `and`,
+/// `should`, `andShould`, `because`, `rule`, `excluding`, `expectEmpty`, `expectNonEmpty`,
+/// `expectAllExcluded`) here, as `RuleBuilder` and `TerminalBuilder` keep them, and every other step
+/// by `dialect`, given its name and its arguments, which reads it or refuses it by name. The reason
+/// is `TerminalBuilder`'s: `.because(r)` sets it; `.rule(m)` replaces the metadata and sets it from a
+/// non-empty `m.because`; `.should()` takes `m.because` when the metadata gives one (`fork()`).
+///
+/// This is eess-py's subset of what the family reads, eess-py its one user: eess-gherkin,
+/// eess-mermaid, eess-md, eess-ts and eess-crossvalidate read these steps their own way, wider here
+/// (`null` read as absent, `satisfy()`), and moving them onto one reader is bug 0738's.
+pub fn read_rule_steps<T>(
+    steps: &[Value],
+    dialect: &mut DialectStep<'_, T>,
+) -> Result<RuleSteps<T>, String> {
+    let mut rule = RuleSteps::default();
+    let mut metadata_because: Option<Option<String>> = None;
+    for step in steps {
+        let name = step["name"]
+            .as_str()
+            .ok_or_else(|| format!("a step with no name: {step}"))?;
+        let args: &[Value] = match step.get("args") {
+            None => &[],
+            Some(Value::Array(args)) => args,
+            Some(other) => {
+                return Err(format!(
+                    "{name}() with arguments that are not a list: {other}"
+                ));
+            }
+        };
+        if let Some(Value::Null) = args.iter().find(|a| a.is_null()) {
+            return Err(format!(
+                "{name}() was given null, where a plan writes an absent value by leaving it out"
+            ));
+        }
+        match name {
+            "that" => rule.steps.push(RuleStep::That),
+            // `RuleBuilder`'s `and()` and `andShould()` return the builder as it is.
+            "and" | "andShould" => {}
+            "should" => {
+                rule.steps.push(RuleStep::Should);
+                if let Some(Some(because)) = &metadata_because {
+                    rule.because = Some(because.clone());
+                }
+            }
+            "because" => {
+                rule.because =
+                    Some(text_arg(args.first(), "because()")?.ok_or("because() without a reason")?);
+            }
+            "rule" => {
+                let because = rule_metadata(args.first(), &mut rule)?;
+                if let Some(b) = because.as_ref().filter(|b| !b.is_empty()) {
+                    rule.because = Some(b.clone());
+                }
+                metadata_because = Some(because);
+            }
+            "excluding" => {
+                for arg in args {
+                    rule.exclusions.push(read_exclusion(arg)?);
+                }
+            }
+            "expectEmpty" => rule.expect_empty = Some(true),
+            "expectNonEmpty" => rule.expect_empty = Some(false),
+            "expectAllExcluded" => rule.expect_all_excluded = true,
+            other => rule.steps.push(RuleStep::Dialect(dialect(other, args)?)),
+        }
+    }
+    Ok(rule)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::collect_result::Evidence;
+
+    fn read(steps: Value) -> Result<RuleSteps<String>, String> {
+        read_rule_steps(
+            steps.as_array().map(Vec::as_slice).unwrap_or_default(),
+            &mut |name, _| {
+                if name == "known" {
+                    Ok(name.to_string())
+                } else {
+                    Err(format!("the builder step `{name}()` is not read natively"))
+                }
+            },
+        )
+    }
+
+    fn step(name: &str, args: Value) -> Value {
+        json!({ "name": name, "args": args })
+    }
+
+    /// All that the filters read of a rule stands in what its terminal is asked with (`context_of` in
+    /// the seam reads it back): one member lost there is another verdict, or a finding with no name.
+    #[test]
+    fn a_rule_is_handed_to_its_terminal_whole() {
+        let rule = RuleContext {
+            id: Some("a/b".into()),
+            reason: Some("why".into()),
+            suggestion: Some("do".into()),
+            docs: Some("https://d".into()),
+            describe: Some("should hold".into()),
+            exclusions: vec![
+                Exclusion::Text("one".into()),
+                Exclusion::pattern("T.O", "i").unwrap(),
+                Exclusion::Text("three".into()),
+            ],
+            expect_all_excluded: true,
+            silent: [2, 0].into(),
+            ..RuleContext::default()
+        };
+        let receipt = CollectResult::new(Vec::new(), Evidence::examined(3));
+        let answer = terminal_answer(&receipt, &rule);
+        assert_eq!(
+            answer,
+            json!({
+                "judged": true,
+                "receipt": { "violations": [], "evidence": { "examined": 3 } },
+                "rule": {
+                    "id": "a/b", "reason": "why", "suggestion": "do", "docs": "https://d", "describe": "should hold",
+                    "exclusions": [{ "text": "one" }, { "regex": "T.O", "flags": "i" }, { "text": "three" }],
+                    "silent": [0, 2],
+                    "expectAllExcluded": true,
+                },
+            })
+        );
+    }
+
+    /// A request says in whose words its plan is judged, and in which form it takes the receipt.
+    #[test]
+    fn a_plan_is_answered_as_its_request_asks() {
+        let answer = |request: Value| {
+            let request = request.as_object().unwrap().clone();
+            plan_answer(&request, |plan, words| {
+                let named = words.step(plan["step"].as_str().unwrap()).to_owned();
+                let rule = RuleContext {
+                    id: Some(named),
+                    ..RuleContext::default()
+                };
+                let receipt = CollectResult::new(Vec::new(), Evidence::examined(3));
+                Ok(asked_answer(&request, &receipt, || rule))
+            })
+        };
+        let plan = json!({ "step": "expectEmpty" });
+        let taken = |host: Value| answer(json!({ "plan": plan, "context": true, "host": host }));
+        let python = json!({ "language": "python", "spelling": { "expectEmpty": "expect_empty" } });
+        assert_eq!(taken(python)["rule"]["id"], "expect_empty");
+        let node = answer(json!({ "plan": plan, "context": true }));
+        assert_eq!(node["rule"]["id"], "expectEmpty");
+        assert_eq!(taken(json!({ "language": "cobol" }))["judged"], false);
+        for unasked in [
+            json!({ "plan": plan }),
+            json!({ "plan": plan, "context": false }),
+        ] {
+            let answer = answer(unasked);
+            assert_eq!(
+                (&answer["examined"], &answer["rule"]),
+                (&json!(3), &Value::Null)
+            );
+        }
+    }
+
+    /// The reason and metadata the shared steps leave are `TerminalBuilder`'s, as eess-gherkin reads
+    /// them (finding 5001): `rule()` replaces the metadata and sets the reason only from a non-empty
+    /// `because`, `.should()` takes the metadata's `because`, and `.because('')` is a reason.
+    #[test]
+    fn the_shared_steps_keep_the_reason_as_the_terminal_builder_does() {
+        let because = |steps: Value| read(steps).unwrap().because;
+        assert_eq!(
+            because(json!([
+                step("because", json!(["first"])),
+                step("rule", json!([{ "because": "" }]))
+            ]))
+            .as_deref(),
+            Some("first")
+        );
+        assert_eq!(
+            because(json!([
+                step("because", json!(["first"])),
+                step("rule", json!([{ "id": "x" }]))
+            ]))
+            .as_deref(),
+            Some("first")
+        );
+        assert_eq!(
+            because(json!([step("because", json!([""]))])).as_deref(),
+            Some("")
+        );
+        assert_eq!(
+            because(json!([
+                step("rule", json!([{ "because": "meta" }])),
+                step("because", json!(["later"])),
+                step("should", json!([]))
+            ]))
+            .as_deref(),
+            Some("meta")
+        );
+        let r = read(json!([
+            step("rule", json!([{ "id": "a" }])),
+            step("rule", json!([{ "docs": "d" }]))
+        ]))
+        .unwrap();
+        assert_eq!(
+            (r.id, r.docs.as_deref()),
+            (None, Some("d")),
+            "the second rule() replaces the first"
+        );
+    }
+
+    /// The phases, the exclusions and the declarations are read; every other step is the dialect's.
+    #[test]
+    fn the_shared_steps_are_read_and_the_rest_handed_to_the_dialect() {
+        let r = read(json!([
+            step("known", json!([])),
+            step("and", json!([])),
+            step("should", json!([])),
+            step("known", json!([])),
+            step("that", json!([])),
+            step("excluding", json!(["a", { "regex": "^b", "flags": "i" }])),
+            step(
+                "excluding",
+                json!([{ "chain": [{ "name": "silent", "args": ["c"] }] }])
+            ),
+            step("expectNonEmpty", json!([])),
+            step("expectAllExcluded", json!([])),
+        ]))
+        .unwrap();
+        assert_eq!(
+            r.steps,
+            vec![
+                RuleStep::Dialect("known".to_string()),
+                RuleStep::Should,
+                RuleStep::Dialect("known".to_string()),
+                RuleStep::That
+            ]
+        );
+        let excluded: Vec<(String, bool)> = r
+            .exclusions
+            .iter()
+            .map(|(e, silent)| match e {
+                Exclusion::Text(text) => (text.clone(), *silent),
+                Exclusion::Pattern { display, .. } => (display.clone(), *silent),
+            })
+            .collect();
+        let written = [("a", false), ("/^b/i", false), ("c", true)];
+        assert_eq!(excluded, written.map(|(e, silent)| (e.to_string(), silent)));
+        assert_eq!((r.expect_empty, r.expect_all_excluded), (Some(false), true));
+    }
+
+    /// What the shared reader does not read is refused by name: an unknown step (by the dialect), a
+    /// `null` where a plan leaves a value out (ADR-027 clause 4), an unknown `rule()` field, what is
+    /// neither a text nor a pattern in `excluding()`, a step with no name.
+    #[test]
+    fn what_the_shared_reader_does_not_read_is_refused_by_name() {
+        let refused = |steps: Value| read(steps).unwrap_err();
+        assert!(refused(json!([step("unknown", json!([]))])).contains("`unknown()`"));
+        assert!(refused(json!([step("because", json!([null]))])).contains("null"));
+        // A dialect's own step given `null` is refused before the dialect reads it.
+        assert!(refused(json!([step("known", json!([null]))])).contains("null"));
+        assert!(refused(json!([step("rule", json!([{ "id": null }]))])).contains("null"));
+        assert!(refused(json!([step("rule", json!([{ "owner": "x" }]))])).contains("`owner`"));
+        for given in [
+            json!(5),
+            json!({ "chain": [{ "name": "files", "args": ["a"] }] }),
+        ] {
+            let said = refused(json!([step("excluding", json!([given]))]));
+            assert!(said.contains("texts and patterns"), "{said}");
+        }
+        // No flags is not "no flag": a plan writes them, so the reader guesses none.
+        assert!(
+            refused(json!([step("excluding", json!([{ "regex": "a" }]))])).contains("not text")
+        );
+        // Python's own group, and its verbose flag: another pattern's, or none (bug 0865).
+        for (source, flags, why) in [
+            ("(?P<x>a)", "", " is not read by the native engine: "),
+            ("a", "x", ": ECMAScript has no flag `x`"),
+        ] {
+            let said = refused(json!([step(
+                "excluding",
+                json!([{ "regex": source, "flags": flags }])
+            )]));
+            assert!(
+                said.starts_with(&format!("pattern /{source}/{flags}{why}")),
+                "{said}"
+            );
+        }
+        assert!(refused(json!([{ "args": [] }])).contains("no name"));
+        assert!(refused(json!([step("because", json!([]))])).contains("without a reason"));
+    }
 
     #[test]
     fn a_predicate_is_asked_about_what_was_kept_and_admits_what_it_holds_for() {
@@ -258,6 +716,18 @@ mod tests {
             (&json!(true), &json!(2), &json!(false), &json!(true))
         );
         assert_eq!(a["findings"][0]["rule"], "r", "{a}");
+        // What a receipt has none of is left out, so no other dialect's answer changes.
+        assert!(a.get("undecided").is_none() && a.get("deadGlob").is_none());
+        let evidence = Evidence {
+            undecided: 2,
+            dead_glob: Some("`x/**` matches no file".into()),
+            ..Evidence::default()
+        };
+        let a = receipt_answer(&CollectResult::new(Vec::new(), evidence));
+        assert_eq!(
+            (&a["undecided"], &a["deadGlob"]),
+            (&json!(2), &json!("`x/**` matches no file"))
+        );
         assert_eq!(
             receipt_answer(&CollectResult::bare(Vec::new()))["examined"],
             0,

@@ -1,0 +1,1 @@
+x = "\N{BAMUM LETTER PHASE-B NGGOM}"

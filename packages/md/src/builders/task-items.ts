@@ -47,6 +47,6 @@ nativeSteps(TaskItemRuleBuilder)
  * Entry point: build rules over the corpus's boxes. Declare each box mark beyond GFM's in `marks`,
  * open, done or unjudged: `taskItems(c, { marks: { '~': 'open', '?': 'unjudged' } })`.
  */
-export function taskItems(corpus: Corpus, options: TaskItemOptions = {}): TaskItemRuleBuilder {
+export function taskItems(corpus: Corpus, options?: TaskItemOptions): TaskItemRuleBuilder {
   return new TaskItemRuleBuilder(corpus, options)
 }

@@ -1,6 +1,7 @@
 //! A loaded document as the rules here read it, and eess-md's field readers over it:
 //! `readFields`, `unreadFields`, `resolveField` and `fieldVerdict` (`model/field-*.ts`).
 use crate::num::usize_of;
+use eess_kernel::words::Words;
 use markdown::mdast::Node;
 use serde_json::Value;
 
@@ -250,6 +251,8 @@ pub struct FieldSpec {
     cut: Cut,
     /// `split`: the caller's own function, called back on each cut value (`host.rs`).
     split: Option<std::rc::Rc<crate::host::HostCall>>,
+    /// The words its causes are said in: the rule's.
+    words: Words,
     scan_forms: Scan,
     scan_missing: Scan,
     scan_structured: Scan,
@@ -378,6 +381,7 @@ impl FieldSpec {
             whole: Region::Whole,
             cut,
             split: None,
+            words: Words::default(),
             scan_forms: Scan::new(&labels, forms),
             scan_missing: Scan::new(&labels, &missing),
             scan_structured: Scan::new(&labels, &STRUCTURED),
@@ -420,6 +424,7 @@ impl FieldSpec {
             whole: Region::Whole,
             cut,
             split: None,
+            words: Words::default(),
             scan_forms: Scan::new(&labels, forms),
             scan_missing: Scan::new(&labels, &missing),
             scan_structured: Scan::new(&labels, &STRUCTURED),
@@ -447,6 +452,17 @@ impl FieldSpec {
     pub fn with_split(mut self, split: Option<std::rc::Rc<crate::host::HostCall>>) -> Self {
         self.split = split;
         self
+    }
+
+    /// The field as a rule written in `words` declares it.
+    pub fn with_words(mut self, words: &Words) -> Self {
+        self.words = words.clone();
+        self
+    }
+
+    /// The words of the rule that declares the field.
+    pub fn words(&self) -> &Words {
+        &self.words
     }
 
     /// `readFields(doc, options, setAside)`: each occurrence's cut value and the values `split`
@@ -704,8 +720,10 @@ impl FieldSpec {
                 self.label, outside.line
             ),
             None => format!(
-                "{} at line {} is outside the header (region: 'header'); move it into the header, or drop the region",
-                self.label, outside.line
+                "{} at line {} is outside the header ({}); move it into the header, or drop the region",
+                self.label,
+                outside.line,
+                self.words.option("region", &self.words.text("header"))
             ),
         };
         Some(one(cause(

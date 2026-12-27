@@ -25,6 +25,10 @@
 //!   {"op":"run","run",…}                   the end of a run: a command line's `check` or `checkAll`
 //!                                          over the receipts its rules answered (finding 5956,
 //!                                          `kernel/run.rs`), and eess-ts's other commands' (5988)
+//!   {"op":"derived","derived":{"at","torn","seen"}}
+//!                                          whether what a host derived from the disk itself still
+//!                                          holds, judged from the stamps it took by the door's rule
+//!                                          (`eess_kernel::derived`, bugs 0797 and 0832): `{"holds"}`
 //!   {"op":"hold","value"} / {"op":"release","held"}
 //!                                          a value sent once and named after as `{"$held": <id>}`
 //!                                          (a baseline, a diff filter: finding 5956's step 13,
@@ -85,6 +89,7 @@ use eess_kernel::terminal::{
     ChangedFilter, CheckOptions, KnownFilter, execute_check, execute_warn_receipt,
 };
 use eess_kernel::violation::{MemberWriter, Thrown, Writing};
+use eess_kernel::words::Words;
 use eess_kernel::{CollectResult, Invocation, Session, Violation};
 use serde_json::{Map, Value, json};
 
@@ -105,9 +110,16 @@ pub struct State {
 }
 
 impl State {
-    /// The run's session, writing nothing yet, in the request's working directory and with its
-    /// colour (`ansi.ts`: the environment, and whether the host's stdout is a terminal).
-    fn session(&mut self, run: &Invocation, request: &Map<String, Value>) -> &mut Session {
+    /// The run's session, writing nothing yet, in the request's working directory, with its colour
+    /// (`ansi.ts`: the environment, and whether the host's stdout is a terminal), and with the words of
+    /// the request's `host`: a handle keeps none of them for the request after it, which may be another
+    /// language's.
+    fn session(
+        &mut self,
+        run: &Invocation,
+        request: &Map<String, Value>,
+    ) -> Result<&mut Session, String> {
+        let words = Words::of_host(request.get("host"))?;
         let mut run = run.clone();
         run.stdout_is_terminal =
             request.get("stdoutIsTerminal").and_then(Value::as_bool) == Some(true);
@@ -122,7 +134,8 @@ impl State {
         session.take_raised();
         session.cwd = run.cwd;
         session.color = color;
-        session
+        session.words = words;
+        Ok(session)
     }
 }
 
@@ -146,6 +159,7 @@ pub fn answer(
             | "apply-fixes"
             | "call"
             | "run"
+            | "derived"
     ) {
         return None;
     }
@@ -181,9 +195,10 @@ fn answered(
     let line = match op {
         "rule" => rule(request, host),
         "apply-fixes" => apply_fixes(request, &run.cwd)?,
+        "derived" => eess_kernel::derived::answer(request, &run.cwd)?,
         "run" => {
             let mut reporting = state.reporting.take();
-            let session = state.session(run, request);
+            let session = state.session(run, request)?;
             let line = run::run(request, session, &mut reporting, host);
             state.reporting = reporting;
             // `explain`'s agent block can hold half of a surrogate pair alone (a group's title after
@@ -198,7 +213,7 @@ fn answered(
             line?
         }
         _ => {
-            let session = state.session(run, request);
+            let session = state.session(run, request)?;
             match op {
                 "call" => match call(request, receipt, session, host)? {
                     Called::Line(line) => line,
@@ -422,7 +437,7 @@ fn formatted(
 ) -> Result<Called, String> {
     use eess_kernel::format::{FormatOptions, format_violations, format_violations_plain_with};
     use eess_kernel::format_github::format_violations_github;
-    use eess_kernel::format_json::format_violations_json;
+    use eess_kernel::format_json::{Beside, format_violations_json};
     use eess_kernel::session::Suppression;
 
     let arg = |i: usize| arg_at(args, i);
@@ -459,8 +474,11 @@ fn formatted(
                 given,
                 text(1)?,
                 examined,
-                &untested,
-                &suppressed,
+                Beside {
+                    untested: &untested,
+                    suppressed: &suppressed,
+                    notes: session.notes(),
+                },
                 Some(&writer),
             )
         }
@@ -1064,8 +1082,9 @@ fn text(request: &Map<String, Value>, key: &str) -> Option<String> {
 }
 
 /// What a rule says about its filters (`ExecuteRuleContext`): `{"id"?, "reason"?, "suggestion"?,
-/// "docs"?, "describe"?, "exclusions": [{"text"} | {"regex", "flags"}…], "silent": [<index>…]}`.
-fn context_of(rule: &Value) -> Result<RuleContext, String> {
+/// "docs"?, "describe"?, "exclusions": [{"text"} | {"regex", "flags"}…], "silent": [<index>…]}`; what
+/// they find is said in the run's `words`.
+fn context_of(rule: &Value, words: &Words) -> Result<RuleContext, String> {
     let rule = rule.as_object().ok_or("a terminal with no rule")?;
     let mut exclusions = Vec::new();
     for x in rule
@@ -1078,7 +1097,7 @@ fn context_of(rule: &Value) -> Result<RuleContext, String> {
             (Some(Value::String(t)), _) => Exclusion::Text(t.clone()),
             (_, Some(Value::String(source))) => {
                 Exclusion::pattern(source, x.get("flags").and_then(Value::as_str).unwrap_or(""))
-                    .map_err(|e| format!("an exclusion pattern the kernel cannot read: {e}"))?
+                    .map_err(|e| format!("excluding(): {e}"))?
             }
             _ => {
                 return Err(format!(
@@ -1096,6 +1115,7 @@ fn context_of(rule: &Value) -> Result<RuleContext, String> {
         .filter_map(|i| usize::try_from(i).ok())
         .collect();
     Ok(RuleContext {
+        words: words.clone(),
         reason: text(rule, "reason"),
         describe: text(rule, "describe"),
         id: text(rule, "id"),
@@ -1579,11 +1599,11 @@ fn terminal(
         }
     };
     let given = given.given();
-    let ctx = context_of(request.get("rule").unwrap_or(&Value::Null))?;
+    let ctx = context_of(request.get("rule").unwrap_or(&Value::Null), &session.words)?;
     let sources = sources_of(request, &receipt.violations, host.as_deref_mut())?;
     let mut waivers = GivenWaivers {
         given: &sources,
-        disk: DiskWaivers::default(),
+        disk: DiskWaivers::in_folder(&session.cwd),
     };
     let format = format_of(request)?;
     let by_caller = |key: &str| request.get(key).is_some_and(|v| v["caller"] == true);
@@ -1796,7 +1816,20 @@ fn run_state(
             let (Some(rule_id), Some(file)) = (s["ruleId"].as_str(), s["file"].as_str()) else {
                 return Err(format!("a suppression that is not one: {s}"));
             };
-            session.record_comment_suppression(rule_id, file);
+            // What opened the waiver's comment, where it was not `//` (plan 0686, task 43).
+            let comment = match s.get("comment") {
+                None => eess_kernel::exclusion_comments::SLASHES,
+                Some(comment) => comment
+                    .as_str()
+                    .and_then(eess_kernel::words::comment_of)
+                    .ok_or_else(|| format!("a suppression whose comment is none: {s}"))?,
+            };
+            let line = s.get("line").map(|line| {
+                let line = line.as_u64().and_then(|line| u32::try_from(line).ok());
+                line.ok_or_else(|| format!("a suppression whose line is none: {s}"))
+            });
+            let line = line.transpose()?.unwrap_or_default();
+            session.record_comment_suppression_in(rule_id, file, (comment, line));
         }
     }
     for c in coverage_of(request.get("coverage"))? {
@@ -1814,7 +1847,7 @@ fn run_state(
     let suppressions: Vec<Value> = session
         .comment_suppressions()
         .iter()
-        .map(|s| json!({ "ruleId": s.rule_id, "file": s.file }))
+        .map(|s| json!(s))
         .collect();
     let untested: Vec<Value> = session
         .untested_rules()
@@ -2090,11 +2123,11 @@ fn terminal_rows(
     let mut host = host;
     let answered = columns_asked(request, host.as_deref_mut())?;
     let (columns, evidence) = asked_columns(request, &answered)?;
-    let ctx = context_of(request.get("rule").unwrap_or(&Value::Null))?;
+    let ctx = context_of(request.get("rule").unwrap_or(&Value::Null), &session.words)?;
     let sources = sources_of_files(request, columns.files(), host.as_deref_mut())?;
     let mut waivers = GivenWaivers {
         given: &sources,
-        disk: DiskWaivers::default(),
+        disk: DiskWaivers::in_folder(&session.cwd),
     };
     // As over the findings made: the format, then eess's own check options, read in that order.
     let format = format_of(request)?;
@@ -2188,6 +2221,7 @@ fn stamped_from(was: &Violation, is: &Violation) -> bool {
         docs,
         severity,
         bypass_filters,
+        to_line,
         // The keys a stamp adds are how the object is written, not what the finding says.
         keys: _,
         written,
@@ -2212,6 +2246,7 @@ fn stamped_from(was: &Violation, is: &Violation) -> bool {
         && stamped(&was.docs, docs)
         && *severity == was.severity
         && *bypass_filters == was.bypass_filters
+        && *to_line == was.to_line
         && *written == was.written
         && *fix == was.fix
 }
@@ -2219,6 +2254,44 @@ fn stamped_from(was: &Violation, is: &Violation) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A waiver of a finding whose file is a relative path is read from the request's `cwd`, wherever the
+    /// process stands: from its own folder, a rule would be waived by a file of the same name there. So
+    /// where the findings come as they are, and where they are asked for as columns.
+    #[test]
+    fn a_waiver_is_read_from_the_folder_the_request_names() {
+        let base = std::env::temp_dir().join(format!("eess-seam-waiver-{}", std::process::id()));
+        for (folder, text) in [
+            ("bare", "# A\n"),
+            ("waived", "<!-- eess-exclude r: why -->\n# A\n"),
+        ] {
+            std::fs::create_dir_all(base.join(folder)).unwrap();
+            std::fs::write(base.join(folder).join("a.md"), text).unwrap();
+        }
+        let evidence = json!({ "examined": 1 });
+        let finding =
+            json!({ "rule": "r", "element": "e", "file": "a.md", "line": 2, "message": "m" });
+        let columns = json!({ "n": 1, "rule": ["r"], "element": ["e"], "file": ["a.md"], "line": [2], "message": ["m"] });
+        for receipt in [
+            json!({ "violations": [finding], "evidence": evidence }),
+            json!({ "columns": { "n": 1 }, "ask": true, "evidence": evidence }),
+        ] {
+            for (folder, kept) in [("bare", 1), ("waived", 0)] {
+                let request = json!({
+                    "version": "eess-plan/1", "dialect": "eess", "op": "terminal", "terminal": "violations",
+                    "cwd": base.join(folder), "rule": { "id": "r" }, "receipt": receipt,
+                });
+                let mut host = |_: String| Ok(json!({ "columns": columns }).to_string());
+                let said = crate::Engine::new().judge_with(&request.to_string(), &mut host);
+                let said: Value = serde_json::from_str(&said).unwrap();
+                let said: Value =
+                    serde_json::from_str(said["stdout"].as_str().unwrap_or("null")).unwrap();
+                let left = said["result"]["violations"].as_array().map(Vec::len);
+                assert_eq!(left, Some(kept), "{folder}, {receipt}: {said}");
+            }
+        }
+        let _ = std::fs::remove_dir_all(&base);
+    }
 
     /// A request of [`MANY_BYTES`] or more naming the kernel's terminal near its start, whose
     /// findings are plain, is read straight ([`plain_terminal`]); a small one, one whose findings

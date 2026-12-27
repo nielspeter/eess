@@ -1,0 +1,1172 @@
+# Python dialect: `eess-py`
+
+Rules about Python code, written in Python, on PyPI as `eess-py`. In the making: what a rule says may still change.
+
+Start with the [README](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md): it takes you from nothing to a rule that fails, in `eess check` and in pytest. This page is what comes next: a set of rules to start from, and what each finds and does not see. What no step says, a function of your own does ([A rule of your own](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#a-rule-of-your-own)).
+
+The family's other dialects are written in Python too: a first rule of each is under [The other dialects, in Python](#the-other-dialects-in-python), and what Python does not take is under [What a Python host refuses](#what-a-python-host-refuses).
+
+## A set to start from
+
+```python
+# tools/eess/arch_rules.py
+from eess_py import calls, comments, except_handlers, files, functions, modules, modules_named, project, references, stdlib, variables
+
+p = project(".")
+app = "app/**"
+
+RULES = [
+    modules(p).that().reside_in(app).and_().do_not_reside_in("app/db.py")
+    .should().not_import(modules_named("sqlite3"))
+    .rule(id="one-driver", because="one module owns the database"),
+
+    modules(p).that().reside_in("app/domain/**")
+    .should().only_import(files("app/domain/**"), stdlib())
+    .rule(id="domain-alone", because="the domain is tested without a framework"),
+
+    modules(p).that().reside_in(app)
+    .should().be_free_of_cycles(ignoring="deferred-imports")
+    .rule(id="no-cycles", because="a cycle breaks on whichever module is imported first"),
+
+    references(p).that().reside_in(app).and_().do_not_reside_in("app/config.py")
+    .should().not_read("os.environ", "os.getenv")
+    .rule(id="one-config", because="settings are read and checked in one place"),
+
+    calls(p).that().reside_in(app)
+    .should().not_call("datetime.datetime.utcnow", "print")
+    .rule(id="banned-calls", because="utcnow() gives a time without its zone, and print() is not our log"),
+
+    except_handlers(p).that().reside_in(app).and_().catch_broadly()
+    .should().not_be_silent()
+    .rule(id="no-silent-handler", because="a swallowed error is found by a customer"),
+
+    except_handlers(p).that().reside_in("app/domain/**").and_().catch_broadly()
+    .should().not_exist()
+    .rule(id="no-broad-handler", because="the domain names the errors it has an answer to"),
+
+    functions(p).that().reside_in(app).and_().are_public()
+    .should().have_type_hints()
+    .rule(id="typed-functions", because="mypy checks no body whose function has no hint"),
+
+    variables(p).that().reside_in(app).and_().are_class_fields()
+    .should().have_type_hints()
+    .rule(id="typed-fields", because="a field without a hint is no field of a dataclass or a pydantic model"),
+
+    comments(p).that().reside_in(app).and_().are_type_ignores()
+    .should().have_a_reason()
+    .rule(id="ignores-say-why", because="the next reader must know when it can go"),
+]
+```
+
+Write your own folders and names in it, and take out the rules you do not want. The first run tells you what is left to settle, for a rule that would judge nothing fails:
+
+- a glob that matches no file, in `do_not_reside_in` too: you have no `app/config.py`, or no `app/domain/`;
+- nothing for the rule to look at, such as a project with no `# type: ignore`. End that rule's chain with `.expect_empty()`; when the first one comes, the rule fails and tells you to take it out again.
+
+A glob is read as eess-ts and eess-md read theirs, which is not always as `fnmatch` does: `[^_]*` is "a name that does not begin with an underscore", and `[!_]*` is not, for there `!` is one of the characters the name may begin with.
+
+```sh
+uv run eess check tools/eess/arch_rules.py
+```
+
+## Where the rules run
+
+In the environment your code runs in: eess-py looks up each import where that interpreter would. Install every package the project imports, the optional ones too, for a rule cannot tell what an uninstalled package is. `eess check` says under its summary which environment that was, which imports it holds nothing for, and which folders it left out.
+
+- A package a rule names and nothing installs fails the rule, and so does an import of a package that nothing installs: eess-py cannot tell whose it is. Install it. Where no environment that runs these rules has it (a driver for another platform, an optional backend), declare it: `.expect_missing("psycopg")`. See "Declaring a package missing" below.
+- That Python reads your files too, by its own grammar: `class Box[T = int]` is a syntax error for 3.12 and not for 3.13. The finding names the version, so run the rules by the Python the code is written for.
+- `PYTHONPATH` is not read, nor a path that a `conftest.py` adds. Name such a folder: `project(".", script_dirs=["scripts"])`.
+- What a build generates has to be there before the rules run.
+- Where a script or a coding agent edits and runs again within a second, set `PYTHONDONTWRITEBYTECODE=1`. Python can miss an edit that fast in a module it imports: a helper of the rule file, or the rule file itself under pytest.
+
+## Declaring a package missing
+
+`.expect_missing("MySQLdb")` says that no environment that runs these rules holds `MySQLdb`. It does two things. A target or a step of the rule may name it (`modules_named("MySQLdb")`) without the rule failing as one that names nothing. And an import of it, or of a module under it, in the modules the rule selects is judged by its name instead of being "not known":
+
+| the rule                                                          | `import MySQLdb`, declared                                                                                                                                                    |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `not_import(modules_named("MySQLdb"))`                            | found: the rule forbids it                                                                                                                                                    |
+| `not_import(modules_named("subprocess"))`, `not_import(stdlib())` | passes: it is neither                                                                                                                                                         |
+| `not_import(third_party())`                                       | found: what nothing holds and is no file of yours is somebody else's                                                                                                          |
+| `only_import(modules_named("MySQLdb", …))`                        | passes: the rule allows the name                                                                                                                                              |
+| `only_import(stdlib())`, `only_import(files("app/**"))`           | found: it is none of what the rule allows                                                                                                                                     |
+| `not_import(files("app/secret/**"))`                              | still not known: a file is what the rule forbids, and no name says where a file lies. Give the folder the module is imported from as a root, or forbid the module by its name |
+| `only_import(third_party())`                                      | still not known: allow the name too, `only_import(third_party(), modules_named("MySQLdb"))`                                                                                   |
+
+`from MySQLdb import cursors` is judged as `MySQLdb` and as `MySQLdb.cursors`. A rule that let an import by on a declaration says so beside its verdict, with a count, and in `--format json` on its entry in `rules` (`declaredMissing`).
+
+**What cannot be declared.** Only a name whose first part nothing holds. Not what a package that is installed gives as it runs (`six.moves.urllib`), and not a name a file of your project has: that file is missing only because its folder is no root.
+
+**A declaration that declares nothing is a finding of the rule itself**, which no `.warn()`, exclusion or baseline lowers, and it settles nothing while it stands:
+
+- it has **expired**: the name has a module now, or a folder of that name is on the path;
+- it is **stale**: no target, no step and no import of the modules selected is of the name;
+- it is **contradicted**: a file of the project bears the name (the finding names it);
+- it declares **what cannot be missing**: the name's first part is found.
+
+**Where one Python has the module and another does not**, the rule file is Python and may say so:
+
+```python
+import sys
+
+from eess_py import modules, project, stdlib
+
+rule = modules(project()).that().reside_in("app/**").should().not_import(stdlib())
+if sys.version_info < (3, 14):
+    rule = rule.expect_missing("annotationlib")
+rule.check()
+```
+
+Write the condition from what you know (a version, a platform), never from the fact itself: `if importlib.util.find_spec("MySQLdb") is None` declares the package missing exactly where it is missing, so the declaration can never expire and the rule can never tell an environment that was not installed from one that is meant to lack it.
+
+## What eess-py judges
+
+Your project as its source is written. What a name is, and which module an import names, are read from the statements of your files: an import, an assignment, a definition, `__all__`, a module's `__getattr__`. Nothing is run. So code that changes itself while it runs is passed over, with no finding and no word of doubt, as eess-ts passes over the same in TypeScript ([ADR-026](https://github.com/NielsPeter/eess/blob/main/adr/026-eess-py-reads-its-environment-from-the-interpreter.md), clause 7):
+
+```python
+# app/plugins/__init__.py
+globals()["__package__"] = "app.core"  # not seen: the relative imports below are read from `app.plugins`
+from . import loader
+```
+
+```python
+# app/compat.py
+import json
+import sys
+
+sys.modules["app.fastjson"] = json  # not seen: to a rule, `import app.fastjson` names a module that nothing holds
+```
+
+```python
+# app/loader.py
+import importlib
+
+
+def load(name):
+    return importlib.import_module(name)  # not seen: no import, whatever `name` is
+
+
+importlib.import_module("app.core.loader", None)  # an import of `app.core.loader`: the name is written out
+```
+
+`requests.packages.urllib3` is of the second kind: `requests` registers `urllib3` under that name as it loads. The registration is not seen, so a rule about `urllib3` does not find `from requests.packages import urllib3`. It does not pass either: to eess-py that import names what no file holds, and the rule fails with "not known" until the import is written `import urllib3`.
+
+The same holds for a name that a module gives itself by `globals()`, `setattr` or `exec`, for a name that one module sets on another (`pkg.util = 1`), and for a package that changes its own `__path__`. Of `__path__` two forms are read, the ones Python documents for a package spread over several folders: `__path__ = pkgutil.extend_path(__path__, __name__)` and `pkg_resources.declare_namespace(__name__)`.
+
+Two things follow:
+
+- A rule that names what a module makes only as it runs (`.not_call("app.registry.made_by_globals")`) finds no such name in the source, and fails as a rule that names nothing does. Where that is meant, say so: `.expect_missing("app.registry.made_by_globals")`.
+- A rule against cycles reads the imports that are written. It does not say whether Python gets through loading the project.
+
+An import by a name that is written out is an import: `__import__("app.db", globals(), locals(), [], 0)` and `importlib.import_module(".db", "app")` import `app.db`, and `__import__("app", fromlist=["db"])` is read as `from app import db`, for Python loads `app.db` for it. Where the name is written and the rest is not (`importlib.import_module(".db", package)`, a `fromlist` that is a variable, a `level` other than `0`), which module it is is not known, and the rule fails.
+
+What is still said, as a finding that nothing waives, is what is missing or left open by the source itself: a package that is not installed, a file that does not parse, a name bound in a `try` and again in its `except`, an `__all__` that is put together, two roots that hold a module of one name, and a name that comes from a module of your own that is not read (one that does not parse, or is not UTF-8), by an import of the name or by a `*` import. One thing is not followed there: a `*` import of a module that is not read is not taken to give `__package__`, though an `__all__` that nobody could read may list it, so the relative imports after it are read from the module's own package. The unread file fails the rules itself.
+
+A rule that a project can switch on to flag such code, so that it is seen where it is not wanted, is planned for after the first release.
+
+## What each rule finds
+
+In the examples a finding stands on each line marked `found`, and on no other. A line marked `not seen` does what the rule forbids, and passes.
+
+What holds for all of them: a name is followed through its imports, through `as` and an assignment, and through the project's own modules. A name that is given what `importlib.import_module` or `__import__` returns, with the module's name written out, is the module, as `import m as k` binds it: after `k = importlib.import_module("os")`, `k.getenv()` is `os.getenv`. Which function the call is of is asked as for an import, through `as` and an assignment (`load = importlib.import_module`, then `k = load("os")`). It is not followed through what an object, a list or a dict holds, through a parameter, through what any other call returns, or through a text: a module that a function of yours returns, one stored on an object, and one passed as an argument are not seen. What is taken of such a call in the call's own expression is a name of the module too, where it is called or read: `__import__("os").system()` is `os.system`, `importlib.import_module("os").getenv()` is `os.getenv`, and a decorator written so with no call of its own (`@__import__("functools").cache`) is a call of `functools.cache`. For `have_decorator`, what an `except` clause names, a class's bases and the call that gives a variable its value it is no name, as before: of the first two the rule says so and fails, and the other two are read as any expression is. Where the call writes the module's name and not the rest (the package of a relative name that is no text, a `level`, a `fromlist` that is no list of names), what is taken of it is not known and the rule fails, as a rule of imports does for the same call: whatever is taken, `k.__file__` too. Such a name read with nothing taken of it (`print(k)`) fails a rule that forbids a module, for which module it is is what that rule asks, and is nothing to a rule that forbids no module. `__import__("os", fromlist=names)`, of a name with no dot, is `os` whatever the list holds. A call given a name that is computed (`import_module(name)`) says no module, and is nothing. Three forms that no project we read has are not seen, and pass: a rule of imports over `__import__("os")` beside such a `*` import ([bug 1058](../work/bugs/1058-a-rule-of-imports-passes-over-a-call-that-imports-by-name-beside-a-star-import.md)), what is taken of `(k := importlib.import_module("m"))` in the same expression ([bug 1060](../work/bugs/1060-what-is-taken-of-a-named-expression-that-imports-by-name-passes.md)), and the annotation `__import__("typing").Any` under `refuse_any` ([bug 1061](../work/bugs/1061-an-annotation-taken-of-a-call-that-imports-typing-is-not-read-as-any.md)). Where a `*` import that eess-py does not read through (of a module of the standard library, of one that is not installed, of one whose `__all__` is put together) may bind `__import__` or `import_module` to something else, a rule that forbids what would be taken of that module fails too and says so, as for any builtin that is called in such a file. These are the common forms, not every one.
+
+### `one-driver`
+
+Who may import what.
+
+```python
+# app/api.py
+import sqlite3  # found
+from sqlite3 import connect  # found
+import importlib
+
+importlib.import_module("sqlite3")  # found
+name = "sqlite3"
+importlib.import_module(name)  # not seen: the name is computed
+
+
+def lazily():
+    import sqlite3  # found
+
+
+import importlib.resources
+import sys
+
+importlib.resources.files("sqlite3")  # not seen
+sys.modules["sqlite3"]  # not seen
+getattr(importlib, "import_module")("sqlite3")  # not seen
+exec("import sqlite3")  # not seen
+```
+
+```python
+# app/through.py
+from app.db import sqlite3  # not seen
+```
+
+```python
+# app/db.py
+import sqlite3
+```
+
+What `app/through.py` does is why a driver is best kept behind functions: a rule about `sqlite3` sees who imports it, not who is handed it.
+
+### `domain-alone`
+
+What a folder may import, and nothing else. A package that no environment holds is found too: what it is, is not known.
+
+```python
+# app/domain/order.py
+import decimal
+from app.domain import money
+from app import api  # found
+import pytest  # found
+```
+
+```python
+# app/domain/money.py
+import urllib
+
+urllib.request.urlopen("http://localhost")  # not seen: `urllib.request` is never imported here
+```
+
+```python
+# app/api.py
+```
+
+### `no-cycles`
+
+Each import on a cycle is found. One under `if TYPE_CHECKING:` never runs and is left out, and `ignoring="deferred-imports"` leaves out those made inside a function, one that is called while the module loads among them.
+
+A read of a name through an import counts as an import of what it reads, made where the read stands: `import app.stock.items` asks nothing of a package that is still running, and `app.stock.items` asks it for the name. What the import that gives the name has loaded adds nothing, nor does what any other has that always ran before the read: one above it, in the same block or in one around that. One under an `if` or in a `try` counts for what stands in there with it, and not for what comes after, but for the `else` of that `try`. A read inside a function is found whether or not anything calls the function, as an import there is, and the same option leaves out both. It is found also where the import beside it is not: in a function of `app/stock/orders.py`, `import app.stock.items` asks nothing of `app.stock`, and `app.stock.items` read there does. Python loads that, and finds the name by the time the function is called.
+
+```python
+# app/orders.py
+from app import customers  # found
+```
+
+```python
+# app/customers.py
+import typing
+
+if typing.TYPE_CHECKING:
+    from app import orders
+from app import orders  # found
+
+
+def later():
+    from app import orders
+```
+
+```python
+# app/stock/__init__.py
+from app.stock import prices  # found
+```
+
+```python
+# app/stock/prices.py
+import app.stock.items
+
+ITEMS = app.stock.items.ALL  # found: `app` has no `stock` until `app/stock/__init__.py` has run
+
+
+def later():
+    return app.stock.items.ALL
+```
+
+```python
+# app/stock/items.py
+ALL = []
+```
+
+### `one-config`
+
+Where a name may be read. To set or delete a part of it is to read it, as Python does. A function is found where it is taken, so handing it on is found once, and what is done with it is not.
+
+```python
+# app/api.py
+import os
+import posix
+from os import environ, getenv as read
+
+os.environ["HOME"]  # found
+read("HOME")  # found
+os.environ["HOME"] = "/"  # found
+get = os.getenv  # found
+get("HOME")  # found
+
+
+def settings(load=os.getenv):  # found
+    return load("HOME")  # not seen
+
+
+getattr(os, "getenv")("HOME")  # not seen
+posix.environ  # not seen: the same object by its second name
+```
+
+```python
+# app/config.py
+import os
+
+HOME = os.environ["HOME"]
+```
+
+### `banned-calls`
+
+What nobody may call, by the name of what is called and not of how the code writes it.
+
+```python
+# app/api.py
+import datetime
+from datetime import datetime as clock
+
+datetime.datetime.utcnow()  # found
+clock.utcnow()  # found
+now = clock.utcnow
+now()  # found
+print("started")  # found
+
+handler = {"now": clock.utcnow}
+handler["now"]()  # not seen
+(clock.utcnow if now else clock.now)()  # not seen
+
+
+class Job:
+    now = clock.utcnow
+
+    def run(self):
+        self.now()  # not seen
+
+
+sorted([], key=print)  # not seen
+```
+
+Name what a module or a class gives: `datetime.datetime.utcnow`, `uuid.UUID`. A method that an object has, such as `requests.Session.get`, fails the rule, for eess-py does not follow which class an object is of. Name the object instead, where a module binds it: `.not_call("app.http.session.get")`. A class that is compiled, such as `sqlite3.Cursor`, does not say what its objects have: a rule that names a method of it passes, whatever the code does.
+
+What a library hands on under a name of its own is not seen, whether it is installed or not: with `from datetime import datetime as Clock` in `somelib`, `somelib.Clock.utcnow()` passes ([the recorded verdict](https://github.com/NielsPeter/eess/blob/main/native/conformance/cases/py-rules/calls/rules.json), "imported from what is not there"). A name from a module of your own project that eess-py does not find is another matter: it fails the rule, and the finding says what to do, such as which folder to give in `script_dirs`.
+
+Three cases of that may surprise you:
+
+- Your project lies under `src/` and is not installed: every name from its own package. Install it, or give `script_dirs=["src"]`; either answers them all.
+- A library is not installed, and a file of yours has its name (`app/parsers/pydantic.py`, and no `pydantic`): eess-py cannot tell which of the two is meant. Install the library. The folder that the finding offers too helps only where your own file is the one meant.
+- `from .local_settings import *`, and that file is not there: every name the importing file does not bind itself may come from it, `len` and `int` among them. Generate the file before the rules run, or leave the importing file out with `.do_not_reside_in("app/settings.py")`.
+
+What eess-py finds and cannot read is covered too. A module of yours that does not parse, or is not UTF-8, fails the rules itself; once `ignore` leaves it out, or the rule selects other files only, a name that comes from that module is not judged, whatever the name is and whether an import names it or a `*` import takes it: the finding says that the module is not read. Correct the file, or run the rules on the Python that it is written for. Under a `*` import of such a module, a name that the importing file binds itself is not judged either, as under a `*` import of a module that binds the name: which of the two it is turns on the order of the statements, which eess-py does not read.
+
+A module of your own project that has no source is not: an extension module built in the project's tree (`app/_speedups.abi3.so`) is passed over as a library is. What it binds is not read, and a name taken from it passes.
+
+### `no-silent-handler`
+
+A broad `except` that raises nothing, calls nothing and does not use the exception it caught. Any call counts, for no name says which of them tells someone; so `log.error("failed")` passes, where eess-ts's `noSilentCatch()` asks for the exception in it.
+
+```python
+# app/api.py
+import contextlib
+import logging
+
+FAILED = 0
+errors = (ValueError, Exception)
+
+try:
+    ...
+except Exception:  # found
+    pass
+
+try:
+    ...
+except:  # found
+    FAILED += 1
+
+try:
+    ...
+except errors:  # found: what `errors` holds is not known
+    pass
+
+try:
+    ...
+except Exception as error:
+    logging.error("failed: %s", error)
+
+try:
+    ...
+except Exception:
+    dict()  # not seen
+
+
+class Site:
+    errors = Exception
+
+    def run(self):
+        try:
+            ...
+        except self.errors:  # not seen
+            pass
+
+
+with contextlib.suppress(Exception):  # not seen
+    ...
+```
+
+`contextlib.suppress` is a call, so ban it as one: `.not_call("contextlib.suppress")`. That bans `suppress(FileNotFoundError)` too.
+
+### `no-broad-handler`
+
+`.should().not_exist()` says that the filters select nothing, and names each thing they do select: here, no broad handler in the domain, silent or not. Every subject has it: `comments(p).that().reside_in("app/domain/**").and_().are_type_ignores().should().not_exist()` is "no `# type: ignore` in the domain". When there is none, the rule passes; so it does where the folder is not there at all, misspelt or gone (below). A glob that matches no file eess-py reads is also looked for in the folders the walk leaves out, a venv or `node_modules` among them, however it is written, and one of those that holds more than 500,000 entries is not read: the rule then fails and says so. A rule about what code does is cleared by a glob that matches files eess-py reads, narrowed by a filter that is no path, as `.are_type_ignores()` narrows `app/domain/**` here. A rule about a path that must stay gone (`reside_in("app/**/legacy.py")`) cannot be written beside such a folder yet: a second `reside_in` is looked for there too, and the rule fails until the folder is smaller.
+
+```python
+# app/domain/orders.py
+def total(lines):
+    try:
+        return sum(line.price for line in lines)
+    except Exception as error:  # found
+        raise ValueError("no total") from error
+
+
+def count(lines):
+    try:
+        return len(lines)
+    except TypeError:
+        return 0
+```
+
+```python
+# app/api.py
+try:
+    ...
+except Exception:  # not seen: the rule is about the domain
+    raise
+```
+
+`.expect_empty()` says the same with no condition, and fails with a count the day something is selected. `not_exist()` names each one, so a finding can be waived on its line.
+
+A rule like this cannot tell a folder that is gone from a folder whose name is misspelt: `reside_in("app/domian/**")` selects nothing and passes. Where the folder must exist, end the rule with `.expect_non_empty()`. eess-py fails the rule for what it can see is wrong: a glob that matches files the project's `ignore` or the walk leaves out, a folder's name without `/**`, a module's name (`app.domain`) where a path is read, `\` written for `/`, a path written from the working directory instead of the project's root, a leading `/`, and a filter that leaves out the very glob that selects (`reside_in(g).do_not_reside_in(g)`). Filters that leave nothing in another way, `do_not_reside_in("**")` among them, are not seen. The finding begins "This absence rule examined nothing because its selector … is broken", and `.expect_empty()` does not silence it.
+
+A name that names nothing (`call("os.sytem")`) fails the rule as anywhere. So does a file that does not parse, or a handler whose exception types eess-py cannot read: either might be what the rule forbids. With another condition beside it (`.and_should().not_be_silent()`) it is an ordinary rule again: selecting nothing is then reported, not passed.
+
+### `typed-functions`
+
+Every parameter and the return. `have_type_hints(ignore_star_args=True, ignore_init_return=True)` lets `*args`, `**kwargs` and the return of an `__init__` go.
+
+```python
+# app/api.py
+def half_done(name: str, age):  # found
+    ...
+
+
+def _private(name): ...
+
+
+class Service:
+    def run(self) -> None: ...
+
+    def stop(self): ...  # found
+
+
+double = lambda n: n * 2  # not seen
+```
+
+### `typed-fields`
+
+The fields of classes. Without `.are_class_fields()` the rule asks a hint of every name at the top of a module too. The members of an enumeration are not asked, unless its base is another package's (Django's `TextChoices`).
+
+```python
+# app/models.py
+import dataclasses
+
+
+@dataclasses.dataclass
+class Order:
+    id: int
+    lines = []  # found
+
+    def __init__(self):
+        self.total = 0  # not seen
+
+
+LIMIT = 10
+```
+
+pydantic's `model_config` wants `ClassVar[ConfigDict]`. attrs's `attr.ib(type=int)` takes no hint beside its `type`: write `x: int = attr.ib()`, or waive it.
+
+### `ignores-say-why`
+
+An ignore gives a reason when words are left once the codes are taken off. Whether the reason is good nobody can say: `# TODO` is one.
+
+```python
+# app/api.py
+one: int = "found"  # type: ignore
+two: int = "found"  # type: ignore[assignment]
+three: int = "3"  # type: ignore[assignment]  # the stub is wrong until 2.0
+four: int = "4"  # type: ignore  # TODO
+import os  # noqa
+# mypy: ignore-errors
+```
+
+`# noqa` and a comment that turns a checker off for a whole file are not read: only the ignores of mypy, pyright, ty and pyrefly on a line.
+
+## The other dialects, in Python
+
+A Python project needs only its own toolchain. Rules about its Markdown, its feature files and its class diagrams are written in Python and judged by the same native engine, with no Node ([ADR-027](https://github.com/NielsPeter/eess/blob/main/adr/027-every-host-language-writes-every-dialect.md)). Each dialect is a package of its own:
+
+| Rules about                    | Package              | Imported as          |
+| ------------------------------ | -------------------- | -------------------- |
+| Markdown                       | `eess-md`            | `eess_md`            |
+| Gherkin's feature files        | `eess-gherkin`       | `eess_gherkin`       |
+| Mermaid's class diagrams       | `eess-mermaid`       | `eess_mermaid`       |
+| two of them against each other | `eess-crossvalidate` | `eess_crossvalidate` |
+
+Nothing here binds to code. There is no Python package for rules about TypeScript code, and from Python `eess-crossvalidate` holds Markdown to feature files and a table to its ER diagram, and no more: it holds no diagram or story to code, TypeScript's or Python's ([What a Python host refuses](#what-a-python-host-refuses)). Rules about Python code are eess-py's, above.
+
+Each package brings `eess`, whose command `eess check` judges the rules of every dialect, and with it `eess-binding`, the engine. `eess-crossvalidate` brings `eess-md` and `eess-gherkin` too. Each is on PyPI:
+
+```sh
+pip install eess-md eess-gherkin eess-mermaid eess-crossvalidate
+```
+
+A build that is newer than the last release is installed from its wheels. Every build makes the wheels of all seven packages together, so the folder that the [README's first section](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#1-install-it) fetches, `vendor/eess`, holds these four beside `eess-py`. Follow it to the line that adds a dependency, and name the dialects you want there. You do not need `eess-py` for them:
+
+```sh
+uv add --dev eess-md eess-gherkin eess-mermaid eess-crossvalidate
+```
+
+From a checkout of the repository, with Rust, maturin and uv, this builds the wheels of your own platform into a folder, which `find-links` then names:
+
+```sh
+python native/crates/eess-seam-python/wheels.py --profile binding-quick --only platform --only py --out vendor/eess
+```
+
+With uv, put `uv run` before each command below: `uv run eess check docs_rules.py`.
+
+A rule is written as in TypeScript, in Python's spelling: `haveTitle()` is `have_title()`, and an object of options is keyword arguments, `have_section("Enforcement", depth=2)`. Two conditions are joined by `and_should()`: a second one straight after the first, which TypeScript takes, is not there in Python. So the guides to [Markdown](/markdown), [Mermaid](/mermaid) and [cross-validation](/crossvalidate) say what each step judges. eess-gherkin has no guide yet: each of its steps says what it takes in its docstring, `help(eess_gherkin.ScenariosFilters)`.
+
+A rule file holds its rules in `RULES`, as eess-py's does. It may be kept anywhere, `tools/eess/` as well as the root; here each is in the root, to keep the commands short. Its paths and globs are read from the folder the command is run in, so run from the project's root. What a rule raises (`ArchRuleError`, `Refused`, `CannotJudge`) is imported from the dialect you installed, as from `eess`.
+
+### A project to try them on
+
+Two pages, a feature file and a class diagram. Each has something wrong with it, which a rule below finds and the page then mends. The first line of each file is a comment that says where it is kept. It is part of the file, so the line numbers in the reports count it.
+
+```markdown
+<!-- docs/guide.md -->
+
+# Guide
+
+Start with the [install notes](install.md), then read [how a payment is retried](retries.md).
+```
+
+```markdown
+<!-- docs/install.md -->
+
+Install it with `pip`.
+```
+
+```gherkin
+# specs/orders.feature
+Feature: Orders
+
+  Scenario: Place an order
+    Given a basket
+    When it is paid
+    Then an order is placed
+
+  Scenario: Place an order
+    Given a basket and a voucher
+    When it is paid
+    Then an order is placed at the lower price
+```
+
+```mermaid
+%% docs/shop.mmd
+classDiagram
+  class BaseRepository {
+    <<abstract>>
+    +save()
+  }
+  class OrderRepository {
+    <<repository>>
+  }
+  class CustomerRepository {
+    <<repository>>
+  }
+  BaseRepository <|-- OrderRepository
+```
+
+### Markdown: `eess_md`
+
+```python
+# docs_rules.py
+from eess_md import corpus, docs, links
+
+c = corpus(roots=["docs/**/*.md"])
+
+RULES = [
+    links(c).that().are_internal().should().resolve()
+    .rule(id="docs/links", because="a reader follows them", suggestion="correct the path, or write the page it names"),
+
+    docs(c).should().have_title()
+    .rule(id="docs/titles", because="the site's menu lists a page by its title", suggestion="begin the page with a `# ` heading"),
+]
+```
+
+```sh
+eess check docs_rules.py
+```
+
+```
+Architecture Violation [1 of 2]
+
+  Rule: docs/links — that are internal should resolve to an existing file
+
+  broken link: "retries.md" does not resolve to a file in the repo
+  docs/guide.md:5 — docs/guide.md → retries.md
+
+    2 |
+    3 | # Guide
+    4 |
+  > 5 | Start with the [install notes](install.md), then read [how a payment is retried](retries.md).
+    6 |
+  Why: a reader follows them
+  Fix: correct the path, or write the page it names
+
+Architecture Violation [2 of 2]
+
+  Rule: docs/titles — should have a title
+
+  no title: the document has no heading
+  docs/install.md:1 — docs/install.md
+
+  > 1 | <!-- docs/install.md -->
+    2 |
+    3 | Install it with `pip`.
+    4 |
+  Why: the site's menu lists a page by its title
+  Fix: begin the page with a `# ` heading
+
+✗ eess — 2 rules across 1 file · 2 of 2 rules failing · 2 violations (67ms)
+```
+
+A finding says the rule, what is wrong, and the file and the line. `Why:` is the rule's `because`, and `Fix:` its `suggestion`. The command exits 1. In the summary a file is a rule file: two rules of one rule file, over two pages.
+
+Mend both pages:
+
+```markdown
+<!-- docs/guide.md -->
+
+# Guide
+
+Start with the [install notes](install.md).
+```
+
+```markdown
+<!-- docs/install.md -->
+
+# Install
+
+Install it with `pip`.
+```
+
+```sh
+eess check docs_rules.py
+```
+
+```
+✓ eess — 2 rules across 1 file · 0 failing (74ms)
+```
+
+That line is all a run prints when every rule holds, and the command exits 0.
+
+### Gherkin: `eess_gherkin`
+
+```python
+# spec_rules.py
+from eess_gherkin import features, scenarios
+
+specs = features(roots=["specs/**/*.feature"])
+
+RULES = [
+    scenarios(specs).should().have_unique_titles()
+    .rule(id="specs/unique-titles", because="a test cites a scenario by its title", suggestion="give each scenario a title of its own"),
+]
+```
+
+```sh
+eess check spec_rules.py
+```
+
+```
+Architecture Violation [1 of 2]
+
+  Rule: specs/unique-titles — should be unique by title
+
+  specs/orders.feature › Place an order has the same title as 1 other: specs/orders.feature:9; titles must be unique within a feature file, or a citation of one is ambiguous
+  specs/orders.feature:4 — specs/orders.feature:4 › Place an order
+  Why: a test cites a scenario by its title
+  Fix: give each scenario a title of its own
+
+…
+✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 2 violations (16ms)
+```
+
+Each of the two scenarios is a finding, so the second, cut here, names line 9. `have_tag()` and `reside_in_feature_file()` select scenarios, and `satisfy()` takes a predicate or a condition of your own.
+
+Give the second scenario a title of its own:
+
+```gherkin
+# specs/orders.feature
+Feature: Orders
+
+  Scenario: Place an order
+    Given a basket
+    When it is paid
+    Then an order is placed
+
+  Scenario: Place an order with a voucher
+    Given a basket and a voucher
+    When it is paid
+    Then an order is placed at the lower price
+```
+
+```sh
+eess check spec_rules.py
+```
+
+```
+✓ eess — 1 rule across 1 file · 0 failing (11ms)
+```
+
+### Mermaid: `eess_mermaid`
+
+```python
+# diagram_rules.py
+from eess_mermaid import classes, diagram
+
+shop = diagram("docs/shop.mmd")
+
+RULES = [
+    classes(shop).that().have_stereotype("repository").should().extend("BaseRepository")
+    .rule(id="diagram/repositories", because="what every repository does is drawn once",
+          suggestion="draw `BaseRepository <|--` to the class"),
+]
+```
+
+```sh
+eess check diagram_rules.py
+```
+
+```
+Architecture Violation [1 of 1]
+
+  Rule: diagram/repositories — that have stereotype <<repository>> should extend BaseRepository
+
+  CustomerRepository does not extend BaseRepository
+  docs/shop.mmd:10 — CustomerRepository
+
+     7 |   class OrderRepository {
+     8 |     <<repository>>
+     9 |   }
+  > 10 |   class CustomerRepository {
+    11 |     <<repository>>
+    12 |   }
+    13 |   BaseRepository <|-- OrderRepository
+  Why: what every repository does is drawn once
+  Fix: draw `BaseRepository <|--` to the class
+
+✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (11ms)
+```
+
+`diagram()` takes the path of a file or the text of a diagram. It is read by eess's own grammar of class diagrams, which the engine has: Mermaid's own parser is not asked ([What a Python host refuses](#what-a-python-host-refuses)).
+
+Draw the line the `Fix:` names:
+
+```mermaid
+%% docs/shop.mmd
+classDiagram
+  class BaseRepository {
+    <<abstract>>
+    +save()
+  }
+  class OrderRepository {
+    <<repository>>
+  }
+  class CustomerRepository {
+    <<repository>>
+  }
+  BaseRepository <|-- OrderRepository
+  BaseRepository <|-- CustomerRepository
+```
+
+```sh
+eess check diagram_rules.py
+```
+
+```
+✓ eess — 1 rule across 1 file · 0 failing (12ms)
+```
+
+### Two dialects against each other: `eess_crossvalidate`
+
+`eess_crossvalidate` judges two dialects against each other where it is called: `scenario_citations_resolve(corpus(…), features(…))` and `table_er_agree(corpus(…), table=…, entity=…)`. It makes no rule to hold in `RULES`, and `eess check` reads the `RULES` of a file. So the call goes in the rule file whose rules it belongs with, above them. Here that is `spec_rules.py`, and one more page cites a scenario:
+
+```markdown
+<!-- docs/checkout.md -->
+
+# Checkout
+
+An order is placed as `specs/orders.feature` "Pay for a basket" says.
+```
+
+```python
+# spec_rules.py
+from eess_crossvalidate import scenario_citations_resolve
+from eess_gherkin import features, scenarios
+from eess_md import corpus
+
+specs = features(roots=["specs/**/*.feature"])
+
+scenario_citations_resolve(corpus(roots=["docs/**/*.md"]), specs)
+
+RULES = [
+    scenarios(specs).should().have_unique_titles()
+    .rule(id="specs/unique-titles", because="a test cites a scenario by its title", suggestion="give each scenario a title of its own"),
+]
+```
+
+```sh
+eess check spec_rules.py
+```
+
+```
+Architecture Violation [1 of 2]
+
+  Rule: crossval/scenario-citations-resolve — markdown scenario citations should resolve against the feature set
+
+  cites 'Pay for a basket' in `specs/orders.feature` — no such scenario in that feature file
+  docs/checkout.md:5 — docs/checkout.md:5
+  Why: a renamed or deleted scenario must not silently orphan the story that cites it
+
+Architecture Violation [2 of 2]
+
+  Rule: eess: rule file
+
+  This rule file stopped at what is found above: nothing after that call ran, and no rule in its RULES was judged, so what they find is not in this report.
+  spec_rules.py:8 — spec_rules.py
+  Fix: Clear what is found above, then run again to see the rest of this file. To have its rules judged whatever else is found: hold each in `RULES = [rule1, rule2]` and leave out its `.check()`, for `eess check` judges what RULES holds. A preset is judged where it is called, so call it in a test of its own, or in another rule file.
+
+✗ eess — 0 rules across 1 file · 1 of 0 rules failing · 2 violations (90ms)
+```
+
+The call raises what it finds, so the file stops there. Its own rules are not judged in that run: one citation that does not resolve hides what `specs/unique-titles` would find, until the citation is mended. What the second finding's `Fix:` says of "another rule file" holds only for one that has rules of its own (below).
+
+The summary counts rules, and a finding of the rule file itself is counted as failing and is no rule. That is how "1 of 0 rules failing" comes about, and with more rule files the first number can pass the second ([bug 0200](https://github.com/NielsPeter/eess/blob/main/work/bugs/0200-a-failing-rule-file-reports-one-of-zero-rules.md), [bug 0781](https://github.com/NielsPeter/eess/blob/main/work/bugs/0781-a-run-whose-rule-file-did-not-load-says-1-of-0-rules-failing.md)).
+
+Cite the scenario by the title it has:
+
+```markdown
+<!-- docs/checkout.md -->
+
+# Checkout
+
+An order is placed as `specs/orders.feature` "Place an order" says.
+```
+
+```sh
+eess check spec_rules.py
+```
+
+```
+✓ eess — 1 rule across 1 file · 0 failing (85ms)
+```
+
+The summary counts the file's one rule and says nothing of the call, though the call judged. A call that examines nothing does not pass in silence: it fails, as a rule does. A file that holds the call and no `RULES` is refused, whatever the call found: `eess check` says it "defines no RULES" ([bug 1050](https://github.com/NielsPeter/eess/blob/main/work/bugs/1050-eess-check-refuses-a-rule-file-that-holds-only-a-call-that-judged.md)). Where a call is all there is, run it in a test, or as a script:
+
+````markdown
+<!-- docs/order.md -->
+
+# Order
+
+## Properties
+
+| Name  | Type   |
+| ----- | ------ |
+| total | string |
+
+```mermaid
+erDiagram
+  ORDER {
+    decimal total
+  }
+```
+````
+
+```python
+# check_order.py
+from eess_crossvalidate import MdDocument, table_er_agree
+from eess_md import corpus, pattern
+
+
+def entity(document: MdDocument) -> str | None:
+    return "ORDER" if document.rel_path == "docs/order.md" else None
+
+
+table_er_agree(
+    corpus(roots=["docs/**/*.md"]),
+    table={"section": pattern("^Properties$"), "name": pattern("^Name$"), "type": pattern("^Type$")},
+    entity=entity,
+)
+```
+
+```sh
+python check_order.py
+```
+
+```
+…
+eess.ArchRuleError: Architecture Violation [1 of 1]
+
+  Rule: crossval/table-er-agree — entity property tables and their erDiagram should agree
+
+  type of 'total' disagrees: table says 'string', erDiagram says 'decimal'
+  docs/order.md:11 — docs/order.md
+  Why: the two representations must state the same type
+```
+
+Write the type the diagram has:
+
+````markdown
+<!-- docs/order.md -->
+
+# Order
+
+## Properties
+
+| Name  | Type    |
+| ----- | ------- |
+| total | decimal |
+
+```mermaid
+erDiagram
+  ORDER {
+    decimal total
+  }
+```
+````
+
+```sh
+python check_order.py
+```
+
+A script of a call prints nothing where the call finds nothing, and exits 0.
+
+A function of yours that one takes is asked as it judges: `entity=` of each document, an `MdDocument`, whole, answering the entity's name or `None`; `extract=` of each line of prose, answering a list of `{"path": …, "title": …}`. Whatever such a function raises, `CannotJudge` too, and an answer of another kind refuse the call by name (`author-function-raised`, `cannot-judge-not-taken`, `author-function-answered-no-data`): no document or line is passed over for it. A citation has its `path` and, where it names a scenario, its `title`, and no other key; TypeScript takes one with more.
+
+`report="return"` hands the findings back and raises nothing, and `report="warn"` warns of them. What is handed back is yours to act on: `eess check` does not see it.
+
+### Several files, pytest, and `.check()`
+
+`eess check` takes several rule files, of any dialects, and ends them as one run with one summary:
+
+```sh
+eess check docs_rules.py spec_rules.py diagram_rules.py
+```
+
+```
+✓ eess — 4 rules across 3 files · 0 failing (94ms)
+```
+
+In pytest, `rules_test()` makes one test of each rule, named by its id. Every dialect has it:
+
+```python
+# test_docs_rules.py
+from docs_rules import RULES
+
+from eess_md import rules_test
+
+test_docs = rules_test(RULES)
+```
+
+```sh
+python -m pytest -v test_docs_rules.py
+```
+
+```
+…
+test_docs_rules.py::test_docs[docs/links] PASSED                         [ 50%]
+test_docs_rules.py::test_docs[docs/titles] PASSED                        [100%]
+
+============================== 2 passed in 0.11s ===============================
+```
+
+A test that fails prints the report that `eess check` prints of its rule.
+
+A rule judges itself where `.check()` is called on it:
+
+```python
+# check_titles.py
+from eess_md import corpus, docs
+
+docs(corpus(roots=["docs/**/*.md"])).should().have_title().check()
+```
+
+```sh
+python check_titles.py
+```
+
+It prints nothing where the rule holds. Where it does not, `.check()` raises `ArchRuleError`, an `AssertionError`, with the same report, as `table_er_agree()` did above; a rule that was given no id is named there by what it says. `.warn()` says the same as an `ArchWarning` and goes on, and `.violations()` hands the findings back.
+
+### A rule over what already breaks it
+
+A rule that a project already breaks is turned on with a baseline: what the rule finds today is written to a file once, and from then on a run passes on those findings and fails on a new one. Two commands do it, for the rules of every dialect, eess-py's among them:
+
+```markdown
+<!-- docs/legacy.md -->
+
+# Legacy
+
+See [the old notes](old-notes.md) and [the plan](plan.md).
+```
+
+```python
+# legacy_rules.py
+from eess_md import corpus, links
+
+RULES = [
+    links(corpus(roots=["docs/**/*.md"])).should().resolve()
+    .rule(id="docs/links", because="a reader follows them"),
+]
+```
+
+```sh
+eess baseline legacy_rules.py --output docs-baseline.json
+```
+
+```
+Baseline created: 2 entries accepted (no previous baseline).
+Written to: docs-baseline.json
+```
+
+Commit the file. `--output` may be left out: the file is then `arch-baseline.json`. In the build, the run names it:
+
+```sh
+eess check legacy_rules.py --baseline docs-baseline.json
+```
+
+```
+✓ eess — 1 rule across 1 file · 0 failing · 2 held back by the baseline (58ms)
+```
+
+The summary says how many findings the baseline held back, so a green that rests on one names the number it rests on. A third broken link is new:
+
+```markdown
+<!-- docs/legacy.md -->
+
+# Legacy
+
+See [the old notes](old-notes.md) and [the plan](plan.md).
+
+And [the minutes](minutes.md).
+```
+
+```sh
+eess check legacy_rules.py --baseline docs-baseline.json
+```
+
+```
+Architecture Violation [1 of 1]
+
+  Rule: docs/links — should resolve to an existing file
+
+  broken link: "minutes.md" does not resolve to a file in the repo
+  docs/legacy.md:7 — docs/legacy.md → minutes.md
+…
+✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation · 2 held back by the baseline (58ms)
+```
+
+What a baseline is, and is not:
+
+- **A finding is known by its rule, its file and what it says**, as many times as the baseline holds it, and not by its line: code that moves within a file stays known. Many findings say the same (every bare `# type: ignore` of eess-py's `have_a_reason()` does), so one more of them in a file is new: the run then shows that file's findings of the text, and says how the count grew, for it cannot tell which of them is the new one. One mended and another added, of the same text in the same file, is the count the baseline holds, and passes.
+- **A file that is moved or renamed** has new findings where it is now, and the run fails on them. Write the baseline again; it says what it took in and what it dropped (`Baseline updated: 4 → 4 entries (+2, −2)`). When nothing of a baseline matches, the run says so and names the likely causes.
+- **A finding that was mended** stays in the file until the baseline is written again, and no run says so: read the `−` of the next `eess baseline`, and write it again as the count falls, or the mended finding may come back unseen.
+- **What cannot be judged is in no baseline.** A finding that says something is not known, a rule that examined nothing, a rule file that did not load: `eess baseline` leaves each out, lists it, and exits 1, and `eess check --baseline` fails on it as it does without one.
+- **A rule whose words change** (a filter added, a step taken out) is another rule to the baseline: the run says which, and that its findings are reported as new.
+- **A comment that waives a finding** still waives it: the baseline is asked about what the waivers left.
+- **The file is `eess`'s own.** eess-ts writes a baseline too, which knows a finding by its rule and its text alone; each command says so of the other's file and reads none of it.
+- **The count is on the summary line**, which the terminal's report has: `--format json` and GitHub's annotations show the findings left and no count.
+- **`.check()` takes no baseline yet**, so neither does a rule under pytest: keep a rule that is being adopted in a rule file of its own, run by `eess check --baseline`, until it holds. `diffAware()` is not offered.
+
+To leave out a few findings by name instead, a rule takes `.excluding()`: an element as a finding names it, after the `—` on the line of its file (`.excluding("docs/legacy.md → old-notes.md")`), or a `pattern()`. It cannot hide a rule: an exclusion that matches nothing is reported, and one that takes every finding of its rule fails the rule. In Markdown a comment on the line above a finding leaves that one out, and the run lists what comments left out: `<!-- eess-exclude docs/links: the page comes with the next release -->`. A feature file and a diagram have no such comment. A rule that is not to fail anything yet is run by `.warn()`, in a test.
+
+## What a Python host refuses
+
+What only Node can answer is refused by name, and the refusal fails the run: no other engine answers in its place, and no Node is started for it ([ADR-027](https://github.com/NielsPeter/eess/blob/main/adr/027-every-host-language-writes-every-dialect.md), clause 5). What Python does not have at all is not offered, so Python itself says that the name is not there.
+
+**Refused by name, where it is called.** Each raises `Refused` with the reason `rule-kind-not-ported`:
+
+- `mermaid_parser()` of `eess_mermaid`. It asks the npm package `mermaid`, which only Node runs.
+- The functions of `eess_crossvalidate` that bind a TypeScript project: `adr_citations_resolve()`, `cited_scenario_sites()`, `diagram_matches_code()`, `embedded_diagrams_match_code()`, `scenario_exemptions_current()`, `scenario_test_stats()`, `scenario_tests_resolve()` and `scenarios_covered()`. No rule file in Python names a project of eess-ts's.
+
+In `eess check` a refusal is a finding of the rule file, which then enforced nothing:
+
+```python
+# parser_rules.py
+from eess_md import code_blocks, corpus, parse_code_blocks
+from eess_mermaid import mermaid_parser
+
+parsed = parse_code_blocks(corpus(roots=["docs/**/*.md"]), language="mermaid", parser=mermaid_parser())
+
+RULES = [
+    code_blocks(parsed).should().parse()
+    .rule(id="docs/mermaid-parses", because="a diagram that does not parse is drawn as an error"),
+]
+```
+
+```sh
+eess check parser_rules.py
+```
+
+```
+Architecture Violation [1 of 1]
+
+  Rule: eess: rule file
+
+  mermaid_parser() is refused in this rule file, so it enforced nothing in this run: eess-native declined rule "mermaid_parser()" (rule-kind-not-ported): it asks the npm package `mermaid`, which only Node runs. A class diagram is read here by eess's own grammar: write `classes(diagram("docs/a.mmd"))`, or keep the rule that asks Mermaid itself in a rule file in TypeScript
+No other engine answers in its place.
+  parser_rules.py:5 — mermaid_parser()
+  Fix: Correct what the refusal names in this rule file: a rule eess cannot judge as written is refused, which no edit to the code it checks can clear.
+
+✗ eess — 0 rules across 1 file · 1 of 0 rules failing · 1 violation (82ms)
+```
+
+Called from a script or a test, it is the exception:
+
+```python
+# check_code.py
+from eess_crossvalidate import diagram_matches_code
+from eess_mermaid import diagram
+
+diagram_matches_code(diagram("docs/shop.mmd"), "tsconfig.json")
+```
+
+```sh
+python check_code.py
+```
+
+```
+…
+eess.Refused: eess-native declined rule "diagram_matches_code" (rule-kind-not-ported): it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript
+No other engine answers in its place.
+```
+
+**Not offered.** The name is not in the package, so Python raises its own `ImportError` or `AttributeError`, and `eess check` reports a rule file that could not be evaluated. The names below are TypeScript's, as its guides write them:
+
+- **eess-ts.** There is no `eess_ts`: rules about TypeScript code are written in TypeScript.
+- **`correspondence()`**, eess-crossvalidate's **`files()`** and a rule's **`select()`**: not in Python yet.
+- **Questions about a corpus or a finding**, which no rule is written with: eess-md's `resolveLink()`, `resolveFieldValue()`, `collectMentions()`, `collectTaskItems()`, `findState()`, `ledgerStats()` and `matchTableRows()`, and eess-crossvalidate's functions that count, such as `tableErStats()`. A function of your own is handed each element as a record, and `.violations()` says what a rule found.
+- **`.severity()`**: `.check()` and `.warn()` are the two.
+- **`diffAware()` and `withBaseline()`**: a baseline is the command line's, `eess baseline` and `eess check --baseline`; see [A rule over what already breaks it](#a-rule-over-what-already-breaks-it).
+- **What a preset is written with**: `dispatchRule()`, `finishPreset()`, `reportViolations()`, `collectResult()` and `mergeCollectResults()`. A preset of your own in Python is a function that returns its rules for `RULES`.
+- **The globs of a predicate written by hand**: `globAnyOf()`, `globNode()` and the option `globs`. A glob is given to a filter of eess's own.
+- **Two more options**: `signal`, which is JavaScript's `AbortSignal`, and `declarationSpelling`.
+
+**Refused as it is written.** An option you do not want is left out. `None` is no value for one, and the call raises a `TypeError` on its line: "`depth` is `None`, which is no value: leave it out, or give it one".
+
+**A function of yours that cannot judge.** In `eess_gherkin`, `eess_mermaid` and `eess_crossvalidate`, a predicate, a condition or a function of yours that raises `CannotJudge` refuses the rule by the name `cannot-judge-not-taken`: the engine has no finding to make of it there, so the function answers of every element, or a filter of eess's own leaves out what it cannot judge.
+
+**Another machine.** The engine is built for Linux (x64 or arm64, glibc 2.28 or later) and macOS (arm64). Anywhere else `eess-binding` installs without it, and every request is refused by the name `no-binary-for-this-platform`.

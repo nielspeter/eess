@@ -1031,8 +1031,9 @@ fn per_file(
     truncated: bool,
     loaded: Option<eess_kernel::Session>,
 ) -> Result<eess_kernel::cli::RuleFile, Fail> {
-    use crate::rule_file_findings::{Thrown, failure_or_violations, rule_file_truncated};
+    use crate::rule_file_findings::{EESS_TS, failure_or_violations};
     use eess_kernel::cli::RuleFile;
+    use eess_kernel::rule_file::{Filters, Met};
     let total = plans.rule_files.len() as f64;
     if let Some(loaded) = loaded {
         session.append(loaded);
@@ -1042,10 +1043,14 @@ fn per_file(
         .get(name)
         .or_else(|| plans.threw_at_import.get(name))
     {
-        let mut found = failure_or_violations(name, thrown, total);
-        if truncated && matches!(thrown, Thrown::RuleError { .. }) {
-            found.push(rule_file_truncated(name, total));
-        }
+        // A `check` says that the file stopped there: the kernel's composition of a load that
+        // threw, of a file that printed nothing a filter of this run would have read.
+        let found = if truncated {
+            let met = Met::at_first_line(name, total);
+            EESS_TS.load_threw(&met, thrown, false, &Filters::default())
+        } else {
+            failure_or_violations(name, thrown, total)
+        };
         return Ok(RuleFile::Failed(found));
     }
     let mut builders = Vec::new();

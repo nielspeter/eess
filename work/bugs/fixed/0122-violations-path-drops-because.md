@@ -15,6 +15,7 @@
 - **Origin:** self-found · architect and testing reviews of [0106](./0106-no-gate-requires-a-changeset.md)'s
   fix, which arrived at it independently
 - **Reported:** 2026-08-12
+- **PR:** #47 (from the board's row, 2026-12-23)
 
 ## Symptom
 

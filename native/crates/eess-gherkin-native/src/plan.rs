@@ -3,11 +3,14 @@
 //! judges, and the answers the seam gives for it: the evidenced receipt before the filters (the
 //! kernel's terminal filters and reports it) and what `.select()` admits. A step, option or value
 //! this crate does not read is refused by name; nothing is guessed.
-use serde_json::Value;
+use serde_json::{Map, Value};
 
-use crate::builder::{Excluded, ScenarioRule, Step};
+use crate::builder::{ScenarioRule, Step};
 use crate::load::{self, FeatureSet};
-use eess_kernel::recorded_rule::{Host, Stopped, receipt_answer, selection_answer, stopped_answer};
+use eess_kernel::jsre::why_refused;
+use eess_kernel::recorded_rule::{
+    Host, Stopped, asked_answer, described_answer, plan_answer, read_exclusion, selection_answer,
+};
 
 /// `features({ cwd, roots })` as a plan names it: its roots, and its `cwd` (absent: the run's).
 pub struct FeaturesCall {
@@ -93,27 +96,6 @@ fn metadata(arg: &Value) -> Result<Metadata, String> {
     Ok(m)
 }
 
-/// What `.excluding(…)` was given, one argument: a text, a pattern, or either in `silent()`.
-fn excluded(a: &Value) -> Result<(Excluded, bool), String> {
-    let (value, silent) = match a["chain"].as_array().map(Vec::as_slice) {
-        Some([s]) if s["name"] == "silent" => (&s["args"][0], true),
-        _ => (a, false),
-    };
-    let excluded = match value {
-        Value::String(t) => Excluded::Text(t.clone()),
-        v if v.get("regex").is_some() => match (v["regex"].as_str(), v["flags"].as_str()) {
-            (Some(source), Some(flags)) => Excluded::pattern(source, flags)?,
-            _ => {
-                return Err(format!(
-                    "excluding() was given a pattern that is not text: {v}"
-                ));
-            }
-        },
-        other => return Err(format!("excluding() was given {other}")),
-    };
-    Ok((excluded, silent))
-}
-
 /// The rule the steps after `scenarios(set)` write, read as `TerminalBuilder` and `RuleBuilder`
 /// keep it: `.because(r)` sets the reason; `.rule(m)` replaces the metadata and sets the reason
 /// when `m.because` is a non-empty text; `.should()` takes `m.because` as the reason when it is
@@ -168,7 +150,7 @@ pub fn read_steps(steps: &[Value]) -> Result<ScenarioRule, String> {
             "expectAllExcluded" => rule.expect_all_excluded = true,
             "excluding" => {
                 for a in step["args"].as_array().into_iter().flatten() {
-                    rule.exclusions.push(excluded(a)?);
+                    rule.exclusions.push(read_exclusion(a)?);
                 }
             }
             other => return Err(format!("the builder step `{other}()` is not read natively")),
@@ -196,27 +178,35 @@ pub fn read(chain: &[Value]) -> Result<(ScenarioRule, FeaturesCall), String> {
     Ok((read_steps(steps)?, call))
 }
 
-/// The seam's answer to `{"op": "rule", "plan": {"chain"}, "select"?}` in the working directory
-/// `from`, its hand-written functions called back on `host`: `{"judged": true, …}`, the evidenced
-/// receipt before the filters (`findings`, each the host's object with `keys`, and the evidence),
-/// or with `select`, the indices of the scenarios every predicate admits in the set's order and
-/// whether the set loaded nothing; `{"judged": false, "reason"}` for a rule it does not read; or
-/// `{"judged": false, "threw"}`, what a hand-written function threw.
-pub fn answer(plan: &Value, select: bool, from: &str, host: Option<&mut Host<'_>>) -> Value {
-    let mut host = host;
-    let mut judged = || -> Result<Value, Stopped> {
+/// The seam's answer to the `request` `{"op": "rule", "plan": {"chain"}, "select"?, "context"?,
+/// "host"?}` in the working directory `from`, its hand-written functions called back on `host`:
+/// `{"judged": true, …}`, the evidenced receipt before the filters (`findings`, each the host's
+/// object with `keys`, and the evidence), or with `context` the receipt and the rule as the
+/// kernel's `terminal` takes them ([`asked_answer`]), or with `select`, the indices of the
+/// scenarios every predicate admits in the set's order and whether the set loaded nothing;
+/// `{"judged": false, "reason"}` for a rule it does not read; or `{"judged": false, "threw"}`, what
+/// a hand-written function threw. What it says is in the words of the request's `host`.
+pub fn answer(
+    request: &Map<String, Value>,
+    select: bool,
+    from: &str,
+    mut host: Option<&mut Host<'_>>,
+) -> Value {
+    plan_answer(request, |plan, words| {
         let chain = plan["chain"]
             .as_array()
             .ok_or_else(|| Stopped::Refused("a plan with no chain".to_string()))?;
-        let (rule, call) = read(chain).map_err(Stopped::Refused)?;
+        let (rule, call) =
+            read(chain).map_err(|why| Stopped::Refused(why_refused(plan, &words, why)))?;
+        let rule = ScenarioRule { words, ..rule };
         let set = load_call(&call, from).map_err(Stopped::Refused)?;
         if select {
             let elements = rule.selected_with(&set, &mut host)?;
             return Ok(selection_answer(&elements, set.features.is_empty()));
         }
-        Ok(receipt_answer(&rule.evidenced(&set, &mut host)?))
-    };
-    judged().unwrap_or_else(stopped_answer)
+        let receipt = rule.evidenced(&set, &mut host)?;
+        Ok(asked_answer(request, &receipt, || rule.filtered_by()))
+    })
 }
 
 /// The seam's answer to `{"op": "rule", "plan": {"chain"}, "describe": true}`: `describeRule()` of
@@ -225,19 +215,19 @@ pub fn answer(plan: &Value, select: bool, from: &str, host: Option<&mut Host<'_>
 /// "imperative"?}}`; `{"judged": false, "reason"}` for a chain this crate does not read. It loads no
 /// feature set: stock's `describeRule()` reads none.
 pub fn describe_answer(plan: &Value) -> Value {
-    let Some(chain) = plan["chain"].as_array() else {
-        return stopped_answer(Stopped::Refused("a plan with no chain".to_string()));
-    };
-    match read(chain) {
-        Ok((rule, _)) => serde_json::json!({ "judged": true, "described": rule.describe() }),
-        Err(why) => stopped_answer(Stopped::Refused(why)),
-    }
+    described_answer(plan, |chain| read(chain).map(|(rule, _)| rule.describe()))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
+
+    /// [`super::answer`] of a request that says no more than its plan.
+    fn answer(plan: &Value, select: bool, from: &str, host: Option<&mut Host<'_>>) -> Value {
+        let request = Map::from_iter([("plan".to_owned(), plan.clone())]);
+        super::answer(&request, select, from, host)
+    }
 
     fn chain(steps: Value) -> Vec<Value> {
         let mut c = vec![

@@ -162,6 +162,7 @@ fn filters(case: &Value, session: &mut Session) -> Result<Value, Fail> {
         .map(|l| l.iter().filter_map(index).collect())
         .unwrap_or_default();
     let context = RuleContext {
+        words: eess_kernel::words::TYPESCRIPT,
         reason: text(&ctx["reason"]),
         describe: text(&ctx["describe"]),
         id: text(&ctx["id"]),
@@ -241,8 +242,7 @@ fn format(case: &Value, cwd: &str) -> Result<Value, Fail> {
                 &list,
                 reason,
                 case["examined"].as_i64(),
-                &[],
-                &[],
+                eess_kernel::format_json::Beside::default(),
                 None,
             ),
         }

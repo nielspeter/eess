@@ -1,0 +1,229 @@
+{
+  "steps": [
+    {
+      "class": "CodeBlockRuleBuilder",
+      "name": "resideInFile",
+      "kind": "filter"
+    },
+    {
+      "class": "CodeBlockRuleBuilder",
+      "name": "resideInFolder",
+      "kind": "filter"
+    },
+    {
+      "class": "CodeBlockRuleBuilder",
+      "name": "notExist",
+      "kind": "condition"
+    },
+    {
+      "class": "CodeBlockRuleBuilder",
+      "name": "parse",
+      "kind": "condition"
+    },
+    {
+      "class": "CorpusRuleBuilder",
+      "name": "notExist",
+      "kind": "condition"
+    },
+    {
+      "class": "DocsRuleBuilder",
+      "name": "resideInFolder",
+      "kind": "filter"
+    },
+    {
+      "class": "DocsRuleBuilder",
+      "name": "resideInFile",
+      "kind": "filter"
+    },
+    {
+      "class": "DocsRuleBuilder",
+      "name": "haveNameMatching",
+      "kind": "filter"
+    },
+    {
+      "class": "DocsRuleBuilder",
+      "name": "haveSection",
+      "kind": "dual"
+    },
+    {
+      "class": "DocsRuleBuilder",
+      "name": "haveField",
+      "kind": "dual"
+    },
+    {
+      "class": "DocsRuleBuilder",
+      "name": "haveTitle",
+      "kind": "dual"
+    },
+    {
+      "class": "DocsRuleBuilder",
+      "name": "haveTable",
+      "kind": "condition"
+    },
+    {
+      "class": "DocsRuleBuilder",
+      "name": "beUniqueBy",
+      "kind": "condition"
+    },
+    {
+      "class": "DocsRuleBuilder",
+      "name": "agreeWithFolder",
+      "kind": "condition"
+    },
+    {
+      "class": "DocsRuleBuilder",
+      "name": "agreeWithPath",
+      "kind": "condition"
+    },
+    {
+      "class": "LinkRuleBuilder",
+      "name": "areInternal",
+      "kind": "filter"
+    },
+    {
+      "class": "LinkRuleBuilder",
+      "name": "areExternal",
+      "kind": "filter"
+    },
+    {
+      "class": "LinkRuleBuilder",
+      "name": "areLabelled",
+      "kind": "filter"
+    },
+    {
+      "class": "LinkRuleBuilder",
+      "name": "areInSection",
+      "kind": "filter"
+    },
+    {
+      "class": "LinkRuleBuilder",
+      "name": "resolve",
+      "kind": "condition"
+    },
+    {
+      "class": "LinkRuleBuilder",
+      "name": "haveLiveTargets",
+      "kind": "filter"
+    },
+    {
+      "class": "LinkRuleBuilder",
+      "name": "beLinkedBack",
+      "kind": "condition"
+    },
+    {
+      "class": "MentionRuleBuilder",
+      "name": "resideInFile",
+      "kind": "filter"
+    },
+    {
+      "class": "MentionRuleBuilder",
+      "name": "resideInFolder",
+      "kind": "filter"
+    },
+    {
+      "class": "MentionRuleBuilder",
+      "name": "beLinked",
+      "kind": "condition"
+    },
+    {
+      "class": "MentionRuleBuilder",
+      "name": "appearInTheCitedFile",
+      "kind": "condition"
+    },
+    {
+      "class": "PointerRuleBuilder",
+      "name": "areLive",
+      "kind": "filter"
+    },
+    {
+      "class": "PointerRuleBuilder",
+      "name": "areFrozen",
+      "kind": "filter"
+    },
+    {
+      "class": "PointerRuleBuilder",
+      "name": "resolve",
+      "kind": "condition"
+    },
+    {
+      "class": "SectionRuleBuilder",
+      "name": "areNamed",
+      "kind": "filter"
+    },
+    {
+      "class": "SectionRuleBuilder",
+      "name": "areAtDepth",
+      "kind": "filter"
+    },
+    {
+      "class": "SectionRuleBuilder",
+      "name": "areInSection",
+      "kind": "filter"
+    },
+    {
+      "class": "SectionRuleBuilder",
+      "name": "haveSubsection",
+      "kind": "dual"
+    },
+    {
+      "class": "SectionRuleBuilder",
+      "name": "haveTable",
+      "kind": "condition"
+    },
+    {
+      "class": "SectionRuleBuilder",
+      "name": "haveContent",
+      "kind": "dual"
+    },
+    {
+      "class": "SectionRuleBuilder",
+      "name": "haveCodeBlock",
+      "kind": "dual"
+    },
+    {
+      "class": "SectionRuleBuilder",
+      "name": "haveListItem",
+      "kind": "dual"
+    },
+    {
+      "class": "SectionRuleBuilder",
+      "name": "haveLink",
+      "kind": "dual"
+    },
+    {
+      "class": "SectionRuleBuilder",
+      "name": "haveCodePointer",
+      "kind": "dual"
+    },
+    {
+      "class": "TaskItemRuleBuilder",
+      "name": "areOpen",
+      "kind": "filter"
+    },
+    {
+      "class": "TaskItemRuleBuilder",
+      "name": "areChecked",
+      "kind": "filter"
+    },
+    {
+      "class": "TaskItemRuleBuilder",
+      "name": "haveTextMatching",
+      "kind": "dual"
+    },
+    {
+      "class": "TermRuleBuilder",
+      "name": "resideInFile",
+      "kind": "filter"
+    },
+    {
+      "class": "TermRuleBuilder",
+      "name": "resolveAgainst",
+      "kind": "condition"
+    },
+    {
+      "class": "TermRuleBuilder",
+      "name": "beUniqueBy",
+      "kind": "condition"
+    }
+  ]
+}

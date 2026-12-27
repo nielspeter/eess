@@ -7,6 +7,7 @@ use serde_json::Value;
 use unicode_segmentation::UnicodeSegmentation;
 
 use eess_kernel::report::ReportMode;
+use eess_kernel::words::Words;
 
 use crate::ledger::{self, Ctx, Doc, DocLane, Grammar, Lane, Stats};
 use crate::ledger_findings::{self as kernel, Receipt, V};
@@ -78,7 +79,12 @@ fn listed(xs: &[&str]) -> String {
 }
 
 /// `resolveVocabulary`: `states` and `terminalStates` together, or neither (bug 0284).
-fn resolve_vocabulary(o: &Value, caller: &str) -> Result<(Vec<String>, Vec<String>), Refusal> {
+fn resolve_vocabulary(
+    o: &Value,
+    caller: &str,
+    words: &Words,
+) -> Result<(Vec<String>, Vec<String>), Refusal> {
+    let closing = words.step("terminalStates");
     let (states, terminal) = (given(o, "states"), given(o, "terminalStates"));
     match (states, terminal) {
         (None, None) => Ok((
@@ -90,23 +96,29 @@ fn resolve_vocabulary(o: &Value, caller: &str) -> Result<(Vec<String>, Vec<Strin
             strings(o, "terminalStates", &[])?,
         )),
         _ => {
-            let why = "The two declare one vocabulary — `states` lists every State: token, `terminalStates` the ones that mean closed — and a half takes the other from the defaults, which can leave a closing token outside the terminal set: its records are never treated as done, and their open boxes pass unchecked.";
+            let why = format!(
+                "The two declare one vocabulary — `states` lists every State: token, `{closing}` the ones that mean closed — and a half takes the other from the defaults, which can leave a closing token outside the terminal set: its records are never treated as done, and their open boxes pass unchecked."
+            );
             let remedy = if states.is_none() {
                 "Pass `states` too, as your full vocabulary: every State: token your records use, including these terminal ones.".to_string()
             } else {
                 format!(
-                    "Pass `terminalStates` too: the tokens in `states` that mean closed. To keep the defaults and add your own, extend both — states: [{}, …yours], terminalStates: [{}, …your closing ones].",
-                    listed(&DEFAULT_STATES),
-                    listed(&DEFAULT_TERMINAL_STATES)
+                    "Pass `{closing}` too: the tokens in `states` that mean closed. To keep the defaults and add your own, extend both — {}, {}.",
+                    words.option("states", &format!("[{}, …yours]", listed(&DEFAULT_STATES))),
+                    words.option(
+                        "terminalStates",
+                        &format!("[{}, …your closing ones]", listed(&DEFAULT_TERMINAL_STATES))
+                    )
                 )
             };
             let half = if states.is_none() {
-                "`terminalStates` without `states`"
+                format!("`{closing}` without `states`")
             } else {
-                "`states` without `terminalStates`"
+                format!("`states` without `{closing}`")
             };
             Err(Refusal::Config(format!(
-                "{caller} was given {half}. {why} {remedy}"
+                "{} was given {half}. {why} {remedy}",
+                words.step(caller)
             )))
         }
     }
@@ -114,7 +126,7 @@ fn resolve_vocabulary(o: &Value, caller: &str) -> Result<(Vec<String>, Vec<Strin
 
 /// `validateMarks`: each declared mark is one grapheme a box can hold, not GFM's own, declared
 /// open, done or unjudged. The marks, in `Object.entries` order, as the recorded object has them.
-pub fn validate_marks(o: &Value) -> Result<Vec<(String, String)>, Refusal> {
+pub fn validate_marks(o: &Value, words: &Words) -> Result<Vec<(String, String)>, Refusal> {
     let Some(marks) = given(o, "marks") else {
         return Ok(Vec::new());
     };
@@ -150,8 +162,11 @@ pub fn validate_marks(o: &Value) -> Result<Vec<(String, String)>, Refusal> {
             // `undefined` is written `null` by the recorder; a recorded `null` is read as `null`.
             _ => {
                 return Err(Refusal::Config(format!(
-                    "box mark '{key}' is declared {}; declare it 'open', 'done' or 'unjudged'.",
-                    serde_json::to_string(value).unwrap_or_default()
+                    "box mark '{key}' is declared {}; declare it {}, {} or {}.",
+                    serde_json::to_string(value).unwrap_or_default(),
+                    words.text("open"),
+                    words.text("done"),
+                    words.text("unjudged")
                 )));
             }
         }
@@ -160,7 +175,7 @@ pub fn validate_marks(o: &Value) -> Result<Vec<(String, String)>, Refusal> {
 }
 
 /// `labelNames`: `label` (default `State`), then `aliases`, trimmed; an empty one is refused.
-fn label_names(o: &Value, caller: &str) -> Result<Vec<String>, Refusal> {
+fn label_names(o: &Value, caller: &str, words: &Words) -> Result<Vec<String>, Refusal> {
     let label = match given(o, "label") {
         None => "State".to_string(),
         Some(Value::String(s)) => s.clone(),
@@ -171,7 +186,9 @@ fn label_names(o: &Value, caller: &str) -> Result<Vec<String>, Refusal> {
     let names: Vec<String> = names.iter().map(|l| trim_str(l).to_string()).collect();
     if names.iter().any(String::is_empty) {
         return Err(Refusal::Config(format!(
-            "{caller} was given an empty `label` or alias. Name the label your records write their state under, e.g. label: 'Status'."
+            "{} was given an empty `label` or alias. Name the label your records write their state under, e.g. {}.",
+            words.step(caller),
+            words.option("label", &words.text("Status"))
         )));
     }
     Ok(names)
@@ -216,7 +233,7 @@ const KNOWN: [&str; 13] = [
 /// The options of one call as the lane the ledger reads, after the refusals in the preset's order.
 /// `reported`: whether `finishPreset`'s report options are read here (a caller that finishes the
 /// receipt itself reads them in its own `finishPreset`).
-fn lane(o: &Value, caller: &str, reported: bool) -> Result<Lane, Refusal> {
+fn lane(o: &Value, caller: &str, reported: bool, words: &Words) -> Result<Lane, Refusal> {
     if let Value::Object(m) = o {
         if let Some(k) = m.keys().find(|k| !KNOWN.contains(&k.as_str())) {
             return Err(Refusal::Unsupported(format!(
@@ -236,14 +253,14 @@ fn lane(o: &Value, caller: &str, reported: bool) -> Result<Lane, Refusal> {
     let done_folders = strings(o, "doneFolders", &DEFAULT_DONE_FOLDERS)?;
     let board_files = strings(o, "boardFiles", &DEFAULT_BOARD_FILES)?;
     let close_in_place = flag(o, "closeInPlace")?;
-    let (states, terminal) = resolve_vocabulary(o, caller)?;
+    let (states, terminal) = resolve_vocabulary(o, caller, words)?;
     let marks = if caller == "honestyAtClose" {
-        validate_marks(o)?
+        validate_marks(o, words)?
     } else {
         Vec::new()
     };
     let expect_empty_headers = flag(o, "expectEmptyHeaders")?;
-    let labels = label_names(o, caller)?;
+    let labels = label_names(o, caller, words)?;
     Ok(Lane {
         name: String::new(),
         dir: String::new(),
@@ -255,6 +272,7 @@ fn lane(o: &Value, caller: &str, reported: bool) -> Result<Lane, Refusal> {
         labels,
         close_in_place,
         expect_empty_headers,
+        words: words.clone(),
     })
 }
 
@@ -270,9 +288,10 @@ fn read_all(lane: &Lane, docs: &[Doc]) -> Vec<DocLane> {
 pub fn honesty_at_close(
     docs: &[Doc],
     options: &Value,
+    words: &Words,
     texts: &dyn Fn(&str) -> Option<String>,
 ) -> Result<Answer, Refusal> {
-    let lane = lane(options, "honestyAtClose", true)?;
+    let lane = lane(options, "honestyAtClose", true, words)?;
     let report = report_mode(options)?;
     let read = read_all(&lane, docs);
     let refs: Vec<&Doc> = docs.iter().collect();
@@ -293,9 +312,10 @@ pub fn honesty_at_close(
 pub fn honesty_at_close_unfinished(
     docs: &[Doc],
     options: &Value,
+    words: &Words,
     texts: &dyn Fn(&str) -> Option<String>,
 ) -> Result<(Receipt, crate::ledger_findings::Writes), Refusal> {
-    let lane = lane(options, "honestyAtClose", false)?;
+    let lane = lane(options, "honestyAtClose", false, words)?;
     let read = read_all(&lane, docs);
     let refs: Vec<&Doc> = docs.iter().collect();
     let mut writes = crate::ledger_findings::Writes::default();
@@ -305,7 +325,7 @@ pub fn honesty_at_close_unfinished(
 }
 
 /// `ledgerStats(corpus, options)`.
-pub fn ledger_stats(docs: &[Doc], options: &Value) -> Result<Stats, Refusal> {
-    let lane = lane(options, "ledgerStats", true)?;
+pub fn ledger_stats(docs: &[Doc], options: &Value, words: &Words) -> Result<Stats, Refusal> {
+    let lane = lane(options, "ledgerStats", true, words)?;
     Ok(ledger::stats(&read_all(&lane, docs)))
 }

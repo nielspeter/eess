@@ -89,6 +89,7 @@ export default defineConfig({
         items: [
           { text: 'Mermaid dialect (eess-mermaid)', link: '/mermaid' },
           { text: 'Markdown dialect (eess-md)', link: '/markdown' },
+          { text: 'Python dialect (eess-py), in the making', link: '/python' },
           { text: 'Cross-validation (eess-crossvalidate)', link: '/crossvalidate' },
           { text: 'eess validates eess', link: '/dogfooding' },
         ],

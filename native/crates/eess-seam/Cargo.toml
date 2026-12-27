@@ -9,12 +9,14 @@ description = "The one seam of eess's native engines for every host language: ju
 
 [features]
 # Which dialects the library carries. The host libraries build with all of them (finding 4150).
-default = ["ts", "md", "mermaid", "gherkin", "crossvalidate"]
+default = ["ts", "md", "mermaid", "gherkin", "crossvalidate", "py"]
 ts = ["dep:eess-ts-native"]
 md = ["dep:eess-md-native"]
 mermaid = ["dep:eess-mermaid-native"]
 gherkin = ["dep:eess-gherkin-native"]
 crossvalidate = ["dep:eess-crossvalidate-native"]
+# eess-py (plan 0686, ADR-026): Ruff's parser, vendored in the engine crate.
+py = ["dep:eess-py-native"]
 # The planted panics the panic proof judges (finding 4159): an operation of the seam's own that
 # panics on purpose. Never on in a published library: the proof builds it into its own folder.
 planted-panic = []
@@ -30,6 +32,7 @@ eess-md-native = { path = "../eess-md-native", default-features = false, optiona
 eess-mermaid-native = { path = "../eess-mermaid-native", optional = true }
 eess-gherkin-native = { path = "../eess-gherkin-native", optional = true }
 eess-crossvalidate-native = { path = "../eess-crossvalidate-native", default-features = false, optional = true }
+eess-py-native = { path = "../eess-py-native", optional = true }
 # The engines judge in parallel on rayon: the seam asks it whether a panicking thread is one of its
 # workers (src/quiet.rs), and every handle judges in a pool of the library's own (finding 4286).
 rayon = { workspace = true }

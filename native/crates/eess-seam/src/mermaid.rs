@@ -8,8 +8,9 @@
 //!   (`eess_mermaid_native::verdict::verdicts_answer`).
 //! - `{"op":"parse","grammar","text"}`, `{"op":"read","what","text"}`: the parser's value and
 //!   what the package's functions read of a diagram, as data (finding 4591).
-//! - `{"op":"rule","cwd","plan","select"?}`: a rule the host's builder recorded
-//!   (`classes(diagram(…))…`), judged: its evidenced receipt before the filters, or what
+//! - `{"op":"rule","cwd","plan","select"?,"context"?,"host"?}`: a rule the host's builder recorded
+//!   (`classes(diagram(…))…`), judged: its evidenced receipt before the filters, with `context` in
+//!   the form the kernel's `terminal` takes it, beside the rule; or with `select`, what
 //!   `.select()` admits; a function the caller wrote is called back on the host (`judge_with`,
 //!   ADR-025 clause 6) (`eess_mermaid_native::plan::answer`); with `"describe": true`, its
 //!   `describeRule()` read off the plan (`eess_mermaid_native::plan::describe_answer`).

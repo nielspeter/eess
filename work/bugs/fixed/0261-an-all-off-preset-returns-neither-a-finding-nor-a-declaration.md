@@ -4,6 +4,7 @@
 
 - **State:** Fixed — by construction: the receipt contract reports it, with no
   guard of its own ([plan 0235](../../plans/completed/0235-the-emitter-takes-a-receipt.md)).
+- **Origin:** self-found · building [plan 0235](../../plans/completed/0235-the-emitter-takes-a-receipt.md) Phase 0 (from the board's row, 2026-12-23)
 - **Severity:** High — **false green.** The flagship dialect's flagship preset
   can be switched off entirely and every gate reports it healthy. This is the
   class [ADR-009](../../../adr/009-agent-first-failure-surfaces.md)/010 exist to make unrepresentable, in the package adopters

@@ -14,6 +14,7 @@
   proposal's "docs slice" `Accepted` as `Docs-only` and found it owned by no
   record; this is that record.
 - **Reported:** 2026-09-06
+- **PR:** #112 (from the board's row, 2026-12-23)
 
 ## Symptom
 

@@ -28,13 +28,16 @@ import { kernelCall } from './native-seam.js'
  *
  * ## What the key is, and why each part is in it
  *
- * `(rule file, rule id, element)`: for a preset's fan-out the element is the offending glob,
- * for other producers whatever their finding names, a cause or, for some, only a place (bug 0621).
+ * `(file, rule id, element, line, message, remedy)`: two are one where a reader could not tell them
+ * apart (bug 0782). For a preset's fan-out the element is the offending glob, for other producers
+ * whatever their finding names, a cause or, for some, only a place (bug 0621).
  *
- * - **The glob, not the message.** 0069's appendix is explicit: two different
- *   `shared` entries that both match nothing are **two findings, because they
- *   are two edits**. Keying on the message would merge them whenever the
- *   wording happened to coincide, and split them whenever it did not.
+ * - **The glob.** 0069's appendix is explicit: two different `shared` entries that both match
+ *   nothing are **two findings, because they are two edits**.
+ * - **The line, the message and the remedy**, which were left out until bug 0782: a rule keeps each
+ *   cause of its own apart by them (`undecided`), and without them the collapse merged three
+ *   packages that one module imports and nothing holds, listed the first, and said it was reported
+ *   three times. A fan-out says one thing in the same words, so it is one still.
  * - **The rule id**, so `shared-discovery` and `shared-isolation` stay
  *   distinct: they are different faults about the same glob and have different
  *   remedies.
@@ -55,7 +58,7 @@ import { kernelCall } from './native-seam.js'
 
 /**
  * Collapse each configuration finding a run repeats under one key (file, rule id or description,
- * element; never an emitter's own finding), a preset's fan-out among them: the first kept, on a copy
+ * element, line, message, remedy; never an emitter's own finding), a preset's fan-out among them: the first kept, on a copy
  * whose message and remedy say how many times it was reported. Order-preserving.
  *
  * The native kernel's (finding 5209): it answers the place of each finding it keeps in what it was

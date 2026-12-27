@@ -8,7 +8,7 @@ use crate::config_error::ConfigError;
 
 pub mod javascript;
 pub mod list;
-use crate::violation::{UNSUPPRESSABLE, Violation, written_keys};
+use crate::violation::{Violation, written_keys};
 
 /// Why a predicate cannot judge an element (`Undecided`, `predicate.ts`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -17,6 +17,9 @@ pub struct Undecided {
     pub line: u32,
     pub element: String,
     pub message: String,
+    /// What to do about it, where the dialect says it apart from the message (plan 0686, task 43): the finding's `Fix:`
+    /// begins with it. `None`: the message says what there is to say, as every cause of eess-ts's and eess-md's.
+    pub advice: Option<String>,
 }
 
 /// `Predicate<T>`: its `test`, and its `undecided`. A predicate that judges every element answers
@@ -278,7 +281,11 @@ pub fn refuse_undecided(undecided: &[Undecided], door: Door<'_>) -> Result<(), C
         name,
         format!(
             "{name} cannot answer: a predicate cannot judge a subject, and {name} hands back no findings to report it. {}: {}{more}. Fix the cause, {remedy}.",
-            first.element, first.message
+            first.element,
+            match &first.advice {
+                Some(advice) => format!("{}; {advice}", first.message),
+                None => first.message.clone(),
+            }
         ),
     ))
 }
@@ -302,6 +309,15 @@ pub struct RuleOf<'a> {
     pub rule_id: Option<&'a str>,
     pub because: Option<&'a str>,
     pub docs: Option<&'a str>,
+    /// The words its findings are said in (plan 0686, task 43).
+    pub words: &'a crate::words::Words,
+}
+
+/// `advice` as a finding's `Fix:` says it: a sentence, its first letter a capital.
+pub fn advised(advice: &str) -> String {
+    let mut letters = advice.chars();
+    let first = letters.next().map(|c| c.to_uppercase().collect::<String>());
+    format!("{}{}.", first.unwrap_or_default(), letters.as_str())
 }
 
 /// `undecidedViolations`' keys, in its order.
@@ -346,7 +362,13 @@ pub fn undecided_violations(
             message: u.message.clone(),
             because: rule.because.map(str::to_string),
             suggestion: Some(format!(
-                "Fix the cause the message names, so the rule can judge this subject. {UNSUPPRESSABLE}"
+                "{} {}",
+                u.advice.as_deref().map_or_else(
+                    || "Fix the cause the message names, so the rule can judge this subject."
+                        .to_owned(),
+                    advised
+                ),
+                rule.words.unsuppressable()
             )),
             docs: rule.docs.map(str::to_string),
             bypass_filters: true,
@@ -363,6 +385,56 @@ mod tests {
     use super::*;
 
     use super::list::{Asked, Host, Ran, Stop, evaluate};
+
+    /// A cause that says what to do apart from why has it first in its `Fix:`, and what does not suppress it after; one that says
+    /// nothing apart has the kernel's sentence, as every cause of eess-ts's. Two causes of one message are one finding, and a
+    /// door that hands nothing back says both parts (plan 0686, task 43).
+    #[test]
+    fn a_causes_advice_is_the_first_of_its_fix() {
+        let cause = |message: &str, advice: Option<&str>| Undecided {
+            file: "a.py".into(),
+            line: 3,
+            element: "a".into(),
+            message: message.into(),
+            advice: advice.map(str::to_owned),
+        };
+        let words = crate::words::TYPESCRIPT;
+        let rule = RuleOf {
+            rule: "r",
+            rule_id: None,
+            because: None,
+            docs: None,
+            words: &words,
+        };
+        let causes = [
+            cause("what it is is not known", Some("name it, or leave it out")),
+            cause("it is unread", None),
+            cause("it is unread", Some("read it")),
+        ];
+        let found = undecided_violations(&causes, &rule, &[]);
+        let fixes: Vec<_> = found
+            .iter()
+            .filter_map(|v| v.suggestion.as_deref())
+            .collect();
+        let nothing = words.unsuppressable();
+        assert_eq!(
+            fixes,
+            [
+                format!("Name it, or leave it out. {nothing}"),
+                format!(
+                    "Fix the cause the message names, so the rule can judge this subject. {nothing}"
+                ),
+            ]
+        );
+        let refused = refuse_undecided(&causes[..1], Door::named("select()")).unwrap_err();
+        assert!(
+            refused
+                .message
+                .contains("a: what it is is not known; name it, or leave it out. Fix the cause"),
+            "{}",
+            refused.message
+        );
+    }
 
     /// A value of the test host: a boolean, or a list of causes (each a number).
     #[derive(Clone, Debug, PartialEq, Eq)]

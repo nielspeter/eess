@@ -11,6 +11,7 @@
 - **Origin:** self-found · [proposal 017](../../proposals/017-md-blocks-to-check-a-documents-shape.md)'s second Review (records owed); reproduced while revising
   [plan 0496](../../plans/completed/0496-sections-as-elements.md).
 - **Reported:** 2026-10-19
+- **PR:** #252 (from the board's row, 2026-12-23)
 
 ## Symptom
 

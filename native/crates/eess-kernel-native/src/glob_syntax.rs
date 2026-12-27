@@ -124,9 +124,107 @@ pub fn repo_relative_correction(glob: &str, fault: GlobTextFault) -> Option<Stri
     }
 }
 
+/// Why a glob can never match a repository-relative path, from its text alone, and its corrected
+/// form where one is unique (`repoRelativeTextProblem`, eess-md's): one owner for every dialect that
+/// matches a glob against a path from a root (eess-md's corpus, eess-py's project; plan 0686, task
+/// 100), each naming its root as its users know it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TextProblem {
+    /// Why it matches nothing, as a clause with no stop.
+    pub cause: String,
+    /// The glob written so that it can match ([`repo_relative_correction`]).
+    pub correction: Option<String>,
+}
+
+/// The text fault of `glob` for a dialect that matches it against a path from `root`, which is
+/// named as the dialect names it (eess-md: ``the corpus's `cwd` ``); `None` for a glob whose text
+/// has no fault.
+pub fn repo_relative_text_problem(glob: &str, root: &str) -> Option<TextProblem> {
+    let fault = glob_text_fault(glob, "file-path", TextBase::RepoRelative)?;
+    let cause = match fault {
+        GlobTextFault::Anchored => {
+            format!("a leading `/` can never match a path relative to {root}")
+        }
+        GlobTextFault::ParentSegment => {
+            format!("a `../` segment can never match a path under {root}")
+        }
+        GlobTextFault::DotSegment => {
+            "a `./` segment after the first can never match a path".to_string()
+        }
+        GlobTextFault::Unanchored => return None,
+    };
+    Some(TextProblem {
+        cause,
+        correction: repo_relative_correction(glob, fault),
+    })
+}
+
+/// What a `\` may stand before as an escape, in a glob: before any other character an author meant a separator.
+const ESCAPED: &str = "[](){}!@+|\\ -^";
+
+/// What a glob that is written with `\` for the separator says of itself, in every dialect that matches a glob against a
+/// path written with `/` (eess-md's selector fault, eess-py's dead glob; plan 0686, task 94).
+pub const BACKSLASH_IS_AN_ESCAPE: &str = "a `\\` is an escape in a glob, not a path separator";
+
+/// `asSeparators` (eess-md's): `glob` with each `\` that escapes nothing a glob reads written as `/`, and whether one of
+/// them stood before a `*` or a `?`, which an author may have meant literally. `None` where it holds no such `\`. Whether
+/// the glob so written selects anything is its caller's to ask: only then is the `\` why the one as written selects nothing.
+pub fn backslashes_as_separators(glob: &str) -> Option<(String, bool)> {
+    let chars: Vec<char> = glob.chars().collect();
+    let mut replaced = String::new();
+    let (mut any, mut before_wildcard) = (false, false);
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        let next = chars.get(i + 1).copied();
+        match next {
+            Some(n) if c == '\\' => {
+                if ESCAPED.contains(n) {
+                    replaced.push(c);
+                    replaced.push(n);
+                    i += 1;
+                } else {
+                    replaced.push('/');
+                    any = true;
+                    if n == '*' || n == '?' {
+                        before_wildcard = true;
+                    }
+                }
+            }
+            _ => replaced.push(c),
+        }
+        i += 1;
+    }
+    any.then_some((replaced, before_wildcard))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A `\` that escapes nothing is read as the separator its author meant, one that escapes is kept, and a glob with
+    /// none has no such reading.
+    #[test]
+    fn a_backslash_that_escapes_nothing_is_written_as_a_separator() {
+        let read = backslashes_as_separators;
+        assert_eq!(
+            read("app\\domain\\**"),
+            Some(("app/domain/**".into(), true))
+        );
+        assert_eq!(
+            read("app\\domain\\a.py"),
+            Some(("app/domain/a.py".into(), false))
+        );
+        assert_eq!(read("app\\?.py"), Some(("app/?.py".into(), true)));
+        assert_eq!(read("app/\\[x\\].py"), None);
+        assert_eq!(
+            read("app/\\(a\\)\\b"),
+            Some(("app/\\(a\\)/b".into(), false))
+        );
+        assert_eq!(read("app/domain/**"), None);
+        assert_eq!(read("app\\"), None);
+        assert!(BACKSLASH_IS_AN_ESCAPE.starts_with("a `\\` is an escape"));
+    }
 
     /// eess's answers (`tests/eess_pool/record.mjs`): `isAnchored`, and `globTextFault` for each
     /// glob, kind and base, drive letters and their near misses among them.
@@ -198,5 +296,32 @@ mod tests {
             repo_relative_correction("//x", GlobTextFault::Anchored).as_deref(),
             Some("x")
         );
+    }
+
+    /// A text fault's cause names the dialect's root, and it has the corrected glob but for a `../`,
+    /// which has none.
+    #[test]
+    fn a_text_problem_says_its_cause_and_its_correction() {
+        let of = |glob: &str| repo_relative_text_problem(glob, "the corpus's `cwd`");
+        let anchored = of("/guides/**").unwrap();
+        assert_eq!(
+            anchored.cause,
+            "a leading `/` can never match a path relative to the corpus's `cwd`"
+        );
+        assert_eq!(anchored.correction.as_deref(), Some("guides/**"));
+        let parent = of("a/../b/**").unwrap();
+        assert_eq!(
+            parent.cause,
+            "a `../` segment can never match a path under the corpus's `cwd`"
+        );
+        assert_eq!(parent.correction, None);
+        let dot = of("a/./b").unwrap();
+        assert_eq!(
+            dot.cause,
+            "a `./` segment after the first can never match a path"
+        );
+        assert_eq!(dot.correction.as_deref(), Some("a/b"));
+        assert_eq!(of("./guides/**"), None);
+        assert_eq!(of("guides/**"), None);
     }
 }

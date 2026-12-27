@@ -35,6 +35,34 @@
     }
    }
   },
+  "e924f0cc9b1b": {
+   "record": "bug 0782",
+   "cause": "bug 0782: intended, changed in this repository after the native release: two configuration findings of a run are one where a reader could not tell them apart, so their line, their message and their remedy are compared too; stock (8595143) compared the file, the rule's id and the subject alone, listed the first of these two and said of it that it was reported twice, and the second message was nowhere",
+   "answer": {
+    "value": [
+     {
+      "bypassFilters": true,
+      "element": "**/src/not-built-yet/**",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "first seen",
+      "rule": "preset/x",
+      "ruleId": "preset/x",
+      "suggestion": "construct nothing"
+     },
+     {
+      "bypassFilters": true,
+      "element": "**/src/not-built-yet/**",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "second seen",
+      "rule": "preset/x",
+      "ruleId": "preset/x",
+      "suggestion": "construct nothing"
+     }
+    ]
+   }
+  },
   "10e198e6e130": {
    "record": "bug 0812",
    "cause": "bug 0812: intended, fixed in this repository after the native release: git quotes a changed file's name that holds a byte outside ASCII, a `\"`, a `\\` or a control character, and stock (8595143) read git's lines, trimmed as a whole, so it held the quoted text and dropped every finding in that file. Native asks git for each name as it is, ended by a NUL (`git diff --name-only -z`), and trims nothing, so the space that starts the first name here and the one that ends the last stay part of the names, as the disk has them",

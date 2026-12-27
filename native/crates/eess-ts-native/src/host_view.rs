@@ -3070,6 +3070,7 @@ pub(crate) fn undecided_cause(value: &Value) -> Result<eess_kernel::undecided::U
             line: 0,
             element: kind.to_string(),
             message: String::new(),
+            advice: None,
         });
     }
     let text = |k: &str| {
@@ -3092,6 +3093,7 @@ pub(crate) fn undecided_cause(value: &Value) -> Result<eess_kernel::undecided::U
             .unwrap_or(0),
         element: text("element")?,
         message: text("message")?,
+        advice: None,
     })
 }
 

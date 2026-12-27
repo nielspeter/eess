@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "eess-plan/1",
   "title": "eess-plan/1: a request to eess's native engines, and every answer they give",
-  "description": "ADR-025 clauses 1, 3, 5 and 14 (findings 4150, 4161, 4178, 4285). A host hands the library one request (a JSON text) and gets one answer (a JSON text). The request is an envelope naming its plan format, dialect, operation, working directory and environment, around the request that dialect's command line or serve link reads; what a plan itself holds (`plan`, `cases`, a corpus's documents) is that dialect's, pinned by the recorded conformance cases. An answer is one of three shapes, told apart by their one required key: judged (`stdout`), declined (`declined`) or faulted (`fault`). A request that names `framed: true` (finding 4546) has its judged answer framed: not one JSON text but its head (`judged-head`, one line), a line break, then `stdout` as the command wrote it, not escaped into a string; its declines and faults are the same one-line JSON texts. No answer in one JSON line has a line break in it, so a host reads a framed answer and any other by the first line break, and a library that does not read `framed` answers as before. A library reads the plan formats its version() names in `reads`; a request in any other is declined `plan-version-not-read`. A change to what a request or an answer means is a new version of this file; a request a library did not read before is not one, while every library that reads the older requests answers them as before: the kernel's `eess` operations (finding 4285) are declined `dialect-not-in-this-binding` by a library without them, and an eess-ts `rule` with `terminal` is answered by one without it as the `collect` answer, with no `terminal`, which the host takes as not read.",
+  "description": "ADR-025 clauses 1, 3, 5 and 14 (findings 4150, 4161, 4178, 4285). A host hands the library one request (a JSON text) and gets one answer (a JSON text). The request is an envelope naming its plan format, dialect, operation, working directory and environment, around the request that dialect's command line or serve link reads; a rule's plan is `plan`, its values `plan-value`; which steps and arguments it takes, and what else a request holds (`cases`, a corpus's documents), is that dialect's, pinned by the recorded conformance cases. An answer is one of three shapes, told apart by their one required key: judged (`stdout`), declined (`declined`) or faulted (`fault`). A request that names `framed: true` (finding 4546) has its judged answer framed: not one JSON text but its head (`judged-head`, one line), a line break, then `stdout` as the command wrote it, not escaped into a string; its declines and faults are the same one-line JSON texts. No answer in one JSON line has a line break in it, so a host reads a framed answer and any other by the first line break, and a library that does not read `framed` answers as before. A library reads the plan formats its version() names in `reads`; a request in any other is declined `plan-version-not-read`. A change to what a request or an answer means is a new version of this file; a request a library did not read before is not one, while every library that reads the older requests answers them as before: the kernel's `eess` operations (finding 4285) are declined `dialect-not-in-this-binding` by a library without them, and an eess-ts `rule` with `terminal` is answered by one without it as the `collect` answer, with no `terminal`, which the host takes as not read.",
   "$comment": "Replayed by crates/eess-seam/tests/plan_schema.rs: every request the seam judges in its tests validates as `request`, and every answer it gives as `answer`.",
   "$defs": {
     "request": {
@@ -16,6 +16,8 @@
         { "$ref": "#/$defs/eess-md-corpus" },
         { "$ref": "#/$defs/eess-md-judge" },
         { "$ref": "#/$defs/eess-md-drop" },
+        { "$ref": "#/$defs/eess-md-load" },
+        { "$ref": "#/$defs/eess-md-release" },
         { "$ref": "#/$defs/eess-mermaid-bridge" },
         { "$ref": "#/$defs/eess-mermaid-diagram" },
         { "$ref": "#/$defs/eess-mermaid-function" },
@@ -25,6 +27,10 @@
         { "$ref": "#/$defs/eess-gherkin-features" },
         { "$ref": "#/$defs/eess-gherkin-parse" },
         { "$ref": "#/$defs/eess-gherkin-rule" },
+        { "$ref": "#/$defs/eess-py-facts" },
+        { "$ref": "#/$defs/eess-py-resolve" },
+        { "$ref": "#/$defs/eess-py-rule" },
+        { "$ref": "#/$defs/eess-derived" },
         { "$ref": "#/$defs/eess-crossvalidate-bindings" },
         { "$ref": "#/$defs/eess-crossvalidate-call" },
         { "$ref": "#/$defs/eess-terminal" },
@@ -45,11 +51,127 @@
       "required": ["version", "dialect", "op"],
       "properties": {
         "version": { "const": "eess-plan/1" },
-        "dialect": { "enum": ["eess", "eess-ts", "eess-md", "eess-mermaid", "eess-gherkin", "eess-crossvalidate"] },
+        "dialect": { "enum": ["eess", "eess-ts", "eess-md", "eess-mermaid", "eess-gherkin", "eess-crossvalidate", "eess-py"] },
         "op": { "type": "string" },
         "cwd": { "type": "string", "pattern": "^/" },
         "env": { "type": "object", "additionalProperties": { "type": "string" } },
         "framed": { "type": "boolean" }
+      }
+    },
+    "plan": {
+      "description": "A rule as a host's builder recorded it: the steps the author wrote, from the function that made the builder to the last method called on it (ADR-027 clause 4). Every host writes the same plan for the same rule, equal as canonical JSON: key order and the spelling of a number aside. What each step takes is its dialect's description's (`native/api/<dialect>.json`); how a value is written is `plan-value`.",
+      "type": "object",
+      "required": ["chain"],
+      "additionalProperties": false,
+      "properties": { "chain": { "$ref": "#/$defs/plan-chain" } }
+    },
+    "plan-with-no-null": {
+      "description": "A plan as every host but TypeScript's writes it: an argument the author did not give to a step of the rule is absent, never `null` (ADR-027 clause 4).",
+      "allOf": [
+        { "$ref": "#/$defs/plan" },
+        { "type": "object", "properties": { "chain": { "type": "array", "items": { "type": "object", "properties": { "args": { "type": "array", "items": { "type": ["string", "number", "boolean", "array", "object"] } } } } } } }
+      ]
+    },
+    "plan-chain": { "type": "array", "items": { "$ref": "#/$defs/plan-step" } },
+    "plan-step": {
+      "description": "One call of the chain: the name in TypeScript's spelling, in every host (ADR-027 clause 2), and its arguments in order. `from` is the package whose function it is, where a function made it. An argument the author did not give is absent, and so is every one after it. `opaque`, `handWritten` and `constructed` are a recorded case's: a step its recorder could not read, or that no entry point made; no host sends one.",
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "from": { "type": "string" },
+        "args": { "type": "array", "items": { "$ref": "#/$defs/plan-value" } },
+        "constructed": { "description": "The builder class the author constructed, where no function made it.", "type": "string" },
+        "handWritten": {
+          "description": "The builder class the adopter wrote, the class of eess's it extends, and the methods it defines.",
+          "type": "object",
+          "required": ["class", "extends"],
+          "additionalProperties": false,
+          "properties": { "class": { "type": "string" }, "extends": { "type": "string" }, "defines": { "type": "array", "items": { "type": "string" } } }
+        },
+        "opaque": { "type": "string" }
+      }
+    },
+    "plan-value": {
+      "description": "A value of a plan, by its shape: data (a text, a number, a flag, a list, an object of data), or one of the forms below, each told by the one key only it has. `null` in a step's arguments is JavaScript's `undefined` given as an argument, which only the TypeScript host writes; another host leaves the argument out, and the kernel's reading of a chain (`recorded_rule`, eess-py's) refuses it. A dialect's own references (a held corpus `{corpus}`, a tree, a file) are objects of data here, and said where its requests are.",
+      "oneOf": [
+        { "type": ["string", "number", "boolean", "null"] },
+        { "type": "array", "items": { "$ref": "#/$defs/plan-value" } },
+        { "$ref": "#/$defs/plan" },
+        { "$ref": "#/$defs/plan-pattern" },
+        { "$ref": "#/$defs/plan-function" },
+        { "$ref": "#/$defs/plan-set" },
+        { "$ref": "#/$defs/plan-map" },
+        { "$ref": "#/$defs/plan-opaque" },
+        { "description": "JavaScript's `undefined` inside data, as a recorded case holds it; no host sends it.", "const": { "undefined": true } },
+        {
+          "type": "object",
+          "properties": { "chain": false, "regex": false, "host": false, "set": false, "map": false, "opaque": false, "undefined": false },
+          "additionalProperties": { "$ref": "#/$defs/plan-value" }
+        }
+      ]
+    },
+    "plan-pattern": {
+      "description": "A pattern: the text and the flags of an ECMAScript regular expression, in every host (ADR-027 clause 4). `flags` are ECMAScript's, each once, `u` and `v` never both. A text the engine cannot read as ECMAScript fails the rule, named; it is never read as another language's. A text both languages read with two meanings (Python's `\\Z`, `{,2}`, `[]a]`) no engine can tell apart in a plan, so a host whose own patterns are not ECMAScript's asks the kernel of each as it is written (`patternFault`), and refuses its own pattern object by name.",
+      "type": "object",
+      "required": ["regex", "flags"],
+      "additionalProperties": false,
+      "properties": {
+        "regex": { "type": "string" },
+        "flags": { "type": "string", "pattern": "^(?!.*(.).*\\1)(?!.*u.*v)(?!.*v.*u)[dgimsuvy]*$" }
+      }
+    },
+    "plan-function": {
+      "description": "A function the caller wrote (a predicate, a condition, a matcher, a key function), which stays in the host and is called back by its number, `host` (`judge_with`). `description` is what a report calls it; `as` what it is, where a predicate and a condition are both taken. `source` is its JavaScript text, and optional: a host that is not JavaScript sends none, and one whose text cannot be read is `null`. An engine that knows a text may answer for it without the call, as the call would (eess-md, `() => []`); a function sent with no text is always called. The rest is what the dialect asks of the function without calling it.",
+      "type": "object",
+      "required": ["host"],
+      "additionalProperties": false,
+      "properties": {
+        "host": { "type": "integer", "minimum": 0 },
+        "description": { "type": "string" },
+        "as": { "enum": ["predicate", "condition", "function"] },
+        "each": { "description": "eess-py's (plan 0686, task 58): what a finding says of an element that the condition answered `false` for.", "type": "string" },
+        "source": { "type": ["string", "null"] },
+        "predicate": { "type": "boolean" },
+        "undecided": { "type": "boolean" },
+        "cardinality": { "type": "boolean" },
+        "ownsEmpty": { "type": "boolean" },
+        "emptyByEngine": { "type": "boolean" },
+        "kinds": { "type": "array" },
+        "trivia": { "type": "boolean" },
+        "globs": {},
+        "originLabel": { "type": "string" }
+      }
+    },
+    "plan-set": {
+      "description": "A set, its members in the order they were added.",
+      "type": "object",
+      "required": ["set"],
+      "additionalProperties": false,
+      "properties": { "set": { "type": "array", "items": { "$ref": "#/$defs/plan-value" } } }
+    },
+    "plan-map": {
+      "description": "A map: its entries in the order they were added, each its key and its value.",
+      "type": "object",
+      "required": ["map"],
+      "additionalProperties": false,
+      "properties": {
+        "map": { "type": "array", "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/plan-value" } } }
+      }
+    },
+    "plan-opaque": {
+      "description": "A value that is not data and that nothing calls back, as a recorded case holds it: what it was, and for a function its JavaScript text (`source`), or an object's functions by name (`members`, `sources`) beside its data. A host sends none: it numbers the function (`plan-function`) or turns the rule away.",
+      "type": "object",
+      "required": ["opaque"],
+      "additionalProperties": false,
+      "properties": {
+        "opaque": { "type": "string" },
+        "source": { "type": ["string", "null"] },
+        "members": { "type": "array", "items": { "type": "string" } },
+        "sources": { "type": "object", "additionalProperties": { "type": ["string", "null"] } },
+        "data": { "type": "object", "additionalProperties": { "$ref": "#/$defs/plan-value" } },
+        "description": { "type": "string" }
       }
     },
     "eess-ts-rule": {
@@ -65,7 +187,7 @@
             "id": { "type": "string" },
             "plan": {
               "type": "object",
-              "properties": { "outside": { "$ref": "#/$defs/eess-ts-outside" }, "inertEmit": { "description": "`inertEmitEnabled()` of an inconsistent-siblings detector whose subclass, written outside eess-ts, overrides it: its answer, asked by the host (finding 4674). Absent: eess-ts's own, which does not emit the inert finding.", "type": "boolean" } }
+              "properties": { "chain": { "$ref": "#/$defs/plan-chain" }, "outside": { "$ref": "#/$defs/eess-ts-outside" }, "inertEmit": { "description": "`inertEmitEnabled()` of an inconsistent-siblings detector whose subclass, written outside eess-ts, overrides it: its answer, asked by the host (finding 4674). Absent: eess-ts's own, which does not emit the inert finding.", "type": "boolean" } }
             },
             "where": { "type": ["object", "array", "null"] },
             "subjects": { "description": "A selection's elements, its conditions not run, answered as `builder.subjects()` gives them (finding 4378 for `functions()` and `within(…).functions()`; `modules()`, `classes()`, `types()`, `calls()` and `jsxElements()` as `select` hands them): `{\"judged\": true, \"subjects\": [<eess-ts-selected-element>…], \"files\": [<eess-ts-file-view>…], \"project\", \"content\": <eess-ts-read-content>}`, the files those lie in that this handle's host has not been sent, after `\"forget\": true` where the host is to forget the views it holds first (`eess-ts-forget`).", "type": "boolean" },
@@ -228,7 +350,7 @@
       ]
     },
     "eess-md-judge": {
-      "description": "A rule or a preset call over held corpora, as the recorder writes it; its corpus argument is `{\"corpus\": \"<id>\"}`. Kind `validate` (finding 5205): the chain so far, its last step the one just written (or one function eess-md exports, alone), checked as eess-md checks that step's arguments at the call: `{\"judged\": true, \"refused\": <ArchConfigError message>}` or `{\"judged\": true, \"output\": {\"ok\": true}}`. Kind `describe` (finding 5206): one function eess-md exports, alone, with `\"as\": \"predicate\" | \"condition\"` in the plan: `{\"judged\": true, \"output\": {\"description\"}}`, the words a rule reads off it.",
+      "description": "A rule or a preset call over held corpora, as the recorder writes it; its corpus argument is `{\"corpus\": \"<id>\"}`. Kind `validate` (finding 5205): the chain so far, its last step the one just written (or one function eess-md exports, alone), checked as eess-md checks that step's arguments at the call: `{\"judged\": true, \"refused\": <ArchConfigError message>}` or `{\"judged\": true, \"output\": {\"ok\": true}}`. Kind `describe` (finding 5206): one function eess-md exports, alone, with `\"as\": \"predicate\" | \"condition\"` in the plan: `{\"judged\": true, \"output\": {\"description\"}}`, the words a rule reads off it. `corpora`: what each corpus the plan names is, by the ticket and the key its `load` answered; the plan's names are then this request's own, and nothing handed over before (`corpus`) is read. `context: true`: the answer is what the kernel's `terminal` takes, `{\"judged\": true, \"receipt\": {\"violations\", \"evidence\"}, \"rule\": {…}}`, the receipt before the filters and the rule from the reader that judged it, both handed on as they are.",
       "allOf": [
         { "$ref": "#/$defs/envelope" },
         {
@@ -238,8 +360,67 @@
             "dialect": { "const": "eess-md" },
             "op": { "const": "judge" },
             "kind": { "enum": ["rule", "preset", "validate", "describe", "selectTables"] },
-            "plan": { "type": "object" },
-            "unfiltered": { "type": "boolean" }
+            "plan": { "type": "object", "properties": { "chain": { "$ref": "#/$defs/plan-chain" } } },
+            "unfiltered": { "type": "boolean" },
+            "context": { "type": "boolean" },
+            "host": { "$ref": "#/$defs/host" },
+            "corpora": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": ["ticket", "key"],
+                "additionalProperties": false,
+                "properties": {
+                  "ticket": { "type": "integer", "minimum": 0 },
+                  "key": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "eess-md-load": {
+      "description": "A corpus read by the engine and held until a `release` (finding 4313): its folder walked (`walk: true`, the engine's own list of folders not entered, or `{\"ignoreDirs\"}`, a host's), a host's own walk (`fileIndex`), or its files' texts (`texts`). One of the three is there, or it is refused: `{\"ok\": true, \"ticket\", \"key\", \"root\", \"documents\", …}`, `{\"ok\": false, \"refused\", \"subject\"}` or `{\"ok\": false, \"reason\"}`.",
+      "allOf": [
+        { "$ref": "#/$defs/envelope" },
+        {
+          "type": "object",
+          "required": ["root", "options"],
+          "properties": {
+            "dialect": { "const": "eess-md" },
+            "op": { "const": "load" },
+            "root": { "type": ["string", "null"] },
+            "walk": {
+              "oneOf": [
+                { "enum": [true, null] },
+                {
+                  "type": "object",
+                  "required": ["ignoreDirs"],
+                  "additionalProperties": false,
+                  "properties": { "ignoreDirs": { "type": "array", "items": { "type": "string" } } }
+                }
+              ]
+            },
+            "fileIndex": { "type": "array", "items": { "type": "string" } },
+            "texts": { "type": ["object", "null"], "additionalProperties": { "type": "string" } },
+            "options": { "type": "object" },
+            "host": { "$ref": "#/$defs/host" }
+          }
+        }
+      ]
+    },
+    "eess-md-release": {
+      "description": "Give back the ticket of a loaded corpus.",
+      "allOf": [
+        { "$ref": "#/$defs/envelope" },
+        {
+          "type": "object",
+          "required": ["ticket"],
+          "properties": {
+            "dialect": { "const": "eess-md" },
+            "op": { "const": "release" },
+            "ticket": { "type": "integer", "minimum": 0 }
           }
         }
       ]
@@ -339,8 +520,10 @@
           "properties": {
             "dialect": { "const": "eess-mermaid" },
             "op": { "const": "rule" },
-            "plan": { "type": "object", "required": ["chain"] },
-            "select": { "type": "boolean" }
+            "plan": { "$ref": "#/$defs/plan" },
+            "select": { "type": "boolean" },
+            "context": { "$ref": "#/$defs/context" },
+            "host": { "$ref": "#/$defs/host" }
           }
         }
       ]
@@ -388,10 +571,100 @@
           "properties": {
             "dialect": { "const": "eess-gherkin" },
             "op": { "const": "rule" },
-            "plan": { "type": "object", "required": ["chain"] },
-            "select": { "type": "boolean" }
+            "plan": { "$ref": "#/$defs/plan" },
+            "select": { "type": "boolean" },
+            "context": { "$ref": "#/$defs/context" },
+            "host": { "$ref": "#/$defs/host" }
           }
         }
+      ]
+    },
+    "eess-py-environment": {"description": "What only the interpreter knows, as eess-py's host reads it with `python -I` (ADR-026 clause 1): `sys.path`, the built-in, frozen (and frozen package) and standard-library names, the extension suffixes, the version, the finders on `sys.meta_path` that are not importlib's own (by class name) and the `.pth` lines that run code. A path is read from the request's `cwd`.", "type": "object", "required": ["version_info", "sys_path", "builtin_module_names", "frozen_module_names", "frozen_package_names", "stdlib_module_names", "extension_suffixes", "meta_path_finders", "pth_import_lines"], "properties": {"version_info": {"type": "array", "items": {"type": ["integer", "string"]}}, "sys_path": {"type": "array", "items": {"type": "string"}}, "builtin_module_names": {"type": "array", "items": {"type": "string"}}, "frozen_module_names": {"type": "array", "items": {"type": "string"}}, "frozen_package_names": {"type": "array", "items": {"type": "string"}}, "stdlib_module_names": {"type": "array", "items": {"type": "string"}}, "extension_suffixes": {"type": "array", "items": {"type": "string"}}, "meta_path_finders": {"type": "array", "items": {"type": "string"}}, "pth_import_lines": {"type": "array", "items": {"type": "string"}}, "pth_import_files": {"description": "The names of the `.pth` files those lines are in, for what a verdict rests on to name them; left out, it says `a .pth line`.", "type": "array", "items": {"type": "string"}}, "unidata_version": {"type": "string"}, "builtin_names": {"description": "`dir(builtins)`: the version's builtin names, for the rules that ask whether an unbound name is a builtin (plan 0686, task 39). Not in ADR-026 clause 1 yet: its amendment is owed, decided with clause 6 at the merge into `main`.", "type": "array", "items": {"type": "string"}}, "named_stdlib_modules": {"description": "Each module of the standard library that a name the rule asks for (`notCall`, `notRead`, `call`, `haveDecorator`) lies in, by the module's dotted name, with its names: `dir()` of it as this interpreter imports it under `-I`, and the part asked for where the module serves it; `null` for one that cannot be imported here, another platform's. Never a module of anybody else's, whose code would run. What is compiled, or put together as it runs (`re`'s flags), is in no source, so without it a misspelt name would pass: a module the rule needs and this lacks is a cause. Owed to ADR-026 clause 1 with `builtin_names`; the host reads it in task 49.", "type": "object", "additionalProperties": {"anyOf": [{"type": "null"}, {"type": "array", "items": {"type": "string"}}]}}}},
+    "eess-py-root": {"description": "A source root and why it is one, as eess-py's host derives it (ADR-026 clause 2): the project folder, a `src` layout, pytest's `pythonpath` or prepend rule, a folder the caller names.", "type": "object", "required": ["path", "reason"], "additionalProperties": false, "properties": {"path": {"type": "string"}, "reason": {"type": "string"}}},
+    "eess-py-run": {"description": "One run of pytest, as eess-py's host derives it (plan 0686, task 97): the folder it is run from, why it is a run of its own, and the roots it puts on the path beside those every run shares. A file is judged with the roots of the run whose folder is the longest that holds it; a request whose runs hold no file of the project is refused.", "type": "object", "required": ["folder", "reason", "roots"], "additionalProperties": false, "properties": {"folder": {"type": "string"}, "reason": {"type": "string"}, "roots": {"type": "array", "items": {"$ref": "#/$defs/eess-py-root"}}}},
+    "eess-py-declared": {"description": "What the caller declared of how the project's tests run (plan 0686, task 97): `runs`, as `project(runs=…)` says it, and where the project's configuration says otherwise, what it says (`contradicts`). Carried into the answer as it is, so that a green says what it rests on.", "type": "object", "required": ["runs"], "additionalProperties": false, "properties": {"runs": {"enum": ["members", "together"]}, "contradicts": {"type": "string"}}},
+    "eess-py-terminal-said": {"description": "What the kernel's terminal says of an eess-py rule's receipt (plan 0686, task 56), with `terminal` in the request: each write in order (the report is the kernel's), what `violations` returned (the findings left, each the host's object with `keys`, and the evidence) or what `check` or `warn` threw (the findings, the reason, and the evidence where what is thrown is the receipt itself); a host raises what is thrown. `leftOut` and `declared` as beside the receipt, and `notes`, what a green says beside it.", "type": "object", "required": ["judged", "terminal", "writes", "result", "threw"], "additionalProperties": false, "properties": {"judged": {"const": true}, "terminal": {"enum": ["check", "warn", "violations"]}, "writes": {"type": "array", "items": {"$ref": "#/$defs/write"}}, "result": {"type": ["object", "null"], "required": ["violations", "evidence"], "additionalProperties": false, "properties": {"violations": {"type": "array", "items": {"type": "object", "required": ["rule", "element", "file", "line", "message", "keys"]}}, "evidence": {"type": ["object", "null"]}}}, "threw": {"type": ["object", "null"], "required": ["violations", "reason", "evidence"], "additionalProperties": false, "properties": {"violations": {"type": "array", "items": {"type": "object", "required": ["rule", "element", "file", "line", "message", "keys"]}}, "reason": {"type": ["string", "null"]}, "evidence": {"type": ["object", "null"]}}}, "leftOut": {"type": "array"}, "declared": {"$ref": "#/$defs/eess-py-declared"}, "suppressions": {"description": "What comments waived in this terminal (task 44), which the host records on the handle that ends its run (`state`'s `record`).", "type": "array", "items": {"$ref": "#/$defs/suppression"}}, "notes": {"description": "What the verdict rests on (tasks 97 and 42), which the host hands on with its run (`notes` of the `run` request), whose report says each once: what the walk read and left out, the environment the rules were judged in, how much the rule looked at, what of its names no source says, and, one that `warns`, a declaration the project's configuration contradicts.", "type": "array", "items": {"$ref": "#/$defs/note"}}}},
+    "note": {"description": "What a verdict rests on and is no finding (`eess-kernel-native`'s `notes.rs`): on the terminal a line beside the summary, in JSON one of the document's `notes`, on GitHub a line of the log, or an annotation where it `warns`. `text` says it of one rule. The rest is what a run needs to say several rules' in one line, which a host hands on unread: `project`, the project it is about, named where a run's notes are of two; `listed`, how the line begins and what the rule lists, joined with the other rules'; `looked`, how many of what the rule is about it examined (`at` in words), of which the run says the rule that looked at the smallest part, and a JSON document each (`rules`).", "type": "object", "required": ["text", "warns"], "additionalProperties": false, "properties": {"text": {"type": "string"}, "warns": {"type": "boolean"}, "project": {"type": "string"}, "listed": {"type": "object", "required": ["begins", "items"], "additionalProperties": false, "properties": {"begins": {"type": "string"}, "items": {"type": "array", "items": {"type": "string"}}}}, "looked": {"type": "object", "required": ["rule", "examined", "of", "at"], "additionalProperties": false, "properties": {"rule": {"type": "string"}, "ruleId": {"type": "string"}, "examined": {"type": "integer", "minimum": 0}, "of": {"type": "integer", "minimum": 0}, "at": {"type": "string"}}}}},
+    "eess-py-facts": {"description": "eess-py's facts of each file (plan 0686, tasks 11 to 19), read as the environment's Python reads it: `{\"judged\": true, \"files\": [{\"file\", \"facts\"} | {\"file\", \"syntax\": {\"message\", \"offset\"}} | {\"file\", \"declined\": <why>, \"detail\": <in words>}…]}` (`eess-py-facts/1`), an offset counted in the source's text, a byte-order mark no part of it.", "allOf": [{"$ref": "#/$defs/envelope"}, {"type": "object", "required": ["cwd", "environment", "files"], "properties": {"dialect": {"const": "eess-py"}, "op": {"const": "facts"}, "environment": {"$ref": "#/$defs/eess-py-environment"}, "files": {"type": "array", "items": {"type": "string"}}}}]},
+    "eess-py-resolve": {"description": "What each import of each file names (plan 0686, tasks 24 to 27; ADR-026 clauses 3 and 4), found as importlib's finders would over the environment's path and the roots, running nothing: `{\"judged\": true, \"files\": [{\"file\", \"module\", \"package\", \"imports\": [{\"line\", \"level\", \"import\", \"name\", \"resolved\"}…], \"dynamic\": [{\"line\", \"col\", \"callee\"}…]}…]}` (`eess-py-resolve/1`).", "allOf": [{"$ref": "#/$defs/envelope"}, {"type": "object", "required": ["cwd", "environment", "roots", "files"], "properties": {"dialect": {"const": "eess-py"}, "op": {"const": "resolve"}, "environment": {"$ref": "#/$defs/eess-py-environment"}, "roots": {"type": "array", "items": {"$ref": "#/$defs/eess-py-root"}}, "files": {"type": "array", "items": {"type": "string"}}}}]},
+    "eess-derived": {"description": "The kernel: whether what a host derived from the disk itself still holds (bugs 0797 and 0832; eess-py's host asks it of a project's roots and of an interpreter's environment, which it derives in Python): `at`, when the host began deriving, in seconds since the epoch; `torn`, whether it stamped one path twice differently; and `seen`, each path it read, probed or listed, read from `cwd`, with how it asked it (`follow`: what it names, links followed; `unfollowed`: the path itself; `listed`: a folder's entries) and the stamp it took before reading it, as the kernel's `Stamp` holds one: `[kind, length, modified, changed, inode, device]`, `modified` and `changed` each `[seconds, nanoseconds]` since the epoch (`modified` null where the file system keeps none), `inode` and `device` decimal strings, so every field is written exactly by a host whose numbers stop at 2^53; or null where nothing was there. The kernel judges those stamps by its rule for a read, the racily-clean rule included, and keeps nothing. The answer's stdout is one line, `{\"holds\": true | false}`; the host derives again where it does not hold.", "allOf": [{"$ref": "#/$defs/envelope"}, {"type": "object", "required": ["cwd", "derived"], "properties": {"dialect": {"const": "eess"}, "op": {"const": "derived"}, "derived": {"type": "object", "required": ["at", "torn", "seen"], "additionalProperties": false, "properties": {"at": {"type": "number", "minimum": 0}, "torn": {"type": "boolean"}, "seen": {"type": "array", "items": {"type": "array", "prefixItems": [{"type": "string"}, {"enum": ["follow", "unfollowed", "listed"]}, {"oneOf": [{"type": "null"}, {"type": "array", "prefixItems": [{"enum": ["file", "folder", "link", "other"]}, {"type": "integer", "minimum": 0}, {"oneOf": [{"type": "null"}, {"type": "array", "prefixItems": [{"type": "integer"}, {"type": "integer", "minimum": 0}], "minItems": 2, "maxItems": 2}]}, {"type": "array", "prefixItems": [{"type": "integer"}, {"type": "integer", "minimum": 0}], "minItems": 2, "maxItems": 2}, {"type": "string", "pattern": "^(0|[1-9][0-9]*)$"}, {"type": "string", "pattern": "^(0|[1-9][0-9]*)$"}], "minItems": 6, "maxItems": 6}]}], "minItems": 3, "maxItems": 3}}}}}}]},
+    "host": {"description": "The language that wrote the rule, whose words its findings are said in (plan 0686, task 43; ADR-027 clause 2): `spelling` is each name of the dialect's description (`native/api`) as that language's builder writes it, generated with the builder. A step it does not hold is one the builder does not have, and no remedy offers it. `comment` opens a comment in the files the dialect judges, which a waiver is written in: `<!--` for eess-md; left out, Python's own `#`. A request with no `host` is said in the plan's own names, as TypeScript writes them.", "oneOf": [{"type": "object", "required": ["language"], "additionalProperties": false, "properties": {"language": {"const": "typescript"}, "spelling": {"type": "object", "additionalProperties": {"type": "string"}}}}, {"type": "object", "required": ["language", "spelling"], "additionalProperties": false, "properties": {"language": {"const": "python"}, "spelling": {"type": "object", "additionalProperties": {"type": "string"}}, "comment": {"enum": ["#", "<!--"]}}}]},
+    "eess-py-rule": {"description": "An eess-py rule as the host's builder recorded it (spike 0695): `plan.chain` is `<subject>(project({ root, scriptDirs, ignore }))` and every step after it, in TypeScript's spelling (ADR-027 clause 2). A `satisfy` of `functions` takes one function of the rule's author (`plan-function`, with `host`, `as` and `description`, and a condition's `each`), called back as `eess-py-host-call` says. The interpreter's data is beside the plan, as `resolve` carries it (ADR-026 clause 1). `roots` are what every run of pytest shares, and `runs`, where given, each run with the roots it adds (plan 0686, task 97): each file is judged with the roots of its own run, in one receipt; where `runs` is left out every file is judged with `roots`, as one run. `declared` is the caller's statement of how its tests run, carried into the answer. The answer's stdout is one line, `eess-dialect-rule-said`: the evidenced receipt before the filters with `leftOut`, what the walk did not walk; with `\"describe\": true`, `describeRule()` read off the plan, which needs neither `environment` nor `roots`; any other rule request carries both, and the engine turns one away without them. With `\"select\": true` the answer is the elements the rule's filters hold of, or, where one cannot be judged or a glob of the rule matches no file, the refusal that says so (ADR-021 clause 6). With `terminal` (`check`, `warn` or `violations`, plan 0686, task 56), the answer is what the kernel's terminal says of the receipt (`eess-py-terminal-said`), in `format` (`terminal` where it is left out), its report's paths shown from `reportFrom`, the absolute folder its reader stands in, where that is another than `cwd` (bug 0965).", "allOf": [{"$ref": "#/$defs/envelope"}, {"type": "object", "required": ["cwd", "plan"], "properties": {"dialect": {"const": "eess-py"}, "op": {"const": "rule"}, "reportFrom": {"type": "string"}, "plan": { "$ref": "#/$defs/plan-with-no-null" }, "environment": {"allOf": [{"$ref": "#/$defs/eess-py-environment"}, {"type": "object", "required": ["builtin_names", "named_stdlib_modules"]}]}, "roots": {"type": "array", "items": {"$ref": "#/$defs/eess-py-root"}}, "select": {"type": "boolean"}, "describe": {"type": "boolean"}, "runs": {"description": "At least one run: an empty list is refused, as no run would judge a file.", "type": "array", "items": {"$ref": "#/$defs/eess-py-run"}}, "declared": {"$ref": "#/$defs/eess-py-declared"}, "install": {"description": "The command that installs every package of the project, where the host knows one (a uv workspace's): a note about what is not installed names it (task 42).", "type": "string"}, "terminal": {"enum": ["check", "warn", "violations"]}, "format": {"enum": ["terminal", "json", "github", "auto"]}, "host": {"$ref": "#/$defs/host"}}}, {"anyOf": [{"type": "object", "required": ["describe"], "properties": {"describe": {"const": true}}}, {"type": "object", "required": ["environment", "roots"]}]}]},
+    "eess-py-host-call": {
+      "description": "What eess-py asks the host for a predicate or condition the rule's author wrote (plan 0686, task 58; ADR-025 clause 6): `test`, of elements each a record (`native/api/eess-py.json`, `elements`), for its host holds none of them; each is asked about once for a function and a rule, 2,048 in a call at most. A predicate is asked of what no filter before it leaves out, a condition of what is selected.",
+      "type": "object",
+      "required": ["call", "fn", "elements"],
+      "additionalProperties": false,
+      "properties": {
+        "call": { "const": "test" },
+        "fn": { "type": "integer", "minimum": 0 },
+        "elements": { "type": "array", "minItems": 1, "maxItems": 2048, "items": { "$ref": "#/$defs/eess-py-function" } }
+      }
+    },
+    "eess-py-function": {
+      "description": "`Function`, a `def` as its file writes it: the record of the description (`native/api/eess-py.json`, `elements`), which holds each field's type and what it means.",
+      "type": "object",
+      "required": ["name", "qualname", "isAsync", "inClass", "params", "returns", "file", "path", "line"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "qualname": { "type": "string" },
+        "isAsync": { "type": "boolean" },
+        "inClass": { "type": "boolean" },
+        "params": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "kind", "annotation", "hasDefault"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "kind": { "enum": ["positional-only", "positional-or-keyword", "var-positional", "keyword-only", "var-keyword"] },
+              "annotation": { "type": ["string", "null"] },
+              "hasDefault": { "type": "boolean" }
+            }
+          }
+        },
+        "returns": { "type": ["string", "null"] },
+        "file": { "type": "string" },
+        "path": { "type": "string" },
+        "line": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "eess-py-host-answer": {
+      "description": "The host's answer to an `eess-py-host-call`: a value for each element, in order: whether the predicate holds or the condition is met, or each cause why the function cannot judge it (ADR-021); or `threw`, what the function raised, and the rule's answer is then `{\"judged\": false, \"threw\"}`, for the host to raise its own error. Any other answer, and a list of another length, refuses the rule by name: it is never read as a `false`.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["values"],
+          "additionalProperties": false,
+          "properties": {
+            "values": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  { "type": "boolean" },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "required": ["file", "line", "element", "message"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "file": { "type": "string" },
+                        "line": { "type": "integer", "minimum": 0 },
+                        "element": { "type": "string" },
+                        "message": { "description": "Not empty.", "type": "string" }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        { "type": "object", "required": ["threw"], "additionalProperties": false, "properties": { "threw": { "type": "string" } } }
       ]
     },
     "eess-crossvalidate-bindings": {
@@ -416,12 +689,44 @@
         {
           "type": "object",
           "required": ["cwd", "function", "args"],
-          "properties": { "dialect": { "const": "eess-crossvalidate" }, "op": { "const": "call" }, "function": { "type": "string" }, "args": { "type": "array" } }
+          "properties": { "dialect": { "const": "eess-crossvalidate" }, "op": { "const": "call" }, "function": { "type": "string" }, "args": { "type": "array" }, "context": { "$ref": "#/$defs/context" }, "host": { "$ref": "#/$defs/host" } }
+        }
+      ]
+    },
+    "context": {
+      "description": "`true`: what is judged is answered as the kernel's `terminal` and `finish-preset` take it (`eess-context-said`), for a host that hands it on unread (plan 0686, task 82).",
+      "type": "boolean"
+    },
+    "eess-context-said": {
+      "description": "The stdout line of a request with `context: true`, in every dialect one shape. Judged: `receipt`, before the filters, and beside a rule's the `rule` they filter by, from the reader that judged it (a preset has none). Not judged: `reason`, or what a function of the caller's or the binding `threw`.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["judged", "receipt"],
+          "additionalProperties": false,
+          "properties": {
+            "judged": { "const": true },
+            "receipt": {
+              "type": "object",
+              "required": ["violations", "evidence"],
+              "properties": {
+                "violations": { "type": "array", "items": { "type": "object", "required": ["rule", "element", "file", "line", "message"] } },
+                "evidence": { "type": "object", "required": ["examined"], "properties": { "examined": { "type": "integer", "minimum": 0 } } }
+              }
+            },
+            "rule": { "type": "object", "required": ["exclusions"], "properties": { "exclusions": { "type": "array" } } }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["judged"],
+          "additionalProperties": false,
+          "properties": { "judged": { "const": false }, "reason": { "type": "string" }, "threw": { "type": "string" } }
         }
       ]
     },
     "eess-dialect-rule-said": {
-      "description": "The stdout line of eess-mermaid's and eess-gherkin's `rule` (finding 4590). Judged: the receipt before the filters (`findings`, each the host's object with `keys`, the order to write its members in, `null` as `undefined`; its evidence beside them), or with eess-gherkin's `select`, `elements` and `sourceEmpty`. Not judged: `reason`, which the host refuses the rule by (ADR-025 clause 5).",
+      "description": "The stdout line of eess-mermaid's, eess-gherkin's and eess-py's `rule` (finding 4590; spike 0695). Judged: the receipt before the filters (`findings`, each the host's object with `keys`, the order to write its members in, `null` as `undefined`; its evidence beside them), or with `select` (eess-gherkin's and eess-py's), `elements` and `sourceEmpty`. eess-py's beside either: what the caller declared of its runs (`declared`, plan 0686, task 97); and with `terminal`, what the kernel's terminal said (`eess-py-terminal-said`, task 56). Not judged: `reason`, which the host refuses the rule by (ADR-025 clause 5).",
       "oneOf": [
         {
           "type": "object",
@@ -432,7 +737,22 @@
             "findings": { "type": "array", "items": { "type": "object", "required": ["rule", "element", "file", "line", "message", "keys"] } },
             "examined": { "type": "integer", "minimum": 0 },
             "sourceEmpty": { "type": "boolean" },
-            "declaredEmpty": { "type": "boolean" }
+            "declaredEmpty": { "type": "boolean" },
+            "undecided": {
+              "description": "How many subjects the rule's filters could not judge (ADR-021), each a finding beside the others; absent where there is none.",
+              "type": "integer",
+              "minimum": 1
+            },
+            "deadGlob": {
+              "description": "Why the rule's selector matches nothing, where a glob of it matches no file: what the kernel's finding for a rule that examined nothing says (spike 0695, point 9); absent otherwise.",
+              "type": "string"
+            },
+            "leftOut": {
+              "description": "eess-py's: each path its walk did not walk, with why, and how many Python files a folder left out holds (spike 0695, point 3).",
+              "type": "array",
+              "items": { "type": "object", "required": ["path", "reason"], "additionalProperties": false, "properties": { "path": { "type": "string" }, "reason": { "type": "string" }, "files": { "type": "integer", "minimum": 0 } } }
+            },
+            "declared": { "$ref": "#/$defs/eess-py-declared" }
           }
         },
         {
@@ -441,8 +761,28 @@
           "additionalProperties": false,
           "properties": {
             "judged": { "const": true },
-            "elements": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
-            "sourceEmpty": { "type": "boolean" }
+            "elements": {
+              "description": "eess-gherkin's: each scenario's index in the list its host holds; eess-py's: each element by what a finding names it by, as its host holds no list.",
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  { "type": "integer", "minimum": 0 },
+                  {
+                    "type": "object",
+                    "required": ["element", "file", "line"],
+                    "additionalProperties": false,
+                    "properties": { "element": { "type": "string" }, "file": { "type": "string" }, "line": { "type": "integer", "minimum": 1 } }
+                  }
+                ]
+              }
+            },
+            "sourceEmpty": { "type": "boolean" },
+            "leftOut": {
+              "description": "eess-py's, as beside its receipt.",
+              "type": "array",
+              "items": { "type": "object", "required": ["path", "reason"], "additionalProperties": false, "properties": { "path": { "type": "string" }, "reason": { "type": "string" }, "files": { "type": "integer", "minimum": 0 } } }
+            },
+            "declared": { "$ref": "#/$defs/eess-py-declared" }
           }
         },
         {
@@ -456,7 +796,8 @@
           "required": ["judged", "threw"],
           "additionalProperties": false,
           "properties": { "judged": { "const": false }, "threw": { "type": "string" } }
-        }
+        },
+        { "$ref": "#/$defs/eess-py-terminal-said" }
       ]
     },
     "eess-dialect-host-call": {
@@ -563,6 +904,7 @@
           "properties": {
             "dialect": { "const": "eess" },
             "op": { "const": "terminal" },
+            "host": { "$ref": "#/$defs/host" },
             "terminal": { "enum": ["violations", "check", "warn"] },
             "receipt": { "$ref": "#/$defs/receipt" },
             "rule": {
@@ -620,6 +962,7 @@
           "properties": {
             "dialect": { "const": "eess" },
             "op": { "const": "finish-preset" },
+            "host": { "$ref": "#/$defs/host" },
             "receipt": { "$ref": "#/$defs/receipt" },
             "report": { "enum": ["throw", "return", "warn"] },
             "expectEmpty": { "type": "boolean" },
@@ -640,6 +983,7 @@
           "properties": {
             "dialect": { "const": "eess" },
             "op": { "const": "report" },
+            "host": { "$ref": "#/$defs/host" },
             "receipt": { "$ref": "#/$defs/receipt" },
             "format": { "$ref": "#/$defs/format" },
             "reason": { "type": "string" },
@@ -687,6 +1031,7 @@
           "properties": {
             "dialect": { "const": "eess" },
             "op": { "const": "state" },
+            "host": { "$ref": "#/$defs/host" },
             "read": { "type": "boolean" },
             "reset": { "enum": ["comment-suppression", "diff-disclosure", "edge-coverage"] },
             "coverage": { "type": "array", "items": { "$ref": "#/$defs/edge-coverage" } },
@@ -791,7 +1136,7 @@
       ]
     },
     "eess-call": {
-      "description": "The kernel: one of its functions a host exports under eess's own name, called with the arguments its caller gave, each as data (finding 5201): `formatViolations`, `formatViolationsPlain`, `formatViolationsJson` (a receipt as `{violations, evidence}`; the comment suppressions are the run's), `formatViolationsGitHub`, `generateCodeFrame`, `parseExclusionComments` (`{\"mask\": true}` for a mask the caller wrote, called back as `{\"call\":\"mask\",\"text\",\"file\"}` → `{\"value\"}`) and `isExcludedByComment`; and those that read or judge (finding 5209): the baseline (`withBaseline` answers what a `Baseline` holds, `{known, root, accepted}`, which its methods are handed back; `generateBaseline` writes the file and answers `null` or `{refused: [<index>…], reason}`), the diff filter (`diffAware` answers `{changed, baseBranch}`; `DiffFilter.filterToChanged` `null` when git could not say), the identity root, the violation helpers, `dedupeConfigFindings` (`[{at, message?, suggestion?}…]`), the glob-text faults, `viewsFor` (the universe's view names), `assertionAdviceFor`, `undecidedViolations` and `refuseUndecided` (`null` or `{subject, message}`), and the receipt's evidence gate: `mergeCollectResults` and `withSourceEmpty` (`{appended, evidence}`: the emitter's findings appended to what it was handed; `withSourceEmpty` `null` for a source that loaded) and the emitter's findings; and the pairings a caller wrote (finding 5291; its predicates are judged by the library's `judgePredicates`, not a request, finding 5586): `matchSelections({matchBy, leftKey, rightKey}, leftIds, rightIds)` (called back `{\"call\":\"matrix\"}` or `{\"call\":\"keys\",\"side\"}` → `{\"values\"}`; answers `{pairs, leftUnmatched, rightUnmatched, leftAmbiguous}` by places, or `{threw: {name, message}}`); and the two sentences the host keeps as its own text, `UNSUPPRESSABLE` and `DECLARE_INSTEAD` (no arguments), so a test pins the host's equal to the kernel's. A function handed the caller's violations answers the places of those it keeps. The answer's stdout is one line, `eess-call-said`.",
+      "description": "The kernel: one of its functions a host exports under eess's own name, called with the arguments its caller gave, each as data (finding 5201): `formatViolations`, `formatViolationsPlain`, `formatViolationsJson` (a receipt as `{violations, evidence}`; the comment suppressions are the run's), `formatViolationsGitHub`, `generateCodeFrame`, `parseExclusionComments` (`{\"mask\": true}` for a mask the caller wrote, called back as `{\"call\":\"mask\",\"text\",\"file\"}` → `{\"value\"}`) and `isExcludedByComment`; and those that read or judge (finding 5209): the baseline (`withBaseline` answers what a `Baseline` holds, `{known, root, accepted}`, which its methods are handed back; `generateBaseline` writes the file and answers `null` or `{refused: [<index>…], reason}`), the diff filter (`diffAware` answers `{changed, baseBranch}`; `DiffFilter.filterToChanged` `null` when git could not say), the identity root, the violation helpers, `dedupeConfigFindings` (`[{at, message?, suggestion?}…]`), the glob-text faults, `patternFault(text, flags)` (what is wrong with a pattern its author wrote in a language whose own patterns are not ECMAScript's, asked at the call; `null` for one both read alike), `viewsFor` (the universe's view names), `assertionAdviceFor`, `undecidedViolations` and `refuseUndecided` (`null` or `{subject, message}`), and the receipt's evidence gate: `mergeCollectResults` and `withSourceEmpty` (`{appended, evidence}`: the emitter's findings appended to what it was handed; `withSourceEmpty` `null` for a source that loaded) and the emitter's findings; and the pairings a caller wrote (finding 5291; its predicates are judged by the library's `judgePredicates`, not a request, finding 5586): `matchSelections({matchBy, leftKey, rightKey}, leftIds, rightIds)` (called back `{\"call\":\"matrix\"}` or `{\"call\":\"keys\",\"side\"}` → `{\"values\"}`; answers `{pairs, leftUnmatched, rightUnmatched, leftAmbiguous}` by places, or `{threw: {name, message}}`); and the two sentences the host keeps as its own text, `UNSUPPRESSABLE` and `DECLARE_INSTEAD` (no arguments), so a test pins the host's equal to the kernel's. A function handed the caller's violations answers the places of those it keeps. The answer's stdout is one line, `eess-call-said`.",
       "allOf": [
         { "$ref": "#/$defs/envelope" },
         {
@@ -800,7 +1145,7 @@
           "properties": {
             "dialect": { "const": "eess" },
             "op": { "const": "call" },
-            "function": { "enum": ["formatViolations", "formatViolationsPlain", "formatViolationsJson", "formatViolationsGitHub", "generateCodeFrame", "parseExclusionComments", "isExcludedByComment", "withBaseline", "Baseline.isKnown", "Baseline.filterNew", "generateBaseline", "diffAware", "DiffFilter.filterToChanged", "discoverIdentityRoot", "toPortablePath", "normalizeIdentityText", "discoverNamedRepository", "portableTokens", "severityFor", "subjectOf", "portableSubjectOf", "isEmitterFinding", "dedupeConfigFindings", "globTextFault", "repoRelativeCorrection", "viewsFor", "assertionAdviceFor", "undecidedViolations", "refuseUndecided", "mergeCollectResults", "withSourceEmpty", "noReceiptViolation", "sourceEmptyViolation", "passWithoutEvidenceViolation", "contradictoryEvidenceViolation", "membership", "partition", "matchSelections", "UNSUPPRESSABLE", "DECLARE_INSTEAD"] },
+            "function": { "enum": ["formatViolations", "formatViolationsPlain", "formatViolationsJson", "formatViolationsGitHub", "generateCodeFrame", "parseExclusionComments", "isExcludedByComment", "withBaseline", "Baseline.isKnown", "Baseline.filterNew", "generateBaseline", "diffAware", "DiffFilter.filterToChanged", "discoverIdentityRoot", "toPortablePath", "normalizeIdentityText", "discoverNamedRepository", "portableTokens", "severityFor", "subjectOf", "portableSubjectOf", "isEmitterFinding", "dedupeConfigFindings", "globTextFault", "repoRelativeCorrection", "patternFault", "viewsFor", "assertionAdviceFor", "undecidedViolations", "refuseUndecided", "mergeCollectResults", "withSourceEmpty", "noReceiptViolation", "sourceEmptyViolation", "passWithoutEvidenceViolation", "contradictoryEvidenceViolation", "membership", "partition", "matchSelections", "UNSUPPRESSABLE", "DECLARE_INSTEAD"] },
             "args": { "type": "array" },
             "stdoutIsTerminal": { "type": "boolean" },
             "beside": {
@@ -843,7 +1188,14 @@
             "declaredEmpty": { "type": "boolean" },
             "notRun": { "type": "boolean" },
             "deadGlob": { "type": "string" },
-            "undecided": { "type": "integer" }
+            "undecided": { "type": "integer" },
+            "whyNothing": {
+              "description": "Why the rule examined nothing, where its dialect knows (eess-py; plan 0686, task 42): `loaded`, why its source loaded nothing, said after the kernel's own text of that; or `selected`, the first of its filters that kept no subject, and what to correct (bug 0858).",
+              "oneOf": [
+                { "type": "object", "required": ["loaded"], "additionalProperties": false, "properties": { "loaded": { "type": "string" } } },
+                { "type": "object", "required": ["selected"], "additionalProperties": false, "properties": { "selected": { "type": "object", "required": ["why", "mend"], "additionalProperties": false, "properties": { "why": { "type": "string" }, "mend": { "type": "string" } } } } }
+              ]
+            }
           }
         }
       }
@@ -889,7 +1241,12 @@
     "suppression": {
       "type": "object",
       "required": ["ruleId", "file"],
-      "properties": { "ruleId": { "type": "string" }, "file": { "type": "string" } }
+      "properties": {
+        "ruleId": { "type": "string" },
+        "file": { "type": "string" },
+        "comment": { "description": "What opens the comment that waived it, where it is not `//` (`#` in Python, `<!--` in Markdown; plan 0686, tasks 43 and 82).", "enum": ["#", "<!--"] },
+        "line": { "description": "The waived finding's line, where the comment opens so (plan 0686, task 42).", "type": "integer", "minimum": 1 }
+      }
     },
     "write": {
       "description": "One write a terminal made, in order: the stream, and the text (where the request asked for it `beside`, its length after the line, finding 6184). A host makes each as it was made.",
@@ -1110,7 +1467,7 @@
             "op": { "const": "elements" },
             "method": { "enum": ["test", "evaluate", "matches", "trivia", "type", "pairs", "describe"] },
             "describe": { "enum": ["test", "evaluate", "matches", "globs"] },
-            "plan": { "type": "object" },
+            "plan": { "type": "object", "properties": { "chain": { "$ref": "#/$defs/plan-chain" } } },
             "elements": { "type": "array" },
             "context": { "type": "object" },
             "tsconfig": { "type": "array", "items": { "type": "string" } },
@@ -1659,7 +2016,7 @@
       }
     },
     "declined": {
-      "description": "Not judged, by a reason from a closed list (ADR-025 clause 5). `no-binary-for-this-platform` is the loaders' own: no library loads on this platform, or the one that loads does not read the loader's plan format, or it would abort on a panic. `handle-already-judging`: a host function asked the handle that is judging the request it was called from, on the thread that holds it, where it would wait for itself (finding 5048); it asks another handle.",
+      "description": "Not judged, by a reason from a closed list (ADR-025 clause 5). `no-binary-for-this-platform` is the loaders' own: no library loads on this platform, or the one that loads does not read the loader's plan format, or it would abort on a panic. `handle-already-judging`: a host function asked the handle that is judging the request it was called from, on the thread that holds it, where it would wait for itself (finding 5048); it asks another handle. `forked-process` is the Python loader's own: the process was forked from one where the library had started its threads or was judging, and a fork copies neither (bug 0887). `corpus-of-another-process` and `corpus-released`: a corpus an eess-md `judge` names itself (`corpora`) is another one under that ticket in this process, or none.",
       "type": "object",
       "required": ["declined", "detail"],
       "additionalProperties": false,
@@ -1672,7 +2029,10 @@
             "operation-not-read",
             "no-working-directory",
             "no-binary-for-this-platform",
-            "handle-already-judging"
+            "handle-already-judging",
+            "forked-process",
+            "corpus-of-another-process",
+            "corpus-released"
           ]
         },
         "detail": { "type": "string" }
@@ -1699,7 +2059,7 @@
         "reads": { "type": "array", "items": { "type": "string", "pattern": "^eess-plan/[0-9]+$" } },
         "dialects": {
           "type": "array",
-          "items": { "enum": ["eess", "eess-ts", "eess-md", "eess-mermaid", "eess-gherkin", "eess-crossvalidate"] }
+          "items": { "enum": ["eess", "eess-ts", "eess-md", "eess-mermaid", "eess-gherkin", "eess-crossvalidate", "eess-py"] }
         },
         "env": { "type": "array", "items": { "type": "string" } },
         "unwinds": { "type": "boolean" },

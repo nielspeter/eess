@@ -5,6 +5,8 @@
 - **State:** Fixed — 2026-12-09. Already fixed before 8595143: `WORKSPACE_PKGS` in
   scripts/check-workspace-integrity.mjs (lines 56-63) lists all six @nielspeter/eess\* packages, so
   the local-linking guard covers every package.
+- **Severity:** High — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · devops review of [plan 0091](../../plans/completed/0091-cross-dialect-examples-checked.md) (from the board's row, 2026-12-23)
 - **Reported:** 2026-08-12 — self-found during the [plan 0091](../../plans/completed/0091-cross-dialect-examples-checked.md)
   review, when the devops persona checked whether a root devDependency on
   `@nielspeter/eess-crossvalidate` would be caught if it drifted.

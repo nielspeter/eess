@@ -8,11 +8,12 @@ use serde_json::Value;
 
 use eess_kernel::code_frame::generate_code_frame;
 use eess_kernel::collect_result::{CollectResult, Evidence};
-use eess_kernel::filters::{Exclusion, Flavor, WaiverSource, Waivers, apply_filters};
-use eess_kernel::recorded_rule::{self, ConditionContext, Host, Stopped};
+use eess_kernel::filters::{Exclusion, Flavor, RuleContext, WaiverSource, Waivers, apply_filters};
+use eess_kernel::recorded_rule::{self, ConditionContext, Host, Stopped, read_exclusion};
 use eess_kernel::terminal::{
-    TerminalRule, assertion_advice, assertion_less_violation, evidenced, filter_context,
+    TerminalRule, assertion_advice, assertion_less_violation_in, evidenced, filter_context,
 };
+use eess_kernel::words::{TYPESCRIPT, Words};
 use eess_kernel::{Session, Violation};
 
 /// Something the judge cannot do without JavaScript, or a crash of the real CLI it does not
@@ -73,13 +74,8 @@ pub struct JsRegex {
 
 impl JsRegex {
     pub fn new(source: &str, flags: &str) -> Result<Self, Refused> {
-        let regex = eess_kernel::jsre::JsRegex::new(source, flags).map_err(|e| {
-            Refused(format!(
-                "pattern /{source}/{flags} is not read by the native engine: {e}"
-            ))
-        })?;
         Ok(JsRegex {
-            regex,
+            regex: eess_kernel::jsre::JsRegex::new(source, flags).map_err(Refused)?,
             source: source.to_string(),
             flags: flags.to_string(),
         })
@@ -143,6 +139,9 @@ pub struct Rule {
     expect_empty: Option<bool>,
     /// `.expectAllExcluded()` (eess bug 0233).
     expect_all_excluded: bool,
+    /// The words of the host that wrote the rule (plan 0686, task 43): how what is said of it names a
+    /// step or a waiver.
+    words: Words,
 }
 
 /// A recorded argument that must be a string; the name is used both in the sentence and in a
@@ -274,28 +273,6 @@ fn metadata(m: &Value) -> Result<Metadata, Refused> {
     })
 }
 
-/// One argument of `.excluding(…)`: a text or a pattern, either in `silent()`.
-fn exclusion(a: &Value) -> Result<(Exclusion, bool), Refused> {
-    let (value, silent) = match a["chain"].as_array() {
-        Some(c) if c.len() == 1 && c[0]["name"] == "silent" && c[0].get("args").is_some() => {
-            (&c[0]["args"][0], true)
-        }
-        _ => (a, false),
-    };
-    let e = match value {
-        Value::String(s) => Exclusion::Text(s.clone()),
-        v if v.get("regex").is_some() => {
-            let p = pattern(v)?;
-            Exclusion::Pattern {
-                display: p.to_js(),
-                regex: p.regex,
-            }
-        }
-        other => return Err(Refused(format!("excluding() was given {other}"))),
-    };
-    Ok((e, silent))
-}
-
 impl Rule {
     /// `classes(diagram(…))` and every call after it, in order. `projects` answers which loaded
     /// diagram a `diagram()` call is.
@@ -331,6 +308,7 @@ impl Rule {
             exclusions: Vec::new(),
             expect_empty: None,
             expect_all_excluded: false,
+            words: TYPESCRIPT,
         };
         for step in &chain[1..] {
             r.read(step)?;
@@ -378,7 +356,7 @@ impl Rule {
                     .as_array()
                     .ok_or_else(|| Refused("excluding() was recorded with no arguments".into()))?;
                 for a in args {
-                    self.exclusions.push(exclusion(a)?);
+                    self.exclusions.push(read_exclusion(a).map_err(Refused)?);
                 }
             }
             // A predicate before `.should()`, a condition after it.
@@ -466,6 +444,7 @@ impl Rule {
     fn terminal(&self) -> TerminalRule {
         let meta = self.metadata.as_ref();
         TerminalRule {
+            words: self.words.clone(),
             description: self.description(),
             id: self.id().cloned(),
             reason: self.reason.clone(),
@@ -547,7 +526,7 @@ impl Rule {
                 });
                 let advice =
                     assertion_advice(self.reached_should, &self.misplaced, self.conditions.len());
-                found.push(assertion_less_violation(&id, &advice));
+                found.push(assertion_less_violation_in(&id, &advice, &self.words));
             } else {
                 let judging = Judging {
                     rule: self,
@@ -580,6 +559,17 @@ impl Rule {
         ))
     }
 
+    /// The rule as the host that has these words wrote it.
+    pub fn in_words(mut self, words: Words) -> Rule {
+        self.words = words;
+        self
+    }
+
+    /// The rule as the kernel's `terminal` takes it, with what it is filtered by.
+    pub fn filtered_by(&self) -> RuleContext {
+        filter_context(&self.terminal(), self.exclusions.clone())
+    }
+
     /// `violations()`: collect, add the vacuity findings, apply the filters. What the kernel
     /// writes to stderr on the way goes to the session.
     pub fn violations(&self, p: &Project, session: &mut Session) -> Result<CollectResult, Refused> {
@@ -596,14 +586,14 @@ impl Rule {
                 Waivers::Absent
             }
         }
-        let ctx = filter_context(
-            &self.terminal(),
-            self.exclusions
-                .iter()
-                .map(|(e, silent)| (e.share(), *silent))
-                .collect(),
-        );
-        let found = apply_filters(session, found, &ctx, &mut NoComments, Flavor::KERNEL).kept;
+        let found = apply_filters(
+            session,
+            found,
+            &self.filtered_by(),
+            &mut NoComments,
+            Flavor::KERNEL,
+        )
+        .kept;
         // The waivers a file's comments declare: a diagram file is neither code nor Markdown to
         // the kernel, so it blanks the whole text and reads no directive. A diagram named like
         // code or Markdown would be lexed for comments, and those lexers are not ported.

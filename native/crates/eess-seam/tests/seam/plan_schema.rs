@@ -62,7 +62,10 @@ fn judge_and_check(schema: &Schema, requests: &[Value], checked: &mut Checked) -
                 );
                 same_framed(schema, &plain, &answer, &framing.judge(&framed.to_string()));
             }
-            if r["dialect"] == "eess-seam" {
+            // The planted panics are no published request (`version()`'s `planted`).
+            let planted =
+                r["dialect"] == "eess-seam" || (r["dialect"] == "eess-py" && r["op"] == "panic");
+            if planted {
                 checked.faults += usize::from(answer.get("fault").is_some());
             } else if reason.is_some_and(|r| SHAPE.contains(&r)) {
                 checked.declined_for_shape += 1;
@@ -106,7 +109,27 @@ fn same_framed(schema: &Schema, plain: &str, answer: &Value, framed: &str) {
         .check("judged-head", &head)
         .unwrap_or_else(|e| panic!("a head outside the schema: {e}\n{head}"));
     let unframed = json!({ "stdout": stdout, "stderr": head["stderr"], "exit": head["exit"] });
-    assert_eq!(blank(&unframed.to_string()), blank(plain));
+    assert_eq!(
+        but_for_the_ticket(blank(&unframed.to_string())),
+        but_for_the_ticket(blank(plain))
+    );
+}
+
+/// An answer to a load of eess-md's without its ticket and what is held then: each load takes a
+/// ticket of its own, so the same request asked twice is answered with two. Any other as it is.
+fn but_for_the_ticket(answer: String) -> String {
+    let mut whole: Value = serde_json::from_str(&answer).unwrap();
+    let said = whole["stdout"].as_str().map(serde_json::from_str::<Value>);
+    let Some(Ok(mut said)) = said else {
+        return answer;
+    };
+    if said.get("ticket").is_none() {
+        return answer;
+    }
+    said["ticket"] = json!("its own");
+    said["held"] = json!("with it");
+    whole["stdout"] = json!(said.to_string());
+    whole.to_string()
 }
 
 fn fixtures() -> (PathBuf, PathBuf) {
@@ -231,6 +254,76 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
         request("eess-md", "drop", None, json!({ "id": "nothing-held" })),
     ];
     requests.extend(md_requests("c1"));
+    // A corpus loaded, named in the request that judges on it, and given back.
+    let load = |walk: Value| {
+        let body = json!({ "root": dir.to_string_lossy(), "walk": walk, "options": { "roots": ["a.md"] }, "texts": null });
+        request("eess-md", "load", Some(&dir), body)
+    };
+    requests.push(load(json!(true)));
+    requests.push(load(json!({ "ignoreDirs": ["dist"] })));
+    let docs = json!({ "chain": [
+        { "name": "docs", "args": [{ "corpus": "c0" }] },
+        { "name": "should", "args": [] },
+        { "name": "haveTitle", "args": [] },
+    ] });
+    let named = json!({ "c0": { "ticket": 1_000_000, "key": "k" } });
+    requests.push(request(
+        "eess-md",
+        "judge",
+        None,
+        json!({ "kind": "rule", "context": true, "corpora": named, "plan": docs }),
+    ));
+    // The same, written in Python, whose waivers stand in Markdown.
+    let python = json!({ "language": "python", "spelling": { "haveTitle": "have_title" }, "comment": "<!--" });
+    requests.push(request(
+        "eess-md",
+        "judge",
+        None,
+        json!({ "kind": "rule", "context": true, "corpora": named, "plan": docs, "host": python }),
+    ));
+    requests.push(request(
+        "eess-md",
+        "release",
+        None,
+        json!({ "ticket": 1_000_000 }),
+    ));
+    // The rules of two more dialects and a call of a binding, asked for as the kernel takes them.
+    let python = json!({ "language": "python", "spelling": {} });
+    let made = |name: &str, args: Value| json!({ "chain": [{ "name": name, "args": args }] });
+    let features = made("features", json!([{ "roots": ["features/**"] }]));
+    let diagram = json!({ "chain": [{ "name": "diagram", "from": "@nielspeter/eess-mermaid", "args": ["classDiagram\nclass A"] }] });
+    let should = json!({ "name": "should", "args": [] });
+    requests.extend([
+        request(
+            "eess-gherkin",
+            "rule",
+            Some(&dir),
+            json!({ "context": true, "host": python, "plan": { "chain": [
+                { "name": "scenarios", "args": [features] },
+                should,
+                { "name": "haveUniqueTitles", "args": [] },
+            ] } }),
+        ),
+        request(
+            "eess-mermaid",
+            "rule",
+            Some(&dir),
+            json!({ "context": true, "host": python, "plan": { "chain": [
+                { "name": "classes", "from": "@nielspeter/eess-mermaid", "args": [diagram] },
+                should,
+                { "name": "notExist", "args": [] },
+            ] } }),
+        ),
+        request(
+            "eess-crossvalidate",
+            "call",
+            Some(&dir),
+            json!({ "context": true, "function": "scenarioCitationsResolve", "args": [
+                made("corpus", json!([{ "roots": ["a.md"] }])),
+                features,
+            ] }),
+        ),
+    ]);
     // `matchers: null` is no matchers.
     requests.push(request(
         "eess-ts",
@@ -254,6 +347,8 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
     };
     // A node naming its file neither way: refused by the engine, and outside the schema.
     requests.push(request("eess-ts", "call", Some(&loose), node(false, None)));
+    // Where the four answered node calls begin, so their checks read them by place, not from the end.
+    let node_calls = requests.len();
     requests.extend([
         request("eess-ts", "call", Some(&loose), node(false, Some(text))),
         request("eess-ts", "call", Some(&loose), node(true, Some(text))),
@@ -264,10 +359,256 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
         missing["args"][0]["$node"]["held"]["id"] = json!(2);
         request("eess-ts", "call", Some(&loose), missing)
     });
+    // eess-py (plan 0686, tasks 22 and 23): facts and resolution over the resolution fixture, a
+    // Python it does not read refused by name, and requests missing what they need declined.
+    let tree = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../conformance/cases/py-resolve/fixture/tree")
+        .canonicalize()
+        .unwrap();
+    let environment = |minor: u32| {
+        json!({
+            "version_info": [3, minor, 0],
+            "sys_path": ["site", "site2"],
+            "builtin_module_names": ["sys"],
+            "frozen_module_names": ["os"],
+            "frozen_package_names": [],
+            "stdlib_module_names": ["os", "sys", "json"],
+            "extension_suffixes": [".abi3.so", ".so"],
+            "meta_path_finders": [],
+            "pth_import_lines": []
+        })
+    };
+    let roots =
+        json!([{ "path": "root_a", "reason": "given" }, { "path": "root_b", "reason": "given" }]);
+    // eess-py's rule (spike 0695): judged over a small project, with what its walk left out;
+    // described off its plan; and refused by name for a step on a subject that does not read it.
+    let py_project = scratch("schema-py-rule");
+    for (path, text) in [
+        ("app/a.py", "import os\n"),
+        (".venv/pyvenv.cfg", ""),
+        (".venv/x.py", ""),
+    ] {
+        let path = py_project.join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+    let py_rule = |steps: Value, describe: bool| {
+        let mut chain = vec![
+            json!({ "name": "modules", "args": [{ "chain": [{ "name": "project", "args": [{}] }] }] }),
+        ];
+        chain.extend(steps.as_array().cloned().unwrap_or_default());
+        let mut r = request(
+            "eess-py",
+            "rule",
+            Some(&py_project),
+            json!({
+                "plan": { "chain": chain },
+                "environment": {
+                    "version_info": [3, 12, 0], "sys_path": [], "builtin_module_names": ["sys"],
+                    "frozen_module_names": [], "frozen_package_names": [], "stdlib_module_names": ["os", "sys"],
+                    "extension_suffixes": [".so"], "meta_path_finders": [], "pth_import_lines": [],
+                    "builtin_names": ["print"], "named_stdlib_modules": { "os": ["getenv"], "winreg": null }
+                },
+                "roots": [{ "path": ".", "reason": "the project folder" }],
+            }),
+        );
+        if describe {
+            r["describe"] = json!(true);
+        }
+        r
+    };
+    requests.extend([
+        py_rule(
+            json!([{ "name": "resideIn", "args": ["app/**"] }, { "name": "should", "args": [] }]),
+            false,
+        ),
+        py_rule(
+            json!([{ "name": "rule", "args": [{ "id": "py/x" }] }]),
+            true,
+        ),
+        py_rule(json!([{ "name": "areAsync", "args": [] }]), false),
+        py_rule(
+            json!([{ "name": "resideIn", "args": ["ap/**"] }, { "name": "should", "args": [] }]),
+            false,
+        ),
+    ]);
+    // With a cause beside its findings, over the file added below; and its selection, refused for that
+    // file and handed back without it.
+    std::fs::write(py_project.join("app/b.py"), "def f(:\n").unwrap();
+    let no_stdlib =
+        json!({ "name": "notImport", "args": [{ "chain": [{ "name": "stdlib", "args": [] }] }] });
+    requests.push(py_rule(
+        json!([{ "name": "should", "args": [] }, no_stdlib.clone()]),
+        false,
+    ));
+    for glob in ["app/**", "app/a.py"] {
+        let mut selected = py_rule(json!([{ "name": "resideIn", "args": [glob] }]), false);
+        selected["select"] = json!(true);
+        requests.push(selected);
+    }
+    // A project's runs of pytest in one request, and what the caller declared of them (plan 0686,
+    // task 97); and the kernel's terminals over the receipt (task 56).
+    let mut runs = py_rule(
+        json!([{ "name": "should", "args": [] }, no_stdlib.clone()]),
+        false,
+    );
+    runs["roots"] = json!([]);
+    runs["runs"] = json!([
+        { "folder": ".", "reason": "the project's", "roots": [{ "path": ".", "reason": "the project folder" }] },
+        { "folder": "app", "reason": "app's tests", "roots": [] },
+    ]);
+    runs["declared"] = json!({ "runs": "members", "contradicts": "the root's testpaths" });
+    let runs_at = requests.len();
+    requests.push(runs);
+    for (terminal, format) in [
+        ("check", "terminal"),
+        ("warn", "json"),
+        ("violations", "github"),
+    ] {
+        let mut asked = py_rule(
+            json!([{ "name": "should", "args": [] }, no_stdlib.clone()]),
+            false,
+        );
+        asked["terminal"] = json!(terminal);
+        asked["format"] = json!(format);
+        requests.push(asked);
+    }
+    // A rule judged needs the environment and the roots, which the schema requires as the engine
+    // does (the architecture review of tasks 30 to 32); described, it needs neither.
+    for (missing, describe) in [("environment", false), ("roots", false), ("both", true)] {
+        let mut r = py_rule(json!([{ "name": "should", "args": [] }]), describe);
+        let object = r.as_object_mut().unwrap();
+        for key in ["environment", "roots"] {
+            if missing == key || missing == "both" {
+                object.remove(key);
+            }
+        }
+        requests.push(r);
+    }
+    // And of the environment, what says whether a name that a rule asks for is there.
+    for (key, sent) in [
+        ("builtin_names", None),
+        ("named_stdlib_modules", None),
+        ("named_stdlib_modules", Some(json!(["os"]))),
+        ("named_stdlib_modules", Some(json!({ "os": 0 }))),
+    ] {
+        let mut r = py_rule(json!([{ "name": "should", "args": [] }]), false);
+        let environment = r["environment"].as_object_mut().unwrap();
+        environment.remove(key);
+        environment.extend(sent.map(|sent| (key.to_owned(), sent)));
+        requests.push(r);
+    }
+    // The kernel's `derived` (bugs 0797 and 0832), as eess-py's host asks it: what a host saw, judged;
+    // one whose stamp is not one refused for its shape.
+    requests.extend([
+        request(
+            "eess",
+            "derived",
+            Some(&py_project),
+            json!({ "derived": { "at": 1.0, "torn": false, "seen": [
+                ["app/a.py", "follow", ["file", 10, [1, 0], [1, 0], "7", "8"]],
+                ["app", "listed", null],
+            ] } }),
+        ),
+        request(
+            "eess",
+            "derived",
+            Some(&py_project),
+            json!({ "derived": { "at": 1.0, "torn": false, "seen": [["app/a.py", "follow", ["file"]]] } }),
+        ),
+    ]);
+    requests.extend([
+        request(
+            "eess-py",
+            "facts",
+            Some(&tree),
+            json!({ "environment": environment(12), "files": ["root_a/app/core.py", "root_a/nowhere.py"] }),
+        ),
+        request(
+            "eess-py",
+            "resolve",
+            Some(&tree),
+            json!({ "environment": environment(15), "roots": roots, "files": ["root_a/app/sub/leaf.py"] }),
+        ),
+        request(
+            "eess-py",
+            "resolve",
+            Some(&tree),
+            json!({ "environment": environment(11), "roots": roots, "files": [] }),
+        ),
+        request(
+            "eess-py",
+            "resolve",
+            Some(&tree),
+            json!({ "environment": environment(12), "files": [] }),
+        ),
+        request("eess-py", "facts", Some(&tree), json!({ "files": [] })),
+    ]);
     let answers = judge_and_check(&schema, &requests, &mut checked);
 
     // What the answers say, where the shape alone does not show it.
     let said = |i: usize| answers[i].clone();
+    // eess-py's: the last five requests.
+    let py = |back: usize| -> Value {
+        let answer = &answers[answers.len() - back];
+        let stdout = answer["stdout"]
+            .as_str()
+            .unwrap_or_else(|| panic!("not judged: {answer}"));
+        serde_json::from_str(stdout).unwrap()
+    };
+    let facts = py(5);
+    assert_eq!(
+        facts["files"][0]["facts"]["variables"][0]["name"], "VALUE",
+        "{facts}"
+    );
+    assert_eq!(facts["files"][1]["declined"], "not-read", "{facts}");
+    let resolved = py(4);
+    let leaf = &resolved["files"][0];
+    assert_eq!(leaf["module"], "app.sub.leaf", "{resolved}");
+    assert_eq!(
+        leaf["imports"][0]["resolved"]["submodule"]["module"], "app.sub.sibling",
+        "{resolved}"
+    );
+    assert!(
+        py(3)["refused"].as_str().unwrap().contains("3.11"),
+        "{}",
+        py(3)
+    );
+    // The runs' receipt carries the declaration; each terminal answers its writes and what it threw.
+    let stdout =
+        |i: usize| -> Value { serde_json::from_str(said(i)["stdout"].as_str().unwrap()).unwrap() };
+    let apart = stdout(runs_at);
+    assert_eq!(apart["declared"]["runs"], "members", "{apart}");
+    assert_eq!(apart["examined"], 1, "{apart}");
+    let (check, warn, violations) = (
+        stdout(runs_at + 1),
+        stdout(runs_at + 2),
+        stdout(runs_at + 3),
+    );
+    assert!(
+        check["threw"]["violations"]
+            .as_array()
+            .is_some_and(|v| !v.is_empty()),
+        "{check}"
+    );
+    assert!(
+        check["writes"].as_array().is_some_and(|w| !w.is_empty()),
+        "{check}"
+    );
+    // `warn()` writes both, and throws the one cause no `.warn()` suppresses (ADR-021), as eess-ts's does.
+    let escalated = warn["threw"]["violations"].as_array().unwrap();
+    assert!(
+        escalated.len() == 1 && escalated[0]["bypassFilters"] == true,
+        "{warn}"
+    );
+    assert!(
+        warn["writes"].as_array().is_some_and(|w| !w.is_empty()),
+        "{warn}"
+    );
+    assert_eq!(
+        violations["result"]["evidence"]["examined"], 1,
+        "{violations}"
+    );
     let strict_check = &said(15);
     assert_eq!(strict_check["exit"], 0, "{strict_check}");
     assert!(
@@ -292,7 +633,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
         ),
         "{not_a_list}"
     );
-    let calls: Vec<Value> = (requests.len() - 4..requests.len())
+    let calls: Vec<Value> = (node_calls..node_calls + 4)
         .map(|i| serde_json::from_str(said(i)["stdout"].as_str().unwrap()).unwrap())
         .collect();
     assert_eq!(
@@ -331,6 +672,27 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
         &mut checked,
     );
     assert_eq!(pool[0]["fault"], "panic", "{}", pool[0]);
+    // On eess-py's own thread (plan 0686, task 23): the call's. Its place is kept only where the hook
+    // knew the panic as the call's, which is where the hook prints nothing.
+    let py = judge_and_check(
+        &schema,
+        &[request("eess-py", "panic", Some(Path::new("/")), json!({}))],
+        &mut checked,
+    );
+    assert_eq!(py[0]["fault"], "panic", "{}", py[0]);
+    assert_eq!(
+        py[0]["detail"], "a planted panic on eess-py's thread",
+        "{}",
+        py[0]
+    );
+    assert!(
+        py[0]["at"]
+            .as_str()
+            .unwrap_or_default()
+            .contains("planted.rs"),
+        "{}",
+        py[0]
+    );
     assert_eq!(
         pool[0]["detail"], "a planted panic on a rayon worker",
         "{}",
@@ -339,7 +701,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
 
     assert_eq!(
         (checked.judged, checked.declined_for_shape, checked.faults),
-        (19, 14, 3),
+        (43, 23, 4),
         "judged, declined for their shape, faults"
     );
     std::fs::remove_dir_all(&dir).unwrap();
@@ -370,6 +732,33 @@ fn the_closed_lists_are_the_seams() {
 fn the_validator_refuses_what_the_schema_does_not_allow() {
     let schema = schema();
     for (def, value) in [
+        // The kernel's `derived` (bug 0832): a stamp of five items, an entry of four, a kind no stamp has,
+        // an inode as a number, a time of nanoseconds alone.
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess", "op": "derived", "cwd": "/",
+                    "derived": { "at": 1.0, "torn": false, "seen": [["a", "follow", ["file", 1, [0, 0], [0, 0], "1"]]] } }),
+        ),
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess", "op": "derived", "cwd": "/",
+                    "derived": { "at": 1.0, "torn": false, "seen": [["a", "follow", null, null]] } }),
+        ),
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess", "op": "derived", "cwd": "/",
+                    "derived": { "at": 1.0, "torn": false, "seen": [["a", "follow", ["pipe", 1, [0, 0], [0, 0], "1", "1"]]] } }),
+        ),
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess", "op": "derived", "cwd": "/",
+                    "derived": { "at": 1.0, "torn": false, "seen": [["a", "follow", ["file", 1, [0, 0], [0, 0], 1, "1"]]] } }),
+        ),
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess", "op": "derived", "cwd": "/",
+                    "derived": { "at": 1.0, "torn": false, "seen": [["a", "follow", ["file", 1, 0, [0, 0], "1", "1"]]] } }),
+        ),
         ("answer", json!({ "stdout": "", "stderr": "" })),
         ("answer", json!({ "stdout": "", "stderr": "", "exit": -1 })),
         (
@@ -397,6 +786,23 @@ fn the_validator_refuses_what_the_schema_does_not_allow() {
         (
             "request",
             json!({ "version": "eess-plan/1", "dialect": "eess-md", "op": "drop", "id": "c", "framed": "yes" }),
+        ),
+        // A host whose waivers would open as no host's do.
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess-md", "op": "judge", "plan": { "chain": [] },
+                "host": { "language": "python", "spelling": {}, "comment": "--" } }),
+        ),
+        // A corpus named without its key, which another process's ticket would pass for, and a walk
+        // that says nothing of what it does not enter.
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess-md", "op": "judge", "plan": { "chain": [] },
+                "corpora": { "c0": { "ticket": 1 } } }),
+        ),
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess-md", "op": "load", "cwd": "/", "root": "/", "walk": {}, "options": {} }),
         ),
         // eess-ts's call: a node with neither its text nor a held file, or a held file unnamed.
         (

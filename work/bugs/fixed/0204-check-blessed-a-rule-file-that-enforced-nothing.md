@@ -4,6 +4,8 @@
 
 - **State:** Fixed — `check` now reports a rule file that contributed zero rules,
   matching what `doctor` already did.
+- **Severity:** High — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · adopter-persona review of PR #74, walked from packed tarballs (from the board's row, 2026-12-23)
 - **Deferred:** none
 - **Found:** 2026-08-21, adopter-persona review of PR #74, walking the
   `@nielspeter/ts-archunit` → `eess-ts` migration from packed tarballs.

@@ -374,7 +374,13 @@ pub fn apply_filters_rows(
         return RowsFiltered::ended();
     }
     if let Some(ids) = &ids {
-        let made = undocumented_findings(session, ids, read.undocumented, (flavor, writer));
+        let made = undocumented_findings(
+            session,
+            ids,
+            read.undocumented,
+            (flavor, writer),
+            &ctx.words,
+        );
         result.extend(made.into_iter().map(Row::made));
     }
     if session.has_raised() {
@@ -431,6 +437,7 @@ fn waive_rows(
                 rule_id: v.rule_id.as_deref(),
                 file: Cow::Owned(crate::filters::file_key(v)),
                 line: v.line,
+                to_line: v.to_line,
                 held_line: v.held("line"),
                 held_file: v.held("file"),
             },
@@ -439,6 +446,7 @@ fn waive_rows(
                 rule_id: columns.stamps(*k)[0].or(ctx.id.as_deref()),
                 file: Cow::Borrowed(columns.file_of(*k)),
                 line: columns.line_of(*k),
+                to_line: 0,
                 held_line: None,
                 held_file: None,
             },

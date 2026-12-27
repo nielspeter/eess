@@ -934,6 +934,7 @@ impl Outside<'_, '_, '_> {
                     .collect()
             });
         let context = RuleContext {
+            words: eess_kernel::words::TYPESCRIPT,
             reason: self.reason(),
             describe: Some(self.describe()?.0),
             id: self.id(),

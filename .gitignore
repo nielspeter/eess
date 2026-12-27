@@ -1,4 +1,10 @@
 node_modules/
+# Python's bytecode cache (packages/py, native/crates/eess-seam-python)
+__pycache__/
+# packages/binding's licence files, copied beside eess-binding's pyproject.toml files by wheels.py
+/native/crates/eess-seam-python/LICENSE
+/native/crates/eess-seam-python/THIRD-PARTY-NOTICES.md
+/native/crates/eess-seam-python/fallback/LICENSE
 **/dist/
 **/coverage/
 *.tsbuildinfo

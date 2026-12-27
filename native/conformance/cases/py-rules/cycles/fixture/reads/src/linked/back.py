@@ -1,0 +1,1 @@
+import takes_linked

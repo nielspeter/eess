@@ -11,8 +11,10 @@
 //!
 //! A panic is a seam call's when it happens on the thread that called the seam, or on one of the
 //! library's rayon threads while a seam call is running (the engines judge in parallel there, and
-//! rayon hands such a panic back to the calling thread). Where is kept only for a panic on the
-//! calling thread: a worker's could belong to another handle's call, so it is not guessed at.
+//! rayon hands such a panic back to the calling thread), or on a thread the call started and waits
+//! for (`relay::judged_on`: eess-py's, for its stack). Where is kept for a panic on the calling
+//! thread or on such a thread; a rayon worker's could belong to another handle's call, so it is not
+//! guessed at.
 use std::cell::Cell;
 use std::panic::{self, AssertUnwindSafe};
 use std::sync::Once;
@@ -64,6 +66,14 @@ pub(crate) fn guarded<T>(work: impl FnOnce() -> T) -> Result<T, Caught> {
     })
 }
 
+/// A panic caught on another thread the seam call waited for goes on on this one, to the call's own
+/// [`guarded`], with where it happened. `resume_unwind` calls no hook, so it is not printed a second
+/// time.
+pub(crate) fn goes_on(caught: Caught) -> ! {
+    WHERE.with(|w| w.set(caught.at));
+    panic::resume_unwind(Box::new(caught.detail))
+}
+
 /// Whether the panic happening on this thread is a seam call's.
 fn ours() -> bool {
     DEPTH.try_with(Cell::get).unwrap_or(0) > 0
@@ -86,5 +96,18 @@ mod tests {
             Some("a panic with no message".to_string())
         );
         assert!(panic::catch_unwind(|| panic!("outside a seam call")).is_err());
+    }
+
+    /// A panic caught on another thread is caught again on the calling one as it was, with where it
+    /// happened there.
+    #[test]
+    fn a_panic_that_goes_on_keeps_where_it_happened() {
+        let other = std::thread::spawn(|| guarded::<()>(|| panic!("on another thread")));
+        let first = other.join().unwrap().err().unwrap();
+        let at = first.at.clone();
+        let again = guarded::<()>(|| goes_on(first)).err().unwrap();
+        assert_eq!(again.detail, "on another thread");
+        assert!(at.as_ref().is_some_and(|at| at.contains("quiet.rs")));
+        assert_eq!(again.at, at);
     }
 }

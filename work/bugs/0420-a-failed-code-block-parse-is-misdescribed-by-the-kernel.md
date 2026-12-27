@@ -32,8 +32,12 @@ A parser that fails makes every rule over `parseCodeBlocks`' result report one i
 Note 2026-11-05: the note quoted in symptom 2 is reworded by
 [bug 0461](./fixed/0461-the-dedupe-note-says-one-option-for-any-repeated-config-finding.md)'s fix; it now
 reads "Reported 2 times in this run under this rule id and subject; listed once." The lost second
-cause is unchanged, and is the class [bug 0621](./0621-the-collapse-merges-two-causes-reported-on-one-line.md)
+cause is unchanged, and is the class [bug 0621](./fixed/0621-the-collapse-merges-two-causes-reported-on-one-line.md)
 records for every producer whose element names a place.
+
+Note 2026-12-23: **symptom 2 is mended** by [bug 0782](./fixed/0782-a-module-s-second-line-not-judged-is-listed-only-as-a-count.md)'s
+fix: two failures for two reasons are two findings (`it('two failures of one parser for two reasons are two findings in a run (bug 0420, part 2)')`,
+`packages/md/tests/code-block-parse.test.ts`). This record stays open for symptom 1, the exclusion called stale though nothing was judged.
 
 ## Reproduction
 
@@ -94,7 +98,7 @@ dedupe-config-findings.ts (about line 56) are now calls into it. The fix goes th
 - **Part 1.** The kernel warns about an exclusion that matched no violation
   (`packages/core/src/execute-rule.ts` line 90 at 8595143). It cannot tell "nothing matched because the target is
   gone" from "nothing was judged because the instrument failed".
-- **Part 2.** `dedupeConfigFindings` collapses findings with the same key and states the collapse as
+- **Part 2** (mended since, above). `dedupeConfigFindings` collapsed findings with the same key and states the collapse as
   one authored option fanned out by a preset (`affectedNote`,
   `packages/core/src/dedupe-config-findings.ts` line 56 at 8595143). An instrument finding is not that shape: one
   parser can fail twice for different reasons. eess-md's docs (`docs/markdown.md`, "Code blocks that
@@ -111,7 +115,7 @@ Not designed. Candidates:
 
 ## Verification
 
-- [ ] Red test first for each part, through the public entry points.
+- [ ] Red test first for part 1, through the public entry points. Part 2 has its own, above.
 - [ ] `npm run validate` green.
 
 Deferred: none

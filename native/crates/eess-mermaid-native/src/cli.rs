@@ -3,8 +3,10 @@
 use crate::rules::{Project, Refused, Rule, load_diagram};
 use eess_kernel::cli::Reporting;
 use eess_kernel::collect_result::CollectResult;
+use eess_kernel::jsre::why_refused;
 use eess_kernel::paths::basename;
 use eess_kernel::report::OutputFormat;
+use eess_kernel::words::TYPESCRIPT;
 use eess_kernel::{Invocation, Session, Violation};
 use serde_json::{Value, json};
 use std::io::Write;
@@ -51,7 +53,7 @@ struct Loaded {
 /// One entry of the default export: a recorded rule, or a hand-written builder whose receipt is
 /// known from the text of its `violations()` (the kernel's `hand_written`).
 enum Builder {
-    Rule(Rule),
+    Rule(Box<Rule>),
     Fixed(CollectResult),
 }
 
@@ -186,9 +188,9 @@ fn load(file: &str, plans: &Path) -> Load {
         match Rule::from_chain(chain, &project_of) {
             Ok(r) => {
                 used[r.project] = true;
-                rules.push(Builder::Rule(r));
+                rules.push(Builder::Rule(Box::new(r)));
             }
-            Err(Refused(m)) => refuse(&m),
+            Err(Refused(m)) => refuse(&why_refused(&json!(chain), &TYPESCRIPT, m)),
         }
     }
     Load::Rules(Loaded { projects, rules })

@@ -9,6 +9,7 @@
   could not see.
 - **Origin:** self-found — testing review of the 0295 fix, recorded rather than folded in.
 - **Reported:** 2026-10-04
+- **PR:** #177 (from the board's row, 2026-12-23)
 
 ## Symptom
 

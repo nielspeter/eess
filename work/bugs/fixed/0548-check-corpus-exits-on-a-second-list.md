@@ -12,6 +12,7 @@
 - **Origin:** self-found, 2026-10-25. Recorded rather than fixed in
   [bug 0547](./0547-eess-md-parses-a-text-more-than-once-per-process.md): it is a different defect.
 - **Reported:** 2026-10-25
+- **PR:** #344 (from the board's row, 2026-12-23)
 
 ## Symptom
 

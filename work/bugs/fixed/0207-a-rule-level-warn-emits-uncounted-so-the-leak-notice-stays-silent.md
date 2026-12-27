@@ -4,6 +4,8 @@
 
 - **State:** Fixed — `executeWarn`'s advisory write is counted, and the docblock
   that claimed it already was is corrected.
+- **Severity:** High — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · architecture review of [bug 0205](../0205-four-emitters-restate-the-suppression-rule-and-disagree.md)'s DESIGN found a live defect in the code it described (from the board's row, 2026-12-23)
 - **Deferred:** none
 - **Found:** 2026-08-22, architecture review of [bug 0205](../0205-four-emitters-restate-the-suppression-rule-and-disagree.md)'s
   design. Reviewing the _record_ found a live defect in the code it described.

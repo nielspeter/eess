@@ -1,6 +1,7 @@
 //! Stage 2: port of `model/resolve-link.ts`, `model/anchors.ts` and `conditions/resolve.ts`, with
 //! the two anchor rules the gate uses (eess-md's `githubAnchors`, and the repository's
 //! `scripts/lib/vitepress-anchors.mjs`).
+use eess_kernel::words::{TYPESCRIPT, Words};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -1765,9 +1766,11 @@ fn fragment_message(url: &str, verdict: Option<&Frag>, place: &str) -> Option<St
     })
 }
 
-fn fragment_remedy(verdict: Option<&Frag>) -> Option<String> {
-    const RULE: &str =
-        "If the target is published by another renderer, pass its rule as `anchorRule`.";
+fn fragment_remedy(verdict: Option<&Frag>, words: &Words) -> Option<String> {
+    let publisher = format!(
+        "If the target is published by another renderer, pass its rule as `{}`.",
+        words.step("anchorRule")
+    );
     match verdict? {
         Frag::OutOfRange {
             lines,
@@ -1789,7 +1792,7 @@ fn fragment_remedy(verdict: Option<&Frag>) -> Option<String> {
             uncounted: Some(_),
             ..
         } => Some(format!(
-            "Point the fragment at a heading or an anchor the {rule} rule counts. {RULE}"
+            "Point the fragment at a heading or an anchor the {rule} rule counts. {publisher}"
         )),
         Frag::Absent {
             nearest, case_only, ..
@@ -1807,7 +1810,7 @@ fn fragment_remedy(verdict: Option<&Frag>) -> Option<String> {
                     }
                 )
             };
-            Some(format!("{near} {RULE}"))
+            Some(format!("{near} {publisher}"))
         }
         _ => None,
     }
@@ -1828,7 +1831,7 @@ fn not_judged_why(reason: &str, page: Option<&str>) -> String {
     }
 }
 
-fn not_judged_remedy(reason: &str, page: Option<&str>) -> String {
+fn not_judged_remedy(reason: &str, page: Option<&str>, words: &Words) -> String {
     match reason {
         "ignored" => {
             "Remove the file from the corpus's `ignore`, or link it without a fragment.".into()
@@ -1839,10 +1842,10 @@ fn not_judged_remedy(reason: &str, page: Option<&str>) -> String {
             "Add a {} to the directory, or link a file in it.",
             page.unwrap_or("page")
         ),
-        "no-page-rule" => {
-            "Link a file in the directory, or pass an `anchorRule` that names a directory page."
-                .into()
-        }
+        "no-page-rule" => format!(
+            "Link a file in the directory, or pass an `{}` that names a directory page.",
+            words.step("anchorRule")
+        ),
         "unreadable" => "Make the file readable, or link it without a fragment.".into(),
         _ => "Resolve the link against a corpus that loads its document.".into(),
     }
@@ -1946,6 +1949,7 @@ impl<'a> Corpus<'a> {
         counts: &[usize],
         items: &[Item],
         options: &Options,
+        words: &Words,
     ) -> (Vec<Target>, Vec<Finding>) {
         let by_basename = by_basename(self.files);
         let mut targets = Vec::with_capacity(items.len());
@@ -1992,7 +1996,7 @@ impl<'a> Corpus<'a> {
                         doc: item.doc,
                         line,
                         message: format!("{message}{def_suffix}"),
-                        suggestion: fragment_remedy(target.fragment()),
+                        suggestion: fragment_remedy(target.fragment(), words),
                         fix: None,
                         bypass: false,
                     });
@@ -2000,7 +2004,7 @@ impl<'a> Corpus<'a> {
             } else if !matches!(target, Target::External)
                 && (link.definition.is_none() || reported.insert((item.doc, line)))
             {
-                let hint = directory_hint(&target, link, doc, options);
+                let hint = directory_hint(&target, link, doc, options, words);
                 found.push(Finding {
                     rule_id: crate::rule_ids::corpus::BROKEN_LINKS,
                     element: format!("{} → {}", doc.rel, link.url),
@@ -2014,7 +2018,7 @@ impl<'a> Corpus<'a> {
             }
             targets.push(target);
         }
-        found.extend(not_judged.list.into_iter().map(Unjudged::finding));
+        found.extend(not_judged.list.into_iter().map(|u| u.finding(words)));
         (targets, found)
     }
 }
@@ -2033,7 +2037,13 @@ pub(crate) fn by_basename(files: &[String]) -> HashMap<&str, Vec<&str>> {
 
 /// A link to a directory that this check does not resolve: which directory it is, and which root
 /// it was found under when the link reads two ways.
-fn directory_hint(target: &Target, link: &Link, doc: &Doc, options: &Options) -> String {
+fn directory_hint(
+    target: &Target,
+    link: &Link,
+    doc: &Doc,
+    options: &Options,
+    words: &Words,
+) -> String {
     let Target::Directory { path, .. } = target else {
         return String::new();
     };
@@ -2051,7 +2061,10 @@ fn directory_hint(target: &Target, link: &Link, doc: &Doc, options: &Options) ->
     } else {
         ""
     };
-    format!(" — \"{path}\"{label} is a real directory; this check runs with resolveDirectories off")
+    format!(
+        " — \"{path}\"{label} is a real directory; this check runs with {} off",
+        words.step("resolveDirectories")
+    )
 }
 
 /// The links whose fragment is not judged, one entry per path and reason, in the order first met.
@@ -2103,7 +2116,7 @@ impl NotJudged {
 
 impl Unjudged {
     /// `md/fragment-not-judged`: the links into one file whose fragment is not judged, and why.
-    fn finding(self) -> Finding {
+    fn finding(self, words: &Words) -> Finding {
         let shown: Vec<String> = if self.sites.len() > 5 {
             let mut s: Vec<String> = self.sites[..5].to_vec();
             s.push(format!("{} more", self.sites.len() - 5));
@@ -2124,7 +2137,7 @@ impl Unjudged {
                 not_judged_why(self.reason, self.page.as_deref()),
                 shown.join(", ")
             ),
-            suggestion: Some(not_judged_remedy(self.reason, self.page.as_deref())),
+            suggestion: Some(not_judged_remedy(self.reason, self.page.as_deref(), words)),
             fix: None,
             bypass: true,
         }
@@ -2186,7 +2199,7 @@ pub fn judge(
     let mut out = Map::new();
     let mut summary = Vec::new();
     for (name, options) in [("site", &SITE_OPTS), ("repo", &REPO_OPTS)] {
-        let (targets, findings) = corpus.evaluate(docs, &counts, &items, options);
+        let (targets, findings) = corpus.evaluate(docs, &counts, &items, options, &TYPESCRIPT);
         summary.push(format!("{name}: {} findings", findings.len()));
         if want_json {
             out.insert(

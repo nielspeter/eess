@@ -303,6 +303,9 @@ fn thrown_data(t: &Thrown) -> Result<Value, String> {
             message,
             cause,
         } => json!({ "config": { "subject": subject, "message": message, "cause": cause } }),
+        Thrown::Fault { subject, message } => {
+            json!({ "fault": { "subject": subject, "message": message } })
+        }
         Thrown::Error { message } => json!({ "error": message }),
         Thrown::Value(text) => json!({ "value": text }),
     })
@@ -347,6 +350,7 @@ fn apply_filters_with(
     let text = |v: &Value| v.as_str().map(str::to_string);
     let meta = &ctx["metadata"];
     let context = RuleContext {
+        words: eess_kernel::words::TYPESCRIPT,
         reason: text(&ctx["reason"]),
         describe: None,
         id: text(&meta["id"]),

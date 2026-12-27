@@ -10,7 +10,7 @@
   many subjects, an exclusion waived another finding, and nothing said so. It could miss one it
   matches. Or the rule never ended and took ever more memory, naming no rule and no pattern.
 - **Origin:** self-found · the review of the patterns of
-  [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), which found the
+  [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), which found the
   run that never ends; the wrong matches were found measuring it.
 - **Reported:** 2026-12-23 · **Fixed:** 2026-12-23
 

@@ -1,0 +1,8217 @@
+{
+ "schema": "eess-py-rules/1",
+ "oracle": "CPython's `compile` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
+ "recorder": "native/conformance/record/py/rules.py",
+ "pythons": {
+  "3.12": "3.12.15",
+  "3.13": "3.13.16",
+  "3.14": "3.14.8",
+  "3.15": "3.15.0"
+ },
+ "inputs": {
+  "rules.json": "eaf5ec9c5c33343dffe5b39fe33d97ee06c554d91ba97a07a0e44805248024b8",
+  "fixture": "5301430d7008fdf33042ac077718ec5610347f75fcdbe1b54e92d347e6fbe7e3"
+ },
+ "rules": [
+  "no condition",
+  "no should",
+  "a filter after should",
+  "reside in app",
+  "do not reside in app",
+  "a negated glob",
+  "both filters",
+  "a selector that matches nothing",
+  "declared empty and empty",
+  "declared empty and not empty",
+  "declared non-empty and empty",
+  "a project with no Python",
+  "a source whose Python all lies in folders the walk leaves out, declared empty",
+  "the caller's ignore",
+  "a condition not judged yet",
+  "declared non-empty and not empty",
+  "a filter after should, then that",
+  "a glob that names a hidden package",
+  "two ignore globs over one folder",
+  "a hidden script folder the rule names",
+  "a folder on the way to one the rule names",
+  "a request root a venv marker would leave out",
+  "a root behind a link",
+  "a script folder that is not there",
+  "a script folder outside the project's root",
+  "two levels beside the way",
+  "an ignore glob over a hidden package"
+ ],
+ "compared": {
+  "3.12": {
+   "bound": 0,
+   "raised": 0,
+   "skipped": 0,
+   "excused": 0,
+   "calls": 0
+  },
+  "3.13": {
+   "bound": 0,
+   "raised": 0,
+   "skipped": 0,
+   "excused": 0,
+   "calls": 0
+  },
+  "3.14": {
+   "bound": 0,
+   "raised": 0,
+   "skipped": 0,
+   "excused": 0,
+   "calls": 0
+  },
+  "3.15": {
+   "bound": 0,
+   "raised": 0,
+   "skipped": 0,
+   "excused": 0,
+   "calls": 0
+  }
+ },
+ "answers": {
+  "3.12": {
+   "environment": {
+    "version_info": [
+     3,
+     12,
+     15
+    ],
+    "sys_path": [],
+    "builtin_module_names": [
+     "_abc",
+     "_ast",
+     "_asyncio",
+     "_bisect",
+     "_blake2",
+     "_bz2",
+     "_codecs",
+     "_codecs_cn",
+     "_codecs_hk",
+     "_codecs_iso2022",
+     "_codecs_jp",
+     "_codecs_kr",
+     "_codecs_tw",
+     "_collections",
+     "_contextvars",
+     "_csv",
+     "_ctypes",
+     "_curses",
+     "_curses_panel",
+     "_datetime",
+     "_decimal",
+     "_elementtree",
+     "_functools",
+     "_hashlib",
+     "_heapq",
+     "_imp",
+     "_io",
+     "_json",
+     "_locale",
+     "_lsprof",
+     "_lzma",
+     "_md5",
+     "_multibytecodec",
+     "_multiprocessing",
+     "_opcode",
+     "_operator",
+     "_pickle",
+     "_posixshmem",
+     "_posixsubprocess",
+     "_queue",
+     "_random",
+     "_sha1",
+     "_sha2",
+     "_sha3",
+     "_signal",
+     "_socket",
+     "_sqlite3",
+     "_sre",
+     "_ssl",
+     "_stat",
+     "_statistics",
+     "_string",
+     "_struct",
+     "_symtable",
+     "_testinternalcapi",
+     "_thread",
+     "_tokenize",
+     "_tracemalloc",
+     "_typing",
+     "_uuid",
+     "_warnings",
+     "_weakref",
+     "_xxinterpchannels",
+     "_xxsubinterpreters",
+     "_xxtestfuzz",
+     "_zoneinfo",
+     "array",
+     "atexit",
+     "audioop",
+     "binascii",
+     "builtins",
+     "cmath",
+     "errno",
+     "faulthandler",
+     "fcntl",
+     "gc",
+     "grp",
+     "itertools",
+     "marshal",
+     "math",
+     "mmap",
+     "ossaudiodev",
+     "posix",
+     "pwd",
+     "pyexpat",
+     "readline",
+     "resource",
+     "select",
+     "spwd",
+     "sys",
+     "syslog",
+     "termios",
+     "time",
+     "unicodedata",
+     "xxsubtype",
+     "zlib"
+    ],
+    "frozen_module_names": [
+     "__hello__",
+     "__hello_alias__",
+     "__hello_only__",
+     "__phello__",
+     "__phello__.__init__",
+     "__phello__.ham",
+     "__phello__.ham.__init__",
+     "__phello__.ham.eggs",
+     "__phello__.spam",
+     "__phello_alias__",
+     "__phello_alias__.spam",
+     "_collections_abc",
+     "_frozen_importlib",
+     "_frozen_importlib_external",
+     "_sitebuiltins",
+     "abc",
+     "codecs",
+     "genericpath",
+     "importlib.machinery",
+     "importlib.util",
+     "io",
+     "ntpath",
+     "os",
+     "os.path",
+     "posixpath",
+     "runpy",
+     "site",
+     "stat",
+     "zipimport"
+    ],
+    "frozen_package_names": [
+     "__phello__",
+     "__phello__.ham",
+     "__phello_alias__"
+    ],
+    "stdlib_module_names": [
+     "__future__",
+     "_abc",
+     "_aix_support",
+     "_ast",
+     "_asyncio",
+     "_bisect",
+     "_blake2",
+     "_bz2",
+     "_codecs",
+     "_codecs_cn",
+     "_codecs_hk",
+     "_codecs_iso2022",
+     "_codecs_jp",
+     "_codecs_kr",
+     "_codecs_tw",
+     "_collections",
+     "_collections_abc",
+     "_compat_pickle",
+     "_compression",
+     "_contextvars",
+     "_crypt",
+     "_csv",
+     "_ctypes",
+     "_curses",
+     "_curses_panel",
+     "_datetime",
+     "_dbm",
+     "_decimal",
+     "_elementtree",
+     "_frozen_importlib",
+     "_frozen_importlib_external",
+     "_functools",
+     "_gdbm",
+     "_hashlib",
+     "_heapq",
+     "_imp",
+     "_io",
+     "_json",
+     "_locale",
+     "_lsprof",
+     "_lzma",
+     "_markupbase",
+     "_md5",
+     "_msi",
+     "_multibytecodec",
+     "_multiprocessing",
+     "_opcode",
+     "_operator",
+     "_osx_support",
+     "_overlapped",
+     "_pickle",
+     "_posixshmem",
+     "_posixsubprocess",
+     "_py_abc",
+     "_pydatetime",
+     "_pydecimal",
+     "_pyio",
+     "_pylong",
+     "_queue",
+     "_random",
+     "_scproxy",
+     "_sha1",
+     "_sha2",
+     "_sha3",
+     "_signal",
+     "_sitebuiltins",
+     "_socket",
+     "_sqlite3",
+     "_sre",
+     "_ssl",
+     "_stat",
+     "_statistics",
+     "_string",
+     "_strptime",
+     "_struct",
+     "_symtable",
+     "_thread",
+     "_threading_local",
+     "_tkinter",
+     "_tokenize",
+     "_tracemalloc",
+     "_typing",
+     "_uuid",
+     "_warnings",
+     "_weakref",
+     "_weakrefset",
+     "_winapi",
+     "_wmi",
+     "_zoneinfo",
+     "abc",
+     "aifc",
+     "antigravity",
+     "argparse",
+     "array",
+     "ast",
+     "asyncio",
+     "atexit",
+     "audioop",
+     "base64",
+     "bdb",
+     "binascii",
+     "bisect",
+     "builtins",
+     "bz2",
+     "cProfile",
+     "calendar",
+     "cgi",
+     "cgitb",
+     "chunk",
+     "cmath",
+     "cmd",
+     "code",
+     "codecs",
+     "codeop",
+     "collections",
+     "colorsys",
+     "compileall",
+     "concurrent",
+     "configparser",
+     "contextlib",
+     "contextvars",
+     "copy",
+     "copyreg",
+     "crypt",
+     "csv",
+     "ctypes",
+     "curses",
+     "dataclasses",
+     "datetime",
+     "dbm",
+     "decimal",
+     "difflib",
+     "dis",
+     "doctest",
+     "email",
+     "encodings",
+     "ensurepip",
+     "enum",
+     "errno",
+     "faulthandler",
+     "fcntl",
+     "filecmp",
+     "fileinput",
+     "fnmatch",
+     "fractions",
+     "ftplib",
+     "functools",
+     "gc",
+     "genericpath",
+     "getopt",
+     "getpass",
+     "gettext",
+     "glob",
+     "graphlib",
+     "grp",
+     "gzip",
+     "hashlib",
+     "heapq",
+     "hmac",
+     "html",
+     "http",
+     "idlelib",
+     "imaplib",
+     "imghdr",
+     "importlib",
+     "inspect",
+     "io",
+     "ipaddress",
+     "itertools",
+     "json",
+     "keyword",
+     "lib2to3",
+     "linecache",
+     "locale",
+     "logging",
+     "lzma",
+     "mailbox",
+     "mailcap",
+     "marshal",
+     "math",
+     "mimetypes",
+     "mmap",
+     "modulefinder",
+     "msilib",
+     "msvcrt",
+     "multiprocessing",
+     "netrc",
+     "nis",
+     "nntplib",
+     "nt",
+     "ntpath",
+     "nturl2path",
+     "numbers",
+     "opcode",
+     "operator",
+     "optparse",
+     "os",
+     "ossaudiodev",
+     "pathlib",
+     "pdb",
+     "pickle",
+     "pickletools",
+     "pipes",
+     "pkgutil",
+     "platform",
+     "plistlib",
+     "poplib",
+     "posix",
+     "posixpath",
+     "pprint",
+     "profile",
+     "pstats",
+     "pty",
+     "pwd",
+     "py_compile",
+     "pyclbr",
+     "pydoc",
+     "pydoc_data",
+     "pyexpat",
+     "queue",
+     "quopri",
+     "random",
+     "re",
+     "readline",
+     "reprlib",
+     "resource",
+     "rlcompleter",
+     "runpy",
+     "sched",
+     "secrets",
+     "select",
+     "selectors",
+     "shelve",
+     "shlex",
+     "shutil",
+     "signal",
+     "site",
+     "smtplib",
+     "sndhdr",
+     "socket",
+     "socketserver",
+     "spwd",
+     "sqlite3",
+     "sre_compile",
+     "sre_constants",
+     "sre_parse",
+     "ssl",
+     "stat",
+     "statistics",
+     "string",
+     "stringprep",
+     "struct",
+     "subprocess",
+     "sunau",
+     "symtable",
+     "sys",
+     "sysconfig",
+     "syslog",
+     "tabnanny",
+     "tarfile",
+     "telnetlib",
+     "tempfile",
+     "termios",
+     "textwrap",
+     "this",
+     "threading",
+     "time",
+     "timeit",
+     "tkinter",
+     "token",
+     "tokenize",
+     "tomllib",
+     "trace",
+     "traceback",
+     "tracemalloc",
+     "tty",
+     "turtle",
+     "turtledemo",
+     "types",
+     "typing",
+     "unicodedata",
+     "unittest",
+     "urllib",
+     "uu",
+     "uuid",
+     "venv",
+     "warnings",
+     "wave",
+     "weakref",
+     "webbrowser",
+     "winreg",
+     "winsound",
+     "wsgiref",
+     "xdrlib",
+     "xml",
+     "xmlrpc",
+     "zipapp",
+     "zipfile",
+     "zipimport",
+     "zlib",
+     "zoneinfo"
+    ],
+    "extension_suffixes": [
+     ".cpython-312-x86_64-linux-gnu.so",
+     ".abi3.so",
+     ".so"
+    ],
+    "meta_path_finders": [],
+    "pth_import_lines": [],
+    "builtin_names": [
+     "ArithmeticError",
+     "AssertionError",
+     "AttributeError",
+     "BaseException",
+     "BaseExceptionGroup",
+     "BlockingIOError",
+     "BrokenPipeError",
+     "BufferError",
+     "BytesWarning",
+     "ChildProcessError",
+     "ConnectionAbortedError",
+     "ConnectionError",
+     "ConnectionRefusedError",
+     "ConnectionResetError",
+     "DeprecationWarning",
+     "EOFError",
+     "Ellipsis",
+     "EncodingWarning",
+     "EnvironmentError",
+     "Exception",
+     "ExceptionGroup",
+     "False",
+     "FileExistsError",
+     "FileNotFoundError",
+     "FloatingPointError",
+     "FutureWarning",
+     "GeneratorExit",
+     "IOError",
+     "ImportError",
+     "ImportWarning",
+     "IndentationError",
+     "IndexError",
+     "InterruptedError",
+     "IsADirectoryError",
+     "KeyError",
+     "KeyboardInterrupt",
+     "LookupError",
+     "MemoryError",
+     "ModuleNotFoundError",
+     "NameError",
+     "None",
+     "NotADirectoryError",
+     "NotImplemented",
+     "NotImplementedError",
+     "OSError",
+     "OverflowError",
+     "PendingDeprecationWarning",
+     "PermissionError",
+     "ProcessLookupError",
+     "RecursionError",
+     "ReferenceError",
+     "ResourceWarning",
+     "RuntimeError",
+     "RuntimeWarning",
+     "StopAsyncIteration",
+     "StopIteration",
+     "SyntaxError",
+     "SyntaxWarning",
+     "SystemError",
+     "SystemExit",
+     "TabError",
+     "TimeoutError",
+     "True",
+     "TypeError",
+     "UnboundLocalError",
+     "UnicodeDecodeError",
+     "UnicodeEncodeError",
+     "UnicodeError",
+     "UnicodeTranslateError",
+     "UnicodeWarning",
+     "UserWarning",
+     "ValueError",
+     "Warning",
+     "ZeroDivisionError",
+     "__build_class__",
+     "__debug__",
+     "__doc__",
+     "__import__",
+     "__loader__",
+     "__name__",
+     "__package__",
+     "__spec__",
+     "abs",
+     "aiter",
+     "all",
+     "anext",
+     "any",
+     "ascii",
+     "bin",
+     "bool",
+     "breakpoint",
+     "bytearray",
+     "bytes",
+     "callable",
+     "chr",
+     "classmethod",
+     "compile",
+     "complex",
+     "copyright",
+     "credits",
+     "delattr",
+     "dict",
+     "dir",
+     "divmod",
+     "enumerate",
+     "eval",
+     "exec",
+     "exit",
+     "filter",
+     "float",
+     "format",
+     "frozenset",
+     "getattr",
+     "globals",
+     "hasattr",
+     "hash",
+     "help",
+     "hex",
+     "id",
+     "input",
+     "int",
+     "isinstance",
+     "issubclass",
+     "iter",
+     "len",
+     "license",
+     "list",
+     "locals",
+     "map",
+     "max",
+     "memoryview",
+     "min",
+     "next",
+     "object",
+     "oct",
+     "open",
+     "ord",
+     "pow",
+     "print",
+     "property",
+     "quit",
+     "range",
+     "repr",
+     "reversed",
+     "round",
+     "set",
+     "setattr",
+     "slice",
+     "sorted",
+     "staticmethod",
+     "str",
+     "sum",
+     "super",
+     "tuple",
+     "type",
+     "vars",
+     "zip"
+    ],
+    "named_stdlib_modules": {}
+   },
+   "rules": {
+    "no condition": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "no should": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no should"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a filter after should": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: misplaced"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "reside in app": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "do not reside in app": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a negated glob": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "both filters": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a selector that matches nothing": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "dead-glob: resideIn('nothing/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "declared empty and empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "declared empty and not empty": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "expired-expect-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "declared non-empty and empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "unmet-expect-non-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a project with no Python": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `docs`."
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a source whose Python all lies in folders the walk leaves out, declared empty": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `hidden` but in what the walk leaves out: `hidden/.made` (a hidden folder, 1 Python file)."
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".notes",
+       "reason": "a hidden folder",
+       "files": 0
+      }
+     ]
+    },
+    "the caller's ignore": {
+     "examined": 9,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "tools/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a condition not judged yet": {
+     "notJudged": "satisfy()"
+    },
+    "declared non-empty and not empty": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a filter after should, then that": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a glob that names a hidden package": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "two ignore globs over one folder": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "app/**",
+       "reason": "the project's ignore",
+       "files": 3
+      }
+     ]
+    },
+    "a hidden script folder the rule names": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a folder on the way to one the rule names": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github/actions",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 3
+      },
+      {
+       "path": ".github/workflows",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
+       "files": 2
+      }
+     ]
+    },
+    "a request root a venv marker would leave out": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      }
+     ]
+    },
+    "a root behind a link": {
+     "refusedFor": "the walk cannot enter it",
+     "path": "`linked`"
+    },
+    "a script folder that is not there": {
+     "refusedFor": "which is no folder",
+     "path": "`nothere`"
+    },
+    "a script folder outside the project's root": {
+     "refusedFor": "outside the project's root",
+     "path": "`../tools`"
+    },
+    "two levels beside the way": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github/actions/other",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github/scripts",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github/workflows",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": ".github/actions",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
+       "files": 2
+      }
+     ]
+    },
+    "an ignore glob over a hidden package": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition",
+      "dead-exclusion: project({ ignore }) glob '**/m.py' matches no file, so it leaves nothing out — `*` and `**` pass over a name that starts with a dot (`.pkg/m.py`): write that name out"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    }
+   }
+  },
+  "3.13": {
+   "environment": {
+    "version_info": [
+     3,
+     13,
+     16
+    ],
+    "sys_path": [],
+    "builtin_module_names": [
+     "_abc",
+     "_ast",
+     "_asyncio",
+     "_bisect",
+     "_blake2",
+     "_bz2",
+     "_codecs",
+     "_codecs_cn",
+     "_codecs_hk",
+     "_codecs_iso2022",
+     "_codecs_jp",
+     "_codecs_kr",
+     "_codecs_tw",
+     "_collections",
+     "_contextvars",
+     "_csv",
+     "_ctypes",
+     "_curses",
+     "_curses_panel",
+     "_datetime",
+     "_decimal",
+     "_elementtree",
+     "_functools",
+     "_hashlib",
+     "_heapq",
+     "_imp",
+     "_interpchannels",
+     "_interpqueues",
+     "_interpreters",
+     "_io",
+     "_json",
+     "_locale",
+     "_lsprof",
+     "_lzma",
+     "_md5",
+     "_multibytecodec",
+     "_multiprocessing",
+     "_opcode",
+     "_operator",
+     "_pickle",
+     "_posixshmem",
+     "_posixsubprocess",
+     "_queue",
+     "_random",
+     "_sha1",
+     "_sha2",
+     "_sha3",
+     "_signal",
+     "_socket",
+     "_sqlite3",
+     "_sre",
+     "_ssl",
+     "_stat",
+     "_statistics",
+     "_string",
+     "_struct",
+     "_suggestions",
+     "_symtable",
+     "_sysconfig",
+     "_testinternalcapi",
+     "_thread",
+     "_tokenize",
+     "_tracemalloc",
+     "_typing",
+     "_uuid",
+     "_warnings",
+     "_weakref",
+     "_xxtestfuzz",
+     "_zoneinfo",
+     "array",
+     "atexit",
+     "binascii",
+     "builtins",
+     "cmath",
+     "errno",
+     "faulthandler",
+     "fcntl",
+     "gc",
+     "grp",
+     "itertools",
+     "marshal",
+     "math",
+     "mmap",
+     "posix",
+     "pwd",
+     "pyexpat",
+     "readline",
+     "resource",
+     "select",
+     "sys",
+     "syslog",
+     "termios",
+     "time",
+     "unicodedata",
+     "xxsubtype",
+     "zlib"
+    ],
+    "frozen_module_names": [
+     "__hello__",
+     "__hello_alias__",
+     "__hello_only__",
+     "__phello__",
+     "__phello__.__init__",
+     "__phello__.ham",
+     "__phello__.ham.__init__",
+     "__phello__.ham.eggs",
+     "__phello__.spam",
+     "__phello_alias__",
+     "__phello_alias__.spam",
+     "_collections_abc",
+     "_frozen_importlib",
+     "_frozen_importlib_external",
+     "_sitebuiltins",
+     "abc",
+     "codecs",
+     "genericpath",
+     "importlib.machinery",
+     "importlib.util",
+     "io",
+     "ntpath",
+     "os",
+     "os.path",
+     "posixpath",
+     "runpy",
+     "site",
+     "stat",
+     "zipimport"
+    ],
+    "frozen_package_names": [
+     "__phello__",
+     "__phello__.ham",
+     "__phello_alias__"
+    ],
+    "stdlib_module_names": [
+     "__future__",
+     "_abc",
+     "_aix_support",
+     "_android_support",
+     "_apple_support",
+     "_ast",
+     "_asyncio",
+     "_bisect",
+     "_blake2",
+     "_bz2",
+     "_codecs",
+     "_codecs_cn",
+     "_codecs_hk",
+     "_codecs_iso2022",
+     "_codecs_jp",
+     "_codecs_kr",
+     "_codecs_tw",
+     "_collections",
+     "_collections_abc",
+     "_colorize",
+     "_compat_pickle",
+     "_compression",
+     "_contextvars",
+     "_csv",
+     "_ctypes",
+     "_curses",
+     "_curses_panel",
+     "_datetime",
+     "_dbm",
+     "_decimal",
+     "_elementtree",
+     "_frozen_importlib",
+     "_frozen_importlib_external",
+     "_functools",
+     "_gdbm",
+     "_hashlib",
+     "_heapq",
+     "_imp",
+     "_interpchannels",
+     "_interpqueues",
+     "_interpreters",
+     "_io",
+     "_ios_support",
+     "_json",
+     "_locale",
+     "_lsprof",
+     "_lzma",
+     "_markupbase",
+     "_md5",
+     "_multibytecodec",
+     "_multiprocessing",
+     "_opcode",
+     "_opcode_metadata",
+     "_operator",
+     "_osx_support",
+     "_overlapped",
+     "_pickle",
+     "_posixshmem",
+     "_posixsubprocess",
+     "_py_abc",
+     "_pydatetime",
+     "_pydecimal",
+     "_pyio",
+     "_pylong",
+     "_pyrepl",
+     "_queue",
+     "_random",
+     "_scproxy",
+     "_sha1",
+     "_sha2",
+     "_sha3",
+     "_signal",
+     "_sitebuiltins",
+     "_socket",
+     "_sqlite3",
+     "_sre",
+     "_ssl",
+     "_stat",
+     "_statistics",
+     "_string",
+     "_strptime",
+     "_struct",
+     "_suggestions",
+     "_symtable",
+     "_sysconfig",
+     "_thread",
+     "_threading_local",
+     "_tkinter",
+     "_tokenize",
+     "_tracemalloc",
+     "_typing",
+     "_uuid",
+     "_warnings",
+     "_weakref",
+     "_weakrefset",
+     "_winapi",
+     "_wmi",
+     "_zoneinfo",
+     "abc",
+     "antigravity",
+     "argparse",
+     "array",
+     "ast",
+     "asyncio",
+     "atexit",
+     "base64",
+     "bdb",
+     "binascii",
+     "bisect",
+     "builtins",
+     "bz2",
+     "cProfile",
+     "calendar",
+     "cmath",
+     "cmd",
+     "code",
+     "codecs",
+     "codeop",
+     "collections",
+     "colorsys",
+     "compileall",
+     "concurrent",
+     "configparser",
+     "contextlib",
+     "contextvars",
+     "copy",
+     "copyreg",
+     "csv",
+     "ctypes",
+     "curses",
+     "dataclasses",
+     "datetime",
+     "dbm",
+     "decimal",
+     "difflib",
+     "dis",
+     "doctest",
+     "email",
+     "encodings",
+     "ensurepip",
+     "enum",
+     "errno",
+     "faulthandler",
+     "fcntl",
+     "filecmp",
+     "fileinput",
+     "fnmatch",
+     "fractions",
+     "ftplib",
+     "functools",
+     "gc",
+     "genericpath",
+     "getopt",
+     "getpass",
+     "gettext",
+     "glob",
+     "graphlib",
+     "grp",
+     "gzip",
+     "hashlib",
+     "heapq",
+     "hmac",
+     "html",
+     "http",
+     "idlelib",
+     "imaplib",
+     "importlib",
+     "inspect",
+     "io",
+     "ipaddress",
+     "itertools",
+     "json",
+     "keyword",
+     "linecache",
+     "locale",
+     "logging",
+     "lzma",
+     "mailbox",
+     "marshal",
+     "math",
+     "mimetypes",
+     "mmap",
+     "modulefinder",
+     "msvcrt",
+     "multiprocessing",
+     "netrc",
+     "nt",
+     "ntpath",
+     "nturl2path",
+     "numbers",
+     "opcode",
+     "operator",
+     "optparse",
+     "os",
+     "pathlib",
+     "pdb",
+     "pickle",
+     "pickletools",
+     "pkgutil",
+     "platform",
+     "plistlib",
+     "poplib",
+     "posix",
+     "posixpath",
+     "pprint",
+     "profile",
+     "pstats",
+     "pty",
+     "pwd",
+     "py_compile",
+     "pyclbr",
+     "pydoc",
+     "pydoc_data",
+     "pyexpat",
+     "queue",
+     "quopri",
+     "random",
+     "re",
+     "readline",
+     "reprlib",
+     "resource",
+     "rlcompleter",
+     "runpy",
+     "sched",
+     "secrets",
+     "select",
+     "selectors",
+     "shelve",
+     "shlex",
+     "shutil",
+     "signal",
+     "site",
+     "smtplib",
+     "socket",
+     "socketserver",
+     "sqlite3",
+     "sre_compile",
+     "sre_constants",
+     "sre_parse",
+     "ssl",
+     "stat",
+     "statistics",
+     "string",
+     "stringprep",
+     "struct",
+     "subprocess",
+     "symtable",
+     "sys",
+     "sysconfig",
+     "syslog",
+     "tabnanny",
+     "tarfile",
+     "tempfile",
+     "termios",
+     "textwrap",
+     "this",
+     "threading",
+     "time",
+     "timeit",
+     "tkinter",
+     "token",
+     "tokenize",
+     "tomllib",
+     "trace",
+     "traceback",
+     "tracemalloc",
+     "tty",
+     "turtle",
+     "turtledemo",
+     "types",
+     "typing",
+     "unicodedata",
+     "unittest",
+     "urllib",
+     "uuid",
+     "venv",
+     "warnings",
+     "wave",
+     "weakref",
+     "webbrowser",
+     "winreg",
+     "winsound",
+     "wsgiref",
+     "xml",
+     "xmlrpc",
+     "zipapp",
+     "zipfile",
+     "zipimport",
+     "zlib",
+     "zoneinfo"
+    ],
+    "extension_suffixes": [
+     ".cpython-313-x86_64-linux-gnu.so",
+     ".abi3.so",
+     ".so"
+    ],
+    "meta_path_finders": [],
+    "pth_import_lines": [],
+    "builtin_names": [
+     "ArithmeticError",
+     "AssertionError",
+     "AttributeError",
+     "BaseException",
+     "BaseExceptionGroup",
+     "BlockingIOError",
+     "BrokenPipeError",
+     "BufferError",
+     "BytesWarning",
+     "ChildProcessError",
+     "ConnectionAbortedError",
+     "ConnectionError",
+     "ConnectionRefusedError",
+     "ConnectionResetError",
+     "DeprecationWarning",
+     "EOFError",
+     "Ellipsis",
+     "EncodingWarning",
+     "EnvironmentError",
+     "Exception",
+     "ExceptionGroup",
+     "False",
+     "FileExistsError",
+     "FileNotFoundError",
+     "FloatingPointError",
+     "FutureWarning",
+     "GeneratorExit",
+     "IOError",
+     "ImportError",
+     "ImportWarning",
+     "IndentationError",
+     "IndexError",
+     "InterruptedError",
+     "IsADirectoryError",
+     "KeyError",
+     "KeyboardInterrupt",
+     "LookupError",
+     "MemoryError",
+     "ModuleNotFoundError",
+     "NameError",
+     "None",
+     "NotADirectoryError",
+     "NotImplemented",
+     "NotImplementedError",
+     "OSError",
+     "OverflowError",
+     "PendingDeprecationWarning",
+     "PermissionError",
+     "ProcessLookupError",
+     "PythonFinalizationError",
+     "RecursionError",
+     "ReferenceError",
+     "ResourceWarning",
+     "RuntimeError",
+     "RuntimeWarning",
+     "StopAsyncIteration",
+     "StopIteration",
+     "SyntaxError",
+     "SyntaxWarning",
+     "SystemError",
+     "SystemExit",
+     "TabError",
+     "TimeoutError",
+     "True",
+     "TypeError",
+     "UnboundLocalError",
+     "UnicodeDecodeError",
+     "UnicodeEncodeError",
+     "UnicodeError",
+     "UnicodeTranslateError",
+     "UnicodeWarning",
+     "UserWarning",
+     "ValueError",
+     "Warning",
+     "ZeroDivisionError",
+     "_IncompleteInputError",
+     "__build_class__",
+     "__debug__",
+     "__doc__",
+     "__import__",
+     "__loader__",
+     "__name__",
+     "__package__",
+     "__spec__",
+     "abs",
+     "aiter",
+     "all",
+     "anext",
+     "any",
+     "ascii",
+     "bin",
+     "bool",
+     "breakpoint",
+     "bytearray",
+     "bytes",
+     "callable",
+     "chr",
+     "classmethod",
+     "compile",
+     "complex",
+     "copyright",
+     "credits",
+     "delattr",
+     "dict",
+     "dir",
+     "divmod",
+     "enumerate",
+     "eval",
+     "exec",
+     "exit",
+     "filter",
+     "float",
+     "format",
+     "frozenset",
+     "getattr",
+     "globals",
+     "hasattr",
+     "hash",
+     "help",
+     "hex",
+     "id",
+     "input",
+     "int",
+     "isinstance",
+     "issubclass",
+     "iter",
+     "len",
+     "license",
+     "list",
+     "locals",
+     "map",
+     "max",
+     "memoryview",
+     "min",
+     "next",
+     "object",
+     "oct",
+     "open",
+     "ord",
+     "pow",
+     "print",
+     "property",
+     "quit",
+     "range",
+     "repr",
+     "reversed",
+     "round",
+     "set",
+     "setattr",
+     "slice",
+     "sorted",
+     "staticmethod",
+     "str",
+     "sum",
+     "super",
+     "tuple",
+     "type",
+     "vars",
+     "zip"
+    ],
+    "named_stdlib_modules": {}
+   },
+   "rules": {
+    "no condition": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "no should": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no should"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a filter after should": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: misplaced"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "reside in app": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "do not reside in app": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a negated glob": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "both filters": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a selector that matches nothing": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "dead-glob: resideIn('nothing/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "declared empty and empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "declared empty and not empty": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "expired-expect-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "declared non-empty and empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "unmet-expect-non-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a project with no Python": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `docs`."
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a source whose Python all lies in folders the walk leaves out, declared empty": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `hidden` but in what the walk leaves out: `hidden/.made` (a hidden folder, 1 Python file)."
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".notes",
+       "reason": "a hidden folder",
+       "files": 0
+      }
+     ]
+    },
+    "the caller's ignore": {
+     "examined": 9,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "tools/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a condition not judged yet": {
+     "notJudged": "satisfy()"
+    },
+    "declared non-empty and not empty": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a filter after should, then that": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a glob that names a hidden package": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "two ignore globs over one folder": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "app/**",
+       "reason": "the project's ignore",
+       "files": 3
+      }
+     ]
+    },
+    "a hidden script folder the rule names": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a folder on the way to one the rule names": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github/actions",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 3
+      },
+      {
+       "path": ".github/workflows",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
+       "files": 2
+      }
+     ]
+    },
+    "a request root a venv marker would leave out": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      }
+     ]
+    },
+    "a root behind a link": {
+     "refusedFor": "the walk cannot enter it",
+     "path": "`linked`"
+    },
+    "a script folder that is not there": {
+     "refusedFor": "which is no folder",
+     "path": "`nothere`"
+    },
+    "a script folder outside the project's root": {
+     "refusedFor": "outside the project's root",
+     "path": "`../tools`"
+    },
+    "two levels beside the way": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github/actions/other",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github/scripts",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github/workflows",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": ".github/actions",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
+       "files": 2
+      }
+     ]
+    },
+    "an ignore glob over a hidden package": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition",
+      "dead-exclusion: project({ ignore }) glob '**/m.py' matches no file, so it leaves nothing out — `*` and `**` pass over a name that starts with a dot (`.pkg/m.py`): write that name out"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    }
+   }
+  },
+  "3.14": {
+   "environment": {
+    "version_info": [
+     3,
+     14,
+     8
+    ],
+    "sys_path": [],
+    "builtin_module_names": [
+     "_abc",
+     "_ast",
+     "_asyncio",
+     "_bisect",
+     "_blake2",
+     "_bz2",
+     "_codecs",
+     "_codecs_cn",
+     "_codecs_hk",
+     "_codecs_iso2022",
+     "_codecs_jp",
+     "_codecs_kr",
+     "_codecs_tw",
+     "_collections",
+     "_contextvars",
+     "_csv",
+     "_ctypes",
+     "_curses",
+     "_curses_panel",
+     "_datetime",
+     "_decimal",
+     "_elementtree",
+     "_functools",
+     "_hashlib",
+     "_heapq",
+     "_hmac",
+     "_imp",
+     "_interpchannels",
+     "_interpqueues",
+     "_interpreters",
+     "_io",
+     "_json",
+     "_locale",
+     "_lsprof",
+     "_lzma",
+     "_md5",
+     "_multibytecodec",
+     "_multiprocessing",
+     "_opcode",
+     "_operator",
+     "_pickle",
+     "_posixshmem",
+     "_posixsubprocess",
+     "_queue",
+     "_random",
+     "_remote_debugging",
+     "_sha1",
+     "_sha2",
+     "_sha3",
+     "_signal",
+     "_socket",
+     "_sqlite3",
+     "_sre",
+     "_ssl",
+     "_stat",
+     "_statistics",
+     "_string",
+     "_struct",
+     "_suggestions",
+     "_symtable",
+     "_sysconfig",
+     "_testinternalcapi",
+     "_thread",
+     "_tokenize",
+     "_tracemalloc",
+     "_types",
+     "_typing",
+     "_uuid",
+     "_warnings",
+     "_weakref",
+     "_xxtestfuzz",
+     "_zoneinfo",
+     "_zstd",
+     "array",
+     "atexit",
+     "binascii",
+     "builtins",
+     "cmath",
+     "errno",
+     "faulthandler",
+     "fcntl",
+     "gc",
+     "grp",
+     "itertools",
+     "marshal",
+     "math",
+     "mmap",
+     "posix",
+     "pwd",
+     "pyexpat",
+     "readline",
+     "resource",
+     "select",
+     "sys",
+     "syslog",
+     "termios",
+     "time",
+     "unicodedata",
+     "xxsubtype",
+     "zlib"
+    ],
+    "frozen_module_names": [
+     "__hello__",
+     "__hello_alias__",
+     "__hello_only__",
+     "__phello__",
+     "__phello__.__init__",
+     "__phello__.ham",
+     "__phello__.ham.__init__",
+     "__phello__.ham.eggs",
+     "__phello__.spam",
+     "__phello_alias__",
+     "__phello_alias__.spam",
+     "_collections_abc",
+     "_frozen_importlib",
+     "_frozen_importlib_external",
+     "_sitebuiltins",
+     "abc",
+     "codecs",
+     "genericpath",
+     "importlib.machinery",
+     "importlib.util",
+     "io",
+     "ntpath",
+     "os",
+     "posixpath",
+     "runpy",
+     "site",
+     "stat",
+     "zipimport"
+    ],
+    "frozen_package_names": [
+     "__phello__",
+     "__phello__.ham",
+     "__phello_alias__"
+    ],
+    "stdlib_module_names": [
+     "__future__",
+     "_abc",
+     "_aix_support",
+     "_android_support",
+     "_apple_support",
+     "_ast",
+     "_ast_unparse",
+     "_asyncio",
+     "_bisect",
+     "_blake2",
+     "_bz2",
+     "_codecs",
+     "_codecs_cn",
+     "_codecs_hk",
+     "_codecs_iso2022",
+     "_codecs_jp",
+     "_codecs_kr",
+     "_codecs_tw",
+     "_collections",
+     "_collections_abc",
+     "_colorize",
+     "_compat_pickle",
+     "_contextvars",
+     "_csv",
+     "_ctypes",
+     "_curses",
+     "_curses_panel",
+     "_datetime",
+     "_dbm",
+     "_decimal",
+     "_elementtree",
+     "_frozen_importlib",
+     "_frozen_importlib_external",
+     "_functools",
+     "_gdbm",
+     "_hashlib",
+     "_heapq",
+     "_hmac",
+     "_imp",
+     "_interpchannels",
+     "_interpqueues",
+     "_interpreters",
+     "_io",
+     "_ios_support",
+     "_json",
+     "_locale",
+     "_lsprof",
+     "_lzma",
+     "_markupbase",
+     "_md5",
+     "_multibytecodec",
+     "_multiprocessing",
+     "_opcode",
+     "_opcode_metadata",
+     "_operator",
+     "_osx_support",
+     "_overlapped",
+     "_pickle",
+     "_posixshmem",
+     "_posixsubprocess",
+     "_py_abc",
+     "_py_warnings",
+     "_pydatetime",
+     "_pydecimal",
+     "_pyio",
+     "_pylong",
+     "_pyrepl",
+     "_queue",
+     "_random",
+     "_remote_debugging",
+     "_scproxy",
+     "_sha1",
+     "_sha2",
+     "_sha3",
+     "_signal",
+     "_sitebuiltins",
+     "_socket",
+     "_sqlite3",
+     "_sre",
+     "_ssl",
+     "_stat",
+     "_statistics",
+     "_string",
+     "_strptime",
+     "_struct",
+     "_suggestions",
+     "_symtable",
+     "_sysconfig",
+     "_thread",
+     "_threading_local",
+     "_tkinter",
+     "_tokenize",
+     "_tracemalloc",
+     "_types",
+     "_typing",
+     "_uuid",
+     "_warnings",
+     "_weakref",
+     "_weakrefset",
+     "_winapi",
+     "_wmi",
+     "_zoneinfo",
+     "_zstd",
+     "abc",
+     "annotationlib",
+     "antigravity",
+     "argparse",
+     "array",
+     "ast",
+     "asyncio",
+     "atexit",
+     "base64",
+     "bdb",
+     "binascii",
+     "bisect",
+     "builtins",
+     "bz2",
+     "cProfile",
+     "calendar",
+     "cmath",
+     "cmd",
+     "code",
+     "codecs",
+     "codeop",
+     "collections",
+     "colorsys",
+     "compileall",
+     "compression",
+     "concurrent",
+     "configparser",
+     "contextlib",
+     "contextvars",
+     "copy",
+     "copyreg",
+     "csv",
+     "ctypes",
+     "curses",
+     "dataclasses",
+     "datetime",
+     "dbm",
+     "decimal",
+     "difflib",
+     "dis",
+     "doctest",
+     "email",
+     "encodings",
+     "ensurepip",
+     "enum",
+     "errno",
+     "faulthandler",
+     "fcntl",
+     "filecmp",
+     "fileinput",
+     "fnmatch",
+     "fractions",
+     "ftplib",
+     "functools",
+     "gc",
+     "genericpath",
+     "getopt",
+     "getpass",
+     "gettext",
+     "glob",
+     "graphlib",
+     "grp",
+     "gzip",
+     "hashlib",
+     "heapq",
+     "hmac",
+     "html",
+     "http",
+     "idlelib",
+     "imaplib",
+     "importlib",
+     "inspect",
+     "io",
+     "ipaddress",
+     "itertools",
+     "json",
+     "keyword",
+     "linecache",
+     "locale",
+     "logging",
+     "lzma",
+     "mailbox",
+     "marshal",
+     "math",
+     "mimetypes",
+     "mmap",
+     "modulefinder",
+     "msvcrt",
+     "multiprocessing",
+     "netrc",
+     "nt",
+     "ntpath",
+     "nturl2path",
+     "numbers",
+     "opcode",
+     "operator",
+     "optparse",
+     "os",
+     "pathlib",
+     "pdb",
+     "pickle",
+     "pickletools",
+     "pkgutil",
+     "platform",
+     "plistlib",
+     "poplib",
+     "posix",
+     "posixpath",
+     "pprint",
+     "profile",
+     "pstats",
+     "pty",
+     "pwd",
+     "py_compile",
+     "pyclbr",
+     "pydoc",
+     "pydoc_data",
+     "pyexpat",
+     "queue",
+     "quopri",
+     "random",
+     "re",
+     "readline",
+     "reprlib",
+     "resource",
+     "rlcompleter",
+     "runpy",
+     "sched",
+     "secrets",
+     "select",
+     "selectors",
+     "shelve",
+     "shlex",
+     "shutil",
+     "signal",
+     "site",
+     "smtplib",
+     "socket",
+     "socketserver",
+     "sqlite3",
+     "sre_compile",
+     "sre_constants",
+     "sre_parse",
+     "ssl",
+     "stat",
+     "statistics",
+     "string",
+     "stringprep",
+     "struct",
+     "subprocess",
+     "symtable",
+     "sys",
+     "sysconfig",
+     "syslog",
+     "tabnanny",
+     "tarfile",
+     "tempfile",
+     "termios",
+     "textwrap",
+     "this",
+     "threading",
+     "time",
+     "timeit",
+     "tkinter",
+     "token",
+     "tokenize",
+     "tomllib",
+     "trace",
+     "traceback",
+     "tracemalloc",
+     "tty",
+     "turtle",
+     "turtledemo",
+     "types",
+     "typing",
+     "unicodedata",
+     "unittest",
+     "urllib",
+     "uuid",
+     "venv",
+     "warnings",
+     "wave",
+     "weakref",
+     "webbrowser",
+     "winreg",
+     "winsound",
+     "wsgiref",
+     "xml",
+     "xmlrpc",
+     "zipapp",
+     "zipfile",
+     "zipimport",
+     "zlib",
+     "zoneinfo"
+    ],
+    "extension_suffixes": [
+     ".cpython-314-x86_64-linux-gnu.so",
+     ".abi3.so",
+     ".so"
+    ],
+    "meta_path_finders": [],
+    "pth_import_lines": [],
+    "builtin_names": [
+     "ArithmeticError",
+     "AssertionError",
+     "AttributeError",
+     "BaseException",
+     "BaseExceptionGroup",
+     "BlockingIOError",
+     "BrokenPipeError",
+     "BufferError",
+     "BytesWarning",
+     "ChildProcessError",
+     "ConnectionAbortedError",
+     "ConnectionError",
+     "ConnectionRefusedError",
+     "ConnectionResetError",
+     "DeprecationWarning",
+     "EOFError",
+     "Ellipsis",
+     "EncodingWarning",
+     "EnvironmentError",
+     "Exception",
+     "ExceptionGroup",
+     "False",
+     "FileExistsError",
+     "FileNotFoundError",
+     "FloatingPointError",
+     "FutureWarning",
+     "GeneratorExit",
+     "IOError",
+     "ImportError",
+     "ImportWarning",
+     "IndentationError",
+     "IndexError",
+     "InterruptedError",
+     "IsADirectoryError",
+     "KeyError",
+     "KeyboardInterrupt",
+     "LookupError",
+     "MemoryError",
+     "ModuleNotFoundError",
+     "NameError",
+     "None",
+     "NotADirectoryError",
+     "NotImplemented",
+     "NotImplementedError",
+     "OSError",
+     "OverflowError",
+     "PendingDeprecationWarning",
+     "PermissionError",
+     "ProcessLookupError",
+     "PythonFinalizationError",
+     "RecursionError",
+     "ReferenceError",
+     "ResourceWarning",
+     "RuntimeError",
+     "RuntimeWarning",
+     "StopAsyncIteration",
+     "StopIteration",
+     "SyntaxError",
+     "SyntaxWarning",
+     "SystemError",
+     "SystemExit",
+     "TabError",
+     "TimeoutError",
+     "True",
+     "TypeError",
+     "UnboundLocalError",
+     "UnicodeDecodeError",
+     "UnicodeEncodeError",
+     "UnicodeError",
+     "UnicodeTranslateError",
+     "UnicodeWarning",
+     "UserWarning",
+     "ValueError",
+     "Warning",
+     "ZeroDivisionError",
+     "_IncompleteInputError",
+     "__build_class__",
+     "__debug__",
+     "__doc__",
+     "__import__",
+     "__loader__",
+     "__name__",
+     "__package__",
+     "__spec__",
+     "abs",
+     "aiter",
+     "all",
+     "anext",
+     "any",
+     "ascii",
+     "bin",
+     "bool",
+     "breakpoint",
+     "bytearray",
+     "bytes",
+     "callable",
+     "chr",
+     "classmethod",
+     "compile",
+     "complex",
+     "copyright",
+     "credits",
+     "delattr",
+     "dict",
+     "dir",
+     "divmod",
+     "enumerate",
+     "eval",
+     "exec",
+     "exit",
+     "filter",
+     "float",
+     "format",
+     "frozenset",
+     "getattr",
+     "globals",
+     "hasattr",
+     "hash",
+     "help",
+     "hex",
+     "id",
+     "input",
+     "int",
+     "isinstance",
+     "issubclass",
+     "iter",
+     "len",
+     "license",
+     "list",
+     "locals",
+     "map",
+     "max",
+     "memoryview",
+     "min",
+     "next",
+     "object",
+     "oct",
+     "open",
+     "ord",
+     "pow",
+     "print",
+     "property",
+     "quit",
+     "range",
+     "repr",
+     "reversed",
+     "round",
+     "set",
+     "setattr",
+     "slice",
+     "sorted",
+     "staticmethod",
+     "str",
+     "sum",
+     "super",
+     "tuple",
+     "type",
+     "vars",
+     "zip"
+    ],
+    "named_stdlib_modules": {}
+   },
+   "rules": {
+    "no condition": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "no should": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no should"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a filter after should": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: misplaced"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "reside in app": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "do not reside in app": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a negated glob": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "both filters": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a selector that matches nothing": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "dead-glob: resideIn('nothing/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "declared empty and empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "declared empty and not empty": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "expired-expect-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "declared non-empty and empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "unmet-expect-non-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a project with no Python": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `docs`."
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a source whose Python all lies in folders the walk leaves out, declared empty": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `hidden` but in what the walk leaves out: `hidden/.made` (a hidden folder, 1 Python file)."
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".notes",
+       "reason": "a hidden folder",
+       "files": 0
+      }
+     ]
+    },
+    "the caller's ignore": {
+     "examined": 9,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "tools/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a condition not judged yet": {
+     "notJudged": "satisfy()"
+    },
+    "declared non-empty and not empty": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a filter after should, then that": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a glob that names a hidden package": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "two ignore globs over one folder": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "app/**",
+       "reason": "the project's ignore",
+       "files": 3
+      }
+     ]
+    },
+    "a hidden script folder the rule names": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a folder on the way to one the rule names": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github/actions",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 3
+      },
+      {
+       "path": ".github/workflows",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
+       "files": 2
+      }
+     ]
+    },
+    "a request root a venv marker would leave out": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      }
+     ]
+    },
+    "a root behind a link": {
+     "refusedFor": "the walk cannot enter it",
+     "path": "`linked`"
+    },
+    "a script folder that is not there": {
+     "refusedFor": "which is no folder",
+     "path": "`nothere`"
+    },
+    "a script folder outside the project's root": {
+     "refusedFor": "outside the project's root",
+     "path": "`../tools`"
+    },
+    "two levels beside the way": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github/actions/other",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github/scripts",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github/workflows",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": ".github/actions",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
+       "files": 2
+      }
+     ]
+    },
+    "an ignore glob over a hidden package": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition",
+      "dead-exclusion: project({ ignore }) glob '**/m.py' matches no file, so it leaves nothing out — `*` and `**` pass over a name that starts with a dot (`.pkg/m.py`): write that name out"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    }
+   }
+  },
+  "3.15": {
+   "environment": {
+    "version_info": [
+     3,
+     15,
+     0
+    ],
+    "sys_path": [],
+    "builtin_module_names": [
+     "_abc",
+     "_ast",
+     "_asyncio",
+     "_bisect",
+     "_blake2",
+     "_bz2",
+     "_codecs",
+     "_codecs_cn",
+     "_codecs_hk",
+     "_codecs_iso2022",
+     "_codecs_jp",
+     "_codecs_kr",
+     "_codecs_tw",
+     "_collections",
+     "_contextvars",
+     "_csv",
+     "_ctypes",
+     "_curses",
+     "_curses_panel",
+     "_datetime",
+     "_decimal",
+     "_elementtree",
+     "_functools",
+     "_hashlib",
+     "_heapq",
+     "_hmac",
+     "_imp",
+     "_interpchannels",
+     "_interpqueues",
+     "_interpreters",
+     "_io",
+     "_json",
+     "_locale",
+     "_lsprof",
+     "_lzma",
+     "_math_integer",
+     "_md5",
+     "_multibytecodec",
+     "_multiprocessing",
+     "_opcode",
+     "_operator",
+     "_pickle",
+     "_posixshmem",
+     "_posixsubprocess",
+     "_queue",
+     "_random",
+     "_remote_debugging",
+     "_sha1",
+     "_sha2",
+     "_sha3",
+     "_signal",
+     "_socket",
+     "_sqlite3",
+     "_sre",
+     "_ssl",
+     "_stat",
+     "_statistics",
+     "_string",
+     "_struct",
+     "_suggestions",
+     "_symtable",
+     "_sysconfig",
+     "_testinternalcapi",
+     "_thread",
+     "_tokenize",
+     "_tracemalloc",
+     "_types",
+     "_typing",
+     "_uuid",
+     "_warnings",
+     "_weakref",
+     "_xxtestfuzz",
+     "_zoneinfo",
+     "_zstd",
+     "array",
+     "atexit",
+     "binascii",
+     "builtins",
+     "cmath",
+     "errno",
+     "faulthandler",
+     "fcntl",
+     "gc",
+     "grp",
+     "itertools",
+     "marshal",
+     "math",
+     "mmap",
+     "posix",
+     "pwd",
+     "pyexpat",
+     "readline",
+     "resource",
+     "select",
+     "sys",
+     "syslog",
+     "termios",
+     "time",
+     "unicodedata",
+     "xxsubtype",
+     "zlib"
+    ],
+    "frozen_module_names": [
+     "__hello__",
+     "__hello_alias__",
+     "__hello_only__",
+     "__phello__",
+     "__phello__.__init__",
+     "__phello__.ham",
+     "__phello__.ham.__init__",
+     "__phello__.ham.eggs",
+     "__phello__.spam",
+     "__phello_alias__",
+     "__phello_alias__.spam",
+     "_collections_abc",
+     "_frozen_importlib",
+     "_frozen_importlib_external",
+     "_sitebuiltins",
+     "abc",
+     "codecs",
+     "genericpath",
+     "importlib.machinery",
+     "importlib.util",
+     "io",
+     "linecache",
+     "ntpath",
+     "os",
+     "posixpath",
+     "runpy",
+     "site",
+     "stat",
+     "zipimport"
+    ],
+    "frozen_package_names": [
+     "__phello__",
+     "__phello__.ham",
+     "__phello_alias__"
+    ],
+    "stdlib_module_names": [
+     "__future__",
+     "_abc",
+     "_aix_support",
+     "_android_support",
+     "_apple_support",
+     "_ast",
+     "_ast_unparse",
+     "_asyncio",
+     "_bisect",
+     "_blake2",
+     "_bz2",
+     "_codecs",
+     "_codecs_cn",
+     "_codecs_hk",
+     "_codecs_iso2022",
+     "_codecs_jp",
+     "_codecs_kr",
+     "_codecs_tw",
+     "_collections",
+     "_collections_abc",
+     "_colorize",
+     "_compat_pickle",
+     "_contextvars",
+     "_csv",
+     "_ctypes",
+     "_curses",
+     "_curses_panel",
+     "_datetime",
+     "_dbm",
+     "_decimal",
+     "_elementtree",
+     "_frozen_importlib",
+     "_frozen_importlib_external",
+     "_functools",
+     "_gdbm",
+     "_hashlib",
+     "_heapq",
+     "_hmac",
+     "_imp",
+     "_interpchannels",
+     "_interpqueues",
+     "_interpreters",
+     "_io",
+     "_ios_support",
+     "_json",
+     "_locale",
+     "_lsprof",
+     "_lzma",
+     "_markupbase",
+     "_math_integer",
+     "_md5",
+     "_multibytecodec",
+     "_multiprocessing",
+     "_opcode",
+     "_opcode_metadata",
+     "_operator",
+     "_osx_support",
+     "_overlapped",
+     "_pickle",
+     "_posixshmem",
+     "_posixsubprocess",
+     "_py_abc",
+     "_py_warnings",
+     "_pydatetime",
+     "_pydecimal",
+     "_pyio",
+     "_pylong",
+     "_pyrepl",
+     "_queue",
+     "_random",
+     "_remote_debugging",
+     "_scproxy",
+     "_sha1",
+     "_sha2",
+     "_sha3",
+     "_signal",
+     "_sitebuiltins",
+     "_socket",
+     "_sqlite3",
+     "_sre",
+     "_ssl",
+     "_stat",
+     "_statistics",
+     "_string",
+     "_strptime",
+     "_struct",
+     "_suggestions",
+     "_symtable",
+     "_sysconfig",
+     "_thread",
+     "_threading_local",
+     "_tkinter",
+     "_tokenize",
+     "_tracemalloc",
+     "_types",
+     "_typing",
+     "_uuid",
+     "_warnings",
+     "_weakref",
+     "_weakrefset",
+     "_winapi",
+     "_wmi",
+     "_zoneinfo",
+     "_zstd",
+     "abc",
+     "annotationlib",
+     "antigravity",
+     "argparse",
+     "array",
+     "ast",
+     "asyncio",
+     "atexit",
+     "base64",
+     "bdb",
+     "binascii",
+     "bisect",
+     "builtins",
+     "bz2",
+     "cProfile",
+     "calendar",
+     "cmath",
+     "cmd",
+     "code",
+     "codecs",
+     "codeop",
+     "collections",
+     "colorsys",
+     "compileall",
+     "compression",
+     "concurrent",
+     "configparser",
+     "contextlib",
+     "contextvars",
+     "copy",
+     "copyreg",
+     "csv",
+     "ctypes",
+     "curses",
+     "dataclasses",
+     "datetime",
+     "dbm",
+     "decimal",
+     "difflib",
+     "dis",
+     "doctest",
+     "email",
+     "encodings",
+     "ensurepip",
+     "enum",
+     "errno",
+     "faulthandler",
+     "fcntl",
+     "filecmp",
+     "fileinput",
+     "fnmatch",
+     "fractions",
+     "ftplib",
+     "functools",
+     "gc",
+     "genericpath",
+     "getopt",
+     "getpass",
+     "gettext",
+     "glob",
+     "graphlib",
+     "grp",
+     "gzip",
+     "hashlib",
+     "heapq",
+     "hmac",
+     "html",
+     "http",
+     "idlelib",
+     "imaplib",
+     "importlib",
+     "inspect",
+     "io",
+     "ipaddress",
+     "itertools",
+     "json",
+     "keyword",
+     "linecache",
+     "locale",
+     "logging",
+     "lzma",
+     "mailbox",
+     "marshal",
+     "math",
+     "mimetypes",
+     "mmap",
+     "modulefinder",
+     "msvcrt",
+     "multiprocessing",
+     "netrc",
+     "nt",
+     "ntpath",
+     "nturl2path",
+     "numbers",
+     "opcode",
+     "operator",
+     "optparse",
+     "os",
+     "pathlib",
+     "pdb",
+     "pickle",
+     "pickletools",
+     "pkgutil",
+     "platform",
+     "plistlib",
+     "poplib",
+     "posix",
+     "posixpath",
+     "pprint",
+     "profile",
+     "profiling",
+     "pstats",
+     "pty",
+     "pwd",
+     "py_compile",
+     "pyclbr",
+     "pydoc",
+     "pydoc_data",
+     "pyexpat",
+     "queue",
+     "quopri",
+     "random",
+     "re",
+     "readline",
+     "reprlib",
+     "resource",
+     "rlcompleter",
+     "runpy",
+     "sched",
+     "secrets",
+     "select",
+     "selectors",
+     "shelve",
+     "shlex",
+     "shutil",
+     "signal",
+     "site",
+     "smtplib",
+     "socket",
+     "socketserver",
+     "sqlite3",
+     "ssl",
+     "stat",
+     "statistics",
+     "string",
+     "stringprep",
+     "struct",
+     "subprocess",
+     "symtable",
+     "sys",
+     "sysconfig",
+     "syslog",
+     "tabnanny",
+     "tarfile",
+     "tempfile",
+     "termios",
+     "textwrap",
+     "this",
+     "threading",
+     "time",
+     "timeit",
+     "tkinter",
+     "token",
+     "tokenize",
+     "tomllib",
+     "trace",
+     "traceback",
+     "tracemalloc",
+     "tty",
+     "turtle",
+     "turtledemo",
+     "types",
+     "typing",
+     "unicodedata",
+     "unittest",
+     "urllib",
+     "uuid",
+     "venv",
+     "warnings",
+     "wave",
+     "weakref",
+     "webbrowser",
+     "winreg",
+     "winsound",
+     "wsgiref",
+     "xml",
+     "xmlrpc",
+     "zipapp",
+     "zipfile",
+     "zipimport",
+     "zlib",
+     "zoneinfo"
+    ],
+    "extension_suffixes": [
+     ".cpython-315-x86_64-linux-gnu.so",
+     ".abi3-x86_64-linux-gnu.so",
+     ".abi3.so",
+     ".abi3t-x86_64-linux-gnu.so",
+     ".abi3t.so",
+     ".so"
+    ],
+    "meta_path_finders": [],
+    "pth_import_lines": [],
+    "builtin_names": [
+     "ArithmeticError",
+     "AssertionError",
+     "AttributeError",
+     "BaseException",
+     "BaseExceptionGroup",
+     "BlockingIOError",
+     "BrokenPipeError",
+     "BufferError",
+     "BytesWarning",
+     "ChildProcessError",
+     "ConnectionAbortedError",
+     "ConnectionError",
+     "ConnectionRefusedError",
+     "ConnectionResetError",
+     "DeprecationWarning",
+     "EOFError",
+     "Ellipsis",
+     "EncodingWarning",
+     "EnvironmentError",
+     "Exception",
+     "ExceptionGroup",
+     "False",
+     "FileExistsError",
+     "FileNotFoundError",
+     "FloatingPointError",
+     "FutureWarning",
+     "GeneratorExit",
+     "IOError",
+     "ImportCycleError",
+     "ImportError",
+     "ImportWarning",
+     "IndentationError",
+     "IndexError",
+     "InterruptedError",
+     "IsADirectoryError",
+     "KeyError",
+     "KeyboardInterrupt",
+     "LookupError",
+     "MemoryError",
+     "ModuleNotFoundError",
+     "NameError",
+     "None",
+     "NotADirectoryError",
+     "NotImplemented",
+     "NotImplementedError",
+     "OSError",
+     "OverflowError",
+     "PendingDeprecationWarning",
+     "PermissionError",
+     "ProcessLookupError",
+     "PythonFinalizationError",
+     "RecursionError",
+     "ReferenceError",
+     "ResourceWarning",
+     "RuntimeError",
+     "RuntimeWarning",
+     "StopAsyncIteration",
+     "StopIteration",
+     "SyntaxError",
+     "SyntaxWarning",
+     "SystemError",
+     "SystemExit",
+     "TabError",
+     "TimeoutError",
+     "True",
+     "TypeError",
+     "UnboundLocalError",
+     "UnicodeDecodeError",
+     "UnicodeEncodeError",
+     "UnicodeError",
+     "UnicodeTranslateError",
+     "UnicodeWarning",
+     "UserWarning",
+     "ValueError",
+     "Warning",
+     "ZeroDivisionError",
+     "_IncompleteInputError",
+     "__build_class__",
+     "__debug__",
+     "__doc__",
+     "__import__",
+     "__lazy_import__",
+     "__loader__",
+     "__name__",
+     "__package__",
+     "__spec__",
+     "abs",
+     "aiter",
+     "all",
+     "anext",
+     "any",
+     "ascii",
+     "bin",
+     "bool",
+     "breakpoint",
+     "bytearray",
+     "bytes",
+     "callable",
+     "chr",
+     "classmethod",
+     "compile",
+     "complex",
+     "copyright",
+     "credits",
+     "delattr",
+     "dict",
+     "dir",
+     "divmod",
+     "enumerate",
+     "eval",
+     "exec",
+     "exit",
+     "filter",
+     "float",
+     "format",
+     "frozendict",
+     "frozenset",
+     "getattr",
+     "globals",
+     "hasattr",
+     "hash",
+     "help",
+     "hex",
+     "id",
+     "input",
+     "int",
+     "isinstance",
+     "issubclass",
+     "iter",
+     "len",
+     "license",
+     "list",
+     "locals",
+     "map",
+     "max",
+     "memoryview",
+     "min",
+     "next",
+     "object",
+     "oct",
+     "open",
+     "ord",
+     "pow",
+     "print",
+     "property",
+     "quit",
+     "range",
+     "repr",
+     "reversed",
+     "round",
+     "sentinel",
+     "set",
+     "setattr",
+     "slice",
+     "sorted",
+     "staticmethod",
+     "str",
+     "sum",
+     "super",
+     "tuple",
+     "type",
+     "vars",
+     "zip"
+    ],
+    "named_stdlib_modules": {}
+   },
+   "rules": {
+    "no condition": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "no should": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no should"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a filter after should": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: misplaced"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "reside in app": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "do not reside in app": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a negated glob": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "both filters": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a selector that matches nothing": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "dead-glob: resideIn('nothing/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "declared empty and empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "declared empty and not empty": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "expired-expect-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "declared non-empty and empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "unmet-expect-non-empty"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a project with no Python": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `docs`."
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a source whose Python all lies in folders the walk leaves out, declared empty": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `hidden` but in what the walk leaves out: `hidden/.made` (a hidden folder, 1 Python file)."
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".notes",
+       "reason": "a hidden folder",
+       "files": 0
+      }
+     ]
+    },
+    "the caller's ignore": {
+     "examined": 9,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "tools/**",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a condition not judged yet": {
+     "notJudged": "satisfy()"
+    },
+    "declared non-empty and not empty": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a filter after should, then that": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a glob that names a hidden package": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "two ignore globs over one folder": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "app/**",
+       "reason": "the project's ignore",
+       "files": 3
+      }
+     ]
+    },
+    "a hidden script folder the rule names": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a folder on the way to one the rule names": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github/actions",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 3
+      },
+      {
+       "path": ".github/workflows",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
+       "files": 2
+      }
+     ]
+    },
+    "a request root a venv marker would leave out": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      }
+     ]
+    },
+    "a root behind a link": {
+     "refusedFor": "the walk cannot enter it",
+     "path": "`linked`"
+    },
+    "a script folder that is not there": {
+     "refusedFor": "which is no folder",
+     "path": "`nothere`"
+    },
+    "a script folder outside the project's root": {
+     "refusedFor": "outside the project's root",
+     "path": "`../tools`"
+    },
+    "two levels beside the way": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github/actions/other",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github/scripts",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github/workflows",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": ".github/actions",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
+       "files": 2
+      }
+     ]
+    },
+    "an ignore glob over a hidden package": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition",
+      "dead-exclusion: project({ ignore }) glob '**/m.py' matches no file, so it leaves nothing out — `*` and `**` pass over a name that starts with a dot (`.pkg/m.py`): write that name out"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,130 @@
+{
+  "entity-from-the-heading": {
+    "examined": 2,
+    "findings": [
+      {
+        "ruleId": "crossval/table-er-agree",
+        "element": "docs/job.md",
+        "file": "<root>/docs/job.md",
+        "line": 11,
+        "message": "erDiagram attribute 'phantomField' of 'JobSchedule' is not a row of the property table"
+      }
+    ]
+  },
+  "entity-by-the-path": {
+    "examined": 2,
+    "findings": [
+      {
+        "ruleId": "crossval/table-er-agree",
+        "element": "docs/job.md",
+        "file": "<root>/docs/job.md",
+        "line": 11,
+        "message": "erDiagram attribute 'phantomField' of 'JobSchedule' is not a row of the property table"
+      },
+      {
+        "ruleId": "crossval/table-er-agree",
+        "element": "docs/notes.md",
+        "file": "<root>/docs/notes.md",
+        "line": 11,
+        "message": "erDiagram attribute 'body' of 'Note' is not a row of the property table"
+      }
+    ]
+  },
+  "entity-by-the-sections": {
+    "examined": 1,
+    "findings": []
+  },
+  "entity-nobody-drew": {
+    "examined": 3,
+    "findings": [
+      {
+        "ruleId": "crossval/table-er-agree",
+        "element": "docs/job.md",
+        "file": "<root>/docs/job.md",
+        "line": 11,
+        "message": "erDiagram does not declare entity 'Nobody'"
+      },
+      {
+        "ruleId": "crossval/table-er-agree",
+        "element": "docs/notes.md",
+        "file": "<root>/docs/notes.md",
+        "line": 11,
+        "message": "erDiagram does not declare entity 'Nobody'"
+      },
+      {
+        "ruleId": "crossval/table-er-agree",
+        "element": "docs/user.md",
+        "file": "<root>/docs/user.md",
+        "line": 11,
+        "message": "erDiagram does not declare entity 'Nobody'"
+      }
+    ]
+  },
+  "entity-of-no-document": {
+    "examined": 0,
+    "findings": [
+      {
+        "ruleId": "emitter/pass-without-evidence",
+        "element": "emitter/pass-without-evidence",
+        "file": "",
+        "line": 0,
+        "message": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this."
+      }
+    ]
+  },
+  "entity-in-some-documents": {
+    "examined": 1,
+    "findings": [
+      {
+        "ruleId": "crossval/table-er-agree",
+        "element": "docs/notes.md",
+        "file": "<root>/docs/notes.md",
+        "line": 11,
+        "message": "erDiagram attribute 'body' of 'Note' is not a row of the property table"
+      }
+    ]
+  },
+  "extract-stories": {
+    "examined": 3,
+    "findings": [
+      {
+        "ruleId": "crossval/scenario-citations-resolve",
+        "element": "docs/job.md:3",
+        "file": "<root>/docs/job.md",
+        "line": 3,
+        "message": "cites 'Cancel' in `specs/jobs.feature` — no such scenario in that feature file"
+      },
+      {
+        "ruleId": "crossval/scenario-citations-resolve",
+        "element": "docs/user.md:3",
+        "file": "<root>/docs/user.md",
+        "line": 3,
+        "message": "cites `specs/gone.feature` — no such feature file in the set"
+      }
+    ]
+  },
+  "extract-nothing": {
+    "examined": 0,
+    "findings": [
+      {
+        "ruleId": "emitter/pass-without-evidence",
+        "element": "emitter/pass-without-evidence",
+        "file": "",
+        "line": 0,
+        "message": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this."
+      }
+    ]
+  },
+  "extract-in-some-documents": {
+    "examined": 1,
+    "findings": [
+      {
+        "ruleId": "crossval/scenario-citations-resolve",
+        "element": "docs/user.md:3",
+        "file": "<root>/docs/user.md",
+        "line": 3,
+        "message": "cites `specs/gone.feature` — no such feature file in the set"
+      }
+    ]
+  }
+}

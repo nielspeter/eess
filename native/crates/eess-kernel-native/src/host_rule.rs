@@ -338,6 +338,7 @@ impl Rule {
             id,
             class_name: &self.class,
             reason: self.reason.as_deref(),
+            words: &crate::words::TYPESCRIPT,
         }
     }
     /// `describeRule()`'s `rule` and `id`: the plan's, or, where the plan asks for them
@@ -402,6 +403,7 @@ fn undecided_violations(
         rule_id: context.rule_id.as_deref(),
         because: context.because.as_deref(),
         docs: context.docs.as_deref(),
+        words: &crate::words::TYPESCRIPT,
     };
     crate::undecided::undecided_violations(undecided, &rule, &already)
         .into_iter()
@@ -469,6 +471,7 @@ fn undecided_of(value: &Value) -> Result<Undecided, Stopped> {
             .ok_or_else(|| refused(format!("an undecided cause with no line: {value}")))?,
         element: field("element")?,
         message: field("message")?,
+        advice: None,
     })
 }
 
@@ -1111,6 +1114,7 @@ fn evidenced(
         not_run: false,
         dead_glob: collected.dead_glob.clone(),
         undecided: collected.undecided,
+        why_nothing: None,
     };
     let made = if examined == 0 {
         if collected.source_empty {
@@ -1140,7 +1144,7 @@ fn evidenced(
         let (described, id) = rule.described(asker)?;
         let facts = rule.facts(&described, id.as_deref());
         found.push(Found::Made(match made {
-            Vacuity::ZeroLoaded => zero_loaded_source_violation(&facts),
+            Vacuity::ZeroLoaded => zero_loaded_source_violation(&facts, None),
             Vacuity::Fault(fault) => {
                 let part = |k: &str| fault.get(k).and_then(Value::as_str).unwrap_or("");
                 cardinality_selector_fault_violation(

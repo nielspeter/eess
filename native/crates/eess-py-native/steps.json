@@ -1,0 +1,417 @@
+{
+  "subjects": [
+    "functions",
+    "modules",
+    "calls",
+    "references",
+    "exceptHandlers",
+    "variables",
+    "comments"
+  ],
+  "steps": [
+    {
+      "name": "resideIn",
+      "kind": "filter",
+      "subjects": [
+        "functions",
+        "modules",
+        "calls",
+        "references",
+        "exceptHandlers",
+        "variables",
+        "comments"
+      ],
+      "args": "glob"
+    },
+    {
+      "name": "doNotResideIn",
+      "kind": "filter",
+      "subjects": [
+        "functions",
+        "modules",
+        "calls",
+        "references",
+        "exceptHandlers",
+        "variables",
+        "comments"
+      ],
+      "args": "glob"
+    },
+    {
+      "name": "arePublic",
+      "kind": "filter",
+      "subjects": [
+        "functions",
+        "variables"
+      ],
+      "args": "none"
+    },
+    {
+      "name": "areMethods",
+      "kind": "filter",
+      "subjects": [
+        "functions"
+      ],
+      "args": "none"
+    },
+    {
+      "name": "areAsync",
+      "kind": "filter",
+      "subjects": [
+        "functions"
+      ],
+      "args": "none"
+    },
+    {
+      "name": "haveDecorator",
+      "kind": "filter",
+      "subjects": [
+        "functions"
+      ],
+      "args": {
+        "names": "definition"
+      }
+    },
+    {
+      "name": "call",
+      "kind": "filter",
+      "subjects": [
+        "calls"
+      ],
+      "args": {
+        "names": "definition"
+      }
+    },
+    {
+      "name": "areClassFields",
+      "kind": "filter",
+      "subjects": [
+        "variables"
+      ],
+      "args": "none"
+    },
+    {
+      "name": "catchBroadly",
+      "kind": "filter",
+      "subjects": [
+        "exceptHandlers"
+      ],
+      "args": "none"
+    },
+    {
+      "name": "areTypeIgnores",
+      "kind": "filter",
+      "subjects": [
+        "comments"
+      ],
+      "args": "none"
+    },
+    {
+      "name": "satisfy",
+      "kind": "filter",
+      "subjects": [
+        "functions"
+      ],
+      "args": "written"
+    },
+    {
+      "name": "satisfy",
+      "kind": "condition",
+      "subjects": [
+        "functions"
+      ],
+      "args": "written"
+    },
+    {
+      "name": "haveTypeHints",
+      "kind": "condition",
+      "subjects": [
+        "functions",
+        "variables"
+      ],
+      "args": {
+        "options": [
+          {
+            "name": "ignoreStarArgs",
+            "takes": "flag",
+            "subjects": [
+              "functions"
+            ]
+          },
+          {
+            "name": "ignoreInitReturn",
+            "takes": "flag",
+            "subjects": [
+              "functions"
+            ]
+          },
+          {
+            "name": "refuseAny",
+            "takes": "flag"
+          }
+        ]
+      }
+    },
+    {
+      "name": "notHaveTypeHints",
+      "kind": "condition",
+      "subjects": [
+        "functions",
+        "variables"
+      ],
+      "args": "none"
+    },
+    {
+      "name": "notImport",
+      "kind": "condition",
+      "subjects": [
+        "modules"
+      ],
+      "args": {
+        "madeValues": [
+          "files",
+          "modulesNamed",
+          "stdlib",
+          "thirdParty"
+        ]
+      }
+    },
+    {
+      "name": "onlyImport",
+      "kind": "condition",
+      "subjects": [
+        "modules"
+      ],
+      "args": {
+        "madeValues": [
+          "files",
+          "modulesNamed",
+          "stdlib",
+          "thirdParty"
+        ]
+      }
+    },
+    {
+      "name": "beFreeOfCycles",
+      "kind": "condition",
+      "subjects": [
+        "modules"
+      ],
+      "args": {
+        "options": [
+          {
+            "name": "ignoring",
+            "takes": {
+              "oneOf": [
+                "deferred-imports"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "notCall",
+      "kind": "condition",
+      "subjects": [
+        "calls"
+      ],
+      "args": {
+        "names": "definition"
+      }
+    },
+    {
+      "name": "notRead",
+      "kind": "condition",
+      "subjects": [
+        "references"
+      ],
+      "args": {
+        "names": "definition"
+      }
+    },
+    {
+      "name": "notBeSilent",
+      "kind": "condition",
+      "subjects": [
+        "exceptHandlers"
+      ],
+      "args": "none"
+    },
+    {
+      "name": "haveAReason",
+      "kind": "condition",
+      "subjects": [
+        "comments"
+      ],
+      "args": "none"
+    },
+    {
+      "name": "notExist",
+      "kind": "condition",
+      "subjects": [
+        "functions",
+        "modules",
+        "calls",
+        "references",
+        "exceptHandlers",
+        "variables",
+        "comments"
+      ],
+      "args": "none"
+    },
+    {
+      "name": "expectMissing",
+      "kind": "declaration",
+      "subjects": [
+        "functions",
+        "modules",
+        "calls",
+        "references"
+      ],
+      "args": {
+        "names": "missing"
+      }
+    }
+  ],
+  "project": {
+    "name": "project",
+    "args": {
+      "options": [
+        {
+          "name": "root",
+          "takes": "folder"
+        },
+        {
+          "name": "scriptDirs",
+          "takes": "folders"
+        },
+        {
+          "name": "ignore",
+          "takes": "globs"
+        }
+      ]
+    }
+  },
+  "values": [
+    {
+      "name": "files",
+      "args": "globs"
+    },
+    {
+      "name": "modulesNamed",
+      "args": "moduleNames"
+    },
+    {
+      "name": "stdlib",
+      "args": "none"
+    },
+    {
+      "name": "thirdParty",
+      "args": "none"
+    }
+  ],
+  "elements": [
+    {
+      "name": "Function",
+      "subject": "functions",
+      "fields": [
+        {
+          "name": "name",
+          "type": {
+            "is": "text"
+          }
+        },
+        {
+          "name": "qualname",
+          "type": {
+            "is": "text"
+          }
+        },
+        {
+          "name": "isAsync",
+          "type": {
+            "is": "flag"
+          }
+        },
+        {
+          "name": "inClass",
+          "type": {
+            "is": "flag"
+          }
+        },
+        {
+          "name": "params",
+          "type": {
+            "list": {
+              "element": {
+                "name": "Parameter"
+              }
+            }
+          }
+        },
+        {
+          "name": "returns",
+          "type": {
+            "is": "text"
+          },
+          "optional": true
+        },
+        {
+          "name": "file",
+          "type": {
+            "is": "text"
+          }
+        },
+        {
+          "name": "path",
+          "type": {
+            "is": "text"
+          }
+        },
+        {
+          "name": "line",
+          "type": {
+            "is": "number"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Parameter",
+      "fields": [
+        {
+          "name": "name",
+          "type": {
+            "is": "text"
+          }
+        },
+        {
+          "name": "kind",
+          "type": {
+            "oneOf": [
+              "positional-only",
+              "positional-or-keyword",
+              "var-positional",
+              "keyword-only",
+              "var-keyword"
+            ]
+          }
+        },
+        {
+          "name": "annotation",
+          "type": {
+            "is": "text"
+          },
+          "optional": true
+        },
+        {
+          "name": "hasDefault",
+          "type": {
+            "is": "flag"
+          }
+        }
+      ]
+    }
+  ]
+}

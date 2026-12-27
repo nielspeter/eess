@@ -1,0 +1,29 @@
+{
+ "about": "The sources of Ruff's own parser tests that eess-py-native answers otherwise than CPython, each with its cause (tests/parse_cases.rs, compared by verdict and line). A source here that CPython refuses and eess-py reads is judged as if it ran.",
+ "cases": {
+  "inline/err/different_match_pattern_bindings.py · 3.12": {"cause": "bug 0694: both refuse the source as it compiles, CPython for an error before the one that eess-py names", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 6}}},
+  "inline/err/different_match_pattern_bindings.py · 3.13": {"cause": "bug 0694: both refuse the source as it compiles, CPython for an error before the one that eess-py names", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 6}}},
+  "inline/err/different_match_pattern_bindings.py · 3.14": {"cause": "bug 0694: both refuse the source as it compiles, CPython for an error before the one that eess-py names", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 6}}},
+  "inline/err/different_match_pattern_bindings.py · 3.15": {"cause": "bug 0694: both refuse the source as it compiles, CPython for an error before the one that eess-py names", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 6}}},
+  "inline/err/duplicate_match_key.py · 3.12": {"cause": "bug 0694: CPython parses the source and refuses it as it compiles", "cpython": {"refused": {"line": 2}}, "engine": {"valid": true}},
+  "inline/err/duplicate_match_key.py · 3.13": {"cause": "bug 0694: CPython parses the source and refuses it as it compiles", "cpython": {"refused": {"line": 2}}, "engine": {"valid": true}},
+  "inline/err/duplicate_match_key.py · 3.14": {"cause": "bug 0694: CPython parses the source and refuses it as it compiles", "cpython": {"refused": {"line": 2}}, "engine": {"valid": true}},
+  "inline/err/duplicate_match_key.py · 3.15": {"cause": "bug 0694: CPython parses the source and refuses it as it compiles", "cpython": {"refused": {"line": 2}}, "engine": {"valid": true}},
+  "inline/err/from_import_missing_rpar.py · 3.12": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 1}}},
+  "inline/err/from_import_missing_rpar.py · 3.13": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 1}}},
+  "inline/err/from_import_missing_rpar.py · 3.14": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 1}}},
+  "inline/err/from_import_missing_rpar.py · 3.15": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 1}}},
+  "inline/err/function_def_unclosed_parameter_list.py · 3.12": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 1}}},
+  "inline/err/function_def_unclosed_parameter_list.py · 3.13": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 1}}},
+  "inline/err/function_def_unclosed_parameter_list.py · 3.14": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 1}}},
+  "inline/err/function_def_unclosed_parameter_list.py · 3.15": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 1}}},
+  "inline/err/match_expected_colon.py · 3.12": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 1}}},
+  "inline/err/match_expected_colon.py · 3.13": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 1}}},
+  "inline/err/match_expected_colon.py · 3.14": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 1}}},
+  "inline/err/match_expected_colon.py · 3.15": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 1}}},
+  "inline/err/multiple_assignment_in_case_pattern.py · 3.12": {"cause": "bug 0694: CPython parses the source and refuses it as it compiles", "cpython": {"refused": {"line": 2}}, "engine": {"valid": true}},
+  "inline/err/multiple_assignment_in_case_pattern.py · 3.13": {"cause": "bug 0694: CPython parses the source and refuses it as it compiles", "cpython": {"refused": {"line": 2}}, "engine": {"valid": true}},
+  "inline/err/multiple_assignment_in_case_pattern.py · 3.14": {"cause": "bug 0694: CPython parses the source and refuses it as it compiles", "cpython": {"refused": {"line": 2}}, "engine": {"valid": true}},
+  "inline/err/multiple_assignment_in_case_pattern.py · 3.15": {"cause": "bug 0694: CPython parses the source and refuses it as it compiles", "cpython": {"refused": {"line": 2}}, "engine": {"valid": true}}
+ }
+}

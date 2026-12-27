@@ -1,4 +1,4 @@
-name: Publish to npm
+name: Publish to npm and PyPI
 
 # Publishes all workspace packages on a version tag, via npm OIDC **trusted
 # publishing** (no NPM_TOKEN) with build provenance — the same mechanism the
@@ -19,6 +19,19 @@ name: Publish to npm
 #
 # One-time npm setup (per package, the four binding packages included): on npmjs.com add a Trusted
 # Publisher → GitHub owner/repo: nielspeter/eess · Workflow: publish.yml · Environment: release
+#
+# The Python wheels (plan 0686, tasks 66 to 69; RELEASING.md, "The Python packages"): `native-platforms`
+# builds them in the same jobs, as a release's (no preview stamp), and checks them on each platform;
+# `publish-pypi` waits on all of it and uploads those very files, by trusted publishing (no token) and
+# with PyPI's attestations, in the same environment `release`.
+#
+# One-time PyPI setup (per project: eess-binding, eess, eess-md, eess-gherkin, eess-mermaid, eess-py,
+# eess-crossvalidate): on pypi.org, Account settings → Publishing, add a pending publisher → GitHub ·
+# Owner: nielspeter · Repository: eess · Workflow: publish.yml · Environment: release
+# An account holds three pending publishers at a time, so the first release makes the seven projects
+# in three rounds, each but the last ending in a `publish-pypi` that stops by design and is run again
+# with "Re-run failed jobs" (RELEASING.md, "One-time setup on pypi.org", has the rounds).
+# `publish-testpypi.yml` rehearses all of it against test.pypi.org, with no tag and nothing of npm's.
 
 on:
   push:
@@ -33,6 +46,8 @@ jobs:
     uses: ./.github/workflows/native-platforms.yml
     with:
       conformance-linux-x64: true
+      # The wheels of a release carry no commit in their version: PyPI refuses one that does.
+      preview: false
 
   publish:
     needs: native-platforms
@@ -126,3 +141,66 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
+
+  # The Python wheels, as native-platforms built and checked them (plan 0686, task 68). No Rust and
+  # no build here: the files are sorted, held to be the release, attested and uploaded.
+  publish-pypi:
+    needs: native-platforms
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # trusted publishing (no token), and PyPI's attestations
+      attestations: write # a build-provenance attestation of every wheel
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      # What `check:release` holds on a pull request, held again at the release: Node's own test runner,
+      # nothing installed.
+      - name: Every Python manifest says its package.json's version and ranges
+        run: node --test scripts/lib/python-versions.test.mjs
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: native-*
+          path: artifact
+      # Each platform's library wheel from its own build; the wheels that hold no library are built
+      # alike on every platform, and the release's are linux-x64's.
+      - name: The release's wheels
+        run: |
+          mkdir -p dist/py
+          cp artifact/native-*/out/wheel/*.whl dist/py/
+          cp artifact/native-linux-x64-gnu/out/fallback/*.whl artifact/native-linux-x64-gnu/out/py/*.whl dist/py/
+          ls -l dist/py
+      # A wheel that is missing, one too many, a preview's stamp, or a version or a pin that is not its
+      # manifest's stops the release here, before anything is uploaded.
+      - name: Every wheel is the release's, stamped as its manifest says
+        run: python native/crates/eess-seam-python/wheels.py --release dist/py
+      - name: Attest every wheel (the bytes PyPI will serve)
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: dist/py/*.whl
+      # A first release only: PyPI makes one project from its pending publisher at each exchange of the
+      # workflow's identity, so every project is made before the upload (native/ci/pypi_projects.py says
+      # why, and why it stops twice by design on the first release). From the second release on this
+      # asks PyPI seven questions and changes nothing.
+      - name: Every project of the release exists on PyPI
+        run: python native/ci/pypi_projects.py --environment release dist/py
+      # v1.14.3, pinned by its commit, for it runs with the release's identity; called once, as its
+      # authors support it. It uploads by file name: `eess`, then `eess-binding`, then the dialects.
+      # PyPI checks no dependency at an upload, so the order matters only for the seconds between two
+      # files: `pip install eess` in that time finds no `eess-binding` of the version it pins and says so
+      # (or keeps the release before), never a wrong install. A version PyPI already has is skipped, as
+      # the npm loop skips one, so a job that stopped halfway is run again ("Re-run failed jobs": the
+      # same artifacts, so the same bytes).
+      - name: Publish to PyPI (trusted publishing + attestations)
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          packages-dir: dist/py
+          skip-existing: true

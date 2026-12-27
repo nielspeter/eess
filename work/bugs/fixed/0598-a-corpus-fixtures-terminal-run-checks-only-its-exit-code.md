@@ -10,6 +10,7 @@
   another finding's exit code.
 - **Origin:** self-found · enforcement review, 2026-11-01.
 - **Reported:** 2026-11-01
+- **Origin, as the board's row said it:** self-found · enforcement review of [bug 0597](./0597-the-accepted-denominator-fixture-assumes-one-accepted-proposal.md)'s fix (from the board's row, 2026-12-23)
 
 ## Symptom
 

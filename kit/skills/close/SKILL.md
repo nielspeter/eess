@@ -70,6 +70,8 @@ Neutral machine token, project-local prose after it — see
 
 5. **Update the board.** Mark it done on `ROADMAP.md` / `BUGS.md` / the lane's board
    (strikethrough + a "done (PR #NN) → completed/" note, the house style).
+   A board that is written from the records has nothing to update: the record's
+   `State` and its folder are the board. (eess's bug board is one.)
 
 6. **Fix the links, then run the gates.** The move breaks inbound links — repair
    them (the corpus gate ships a deterministic autofix for unique moves), then run

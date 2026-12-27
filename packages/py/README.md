@@ -1,0 +1,308 @@
+# eess-py
+
+Rules about Python code, written in Python and judged by [eess](https://github.com/NielsPeter/eess)'s native engine: which module may
+import what, what a function must have, what nobody may call. A broken rule fails with the file, the line and what to do.
+
+**In the making:** what a rule says may still change. It runs on CPython 3.12 to 3.15, on Linux (x64 or arm64, glibc 2.28 or later) and
+macOS (arm64), and refuses to judge anywhere else.
+
+## 1. Install it
+
+From its first release, `pip install eess-py` (or `uv add --dev eess-py`) is all of this section. A build that is newer
+than the last release, or any build before the first, is installed from its wheels, kept in your repository, where uv
+finds them. This fetches the newest build for every platform with GitHub's `gh`, so that one lock serves the whole team:
+
+```sh
+branch=$(gh pr list --repo nielspeter/eess --base eess-py --state merged --limit 1 --json headRefName --jq '.[0].headRefName')
+run=$(gh run list --repo nielspeter/eess --branch "$branch" --workflow CI --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+mkdir -p vendor/eess
+for platform in linux-x64-gnu linux-arm64-gnu darwin-arm64; do
+  gh run download "$run" --repo nielspeter/eess --name "native-$platform" --dir "eess-wheels/$platform"
+  mv -f "eess-wheels/$platform"/out/*/*.whl vendor/eess/
+done
+rm -r eess-wheels
+```
+
+Name the folder to uv in `pyproject.toml`, in the `[tool.uv]` table:
+
+```toml
+[tool.uv]
+find-links = ["vendor/eess"]
+```
+
+Then add eess-py as a development dependency, and commit `vendor/eess/` and `uv.lock`:
+
+```sh
+uv add --dev eess-py
+```
+
+It brings `eess`, whose command checks the rules of every dialect of the family, and `eess-binding`, the engine.
+
+For a newer build, empty the folder, fetch again, and tell the lock:
+`uv lock --upgrade-package eess-py --upgrade-package eess --upgrade-package eess-binding && uv sync`. `uv run eess --version` says which build runs.
+
+To upgrade a release with pip, name `eess` beside it, `pip install -U eess-py eess`: pip upgrades only the packages it is
+named, and a newer engine comes with a newer `eess`.
+
+## 2. Write a rule file
+
+```python
+# tools/eess/arch_rules.py
+from eess_py import modules, modules_named, project
+
+p = project(".")
+RULES = [
+    modules(p).that().reside_in("app/**").and_().do_not_reside_in("app/db.py")
+    .should().not_import(modules_named("sqlite3"))
+    .rule(id="db/one-driver", because="one module owns the database"),
+]
+```
+
+Write your own folders and names. `RULES` is a list of rules, or a function that returns one, and it is all that is read.
+A rule that would judge nothing fails: one whose glob matches no file, one that names a package nothing installs (declare
+one you mean never to install with `.expect_missing("psycopg")`), and a file whose `RULES` is empty.
+
+## 3. Check it
+
+From the project's root, in the environment its own packages are installed in:
+
+```sh
+uv run eess check tools/eess/arch_rules.py
+```
+
+```
+Architecture Violation [1 of 1]
+
+  Rule: db/one-driver — modules that reside in 'app/**' and do not reside in 'app/db.py' should not import modules named 'sqlite3'
+
+  `import sqlite3` imports `sqlite3`, which the rule forbids: modules named 'sqlite3'
+  app/api.py:1 — app.api
+
+  > 1 | import sqlite3
+  Why: one module owns the database
+  Fix: Remove the import, or move what needs it to a module the rule does not select.
+```
+
+It exits 1 where a rule fails, and 0 where none does. `--format github` writes annotations, and `--format json` a report for a
+program. After its summary it says what the verdict rests on, as "What a green rests on" says below.
+
+`project(".")` is the folder you run from, so run from the root. To run from anywhere, as an editor may, write
+`project(str(Path(__file__).parents[2]))` in the rule file. It is that folder as it is when `project()` is called: an
+`os.chdir()` after it changes nothing of what a rule judges. The report writes each path from the folder you stand in by
+then.
+
+An import is looked up as Python looks it up: in the folders the project's own configuration gives, and in what the
+environment has installed. Where the program runs with another folder on its path, as a script does with its own, name
+that folder: `project(".", script_dirs=["deploy"])`. `project(".", ignore=["app/generated/**"])` leaves files out, and
+then no rule sees them.
+
+## 4. Or run it in pytest
+
+```python
+# tools/eess/test_arch_rules.py
+from arch_rules import RULES
+
+from eess_py import rules_test
+
+test_architecture = rules_test(RULES)
+```
+
+```sh
+uv add --dev pytest  # where the project has none
+uv run pytest tools/eess
+```
+
+Each rule is a pytest test of its own, named by its id (`test_architecture[db/one-driver]`), so give each rule an id.
+Write the line at the top of the test file, under a name pytest collects (`test_…`): under another name there is no
+test, and pytest seldom says so. In a class, write `staticmethod(rules_test(RULES))`.
+
+A passing pytest run does not say what the verdict rests on. `eess check` does, and so does `pytest -rP`, for each rule.
+
+Give each folder's rule file, and its helpers, a name of its own: pytest imports a name once, and would judge the first
+folder's rules twice and the second's never.
+
+That is all you need. The rest is what else there is, and the
+[Python page](https://github.com/NielsPeter/eess/blob/main/docs/python.md) has a set of rules to start from, with what each finds and does not see.
+
+## What a rule is made of
+
+| Part        | What there is                                                                             |
+| ----------- | ----------------------------------------------------------------------------------------- |
+| a subject   | `modules`, `functions`, `calls`, `references`, `except_handlers`, `variables`, `comments` |
+| `.that()`   | which of them, by filters joined with `.and_()`                                           |
+| `.should()` | what they must do, by conditions                                                          |
+| a target    | `files("app/**")`, `modules_named("psycopg")`, `stdlib()`, `third_party()`                |
+| its words   | `.rule(id=…, because=…, suggestion=…)`, which each report repeats                         |
+
+Your editor lists the filters and the conditions of each subject, for each step is typed: mypy `--strict` and pyright refuse
+a chain written in the wrong order, or a step given nothing where it takes a name.
+
+An option you do not want is left out. `None` is refused where it is written, so a setting that is gone stops the rule and does
+not weaken it. A function of yours that passes an option on leaves it out too:
+
+```python
+def typed(project, refuse_any=None):
+    options = {} if refuse_any is None else {"refuse_any": refuse_any}
+    return functions(project).should().have_type_hints(**options)
+```
+
+## A rule of your own
+
+Where no step says what you mean, say it in a function: it is given one element, and answers `True` or `False`. This is the rule
+file of section 2 with such a rule beside its first. It is in `RULES`, for a rule that is only given a name is never judged.
+
+```python
+# tools/eess/arch_rules.py
+from eess_py import Function, define_condition, each, functions, modules, modules_named, project
+
+
+def takes_no_flag_by_place(function: Function) -> bool:
+    return not any(param.annotation == "bool" and param.kind == "positional-or-keyword" for param in function.params)
+
+
+p = project(".")
+RULES = [
+    modules(p).that().reside_in("app/**").and_().do_not_reside_in("app/db.py")
+    .should().not_import(modules_named("sqlite3"))
+    .rule(id="db/one-driver", because="one module owns the database"),
+
+    functions(p).that().are_public()
+    .should().satisfy(define_condition("take a flag by keyword", each(takes_no_flag_by_place, "takes a `bool` by place")))
+    .rule(id="api/flags", because="`fetch(url, True)` tells its reader nothing"),
+]
+```
+
+Each function of the project that yours answers `False` for is a finding. As a filter, it keeps those it answers `True` for:
+`.that().satisfy(define_predicate("take a flag", takes_a_flag))`.
+
+What it is given is what the file writes, as text, and not what that means. So `api/flags` finds one function here:
+
+```python
+# app/fetch.py
+Flag = bool
+
+
+def fetch(url: str, force: bool = False) -> None: ...  # found
+def fetch_by_keyword(url: str, *, force: bool = False) -> None: ...
+def fetch_quoted(url: str, force: "bool" = False) -> None: ...  # not seen
+def fetch_or_none(url: str, force: bool | None = None) -> None: ...  # not seen
+def fetch_alias(url: str, force: Flag = False) -> None: ...  # not seen
+```
+
+Ask eess-py's own steps what a name means: `.have_decorator("functools.cache")` follows the file's imports.
+
+- Only `functions` takes a function of yours yet. The `Function` it is given has `name`, `qualname`, `params` (a method's `self` among them),
+  `returns`, `is_async`, `in_class`, `path`, `file` and `line`.
+- Your function is asked last, of what eess-py's own filters keep, those written after it too, and once of each.
+- Where it cannot judge, it says so: `raise CannotJudge("the default is computed")`. The rule then fails there with those
+  words, and nothing waives it.
+- Anything else it raises refuses the rule with an `ArchConfigError` that names the function and what it was given, `sys.exit()` and
+  pytest's `skip()` too. So does an answer that is neither `True` nor `False`. No rule passes because its function did not finish.
+- Your function may judge another rule, by its `.violations()`. That rule is none of the file's, so `eess check` neither counts nor
+  reports it. It reads the project a second time, and holds both.
+
+## Judging a rule yourself
+
+A rule is judged only by one of three calls. `eess check` and `rules_test(RULES)` make it for you.
+
+- `.check()` raises `ArchRuleError`, an `AssertionError` whose message is the report.
+- `.warn()` warns the report (an `ArchWarning`), and raises only for what no warning may pass.
+- `.violations()` returns the findings, with how many subjects were examined (`.examined`) and what that rests on
+  (`.notes`), and fails nothing.
+
+To do more than judge, write the test yourself. It is also the form for a hook that reads the `ArchRuleError`, for what
+`rules_test` raises is pytest's own failure:
+
+```python
+import pytest
+from arch_rules import RULES
+
+from eess_py import rules_of
+
+
+@pytest.mark.parametrize("rule", rules_of(RULES), ids=lambda rule: rule.id or repr(rule))
+def test_architecture(rule):
+    rule.check()
+```
+
+`rules_of` refuses an empty `RULES`, which pytest would pass. The `.check()` is then yours to forget. Where the text shows
+that a rule is left, eess-py raises a `TypeError` on that line (a name that starts with `_` says it is meant). `rule.check`
+without its parentheses, a rule put in a list or returned and then left, and `.violations()` that nothing reads, pass.
+
+Under unittest, loop over `rules_of(RULES)` in a test, with a `self.subTest(rule=rule.id)` around each `rule.check()`.
+
+## What a green rests on
+
+A rule can pass because the code is right, or because the rule saw little of it. After its summary `eess check` says:
+
+- which folder was read, how many Python files it holds, and what was left out of it. A folder left out that holds more
+  than 100,000 entries is not counted, and says so: "left out `web/node_modules` (node_modules, which is not the
+  project's source, more than 100000 entries, not counted)";
+- the environment the rules were judged in, and which of the modules the files import it does not hold. An import of a package
+  that is not installed cannot always be judged, so run the rules where all of them are;
+- the rule that looked at least, with how much it looked at: a filter that is too narrow shows here;
+- which of the names the rules ask for no source confirms. A misspelling of one would pass, so read them once;
+- of how many variables a rule asks no hint.
+
+```
+✓ eess — 2 rules across 1 file · 0 failing (31ms)
+  read 489 Python files under `/work/shop`; left out `.nox` (a hidden folder, 12 Python files)
+  imports resolved as Python 3.13 does, with the packages in `.venv/lib/python3.13/site-packages`: every module the files import is found (214)
+  the rule that looked at least: `one-config`, 10 of the 489 Python files read
+  not checked, so that a misspelling would pass: whether `datetime.datetime` has a `utcnow`
+```
+
+`--format json` has them as the document's `notes`, each `{"text", "warns"}`, and beside them `rules`, how much each rule
+looked at (`{"rule", "ruleId", "examined", "of"}`; and `declaredMissing`, how often a condition of the rule let an import by on
+each name the rule declares missing, where it did). In `--format github` they are lines of the log, and one that `warns` is an
+annotation. A rule that fails or warns says them after its report. `.violations().notes` are those of its rule, as in the JSON.
+
+## Waiving a finding
+
+- **On its line:** `# eess-exclude db/one-driver: why it is right here`, alone on the line above. At the end of a line of code it
+  waives the line below, not its own. A decorated function is found at its first decorator: write it there, or above the `def`.
+- **In the rule:** `.excluding("app.legacy")` waives the findings whose element, file or message is exactly that text. A module
+  is written by its dotted name. `.excluding(pattern(r"_pb2\.py$", "i"))` waives those that hold the pattern: an ECMAScript
+  regular expression with its flags, as in every language a rule is written in, so not a compiled `re.Pattern`. What Python's
+  `re` reads otherwise (`(?P<name>…)`, `(?i)`, `\Z`, a backreference) is refused where it is written, with what to write, and
+  `\d`, `\w` and `\b` know ASCII alone. An exclusion that waives nothing is said to be unused, and
+  fails nothing. A rule whose every finding is waived so fails, unless it says `.expect_all_excluded()`.
+
+## What it cannot judge
+
+A line eess-py cannot judge fails the rule, and nothing waives it. Most often it is an import of a package that is not
+installed where the rules run, or a file that does not parse. Install it, or correct the file. A rule it cannot judge at all is
+refused with an `ArchConfigError` that gives the reason.
+
+What eess-py does not look at is another matter, and nothing is said of it: it judges your project as its source is written.
+An import by a computed name (`importlib.import_module(name)`), the putting of a module into `sys.modules` under another name, a name a
+module gives itself by `globals()` or `setattr`, and code run by `exec()` or `eval()` from a text are passed over
+([What eess-py judges](https://github.com/NielsPeter/eess/blob/main/docs/python.md#what-eess-py-judges)).
+
+## A uv workspace of several members
+
+Install every member (`uv sync --all-packages --all-extras`), and say how their tests run: `project(".", runs="members")`, each member's in a
+run of pytest of its own, or `runs="together"`. Each file is then judged with the import paths of each run that collects it.
+Where the project's configuration says otherwise, the run says so beside its verdict.
+
+A module a rule names is looked for in the runs of the members whose files the rule's globs select. So a rule over `a/**` that `a` may not use
+`b`'s `only_b` says that only the run of `b` finds it. Declare it: `.expect_missing("only_b")`. An import of it in `a` is found
+all the same.
+
+## Many rules, one read
+
+A project's rules share one read of its files, checked against the disk before each rule. `p.clear()` forgets it.
+
+## Building the wheels yourself
+
+From a checkout of eess, with the Rust toolchain of `native/rust-toolchain.toml` and maturin, for this machine only:
+
+```sh
+python3 native/crates/eess-seam-python/wheels.py --profile binding-quick --only platform --only py --preview --out dist/py
+```
+
+`--preview` gives each build a version of its own. Without it uv takes the one it has in its cache.
+
+## License
+
+MIT

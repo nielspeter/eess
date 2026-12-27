@@ -9,6 +9,7 @@
 //! predicate cannot judge refuses (`refuseUndecided`), and `links()`/`mentions()` refuse first when
 //! their predicates reach a link or mention they cannot read.
 use crate::num::usize_of;
+use eess_kernel::words::{TYPESCRIPT, Words};
 use serde_json::{Map, Value, json};
 
 use crate::builder::RunError;
@@ -194,7 +195,7 @@ fn step_args(step: &Value) -> &[Value] {
 /// `honestyAtClose(corpus, options)` and `ledgerStats(corpus, options)` called by the test: what
 /// they throw while the options are read, and `ledgerStats`' counts.
 fn ledger(name: &str, chain: &[Value], held: &Held) -> Answer {
-    match judge::judge_ledger(name, chain, held, false) {
+    match judge::judge_ledger(name, chain, held, false, &TYPESCRIPT) {
         judge::Judgement::Refused(m) => Answer::Threw(threw("ArchConfigError", &m)),
         judge::Judgement::Output(v) => Answer::Output(v),
         judge::Judgement::Declined(why) => Answer::Declined(why),
@@ -231,7 +232,7 @@ pub(crate) fn resolve_link_with(args: &[Value], c: &MdCorpus, internals: bool) -
                 .into(),
         );
     };
-    let options = match judge::resolve_options(args.get(2..).unwrap_or(&[])) {
+    let options = match judge::resolve_options(args.get(2..).unwrap_or(&[]), &TYPESCRIPT) {
         Ok(o) => o,
         Err(why) => return Answer::Declined(format!("resolveLink(): {why}")),
     };
@@ -262,7 +263,7 @@ pub(crate) fn resolve_links_of(args: &[Value], c: &MdCorpus) -> Answer {
     let Some(named) = args.first().and_then(Value::as_array) else {
         return Answer::Declined("resolveLinksOf(): no list of documents".into());
     };
-    let native = judge::resolve_options(&[]).map(|o| o.native());
+    let native = judge::resolve_options(&[], &TYPESCRIPT).map(|o| o.native());
     let Ok(native) = native else {
         return Answer::Declined("resolveLinksOf(): the default options".into());
     };
@@ -547,13 +548,13 @@ fn built(chain: &[Value], c: &MdCorpus) -> Result<(), Answer> {
         RunError::Unsupported(why) => unsupported(entry, &why),
     };
     for step in &chain[1..] {
-        if let Some(m) = refused_step(step) {
+        if let Some(m) = refused_step(step, &TYPESCRIPT) {
             return Err(Answer::Threw(threw("ArchConfigError", &m)));
         }
     }
     match entry {
         "docs" => {
-            let r = judge::doc_rule_of(chain).map_err(config)?;
+            let r = judge::doc_rule_of(chain, &TYPESCRIPT).map_err(config)?;
             for cond in &r.conds {
                 if let crate::docs_rule::DocCond::Folder(a) = cond {
                     a.start(c).map_err(config)?;
@@ -561,14 +562,19 @@ fn built(chain: &[Value], c: &MdCorpus) -> Result<(), Answer> {
             }
             Ok(())
         }
-        "sections" => judge::section_rule_of(chain).map(|_| ()).map_err(config),
+        "sections" => judge::section_rule_of(chain, &TYPESCRIPT)
+            .map(|_| ())
+            .map_err(config),
         "pointers" => {
-            let r = judge::pointer_rule_of(chain).map_err(config)?;
+            let r = judge::pointer_rule_of(chain, &TYPESCRIPT).map_err(config)?;
             crate::pointers_rule::refuse(c, &r).map_err(config)
         }
-        "taskItems" => judge::task_rule_of(chain).map(|_| ()).map_err(config),
+        "taskItems" => judge::task_rule_of(chain, &TYPESCRIPT)
+            .map(|_| ())
+            .map_err(config),
         "mentions" => {
-            let r = judge::mention_rule_of(&without_resolve(chain).0).map_err(config)?;
+            let r =
+                judge::mention_rule_of(&without_resolve(chain).0, &TYPESCRIPT).map_err(config)?;
             if r.chain
                 .conds
                 .iter()
@@ -578,9 +584,13 @@ fn built(chain: &[Value], c: &MdCorpus) -> Result<(), Answer> {
             }
             Ok(())
         }
-        "terms" | "fields" => judge::term_rule_of(chain).map(|_| ()).map_err(config),
-        "rows" => judge::row_rule_of(chain).map(|_| ()).map_err(config),
-        "links" => judge::link_rule_of(chain)
+        "terms" | "fields" => judge::term_rule_of(chain, &TYPESCRIPT)
+            .map(|_| ())
+            .map_err(config),
+        "rows" => judge::row_rule_of(chain, &TYPESCRIPT)
+            .map(|_| ())
+            .map_err(config),
+        "links" => judge::link_rule_of(chain, &TYPESCRIPT)
             .map(|_| ())
             .map_err(|why| unsupported("links", &why)),
         other => Err(Answer::Declined(format!(
@@ -630,34 +640,40 @@ fn only(mut words: impl Iterator<Item = String>) -> Option<String> {
 /// it to judge the rule, and the sentence eess's `ruleDescriptionOf` makes of what it declared, each
 /// of eess-md's methods saying what stock's says. `corpus` is the one a `codeBlocks()` parse read.
 /// `Err`: why the native layer does not read it.
-pub fn rule_sentence(chain: &[Value], corpus: Option<&MdCorpus>) -> Result<String, String> {
+pub fn rule_sentence(
+    chain: &[Value],
+    corpus: Option<&MdCorpus>,
+    words: &Words,
+) -> Result<String, String> {
     let why = |e: RunError| match e {
         RunError::Config(m) | RunError::Unsupported(m) => m,
     };
     match chain[0]["name"].as_str().unwrap_or("") {
-        "docs" => judge::doc_rule_of(chain).map(|r| r.sentence()).map_err(why),
-        "sections" => judge::section_rule_of(chain)
+        "docs" => judge::doc_rule_of(chain, words)
             .map(|r| r.sentence())
             .map_err(why),
-        "pointers" => judge::pointer_rule_of(chain)
+        "sections" => judge::section_rule_of(chain, words)
             .map(|r| r.sentence())
             .map_err(why),
-        "taskItems" => judge::task_rule_of(chain)
+        "pointers" => judge::pointer_rule_of(chain, words)
+            .map(|r| r.sentence())
+            .map_err(why),
+        "taskItems" => judge::task_rule_of(chain, words)
             .map(|r| r.chain.sentence())
             .map_err(why),
-        "mentions" => judge::mention_rule_of(chain)
+        "mentions" => judge::mention_rule_of(chain, words)
             .map(|r| r.chain.sentence())
             .map_err(why),
-        "terms" | "fields" => judge::term_rule_of(chain)
+        "terms" | "fields" => judge::term_rule_of(chain, words)
             .map(|r| r.chain.sentence())
             .map_err(why),
-        "rows" => judge::row_rule_of(chain)
+        "rows" => judge::row_rule_of(chain, words)
             .map(|r| r.chain.sentence())
             .map_err(why),
-        "links" => judge::link_rule_of(chain).map(|r| r.sentence()),
+        "links" => judge::link_rule_of(chain, words).map(|r| r.sentence()),
         "codeBlocks" => {
             let c = corpus.ok_or("codeBlocks(): a parse over a corpus the engine does not hold")?;
-            judge::code_block_rule_of(chain, c)
+            judge::code_block_rule_of(chain, words, c)
                 .map(|(r, _)| r.sentence())
                 .map_err(why)
         }
@@ -671,26 +687,26 @@ pub fn rule_sentence(chain: &[Value], corpus: Option<&MdCorpus>) -> Result<Strin
 /// outside a rule (finding 5206): `step` read as the one predicate (`condition` false) or condition
 /// of a rule over each builder that takes it, `docs()`, `sections()`, `taskItems()`, `mentions()` and
 /// `links()` in turn, and the words that rule reads off it. `None`: no builder reads it.
-pub fn token_description(step: &Value, condition: bool) -> Option<String> {
+pub fn token_description(step: &Value, condition: bool, words: &Words) -> Option<String> {
     let token = json!({ "chain": [step] });
     let marker = json!({ "name": if condition { "should" } else { "that" }, "args": [] });
     let satisfy = json!({ "name": "satisfy", "args": [token] });
     let chain = |head: Value| vec![head, marker.clone(), satisfy.clone()];
     let head = |name: &str| json!({ "name": name, "args": [{ "corpus": "" }] });
-    if let Ok(r) = judge::doc_rule_of(&chain(head("docs"))) {
+    if let Ok(r) = judge::doc_rule_of(&chain(head("docs")), words) {
         return descriptions(&r, condition);
     }
-    if let Ok(r) = judge::section_rule_of(&chain(head("sections"))) {
+    if let Ok(r) = judge::section_rule_of(&chain(head("sections")), words) {
         return descriptions(&r, condition);
     }
-    if let Ok(r) = judge::task_rule_of(&chain(head("taskItems"))) {
+    if let Ok(r) = judge::task_rule_of(&chain(head("taskItems")), words) {
         return descriptions(&r.chain, condition);
     }
     let mentions = json!({ "name": "mentions", "args": [{ "corpus": "" }, { "pattern": { "regex": "x", "flags": "g" } }] });
-    if let Ok(r) = judge::mention_rule_of(&chain(mentions)) {
+    if let Ok(r) = judge::mention_rule_of(&chain(mentions), words) {
         return descriptions(&r.chain, condition);
     }
-    if let Ok(r) = judge::link_rule_of(&chain(head("links"))) {
+    if let Ok(r) = judge::link_rule_of(&chain(head("links")), words) {
         return if condition {
             only(
                 r.conditions
@@ -715,9 +731,13 @@ pub fn token_description(step: &Value, condition: bool) -> Option<String> {
 /// written step is read, in its entry and after the `that()` or `should()` it follows, so a check
 /// eess-md makes only when the rule runs stays there. `None`: the step is not refused here (one this
 /// reader does not take is declined when the rule is judged).
-pub fn refused_at_call(chain: &[Value], corpus: Option<&MdCorpus>) -> Option<String> {
+pub fn refused_at_call(
+    chain: &[Value],
+    corpus: Option<&MdCorpus>,
+    words: &Words,
+) -> Option<String> {
     let step = chain.last()?;
-    if let Some(m) = refused_step(step) {
+    if let Some(m) = refused_step(step, words) {
         return Some(m);
     }
     let [head, between @ .., _] = chain else {
@@ -748,19 +768,23 @@ pub fn refused_at_call(chain: &[Value], corpus: Option<&MdCorpus>) -> Option<Str
             } else {
                 "haveField"
             };
-            judge::region_refusal(step["args"].get(0).and_then(|o| o.get("region")), call)
+            judge::region_refusal(
+                step["args"].get(0).and_then(|o| o.get("region")),
+                call,
+                words,
+            )
         }
-        ("docs", "agreeWithPath") => judge::doc_rule_of(&read).err().and_then(config),
-        ("sections", "haveTable") => judge::section_rule_of(&read).err().and_then(config),
+        ("docs", "agreeWithPath") => judge::doc_rule_of(&read, words).err().and_then(config),
+        ("sections", "haveTable") => judge::section_rule_of(&read, words).err().and_then(config),
         // `refuseCodeReferenceReading`, of the reading `mentions(corpus, options)` was written with.
         ("mentions", "appearInTheCitedFile") => {
-            match judge::mention_rule_of(&without_resolve(std::slice::from_ref(head)).0) {
+            match judge::mention_rule_of(&without_resolve(std::slice::from_ref(head)).0, words) {
                 Ok(r) => r.refuse_code_reference().err().and_then(config),
                 Err(e) => config(e),
             }
         }
         // `pointerResolves`' refusal: external roots over a corpus built from text.
-        ("pointers", "resolve") => match (judge::pointer_rule_of(&read), corpus) {
+        ("pointers", "resolve") => match (judge::pointer_rule_of(&read, words), corpus) {
             (Ok(r), Some(c)) => crate::pointers_rule::refuse(c, &r).err().and_then(config),
             (Err(e), _) => config(e),
             (Ok(_), None) => None,
@@ -771,7 +795,7 @@ pub fn refused_at_call(chain: &[Value], corpus: Option<&MdCorpus>) -> Option<Str
 
 /// What eess-md checks of a step's arguments when the step is called, and the native reader takes
 /// as "not native" instead: `checkDepth`, and `beLinked({ fix })`'s `checkedFix`.
-fn refused_step(step: &Value) -> Option<String> {
+fn refused_step(step: &Value, words: &Words) -> Option<String> {
     let written = step["name"].as_str().unwrap_or("");
     let args = step["args"].as_array().map(Vec::as_slice).unwrap_or(&[]);
     // The exported predicates check their depth under the builder method's name, as eess-md's
@@ -791,19 +815,20 @@ fn refused_step(step: &Value) -> Option<String> {
         && !n.as_u64().is_some_and(|d| (1..=6).contains(&d))
     {
         return Some(format!(
-            "{name}: depth must be an integer from 1 to 6 (a heading's level), got {n}"
+            "{}: depth must be an integer from 1 to 6 (a heading's level), got {n}",
+            words.step(name)
         ));
     }
     if name == "beLinked"
         && let Some(fix) = args.first().and_then(|o| o.get("fix"))
     {
-        return fix_refusal(fix).map(|w| format!("beLinked: the fix's {w}"));
+        return fix_refusal(fix, words).map(|w| format!("{}: the fix's {w}", words.step(name)));
     }
     // What an entry or a predicate eess-md exports checks of its options when it is called
     // (finding 5251): `taskItems`' marks, `mentions`' pattern, a field reader's region.
     match name {
         "taskItems" => {
-            match crate::ledger_preset::validate_marks(args.get(1).unwrap_or(&Value::Null)) {
+            match crate::ledger_preset::validate_marks(args.get(1).unwrap_or(&Value::Null), words) {
                 Err(crate::ledger_preset::Refusal::Config(m)) => Some(m),
                 _ => None,
             }
@@ -816,10 +841,13 @@ fn refused_step(step: &Value) -> Option<String> {
                 _ => None,
             }
         }
-        "fields" => judge::region_refusal(args.get(1).and_then(|o| o.get("region")), "fields"),
+        "fields" => {
+            judge::region_refusal(args.get(1).and_then(|o| o.get("region")), "fields", words)
+        }
         "predicateHaveField" => judge::region_refusal(
             args.first().and_then(|o| o.get("region")),
             "predicateHaveField",
+            words,
         ),
         _ => None,
     }
@@ -859,7 +887,7 @@ fn member_value(v: &Value) -> Member<'_> {
 }
 
 /// `checkedFix(fix)`: what it refuses, after "the fix's ".
-fn fix_refusal(fix: &Value) -> Option<String> {
+fn fix_refusal(fix: &Value, words: &Words) -> Option<String> {
     let is_object = |m: &Member| matches!(m, Member::Value(Value::Object(_)));
     let records = member(fix, "records");
     let elements_array = match &records {
@@ -867,7 +895,10 @@ fn fix_refusal(fix: &Value) -> Option<String> {
         _ => false,
     };
     if !is_object(&records) || !elements_array {
-        return Some("records must be a selection, { elements, label, identify }, of the records a mention names".into());
+        return Some(format!(
+            "records must be a selection, {}, of the records a mention names",
+            words.record(&[("elements", None), ("label", None), ("identify", None)])
+        ));
     }
     let key = member(fix, "key");
     let both = match &key {
@@ -1014,7 +1045,7 @@ fn task_elements(
         RunError::Config(m) => Answer::Threw(threw("ArchConfigError", &m)),
         RunError::Unsupported(why) => unsupported(ENTRY, &why),
     };
-    let r = judge::task_rule_of(chain).map_err(declined)?;
+    let r = judge::task_rule_of(chain, &TYPESCRIPT).map_err(declined)?;
     let boxes = held.boxes(&r.marks);
     crate::tasks_rule::bind_hosts(&r.chain.preds, c, &boxes, host).map_err(declined)?;
     let mut all = Vec::new();
@@ -1044,7 +1075,7 @@ fn term_elements(
         RunError::Config(m) => Answer::Threw(threw("ArchConfigError", &m)),
         RunError::Unsupported(why) => unsupported(entry, &why),
     };
-    let r = judge::term_rule_of(chain).map_err(declined)?;
+    let r = judge::term_rule_of(chain, &TYPESCRIPT).map_err(declined)?;
     let all = match &r.source {
         crate::terms_rule::Source::Pattern(p) => crate::terms_rule::collect_terms(c, p),
         crate::terms_rule::Source::Fields(f) => crate::terms_rule::field_terms(c, f),
@@ -1077,7 +1108,7 @@ fn pointer_elements(
         RunError::Config(m) => Answer::Threw(threw("ArchConfigError", &m)),
         RunError::Unsupported(why) => unsupported(ENTRY, &why),
     };
-    let r = judge::pointer_rule_of(chain).map_err(declined)?;
+    let r = judge::pointer_rule_of(chain, &TYPESCRIPT).map_err(declined)?;
     let lists: Vec<&[crate::pointers::Pointer]> =
         (0..c.docs.len()).map(|d| c.pointers(d)).collect();
     let all: Vec<crate::pointers_rule::P> = lists
@@ -1107,7 +1138,7 @@ fn elements(
     };
     match entry {
         "sections" => {
-            let r = judge::section_rule_of(chain).map_err(declined)?;
+            let r = judge::section_rule_of(chain, &TYPESCRIPT).map_err(declined)?;
             let all = crate::sections_rule::all(c);
             crate::sections_rule::bind_hosts(&r, c, &all, host).map_err(declined)?;
             let preds: Vec<&Pred<_>> = r.preds.iter().collect();
@@ -1124,7 +1155,7 @@ fn elements(
                 .collect())
         }
         "docs" => {
-            let r = judge::doc_rule_of(chain).map_err(declined)?;
+            let r = judge::doc_rule_of(chain, &TYPESCRIPT).map_err(declined)?;
             crate::docs_rule::bind_hosts(&r, c, host).map_err(declined)?;
             let all: Vec<usize> = (0..c.docs.len()).collect();
             let preds: Vec<&Pred<_>> = r.preds.iter().collect();
@@ -1136,7 +1167,8 @@ fn elements(
         "pointers" => pointer_elements(chain, c, host),
         "mentions" => mentions(chain, c, host),
         "links" => {
-            let r = judge::link_rule_of(chain).map_err(|why| unsupported("links", &why))?;
+            let r = judge::link_rule_of(chain, &TYPESCRIPT)
+                .map_err(|why| unsupported("links", &why))?;
             r.bind_hosts(c, host)
                 .map_err(|why| unsupported("links", &why))?;
             let (kept, causes) = r.select(c).map_err(|u| refusal(&u))?;
@@ -1204,7 +1236,8 @@ fn selected_links<'c>(
         Stop::Refused(m) => Selected::Refused(m),
         Stop::Answer(a) => stopped(a),
     };
-    let r = judge::link_rule_of(chain).map_err(|why| stopped(unsupported("links", &why)))?;
+    let r = judge::link_rule_of(chain, &TYPESCRIPT)
+        .map_err(|why| stopped(unsupported("links", &why)))?;
     r.bind_hosts(c, host)
         .map_err(|why| stopped(unsupported("links", &why)))?;
     let (kept, causes) = r.select(c).map_err(|u| stop(refusal(&u)))?;
@@ -1444,10 +1477,10 @@ fn mentions(
 ) -> Result<Vec<Value>, Stop> {
     use crate::corpus_rule::{M, fold};
     let (chain, resolve) = without_resolve(chain);
-    let options = judge::resolve_options(std::slice::from_ref(&resolve))
+    let options = judge::resolve_options(std::slice::from_ref(&resolve), &TYPESCRIPT)
         .map_err(|why| unsupported("mentions", &why))?;
     let chain = chain.as_slice();
-    let r = judge::mention_rule_of(chain).map_err(|e| match e {
+    let r = judge::mention_rule_of(chain, &TYPESCRIPT).map_err(|e| match e {
         RunError::Config(m) => Answer::Threw(threw("ArchConfigError", &m)),
         RunError::Unsupported(why) => unsupported("mentions", &why),
     })?;
@@ -1605,7 +1638,7 @@ fn rows(
     c: &MdCorpus,
     host: Option<&crate::host::Host>,
 ) -> Result<Vec<Value>, Stop> {
-    let r = judge::row_rule_of(chain).map_err(|e| match e {
+    let r = judge::row_rule_of(chain, &TYPESCRIPT).map_err(|e| match e {
         RunError::Config(m) => Answer::Threw(threw("ArchConfigError", &m)),
         RunError::Unsupported(why) => unsupported("rows", why.trim_start_matches("rows(): ")),
     })?;

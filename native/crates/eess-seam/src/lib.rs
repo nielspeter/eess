@@ -25,7 +25,8 @@
 //!
 //! A fault is not a decline (ADR-025 clause 5): it is a finding against the engine. A
 //! handle that faulted answers every later request with `{"fault": "earlier-panic", …}` until it is
-//! dropped, since what it holds may be half-written. A caught panic prints nothing (finding 4159).
+//! dropped, since what it holds may be half-written; [`Handles`] drops it by itself. A caught panic
+//! prints nothing (finding 4159).
 //!
 //! The Node and Python host crates are each a few lines over this crate: neither reads a string, so
 //! the two cannot drift. Each dialect's request handling is its engine library's own function, the
@@ -45,6 +46,7 @@ pub mod counts;
 mod crossvalidate;
 #[cfg(feature = "gherkin")]
 mod gherkin;
+mod handles;
 mod kernel;
 #[cfg(feature = "md")]
 mod md;
@@ -52,6 +54,8 @@ mod md;
 mod mermaid;
 #[cfg(feature = "planted-panic")]
 mod planted;
+#[cfg(feature = "py")]
+mod py;
 mod quiet;
 mod relay;
 mod trim;
@@ -61,6 +65,8 @@ mod ts;
 /// A caller's combinations, compiled by the kernel into the instruction list every host runs
 /// (ADR-025 amendment 3): Node's `predicatesSource` and Python's `judge_predicates`.
 pub use kernel::predicates;
+
+pub use handles::Handles;
 
 /// The plan formats this library reads (ADR-025 clause 3). `eess-plan/0`, the spike's unversioned
 /// format, is no longer read: its answers had no place for stderr.
@@ -153,12 +159,23 @@ pub enum Declined {
     NoBinaryForThisPlatform,
     /// A host function asked the handle that is judging the request it was called from, on the
     /// thread that holds it (finding 5048): waiting for the handle would never end, so the request
-    /// is not taken. A host function judges on another handle (eess keeps one per depth of calls).
+    /// is not taken. A host function judges on another handle (eess keeps one per depth of calls);
+    /// where the library finds it that handle ([`Handles`]), the request was asked deeper inside
+    /// functions than one thread may be.
     HandleAlreadyJudging,
+    /// The Python loader's own: this process was forked from one where the library had started its
+    /// threads ([`threads_started`]) or was judging, and a fork copies neither. The library itself
+    /// never answers it: asked there, it would wait for ever (bug 0887).
+    ForkedProcess,
+    /// A corpus an eess-md request names by a ticket this process gave another corpus: a rule
+    /// written in one process and judged in another (plan 0686, task 82).
+    CorpusOfAnotherProcess,
+    /// A corpus an eess-md request names by a ticket no corpus has here.
+    CorpusReleased,
 }
 
 impl Declined {
-    pub const ALL: [Declined; 7] = [
+    pub const ALL: [Declined; 10] = [
         Declined::NotARequest,
         Declined::PlanVersionNotRead,
         Declined::DialectNotInThisBinding,
@@ -166,6 +183,9 @@ impl Declined {
         Declined::NoWorkingDirectory,
         Declined::NoBinaryForThisPlatform,
         Declined::HandleAlreadyJudging,
+        Declined::ForkedProcess,
+        Declined::CorpusOfAnotherProcess,
+        Declined::CorpusReleased,
     ];
 
     pub fn code(self) -> &'static str {
@@ -177,6 +197,9 @@ impl Declined {
             Declined::NoWorkingDirectory => "no-working-directory",
             Declined::NoBinaryForThisPlatform => "no-binary-for-this-platform",
             Declined::HandleAlreadyJudging => "handle-already-judging",
+            Declined::ForkedProcess => "forked-process",
+            Declined::CorpusOfAnotherProcess => "corpus-of-another-process",
+            Declined::CorpusReleased => "corpus-released",
         }
     }
 
@@ -312,6 +335,9 @@ pub fn dialects() -> Vec<&'static str> {
     if cfg!(feature = "crossvalidate") {
         all.push("eess-crossvalidate");
     }
+    if cfg!(feature = "py") {
+        all.push("eess-py");
+    }
     all
 }
 
@@ -348,6 +374,12 @@ pub fn held_bytes() -> u64 {
     u64::try_from(bytes).unwrap_or(u64::MAX)
 }
 
+/// Whether this library has started threads that stay ([`eess_kernel::pool::started`]): a process
+/// forked from this one has none of them, and must ask the library nothing (bug 0887).
+pub fn threads_started() -> bool {
+    eess_kernel::pool::started()
+}
+
 /// What an engine keeps between requests on one handle: loaded projects, held corpora.
 #[derive(Default)]
 struct Kept {
@@ -355,6 +387,9 @@ struct Kept {
     ts: ts::State,
     #[cfg(feature = "md")]
     md: md::State,
+    /// eess-py's: the projects its rules read (plan 0686, task 56).
+    #[cfg(feature = "py")]
+    py: py::State,
     #[cfg(feature = "crossvalidate")]
     crossvalidate: crossvalidate::State,
     /// The run's reporting state (the kernel's module state in JavaScript): not a cache, so
@@ -397,11 +432,7 @@ impl Lazy {
     /// thread.
     fn get(&self) -> Option<&rayon::ThreadPool> {
         self.built
-            .get_or_init(|| {
-                let named = |i: usize| format!("eess-judge-{i}");
-                let builder = rayon::ThreadPoolBuilder::new().thread_name(named);
-                builder.num_threads(self.threads).build().ok()
-            })
+            .get_or_init(|| eess_kernel::pool::kept("eess-judge", self.threads))
             .as_ref()
     }
 }
@@ -496,6 +527,19 @@ impl Engine {
         }
     }
 
+    /// A fresh handle that judges in this one's pool: it keeps nothing of what this one does.
+    pub(crate) fn beside(&self) -> Engine {
+        Engine {
+            kept: Mutex::default(),
+            own: self.own,
+        }
+    }
+
+    /// Whether it panicked on a request, so that it answers each later one with that panic.
+    pub(crate) fn faulted(&self) -> bool {
+        self.lock().faulted.is_some()
+    }
+
     /// How many threads this handle judges on: its own pool's, or the library's, built or not.
     pub fn threads(&self) -> usize {
         self.pool().threads
@@ -516,7 +560,12 @@ impl Engine {
     /// starts the pool's threads only where a part has work for them; the same for eess-md's and
     /// eess-crossvalidate's until a part had work for the pool's threads, then in the pool as
     /// before (finding 6036: judged on the calling thread throughout, eess's `check:crossval`
-    /// peaked 12 MB higher); else in the handle's pool.
+    /// peaked 12 MB higher); handed over by the calling thread where it is eess-py's, whose engine
+    /// judges on a thread of its own and never in parallel, so that its calls to a host cross once
+    /// ([`relay::judged_on`]); on the calling thread where it is the kernel's, eess-gherkin's or
+    /// eess-mermaid's, whose engines never judge in parallel: [`on_one_thread`] knows those that
+    /// Node writes by their first bytes, before they are read, and not those that Python's
+    /// `json.dumps` does; else in the handle's pool.
     fn place(&self, envelope: &Map<String, Value>) -> Place<'_> {
         if on_one_thread_read(envelope) {
             return Place::HereAsking(self.pool());
@@ -528,6 +577,7 @@ impl Engine {
                 Some(Some(pool)) => Place::Pool(pool),
                 _ => Place::HereAsking(self.pool()),
             },
+            Some("eess-py" | "eess" | "eess-gherkin" | "eess-mermaid") => Place::Here,
             _ => self.pool().get().map_or(Place::Here, Place::Pool),
         }
     }
@@ -558,23 +608,23 @@ impl Engine {
     /// One request, one answer. Never panics, and prints nothing: a panic inside an engine is
     /// caught here and answered as a fault.
     pub fn judge(&self, request: &str) -> String {
-        self.judged(request, None, None)
+        self.judged(request, None, None, Waits::InThePool)
     }
 
     /// [`Engine::judge`] of a request whose file texts are handed beside its JSON (finding 5725):
     /// a node's `text` written `{"$text": i}` is text `i` of `texts` ([`beside`]). The engines read
     /// the request as if each text were written where it is named.
     pub fn judge_texts(&self, request: &str, texts: Vec<String>) -> String {
-        self.judged(request, Some(texts), None)
+        self.judged(request, Some(texts), None, Waits::InThePool)
     }
 
     /// [`Engine::judge`], with a host the engine calls back to evaluate a rule's hand-written
     /// functions (decision 4200 item 3). The request is judged in the handle's pool and the calls
     /// are made on the calling thread, while the handle is held: a host function may judge on
     /// another handle; one that judges on this one is declined `handle-already-judging` (finding
-    /// 5048), where it would wait for itself.
+    /// 5048), where it would wait for itself. [`Handles`] gives it another by itself.
     pub fn judge_with(&self, request: &str, host: &mut HostFn<'_>) -> String {
-        self.judged(request, None, Some(host))
+        self.judged(request, None, Some(host), Waits::InThePool)
     }
 
     /// [`Engine::judge_with`] of a request whose file texts are handed beside its JSON, as
@@ -586,7 +636,7 @@ impl Engine {
         texts: Vec<String>,
         host: &mut HostFn<'_>,
     ) -> String {
-        self.judged(request, Some(texts), Some(host))
+        self.judged(request, Some(texts), Some(host), Waits::InThePool)
     }
 
     fn judged(
@@ -594,6 +644,7 @@ impl Engine {
         request: &str,
         texts: Option<Vec<String>>,
         host: Option<&mut HostFn<'_>>,
+        waits: Waits,
     ) -> String {
         // Before the lock: this thread may be the one that holds it, inside a host function.
         let Some(_judging) = Judging::enter(self) else {
@@ -631,13 +682,29 @@ impl Engine {
                             quiet::guarded(|| kept.answer(envelope, carried, None, host))
                         })
                     }
-                    Place::Pool(pool) => match host {
-                        Some(host) => relay::judged_in(pool, host, |asked: &mut HostFn<'_>| {
-                            quiet::guarded(|| kept.answer(envelope, carried, None, Some(asked)))
-                        }),
-                        None => pool.install(|| {
+                    Place::Pool(pool) => match (host, waits) {
+                        (None, _) => pool.install(|| {
                             quiet::guarded(|| kept.answer(envelope, carried, None, None))
                         }),
+                        (Some(host), Waits::InThePool) => {
+                            relay::judged_in(pool, host, |asked: &mut HostFn<'_>| {
+                                quiet::guarded(|| kept.answer(envelope, carried, None, Some(asked)))
+                            })
+                        }
+                        (Some(host), Waits::Apart) => {
+                            let pool = self.pool();
+                            let thread = std::thread::Builder::new().name("eess-judge".to_owned());
+                            relay::judged_on(thread, Some(host), |host| {
+                                eess_kernel::pool::judging_in(pool, || {
+                                    kept.answer(envelope, carried, None, host)
+                                })
+                            })
+                            .unwrap_or_else(|error| {
+                                Ok(Declined::OperationNotRead.answer(format!(
+                                    "eess could not start the thread it judges on: {error}"
+                                )))
+                            })
+                        }
                     },
                 },
             }
@@ -695,6 +762,11 @@ impl Judging {
             Some(Judging(at))
         })
     }
+
+    /// How many handles this thread holds: how deep it is inside functions of requests it asked.
+    fn depth() -> usize {
+        JUDGING.with_borrow(Vec::len)
+    }
 }
 
 impl Drop for Judging {
@@ -740,6 +812,24 @@ enum Place<'e> {
     HereAsking(&'static Lazy),
     /// In this pool, the host's calls answered on the calling thread (`relay`).
     Pool(&'e rayon::ThreadPool),
+}
+
+/// Where a request with a host waits for its answers, where the pool is its place ([`Place::Pool`]).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Waits {
+    /// On a thread of the pool, which takes the pool's other requests meanwhile
+    /// ([`relay::judged_in`]). One taken so runs on top of the one that waits, which goes on only
+    /// when that has ended. eess's Node host asks so: each thread of Node's has handles of its own,
+    /// so none waits for another's; a function that itself waits for another worker's rule can still
+    /// hang there (bug 0889).
+    InThePool,
+    /// On a thread of its own, which takes nothing meanwhile, its parallel parts asking the pool for
+    /// threads by their work ([`relay::judged_on`]). [`Handles`] asks so: the threads of its host do
+    /// wait for each other's handles, and where the holder waits in turn for the request on top of
+    /// it, two threads whose functions each judge never end (measured; plan 0686, task 84). Node's
+    /// requests stay in the pool: what a thread for each costs there is not measured, and judged
+    /// outside it eess's `check:crossval` peaked 12 MB higher (finding 6036).
+    Apart,
 }
 
 /// eess-md's functions called outside a rule that read one document, one tree or one text on one
@@ -947,6 +1037,8 @@ impl Kept {
             "eess-crossvalidate" => {
                 crossvalidate::answer(op, &envelope, &mut self.crossvalidate, run, host)
             }
+            #[cfg(feature = "py")]
+            "eess-py" => py::answer(op, &envelope, run, host, &mut self.py),
             #[cfg(feature = "planted-panic")]
             "eess-seam" => planted::answer(op),
             _ => {
@@ -1045,7 +1137,7 @@ fn resolved(cwd: &str) -> Option<String> {
 }
 
 /// `{"op":"rule","cwd","plan","select"?}` of a dialect whose engine judges a rule its host's builder
-/// recorded (`answer(plan, select, cwd, host)`, eess-gherkin's and eess-mermaid's): the answer
+/// recorded (`answer(request, select, cwd, host)`, eess-gherkin's and eess-mermaid's): the answer
 /// line, each function the caller wrote called back on the host (`judge_with`, ADR-025 clause 6).
 /// With `"describe": true` it is the builder's `describeRule()`, read off the plan alone
 /// (`describe(plan)`, finding 6053): no file is read and nothing is called back.
@@ -1054,24 +1146,53 @@ pub(crate) fn recorded_rule(
     request: &Map<String, Value>,
     run: Option<&eess_kernel::Invocation>,
     host: Option<&mut HostFn<'_>>,
-    answer: fn(&Value, bool, &str, Option<&mut eess_kernel::host_rule::Host<'_>>) -> Value,
+    answer: fn(
+        &Map<String, Value>,
+        bool,
+        &str,
+        Option<&mut eess_kernel::host_rule::Host<'_>>,
+    ) -> Value,
     describe: fn(&Value) -> Value,
 ) -> Result<Said, Refused> {
+    let line = recorded_rule_with(
+        request,
+        run,
+        host,
+        |request, select, cwd, host| Ok(answer(request, select, cwd, host)),
+        describe,
+    )?;
+    Ok(Said::out(format!("{line}\n")))
+}
+
+/// [`recorded_rule`] for a dialect whose rule can be refused with a word of its own (eess-py's): the
+/// answer line is given back as a value.
+#[cfg(any(feature = "mermaid", feature = "gherkin", feature = "py"))]
+pub(crate) fn recorded_rule_with(
+    request: &Map<String, Value>,
+    run: Option<&eess_kernel::Invocation>,
+    host: Option<&mut HostFn<'_>>,
+    answer: impl FnOnce(
+        &Map<String, Value>,
+        bool,
+        &str,
+        Option<&mut eess_kernel::host_rule::Host<'_>>,
+    ) -> Result<Value, Refused>,
+    describe: fn(&Value) -> Value,
+) -> Result<Value, Refused> {
     let plan = request.get("plan").unwrap_or(&Value::Null);
     if request.get("describe").and_then(Value::as_bool) == Some(true) {
-        return Ok(Said::out(format!("{}\n", describe(plan))));
+        return Ok(describe(plan));
     }
     let run = needed(run)?;
     let mut asked = host.map(json_host);
-    let line = answer(
-        plan,
+    answer(
+        request,
         request.get("select").and_then(Value::as_bool) == Some(true),
         &run.cwd,
         asked
             .as_mut()
             .map(|f| f as &mut eess_kernel::host_rule::Host<'_>),
-    );
-    Ok(Said::out(format!("{line}\n")))
+    )
 }
 
 /// The run an operation that reads files needs: a dialect's, or the kernel's own (`applyFixes`), so
@@ -1598,7 +1719,13 @@ mod tests {
             }
             assert_eq!(place(&engine, &of("eess-ts")), "asking", "{n} documents");
         }
-        assert_eq!(place(&lone(), &of("eess-gherkin")), "pool");
+        // eess-py's is handed to its own thread from here, and the engines that never judge in
+        // parallel judge here: none starts the pool's threads.
+        let engine = lone();
+        for here in ["eess-py", "eess", "eess-gherkin", "eess-mermaid"] {
+            assert_eq!(place(&engine, &of(here)), "here", "{here}");
+        }
+        assert!(engine.pool().built.get().is_none(), "no thread started");
     }
 
     #[test]

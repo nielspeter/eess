@@ -442,13 +442,7 @@ fn read_pool(threads: usize) -> Option<Arc<rayon::ThreadPool>> {
     if let Some((_, pool)) = pools.iter().find(|(n, _)| *n == threads) {
         return Some(Arc::clone(pool));
     }
-    let pool = Arc::new(
-        rayon::ThreadPoolBuilder::new()
-            .num_threads(threads)
-            .thread_name(|i| format!("eess-read-{i}"))
-            .build()
-            .ok()?,
-    );
+    let pool = Arc::new(eess_kernel::pool::kept("eess-read", threads)?);
     pools.push((threads, Arc::clone(&pool)));
     Some(pool)
 }

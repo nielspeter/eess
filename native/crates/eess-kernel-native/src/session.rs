@@ -1,14 +1,33 @@
 //! One run's state: what JavaScript keeps in module variables and writes to the process's streams.
 //! (`stderr.ts`, `comment-suppression.ts`, `edge-coverage.ts`, `diff-disclosure.ts`, the
 //! emission counter of `report.ts`.)
+use crate::notes::Note;
 use crate::source_roots::SourceText;
 use crate::violation::Collision;
 
-#[derive(Clone, Debug, PartialEq)]
+/// One finding a comment waived; written as the run state answers it, `{"ruleId", "file"}`, and
+/// `"comment"` where the waiver's comment opens with other than `//` (plan 0686, task 43).
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Suppression {
     pub rule_id: String,
     /// The waived finding's `file`, or for one the host holds, [`kept_file_name`] of its number.
     pub file: String,
+    /// What opens the comment that waived it (`#` in Python): what the run's notice names.
+    #[serde(skip_serializing_if = "is_slashes")]
+    pub comment: &'static str,
+    /// The waived finding's line, where the comment opens so: a waiver that trails a statement waives the next line's
+    /// finding, which a notice of the file alone does not show its author (plan 0686, task 42). 0: not said.
+    #[serde(skip_serializing_if = "is_no_line")]
+    pub line: u32,
+}
+
+fn is_no_line(line: &u32) -> bool {
+    *line == 0
+}
+
+fn is_slashes(comment: &&'static str) -> bool {
+    *comment == crate::exclusion_comments::SLASHES
 }
 
 /// What the run's comment suppression of a `file` the host holds names as its file (finding 5887):
@@ -55,6 +74,8 @@ pub struct Session {
     stdout_writes: Vec<String>,
     stderr_writes: Vec<String>,
     suppressions: Vec<Suppression>,
+    /// What the run's verdict rests on, each once ([`crate::notes`]).
+    notes: Vec<Note>,
     coverage: Vec<EdgeCoverage>,
     diff_noticed: bool,
     /// `violationsWritten()`: how many violations any emitter has written.
@@ -68,6 +89,9 @@ pub struct Session {
     /// What writing a report's member the host holds threw (finding 5759): the report is not
     /// written, and the host throws it after what was written before ([`Session::take_raised`]).
     raised: Option<crate::violation::Thrown>,
+    /// The words of the rule whose terminal this session is (plan 0686, task 43): what opens the
+    /// comments its waivers are written in, which each suppression it records names.
+    pub words: crate::words::Words,
     /// Whether each write is also kept in its stream's whole text (`stdout`, `stderr`): not where
     /// the session's writes are all that is read of it ([`Session::writes_only`]).
     streams: bool,
@@ -86,6 +110,7 @@ impl Session {
             stdout_writes: Vec::new(),
             stderr_writes: Vec::new(),
             suppressions: Vec::new(),
+            notes: Vec::new(),
             coverage: Vec::new(),
             diff_noticed: false,
             violations_written: 0,
@@ -93,6 +118,7 @@ impl Session {
             source_text: SourceText::default(),
             carrying: false,
             raised: None,
+            words: crate::words::TYPESCRIPT,
             streams: true,
         }
     }
@@ -271,6 +297,7 @@ impl Session {
         self.stdout_writes.extend(other.stdout_writes);
         self.stderr_writes.extend(other.stderr_writes);
         self.suppressions.extend(other.suppressions);
+        other.notes.into_iter().for_each(|note| self.note(note));
         for c in other.coverage {
             self.record_edge_coverage(&c.rule, c.subjects, c.edges, c.reason);
         }
@@ -304,14 +331,53 @@ impl Session {
     // ---- comment-suppression.ts ----
 
     pub fn record_comment_suppression(&mut self, rule_id: &str, file: &str) {
+        let comment = self.words.comment();
+        self.record_comment_suppression_in(rule_id, file, (comment, 0));
+    }
+
+    /// [`Session::record_comment_suppression`] of a waiver in a comment opened by `comment`, of a finding at `line`, which
+    /// is kept of a comment that is not TypeScript's.
+    pub fn record_comment_suppression_in(
+        &mut self,
+        rule_id: &str,
+        file: &str,
+        (comment, line): (&'static str, u32),
+    ) {
         self.suppressions.push(Suppression {
             rule_id: rule_id.to_string(),
             file: file.to_string(),
+            comment,
+            line: if is_slashes(&comment) { 0 } else { line },
         });
+    }
+
+    /// `file` as a notice names it: from the working directory where the host is Python, as its report names a finding's, and
+    /// as it is where it is TypeScript, whose notices are stock's.
+    pub(crate) fn shown(&self, file: &str) -> String {
+        match self.words.language() {
+            crate::words::Language::Python => self.relative(file),
+            crate::words::Language::TypeScript => file.to_owned(),
+        }
+    }
+
+    fn relative(&self, file: &str) -> String {
+        if file.is_empty() {
+            return String::new();
+        }
+        crate::paths::relative(&self.cwd, &self.cwd, file)
     }
 
     pub fn comment_suppressions(&self) -> &[Suppression] {
         &self.suppressions
+    }
+
+    /// What the run's verdict rests on, in the order it was noted.
+    pub fn notes(&self) -> &[Note] {
+        &self.notes
+    }
+
+    pub(crate) fn notes_mut(&mut self) -> &mut Vec<Note> {
+        &mut self.notes
     }
 
     /// The number the next comment suppression of a `file` the host holds is kept under (finding
@@ -348,9 +414,17 @@ impl Session {
             return Ok(None);
         }
         let total = self.suppressions.len();
+        // Each kind of comment the waivers were written in, in the order first met.
+        let mut comments: Vec<&str> = Vec::new();
+        for s in &self.suppressions {
+            if !comments.contains(&s.comment) {
+                comments.push(s.comment);
+            }
+        }
         let mut lines = vec![format!(
-            "[eess] {total} {} suppressed by inline // eess-exclude comments. They are exemptions, not passes:",
-            if total == 1 { "finding" } else { "findings" }
+            "[eess] {total} {} suppressed by inline {} eess-exclude comments. They are exemptions, not passes:",
+            if total == 1 { "finding" } else { "findings" },
+            comments.join(" and ")
         )];
         let mut by_identity: Vec<(String, usize)> = Vec::new();
         for s in &self.suppressions {
@@ -361,7 +435,11 @@ impl Session {
                 None if s.file.is_empty() => "(no file)".to_string(),
                 None => s.file.clone(),
             };
-            let key = format!("{} in {file}", s.rule_id);
+            let key = if s.line == 0 {
+                format!("{} in {file}", s.rule_id)
+            } else {
+                format!("{} in {}:{}", s.rule_id, self.relative(&file), s.line)
+            };
             match by_identity.iter_mut().find(|(k, _)| *k == key) {
                 Some((_, n)) => *n += 1,
                 None => by_identity.push((key, 1)),
@@ -648,6 +726,41 @@ mod tests {
         }
     }
 
+    /// The notice names what opens the comments that waived, each kind once: `//` alone reads as it did before a dialect
+    /// lent comments of another (plan 0686, task 43).
+    #[test]
+    fn the_suppression_notice_names_the_comments_that_waived() {
+        let said = |comments: &[&'static str]| {
+            let mut session = Session::new("/r");
+            for comment in comments {
+                session.record_comment_suppression_in("r", "/r/a", (comment, 4));
+            }
+            let notice = session.comment_suppression_notice().unwrap();
+            // A finding's line and its file as a report names it, where the comment is not TypeScript's.
+            let places = ["\n  - r in /r/a", "\n  - r in a:4"];
+            let of = |comment: &str| notice.contains(places[usize::from(comment == "#")]);
+            assert!(comments.iter().all(|comment| of(comment)), "{notice}");
+            notice.lines().next().unwrap_or_default().to_owned()
+        };
+        assert_eq!(
+            said(&["//"]),
+            "[eess] 1 finding suppressed by inline // eess-exclude comments. They are exemptions, not passes:"
+        );
+        assert!(
+            said(&["#", "#"]).contains("2 findings suppressed by inline # eess-exclude comments")
+        );
+        assert!(said(&["#", "//", "#"]).contains("inline # and // eess-exclude comments"));
+        // What a terminal records is written as its rule's files write a comment, and `//` is not said.
+        let mut session = Session::new("/r");
+        session.record_comment_suppression("r", "a.ts");
+        session.words = crate::words::TYPESCRIPT.commenting("#");
+        session.record_comment_suppression("r", "a.py");
+        assert_eq!(
+            serde_json::to_value(session.comment_suppressions()).unwrap(),
+            serde_json::json!([{ "ruleId": "r", "file": "a.ts" }, { "ruleId": "r", "file": "a.py", "comment": "#" }])
+        );
+    }
+
     /// `untestedRules` and `edgeCoverageNotice` after each list of `recordEdgeCoverage` calls eess
     /// was given; a session's edge coverage is every rule's record, untested or not.
     #[test]
@@ -805,6 +918,20 @@ mod tests {
         assert!(joined.diff_noticed());
         joined.append(Session::new("/r"));
         assert!(joined.diff_noticed());
+    }
+
+    /// What a stretch run apart noted is said once with what the run notes itself, however many of the two note it.
+    #[test]
+    fn an_appended_stretch_keeps_what_it_noted_once() {
+        let note = |text: &str| Note::says(text.to_owned());
+        let mut apart = Session::new("/r");
+        apart.note(note("read 2 files"));
+        apart.note(note("2 imports not known"));
+        let mut joined = Session::new("/r");
+        joined.note(note("read 2 files"));
+        joined.append(apart);
+        let said: Vec<&str> = joined.notes().iter().map(|n| n.text.as_str()).collect();
+        assert_eq!(said, ["read 2 files", "2 imports not known"]);
     }
 
     #[test]

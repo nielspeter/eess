@@ -13,6 +13,7 @@
 - **Origin:** product review of PR #168, which measured the sentence and declined to reword
   shipped prose inside a fix.
 - **Reported:** 2026-10-01
+- **PR:** #170 (from the board's row, 2026-12-23)
 
 ## Symptom
 

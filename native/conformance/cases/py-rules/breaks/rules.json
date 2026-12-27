@@ -1,0 +1,3227 @@
+{
+ "rules": [
+  {
+   "name": "clean",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "clean"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "clean/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the domain imports nothing of the layer",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "plain",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "plain"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "plain/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "from myapp.infrastructure import db",
+    "because": [
+     {
+      "file": "plain/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructure import db` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "relative",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "relative"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "relative/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "from ..infrastructure import db",
+    "because": [
+     {
+      "file": "relative/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from ..infrastructure import db` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "aliased",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "aliased"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "aliased/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "import myapp.infrastructure.db as d",
+    "because": [
+     {
+      "file": "aliased/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`import myapp.infrastructure.db as d` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "submodule",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "submodule"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "submodule/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "from myapp import infrastructure: the submodule is the import",
+    "because": [
+     {
+      "file": "submodule/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp import infrastructure` imports `myapp.infrastructure`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "star",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "star"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "star/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "from myapp.infrastructure.db import *",
+    "because": [
+     {
+      "file": "star/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructure.db import *` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "namespace",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "namespace"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "namespace/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the domain is a namespace package (no __init__.py)",
+    "because": [
+     {
+      "file": "namespace/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructure import db` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "named-build",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "named-build"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "named-build/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a package named build, which the walk keeps, imports the layer",
+    "because": [
+     {
+      "file": "named-build/src/myapp/domain/build/w.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructure import db` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "dynamic",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "dynamic"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "dynamic/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a literal importlib.import_module of the layer imports it as `import` does (proposal 016; plan 0686, task 38)",
+    "because": [
+     {
+      "file": "dynamic/src/myapp/domain/a.py",
+      "line": 2,
+      "says": [
+       "`importlib.import_module(\"myapp.infrastructure.db\")` imports `myapp.infrastructure.db`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "into-the-layer",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "into-the-layer"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "into-the-layer/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "an unresolved import whose name lies in the layer, part by part",
+    "because": [
+     {
+      "file": "into-the-layer/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructure.nope import x` imports `myapp.infrastructure.nope`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "syntax",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "syntax"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "syntax/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a syntax error after the import: no facts, never a recovered tree",
+    "because": [
+     {
+      "file": "syntax/src/myapp/domain/a.py",
+      "line": 2,
+      "says": [
+       "`syntax/src/myapp/domain/a.py`",
+       "a syntax error"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "syntax-first",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "syntax-first"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "syntax-first/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a syntax error before the import: no facts",
+    "because": [
+     {
+      "file": "syntax-first/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`syntax-first/src/myapp/domain/a.py`",
+       "a syntax error"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "latin",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "latin"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "latin/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a file not UTF-8 (decision 3): no facts",
+    "because": [
+     {
+      "file": "latin/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`latin/src/myapp/domain/a.py`",
+       "cannot be read: its bytes are not UTF-8"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "missing"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "missing/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "an import of the project that resolves to nothing",
+    "because": [
+     {
+      "file": "missing/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructur import db`",
+       "is neither a module of the project nor installed in this environment",
+       "`myapp.infrastructur`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a misspelt source folder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "plain"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domian/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "plain/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "note": "the selector names domian: it examines nothing",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "resideIn('src/myapp/domian/**')",
+       "a segment is misspelt"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a misspelt target",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "plain"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastucture"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "plain/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "modulesNamed names a module no environment holds (ADR-018); spike 0695 point 7's finding of its own message, never the kernel's (task 36)",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "modulesNamed('myapp.infrastucture')",
+       "names no module"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a renamed files() target",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "plain"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/myapp/infrastructur/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "plain/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "files() names a folder that is not there; spike 0695 point 7's finding of its own message, never the kernel's (task 36)",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "files('src/myapp/infrastructur/**')",
+       "names no file",
+       "a segment is misspelt"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a call through an alias",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "call-alias"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "call-alias/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "os.getenv called as read",
+    "because": [
+     {
+      "file": "call-alias/src/myapp/domain/a.py",
+      "line": 2,
+      "says": [
+       "`read()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a script folder a marker would leave out",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "scriptdir",
+            "scriptDirs": [
+             ".ci"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       ".ci/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "scriptdir/src",
+    "scriptdir/.ci"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a hidden scriptDirs folder imports the layer: the folder the caller named is walked whatever marks it",
+    "because": [
+     {
+      "file": "scriptdir/.ci/deploy.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructure import db` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a file in a left-out folder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "left-out"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "left-out/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the imports sit in a hidden folder and a venv the caller did not name: not the project's source by Python's markers (spike 0695 point 3), each disclosed in leftOut with its count",
+    "leftOut": [
+     {
+      "path": "src/myapp/domain/.old",
+      "files": 1
+     },
+     {
+      "path": "src/myapp/domain/legacy",
+      "files": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "an empty root under expectEmpty",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "empty-root"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "empty-root/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "note": "a walk that keeps no Python file is the kernel's zero-loaded finding, whatever the rule declares",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "loaded zero units"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a function with no hint",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/api.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "neither the parameter nor the return has one",
+    "because": [
+     {
+      "file": "hints/app/api.py",
+      "line": 1,
+      "says": [
+       "`fetch`",
+       "no type hint for `url`, its return"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a method's receiver with no hint",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/model.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`self` needs no hint: the class says what it is",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a static method's first parameter with no hint",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/static.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a static method has no receiver",
+    "because": [
+     {
+      "file": "hints/app/static.py",
+      "line": 2,
+      "says": [
+       "`Model.parse`",
+       "no type hint for `text`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a test with a hint",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "tests/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "one hinted parameter is a hint",
+    "because": [
+     {
+      "file": "hints/tests/test_api.py",
+      "line": 1,
+      "says": [
+       "`test_fetch`",
+       "has a type hint for `url`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a parameter hinted Any where Any is refused",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "options/any.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "refuseAny": true
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`url: Any` says nothing of what it takes",
+    "because": [
+     {
+      "file": "hints/options/any.py",
+      "line": 4,
+      "says": [
+       "`fetch`",
+       "only `Any` for `url`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a bare parameter beside star args passed over",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "options/star.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "ignoreStarArgs": true
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "only `*args` is passed over",
+    "because": [
+     {
+      "file": "hints/options/star.py",
+      "line": 1,
+      "says": [
+       "`fetch`",
+       "no type hint for `url`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an __init__'s bare parameter, its return passed over",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "options/init.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "ignoreInitReturn": true
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "only the return is passed over",
+    "because": [
+     {
+      "file": "hints/options/init.py",
+      "line": 2,
+      "says": [
+       "`Model.__init__`",
+       "no type hint for `name`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a public function beside a private one",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "options/public.py"
+      ]
+     },
+     {
+      "name": "arePublic",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`fetch` is public; `_parse` is passed over",
+    "because": [
+     {
+      "file": "hints/options/public.py",
+      "line": 1,
+      "says": [
+       "`fetch`",
+       "no type hint for `url`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "public functions, where all are private",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "options/private.py"
+      ]
+     },
+     {
+      "name": "arePublic",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "note": "no function is judged, so the rule examined nothing",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`arePublic()`, so this rule checked nothing"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a dead selector glob",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "api/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "note": "the folder is `app`: the rule examines nothing, and says why",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "resideIn('api/**')",
+       "a segment is misspelt"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a dead exclusion glob",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/model.py"
+      ]
+     },
+     {
+      "name": "doNotResideIn",
+      "args": [
+       "generated/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "note": "every function selected is hinted; the glob that leaves nothing out is what reds the rule",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "doNotResideIn('generated/**')",
+       "leaves nothing out"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a dead ignore glob",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints",
+            "ignore": [
+             "generated/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/model.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "note": "every function selected is hinted; the project's ignore that matches nothing is what reds the rule",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "project({ ignore }) glob 'generated/**'",
+       "leaves nothing out"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a decorator a star import may bind",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/starred.py"
+      ]
+     },
+     {
+      "name": "haveDecorator",
+      "args": [
+       "staticmethod"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`app.model`, which the `*` import takes all of, is read and binds no `staticmethod`, so it is the builtin (plan 0686, task 39; a cause before)",
+    "because": [
+     {
+      "file": "hints/app/starred.py",
+      "line": 5,
+      "says": [
+       "`Parser.parse` has no type hint",
+       "for `text`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import for type checking alone",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "type-checking"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "type-checking/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a dependency the type checker needs is still written in the domain: no condition passes it over",
+    "because": [
+     {
+      "file": "type-checking/src/myapp/domain/a.py",
+      "line": 4,
+      "says": [
+       "`from myapp.infrastructure import db` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import through a link into the layer",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "linked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "linked/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`infra` is a link to `infrastructure`: one file has one identity, whichever name reaches it",
+    "because": [
+     {
+      "file": "linked/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infra import db` imports `myapp.infra.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import through a link out of the project",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "behind-a-link"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/myapp/infrastructure/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "behind-a-link/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the link leads to a file the walk does not read, so what the import names is not known",
+    "because": [
+     {
+      "file": "behind-a-link/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infra import db`",
+       "reached through a link to what the walk does not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an optional import that is not installed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "optional"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "optional/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the code handles its absence, and no name of the project's is settled by a name: a build may give the package another",
+    "because": [
+     {
+      "file": "optional/src/myapp/domain/a.py",
+      "line": 2,
+      "says": [
+       "`import speedups`",
+       "is neither a module of the project nor installed in this environment",
+       "`speedups`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an optional import of the layer",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "optional-layer"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "optional-layer/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "an import the code handles the absence of is an import",
+    "because": [
+     {
+      "file": "optional-layer/src/myapp/domain/a.py",
+      "line": 2,
+      "says": [
+       "`from myapp.infrastructure import db` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import outside what is allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "allowed"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "allowed/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the layer is not the standard library",
+    "because": [
+     {
+      "file": "allowed/src/myapp/domain/a.py",
+      "line": 3,
+      "says": [
+       "`from myapp.infrastructure import db` imports `myapp.infrastructure.db`",
+       "none of what the rule allows: the standard library"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "imports that are all allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "allowed"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/myapp/infrastructure/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "allowed/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`os`, and the layer's own files",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a target the walk left out",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "plain",
+            "ignore": [
+             "src/myapp/infrastructure/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/myapp/infrastructure/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "plain/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the project's ignore leaves the layer out, so the glob names no file the walk read",
+    "because": [
+     {
+      "file": "plain/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructure import db` imports `myapp.infrastructure.db`",
+       "files 'src/myapp/infrastructure/**'"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "files('src/myapp/infrastructure/**')",
+       "2 Python files the project's ignore leaves out"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a target declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "clean"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "psycopg"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "psycopg"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "clean/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "no environment here holds psycopg, and the rule says so",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a target declared missing that is there",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "clean"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "myapp.infrastructure"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "clean/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the declaration has expired: the name has a module",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('myapp.infrastructure')",
+       "has expired",
+       "clean/src/myapp/infrastructure/__init__.py"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import of the project that resolves to nothing, beside another finder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "missing"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "missing/src"
+   ],
+   "environment": {
+    "meta_path_finders": [
+     "_distutils_hack.DistutilsMetaFinder"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "setuptools puts a finder of its own in most environments: an import no folder holds is still no pass",
+    "because": [
+     {
+      "file": "missing/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructur import db`",
+       "_distutils_hack.DistutilsMetaFinder"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a misspelt target, beside another finder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "clean"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastucture"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "clean/src"
+   ],
+   "environment": {
+    "meta_path_finders": [
+     "_distutils_hack.DistutilsMetaFinder"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the finder may know the name, so whether it names a module is not known, and the rule says so",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "modulesNamed('myapp.infrastucture')",
+       "_distutils_hack.DistutilsMetaFinder"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an unresolved import, its name allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "missing"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "missing/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a name that is allowed does not mend an import that resolves to nothing",
+    "because": [
+     {
+      "file": "missing/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructur import db`",
+       "is neither a module of the project nor installed in this environment"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

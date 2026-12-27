@@ -17,6 +17,7 @@
   bundled the missing gate with the act of publishing, which cannot land in a PR
   — see _Scope_.
 - **Reported:** 2026-08-12
+- **PR:** #46 (from the board's row, 2026-12-23)
 
 ## Symptom
 

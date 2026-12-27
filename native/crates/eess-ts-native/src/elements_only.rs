@@ -1800,7 +1800,7 @@ fn matches(call: &Call, kept: Option<&mut ViewedRead>) -> Result<Answer, String>
                 }
                 crate::rest::TextTest::Regex(
                     crate::jsre::JsRegex::new(regex["regex"].as_str().unwrap_or_default(), flags)
-                        .map_err(|e| format!("expression() regex: {e}"))?,
+                        .map_err(|e| format!("expression(): {e}"))?,
                 )
             }
             _ => return Err("expression() of something not a text or a regex".to_string()),

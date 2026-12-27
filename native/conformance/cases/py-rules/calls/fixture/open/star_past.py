@@ -1,0 +1,3 @@
+from ... import *
+
+getenv("A")

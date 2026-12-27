@@ -21,6 +21,7 @@
 - **Precondition of:** [plan 0503](../../plans/completed/0503-in-sections-boxes-by-section.md) (block 18,
   `inSections`), recorded in [proposal 017](../../proposals/017-md-blocks-to-check-a-documents-shape.md)'s conditions. Its fix ships in this release batch as its
   own pull request.
+- **PR:** #252 (from the board's row, 2026-12-23)
 
 ## Symptom
 

@@ -1,0 +1,114 @@
+# The Ruff crates under vendor/ruff are Ruff 0.17.6's (https://github.com/astral-sh/ruff, commit
+# a7ba68b4919e56b6af949a42b2da38fe4eec67a9), MIT, with Ruff's LICENSE in each crate's folder;
+# `ruff_unicode_names2` and its generator are MIT OR Apache-2.0, and the generator's Unicode data
+# Unicode-3.0, each with its licence files. Only the sources are copied (`src/`, and for
+# `ruff_unicode_names2` its `build.rs` and `data/`), as they are at that commit, with these changes,
+# each marked `eess-py-native patch N` where it is made (plan 0686, tasks 1, 2, 4, 6 and 7):
+#
+# 1. Every `Cargo.toml` is a standalone manifest: concrete versions instead of Ruff's workspace
+#    inheritance, no dev-dependencies, no Ruff lints, the features eess does not use left out and
+#    named in `check-cfg`, so their `cfg` gates stay quiet. Ruff's manifest is kept beside each as
+#    `Cargo.toml.upstream`. `ruff_unicode_names2` names its data's licence as its
+#    `data/LICENSE-UNICODE` reads (Unicode-3.0; Ruff's manifest says Unicode-DFS-2016), and that
+#    text is copied beside its manifest so the third-party notices carry it. No manifest says
+#    `publish = false`, as Ruff's do not: `deny.toml` skips private crates, so a private copy's
+#    licence would never be judged.
+# 2. No `get-size2` (lab finding 4133): Ruff derives `GetSize` to account for
+#    memory, which eess does not do. `ruff_python_parser` derived it unconditionally (21 types in
+#    `src/error.rs`, `src/lib.rs` and `src/semantic_errors.rs`, each derive marked); the `get-size`
+#    feature of `ruff_python_ast`, `ruff_source_file` and `ruff_text_size` is gone with it (their
+#    `cfg_attr(feature = "get-size", …)` gates stay, off, and known to `check-cfg`).
+# 3. The stack guard (lab finding 4126; decided in spike 0687): Ruff's parser
+#    recursed as deep as the source nests, and a deep source aborted the process. Ruff's own answer,
+#    the `stacker` feature, grows the parse's stack but not the drop of the tree or any walk over it,
+#    so instead `with_recursion` (`src/parser/mod.rs`), at the seven places the parser recurses,
+#    counts the depth without `stacker` too: past `MAX_RECURSION_DEPTH` (100) it records one
+#    `ParseErrorType::NestedTooDeeply`, skips to the end of the source and returns, which bounds the
+#    stack a nested source takes, to parse and to drop, to about 300 KiB (chains: patch 4).
+#    CPython's three tokenizer limits are
+#    counted where the lexer (`src/lexer.rs`) already changes each, and end the token stream there
+#    with CPython's message (`LexicalErrorType::TooManyNestedParentheses`, past 200 open brackets;
+#    `TooManyIndentationLevels`, at 100 levels; `TooManyNestedInterpolatedStrings`, at 150 nested
+#    f-strings or t-strings; `src/error.rs`); `Indentations` and `InterpolatedStrings` (`src/lexer/`)
+#    say how many are open, and `src/lib.rs` exports the limit.
+# 4. Chains count toward the guard (bug 0688): the parser builds some trees in a loop, each node
+#    wrapping the last without recursing, so patch 3 alone left them unbounded, and dropping a long
+#    one overflowed the stack. Each recursion keeps the deepest level its tree reaches
+#    (`depth_reached`, `src/parser/mod.rs`), and each link (`chain_link`) counts one level above
+#    everything it holds, in the loops that build such a chain: left-associative operators and the
+#    postfix calls, subscripts and attributes (`src/parser/expression.rs`), and a pattern's
+#    attributes (`src/parser/pattern.rs`); past the depth the guard lets recursion reach, it stops
+#    the parse as patch 3 does. The recovery of an invalid or-pattern (`src/parser/recovery.rs`)
+#    folds a balanced tree instead. Bug 0688 lists how these loops were found, which a Ruff upgrade
+#    repeats.
+# 5. The Tangut ideographs' names (`TANGUT IDEOGRAPH-17000`), which CPython reads in a string's
+#    `\N{…}` from 3.13 on and Ruff refused: the generator (`ruff_unicode_names2_generator/src/lib.rs`)
+#    keeps the ranges the vendored `UnicodeData.txt` gives them, and `character`
+#    (`ruff_unicode_names2/src/lib.rs`) reads such a name as it reads a CJK ideograph's. `name` does
+#    not give them (nothing here asks). Which version reads which name is eess-py's
+#    (`src/characters.rs`), checked after the parse.
+# 6. Tabs and spaces as CPython compares them (bug 0870; `src/lexer/indentation.rs` and `src/lexer.rs`
+#    of the parser): a tab goes to the next multiple of 8, where Ruff went to one of 2, so what Ruff
+#    read as deeper or as deep is the same or inconsistent, as in CPython; an indentation that a
+#    backslash ends is kept by its column alone (`before_a_backslash`); and the line that CPython finds
+#    inconsistent has an error of its own (`LexicalErrorType::TabError`, `src/error.rs`), told from an
+#    unindent that matches no level (`Indentations::mismatch`).
+# 7. The version read (task 7): `parse_unchecked_source_as` (`src/lib.rs` of the parser) is
+#    `parse_unchecked_source` with a target version, and the lexer is told that version
+#    (`set_target_version`, through `src/token_source.rs` from `src/parser/mod.rs`): in 3.12 a line
+#    break ends the format spec of an f-string in single quotes, and is no error in it. Ruff's lexer
+#    has it an error in every version.
+# 8. A number ends as CPython lets it (task 7; `number_ends` and `invalid_number`, `src/lexer.rs` of the
+#    parser): Ruff read a name or a keyword right after one as its own token, so `with 1as x` parsed,
+#    which CPython refuses. The errors of a number are CPython's, in its words and at its places.
+# 9. A keyword of a class pattern may be named `_` (`case A(_=x)`; task 7; `src/parser/pattern.rs` of
+#    the parser), which Ruff refused and CPython runs.
+# 10. An operation whose left side is in parentheses is not itself in them (task 7;
+#    `src/parser/expression.rs` of the parser): Ruff took it for one that is, so it read
+#    `[*(a) and b]`, where CPython's grammar has only a `|` or what binds closer after the `*`.
+# 11. 3.15's `(*a or b for x in y)` and `{**a or b for x in y}` take any expression (task 7;
+#    `src/parser/expression.rs` of the parser), as its grammar does; Ruff refused them.
+# The vendoring brings ten third-party crates into the lock: bstr, char_str, drop_bomb, is-macro,
+# phf_codegen, thin-vec, and rand, rand_core, chacha20 and cpufeatures 0.3, the last four used only
+# while building `ruff_unicode_names2`'s tables, from a fixed seed.
+[package]
+name = "eess-py-native"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The Python dialect of eess (eess-py), native: Ruff's parser, vendored (plan 0686)."
+
+[lib]
+name = "eess_py_native"
+path = "src/lib.rs"
+
+[dependencies]
+# Ruff 0.17.6's parser, vendored and patched (the list above); it brings the other six crates.
+ruff_python_parser = { path = "vendor/ruff/ruff_python_parser" }
+# The tree's types and its offsets (Ruff's, vendored with the parser).
+ruff_python_ast = { path = "vendor/ruff/ruff_python_ast" }
+ruff_text_size = { path = "vendor/ruff/ruff_text_size" }
+# The character names a `\N{…}` reads (vendored with the parser, which brings it already).
+ruff_unicode_names2 = { path = "vendor/ruff/ruff_unicode_names2" }
+# Lines from offsets, for the facts (vendored with the parser, which brings it already).
+ruff_source_file = { path = "vendor/ruff/ruff_source_file" }
+# The facts serialised, in the shape the CPython recorder writes (already in the workspace's lock).
+serde = { workspace = true }
+# The native kernel: the walk, the globs and a rule's receipt, as every dialect reads them
+# (spike 0695).
+eess-kernel-native = { workspace = true }
+# A plan's JSON, as the seam carries it (already in the workspace's lock).
+serde_json = { workspace = true }
+# Finding a word in a source fast (SIMD), as Ruff's lexer does; the parser brings it already.
+memchr = { version = "2.7.1", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+# The recorded cases are JSON.
+serde_json = { workspace = true }
+# The hash that pins each recorded input to its recording.
+sha2 = { workspace = true }
+
+[lints]
+workspace = true

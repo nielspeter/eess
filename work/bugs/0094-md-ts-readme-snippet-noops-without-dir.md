@@ -4,6 +4,8 @@
 
 - **State:** Draft — confirmed against the source and the README; no red test
   written yet.
+- **Severity:** High — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · customer review of [plan 0091](../plans/completed/0091-cross-dialect-examples-checked.md) (from the board's row, 2026-12-23)
 - **Reported:** 2026-08-12 — self-found during the [plan 0091](../plans/completed/0091-cross-dialect-examples-checked.md)
   review, when the customer persona checked whether the copyable snippet would
   actually fail on drift.

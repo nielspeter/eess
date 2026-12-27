@@ -1,0 +1,1130 @@
+{
+ "3.12": {
+  "facts": 1509235,
+  "files": 10405,
+  "kinds": {
+   "CPython refuses, eess-py reads": 4,
+   "both refuse": 646,
+   "declined for its encoding": 2,
+   "same": 9753
+  },
+  "not compared": {
+   "lookups in removed code": 1524,
+   "type: ignore comments CPython cannot read": 0
+  }
+ },
+ "3.15": {
+  "facts": 1514706,
+  "files": 10405,
+  "kinds": {
+   "CPython refuses, eess-py reads": 4,
+   "both refuse": 560,
+   "declined for its encoding": 2,
+   "same": 9839
+  },
+  "not compared": {
+   "lookups in removed code": 1635,
+   "type: ignore comments CPython cannot read": 0
+  }
+ },
+ "loads": {
+  "attrs": {
+   "by one not known": 0,
+   "imports as it loads": 36,
+   "modules that do not load": 0,
+   "not known": 0,
+   "on a cycle": 0
+  },
+  "django": {
+   "by one not known": 0,
+   "imports as it loads": 4242,
+   "modules that do not load": 91,
+   "not known": 0,
+   "on a cycle": 206
+  },
+  "fastapi": {
+   "by one not known": 0,
+   "imports as it loads": 200,
+   "modules that do not load": 0,
+   "not known": 0,
+   "on a cycle": 37
+  },
+  "langchain/core": {
+   "by one not known": 0,
+   "imports as it loads": 635,
+   "modules that do not load": 0,
+   "not known": 0,
+   "on a cycle": 0
+  },
+  "pydantic": {
+   "by one not known": 0,
+   "imports as it loads": 405,
+   "modules that do not load": 3,
+   "not known": 0,
+   "on a cycle": 2
+  }
+ },
+ "names": {
+  "3.12": {
+   "modules": 624,
+   "names": 23220,
+   "not importable here": 18
+  },
+  "3.15": {
+   "modules": 702,
+   "names": 25046,
+   "not importable here": 16
+  }
+ },
+ "packages": {
+  "causes": 8184,
+  "causes of a long name": {
+   "IPython": 28,
+   "cffi": 38,
+   "chromadb": 309,
+   "coverage": 2,
+   "cross_web": 9,
+   "debugpy": 14749,
+   "defusedxml": 8,
+   "dotenv": 1,
+   "fsspec": 13,
+   "hypothesis": 161,
+   "ipykernel": 2,
+   "langsmith": 40,
+   "logfire": 77,
+   "nomic": 5,
+   "onnxruntime": 1403,
+   "oracledb": 7,
+   "packaging": 8,
+   "pathspec": 19,
+   "portalocker": 7,
+   "prompt_toolkit": 2,
+   "psutil": 374,
+   "psycopg": 5,
+   "pwdlib": 3,
+   "pydantic_ai": 345,
+   "pygments": 1,
+   "pympler": 30,
+   "pytest_benchmark": 1,
+   "pythonjsonlogger": 5,
+   "redis": 6,
+   "requests_toolbelt": 2,
+   "sentry_sdk": 228,
+   "setuptools": 48,
+   "sqlalchemy": 23,
+   "strawberry": 142,
+   "tqdm": 1,
+   "zmq": 617,
+   "zstandard": 38
+  },
+  "causes of cycles": {
+   "IPython": 1,
+   "chromadb": 72,
+   "debugpy": 1360,
+   "execnet": 2,
+   "onnxruntime": 13,
+   "oracledb": 29,
+   "psutil": 12,
+   "regex": 1,
+   "setuptools": 2,
+   "sqlalchemy": 4,
+   "zmq": 34
+  },
+  "causes of handlers": {
+   "_pytest": 1,
+   "aiohttp": 2,
+   "debugpy": 7,
+   "fsspec": 2,
+   "mpmath": 2,
+   "pydantic": 3,
+   "redis": 1,
+   "selenium": 1,
+   "sentry_sdk": 2,
+   "setuptools": 4,
+   "sqlalchemy": 6,
+   "webencodings": 1
+  },
+  "judged": 285,
+  "larger, not judged": 16,
+  "of a path": {},
+  "refused": 0
+ },
+ "resolve": {
+  "3.12": {
+   "bare venvs": [],
+   "counts": {
+    "declined: assigns-path (a submodule)": 52,
+    "declined: main": 1,
+    "declined: meta-path-finder": 2470,
+    "declined: pth-import": 246,
+    "files": 7364,
+    "files in no project": 7,
+    "files no root names (a part of the path is not a name)": 354,
+    "files not parsed by both": 1,
+    "files not resolved (Ruff's lint fixtures)": 3032,
+    "imports": 53665,
+    "imports asked of the executing oracle": 50781,
+    "projects in a bare venv (their lock does not install)": 0,
+    "relative imports that name no module": 167
+   },
+   "extras not installed": {
+    "attrs": [],
+    "django": [
+     "mysqlclient",
+     ">=",
+     "2.2.1"
+    ],
+    "fastapi": [],
+    "langchain/core": [],
+    "langchain/langchain": [],
+    "langchain/langchain_v1": [],
+    "langchain/model-profiles": [],
+    "langchain/partners/anthropic": [],
+    "langchain/partners/chroma": [],
+    "langchain/partners/deepseek": [],
+    "langchain/partners/exa": [],
+    "langchain/partners/fireworks": [],
+    "langchain/partners/groq": [],
+    "langchain/partners/huggingface": [],
+    "langchain/partners/mistralai": [],
+    "langchain/partners/nomic": [],
+    "langchain/partners/ollama": [],
+    "langchain/partners/openai": [],
+    "langchain/partners/openrouter": [],
+    "langchain/partners/perplexity": [],
+    "langchain/partners/qdrant": [],
+    "langchain/partners/typesafe": [],
+    "langchain/partners/xai": [],
+    "langchain/standard-tests": [],
+    "langchain/text-splitters": [],
+    "pydantic": []
+   },
+   "kinds": {
+    "declined for its encoding": 1,
+    "executing oracle: GeoDjango, without the GDAL and GEOS libraries": 655,
+    "executing oracle: a parent raises Exception": 4,
+    "executing oracle: a parent raises ImportError": 15,
+    "executing oracle: a parent raises ModuleNotFoundError": 71
+   }
+  },
+  "3.15": {
+   "bare venvs": [
+    "fastapi",
+    "langchain/core",
+    "langchain/langchain",
+    "langchain/langchain_v1",
+    "langchain/partners/anthropic",
+    "langchain/partners/chroma",
+    "langchain/partners/deepseek",
+    "langchain/partners/exa",
+    "langchain/partners/fireworks",
+    "langchain/partners/groq",
+    "langchain/partners/huggingface",
+    "langchain/partners/mistralai",
+    "langchain/partners/nomic",
+    "langchain/partners/ollama",
+    "langchain/partners/openai",
+    "langchain/partners/openrouter",
+    "langchain/partners/perplexity",
+    "langchain/partners/qdrant",
+    "langchain/partners/xai",
+    "langchain/text-splitters"
+   ],
+   "counts": {
+    "declined: assigns-path (a submodule)": 52,
+    "declined: main": 1,
+    "declined: meta-path-finder": 81,
+    "declined: pth-import": 218,
+    "files": 7364,
+    "files in no project": 7,
+    "files no root names (a part of the path is not a name)": 354,
+    "files not parsed by both": 1,
+    "files not resolved (Ruff's lint fixtures)": 3032,
+    "imports": 53665,
+    "imports asked of the executing oracle": 53198,
+    "projects in a bare venv (their lock does not install)": 20,
+    "relative imports that name no module": 167
+   },
+   "extras not installed": {
+    "attrs": [],
+    "django": [
+     "mysqlclient",
+     ">=",
+     "2.2.1"
+    ],
+    "langchain/model-profiles": [],
+    "langchain/partners/typesafe": [],
+    "langchain/standard-tests": [],
+    "pydantic": []
+   },
+   "kinds": {
+    "bare venv: executing oracle: a parent raises ImportError": 2429,
+    "bare venv: executing oracle: a parent raises ModuleNotFoundError": 5886,
+    "declined for its encoding": 1,
+    "executing oracle: GeoDjango, without the GDAL and GEOS libraries": 655,
+    "executing oracle: a parent raises Exception": 4,
+    "executing oracle: a parent raises ImportError": 13,
+    "executing oracle: os.path, which os puts in sys.modules": 17
+   }
+  }
+ },
+ "rules": {
+  "3.12": {
+   "attrs": {
+    "a type ignore says why": {
+     "examined": 0,
+     "findings": 0
+    },
+    "every variable hinted, Any refused": {
+     "examined": 90,
+     "findings": 63
+    },
+    "no Any, argv or warning": {
+     "examined": 3343,
+     "findings": 5
+    },
+    "no environment read": {
+     "examined": 3343,
+     "findings": 0
+    },
+    "no environment read by a call": {
+     "examined": 816,
+     "findings": 0
+    },
+    "no import cycle": {
+     "examined": 19,
+     "findings": 2
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 19,
+     "findings": 0
+    },
+    "no name of seven parts": {
+     "examined": 3343,
+     "findings": 0
+    },
+    "no print, open or eval": {
+     "examined": 816,
+     "findings": 1
+    },
+    "no silent broad handler": {
+     "examined": 1,
+     "findings": 1
+    },
+    "no silent handler": {
+     "examined": 14,
+     "findings": 9
+    },
+    "of the calls that read a variable or print, none prints": {
+     "examined": 0,
+     "findings": 0
+    },
+    "only the standard library and itself": {
+     "causes": 1,
+     "examined": 19,
+     "findings": 0
+    },
+    "public fields hinted": {
+     "examined": 15,
+     "findings": 4
+    }
+   },
+   "django": {
+    "a type ignore says why": {
+     "examined": 0,
+     "findings": 0
+    },
+    "cached properties hinted": {
+     "examined": 281,
+     "findings": 281
+    },
+    "every variable hinted, Any refused": {
+     "examined": 5530,
+     "findings": 5289
+    },
+    "hints": {
+     "examined": 9622,
+     "findings": 9622
+    },
+    "no Any, argv or warning": {
+     "causes": 8,
+     "examined": 115507,
+     "findings": 80
+    },
+    "no environment read": {
+     "causes": 8,
+     "examined": 115507,
+     "findings": 36
+    },
+    "no environment read by a call": {
+     "causes": 1,
+     "examined": 38674,
+     "findings": 20
+    },
+    "no import cycle": {
+     "causes": 5,
+     "examined": 909,
+     "findings": 1821
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 909,
+     "findings": 530
+    },
+    "no name of seven parts": {
+     "causes": 8,
+     "examined": 115507,
+     "findings": 0
+    },
+    "no print, open or eval": {
+     "causes": 1,
+     "examined": 38674,
+     "findings": 64
+    },
+    "no raw query": {
+     "causes": 2,
+     "examined": 38674,
+     "findings": 0
+    },
+    "no silent broad handler": {
+     "examined": 128,
+     "findings": 16
+    },
+    "no silent handler": {
+     "examined": 1260,
+     "findings": 543
+    },
+    "no user read by name": {
+     "causes": 8,
+     "examined": 115507,
+     "findings": 0
+    },
+    "nothing beside it imports django/contrib/gis/geoip2.py": {
+     "causes": 2,
+     "examined": 128,
+     "findings": 0
+    },
+    "nothing beside it imports django/contrib/sites/requests.py": {
+     "examined": 13,
+     "findings": 1
+    },
+    "nothing beside it imports django/core/cache/backends/redis.py": {
+     "examined": 8,
+     "findings": 0
+    },
+    "nothing beside it imports django/template/backends/jinja2.py": {
+     "examined": 6,
+     "findings": 0
+    },
+    "nothing beside it imports django/test/selenium.py": {
+     "causes": 1,
+     "examined": 8,
+     "findings": 0
+    },
+    "of the calls that read a variable or print, none prints": {
+     "causes": 1,
+     "examined": 44,
+     "findings": 24
+    },
+    "public async methods hinted": {
+     "examined": 181,
+     "findings": 181
+    },
+    "public fields hinted": {
+     "examined": 3184,
+     "findings": 3064
+    },
+    "the drivers stay in their backends": {
+     "causes": 11,
+     "examined": 813,
+     "findings": 6
+    },
+    "the package imports no test": {
+     "causes": 36,
+     "examined": 909,
+     "findings": 0
+    }
+   },
+   "fastapi": {
+    "a type ignore says why": {
+     "examined": 53,
+     "findings": 53
+    },
+    "every variable hinted, Any refused": {
+     "examined": 536,
+     "findings": 63
+    },
+    "no Any, argv or warning": {
+     "examined": 15382,
+     "findings": 589
+    },
+    "no environment read": {
+     "examined": 15382,
+     "findings": 1
+    },
+    "no environment read by a call": {
+     "examined": 3302,
+     "findings": 9
+    },
+    "no import cycle": {
+     "examined": 54,
+     "findings": 67
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 54,
+     "findings": 61
+    },
+    "no name of seven parts": {
+     "examined": 15382,
+     "findings": 0
+    },
+    "no print, open or eval": {
+     "examined": 3302,
+     "findings": 1
+    },
+    "no silent broad handler": {
+     "examined": 13,
+     "findings": 0
+    },
+    "no silent handler": {
+     "examined": 43,
+     "findings": 12
+    },
+    "nothing beside it imports fastapi/requests.py": {
+     "causes": 9,
+     "examined": 54,
+     "findings": 1
+    },
+    "nothing third-party but its own": {
+     "causes": 1,
+     "examined": 5,
+     "findings": 11
+    },
+    "of the calls that read a variable or print, none prints": {
+     "examined": 10,
+     "findings": 1
+    },
+    "public fields hinted": {
+     "examined": 331,
+     "findings": 6
+    },
+    "the package imports no example": {
+     "causes": 9,
+     "examined": 54,
+     "findings": 0
+    }
+   },
+   "langchain/core": {
+    "a type ignore says why": {
+     "examined": 259,
+     "findings": 251
+    },
+    "abstract methods hinted": {
+     "examined": 71,
+     "findings": 0
+    },
+    "deprecated functions hinted": {
+     "causes": 1,
+     "examined": 13,
+     "findings": 0
+    },
+    "every variable hinted, Any refused": {
+     "examined": 1073,
+     "findings": 258
+    },
+    "no Any, argv or warning": {
+     "causes": 1,
+     "examined": 47246,
+     "findings": 2166
+    },
+    "no environment read": {
+     "causes": 1,
+     "examined": 47246,
+     "findings": 15
+    },
+    "no environment read by a call": {
+     "examined": 11255,
+     "findings": 7
+    },
+    "no import cycle": {
+     "examined": 188,
+     "findings": 202
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 188,
+     "findings": 0
+    },
+    "no name of seven parts": {
+     "causes": 1,
+     "examined": 47246,
+     "findings": 0
+    },
+    "no partner imported": {
+     "causes": 14,
+     "examined": 188,
+     "findings": 21
+    },
+    "no print, open or eval": {
+     "examined": 11255,
+     "findings": 26
+    },
+    "no silent broad handler": {
+     "examined": 86,
+     "findings": 14
+    },
+    "no silent handler": {
+     "examined": 249,
+     "findings": 89
+    },
+    "nothing beside it imports langchain_core/document_loaders/langsmith.py": {
+     "causes": 5,
+     "examined": 4,
+     "findings": 1
+    },
+    "nothing beside it imports langchain_core/output_parsers/pydantic.py": {
+     "causes": 31,
+     "examined": 12,
+     "findings": 1
+    },
+    "nothing beside it imports langchain_core/utils/pydantic.py": {
+     "causes": 10,
+     "examined": 21,
+     "findings": 3
+    },
+    "of the calls that read a variable or print, none prints": {
+     "examined": 33,
+     "findings": 26
+    },
+    "public fields hinted": {
+     "examined": 701,
+     "findings": 38
+    }
+   },
+   "pydantic": {
+    "a type ignore says why": {
+     "examined": 323,
+     "findings": 312
+    },
+    "every variable hinted, Any refused": {
+     "examined": 1534,
+     "findings": 628
+    },
+    "hints": {
+     "examined": 1908,
+     "findings": 57
+    },
+    "hints, Any refused": {
+     "examined": 1908,
+     "findings": 586
+    },
+    "hints, __init__'s return ignored": {
+     "examined": 1908,
+     "findings": 31
+    },
+    "hints, public functions": {
+     "examined": 1361,
+     "findings": 44
+    },
+    "hints, public functions, the three options": {
+     "examined": 1361,
+     "findings": 339
+    },
+    "hints, star args ignored": {
+     "examined": 1908,
+     "findings": 54
+    },
+    "no Any, argv or warning": {
+     "examined": 38821,
+     "findings": 1809
+    },
+    "no environment read": {
+     "examined": 38821,
+     "findings": 6
+    },
+    "no environment read by a call": {
+     "examined": 8721,
+     "findings": 3
+    },
+    "no hints in the tests": {
+     "examined": 4652,
+     "findings": 2230
+    },
+    "no import cycle": {
+     "examined": 106,
+     "findings": 545
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 106,
+     "findings": 2
+    },
+    "no name of seven parts": {
+     "examined": 38821,
+     "findings": 0
+    },
+    "no print, open or eval": {
+     "examined": 8721,
+     "findings": 5
+    },
+    "no silent broad handler": {
+     "causes": 3,
+     "examined": 8,
+     "findings": 1
+    },
+    "no silent handler": {
+     "examined": 269,
+     "findings": 87
+    },
+    "nothing beside it imports pydantic/v1/annotated_types.py": {
+     "causes": 104,
+     "examined": 26,
+     "findings": 4
+    },
+    "of the calls that read a variable or print, none prints": {
+     "examined": 5,
+     "findings": 2
+    },
+    "only the package and what it installs": {
+     "causes": 199,
+     "examined": 106,
+     "findings": 2
+    },
+    "public fields hinted": {
+     "examined": 758,
+     "findings": 192
+    },
+    "pydantic-core has one reader": {
+     "causes": 138,
+     "examined": 76,
+     "findings": 63
+    },
+    "the package imports no test": {
+     "causes": 200,
+     "examined": 106,
+     "findings": 0
+    }
+   }
+  },
+  "3.15": {
+   "attrs": {
+    "a type ignore says why": {
+     "examined": 0,
+     "findings": 0
+    },
+    "every variable hinted, Any refused": {
+     "examined": 90,
+     "findings": 63
+    },
+    "no Any, argv or warning": {
+     "examined": 3343,
+     "findings": 5
+    },
+    "no environment read": {
+     "examined": 3343,
+     "findings": 0
+    },
+    "no environment read by a call": {
+     "examined": 816,
+     "findings": 0
+    },
+    "no import cycle": {
+     "examined": 19,
+     "findings": 2
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 19,
+     "findings": 0
+    },
+    "no name of seven parts": {
+     "examined": 3343,
+     "findings": 0
+    },
+    "no print, open or eval": {
+     "examined": 816,
+     "findings": 1
+    },
+    "no silent broad handler": {
+     "examined": 1,
+     "findings": 1
+    },
+    "no silent handler": {
+     "examined": 14,
+     "findings": 9
+    },
+    "of the calls that read a variable or print, none prints": {
+     "examined": 0,
+     "findings": 0
+    },
+    "only the standard library and itself": {
+     "examined": 19,
+     "findings": 0
+    },
+    "public fields hinted": {
+     "examined": 15,
+     "findings": 4
+    }
+   },
+   "django": {
+    "a type ignore says why": {
+     "examined": 0,
+     "findings": 0
+    },
+    "cached properties hinted": {
+     "examined": 281,
+     "findings": 281
+    },
+    "every variable hinted, Any refused": {
+     "examined": 5530,
+     "findings": 5289
+    },
+    "hints": {
+     "examined": 9622,
+     "findings": 9622
+    },
+    "no Any, argv or warning": {
+     "causes": 8,
+     "examined": 115507,
+     "findings": 80
+    },
+    "no environment read": {
+     "causes": 8,
+     "examined": 115507,
+     "findings": 36
+    },
+    "no environment read by a call": {
+     "causes": 1,
+     "examined": 38674,
+     "findings": 20
+    },
+    "no import cycle": {
+     "causes": 5,
+     "examined": 909,
+     "findings": 1821
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 909,
+     "findings": 530
+    },
+    "no name of seven parts": {
+     "causes": 8,
+     "examined": 115507,
+     "findings": 0
+    },
+    "no print, open or eval": {
+     "causes": 1,
+     "examined": 38674,
+     "findings": 64
+    },
+    "no raw query": {
+     "causes": 2,
+     "examined": 38674,
+     "findings": 0
+    },
+    "no silent broad handler": {
+     "examined": 128,
+     "findings": 16
+    },
+    "no silent handler": {
+     "examined": 1260,
+     "findings": 543
+    },
+    "no user read by name": {
+     "causes": 8,
+     "examined": 115507,
+     "findings": 0
+    },
+    "nothing beside it imports django/contrib/gis/geoip2.py": {
+     "causes": 2,
+     "examined": 128,
+     "findings": 0
+    },
+    "nothing beside it imports django/contrib/sites/requests.py": {
+     "examined": 13,
+     "findings": 1
+    },
+    "nothing beside it imports django/core/cache/backends/redis.py": {
+     "examined": 8,
+     "findings": 0
+    },
+    "nothing beside it imports django/template/backends/jinja2.py": {
+     "examined": 6,
+     "findings": 0
+    },
+    "nothing beside it imports django/test/selenium.py": {
+     "causes": 1,
+     "examined": 8,
+     "findings": 0
+    },
+    "of the calls that read a variable or print, none prints": {
+     "causes": 1,
+     "examined": 44,
+     "findings": 24
+    },
+    "public async methods hinted": {
+     "examined": 181,
+     "findings": 181
+    },
+    "public fields hinted": {
+     "examined": 3184,
+     "findings": 3064
+    },
+    "the drivers stay in their backends": {
+     "causes": 10,
+     "examined": 813,
+     "findings": 6
+    },
+    "the package imports no test": {
+     "causes": 35,
+     "examined": 909,
+     "findings": 0
+    }
+   },
+   "fastapi": {
+    "a type ignore says why": {
+     "examined": 53,
+     "findings": 53
+    },
+    "every variable hinted, Any refused": {
+     "examined": 536,
+     "findings": 63
+    },
+    "no Any, argv or warning": {
+     "causes": 34,
+     "examined": 15382,
+     "findings": 589
+    },
+    "no environment read": {
+     "causes": 34,
+     "examined": 15382,
+     "findings": 1
+    },
+    "no environment read by a call": {
+     "causes": 23,
+     "examined": 3302,
+     "findings": 9
+    },
+    "no import cycle": {
+     "examined": 54,
+     "findings": 67
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 54,
+     "findings": 61
+    },
+    "no name of seven parts": {
+     "causes": 34,
+     "examined": 15382,
+     "findings": 0
+    },
+    "no print, open or eval": {
+     "causes": 23,
+     "examined": 3302,
+     "findings": 1
+    },
+    "no silent broad handler": {
+     "examined": 13,
+     "findings": 0
+    },
+    "no silent handler": {
+     "examined": 43,
+     "findings": 12
+    },
+    "nothing third-party but its own": {
+     "causes": 13,
+     "examined": 5,
+     "findings": 0
+    },
+    "of the calls that read a variable or print, none prints": {
+     "causes": 23,
+     "examined": 10,
+     "findings": 1
+    },
+    "public fields hinted": {
+     "examined": 331,
+     "findings": 6
+    },
+    "the package imports no example": {
+     "causes": 303,
+     "examined": 54,
+     "findings": 0
+    }
+   },
+   "langchain/core": {
+    "a type ignore says why": {
+     "examined": 259,
+     "findings": 251
+    },
+    "abstract methods hinted": {
+     "causes": 22,
+     "examined": 71,
+     "findings": 0
+    },
+    "deprecated functions hinted": {
+     "causes": 24,
+     "examined": 13,
+     "findings": 0
+    },
+    "every variable hinted, Any refused": {
+     "examined": 1073,
+     "findings": 258
+    },
+    "no Any, argv or warning": {
+     "causes": 472,
+     "examined": 47246,
+     "findings": 2166
+    },
+    "no environment read": {
+     "causes": 472,
+     "examined": 47246,
+     "findings": 15
+    },
+    "no environment read by a call": {
+     "causes": 162,
+     "examined": 11255,
+     "findings": 7
+    },
+    "no import cycle": {
+     "examined": 188,
+     "findings": 202
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 188,
+     "findings": 0
+    },
+    "no name of seven parts": {
+     "causes": 472,
+     "examined": 47246,
+     "findings": 0
+    },
+    "no partner imported": {
+     "causes": 330,
+     "examined": 188,
+     "findings": 21
+    },
+    "no print, open or eval": {
+     "causes": 162,
+     "examined": 11255,
+     "findings": 26
+    },
+    "no silent broad handler": {
+     "examined": 86,
+     "findings": 14
+    },
+    "no silent handler": {
+     "examined": 249,
+     "findings": 89
+    },
+    "of the calls that read a variable or print, none prints": {
+     "causes": 162,
+     "examined": 33,
+     "findings": 26
+    },
+    "public fields hinted": {
+     "examined": 701,
+     "findings": 38
+    }
+   },
+   "pydantic": {
+    "a type ignore says why": {
+     "examined": 323,
+     "findings": 312
+    },
+    "every variable hinted, Any refused": {
+     "examined": 1534,
+     "findings": 628
+    },
+    "hints": {
+     "examined": 1908,
+     "findings": 57
+    },
+    "hints, Any refused": {
+     "examined": 1908,
+     "findings": 586
+    },
+    "hints, __init__'s return ignored": {
+     "examined": 1908,
+     "findings": 31
+    },
+    "hints, public functions": {
+     "examined": 1361,
+     "findings": 44
+    },
+    "hints, public functions, the three options": {
+     "examined": 1361,
+     "findings": 339
+    },
+    "hints, star args ignored": {
+     "examined": 1908,
+     "findings": 54
+    },
+    "no Any, argv or warning": {
+     "examined": 38821,
+     "findings": 1809
+    },
+    "no environment read": {
+     "examined": 38821,
+     "findings": 6
+    },
+    "no environment read by a call": {
+     "examined": 8721,
+     "findings": 3
+    },
+    "no hints in the tests": {
+     "examined": 4652,
+     "findings": 2230
+    },
+    "no import cycle": {
+     "examined": 106,
+     "findings": 545
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 106,
+     "findings": 2
+    },
+    "no name of seven parts": {
+     "examined": 38821,
+     "findings": 0
+    },
+    "no print, open or eval": {
+     "examined": 8721,
+     "findings": 5
+    },
+    "no silent broad handler": {
+     "causes": 3,
+     "examined": 8,
+     "findings": 1
+    },
+    "no silent handler": {
+     "examined": 269,
+     "findings": 87
+    },
+    "nothing beside it imports pydantic/v1/annotated_types.py": {
+     "causes": 101,
+     "examined": 26,
+     "findings": 4
+    },
+    "of the calls that read a variable or print, none prints": {
+     "examined": 5,
+     "findings": 2
+    },
+    "only the package and what it installs": {
+     "causes": 194,
+     "examined": 106,
+     "findings": 2
+    },
+    "public fields hinted": {
+     "examined": 758,
+     "findings": 192
+    },
+    "pydantic-core has one reader": {
+     "causes": 135,
+     "examined": 76,
+     "findings": 63
+    },
+    "the package imports no test": {
+     "causes": 195,
+     "examined": 106,
+     "findings": 0
+    }
+   }
+  }
+ }
+}

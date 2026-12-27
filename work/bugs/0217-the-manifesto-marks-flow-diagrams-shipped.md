@@ -4,6 +4,8 @@
 
 - **State:** Draft — measured, and the finding nearly evaporated: it was established by
   [proposal 006](../proposals/006-mermaid-beyond-classdiagram.md)'s review and then omitted from all six records that review produced.
+- **Severity:** High — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · review of [proposal 006](../proposals/006-mermaid-beyond-classdiagram.md) (from the board's row, 2026-12-23)
 - **Deferred:** none
 - **Found:** 2026-08-22, review of [proposal 006](../proposals/006-mermaid-beyond-classdiagram.md). Filed only after three reviewers each
   named its absence — which is the reason it is worth saying out loud that a finding whose

@@ -1,0 +1,9 @@
+[project]
+name = "flitsrc"
+version = "0.1.0"
+description = "x"
+requires-python = ">=3.12"
+
+[build-system]
+requires = ["flit_core>=3.12,<4"]
+build-backend = "flit_core.buildapi"

@@ -10,6 +10,7 @@
 //! eess-md's corpus internals hold (`readCorpusFile`: a text corpus's own map, else the disk), so a
 //! link into a file the corpus did not load is read where eess-md reads it.
 use crate::num::usize_of;
+use eess_kernel::words::Words;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -1592,7 +1593,7 @@ impl LinkRule {
                 })
                 .sum()
         };
-        crate::corpus_rule::scope_diagnosis(c, &self.lifts(), before, "links")
+        crate::corpus_rule::scope_diagnosis(c, &self.lifts(), before, "links", &self.t.words)
     }
 
     /// One condition on the selected links; `(host, failed)`: the host a hand-written condition
@@ -1830,7 +1831,7 @@ impl LinkRule {
             .map(|(d, l)| resolve::Item { doc: *d, link: l })
             .collect();
         let counts: Vec<usize> = c.links.iter().map(|x| x.links.len()).collect();
-        let (_, found) = r.evaluate(&c.docs, &counts, &items, o);
+        let (_, found) = r.evaluate(&c.docs, &counts, &items, o, &self.t.words);
         found
             .into_iter()
             .map(|f| {
@@ -1907,7 +1908,9 @@ impl LinkRule {
                 continue;
             }
             let (named, message, suggestion) =
-                linked_back_reason(&t, &l.url, source, |path| c.frozen[c.by_rel[path]]);
+                linked_back_reason(&t, &l.url, source, &ctx.words, |path| {
+                    c.frozen[c.by_rel[path]]
+                });
             let line = l.definition.as_ref().map_or(l.line, |def| def.1);
             let message = format!(
                 "{message}{}",
@@ -1993,6 +1996,7 @@ pub(crate) fn linked_back_reason(
     target: &Target,
     url: &str,
     source: &str,
+    words: &Words,
     frozen: impl Fn(&str) -> bool,
 ) -> (String, String, String) {
     match target {
@@ -2002,7 +2006,9 @@ pub(crate) fn linked_back_reason(
                     path.clone(),
                     format!("{path} is frozen and cannot answer"),
                     format!(
-                        "add .haveLiveTargets() to the rule, passing it the options you pass beLinkedBack(), or remove {path} from the declaration"
+                        "add .{}() to the rule, passing it the options you pass {}(), or remove {path} from the declaration",
+                        words.step("haveLiveTargets"),
+                        words.step("beLinkedBack")
                     ),
                 )
             } else {
