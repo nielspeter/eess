@@ -75,7 +75,7 @@ where no other call gave it a value. The review of pull request #470 found the f
 order of the statements. Both are gone.
 
 Measured over the 314 projects with seven rules: 776 names of the corpus are given such a call with a written name, in 56
-projects. CORPUS
+projects. Against the base, 149 places gained by file, line and message, each a cause and none a finding (the rules ask for `os.getenv`, `os.environ` and the like, which none of these modules is), in 14 projects; nothing lost; no rule of any project changes between pass, cause and finding. Twelve read: each is a name taken from a module that the call names and that is not found here, where the project bears its name or holds its package: what the import statement says there too.
 
 ## Verification
 

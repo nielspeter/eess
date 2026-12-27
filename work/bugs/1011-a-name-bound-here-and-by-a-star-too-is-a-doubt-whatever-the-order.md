@@ -44,6 +44,11 @@ Rule `not_call("os.getenv")` over `a.py`, which starts `from m import *`; `m` bi
 T20, T21 and T29 beside them.) A second `*` import, of a module that is read and binds the name, after one of a module that is not
 read, is a doubt too, though Python settles it for the second (T13).
 
+The same holds for a name that an import binds and an assignment gives something else, with no `*` at all: `import m as k`, then
+`k = None`, then `k.fetch("X")` is the finding, though Python has `None` there; and a name given what a call that imports by name
+returns says the same, for it takes the import's path ([bug 1009](./fixed/1009-what-a-call-that-imports-by-name-returns-is-not-followed.md);
+the review of pull request #470, its rows B3, B7 and B2). A false red of the same kind: the order of the statements is not read.
+
 ## Root cause
 
 `of_a_read` (`native/crates/eess-py-native/src/names/ways.rs`) adds what the `*` imports give beside the file's own binding, for

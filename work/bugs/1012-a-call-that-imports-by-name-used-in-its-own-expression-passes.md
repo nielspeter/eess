@@ -46,7 +46,7 @@ has it for the import; what is taken of it is not joined to it.
 What is taken of a call that imports a module by a name written out is a name of that module: `__import__("os").system` is
 `os.system`, as `k.system` is after `k = __import__("os")`. It needs a fact for such a call or read (the inner call, and the names
 taken of it) from the engine's parse and from CPython's `ast` in the oracle, and the question which function the inner callee is,
-asked as bug 1009's fix asks it. It starts as a measurement: the count over the corpus of the places, what the reading finds
+asked as the fix of [bug 1009](./fixed/1009-what-a-call-that-imports-by-name-returns-is-not-followed.md) asks it. It starts as a measurement: the count over the corpus of the places, what the reading finds
 there, and whether any project goes from green to red for a doubt.
 
 ## Verification
