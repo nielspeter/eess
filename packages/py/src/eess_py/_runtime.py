@@ -49,7 +49,8 @@ class DeclarationContradicted(UserWarning):
 
 class Receipt(eess.Receipt):
     """What `.violations()` returns, and beside it what only a project's read says: the folders the walk left out
-    (`left_out`), what the caller declared of its tests' runs (`declared`, `project(runs=…)`), where it did, and all that
+    (`left_out`, each `{"path", "reason"}` with `"files"`, how many Python files it holds, or, of a folder that holds more
+    entries than are read to count them, `"moreThan"`, that number of entries), what the caller declared of its tests' runs (`declared`, `project(runs=…)`), where it did, and all that
     the verdict rests on (`notes`), each `{"text", "warns"}` as `eess check --format json` writes it, `warns` where it may
     be wrong."""
 

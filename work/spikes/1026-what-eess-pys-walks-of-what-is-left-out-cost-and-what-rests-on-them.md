@@ -110,6 +110,79 @@ own. If the sabotage shows that a verdict does rest on one, B is wrong for that 
 that stopped answers "not every file was read" and "not all of it could be read", the uncertain side, which is what a folder
 that cannot be read answers today. Their pull request shows by sabotage what turns on those answers before it caps anything.
 
+## The sabotage of walks 2 and 3 (added 2026-12-26)
+
+Each walk broken to find nothing, then eess-py's unit tests, its recorded rule cases against the reference evaluator and
+its verdicts written by hand, on `eess-py` cf772243 with the kernel's budget beside it.
+
+| broken to find nothing      | recorded cases that differ | what differs                                                                                                               | verdicts that move |
+| --------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| the count (walk 2)          | 1,980 of 5,728             | the number in `leftOut`, in all 1,980; in 4 of them also the words of the kernel's finding of a source that loaded nothing | none               |
+| the dead-glob walk (walk 3) | 24                         | the words of a dead glob's finding (12) and of a target that names no file (12)                                            | none               |
+
+Of the 3,732 verdicts written by hand, 280 differ under the first, each in a count only: none in whether the rule is red or
+by what kind of finding. So on `eess-py` as it is, no verdict rests on either walk, as read.
+
+**That does not hold once `not_exist()` is in.** The same break of walk 3 on the branch that brings it
+(`eess-py-conditions` at 9f5814a0, in review) moves four recorded verdicts from red to green: the case "an absence over a
+glob of what the walk leaves out", under each of the four Pythons. There a dead glob is at fault, and the rule of absence
+red, where the glob matches Python in a folder left out; with the walk finding nothing the glob reads as a name of what is
+not there, which is what the rule asserts. A walk that stopped at a cap before its match would answer the same: a pass by
+running out, which clause 1 of the ADR forbids. So design B is wrong for walk 3 as decided, from the day that branch
+merges; it stands for walk 2.
+
+**Decided for walk 3** (the coordinator, 2026-12-26, on the table above): clause 1 of the ADR holds for this walk, because
+a verdict does rest on it.
+
+1. It is bounded by the question first: a folder left out is walked only where the glob could match under it
+   (`globs::may_match_under`), so a glob of the project's own folders never walks a venv or `node_modules`.
+2. It stops at its first match.
+3. A walk that gives up before any match answers the uncertain side, by the route a selector at fault already takes: the
+   glob is at fault, and says that it may match files in a folder that was not read past the cap. A rule of absence is then
+   red, never green by running out. It is not a finding of a fixed identity: after step 1 the failure is that rule's own,
+   and its remedy, narrowing the glob, is one the author can take.
+
+Owed where it is built: the case of absence red where the walk gives up (a fixture with a folder left out past the cap),
+the four verdicts of the table's third row unchanged, and a sabotage row that takes the uncertain answer out and turns
+that test from green to red.
+
+## As built (added 2026-12-26)
+
+- **Two bounds, not one cap.** The count is read up to 100,000 entries of a folder left out: about a quarter of a second
+  and 18 MB by the measurement above, which counts nearly every venv and stops at a tree of generated output. The
+  dead-glob walk is read up to 500,000, eess-ts's budget for its own walk, because a verdict rests on it and a bound that an
+  ordinary venv passes would red an ordinary rule of absence written with a leading `**`.
+- **The walk does not stop at its first match.** Within its bound it counts, as before, so its words and every recorded
+  answer are unchanged; the bound makes it finite. This differs from step 2 as decided, and is said in the plan's entry.
+- **A walk that gave up answers whatever it had found:** the glob is at fault because the folder was not read, even where
+  a match was already seen, so that the answer does not turn on the order a folder is listed in.
+
+## What its review found (added 2026-12-27)
+
+The question that bounds the dead-glob walk, whether the glob could match under the folder, was answered by a reading
+of the glob's text that was narrower than the glob's reader: a `**` joined to a dot crosses folders (`**.gen.py`), the
+reading took it for a name, the walk was skipped, and a rule of absence that was red went green. A bound by the question
+is only as sound as the question's answer, so that answer is now held against the reader by a test, in the engine and in
+the reference evaluator, and a name that holds `**` is taken to reach anywhere.
+
+A second look found the same mistake in another place (an escaped `/`, a class that holds one), and the gate was
+narrowed to the globs it can read as the reader does: names of letters, `*` and `?` parted by `/`. That was its limit: with
+one more miss it was to be taken out.
+
+**The gate was tried and taken out (2026-12-27).** A third look found the miss: a `|` that no group holds
+(`legacy/**|app/**`), which the reader takes as "this glob or that one" and the gate read as part of a name. Step 1 of
+the decision above is therefore not built: every dead glob walks every folder left out up to its bound, as before this
+work but bounded, and a walk that gives up still answers the uncertain side (step 3). The measured cost is the tables'
+above: 1.2 to 1.7 s for each dead glob beside a folder of 549,680 entries, and nothing measurable beside an ordinary venv
+and `node_modules` (41,505 entries). Past the bound, narrowing the glob no longer clears the finding. A rule about what
+code does has a remedy: select by a glob that matches files eess-py reads, which is not looked for in what is left out,
+and narrow it by a filter that is no path. A rule about a path that must stay gone has none yet, for every `reside_in` is
+diagnosed on its own: it is red for as long as the folder holds that many entries, and the finding says so. What the gate saved, its three
+corrections and how it must be built if it comes back are
+[bug 1055](../bugs/1055-a-dead-glob-walks-every-folder-left-out-whatever-it-names.md). The comparison its tests forced
+also showed that the reference evaluator's glob reader is not the engine's on three shapes, none of them in a recorded
+rule: [bug 1056](../bugs/1056-the-reference-evaluators-glob-reader-differs-from-the-engines-on-three-shapes.md).
+
 ## What the kernel owns, and the order
 
 - The kernel: a `Budget` (what may still be read, counted for each consumer before it is checked) and an `Exhaustion` (what

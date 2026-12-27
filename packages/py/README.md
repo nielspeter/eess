@@ -235,7 +235,9 @@ Under unittest, loop over `rules_of(RULES)` in a test, with a `self.subTest(rule
 
 A rule can pass because the code is right, or because the rule saw little of it. After its summary `eess check` says:
 
-- which folder was read, how many Python files it holds, and what was left out of it;
+- which folder was read, how many Python files it holds, and what was left out of it. A folder left out that holds more
+  than 100,000 entries is not counted, and says so: "left out `web/node_modules` (node_modules, which is not the
+  project's source, more than 100000 entries, not counted)";
 - the environment the rules were judged in, and which of the modules the files import it does not hold. An import of a package
   that is not installed cannot always be judged, so run the rules where all of them are;
 - the rule that looked at least, with how much it looked at: a filter that is too narrow shows here;
