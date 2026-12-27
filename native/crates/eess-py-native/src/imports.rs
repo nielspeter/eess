@@ -525,16 +525,17 @@ impl<'r, 'p> Condition<'r, 'p> {
             |target: &Compared<'_>| matches!(target.asks, Asks::Owner(ModuleOrigin::ThirdParty));
         let other = if files {
             "give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant".to_owned()
-        } else if self.only && self.targets.iter().any(others) {
-            let named = words.called("modulesNamed", &[&first]);
-            format!("allow it by name too ({named}) and declare it missing with .{declare} {WHERE}")
-        } else if *self
+        } else if !*self
             .installed
             .get_or_init(|| self.modules.holds_an_import_installed())
         {
-            format!("declare it missing with .{declare} {WHERE}")
-        } else {
+            // No declaration is offered, in either of its forms, where the environment is what is wrong.
             return said;
+        } else if self.only && self.targets.iter().any(others) {
+            let named = words.called("modulesNamed", &[&first]);
+            format!("allow it by name too ({named}) and declare it missing with .{declare} {WHERE}")
+        } else {
+            format!("declare it missing with .{declare} {WHERE}")
         };
         or_else(&said, &other)
     }

@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "32ad2f17f3a8a13dc1f5b6e3f425ae63049135a36a645b7f3f0f5a85bc6ef950",
-  "fixture": "b4f9e94d487a4094dd29b2f76870542cbf960105eaae9aa18a1e46b534dc4938"
+  "rules.json": "ffc4f9f9cb794f978e840c14ac5c38440dd8a20a9a0fdb2b046973e11c10301d",
+  "fixture": "31790a5a1b1041f95a181be22a895f40badd44dcc78744cd2dc5dac3cea0459f"
  },
  "rules": [
   "an import that nothing holds, the name one of the names forbidden",
@@ -85,6 +85,8 @@
   "a target under a folder that the other of two folders of tests has, declared missing, over the files of the one",
   "a target under a name that a folder with no Python at the root has, and a file of the project bears, declared missing",
   "a target under a package that is found, which only a file in another package would be, declared missing",
+  "an import that nothing holds, in an environment that holds none of what the project imports, the standard library forbidden",
+  "an import that nothing holds, in an environment that holds none of what the project imports, only third-party modules allowed",
   "an import under a name declared missing",
   "an import of the very name declared missing, a dotted one",
   "an import over the name declared missing, which is no import of it",
@@ -119,28 +121,28 @@
  "compared": {
   "3.12": {
    "bound": 20,
-   "raised": 24,
+   "raised": 25,
    "skipped": 2,
    "excused": 0,
    "calls": 3
   },
   "3.13": {
    "bound": 20,
-   "raised": 24,
+   "raised": 25,
    "skipped": 2,
    "excused": 0,
    "calls": 3
   },
   "3.14": {
    "bound": 20,
-   "raised": 24,
+   "raised": 25,
    "skipped": 2,
    "excused": 0,
    "calls": 3
   },
   "3.15": {
    "bound": 20,
-   "raised": 24,
+   "raised": 25,
    "skipped": 2,
    "excused": 0,
    "calls": 3
@@ -2771,6 +2773,50 @@
        "files": 1
       }
      ]
+    },
+    "an import that nothing holds, in an environment that holds none of what the project imports, the standard library forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'uses_mysql24.py' should not import the standard library",
+       "ruleId": null,
+       "file": "bare/uses_mysql24.py",
+       "element": "uses_mysql24",
+       "line": 1,
+       "message": "what `import MySQLdb24` imports is not known: `MySQLdb24` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import that nothing holds, in an environment that holds none of what the project imports, only third-party modules allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'uses_mysql24.py' should only import third-party modules",
+       "ruleId": null,
+       "file": "bare/uses_mysql24.py",
+       "element": "uses_mysql24",
+       "line": 1,
+       "message": "what `import MySQLdb24` imports is not known: `MySQLdb24` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "an import under a name declared missing": {
      "examined": 1,
@@ -6342,6 +6388,50 @@
        "files": 1
       }
      ]
+    },
+    "an import that nothing holds, in an environment that holds none of what the project imports, the standard library forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'uses_mysql24.py' should not import the standard library",
+       "ruleId": null,
+       "file": "bare/uses_mysql24.py",
+       "element": "uses_mysql24",
+       "line": 1,
+       "message": "what `import MySQLdb24` imports is not known: `MySQLdb24` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import that nothing holds, in an environment that holds none of what the project imports, only third-party modules allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'uses_mysql24.py' should only import third-party modules",
+       "ruleId": null,
+       "file": "bare/uses_mysql24.py",
+       "element": "uses_mysql24",
+       "line": 1,
+       "message": "what `import MySQLdb24` imports is not known: `MySQLdb24` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "an import under a name declared missing": {
      "examined": 1,
@@ -9923,6 +10013,50 @@
        "files": 1
       }
      ]
+    },
+    "an import that nothing holds, in an environment that holds none of what the project imports, the standard library forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'uses_mysql24.py' should not import the standard library",
+       "ruleId": null,
+       "file": "bare/uses_mysql24.py",
+       "element": "uses_mysql24",
+       "line": 1,
+       "message": "what `import MySQLdb24` imports is not known: `MySQLdb24` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import that nothing holds, in an environment that holds none of what the project imports, only third-party modules allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'uses_mysql24.py' should only import third-party modules",
+       "ruleId": null,
+       "file": "bare/uses_mysql24.py",
+       "element": "uses_mysql24",
+       "line": 1,
+       "message": "what `import MySQLdb24` imports is not known: `MySQLdb24` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "an import under a name declared missing": {
      "examined": 1,
@@ -13512,6 +13646,50 @@
        "files": 1
       }
      ]
+    },
+    "an import that nothing holds, in an environment that holds none of what the project imports, the standard library forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'uses_mysql24.py' should not import the standard library",
+       "ruleId": null,
+       "file": "bare/uses_mysql24.py",
+       "element": "uses_mysql24",
+       "line": 1,
+       "message": "what `import MySQLdb24` imports is not known: `MySQLdb24` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import that nothing holds, in an environment that holds none of what the project imports, only third-party modules allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'uses_mysql24.py' should only import third-party modules",
+       "ruleId": null,
+       "file": "bare/uses_mysql24.py",
+       "element": "uses_mysql24",
+       "line": 1,
+       "message": "what `import MySQLdb24` imports is not known: `MySQLdb24` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "an import under a name declared missing": {
      "examined": 1,

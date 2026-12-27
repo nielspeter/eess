@@ -2344,11 +2344,12 @@ class Project:
         where = "where no environment that runs these rules has it"
         if files:
             return or_else(said, "give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant")
+        # No declaration is offered, in either of its forms, where the environment is what is wrong.
+        if not self.holds_an_import_installed:
+            return said
         if only and any(kind == "thirdParty" for kind, _ in targets):
             return or_else(said, f"allow it by name too (modulesNamed('{first}')) and declare it missing with .expectMissing('{first}') {where}")
-        if self.holds_an_import_installed:
-            return or_else(said, f"declare it missing with .expectMissing('{first}') {where}")
-        return said
+        return or_else(said, f"declare it missing with .expectMissing('{first}') {where}")
 
     # The names a module reads.
 

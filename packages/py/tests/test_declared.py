@@ -225,8 +225,11 @@ def test_a_cause_of_an_import_that_nothing_holds_says_what_a_declaration_would_d
 
 
 def test_no_declaration_is_offered_where_the_environment_holds_none_of_what_the_project_imports(at: Write) -> None:
-    (cause,) = [each for each in not_subprocess(at(APP)).violations() if each.line == 1]
-    assert (cause.suggestion or "").startswith(INSTALL + ". "), cause.suggestion
+    """In neither of its forms: under `only_import(third_party())` it would be offered beside allowing the name."""
+    p = at(APP)
+    for rule in (not_subprocess(p), getattr(domain(p), "only_import")(third_party())):
+        (cause,) = [each for each in rule.violations() if each.line == 1]
+        assert (cause.suggestion or "").startswith(INSTALL + ". "), cause.suggestion
 
 
 def test_a_declared_target_that_nothing_bears_is_a_guard_still(at: Write) -> None:
