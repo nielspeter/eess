@@ -47,18 +47,18 @@ RULES = [
         because="it holds two dialects to each other, so those are installed with it, and nothing else is (ADR-027, plan 0089)",
         suggestion="write it with the standard library, or name the dialect it binds among its dependencies and here",
     ),
-    modules(crossvalidate).that().reside_in("src/eess_crossvalidate/**")
-    .should().not_import(modules_named("eess_md._runtime", "eess_md._steps", "eess_md._builder"))
-    .rule(
-        id="py/eess-crossvalidate-reads-eess-md-by-its-doors",
-        because="it asks for a range of eess-md with no upper bound, so a private name that a later eess-md renames breaks every installed eess-crossvalidate (bug 1033)",
-        suggestion="import it from `eess_md` or from `eess_md.internal`, and add it there if it is not",
-    ),
     modules(p).that().reside_in("src/eess_py/**")
     .should().only_import(stdlib(), modules_named("eess", "eess_binding"), files("src/eess_py/**"))
     .rule(
         id="py/stdlib-and-the-binding-only",
         because="eess-py is a development dependency of every project it checks: what it needs, each of them installs",
         suggestion="write it with the standard library, or make it a dependency by a decision (plan 0686)",
+    ),
+    modules(crossvalidate).that().reside_in("src/eess_crossvalidate/**")
+    .should().not_import(modules_named("eess_md._runtime", "eess_md._steps", "eess_md._builder"))
+    .rule(
+        id="py/eess-crossvalidate-reads-eess-md-by-its-doors",
+        because="it asks for a range of eess-md with no upper bound, so a private name that a later eess-md renames breaks every installed eess-crossvalidate (bug 1033)",
+        suggestion="import it from `eess_md` or from `eess_md.internal`, and add it there if it is not",
     ),
 ]

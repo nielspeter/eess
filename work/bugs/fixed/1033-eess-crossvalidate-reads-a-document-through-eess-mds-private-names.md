@@ -38,6 +38,8 @@ that has this door and the `eess` that has `Reader.takes` and `preset(plan=)`. N
 - [x] eess-crossvalidate imports nothing of eess-md whose name begins with an underscore, held by a rule of `arch_rules.py`:
       `py/eess-crossvalidate-reads-eess-md-by-its-doors`, which names eess-md's three private modules (a rule of eess-py names
       modules, not a pattern of names, so a fourth is added to it when eess-md gains one). Red first, on the imports as they were:
-      two findings, `eess_md._runtime` and `eess_md._steps`, at the lines that imported them; green with the door.
+      two findings, `eess_md._runtime` and `eess_md._steps`, at the lines that imported them; green with the door. Held by
+      `test_a_private_module_of_eess_md_imported_by_eess_crossvalidate_fails_it` (`packages/py/tests/test_arch_rules.py`), which
+      plants such an import in a copy and reads the finding.
 
 Deferred: none
