@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-27, for a name that an assignment gives what such a call returns. The call used in its own expression is [bug 1012](../1012-a-call-that-imports-by-name-used-in-its-own-expression-passes.md).
+- **State:** Fixed — 2026-12-27, for a name that an assignment gives what such a call returns. The call used in its own expression is [bug 1012](./1012-a-call-that-imports-by-name-used-in-its-own-expression-passes.md).
 - **Severity:** High by the board's scale: a false pass on source as written. A forbidden call is not found, and nothing says that the rule could not judge it.
 - **Origin:** self-found · the review of pull request #466 (its case W24). It is older than that change.
 - **Reported:** 2026-12-26
@@ -66,8 +66,8 @@ turn on each other (`a = b.import_module("m")`, `b = a.import_module("m")`) are 
 
 **Not followed, pinned by tests and by the listed limits of the `calls` set, which Python runs:** a module that a function returns
 or that a list holds (the stated limit of `docs/python.md`), and a relative name whose package is computed, of which the rules of
-imports say "not known". **Not followed yet:** the call used in its own expression (`__import__("os").system()`), which is
-[bug 1012](../1012-a-call-that-imports-by-name-used-in-its-own-expression-passes.md), a false pass that is next.
+imports say "not known". **Not followed by this fix:** the call used in its own expression (`__import__("os").system()`), which is
+[bug 1012](./1012-a-call-that-imports-by-name-used-in-its-own-expression-passes.md), a false pass that is next.
 
 The first form of this fix took only calls whose callee's last name is `import_module` or `__import__`, and followed a name only
 where no other call gave it a value. The review of pull request #470 found the function under another name silent
@@ -81,7 +81,7 @@ projects. Against the base, 149 places gained by file, line and message, each a 
 
 - [x] The count over the 314 projects of the corpus, with twelve places read: above.
 - [x] Red first, through `.check()`: `packages/py/tests/test_held_module.py`, the review's five forms among them (four a finding
-      or a cause, the one-line form pinned as [bug 1012](../1012-a-call-that-imports-by-name-used-in-its-own-expression-passes.md)).
+      or a cause, the one-line form pinned as [bug 1012](./1012-a-call-that-imports-by-name-used-in-its-own-expression-passes.md)).
 - [x] By Python's own run: `calls`, `runs/held.py` and `runs/takes_held.py`, where the recorder has Python run each call and read
       and compares what it is with what the evaluator names; the two limits are listed there and nothing else is missed.
 - [x] The facts by CPython: `py-facts`, `inputs/held_calls.py`, on Python 3.12 to 3.15.

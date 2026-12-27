@@ -4903,13 +4903,15 @@ calls, made, monitoring = {}, set(), sys.monitoring
 def on_call(code, offset, called, first):
     if not code.co_filename.startswith(root):
         return
-    for at, (line, _, col, _) in enumerate(code.co_positions()):
+    # By where the call ends too: of two that start at one place (`__import__("os").getenv("X")` and its `__import__("os")`),
+    # each is its own.
+    for at, (line, end_line, col, end_col) in enumerate(code.co_positions()):
         if at == offset // 2:
-            made.add((code.co_filename, line, col))
+            made.add((code.co_filename, line, col, end_line, end_col))
             # A method is called by its function, with what it is of first.
             for key in {told(called), (id(called), id(first))}:
                 for name in targets.get(key, ()):
-                    calls.setdefault((code.co_filename, line, col), set()).add(name)
+                    calls.setdefault((code.co_filename, line, col, end_line, end_col), set()).add(name)
 
 
 monitoring.use_tool_id(1, "eess")
@@ -4921,14 +4923,18 @@ forget()
 reads, seen = {}, set()
 
 
-def probe(path, line, col, value):
-    seen.add((path, line, col))
+def probe(path, line, col, end_line, end_col, value):
+    seen.add((path, line, col, end_line, end_col))
     for name in targets.get(told(value), ()):
-        reads.setdefault((path, line, col), set()).add(name)
+        reads.setdefault((path, line, col, end_line, end_col), set()).add(name)
     return value
 
 
 builtins.__eess_read__ = probe
+
+
+def dotted(expr):
+    return isinstance(expr, ast.Name) or isinstance(expr, ast.Attribute) and dotted(expr.value)
 
 
 class Probes(ast.NodeTransformer):
@@ -4936,16 +4942,21 @@ class Probes(ast.NodeTransformer):
         self.path = path
 
     def read(self, node, at):
+        if isinstance(node, ast.Call):
+            # What something is taken of in the call's own expression: the call is no read, and what it holds is read as ever.
+            return self.generic_visit(node)
         if isinstance(node, ast.Attribute):
             node.value = self.read(node.value, at)
-        where = [ast.Constant(self.path), ast.Constant(at.lineno), ast.Constant(at.col_offset)]
+        where = [ast.Constant(self.path), ast.Constant(at.lineno), ast.Constant(at.col_offset), ast.Constant(at.end_lineno), ast.Constant(at.end_col_offset)]
         return ast.copy_location(ast.Call(ast.Name("__eess_read__", ast.Load()), [*where, node], []), node)
 
     def visit(self, node):
         chain = node
         while isinstance(chain, ast.Attribute):
             chain = chain.value
-        if isinstance(node, (ast.Name, ast.Attribute)) and isinstance(node.ctx, ast.Load) and isinstance(chain, ast.Name):
+        # A dotted name, or what is taken of a call of one in the call's own expression.
+        named = isinstance(chain, ast.Name) or isinstance(chain, ast.Call) and chain is not node and dotted(chain.func)
+        if isinstance(node, (ast.Name, ast.Attribute)) and isinstance(node.ctx, ast.Load) and named:
             return self.read(node, node)
         # An annotation is compiled where its own rules say, and a pattern holds names and no expression.
         return node if isinstance(node, ast.pattern) else self.generic_visit(node)
@@ -4965,6 +4976,29 @@ print("\n" + repr({"calls": sorted((at, sorted(names)) for at, names in calls.it
 """
 
 
+def ends_of(path: str, calls: bool) -> dict:
+    """Where each call of a file ends, or each read of a dotted name and of what is taken of a call, by where it starts: the one
+    around first, as the facts have them."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        tree = ast.parse(pathlib.Path(path).read_bytes())
+    ends, within = collections.defaultdict(list), {id(node.value) for node in ast.walk(tree) if isinstance(node, ast.Attribute)}
+
+    def dotted(expr) -> bool:
+        return isinstance(expr, ast.Name) or isinstance(expr, ast.Attribute) and dotted(expr.value)
+
+    for node in ast.walk(tree):
+        chain = node
+        while isinstance(chain, ast.Attribute):
+            chain = chain.value
+        # A read is the whole of its chain, never a part of it.
+        read = (isinstance(node, (ast.Name, ast.Attribute)) and isinstance(node.ctx, ast.Load) and id(node) not in within and
+                (isinstance(chain, ast.Name) or isinstance(chain, ast.Call) and chain is not node and dotted(chain.func)))
+        if isinstance(node, ast.Call) if calls else read:
+            ends[node.lineno, node.col_offset].append((node.end_lineno, node.end_col_offset))
+    return {at: sorted(each, reverse=True) for at, each in ends.items()}
+
+
 def ran_as_named(python: str, fixture: pathlib.Path, runs: dict, environment: dict, facts: dict) -> collections.Counter:
     """Runs a project of the fixture, and stops the recording where what it called or read is not what this evaluator
     says: a call or a read of what is asked for that it does not find, nor says is not known; and one it finds that is of
@@ -4981,8 +5015,19 @@ def ran_as_named(python: str, fixture: pathlib.Path, runs: dict, environment: di
     for kind, ran, done, whole in (("calls", dict(answer["calls"]), set(answer["made"]), False), ("references", dict(answer["reads"]), set(answer["seen"]), True)):
         for path, read in kept.items():
             own, _ = module_name(pathlib.Path(path), roots)
+            # Where each ends, by where it starts: of those that start at one place, the facts have the one around first.
+            ends, met = ends_of(path, kind == "calls"), collections.Counter()
             for each in read[kind]:
-                at = path, each["line"], each["col"]
+                here = ends.get((each["line"], each["col"]), [])
+                same = [other for other in read[kind] if (other["line"], other["col"]) == (each["line"], each["col"])]
+                end = here[met[each["line"], each["col"]]] if len(here) == len(same) else None
+                met[each["line"], each["col"]] += 1
+                if end is None:
+                    # A decorator's call has no place of its own in the source: asked as before, by where it starts.
+                    started = lambda where: where[:3] == (path, each["line"], each["col"])  # noqa: E731
+                    ran_here = {name for where, names in ran.items() if started(where) for name in names}
+                    ran, done = {**ran, (path, each["line"], each["col"]): ran_here}, done | ({(path, each["line"], each["col"])} if any(map(started, done)) else set())
+                at = (path, each["line"], each["col"], *end) if end else (path, each["line"], each["col"])
                 if not each["parts"]:
                     continue
                 for name in names:

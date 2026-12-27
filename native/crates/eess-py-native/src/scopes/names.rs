@@ -163,6 +163,10 @@ pub struct Resolution {
     pub held_alone: bool,
     #[serde(skip)]
     pub(crate) held_at: Vec<TextSize>,
+    /// Whether the call written there is the one that something is taken of in its own expression: of the calls that start
+    /// at that place (`__import__("os").system("ls")` and its `__import__("os")`), the one within, which is the last.
+    #[serde(skip)]
+    pub(crate) held_within: bool,
 }
 
 /// The resolution of a call or a reference whose first name is at `at` (`parts`: its dotted
@@ -194,6 +198,7 @@ pub(crate) fn resolution(
             held: Vec::new(),
             held_alone: false,
             held_at: Vec::new(),
+            held_within: false,
         };
     };
     let place = bindings
@@ -245,6 +250,7 @@ pub(crate) fn resolution(
         held: Vec::new(),
         held_alone: is_held(&place.assigned) && held_alone(&place.assigned),
         held_at: held_of(&place.assigned),
+        held_within: false,
         import_at: place.imports.clone(),
         alias_at: place
             .assigned

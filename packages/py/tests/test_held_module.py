@@ -1,7 +1,8 @@
 """A name that is given what `importlib.import_module` or `__import__` returns, with the module's name written out, is the module,
 as `import m as k` binds it (bug 1009): `k = importlib.import_module("m")`, then `k.fetch()`, was passed over, whatever `m.fetch`
-is. Which function the call is of is asked as the rules of imports ask it, through `as` and an assignment. What a function returns
-or a list holds is not followed (plan 0686, a limit), and the call used in its own expression is not yet (bug 1012): pinned here."""
+is. Which function the call is of is asked as the rules of imports ask it, through `as` and an assignment. What is taken of
+such a call in the call's own expression is a name of the module too (bug 1012): `__import__("os").system()`. What a function
+returns, a list or an object holds, or a parameter is given is not followed (plan 0686, a limit): pinned here."""
 
 from __future__ import annotations
 
@@ -30,10 +31,23 @@ FOLLOWED = {
     "given another call's value after, as `import m as k` is": ("import importlib\n\nk = importlib.import_module('m')\nk = len('x')\nk.fetch('X')\n", 5),
     "one of two calls writes the name": ("import importlib\n\nname = 'm'\nk = importlib.import_module('m')\nk = importlib.import_module(name)\nk.fetch('X')\n", 6),
 }
+# What is taken of the call in the call's own expression (bug 1012).
+FOLLOWED.update({
+    "taken of `import_module` on its own line": ("import importlib\n\nimportlib.import_module('m').fetch('X')\n", 3),
+    "taken of `__import__` on its own line": ("__import__('os').getenv('X')\n", 1),
+    "taken of the function under another name": ("from importlib import import_module as im\n\nim('m').fetch('X')\n", 3),
+    "taken of the call, given a name, and called": ("import importlib\n\nf = importlib.import_module('m').fetch\nf('X')\n", 4),
+    "taken of `__import__` of a dotted name": ("__import__('os.path').getenv('X')\n", 1),
+    "taken of the call in a function": ("import importlib\n\n\ndef f() -> None:\n    importlib.import_module('m').fetch('X')\n", 5),
+})
 # The same, written as the statement: the name given a call's value and bound by an import, in both orders.
 AS_A_STATEMENT = ["k = len('x')\nimport m as k\n\nk.fetch('X')\n", "import m as k\n\nk = len('x')\nk.fetch('X')\n"]
 NOT_FOLLOWED = {
-    "used on the call's own line": "import importlib\n\nimportlib.import_module('m').fetch('X')\n",
+    "taken of what a function returns": "import importlib\n\n\ndef made() -> object:\n    return importlib.import_module('m')\n\n\nmade().fetch('X')\n",
+    "stored on an object": "import importlib\n\n\nclass Box:\n    held = None\n\n\nBox.held = importlib.import_module('m')\nBox.held.fetch('X')\n",
+    "passed as an argument": "import importlib\n\n\ndef use(given: object) -> None:\n    given.fetch('X')\n\n\nuse(importlib.import_module('m'))\n",
+    "taken of a function of the file's own by that name": "def import_module(name: str) -> object: ...\n\n\nimport_module('m').fetch('X')\n",
+    "taken of a call whose name is computed": "import importlib\n\nname = 'm'\nimportlib.import_module(name).fetch('X')\n",
     "returned by a function": "import importlib\n\n\ndef made() -> object:\n    return importlib.import_module('m')\n\n\nk = made()\nk.fetch('X')\n",
     "stored in a list": "import importlib\n\nbox = [importlib.import_module('m')]\nk = box[0]\nk.fetch('X')\n",
     "a name that is computed": "import importlib\n\nname = 'm'\nk = importlib.import_module(name)\nk.fetch('X')\n",
@@ -95,7 +109,7 @@ def test_the_statement_gives_what_the_call_gives_beside_another_calls_value(tmp_
 
 @pytest.mark.parametrize("form", NOT_FOLLOWED)
 def test_what_is_returned_stored_or_not_written_out_is_not_followed(tmp_path: pathlib.Path, form: str) -> None:
-    """Pinned: none of these is the module to eess-py, and each passes. The first is bug 1012, which is to be built."""
+    """Pinned: none of these is the module to eess-py, and each passes."""
     rule = calls(project(writes(tmp_path, NOT_FOLLOWED[form]))).that().reside_in("a.py").should().not_call("os.getenv")
     assert rule.violations() == []
 

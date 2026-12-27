@@ -1997,6 +1997,11 @@ ROWS = [
     ("held: a name that is the module alone holds no value", WAYS, "            value: told.value && !alone,", "            value: told.value,"),
     ("held: the module stands beside what else the name is given", WAYS, "            followed: true,", "            followed: false,"),
 
+    ("taken: what is taken of a call of a dotted name is a read (bug 1012)", FACTS, "            let dotted = is_dotted(&attribute.value) || taken_of_a_call(expr).is_some();", "            let dotted = is_dotted(&attribute.value);"),
+    ("taken: the call that something is taken of is the one within", FACTS, "            true => resolution.held_at.iter().filter_map(within).collect(),", "            true => resolution.held_at.iter().filter_map(call_at).collect(),"),
+    ("taken: what a call returns is no name that the module or a `*` import gives", FACTS, "            in_a_function: true,\n            opaque: true,", "            in_a_function: false,\n            opaque: true,"),
+    ("taken: of two reads that start at one place a name is given the one around", FACTS, "        let index = places.partition_point(|reference| reference < place);", "        let index = places.partition_point(|reference| reference <= place).saturating_sub(1);"),
+    ("taken: the call is read for what it holds", FACTS, "            if let Some(call) = the_call_under(expr) {\n                self.visit_expr(call);\n            }", "            if let Some(_call) = the_call_under(expr) {}"),
 ]
 
 

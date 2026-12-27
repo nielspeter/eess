@@ -631,13 +631,27 @@ def dotted(expr):
 def loaded_name(expr):
     if isinstance(expr, ast.Name):
         return isinstance(expr.ctx, ast.Load)
-    return isinstance(expr, ast.Attribute) and isinstance(expr.ctx, ast.Load) and dotted(expr.value)
+    return isinstance(expr, ast.Attribute) and isinstance(expr.ctx, ast.Load) and (dotted(expr.value) or taken_of_a_call(expr) is not None)
+
+
+def taken_of_a_call(expr):
+    # The call of a dotted name that `expr` takes something of, in the call's own expression: `__import__("os")` in
+    # `__import__("os").system`, and in `__import__("os").path.join` (bug 1012).
+    while isinstance(expr, ast.Attribute):
+        expr = expr.value
+        if isinstance(expr, ast.Call):
+            return expr if dotted(expr.func) else None
+    return None
 
 
 def dotted_parts(expr):
     if isinstance(expr, ast.Name):
         return [expr.id]
     if isinstance(expr, ast.Attribute):
+        if isinstance(expr.value, ast.Call) and dotted(expr.value.func):
+            # What is taken of a call of a dotted name is a name of what the call returns: the callee's last name and `()`
+            # stand for that, which no scope binds.
+            return [getattr(expr.value.func, "id", getattr(expr.value.func, "attr", "")) + "()", expr.attr]
         inner = dotted_parts(expr.value)
         return None if inner is None else inner + [expr.attr]
     return None
@@ -996,6 +1010,10 @@ class Facts:
         # CPython's lookup of that name (spike 0693).
         scope = "/".join(table.get_name() for table, _ in self.tables)
         out = {"scope": scope, "lookup": None, "bound": None, "qualified": None, "declined": None, "imports": []}
+        if parts and isinstance(first, ast.Call):
+            # What is taken of a call: a name of its own that is given what the call returns and nothing else. No scope binds it,
+            # so it is read as a function's own is.
+            return {**out, "lookup": "fast", "bound": "local", "opaque": True, "value": True, "held": [("within", first)], "held_alone": True}
         if not parts or not isinstance(first, ast.Name):
             return out
         table = self.tables[-1][0]
@@ -1299,8 +1317,10 @@ class Facts:
             self.comprehensions.pop()
             return
         if loaded_name(node):
-            # A dotted name holds nothing else to read.
+            # A dotted name holds nothing else to read; but what is taken of a call holds the call.
             self.reference(node)
+            if taken_of_a_call(node) is not None:
+                self.node(taken_of_a_call(node))
             return
         self.children(node)
 
@@ -1334,16 +1354,22 @@ for token in tokenize.generate_tokens(io.StringIO(source, newline="").readline):
         continue
     comments.append({"line": token.start[0], "kind": kind, "text": token.string})
 # Each resolution's imports by their index in the facts.
-PLACES = {(reference["line"], reference["col"]): at for at, reference in enumerate(facts.references)}
+# Of two that start at one place (`__import__("os").system` and its `__import__`), the one around, which is the first.
+PLACES = {}
+for at, reference in enumerate(facts.references):
+    PLACES.setdefault((reference["line"], reference["col"]), at)
 # Each call by its index: of two that start at one place (`f()()`), the one around, which is the first.
-CALLED = {}
+CALLED, WITHIN = {}, {}
 for at, call in enumerate(facts.calls):
     CALLED.setdefault((call["line"], call["col"]), at)
+    WITHIN[call["line"], call["col"]] = at
 for fact in facts.calls + facts.references:
     fact["imports"] = sorted(facts.alias_index[id(alias)] for alias in fact["imports"])
     # Left out where there is none, as eess-py-native writes them.
     fact["aliases"] = sorted({PLACES[value.lineno, value.col_offset] for value in fact.get("aliases", [])})
-    fact["held"] = sorted({CALLED[value.lineno, value.col_offset] for value in fact.get("held", [])})
+    # The call that something is taken of in its own expression is, of those that start at its place, the one within: the last.
+    fact["held"] = sorted({WITHIN[value[1].lineno, value[1].col_offset] if isinstance(value, tuple) else CALLED[value.lineno, value.col_offset]
+                           for value in fact.get("held", [])})
     for field in ("aliases", "opaque", "value", "held", "held_alone"):
         if not fact.get(field):
             fact.pop(field, None)

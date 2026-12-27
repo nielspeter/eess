@@ -21241,6 +21241,278 @@
      }
     ]
    }
+  },
+  {
+   "name": "calls of what is taken of a call that imports by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what is taken of a call of `importlib.import_module` or `__import__`, with the module's name written out, in the call's own expression, is a name of that module, as after `import os as k`; which function the call is of is asked as for an import. What a function returns is not followed (bug 1012)",
+    "because": [
+     {
+      "file": "runs/taken.py",
+      "line": 11,
+      "says": [
+       "`__import__(\"os\").getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/taken.py",
+      "line": 12,
+      "says": [
+       "`importlib.import_module(\"os\").getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/taken.py",
+      "line": 15,
+      "says": [
+       "`taken()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/taken.py",
+      "line": 16,
+      "says": [
+       "`__import__(\"os.path\").getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read of what is taken of a call that imports by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.environ"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what is taken of a call of `importlib.import_module` or `__import__`, with the module's name written out, in the call's own expression, is a name of that module, as after `import os as k`; which function the call is of is asked as for an import. What a function returns is not followed (bug 1012)",
+    "because": [
+     {
+      "file": "runs/taken.py",
+      "line": 13,
+      "says": [
+       "`renamed(\"os\").environ`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a call of what is taken of `__import__` with a `fromlist`",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.path.join"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what is taken of a call of `importlib.import_module` or `__import__`, with the module's name written out, in the call's own expression, is a name of that module, as after `import os as k`; which function the call is of is asked as for an import. What a function returns is not followed (bug 1012)",
+    "because": [
+     {
+      "file": "runs/taken.py",
+      "line": 17,
+      "says": [
+       "calls `os.path.join`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a call of what is taken of a call that imports by name, in a file with a `*` import",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "taken_starred.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what a call returns is no name of the file's, so the `*` import gives it nothing: the finding, and no doubt (bug 1012)",
+    "because": [
+     {
+      "file": "runs/taken_starred.py",
+      "line": 6,
+      "says": [
+       "`__import__(\"os\").getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
   }
  ],
  "runs": {
@@ -21265,7 +21537,8 @@
    "limits.py:25 function is sorted",
    "limits.py:33 reader is os.getenv",
    "held.py:41 returned.getenv is os.getenv",
-   "held.py:44 stored.getenv is os.getenv"
+   "held.py:44 stored.getenv is os.getenv",
+   "taken.py:19 made().getenv is os.getenv"
   ],
   "wider": [
    "classes"
