@@ -2643,5 +2643,14 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
       [bug 0933](../bugs/fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md) and
       [bug 0992](../bugs/fixed/0992-a-package-that-touches-builtins-is-said-to-bind-its-own-modules-otherwise.md) as fixed, seven records as out of
       scope.
+- [x] What the first release still needed beside its tasks, on the branch `eess-py-release-1b` (2026-12-27). **"Done", items 4 and 5, the
+      ADRs' rows, set from the tree and checked by a second reader:** of [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)'s seven, rows 3, 4, 5 and 7 are `gated`,
+      each naming its recorded cases, the runner that replays them and the job; **rows 1, 2 and 6 stay `pending`, each for one mechanism
+      that is not built**: a check that the engine's crate spawns no process, one that it opens no configuration file by name, and a
+      recorded rule over a file nested too deeply. Of [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)'s five, the case replay, the binding's
+      call-back and the one command are `gated`; the other argument checks ([bug 0867](../bugs/0867-a-kind-filter-with-no-kind-selects-nothing-and-passes.md)) and the refusal of a type read,
+      which comes with the first such host's eess-ts builders, stay `pending`. So item 4 is not met in full, and says by which three
+      rows. **The pages:** `README.md`'s row and `docs/python.md` say the packages are on PyPI, as they are when the release is
+      published; `native/ci/docs_python.py` green. **[Bug 1033](../bugs/fixed/1033-eess-crossvalidate-reads-a-document-through-eess-mds-private-names.md), fixed:** `eess_md.internal`, and a seventh rule of `arch_rules.py`.
 
 Deferred: [plan 1062](./1062-eess-py-after-its-first-release.md)
