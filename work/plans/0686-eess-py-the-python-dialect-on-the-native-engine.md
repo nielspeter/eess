@@ -442,11 +442,16 @@ there.
 
 **For the first release (2026-12-27).** The owner's decision of that day defers tasks 45 and 74 to
 [plan 1062](./1062-eess-py-after-its-first-release.md), and two clauses above change with it. Item 2's mutation run of `eess-py-native` is run after the
-release, not before it. Item 1's "holds" cannot put rule 1's 328 findings behind a baseline, for eess-py
-takes none until task 45: for the first release item 1 is what task 73's row says, every rule judged
-with no refusal, each rule's findings equal to the reference evaluator's (rule 1's 328 among them,
-compared and not baselined), and a violation planted for each rule failing the run (the coordinator,
-2026-12-27, as the consequence of that deferral).
+release, not before it.
+
+**Item 1, as it was run (the coordinator, 2026-12-27).** The spike's twelve statements are not the measure any more: they were
+written for a layout (`backend/` with `app/`, `scripts/` and `tests/`) that the Python adopter does not have today. It is a uv
+workspace of twenty members, apps and packages, each with its `src` and its tests, and the rules written for it in the trial of
+2026-12-17 are what it would run. So item 1 for the first release is: that rule set, written in Python with the released builders
+(`eess_py`) as three rule files, judged by `eess check` over a fresh copy of the adopter's repository with the wheels built from
+this branch, every rule judged with no refusal; the engine and the reference evaluator agreeing on every rule; and the trial's
+planted violations found as before. Item 1's baseline goes with task 45 to that plan; nothing in this rule set needs one. Task
+73's entry under Progress has the numbers, and what is not as this item first said.
 
 ## Tasks
 
@@ -2417,7 +2422,7 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         (`native/conformance/record/py/test_wide_rules.py`: the four cases, the comparison's parts stood in for, red with the two flags folded into one). On a runner 1 is red, 3 is a warning with the counts kept beside the run (`py-wide-output`) and the job green, and any other exit red: the first half binds there, the second on the machine the counts are recorded on,
         until a run knows whether its venvs are the recorded ones ([bug 1022](../bugs/1022-the-wide-comparison-of-rules-knows-not-whose-venvs-it-reads.md), Draft: a digest of what each venv holds, with the recording after the change in flight).
         **Who reads a red weekly run:** no other job of this repository runs on a schedule, so there is no way of the family's to follow; until one is decided it is whoever makes a release, by "Done", item 2, which names the run. The job opens no issue.
-        **A run on a runner:** #455's, the first; its result is the pull request's to say. **Left, each named in the spike:** `wide.py compare` and `wide_resolve.py compare` in the same workflow, and a schedule for `random_rules.py`'s search.
+        **A run on a runner:** #455's, the first; its result is the pull request's to say. **The counts recorded again (2026-12-27, the branch `eess-py-release-1c`, at 7192aa0e):** `wide_rules.py compare --update` on both Pythons, 192 pairs of a rule and a project, each agreeing, the names of the standard library each there, 2,052 s from the cache; the causes of the installed packages taken as projects are 8,184, where 15,970 were recorded on 2026-12-23. What is left of this task is the green run on the pull request that brings `eess-py` to `main`. **Left, each named in the spike:** `wide.py compare` and `wide_resolve.py compare` in the same workflow, and a schedule for `random_rules.py`'s search.
   - [x] Task 70, for the first release: **the baselines tightened, and that alone** (the coordinator, 2026-12-27; below). It waited for what its row says (2026-12-22). It stays here for the first release. **Measured again (2026-12-27, the branch `eess-py-release-1b`, before
         the two branches of the engine still open are in):** 99.29% of lines and 99.52% of functions, 106 lines of 14,900 that no Rust test reaches, at
         75 places in 27 files; the ratchet is green and asks for eess-crossvalidate-native's and eess-seam's baselines to be raised
@@ -2431,7 +2436,36 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         baseline and inside the ratchet's tenth, so there is nothing to tighten. **Not done, and deferred→[plan 1062](./1062-eess-py-after-its-first-release.md):** the row's other half, a case for each line
         that can decide an answer and that no Rust test reaches (about 31 places by reading), which is that plan's row of its own.
   - [ ] deferred→[plan 1062](./1062-eess-py-after-its-first-release.md) — Task 74, the mutation run: it waits for what its row says (2026-12-22), and is run after the first release (2026-12-27; "Done", item 2).
-  - [ ] Task 73, the done run: not run (2026-12-27). It stays here for the first release, as "Done" says item 1 for that release.
+  - [x] Task 73, the done run (2026-12-27, the branch `eess-py-release-1c`, the engine of `eess-py` at 7192aa0e), over the Python adopter: a fresh pull of its
+        repository, copied, its environment made by `uv sync --all-packages` on CPython 3.13.16, and `eess`, `eess-py` and `eess-binding` installed
+        from this branch's wheels with no cache (the library's hash equal to the wheel's). Nothing of the adopter is in this repository: the
+        rule files, the plants and the comparison's script stay beside the copy.
+        **The rules:** 31 in three files, written with `eess_py`'s builders, `project(".", runs="members")`: 13 over each member's `src` (no app
+        imports another, one rule an app; no package imports an app; three families of third-party modules are imported in one package each, with
+        `.expect_missing()` for those no environment holds), the same 13 over each member whole, its tests too, and 5 more (no import cycle, the
+        environment read in one module, no silent broad handler, a type ignore says why, functions hinted).
+        **What `eess check` said:** every rule judged, none refused, no cause. 99 Python files read (the adopter's 96 and the three rule files), 138
+        of the 139 modules they import found (the one not found is a rule file importing its neighbour). Examined, summed over the rules: 197, 353
+        and 3,991. Findings: 0 over `src`; 24 with the tests (21 of one app's tests importing other apps, 3 of a
+        client imported in tests); 24 of the five more (19 type ignores with no reason, 3 silent broad handlers, 2 reads of the environment).
+        Time and peak memory, each file one process: 2.5 s and 86 MB, 0.8 s and 70 MB, 3.0 s and 83 MB.
+        **The plants:** the trial's 67 planted files, one at a time, 60 of them a violation. **57 of the 60 are found; 58 were on 2026-12-18.** Not
+        found then or now: a client's name imported from the module that re-exports it, and `urllib.request` reached as an attribute of `urllib`
+        (neither is an import of the module forbidden). **Not found now, and found then: `NAME = "…"` followed by `importlib.import_module(NAME)`**,
+        which was four causes ("not known") and is passed over since the amendment of [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 3 on 2026-12-25: a name that is computed, by
+        the owner's ruling, and accepted as its consequence (the coordinator, 2026-12-27). The gain of the same amendment:
+        `import_module(".server", "<package>")` was four causes and is one finding of the rule it breaks. The seven plants that break nothing are
+        as before: three give a finding, as they did (a module that is not there, twice; one in a folder that is allowed its import), four none.
+        **The engine against the reference evaluator: 93 of 93 agree**, the 31 rules over three of the 21 runs of pytest that the builder derives
+        (the member with the fewest Python files, one in the middle, the one with the most), each rule's receipt compared whole as the wide
+        comparison compares one: 13,623 examined, 265 findings and 253 causes in all, 2,718 s. **Not as "Done" first said, and said plainly:** the
+        evaluator cannot be asked the request that `eess check` sends. It asks importlib of every order of the roots and does that for four at
+        most (`rules.py`, `orders_of`), and the builder gives this workspace 20 roots that every run shares and one more for each run. What was
+        compared instead: the same request to both sides with the roots `.` and that run's test folder; the members' `src` folders reach both
+        through the environment's own path, where uv's editable installs put them. So the comparison's findings and causes are not `eess check`'s
+        (a test folder of another run is on no path there, and what it imports is a cause on both sides). That one request with its runs equals
+        its runs asked one by one is held by `native/crates/eess-py-native/tests/rule_runs.rs` on the recorded sets, not by this run. The
+        request was sent without `host`, as the recorded cases send it, so that the engine answers in the words the evaluator writes.
 - [ ] G. The builders generated, once for every host (tasks 75 to 80, 111 and 112).
   - [x] Task 75. **Built once and sent back** (the architecture review of tasks 75 and 81, 2026-12-18; that build is kept on the branch `eess-py-api-extract`): its descriptions held 129 recorded functions, and at least 193 were missing, by three causes (an overloaded function skipped, the `recorded*`
         helpers not known, a function that records one call down not seen); its test compared the extractor with itself, so it could not see the gap; and its format had two parameter models under one tag, no kind, no role, unresolved bases, no type parameters, option shapes from functions only,
