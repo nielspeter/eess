@@ -701,7 +701,7 @@ fn a_rule_of_absence_is_red_where_the_walk_of_a_folder_left_out_gives_up() {
     let [message, _] = one(&found);
     assert!(
         message.contains(
-            "it may match files in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg) and which holds more than 3 entries, so it was not read: narrow the glob so that it cannot match there"
+            "it may match files in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg) and which holds more than 3 entries, so it was not read: begin the glob with the one folder it is about, as 'app/**' does, for a glob that begins with `**`, a `*`, a brace or a group is looked for there too"
         ),
         "{message}"
     );
@@ -715,6 +715,20 @@ fn a_rule_of_absence_is_red_where_the_walk_of_a_folder_left_out_gives_up() {
         one(&found)[0].contains("it may match files in `env`"),
         "{found:?}"
     );
+    // What the finding says to do clears it: the glob begun with the one folder it is about is green, and so the
+    // sentence names that form. A brace or a group of folders is still looked for in the folder left out, as it says.
+    assert!(asked("absence-one-folder", "app/**/legacy.py", 0).is_empty());
+    for (name, glob) in [
+        ("absence-brace", "{app,lib}/**/legacy.py"),
+        ("absence-group", "@(app|lib)/**/legacy.py"),
+        ("absence-star", "*/legacy.py"),
+    ] {
+        let found = asked(name, glob, 0);
+        assert!(
+            one(&found)[0].contains("as 'app/**' does"),
+            "{glob}: {found:?}"
+        );
+    }
 }
 
 /// The steps of a rule: its filters, and `.should()` and the condition `name` with `args`.

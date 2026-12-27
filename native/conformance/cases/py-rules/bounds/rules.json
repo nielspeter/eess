@@ -1,0 +1,400 @@
+{
+ "rules": [
+  {
+   "name": "an absence over `**` joined to a dot, which crosses folders into what the walk leaves out",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "**.x.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over `**` joined to two extensions, of a file the walk leaves out",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "**.gen.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over `**` joined to a name after a folder's, which is two stars within the name",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "env**/site.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over `**` joined to a name with no dot, which crosses no folder",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "**site.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a backslash before a letter that a regular expression gives a meaning",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "en\\v/**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a backslash before a letter of no meaning, which is the letter",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "env/\\lib/**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a backslash before a letter that stands for a class of characters",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "en\\w/**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a folder the walk leaves out, by its name",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "env/**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a glob that could match nothing the walk leaves out",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/**/gone.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  }
+ ]
+}

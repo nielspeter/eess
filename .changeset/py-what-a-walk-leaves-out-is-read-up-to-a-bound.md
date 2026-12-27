@@ -8,5 +8,6 @@ Python files are counted up to 100,000 entries: past that the run's note says "m
 entries, not counted" and `left_out` holds `moreThan` in place of `files`. A glob that matches no file
 of the project is looked for in such a folder only where it could match there, and up to 500,000
 entries: past that the glob is at fault, since what it may match was not read, so a rule of absence is
-red and never green because a walk ran out. Nothing eess's Node packages ask of the library changes,
+red and never green because a walk ran out; the finding says to begin the glob with the folder it is
+about. Nothing eess's Node packages ask of the library changes,
 and nothing is published.

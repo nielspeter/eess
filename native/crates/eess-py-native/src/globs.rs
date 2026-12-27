@@ -100,7 +100,12 @@ pub(crate) fn may_match_unread(glob: &str, project: &Project) -> Result<bool, St
 
 /// Whether `glob` may match some file under `folder`, whose files cannot be listed: name by name down
 /// to the folder, and then it must go on. A glob whose names cannot be told apart (a brace or a group,
-/// which may hold a `/`) may.
+/// which may hold a `/`) may, and so may one from a name that holds `**`: alone it is any number of
+/// folders, and joined to a dot at the head of a glob the reader lets it cross folders too (`**.gen.py`
+/// matches `a/b/c.gen.py`, picomatch's reading), so no name of the folder's path tells what it reaches.
+/// The reader decides what a glob matches, never this: where this says no, the reader matches no path
+/// under the folder, which a test holds over the reader's odd shapes (the review of task 107's second
+/// pull request, its B1).
 pub(crate) fn may_match_under(glob: &str, folder: &str) -> Result<bool, String> {
     if folder.is_empty() || glob.contains(['{', '(']) {
         return Ok(true);
@@ -109,7 +114,7 @@ pub(crate) fn may_match_under(glob: &str, folder: &str) -> Result<bool, String> 
     for name in folder.split('/') {
         match written.next() {
             None => return Ok(false),
-            Some("**") => return Ok(true),
+            Some(part) if part.contains("**") => return Ok(true),
             Some(part) if !Glob::new(part, false)?.is_match(name) => return Ok(false),
             Some(_) => {}
         }
@@ -248,7 +253,7 @@ pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Resu
             // The walk gave up, and a rule of absence turns on what it would have found: the uncertain side is that
             // the glob is at fault, never that what it names is not there (ADR-016 clause 1; spike 1026).
             return Why::broken(format!(
-                "it may match files in `{}`, which the walk leaves out ({}) and which holds more than {entries} entries, so it was not read: narrow the glob so that it cannot match there",
+                "it may match files in `{}`, which the walk leaves out ({}) and which holds more than {entries} entries, so it was not read: begin the glob with the one folder it is about, as 'app/**' does, for a glob that begins with `**`, a `*`, a brace or a group is looked for there too",
                 left.path, left.reason
             ));
         };
@@ -379,6 +384,7 @@ pub(crate) fn leaves_out_all<'r>(
 #[cfg(test)]
 mod tests {
     use super::{matches_all_under, may_match_under};
+    use eess_kernel::glob::Glob;
 
     /// What a glob may match, and must match, of a folder whose files cannot be listed.
     #[test]
@@ -407,5 +413,200 @@ mod tests {
         assert_eq!(may_match_under("a/**", ""), Ok(true));
         assert_eq!(matches_all_under("a/**", ""), Ok(false));
         assert_eq!(matches_all_under("**", ""), Ok(true));
+    }
+
+    /// The globs of the review of task 107's second pull request (its probes of the gate, of the reader's stars and of the
+    /// remedy), as it wrote them.
+    const REVIEWED: [&str; 103] = [
+        "env/**",
+        "env/lib/*.py",
+        "en*/**",
+        "e?v/**",
+        "[e]nv/**",
+        "en\\v/**",
+        "./env/**",
+        "././env/**",
+        "**/site.py",
+        "**/lib/**",
+        "*/lib/site.py",
+        "env/**/site.py",
+        "{env,x}/**",
+        "!(app)/lib/**",
+        "@(env)/**",
+        "+(e|n|v)/**",
+        "env",
+        "env/",
+        "env/lib",
+        "env/lib/",
+        "node_modules/**",
+        "node_modules/*/y.py",
+        "**/node_modules/**",
+        "app/**/n.py",
+        "app/sub/node_modules/n.py",
+        "app/sub/*/n.py",
+        "app/*/node_modules/**",
+        "app/sub/node_modules",
+        "app/sub/node_modules/**",
+        "deep/**/x.py",
+        "deep/a/b/env2/**",
+        "deep/*/*/env2/x.py",
+        "deep/a/b/*/x.py",
+        "deep/a/**/x.py",
+        ".hidden/**",
+        ".hid*/**",
+        "*/z.py",
+        "**/z.py",
+        "[.]hidden/**",
+        "big/**",
+        "big/lib/f00.py",
+        "b*/lib/**",
+        "**/f00.py",
+        "big/lib/nothere.py",
+        "bi/**",
+        "big",
+        "mid/**",
+        "**/m00.py",
+        "en.v/**",
+        "en.v/q.py",
+        "en?v/**",
+        "link/**",
+        "l*/**",
+        "outlink/**",
+        "**.py",
+        "env**/site.py",
+        "env/lib/**/",
+        "env//lib/**",
+        "ENV/**",
+        "env\\lib\\**",
+        "**/env/**",
+        "**/lib/*",
+        "*/*/site.py",
+        "e*/l*/s*.py",
+        "env*/lib/**",
+        "envy/**",
+        "nothere/**",
+        "**/nothere.py",
+        "*/pkg/**",
+        "n*/**/y.py",
+        "env/lib/site.py",
+        "env/l[i]b/s?te.py",
+        "en[!x]/**",
+        "en[^x]/**",
+        "env/lib/!(a).py",
+        "deep/a/b/env2",
+        "**/env2/**",
+        "*/a/b/env2/x.py",
+        "d*/**/env2/*.py",
+        "app/../env/**",
+        "/env/**",
+        "**.x.py",
+        "**.gen.py",
+        "**.*",
+        "**.p?",
+        "**.{x,gen}.py",
+        "a/**.x.py",
+        "**/.x.py",
+        "**x.py",
+        "**-x.py",
+        "**site.py",
+        "app/s**/m.py",
+        "app/**b/__init__.py",
+        "a**/__init__.py",
+        "a**.py",
+        "**/legacy.py",
+        "app/**/legacy.py",
+        "{app,lib}/**/legacy.py",
+        "@(app|lib)/**/legacy.py",
+        "!(node_modules)/**/legacy.py",
+        "[al]*/**/legacy.py",
+        "*/legacy.py",
+        "legacy/**",
+    ];
+
+    /// The gate never knows better than the reader: wherever [`may_match_under`] says that a glob cannot match under a
+    /// folder, the reader matches no path under that folder. Held over the reviewed globs, and over every glob of one to
+    /// three names made from the reader's odd shapes, against paths under eight folders: a venv's, a hidden one, one
+    /// three names down, one with a dot in its name. A glob the reader refuses is no glob of a rule's.
+    #[test]
+    fn where_the_gate_says_no_the_reader_matches_nothing_under_the_folder() {
+        let folders = [
+            "env",
+            "big",
+            "node_modules",
+            ".hidden",
+            "app/sub/node_modules",
+            "deep/a/b/env2",
+            "en.v",
+            "a.b",
+        ];
+        let under = [
+            "x.py",
+            "lib/site.py",
+            "b/c.x.py",
+            "b/d.gen.py",
+            "b/e-x.py",
+            ".d/e.py",
+            "a/.a",
+            "a.b",
+            "a/a/a.b",
+            "env/x.py",
+            "legacy.py",
+            "pkg/y.py",
+            "z.py",
+            "lib/a/b/c.py",
+        ];
+        let names = [
+            "**", "*", "a", ".a", "a.b", "env", "e*", "**.py", "**x", "x**", "?nv", "[e]nv",
+            "*.x.py", "..", "lib",
+        ];
+        let mut globs: Vec<String> = REVIEWED.iter().map(|glob| (*glob).to_owned()).collect();
+        for one in names {
+            globs.push(one.to_owned());
+            for two in names {
+                globs.push(format!("{one}/{two}"));
+                for three in names {
+                    globs.push(format!("{one}/{two}/{three}"));
+                }
+            }
+        }
+        let (mut refused, mut said_no, mut wrong) = (0, 0, Vec::new());
+        for glob in &globs {
+            let Ok(reader) = Glob::new(glob, false) else {
+                refused += 1;
+                continue;
+            };
+            for folder in folders {
+                if may_match_under(glob, folder) != Ok(false) {
+                    continue;
+                }
+                said_no += 1;
+                let matched = under.iter().map(|file| format!("{folder}/{file}"));
+                wrong.extend(
+                    matched
+                        .filter(|path| reader.is_match(path))
+                        .map(|path| format!("{glob} matches {path}")),
+                );
+            }
+        }
+        assert_eq!(
+            wrong,
+            Vec::<String>::new(),
+            "the gate says that these cannot match under the folder"
+        );
+        // It is asked of something: most of the globs are read, and the gate says no thousands of times.
+        assert!(
+            refused * 2 < globs.len() && said_no > 5_000,
+            "{refused} refused of {}, {said_no} noes",
+            globs.len()
+        );
+        // The two of the review: a `**` joined to a dot crosses folders, so the gate may not say that it cannot.
+        for glob in ["**.x.py", "**.gen.py"] {
+            assert_eq!(may_match_under(glob, "env"), Ok(true), "{glob}");
+        }
+        assert!(
+            Glob::new("**.x.py", false)
+                .unwrap()
+                .is_match("env/b/c.x.py")
+        );
     }
 }

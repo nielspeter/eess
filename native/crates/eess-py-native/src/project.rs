@@ -561,11 +561,8 @@ pub(crate) fn python_files_under(
 ) -> Option<Vec<String>> {
     let (dir, root) = (folder.to_string_lossy(), root.to_string_lossy());
     let mut budget = Budget::new(entries);
-    let walked = walk_marked_within(reading, "", &dir, &root, &|_, _| None, &mut budget);
-    // A walk that gave up lists a part of what is there, which is no answer to whether a glob matches there.
-    if walked.gave_up {
-        return None;
-    }
+    // A walk that gave up hands on nothing: a part of what is there is no answer to whether a glob matches there.
+    let walked = walk_marked_within(reading, "", &dir, &root, &|_, _| None, &mut budget)?;
     let mut files = walked.files;
     files.retain(|f| f.ends_with(".py"));
     Some(files)

@@ -175,7 +175,25 @@ def glob_regex(glob: str, dot: bool = False) -> re.Pattern:
     name, neither matching a name that starts with a dot but with `dot`; `{a,b}` alternatives, each a glob; a backslash
     before a character, that character; `[…]` one character of a class, `[^…]` one that is none of it (`[!…]` is a class that holds `!`); `!(a|b)` a name that is none of
     the alternatives, and `@(…)`, `+(…)`, `*(…)`, `?(…)` one, some, any number or at most one of them."""
-    return re.compile(glob_body(glob.removeprefix("./"), dot, True, True) + r"\Z")
+    glob = glob.removeprefix("./")
+    crossing = STARS_AND_EXTENSIONS.match(glob)
+    if crossing:
+        # picomatch's fast path, which the engine's reader follows: a glob that is `**` and extensions (`**.gen.py`) is a run
+        # of any characters, `/` among them, with no name that starts with a dot, and then the extensions. Any other `**`
+        # joined to more of a name is read star by star, within the name (the review of task 107's second pull request).
+        no_dot = r"(?!\.{1,2}(?:/|\Z))" if dot else r"(?!\.)"
+        run = r"(?:(?!(?:\A|/)\.{1,2}(?:/|\Z)).)*?" if dot else r"(?:(?!(?:\A|/)\.).)*?"
+        return re.compile(no_dot + run + re.escape(crossing[1]) + r"\Z")
+    return re.compile(glob_body(glob, dot, True, True) + r"\Z")
+
+
+#: A glob that is `**` and one or more extensions of letters, digits and `_`, and nothing else.
+STARS_AND_EXTENSIONS = re.compile(r"\*\*((?:\.[A-Za-z0-9_]+)+)\Z")
+
+#: What a backslash before a letter or a digit is, where the engine's reader gives it a meaning: it writes the two into a
+#: regular expression as JavaScript reads one. Before any other character, that character.
+ESCAPES = {"v": r"\v", "n": r"\n", "t": r"\t", "f": r"\f", "r": r"\r", "0": r"\x00", "b": r"\b", "B": r"\B", "s": r"\s", "S": r"\S",
+           "d": "[0-9]", "D": "[^0-9]", "w": "[A-Za-z0-9_]", "W": "[^A-Za-z0-9_]"}
 
 
 def closing(glob: str, at: int, opens: str, closes: str) -> int:
@@ -221,7 +239,7 @@ def glob_body(glob: str, dot: bool, start: bool, whole: bool) -> str:
         begins = (start and i == 0) or (i > 0 and glob[i - 1] == "/")
         group = closing(glob, i + 1, "(", ")") if c in "!@+*?" and glob.startswith("(", i + 1) else -1
         if c == "\\" and i + 1 < len(glob):
-            out += re.escape(glob[i + 1])
+            out += ESCAPES.get(glob[i + 1], re.escape(glob[i + 1]))
             i += 2
         elif group != -1:
             any_of = "(?:" + "|".join(glob_body(each, dot, begins, False) for each in alternatives(glob[i + 2:group], "|")) + ")"
@@ -232,13 +250,14 @@ def glob_body(glob: str, dot: bool, start: bool, whole: bool) -> str:
             else:
                 out += any_of + {"@": "", "+": "+", "*": "*", "?": "?"}[c]
             i = group + 1
-        elif glob.startswith("**/", i):
+        elif glob.startswith("**/", i) and begins:
             out += rf"(?:{name}[^/]*/)*"
             i += 3
         elif glob.startswith("/**", i) and i + 3 == len(glob) and whole:
             out += rf"(?:/{name}[^/]*)*"
             i += 3
-        elif glob.startswith("**", i):
+        elif glob.startswith("**", i) and begins and i + 2 == len(glob):
+            # A name that is `**` alone. One joined to more of a name is two stars, each within the name, below.
             out += rf"(?:{name}[^/]*(?:/{name}[^/]*)*)?"
             i += 2
         elif c == "*":
@@ -342,7 +361,9 @@ def counted(folder: pathlib.Path) -> dict:
 
 def may_match_under(glob: str, folder: str) -> bool:
     """Whether `glob` may match some file under `folder`: name by name down to the folder, and then it must go on. A glob
-    whose names cannot be told apart (a brace or a group, which may hold a `/`) may. The engine's `globs::may_match_under`."""
+    whose names cannot be told apart (a brace or a group, which may hold a `/`) may, and so may one from a name that holds
+    `**`, which the reader may let cross folders. The engine's `globs::may_match_under`; `test_glob_gate.py` holds it against
+    this evaluator's own reader."""
     if not folder or "{" in glob or "(" in glob:
         return True
     while glob.startswith("./"):
@@ -352,7 +373,7 @@ def may_match_under(glob: str, folder: str) -> bool:
         part = next(written, None)
         if part is None:
             return False
-        if part == "**":
+        if "**" in part:
             return True
         if not glob_regex(part).match(name):
             return False
@@ -3530,7 +3551,8 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
             continue
         if holds_more_than(root / at, WALKED):
             return (f"it may match files in `{at}`, which the walk leaves out ({reason}) and which holds more than {WALKED} entries, "
-                    "so it was not read: narrow the glob so that it cannot match there")
+                    "so it was not read: begin the glob with the one folder it is about, as 'app/**' does, for a glob that begins with "
+                    "`**`, a `*`, a brace or a group is looked for there too")
         inside = [p.relative_to(root).as_posix() for p in map(pathlib.Path, python_paths(root / at))]
         matched = sum(bool(read.match(path)) for path in inside)
         if matched:

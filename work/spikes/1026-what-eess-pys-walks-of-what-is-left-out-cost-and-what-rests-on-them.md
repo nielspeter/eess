@@ -157,6 +157,14 @@ that test from green to red.
 - **A walk that gave up answers whatever it had found:** the glob is at fault because the folder was not read, even where
   a match was already seen, so that the answer does not turn on the order a folder is listed in.
 
+## What its review found (added 2026-12-27)
+
+The question that bounds the dead-glob walk, whether the glob could match under the folder, was answered by a reading
+of the glob's text that was narrower than the glob's reader: a `**` joined to a dot crosses folders (`**.gen.py`), the
+reading took it for a name, the walk was skipped, and a rule of absence that was red went green. A bound by the question
+is only as sound as the question's answer, so that answer is now held against the reader by a test, in the engine and in
+the reference evaluator, and a name that holds `**` is taken to reach anywhere.
+
 ## What the kernel owns, and the order
 
 - The kernel: a `Budget` (what may still be read, counted for each consumer before it is checked) and an `Exhaustion` (what

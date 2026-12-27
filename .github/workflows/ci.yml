@@ -383,6 +383,11 @@ jobs:
       - name: The wide comparison's exits
         if: matrix.name == 'py'
         run: python3 -I native/conformance/record/py/test_wide_rules.py
+      # The reference evaluator's own reading of a glob, held against itself: where it says that a glob cannot match
+      # under a folder, its reader matches no path there (plan 0686, task 107). The engine's twin is a test of its crate.
+      - name: The evaluator's gate against its glob reader
+        if: matrix.name == 'py'
+        run: python3 -I native/conformance/record/py/test_glob_gate.py
 
   # eess-py's Python packages (plan 0686), on the lowest and the highest Python it claims (ADR-020). One job
   # for both: the binding's wheel is abi3, so a release builds it once too, and building it is half this job.
