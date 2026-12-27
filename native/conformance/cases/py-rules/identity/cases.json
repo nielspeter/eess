@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "8daff8ed920f6d3917f2bfe13ed47d7c0a8b1e5375190b5826f2172944a90a63",
+  "rules.json": "fbb9007421c6a5a589c361fcc150c2cc8f7a91560df01954afcee83dcdd9d9db",
   "fixture": "ab5ce0fe2b9af57eeb33815c7dd704761d3b59729cb004cdc1dc837ee0ed9c34"
  },
  "rules": [
@@ -2721,7 +2721,7 @@
        "message": "this rule's target modulesNamed('celery') names no module: the folder `owners/celery` holds no Python",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name. Where it is meant to name nothing here, declare it with .expectMissing('celery'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, or take the target out: Python imports a folder with no Python in it, so the name cannot be declared missing. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6171,7 +6171,7 @@
        "file": "",
        "element": "modules that reside in 'src/importers/uses_legacy.py' should not import modules named 'old.legacy'",
        "line": 0,
-       "message": "this rule's .expectMissing('old.legacy') declares a name that the project's `names/old` bears: what the project holds is not missing",
+       "message": "this rule's .expectMissing('old.legacy') declares a name that the project's `names/old/legacy.py` bears: what the project holds is not missing",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -6867,7 +6867,7 @@
        "message": "this rule's target modulesNamed('infra') names no module: the folder `stands/infra` holds no Python",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name. Where it is meant to name nothing here, declare it with .expectMissing('infra'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, or take the target out: Python imports a folder with no Python in it, so the name cannot be declared missing. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6885,8 +6885,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/nested.py' should not import modules named 'infra'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/nested.py' should not import modules named 'infra'",
+       "line": 0,
+       "message": "this rule's .expectMissing('infra') has expired: `infra` is `stands/infra`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",
@@ -7407,6 +7420,30 @@
       {
        "rule": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
        "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "line": 0,
+       "message": "this rule's .expectMissing('may_tried.plugin') declares what cannot be missing: `may_tried` is there, and what it gives as `may_tried.plugin` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "line": 0,
+       "message": "whether the target modulesNamed('may_tried.plugin') names a module is not known: no folder holds `may_tried.plugin`, and the package `may_tried` extends its own `__path__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "ruleId": null,
        "file": "stands/src/importers/may_tried.py",
        "element": "importers.may_tried",
        "line": 1,
@@ -7435,6 +7472,30 @@
       {
        "rule": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
        "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "line": 0,
+       "message": "this rule's .expectMissing('may_typed.plugin') declares what cannot be missing: `may_typed` is there, and what it gives as `may_typed.plugin` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "line": 0,
+       "message": "whether the target modulesNamed('may_typed.plugin') names a module is not known: no folder holds `may_typed.plugin`, and the package `may_typed` extends its own `__path__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "ruleId": null,
        "file": "stands/src/importers/may_typed.py",
        "element": "importers.may_typed",
        "line": 1,
@@ -7459,8 +7520,33 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/may_always.py' should not import modules named 'may_always.plugin'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_always.py' should not import modules named 'may_always.plugin'",
+       "line": 0,
+       "message": "this rule's .expectMissing('may_always.plugin') declares what cannot be missing: `may_always` is there, and what it gives as `may_always.plugin` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_always.py' should not import modules named 'may_always.plugin'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_always.py' should not import modules named 'may_always.plugin'",
+       "line": 0,
+       "message": "whether the target modulesNamed('may_always.plugin') names a module is not known: no folder holds `may_always.plugin`, and the package `may_always` extends its own `__path__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",
@@ -12224,7 +12310,7 @@
        "message": "this rule's target modulesNamed('celery') names no module: the folder `owners/celery` holds no Python",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name. Where it is meant to name nothing here, declare it with .expectMissing('celery'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, or take the target out: Python imports a folder with no Python in it, so the name cannot be declared missing. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15674,7 +15760,7 @@
        "file": "",
        "element": "modules that reside in 'src/importers/uses_legacy.py' should not import modules named 'old.legacy'",
        "line": 0,
-       "message": "this rule's .expectMissing('old.legacy') declares a name that the project's `names/old` bears: what the project holds is not missing",
+       "message": "this rule's .expectMissing('old.legacy') declares a name that the project's `names/old/legacy.py` bears: what the project holds is not missing",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -16382,7 +16468,7 @@
        "message": "this rule's target modulesNamed('infra') names no module: the folder `stands/infra` holds no Python",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name. Where it is meant to name nothing here, declare it with .expectMissing('infra'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, or take the target out: Python imports a folder with no Python in it, so the name cannot be declared missing. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -16400,8 +16486,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/nested.py' should not import modules named 'infra'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/nested.py' should not import modules named 'infra'",
+       "line": 0,
+       "message": "this rule's .expectMissing('infra') has expired: `infra` is `stands/infra`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",
@@ -16922,6 +17021,30 @@
       {
        "rule": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
        "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "line": 0,
+       "message": "this rule's .expectMissing('may_tried.plugin') declares what cannot be missing: `may_tried` is there, and what it gives as `may_tried.plugin` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "line": 0,
+       "message": "whether the target modulesNamed('may_tried.plugin') names a module is not known: no folder holds `may_tried.plugin`, and the package `may_tried` extends its own `__path__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "ruleId": null,
        "file": "stands/src/importers/may_tried.py",
        "element": "importers.may_tried",
        "line": 1,
@@ -16950,6 +17073,30 @@
       {
        "rule": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
        "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "line": 0,
+       "message": "this rule's .expectMissing('may_typed.plugin') declares what cannot be missing: `may_typed` is there, and what it gives as `may_typed.plugin` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "line": 0,
+       "message": "whether the target modulesNamed('may_typed.plugin') names a module is not known: no folder holds `may_typed.plugin`, and the package `may_typed` extends its own `__path__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "ruleId": null,
        "file": "stands/src/importers/may_typed.py",
        "element": "importers.may_typed",
        "line": 1,
@@ -16974,8 +17121,33 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/may_always.py' should not import modules named 'may_always.plugin'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_always.py' should not import modules named 'may_always.plugin'",
+       "line": 0,
+       "message": "this rule's .expectMissing('may_always.plugin') declares what cannot be missing: `may_always` is there, and what it gives as `may_always.plugin` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_always.py' should not import modules named 'may_always.plugin'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_always.py' should not import modules named 'may_always.plugin'",
+       "line": 0,
+       "message": "whether the target modulesNamed('may_always.plugin') names a module is not known: no folder holds `may_always.plugin`, and the package `may_always` extends its own `__path__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",
@@ -21758,7 +21930,7 @@
        "message": "this rule's target modulesNamed('celery') names no module: the folder `owners/celery` holds no Python",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name. Where it is meant to name nothing here, declare it with .expectMissing('celery'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, or take the target out: Python imports a folder with no Python in it, so the name cannot be declared missing. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -25208,7 +25380,7 @@
        "file": "",
        "element": "modules that reside in 'src/importers/uses_legacy.py' should not import modules named 'old.legacy'",
        "line": 0,
-       "message": "this rule's .expectMissing('old.legacy') declares a name that the project's `names/old` bears: what the project holds is not missing",
+       "message": "this rule's .expectMissing('old.legacy') declares a name that the project's `names/old/legacy.py` bears: what the project holds is not missing",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -25916,7 +26088,7 @@
        "message": "this rule's target modulesNamed('infra') names no module: the folder `stands/infra` holds no Python",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name. Where it is meant to name nothing here, declare it with .expectMissing('infra'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, or take the target out: Python imports a folder with no Python in it, so the name cannot be declared missing. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -25934,8 +26106,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/nested.py' should not import modules named 'infra'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/nested.py' should not import modules named 'infra'",
+       "line": 0,
+       "message": "this rule's .expectMissing('infra') has expired: `infra` is `stands/infra`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",
@@ -26456,6 +26641,30 @@
       {
        "rule": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
        "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "line": 0,
+       "message": "this rule's .expectMissing('may_tried.plugin') declares what cannot be missing: `may_tried` is there, and what it gives as `may_tried.plugin` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "line": 0,
+       "message": "whether the target modulesNamed('may_tried.plugin') names a module is not known: no folder holds `may_tried.plugin`, and the package `may_tried` extends its own `__path__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "ruleId": null,
        "file": "stands/src/importers/may_tried.py",
        "element": "importers.may_tried",
        "line": 1,
@@ -26484,6 +26693,30 @@
       {
        "rule": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
        "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "line": 0,
+       "message": "this rule's .expectMissing('may_typed.plugin') declares what cannot be missing: `may_typed` is there, and what it gives as `may_typed.plugin` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "line": 0,
+       "message": "whether the target modulesNamed('may_typed.plugin') names a module is not known: no folder holds `may_typed.plugin`, and the package `may_typed` extends its own `__path__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "ruleId": null,
        "file": "stands/src/importers/may_typed.py",
        "element": "importers.may_typed",
        "line": 1,
@@ -26508,8 +26741,33 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/may_always.py' should not import modules named 'may_always.plugin'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_always.py' should not import modules named 'may_always.plugin'",
+       "line": 0,
+       "message": "this rule's .expectMissing('may_always.plugin') declares what cannot be missing: `may_always` is there, and what it gives as `may_always.plugin` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_always.py' should not import modules named 'may_always.plugin'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_always.py' should not import modules named 'may_always.plugin'",
+       "line": 0,
+       "message": "whether the target modulesNamed('may_always.plugin') names a module is not known: no folder holds `may_always.plugin`, and the package `may_always` extends its own `__path__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",
@@ -31300,7 +31558,7 @@
        "message": "this rule's target modulesNamed('celery') names no module: the folder `owners/celery` holds no Python",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name. Where it is meant to name nothing here, declare it with .expectMissing('celery'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, or take the target out: Python imports a folder with no Python in it, so the name cannot be declared missing. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34750,7 +35008,7 @@
        "file": "",
        "element": "modules that reside in 'src/importers/uses_legacy.py' should not import modules named 'old.legacy'",
        "line": 0,
-       "message": "this rule's .expectMissing('old.legacy') declares a name that the project's `names/old` bears: what the project holds is not missing",
+       "message": "this rule's .expectMissing('old.legacy') declares a name that the project's `names/old/legacy.py` bears: what the project holds is not missing",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -35446,7 +35704,7 @@
        "message": "this rule's target modulesNamed('infra') names no module: the folder `stands/infra` holds no Python",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name. Where it is meant to name nothing here, declare it with .expectMissing('infra'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, or take the target out: Python imports a folder with no Python in it, so the name cannot be declared missing. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -35464,8 +35722,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/nested.py' should not import modules named 'infra'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/nested.py' should not import modules named 'infra'",
+       "line": 0,
+       "message": "this rule's .expectMissing('infra') has expired: `infra` is `stands/infra`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",
@@ -35986,6 +36257,30 @@
       {
        "rule": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
        "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "line": 0,
+       "message": "this rule's .expectMissing('may_tried.plugin') declares what cannot be missing: `may_tried` is there, and what it gives as `may_tried.plugin` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "line": 0,
+       "message": "whether the target modulesNamed('may_tried.plugin') names a module is not known: no folder holds `may_tried.plugin`, and the package `may_tried` extends its own `__path__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "ruleId": null,
        "file": "stands/src/importers/may_tried.py",
        "element": "importers.may_tried",
        "line": 1,
@@ -36014,6 +36309,30 @@
       {
        "rule": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
        "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "line": 0,
+       "message": "this rule's .expectMissing('may_typed.plugin') declares what cannot be missing: `may_typed` is there, and what it gives as `may_typed.plugin` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "line": 0,
+       "message": "whether the target modulesNamed('may_typed.plugin') names a module is not known: no folder holds `may_typed.plugin`, and the package `may_typed` extends its own `__path__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "ruleId": null,
        "file": "stands/src/importers/may_typed.py",
        "element": "importers.may_typed",
        "line": 1,
@@ -36038,8 +36357,33 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/may_always.py' should not import modules named 'may_always.plugin'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_always.py' should not import modules named 'may_always.plugin'",
+       "line": 0,
+       "message": "this rule's .expectMissing('may_always.plugin') declares what cannot be missing: `may_always` is there, and what it gives as `may_always.plugin` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/importers/may_always.py' should not import modules named 'may_always.plugin'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/may_always.py' should not import modules named 'may_always.plugin'",
+       "line": 0,
+       "message": "whether the target modulesNamed('may_always.plugin') names a module is not known: no folder holds `may_always.plugin`, and the package `may_always` extends its own `__path__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",

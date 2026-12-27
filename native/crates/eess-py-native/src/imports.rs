@@ -1272,11 +1272,17 @@ pub(crate) fn faults<'t>(
                 }
             }
             Target::ModulesNamed(names) => {
-                faults.extend(
-                    names
-                        .iter()
-                        .flat_map(|name| of_the_runs(runs, |run| fault(name, missing, run, words))),
-                );
+                faults.extend(names.iter().flat_map(|name| {
+                    let own = of_the_runs(runs, |run| fault(name, missing, run, words));
+                    // A declared name under a package whose `__path__` moves stays not known, as without the declaration.
+                    let none = BTreeSet::new();
+                    let moved = |run: &Modules<'_>| {
+                        let declared = missing.contains(name) && run.there_at_all(name).is_none();
+                        let package = under_a_moved_path(name, run).filter(|_| declared);
+                        package.and_then(|_| fault(name, &none, run, words))
+                    };
+                    own.into_iter().chain(of_the_runs(runs, moved))
+                }));
             }
             Target::Stdlib | Target::ThirdParty => {}
         }
@@ -1355,10 +1361,11 @@ fn fault(
     let target = words.called("modulesNamed", &[name]);
     let declared = words.called("expectMissing", &[name]);
     match (modules.find_named(name), missing.contains(name)) {
-        (Found::NotFound | Found::Declined { .. }, true) => match contradicted(name, modules) {
-            Some(bearer) => Some(Fault::Expired(borne_said(&declared, &bearer, modules))),
-            None => declared_module(name, modules).map(Fault::NotChecked),
-        },
+        (Found::NotFound | Found::Declined { .. }, true) => {
+            declares_nothing(name, modules, &declared)
+                .map(Fault::Expired)
+                .or_else(|| declared_module(name, modules).map(Fault::NotChecked))
+        }
         (Found::NotFound, false) => {
             let (why, fix) = no_module(name, modules, &declared);
             Some(Fault::Dead {
@@ -1383,12 +1390,43 @@ fn fault(
     }
 }
 
+/// Why the rule's `declared`, of a target's `name` that no file is found as, declares nothing (spike 1048, the target's door):
+/// the name is there as the import's door reads it, a folder with no Python too, which Python imports; it lies under a package
+/// whose `__path__` moves, or may, so that what the package gives is not read (D1); or the project bears it.
+fn declares_nothing(name: &str, modules: &Modules<'_>, declared: &str) -> Option<String> {
+    if let Some(found) = modules.there_at_all(name) {
+        let what = resolved_to(&found, modules);
+        return Some(format!(".{declared} has expired: `{name}` is {what}."));
+    }
+    if let Some(package) = under_a_moved_path(name, modules) {
+        return Some(format!(
+            ".{declared} declares what cannot be missing: `{package}` is there, and what it gives as `{name}` is not read"
+        ));
+    }
+    contradicted(name, modules).map(|bearer| borne_said(declared, &bearer, modules))
+}
+
+/// The package over `name` that extends its own `__path__`, or whose `__init__` is not read, where no file is found as `name`.
+fn under_a_moved_path(name: &str, modules: &Modules<'_>) -> Option<String> {
+    match modules.find_named(name) {
+        Found::Declined {
+            reason: Decline::AssignsPath | Decline::InitNotRead,
+            by,
+        } => Some(by),
+        _ => None,
+    }
+}
+
 /// What of the project's bears a target's `name` that the rule declares missing, and nothing holds: the declaration is
-/// contradicted at this door as at an import's (spike 1048, C1; the review of its second step, B2), for a module of the project
-/// is missing only because a root was not given. A name that another run of pytest holds is that run's, and is declared for it.
+/// contradicted at this door as at an import's (spike 1048, C1; the reviews of its second step), for a module of the project
+/// is missing only because a root was not given. A file that would be the whole name under a folder nobody gave bears it,
+/// whatever holds the name's first part (`other/app/legacy.py` for `app.legacy`); so does what bears the first part where
+/// nothing with Python in it holds that. What another run of pytest has is that run's, and is declared for this one.
 fn contradicted(name: &str, modules: &Modules<'_>) -> Option<Borne> {
-    let elsewhere = !modules.held_elsewhere(&first_name(name)).is_empty();
-    modules.bears(name).filter(|_| !elsewhere)
+    let whole = modules.bears_whole(name);
+    let whole = whole.filter(|_| !modules.another_run_has(name));
+    let part = || modules.bears_past_folders(name);
+    whole.or_else(|| part().filter(|_| !modules.another_run_has(&first_name(name))))
 }
 
 /// That the rule's `declared` is of a name the project bears.

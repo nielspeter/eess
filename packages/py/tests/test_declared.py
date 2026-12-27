@@ -178,6 +178,35 @@ def test_a_pass_by_a_declaration_says_what_it_rests_on(at: Write) -> None:
     assert [rule.get("declaredMissing") for rule in said["rules"]] == [{"MySQLdb": 2, "psycopg2": 1}], said["rules"]
 
 
+#: A declared target that declares nothing, where the first review's close left a pass (the second review, B1 and S1): the
+#: files beside the project's own, the target, and what the rule says of its declaration.
+TARGETS: list[tuple[str, Mapping[str, str], str, str]] = [
+    ("a folder with no Python at the root has the name", {"gone/readme.txt": "", "lib/__init__.py": "", "lib/gone.py": ""}, "gone",
+     '.expect_missing("gone") has expired: `gone` is `gone`.'),
+    ("a file under a folder nobody gave would be the whole name", {"other/app/legacy.py": ""}, "app.legacy",
+     '.expect_missing("app.legacy") declares a name that the project\'s `other/app/legacy.py` bears: what the project holds is not missing'),
+    ("the package over it extends its own path",
+     {"pathed/__init__.py": "from pkgutil import extend_path\n\n__path__ = extend_path(__path__, __name__)\n", "more/pathed/db.py": ""}, "pathed.db",
+     '.expect_missing("pathed.db") declares what cannot be missing: `pathed` is there, and what it gives as `pathed.db` is not read'),
+]
+
+
+@pytest.mark.parametrize(("beside", "target", "says"), [pytest.param(*row[1:], id=row[0]) for row in TARGETS])
+def test_a_declared_target_declares_nothing_where_the_name_is_there_or_borne(at: Write, beside: Mapping[str, str], target: str, says: str) -> None:
+    p = at({**APP, USER: "import app\n", **beside})
+    rule = modules(p).that().reside_in("app/domain/**").should().not_import(modules_named(target)).expect_missing(target)
+    for judge in (rule.check, rule.warn):
+        with pytest.raises(ArchRuleError) as failed:
+            judge()
+        assert f"this rule's {says}" in [each.message for each in failed.value.violations if each.line == 0]
+
+
+def test_a_declared_target_that_nothing_bears_is_a_guard_still(at: Write) -> None:
+    """The declaration's first use: a module that went, forbidden still."""
+    p = at({**APP, USER: "import app\n"})
+    modules(p).that().reside_in("app/domain/**").should().not_import(modules_named("app.legacy")).expect_missing("app.legacy").check()
+
+
 def test_a_declared_target_that_the_project_bears_is_contradicted(at: Write) -> None:
     """A module of the project is missing only because a root was not given: the declaration may not quiet that (the review of
     the second step, B2). The rule without it says the same of its target."""

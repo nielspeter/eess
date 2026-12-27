@@ -2744,6 +2744,23 @@ mod tests {
         a_cause_only_where_a_folder_is_not_read(["declared", "declared-not-read"], &declared);
     }
 
+    /// A file in a folder of packages is none of the project's, so it does not contradict a declaration that its name is missing:
+    /// the import is settled by the declaration. No fixture can hold this: git stores no `node_modules`.
+    #[cfg(unix)]
+    #[test]
+    fn what_is_installed_in_the_tree_does_not_contradict_a_declaration() {
+        let stdlib = json!({ "chain": [step("stdlib", json!([]))] });
+        let mut declared = of_the_user("notImport", json!([stdlib]));
+        let steps = declared.as_array_mut().unwrap();
+        steps.push(step("expectMissing", json!(["gone"])));
+        let more = [
+            ("gone_user.py", "import gone\n"),
+            ("app/node_modules/x/gone.py", ""),
+        ];
+        let said = over_a_folder("declared-store", false, &more, json!({}), declared, false);
+        assert_eq!(said["findings"], json!([]), "{said}");
+    }
+
     /// What lies in a folder of packages, or among a version control's own files, is none of the project's, so an import that
     /// nothing holds is settled whatever is there, for a rule of imports and one of cycles; what Python compiled is of a
     /// module the project has, or had. No fixture can hold these: git stores none of them.

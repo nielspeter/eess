@@ -1644,6 +1644,31 @@ impl<'p> Modules<'p> {
         bearer.map(|path| self.borne(path, &first, name))
     }
 
+    /// [`Modules::bears`], where a folder with no Python in it holds nothing: what a declaration of a target is asked (spike 1048,
+    /// the target's door), for such a folder is nobody's module and would hide the file that bears the name.
+    pub(crate) fn bears_past_folders(&self, name: &str) -> Option<Borne> {
+        let first = first_name(name);
+        let bearer = self.stems().0.get(&*first)?;
+        self.held(&first)
+            .is_empty()
+            .then(|| self.borne(bearer, &first, name))
+    }
+
+    /// The file of the project that would be the module `name`, whole, under a folder that nobody gave and that is no package
+    /// itself: the first by its path.
+    pub(crate) fn bears_whole(&self, name: &str) -> Option<Borne> {
+        let mut named = self.bearers().get(name)?.iter();
+        let bearer = named.find(|bearer| !bearer.in_a_package)?;
+        Some(self.borne_whole(&bearer.path, name))
+    }
+
+    /// Whether another run of pytest has `name`, with Python in it.
+    pub(crate) fn another_run_has(&self, name: &str) -> bool {
+        let has = |found: &Found| !self.is_empty(found);
+        let mut others = self.elsewhere.iter();
+        others.any(|(_, resolver)| resolver.found_in_any(name).iter().any(has))
+    }
+
     /// What lies at `path` as the bearer of the first part of `name`, with the folder that would have Python find the name there.
     fn borne(&self, path: &str, first: &str, name: &str) -> Borne {
         Borne {

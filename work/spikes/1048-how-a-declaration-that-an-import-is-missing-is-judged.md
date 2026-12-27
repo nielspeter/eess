@@ -165,13 +165,35 @@ judged as a name that resolves would be, and no stricter. The review's four rows
 drift apart: `import MySQLdb` under a target `MySQLdb.cursors` or `MySQLdb.cursors.x` passes; `from MySQLdb import cursors`
 under `MySQLdb.cursors.x` passes; under `MySQLdb.cursors` it is the finding.
 
-**The contradiction at a target's door (the same review, its B2).** A declared name that is a target of the rule was asked
-only whether it has a module (expired). It is asked too whether the project bears it, in the words of the rule without the
-declaration ("though the project's `lib/gone.py` bears the name"): `Modules::bears`, where nothing holds the name's first
-part, and no other run of pytest holds it. So a target under a package that is found (`app.legacy`, kept as a guard after
-the module went) may still be declared, as it could since the declaration existed, and a name another run holds is declared
-for this one as the package's own page says. A pass by a declared target over a file the project bears is older than the
-second step; this closes it.
+**A declared target (decided by the coordinator, 2026-12-27, on the rows of the two reviews of the second step).** A
+declared name that is a target of the rule was asked only whether a file is found as it (expired). It is asked three
+things more, in this order, and each is a finding of the rule itself that nothing lowers:
+
+1. **Whether the name is there as an import's door reads it** (`Modules::there_at_all`): a folder with no Python in it
+   too, which Python imports. "has expired: `gone` is `gone`". One question for both doors: a folder of data or templates
+   at a root (`config/`, `static/`) that shares its name with a module elsewhere in the tree would otherwise hold the name
+   for the one question and not be there for the other.
+2. **Whether it lies under a package whose `__path__` moves, or may** (`extend_path`, or an `__init__` that is not read).
+   That takes D1's answer for an import of such a name: it cannot be declared ("declares what cannot be missing: `app` is
+   there, and what it gives as `app.db` is not read"), and the target stays not known, as without the declaration.
+3. **Whether the project bears it.** A file that would be the whole name under a folder nobody gave, which is no package
+   itself, bears it, whatever holds the name's first part (`other/app/legacy.py` for `app.legacy`: `Modules::bears_whole`,
+   what an import's cause asks). So does what bears the name's first part where nothing with Python in it holds that
+   (`lib/gone.py` for `gone`, in the words of the rule without the declaration). What another run of pytest has is that
+   run's, and is declared for this one.
+
+What stays declarable, on purpose: a target under a package that is found and that no file bears (`app.legacy`, kept as
+a guard after the module went, the declaration's first use), and a name another run of the same request holds (the
+package's own page, `only_b`). `Modules::declarable`, asked whole, would refuse both, for it answers "borne" for any name
+whose first part the project has. A pass by a declared target over a file the project bears is older than the second
+step; this closes it.
+
+**If a third green is found at this door**, a declared target is asked `declarable` whole, with those two uses excepted by
+name in the code and everything else refused. Beside what is refused today that would refuse: a target under a package
+that is found where a file of the project lies in the package's own folder tree under another name of its first part (a
+vendored copy, `vendor/app/…`, inside a package), a target whose first part is a module and not a package (`six.moves`,
+which is a "names no module" of the target today and may be declared), and a target whose first part only a file under a
+package bears.
 
 **The contradiction check, and which function it is.** A declaration is contradicted where something in the project's
 folder could be imported by the name's first part. That is `Modules::stems` (`native/crates/eess-py-native/src/modules.rs`):

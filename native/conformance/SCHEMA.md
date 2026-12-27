@@ -1316,7 +1316,7 @@ where the module is one of the target's; it is a finding, which says "(declared 
 the standard library; and it stays a cause under `notImport(files(…))` and `onlyImport(thirdParty())`. A declaration is a
 finding of the rule itself, unsuppressable, and settles nothing, where the name has a module (expired), where no import
 that nothing holds is of it (stale), where something under the project's root bears its first part (contradicted), and
-where its first part is found (what a package that is there gives is not read). A declared name that is a target is contradicted too where the project bears it and nothing holds its first part, as the rule without the declaration says of its target. The recorder's own run of each import by
+where its first part is found (what a package that is there gives is not read). A declared name that is a target is asked the same of, at its own door: it has expired where the name is there, a folder with no Python too; it cannot be declared under a package whose `__path__` moves, and the target stays not known; and it is contradicted where a file of the project would be the whole name under a folder nobody gave, or bears its first part where nothing with Python in it holds that. What another run of pytest has is declared for this one. The recorder's own run of each import by
 Python stops the recording where Python binds a module for an import read as missing, and a set that excuses files from
 that run (`rewritten_at_run_time`) may hold no declared import.
 

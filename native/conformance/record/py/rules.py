@@ -2009,6 +2009,22 @@ class Project:
         path = None if self.found(first) else self.names_in_the_tree()[0].get(first)
         return path and (path, self.root_for(path, first, name))
 
+    def bears_declared(self, name: str):
+        """The path of what of the project's bears a target's name that the rule declares missing (spike 1048, the target's door):
+        the first file that would be the whole name under a folder nobody gave, which is no package itself; else what bears the
+        name's first part, where nothing with Python in it holds that."""
+        tail, whole = name.replace(".", "/"), []
+        for path in self.by_tail.get(tail, ()):
+            as_module = path.removesuffix(".py").removesuffix("/__init__")
+            root = as_module[:len(as_module) - len(tail)].rstrip("/")
+            if not (self.root / root / "__init__.py").is_file():
+                whole.append(path)
+        if whole:
+            return min(whole)
+        first = name.partition(".")[0]
+        held = [answer for answer in self.found(first) if not self.only_folders(answer)] or self.known_to_python(first)
+        return None if held else self.names_in_the_tree()[0].get(first)
+
     def root_for(self, path: str, borne: str, name: str):
         """The folder that what lies at a path would be imported from as `borne`, where Python, asked with it given, finds `name`
         there; None where it takes something else first, or finds nothing."""
@@ -3491,17 +3507,25 @@ def target_faults(rule, project: Project, cwd: pathlib.Path, root: pathlib.Path,
                                 f"run the rules with a Python that has it, or declare it with .expectMissing('{text}')")
                 elif project.stdlib[text] != "missing":
                     raise SystemExit(f"{text}: the interpreter has it, and the fixture's standard library does not")
-            if known:
+            # A declared name is there as an import's door reads it (spike 1048): a folder with no Python too, which Python imports.
+            there = found or (project.found(text) if text in missing else [])
+            if known or there:
                 if text in missing:
-                    at = [path for a in found[:1] for path in ([a["path"]] if a["found"] == "file" else a.get("portions", []))]
+                    at = [path for a in there[:1] for path in ([a["path"]] if a["found"] == "file" else a.get("portions", []))]
                     shown = [pathlib.Path(p).relative_to(cwd).as_posix() if pathlib.Path(p).is_relative_to(cwd) else p for p in at]
                     is_ = " and ".join(f"`{p}`" for p in shown) or "the standard library's"
                     faults.append((f"this rule's .expectMissing('{text}') has expired: `{text}` is {is_}.", "Remove the declaration."))
             elif text in missing:
-                # Contradicted at this door as at an import's (spike 1048, C1): what the project bears is not missing.
-                bearer = project.bears(text)
-                if bearer:
-                    faults.append((f"this rule's .expectMissing('{text}') declares a name that the project's `{project.from_cwd(bearer[0])}` bears: "
+                moved = re.search(r"the package `([^`]+)` (?:extends its own `__path__`|is not read)", declined or "")
+                bearer = None if moved else project.bears_declared(text)
+                if moved:
+                    # Under a package whose `__path__` moves, or may: what the package gives is not read (D1), and it stays not known.
+                    faults.append((f"this rule's .expectMissing('{text}') declares what cannot be missing: `{moved.group(1)}` is there, and what it "
+                                   f"gives as `{text}` is not read", "Remove the declaration."))
+                    causes.append(f"whether the target modulesNamed('{text}') names a module is not known: " + perhaps_a_module(project, text, declined))
+                elif bearer:
+                    # Contradicted at this door as at an import's (spike 1048, C1): what the project bears is not missing.
+                    faults.append((f"this rule's .expectMissing('{text}') declares a name that the project's `{project.from_cwd(bearer)}` bears: "
                                    "what the project holds is not missing", "Remove the declaration."))
             elif declined:
                 causes.append(f"whether the target modulesNamed('{text}') names a module is not known: " + perhaps_a_module(project, text, declined))
@@ -3521,7 +3545,8 @@ def no_module(project: Project, name: str, empty) -> tuple:
         first = name[len(held[0]) + 1:].partition(".")[0]
         return empty or f"`{held[0]}` has no module `{first}`", advised(project.correct(*held, first, True))
     if empty:
-        return empty, meant_for_nothing(name)
+        # Python imports such a folder, so the name is there, and a declaration that it is missing would have expired.
+        return empty, "Correct the name, or take the target out: Python imports a folder with no Python in it, so the name cannot be declared missing."
     return project.of_nobody(f"{held[0]}.{name[len(held[0]) + 1:].partition('.')[0]}" if held else name.partition(".")[0], name)
 
 

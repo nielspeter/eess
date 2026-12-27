@@ -13,8 +13,11 @@ installed gives (`six.moves.urllib`), of a name a file of the project bears, of 
 import of the modules selected has, is a finding of the rule itself that nothing lowers, and it settles nothing. A rule that
 passes an import by a declaration says so beside its verdict, with a count.
 
-A declared name that is a target of the rule is now asked whether the project bears it too: where a file of the project has
-the name and no root holds it (`lib/gone.py`, `lib` no root), `.expect_missing("gone")` is a finding of the rule itself, as
-the rule without the declaration says of its target. Such a rule passed before; give the folder as a root. In
-`--format json` a rule's entry in `rules` carries `declaredMissing`, a count by name, where a condition let an import by on
-a declaration.
+A declared name that is a target of the rule is now asked more than whether a file is found as it, and each is a finding of
+the rule itself where such a rule passed before. Where a file of the project would be the name under a folder that is no
+root (`lib/gone.py` for `gone`, `other/app/legacy.py` for `app.legacy`), it is contradicted: give the folder as a root.
+Where a folder with no Python in it has the name (`config/` at a root), it has expired, for Python imports such a folder:
+correct the name or take the target out. Where it lies under a package that extends its own `__path__`, it cannot be
+declared, and the target stays not known. A target under a package that is found and that nothing bears may be declared
+as before. In `--format json` a rule's entry in `rules` carries `declaredMissing`, a count by name, where a condition let an
+import by on a declaration.
