@@ -262,6 +262,13 @@ every run (step 2's acceptance), so a reviewer sees them; and choice D would rem
 
 None of these is a fail-closed question; each is how much an author may declare away, or what a criterion means.
 
+**Decided so (the coordinator, 2026-12-27, following the recommendations below; the owner may overrule).** (1) "One
+declaration" is read as one statement in the rule file, written into the row, and the standard library's names of other
+Pythons become a task of their own, a spike first. (2) The remedy keeps "install the package that provides it" first,
+offers the declaration only with its condition, and not at all where the run's note already says that the environment
+holds none of the project's packages. (3) A declaration under a condition is allowed, and shown in `docs/python.md` with
+the warning.
+
 **The row's acceptance, "one declaration holds in both environments".** Choice C meets it only if it is read as "one
 statement in the rule file", which is a change of the criterion: the declaration itself is still judged in one
 environment. Recommended: accept that reading and write it into the row, for the measurement finds one name in six

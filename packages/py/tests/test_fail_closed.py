@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import re
 import subprocess
 import sys
 from collections.abc import Callable, Mapping
@@ -385,6 +386,40 @@ def test_what_cannot_be_judged_is_lowered_by_nothing(at: Write) -> None:
         for judge in (rule.check, rule.warn):
             with pytest.raises(ArchRuleError, match="No waiver applies to this"):
                 judge()
+
+
+#: A declaration that a name is missing which declares nothing: what its one finding says, and the rule.
+SPENT: list[tuple[str, str, Rule]] = [
+    ("stale, of an import rule", '.expect_missing("yaml") is stale: no condition of the rule has `yaml` in modules_named(), and no step of it asks for it',
+     lambda p: modules(p).that().reside_in("app/domain/**").should().not_import(modules_named("app.infra")).expect_missing("yaml")),
+    ("expired", '.expect_missing("app.infra") has expired: `app.infra` is `app/infra/__init__.py`',
+     lambda p: modules(p).that().reside_in("app/domain/**").should().not_import(modules_named("app.infra")).expect_missing("app.infra")),
+]
+
+
+@pytest.mark.parametrize(("says", "rule"), [pytest.param(says, rule, id=name) for name, says, rule in SPENT])
+def test_a_declaration_that_declares_nothing_is_lowered_by_nothing(at: Write, says: str, rule: Rule) -> None:
+    """A stale declaration was a refusal, which fails every door; as a finding of the rule itself it fails every door still, and
+    so does one that has expired (plan 0686, task 92, its first step): no exclusion waives it, `warn()` does not lower it, and
+    `violations()` hands it back."""
+    declared = rule(at({**APP, USER: MENDED}))
+    for judge in (declared.check, declared.warn):
+        with pytest.raises(ArchRuleError) as failed:
+            judge()
+        (found,) = failed.value.violations
+        assert found.message.startswith(f"this rule's {says}"), found.message
+        assert found.suggestion == "Remove the declaration. No waiver applies to this."
+    with pytest.warns(ArchWarning, match="Unused exclusion"):
+        kept = declared.excluding(found.message).violations()
+    assert [each.message for each in kept] == [found.message]
+
+
+def test_a_stale_declaration_of_a_rule_of_calls_is_a_finding_too(at: Write) -> None:
+    rule = calls(at({**APP, USER: "import os\n\nprint(os.sep)\n"})).should().not_call("os.getenv").expect_missing("os.gone")
+    with pytest.raises(ArchRuleError, match=re.escape('.expect_missing("os.gone") is stale: no condition of the rule has `os.gone` in modules_named()')):
+        rule.check()
+    # What a step asks for is no stale name: the declaration of it is then judged for what it declares.
+    calls(project()).should().not_call("os.gone").expect_missing("os.gone").check()
 
 
 @pytest.mark.skipif(not hasattr(os, "geteuid") or os.geteuid() == 0, reason="a file no one may read, as a user other than root")

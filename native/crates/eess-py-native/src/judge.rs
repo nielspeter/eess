@@ -957,6 +957,23 @@ impl PyRule {
         Ok(judged)
     }
 
+    /// A finding of the rule itself for each declaration of it that declares nothing ([`PyRule::stale`]), which nothing
+    /// suppresses.
+    fn stale_findings(&self) -> Vec<Violation> {
+        let rule = self.terminal();
+        let finding = |name: &String| {
+            configuration_finding(
+                &rule.facts(),
+                format!("this rule's {}", self.stale_said(name)),
+                Some(format!(
+                    "Remove the declaration. {}",
+                    self.words.unsuppressable()
+                )),
+            )
+        };
+        self.stale().map(finding).collect()
+    }
+
     /// The kernel's finding for a rule that asserts nothing, where it does and declares nothing of
     /// its selection.
     fn asserts_nothing(&self) -> Option<Violation> {
@@ -1137,6 +1154,8 @@ impl PyRule {
             .filter(|glob| glob.selects)
             .map(DeadGlob::said)
             .collect();
+        // A stale declaration is said whatever the project holds, as the refusal it was.
+        violations.extend(self.stale_findings());
         let mut causes = Vec::new();
         // A project with no Python file names none: the kernel's zero-loaded finding says that.
         let mut not_checked = Vec::new();
@@ -1388,6 +1407,12 @@ impl PyRule {
         owners: &Owners,
         answers: &Answers,
     ) -> Result<Value, String> {
+        if let Some(name) = self.stale().next() {
+            return Err(format!(
+                "select() cannot answer: a declaration of the rule is stale, and select() hands back no findings to report it: this rule's {}. Remove the declaration, or use the rule's check(), warn() or violations(), which report it.",
+                self.stale_said(name)
+            ));
+        }
         let (mut selected, mut undecided) = (Vec::new(), Vec::new());
         for (at, modules) in runs.iter().enumerate() {
             let picked = self.select(project, modules, owners.run(at), answers)?;
