@@ -446,6 +446,9 @@ def given(value):
         return [value]
     if isinstance(value, ast.Tuple) and value.elts:
         return [VALUE]
+    if isinstance(value, ast.Call) and getattr(value.func, "id", getattr(value.func, "attr", None)) in ("import_module", "__import__"):
+        # What a call gives whose callee's last name is one of those that import a module by name: the call (bug 1009).
+        return [("held", value)]
     return [] if isinstance(value, LITERALS) else [OTHER]
 
 
@@ -1020,8 +1023,11 @@ class Facts:
         # A parameter's value is whatever a caller gives.
         parameter = any(symbol is not None and symbol.is_parameter() for scope in (binder, fallback) if scope is not None
                         for symbol in [lookup(scope[0], self.mangled(parts[0]))])
-        out["aliases"], out["opaque"] = [value for value in values if isinstance(value, ast.AST)], OTHER in values
-        out["value"] = parameter or OTHER in values or VALUE in values
+        held = [value[1] for value in values if isinstance(value, tuple)]
+        out["aliases"], out["opaque"] = [value for value in values if isinstance(value, ast.AST)], OTHER in values or bool(held)
+        out["value"] = parameter or OTHER in values or VALUE in values or bool(held)
+        # The calls whose value it is given, where nothing else gives it what no name says.
+        out["held"] = [] if parameter or OTHER in values or VALUE in values else held
         if origin[0] == "import":
             out["bound"], out["qualified"] = "import", ".".join([origin[1]] + parts[1:])
         elif origin[0] == "unbound":
@@ -1329,11 +1335,16 @@ for token in tokenize.generate_tokens(io.StringIO(source, newline="").readline):
     comments.append({"line": token.start[0], "kind": kind, "text": token.string})
 # Each resolution's imports by their index in the facts.
 PLACES = {(reference["line"], reference["col"]): at for at, reference in enumerate(facts.references)}
+# Each call by its index: of two that start at one place (`f()()`), the one around, which is the first.
+CALLED = {}
+for at, call in enumerate(facts.calls):
+    CALLED.setdefault((call["line"], call["col"]), at)
 for fact in facts.calls + facts.references:
     fact["imports"] = sorted(facts.alias_index[id(alias)] for alias in fact["imports"])
     # Left out where there is none, as eess-py-native writes them.
     fact["aliases"] = sorted({PLACES[value.lineno, value.col_offset] for value in fact.get("aliases", [])})
-    for field in ("aliases", "opaque", "value"):
+    fact["held"] = sorted({CALLED[value.lineno, value.col_offset] for value in fact.get("held", [])})
+    for field in ("aliases", "opaque", "value", "held"):
         if not fact.get(field):
             fact.pop(field, None)
 # The module's own names that an assignment gives another's value: what is bound at its top, or under `global`.
@@ -1344,8 +1355,11 @@ MODULE_ALIASES = [{"name": name, "reference": at} for name in sorted(names)
                   for at in sorted({PLACES[value.lineno, value.col_offset] for value in
                                     assigned_in(tree, name, None) + assigned_elsewhere(tree, name, ast.Global) if isinstance(value, ast.AST)})]
 # And those that one gives a value no one name says.
-VALUES = sorted(name for name in names if {OTHER, VALUE} & {value for value in assigned_in(tree, name, None) + assigned_elsewhere(tree, name, ast.Global)
-                                                          if isinstance(value, str)})
+GIVEN = {name: assigned_in(tree, name, None) + assigned_elsewhere(tree, name, ast.Global) for name in names}
+VALUES = sorted(name for name in names if any(isinstance(value, (str, tuple)) for value in GIVEN[name]))
+# And those that are given what a call that may import a module by name gives, and nothing else that no name says.
+MODULE_HELD = [{"name": name, "call": at} for name in sorted(names) if not any(isinstance(value, str) for value in GIVEN[name])
+               for at in sorted({CALLED[value[1].lineno, value[1].col_offset] for value in GIVEN[name] if isinstance(value, tuple)})]
 IMPORTED = sorted(({"name": name, "import": at} for name in names | {name for name in (each["asname"] or (each["name"] or each["module"].partition(".")[0])
                                                                                       for each in facts.imports) if name != "*"}
                    for at in {facts.alias_index[id(alias)] for _, alias in import_origins(tree.body, name, None, global_too=True) + global_import_origins(name)}),
@@ -1359,6 +1373,8 @@ answer = {
     "lazy_modules": facts.lazy_modules, "aliases": MODULE_ALIASES, "imported": IMPORTED, "values": VALUES, "scopes": SCOPES,
     "comments": comments,
 }
+if MODULE_HELD:
+    answer["held"] = MODULE_HELD
 if REMOVED:
     # Names in code the compiler removed: no lookup to compare (tests/facts_cases.rs).
     answer["removed"] = sorted(set(map(tuple, REMOVED)))

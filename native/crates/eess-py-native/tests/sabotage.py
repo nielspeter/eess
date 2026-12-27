@@ -1972,6 +1972,14 @@ ROWS = [
     ('author: an element with no record holds of a condition', JUDGE, '            match said_of(written, element, answers) {', '            if element.about().is_none() {\n                continue;\n            }\n            match said_of(written, element, answers) {'),
     ('author: what a function threw is a refusal', JUDGE, '            threw @ Stopped::Threw(_) => threw,', '            Stopped::Threw(why) => Stopped::Refused(why),'),
     ("author: a selection asks no function of the author's", JUDGE, '        let answers = rule.ask_predicates(project, &modules, &kept.owners, host)?;\n        let selected', '        let answers = Answers::default();\n        let selected'),
+    ("held: what a call that may import a module by name gives a name is told from what any call gives (bug 1009)", SCOPES, "        Expr::Call(call) if imports_by_its_name(&call.func) => Some(Assigned::Held(call.start())),\n", ""),
+    ("held: a name given another call's value too is not said to be given such a call's alone", NAMES, "    if assigned.iter().any(other) {", "    if false {"),
+    ("held: `__import__` of a dotted name returns the first of its packages", IMPORTS, "            ByName::Module(module) => (module, false),", "            ByName::Module(module) => (module, true),"),
+    ("held: `__import__` with a `fromlist` returns the module itself", IMPORTS, "            ByName::From(module, _) => (module, true),", "            ByName::From(module, _) => (module, false),"),
+    ("held: a call whose function is being asked is not asked again", MODULES, "        if !self.holding.borrow_mut().insert(key.clone()) {", "        if !self.holding.borrow_mut().insert(key.clone()) && false {"),
+    ("held: a name that is the module is what no call gives", WAYS, "        let told = if held.is_empty() { told } else { &followed };", "        let told = if true { told } else { &followed };"),
+    ("held: one call that is no import by a name written out leaves the name what a call gives", WAYS, "        held.unwrap_or_default()", "        calls.iter().filter_map(import).collect()"),
+    ("held: a module's own name that is the module is no value to those that take it", WAYS, "        ways.value &= held.is_empty();", "        ways.value &= true;"),
 ]
 
 

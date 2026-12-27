@@ -128,7 +128,7 @@ A rule that a project can switch on to flag such code, so that it is seen where 
 
 In the examples a finding stands on each line marked `found`, and on no other. A line marked `not seen` does what the rule forbids, and passes.
 
-What holds for all of them: a name is followed through its imports, through `as` and an assignment, and through the project's own modules. It is not followed through what an object, a list or a dict holds, through a parameter, or through a text. These are the common forms, not every one.
+What holds for all of them: a name is followed through its imports, through `as` and an assignment, and through the project's own modules. A name that is given what `importlib.import_module` or `__import__` returns, with the module's name written out, is the module, as `import m as k` binds it: after `k = importlib.import_module("os")`, `k.getenv()` is `os.getenv`. It is not followed through what an object, a list or a dict holds, through a parameter, through what any other call returns, or through a text: `importlib.import_module("os").getenv()` on one line, and a module that a function of yours returns, are not seen. These are the common forms, not every one.
 
 ### `one-driver`
 

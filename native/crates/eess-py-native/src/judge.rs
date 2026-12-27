@@ -4651,4 +4651,42 @@ mod tests {
         );
         assert_eq!(said("\"WHO\""), Vec::<String>::new());
     }
+
+    /// Names that are each given what a call of the other's `import_module` returns turn on each other, and one on itself: none
+    /// is followed, and the rule is judged (bug 1009). A name given what `importlib.import_module` returns is the module.
+    #[test]
+    fn names_given_what_a_call_that_imports_by_name_returns() {
+        let said = |uses: &str| {
+            let name = format!("eess-py-held-{}-{}", uses.len(), std::process::id());
+            let dir = std::env::temp_dir().join(name);
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("m.py"), "from os import getenv as fetch\n").unwrap();
+            std::fs::write(dir.join("a.py"), uses).unwrap();
+            let asks = [
+                step("that", json!([])),
+                step("resideIn", json!(["a.py"])),
+                step("should", json!([])),
+                step("notCall", json!(["os.getenv"])),
+            ];
+            let mut environment = bare_environment();
+            environment["stdlib_module_names"] = json!(["os", "importlib"]);
+            environment["named_stdlib_modules"] = json!({ "os": ["getenv"] });
+            let answer = said_in(
+                &dir,
+                &json!({
+                    "plan": { "chain": chain("calls", json!(asks)) }, "environment": environment,
+                    "roots": [{ "path": ".", "reason": "the test's" }],
+                }),
+            );
+            let _ = std::fs::remove_dir_all(&dir);
+            let findings = answer["findings"].as_array().unwrap().clone();
+            let line = |f: &Value| f["line"].as_u64().unwrap_or_default();
+            findings.iter().map(line).collect::<Vec<u64>>()
+        };
+        let held = "import importlib\nk = importlib.import_module('m')\nk.fetch('X')\n";
+        assert_eq!(said(held), [3]);
+        let turning = "a = b.import_module('m')\nb = a.import_module('m')\nk = k.import_module('m')\na.fetch('X')\nk.fetch('X')\n";
+        assert_eq!(said(turning), Vec::<u64>::new());
+    }
 }

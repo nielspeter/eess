@@ -153,6 +153,14 @@ pub struct Resolution {
     pub(crate) import_at: Vec<TextSize>,
     #[serde(skip)]
     pub(crate) alias_at: Vec<TextSize>,
+    /// The calls whose value assignments give it there, each by its index in the module's calls, where every assignment that
+    /// gives it what no name says is a call whose callee's last name is one of those that import a module by name
+    /// (`k = importlib.import_module("m")`): the name is the module where each of them is that function, with the name
+    /// written out (bug 1009).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub held: Vec<usize>,
+    #[serde(skip)]
+    pub(crate) held_at: Vec<TextSize>,
 }
 
 /// The resolution of a call or a reference whose first name is at `at` (`parts`: its dotted
@@ -181,6 +189,8 @@ pub(crate) fn resolution(
             value: false,
             import_at: Vec::new(),
             alias_at: Vec::new(),
+            held: Vec::new(),
+            held_at: Vec::new(),
         };
     };
     let place = bindings
@@ -225,19 +235,47 @@ pub(crate) fn resolution(
         in_a_function,
         imports: Vec::new(),
         aliases: Vec::new(),
-        opaque: place.assigned.contains(&Assigned::Other),
+        opaque: place.assigned.contains(&Assigned::Other) || is_held(&place.assigned),
         value: place.assigned.contains(&Assigned::Other)
-            || place.assigned.contains(&Assigned::Value),
+            || place.assigned.contains(&Assigned::Value)
+            || is_held(&place.assigned),
+        held: Vec::new(),
+        held_at: held_alone(&place.assigned),
         import_at: place.imports.clone(),
         alias_at: place
             .assigned
             .iter()
             .filter_map(|given| match given {
                 Assigned::Name(at) => Some(*at),
-                Assigned::Other | Assigned::Value => None,
+                Assigned::Other | Assigned::Value | Assigned::Held(_) => None,
             })
             .collect(),
     }
+}
+
+/// Whether an assignment gives what no name says: what a call gives, an item, one of a `for`'s.
+fn is_opaque(given: &Assigned) -> bool {
+    matches!(given, Assigned::Other | Assigned::Held(_))
+}
+
+/// Whether one of them is what a call that may import a module by name gives, which no name says either.
+fn is_held(assigned: &BTreeSet<Assigned>) -> bool {
+    assigned
+        .iter()
+        .any(|given| matches!(given, Assigned::Held(_)))
+}
+
+/// The calls that may import a module by name whose value a name is given, where nothing else gives it what no name says.
+fn held_alone(assigned: &BTreeSet<Assigned>) -> Vec<TextSize> {
+    let other = |given: &Assigned| matches!(given, Assigned::Other | Assigned::Value);
+    if assigned.iter().any(other) {
+        return Vec::new();
+    }
+    let held = assigned.iter().filter_map(|given| match given {
+        Assigned::Held(at) => Some(*at),
+        _ => None,
+    });
+    held.collect()
 }
 
 /// Where calls and names are, by offset.
@@ -258,14 +296,23 @@ impl Bindings {
         self.of_the_module.iter().flat_map(|(name, given)| {
             given.iter().filter_map(move |given| match given {
                 Assigned::Name(at) => Some((name.as_str(), *at)),
-                Assigned::Other | Assigned::Value => None,
+                Assigned::Other | Assigned::Value | Assigned::Held(_) => None,
             })
+        })
+    }
+
+    /// The module's own names that are given what a call that may import a module by name gives, and nothing else that no name
+    /// says, each with where the call is written.
+    pub(crate) fn module_held(&self) -> impl Iterator<Item = (&str, TextSize)> {
+        self.of_the_module.iter().flat_map(|(name, given)| {
+            let held = held_alone(given).into_iter();
+            held.map(move |at| (name.as_str(), at))
         })
     }
 
     /// The module's own names that an assignment gives a value no one name says, each once and in order.
     pub(crate) fn module_values(&self) -> BTreeSet<&str> {
-        let valued = |given: &Assigned| matches!(given, Assigned::Other | Assigned::Value);
+        let valued = |given: &Assigned| is_opaque(given) || *given == Assigned::Value;
         let each = self.of_the_module.iter();
         each.filter(|(_, given)| given.iter().any(valued))
             .map(|(name, _)| name.as_str())

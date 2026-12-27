@@ -8,7 +8,7 @@ use std::sync::Arc;
 use super::{OfItsOwn, listed};
 use crate::bindings::{Binds, is_set_elsewhere, is_symbol};
 use crate::facts::{Binder, Facts, Import, ImportKind, Resolution};
-use crate::imports::{Lacked, import_of};
+use crate::imports::{Lacked, held_import, import_of};
 use crate::modules::{Modules, Named, Thing, Written, not_read};
 use crate::resolve::{Found, ModuleOrigin, Order, first_name};
 
@@ -169,6 +169,8 @@ impl Ways {
 pub(super) struct Told {
     imports: Vec<usize>,
     aliases: Vec<usize>,
+    /// The calls whose value it is given, where no other assignment gives it what no name says ([`Resolution::held`]).
+    held: Vec<usize>,
     binding: Binding,
     /// Whether the scopes declined to resolve it.
     declined: bool,
@@ -181,6 +183,10 @@ pub(super) struct Told {
 impl Told {
     /// How the name itself stands: what an assignment gives it that no name says is nothing against the names that others do.
     fn beside_others(&self) -> Stand {
+        // One that is the module each call it is given imports has those beside it, as the names it is assigned are.
+        if !self.held.is_empty() && !self.opaque {
+            return Stand::ITSELF;
+        }
         if self.aliases.is_empty() {
             Stand::SURE
         } else {
@@ -192,6 +198,7 @@ impl Told {
         Told {
             imports: resolved.imports.clone(),
             aliases: resolved.aliases.clone(),
+            held: resolved.held.clone(),
             binding: Binding::of(resolved),
             declined: resolved.declined.is_some(),
             // A function's own, and none of the module's, whatever the module calls by it.
@@ -293,6 +300,15 @@ impl Starred {
 impl Reading<'_, '_, '_> {
     /// What gives `first` what it is, as the module itself reads it.
     pub(super) fn of_a_read(&self, first: &str, told: &Told) -> Ways {
+        // A name given what calls that import a module by name return is the module, as `import m as k` binds it, where each
+        // of them is such a function for certain and writes the name out (bug 1009); else it is what any call gives.
+        let held = self.held(first, &told.held);
+        let followed = Told {
+            opaque: false,
+            value: false,
+            ..told.clone()
+        };
+        let told = if held.is_empty() { told } else { &followed };
         let mut ways = Ways {
             value: told.value,
             defined: !told.is_a_functions && defines(self.facts, first),
@@ -366,10 +382,23 @@ impl Reading<'_, '_, '_> {
         for at in &told.aliases {
             ways.add(To::Read(*at), assigned.0, assigned.1.as_ref());
         }
+        let modules: Vec<String> = held
+            .iter()
+            .filter_map(|import| import.module.clone())
+            .collect();
+        for import in &held {
+            let import = self.modules.located(self.file, import);
+            let module = self.modules.resolve(self.file, &import, self.order).module;
+            let Some(module) = module else { continue };
+            ways.gaps.extend(self.gaps_of(&import, None));
+            let name = named_by(&import, module);
+            ways.add(To::Dotted(name), assigned.0, assigned.1.as_ref());
+        }
         if ways.parted.is_none() && ways.certain() > 1 {
             let given = told.aliases.iter();
             let given = given.filter_map(|at| self.facts.references.get(*at));
-            let given: BTreeSet<&String> = given.map(|read| &read.name).collect();
+            let given = given.map(|read| &read.name).chain(&modules);
+            let given: BTreeSet<&String> = given.collect();
             let given = listed(&given);
             ways.parted = Some(if told.declined {
                 format!("`{first}` is given by a `*` import, and assigned {given}").into()
@@ -378,6 +407,14 @@ impl Reading<'_, '_, '_> {
             });
         }
         ways
+    }
+
+    /// The import each call makes whose value `first` is given ([`imports::held_import`]); none where one of them is no call
+    /// that imports a module by a name written out, for then the name is what a call gives.
+    fn held(&self, first: &str, calls: &[usize]) -> Vec<Import> {
+        let import = |at: &usize| held_import(*at, first, self.facts, self.file, self.modules);
+        let held: Option<Vec<Import>> = calls.iter().map(import).collect();
+        held.unwrap_or_default()
     }
 
     /// Whether every import that binds the name is in a `try` that catches `ImportError`, and so may not bind it.
@@ -631,6 +668,26 @@ impl Reading<'_, '_, '_> {
             ways.add(To::Read(alias.reference), Stand::SURE, None);
             let read = self.facts.references.get(alias.reference);
             names.extend(read.map(|read| read.name.clone()));
+        }
+        // What calls that import a module by name give it is the module, as the module's own code reads it (bug 1009).
+        let held = self.facts.held.iter();
+        let held: Vec<usize> = held
+            .filter(|held| held.name == first)
+            .map(|held| held.call)
+            .collect();
+        let held = self.held(first, &held);
+        ways.value &= held.is_empty();
+        for import in &held {
+            let from = self
+                .modules
+                .resolve_in_it(module, import, self.order)
+                .module;
+            let Some(from) = from else { continue };
+            let located = self.modules.located(self.file, import);
+            ways.gaps.extend(self.gaps_of(&located, None));
+            let name = named_by(import, from);
+            ways.add(To::Dotted(name.clone()), Stand::SURE, None);
+            names.insert(name);
         }
         // A class or a function of the module's own beside what else binds the name is one of them too.
         if ways.defined && !ways.ways.is_empty() {
