@@ -848,9 +848,11 @@ impl Collector<'_> {
             .collect()
     }
 
-    /// The dotted name that `expr` is, where it is written.
+    /// The dotted name that `expr` is, where it is written. What is taken of a call is none here: of what a handler catches,
+    /// a class's base, a decorator and what makes a variable, a rule says that it is no name, which is no pass.
     fn name_at(&self, expr: &Expr) -> Option<NameAt> {
-        dotted_parts(expr).map(|parts| NameAt {
+        let dotted = taken_of_a_call(expr).is_none();
+        dotted_parts(expr).filter(|_| dotted).map(|parts| NameAt {
             line: self.line(expr.start()),
             col: self.col(expr.start()),
             parts,

@@ -661,7 +661,8 @@ def decorator_name(expr):
     # The dotted name left once a decorator's calls are taken off, where its reference is.
     while isinstance(expr, ast.Call):
         expr = expr.func
-    parts = dotted_parts(expr)
+    # What is taken of a call is none here: of what a handler catches, a class's base and a decorator a rule says that it is no name.
+    parts = dotted_parts(expr) if taken_of_a_call(expr) is None else None
     return None if parts is None else {"line": expr.lineno, "col": expr.col_offset, "parts": parts}
 
 
@@ -889,7 +890,7 @@ class Facts:
             return
         for target in targets:
             for name in bound_names(target):
-                made_by = stmt.value.func if isinstance(stmt.value, ast.Call) and dotted_parts(stmt.value.func) and target is targets[0] and len(targets) == 1 and target is name else None
+                made_by = stmt.value.func if isinstance(stmt.value, ast.Call) and dotted_parts(stmt.value.func) and taken_of_a_call(stmt.value.func) is None and target is targets[0] and len(targets) == 1 and target is name else None
                 field = bool(self.classes) and not self.classes[-1][1].lookup(self.mangled(name.id)).is_declared_global()
                 self.variables.append({
                     "line": name.lineno, "col": name.col_offset, "name": name.id,

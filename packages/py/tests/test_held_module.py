@@ -11,7 +11,7 @@ import pathlib
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, calls, project, references
+from eess_py import ArchRuleError, calls, except_handlers, functions, project, references
 
 M = "from os import getenv as fetch\n"
 # What `a.py` writes, and the line of the call that is `os.getenv`.
@@ -118,3 +118,17 @@ def test_names_that_turn_on_each_other_are_not_followed_and_nothing_breaks(tmp_p
     text = "a = b.import_module('m')\nb = a.import_module('m')\nk = k.import_module('m')\na.fetch('X')\nk.fetch('X')\n"
     rule = calls(project(writes(tmp_path, text))).that().reside_in("a.py").should().not_call("os.getenv")
     assert rule.violations() == []
+
+
+def test_a_decorator_and_a_handlers_type_taken_of_a_call_are_no_name_still(tmp_path: pathlib.Path) -> None:
+    """Of a decorator and of what a handler catches a rule says that such an expression is no name, as before: a cause, never a
+    pass. Only calls and reads have the name (bug 1012)."""
+    text = "@__import__('functools').cache\ndef kept() -> int:\n    return 1\n\n\ntry:\n    kept()\nexcept __import__('json').JSONDecodeError:\n    pass\n"
+    root = project(writes(tmp_path, text))
+    decorated = functions(root).that().reside_in("a.py").have_decorator("functools.cache").should().expect_empty()
+    caught = except_handlers(root).that().reside_in("a.py").catch_broadly().should().not_be_silent()
+    for rule, says in ((decorated, "is no name"), (caught, "what it catches is an expression")):
+        with pytest.raises(ArchRuleError):
+            rule.check()
+        found = rule.violations()
+        assert found and all(each.data["bypassFilters"] and says in each.message for each in found), found

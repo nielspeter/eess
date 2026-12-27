@@ -59,9 +59,14 @@ in the one place that asks it for an import and for a name that is given the cal
 `k = __import__("os")`.
 
 It is made where a dotted name's parts are made (`dotted_parts`, `native/crates/eess-py-native/src/facts.rs`; `dotted_parts` in the
-oracle, by CPython's `ast`), so every subject that walks names has it from that one place: a call, a read, what a handler catches, a
-class's base, a decorator. The call that something is taken of is told from the call around it, which starts at the same place, by
-being the last of those that start there.
+oracle, by CPython's `ast`), for the two subjects that a rule asks a name of in an expression: a call (its callee, and a decorator
+that is called with what it decorates) and a read. The call that something is taken of is told from the call around it, which
+starts at the same place, by being the last of those that start there.
+
+Of what a handler catches, a class's base, a decorator that a rule filters by and the call that makes a variable, the rules said
+before that such an expression "is no name" or "is an expression", which is a cause and no pass; they say so still
+(`Collector::name_at`). Giving those the name too lost that cause for every call that imports nothing (17 places of the corpus under
+`haveDecorator`, `@Plugin("x").register()`), so it is not done: a doubt that is said is not traded for a silence.
 
 So `__import__("os").system("ls")`, `importlib.import_module("m").fetch("X")`, `f = import_module("m").fetch` then `f("X")`, the
 function under another name, and `__import__("os.path").getenv` (which is `os.getenv`) are each the finding; a module that is not
