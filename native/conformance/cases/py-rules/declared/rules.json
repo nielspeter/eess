@@ -2669,6 +2669,731 @@
    }
   },
   {
+   "name": "an import of a package that nothing holds, a module under it forbidden, both declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/domain/pkg_mysql.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "MySQLdb.cursors"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "MySQLdb",
+       "MySQLdb.cursors"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an import of a package that nothing holds, a module two under it forbidden, both declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/domain/pkg_mysql.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "MySQLdb.cursors.x"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "MySQLdb",
+       "MySQLdb.cursors.x"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a from-import of a package that nothing holds, a module under what it names forbidden, both declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/domain/from_mysql.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "MySQLdb.cursors.x"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "MySQLdb",
+       "MySQLdb.cursors.x"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a from-import of a package that nothing holds, the module it names forbidden, both declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/domain/from_mysql.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "MySQLdb.cursors"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "MySQLdb",
+       "MySQLdb.cursors"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "an import of a package that is installed, a module under it forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/domain/pkg_yaml.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml.loader"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a from-import of a package that is installed, the module it names forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/domain/from_yaml.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml.loader"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a target that a file of the project bears by a root nobody gave",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/domain/plain16.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "gone16"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a target that a file of the project bears by a root nobody gave, declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/domain/plain16.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "gone16"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "gone16"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a target that a file of the project bears by a root nobody gave, declared missing, over the module that imports the file",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/domain/from_lib16.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "gone16"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "gone16"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a name allowed that a file of the project bears by a root nobody gave, declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/domain/plain16.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app",
+           "gone16"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "gone16"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a name allowed that a file of the project bears by a root nobody gave, declared missing, and imported",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/domain/uses_gone16.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app",
+           "gone16"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "gone16"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
    "name": "an import under a name declared missing",
    "plan": {
     "chain": [

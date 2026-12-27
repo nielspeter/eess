@@ -171,5 +171,23 @@ def test_a_pass_by_a_declaration_says_what_it_rests_on(at: Write) -> None:
     ran = subprocess.run([sys.executable, "-m", "eess", "check", "--format", "json", "arch_rules.py"], capture_output=True, text=True,
                          env={**os.environ, "PYTHONPATH": ""})
     assert ran.returncode == 0, ran.stdout + ran.stderr
-    notes = [note["text"] for note in json.loads(ran.stdout)["notes"]]
-    assert "`domain/no-stdlib` passed 3 imports of what it declares missing: `MySQLdb` (2), `psycopg2` (1)" in notes, notes
+    said = json.loads(ran.stdout)
+    notes = [note["text"] for note in said["notes"]]
+    assert "`domain/no-stdlib`: a condition let an import by 3 times on what the rule declares missing: `MySQLdb` (2), `psycopg2` (1)" in notes, notes
+    # A program reads it on the rule's own entry, with no words to match.
+    assert [rule.get("declaredMissing") for rule in said["rules"]] == [{"MySQLdb": 2, "psycopg2": 1}], said["rules"]
+
+
+def test_a_declared_target_that_the_project_bears_is_contradicted(at: Write) -> None:
+    """A module of the project is missing only because a root was not given: the declaration may not quiet that (the review of
+    the second step, B2). The rule without it says the same of its target."""
+    p = at({**APP, USER: "import app\n", "lib/gone.py": "", "app/domain/b.py": "from lib import gone\n"})
+    for condition in ("not_import", "only_import"):
+        names = ("gone",) if condition == "not_import" else ("app", "gone")
+        rule: ModulesRule = getattr(modules(p).that().reside_in("app/domain/**").should(), condition)(modules_named(*names))
+        for judge in (rule.expect_missing("gone").check, rule.expect_missing("gone").warn):
+            with pytest.raises(ArchRuleError) as failed:
+                judge()
+            said = [each.message for each in failed.value.violations if each.line == 0]
+            assert said == ["this rule's .expect_missing(\"gone\") declares a name that the project's `lib/gone.py` bears: what the project "
+                            "holds is not missing"], said

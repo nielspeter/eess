@@ -71,7 +71,7 @@ pub(crate) enum Fault {
         fix: String,
         found: usize,
     },
-    /// `.expectMissing()` declares a name that has a module.
+    /// `.expectMissing()` declares a name that has a module, or one that the project bears.
     Expired(String),
     /// Whether the target names anything is not known.
     Open(String),
@@ -926,11 +926,7 @@ pub(crate) fn declaration_fault(
                 }
                 None => remove.clone(),
             };
-            let said = format!(
-                ".{declared} declares a name that the project's `{}` bears: what the project holds is not missing",
-                bearer.shown(run)
-            );
-            Some((said, fix))
+            Some((borne_said(&declared, &bearer, run), fix))
         }
         Declarable::Held(first) => Some((
             format!(
@@ -1359,9 +1355,10 @@ fn fault(
     let target = words.called("modulesNamed", &[name]);
     let declared = words.called("expectMissing", &[name]);
     match (modules.find_named(name), missing.contains(name)) {
-        (Found::NotFound | Found::Declined { .. }, true) => {
-            declared_module(name, modules).map(Fault::NotChecked)
-        }
+        (Found::NotFound | Found::Declined { .. }, true) => match contradicted(name, modules) {
+            Some(bearer) => Some(Fault::Expired(borne_said(&declared, &bearer, modules))),
+            None => declared_module(name, modules).map(Fault::NotChecked),
+        },
         (Found::NotFound, false) => {
             let (why, fix) = no_module(name, modules, &declared);
             Some(Fault::Dead {
@@ -1384,6 +1381,22 @@ fn fault(
         (_, false) => None,
         (found, true) => Some(expired(&declared, name, &resolved_to(&found, modules))),
     }
+}
+
+/// What of the project's bears a target's `name` that the rule declares missing, and nothing holds: the declaration is
+/// contradicted at this door as at an import's (spike 1048, C1; the review of its second step, B2), for a module of the project
+/// is missing only because a root was not given. A name that another run of pytest holds is that run's, and is declared for it.
+fn contradicted(name: &str, modules: &Modules<'_>) -> Option<Borne> {
+    let elsewhere = !modules.held_elsewhere(&first_name(name)).is_empty();
+    modules.bears(name).filter(|_| !elsewhere)
+}
+
+/// That the rule's `declared` is of a name the project bears.
+fn borne_said(declared: &str, bearer: &Borne, modules: &Modules<'_>) -> String {
+    format!(
+        ".{declared} declares a name that the project's `{}` bears: what the project holds is not missing",
+        bearer.shown(modules)
+    )
 }
 
 /// What a found module is, as an expired declaration names it.

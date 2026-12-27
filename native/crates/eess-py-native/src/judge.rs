@@ -1243,7 +1243,11 @@ impl PyRule {
                 used.insert(name.clone());
             }
         }
-        let (looked, no_hint) = self.looked(project, (examined, files.len()), none_asked.len())?;
+        let (looked, no_hint) = self.looked(
+            project,
+            (examined, files.len(), none_asked.len()),
+            &declared.passed,
+        )?;
         let rests = [looked]
             .into_iter()
             .chain(rests::not_checked(&not_checked, &used))
@@ -1341,8 +1345,8 @@ impl PyRule {
     fn looked(
         &self,
         project: &Project,
-        (examined, files): (usize, usize),
-        none_asked: usize,
+        (examined, files, none_asked): (usize, usize, usize),
+        let_by: &std::collections::BTreeMap<String, usize>,
     ) -> Result<(Note, Option<Note>), String> {
         let id = self.steps.id.clone();
         let named = id.clone().unwrap_or_else(|| self.description());
@@ -1354,6 +1358,10 @@ impl PyRule {
             id,
             examined: u64::try_from(examined).unwrap_or(u64::MAX),
             of: u64::try_from(of).unwrap_or(u64::MAX),
+            declared_missing: let_by
+                .iter()
+                .map(|(name, count)| (name.clone(), u64::try_from(*count).unwrap_or(u64::MAX)))
+                .collect(),
         };
         Ok((
             rests::looked(project, looked, &self.subjects(of), files),

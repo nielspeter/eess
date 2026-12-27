@@ -1137,7 +1137,7 @@ class Project:
                 self.links.append((self.real / left["path"], at.resolve()))
         self.placed, self.named, self.bearers, self.spellings, self.enums = {}, {}, None, {}, None
         # Whether each first name of an import is the project's, and the names the rule declares missing.
-        self.tops, self.declared, self.met, self.holding = {}, set(), set(), set()
+        self.tops, self.declared, self.met, self.settled, self.holding = {}, set(), set(), set(), set()
         # Each name the project's code sets on what a reference gives, and on which modules.
         # Not where the names walk asks, whoever asks the walk: what sets a name on which module is what the walk says.
         self.walks = threading.local()
@@ -1971,7 +1971,10 @@ class Project:
         if declared is None:
             return None
         self.met.add(declared)
-        return declared if self.declarable(declared) == ("yes",) else None
+        if self.declarable(declared) != ("yes",):
+            return None
+        self.settled.add(declared)
+        return declared
 
     def settles(self, texts: list, first: str, missing: set) -> bool:
         """Whether a name no folder holds, whose first part is `first`, is certainly none of the modules a
@@ -3495,7 +3498,11 @@ def target_faults(rule, project: Project, cwd: pathlib.Path, root: pathlib.Path,
                     is_ = " and ".join(f"`{p}`" for p in shown) or "the standard library's"
                     faults.append((f"this rule's .expectMissing('{text}') has expired: `{text}` is {is_}.", "Remove the declaration."))
             elif text in missing:
-                continue
+                # Contradicted at this door as at an import's (spike 1048, C1): what the project bears is not missing.
+                bearer = project.bears(text)
+                if bearer:
+                    faults.append((f"this rule's .expectMissing('{text}') declares a name that the project's `{project.from_cwd(bearer[0])}` bears: "
+                                   "what the project holds is not missing", "Remove the declaration."))
             elif declined:
                 causes.append(f"whether the target modulesNamed('{text}') names a module is not known: " + perhaps_a_module(project, text, declined))
             else:
@@ -3876,7 +3883,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     at_roots = [pathlib.Path(os.path.normpath(fixture / r)) for r in roots]
     imports = Project(fixture, root, project, files, left_out, seen, at_roots, resolved, named) if resolved and files else None
     if imports:
-        imports.declared, imports.met = missing_of(rule), set()
+        imports.declared, imports.met, imports.settled = missing_of(rule), set(), set()
     for path in files:
         if not admitted_path(rule, path):
             continue
@@ -3970,9 +3977,9 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
         return select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out)
     # A stale declaration is said whatever the project holds, as the refusal it was: of a project with no Python too.
     faults = [fault for name in stale_of(rule) for fault in [declaration_fault(rule, name, imports, fixture)] if fault] + faults
-    if imports and imports.met and EXCUSED:
+    if imports and imports.settled and EXCUSED:
         # What Python says of a declared import is the oracle for "missing": no file that changes itself as it runs may excuse it.
-        raise SystemExit(f"{rule['id'] or sentence(rule)}: an import is declared missing in a set that excuses files (`rewritten_at_run_time`): "
+        raise SystemExit(f"{rule['id'] or sentence(rule)}: an import is settled by a declaration in a set that excuses files (`rewritten_at_run_time`): "
                          "record a declared import where Python's own run of it is compared whole")
     findings += [{"rule": said, "ruleId": rule["id"], "file": "", "element": rule["id"] or said, "line": 0, "message": fault,
                   **meant, "suggestion": f"{fix} {UNSUPPRESSABLE}", "unsuppressable": True} for fault, fix in faults]

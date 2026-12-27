@@ -533,6 +533,14 @@ def runs_broken(answers: list) -> tuple:
         said_here = own(answer["findings"])
         by_hand |= {f for f in said_here if not (f[4] and (f[0], f[1], f[3]) in told)}
         told |= {(f[0], f[1], f[3]) for f in said_here if f[4]}
+    # That the project bears a name the rule declares missing is said of the runs together only where each run says something of
+    # the declaration and none that it has expired: a name whose first part another run holds is that run's, and is declared
+    # for this one (plan 0686, task 92; spike 1048).
+    BORNE = " declares a name that the project's "
+    of_itself = [[f["message"] for f in answer["findings"] if not f["file"]] for answer in restricted]
+    expired = {m.partition(" has expired: ")[0] for answer in alone for m in [f["message"] for f in answer["findings"] if not f["file"]] if " has expired: " in m}
+    stands = lambda declared: declared not in expired and all(any(m.startswith(declared + " ") for m in said) for said in of_itself)  # noqa: E731
+    by_hand = {f for f in by_hand if f[0] or BORNE not in f[3] or stands(f[3].partition(BORNE)[0])}
     out = []
     if own(whole["findings"]) != by_hand:
         out.append(f"the runs' findings are not the runs' own alone: {sorted(own(whole['findings']) ^ by_hand)[:3]}")

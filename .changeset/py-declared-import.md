@@ -12,3 +12,9 @@ judged by `m.x` too. Only a name whose first part nothing holds can be declared:
 installed gives (`six.moves.urllib`), of a name a file of the project bears, of a name that has a module, or of a name no
 import of the modules selected has, is a finding of the rule itself that nothing lowers, and it settles nothing. A rule that
 passes an import by a declaration says so beside its verdict, with a count.
+
+A declared name that is a target of the rule is now asked whether the project bears it too: where a file of the project has
+the name and no root holds it (`lib/gone.py`, `lib` no root), `.expect_missing("gone")` is a finding of the rule itself, as
+the rule without the declaration says of its target. Such a rule passed before; give the folder as a root. In
+`--format json` a rule's entry in `rules` carries `declaredMissing`, a count by name, where a condition let an import by on
+a declaration.

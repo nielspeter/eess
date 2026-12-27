@@ -11914,9 +11914,17 @@
    },
    "verdict": {
     "red": true,
-    "kind": "cause",
-    "note": "condition 3: `old/` is a root nobody gave, and the rule forbids `old.legacy`",
+    "kind": "target",
+    "note": "condition 3: `old/` is a root nobody gave, and the rule forbids `old.legacy`. The declaration is contradicted by what the project bears (spike 1048, at the target's door as at an import's), and the import's cause stays",
     "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('old.legacy')",
+       "declares a name that the project's `names/old` bears"
+      ]
+     },
      {
       "file": "names/src/importers/uses_legacy.py",
       "line": 1,

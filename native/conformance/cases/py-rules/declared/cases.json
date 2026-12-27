@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "43086d86e6df7d601f657e43de6f8604c6bb8a2f21f5678947af75f471cfefc8",
-  "fixture": "b7d9d7fc22f47d52f1d99d35e93f06ffaa23bf0d4f2e605e77f54f2f83ed6b8d"
+  "rules.json": "4246ab3111f9dfc8d2986a9f53b2ad8ea56cc6a0506548a12ec0e80d18795472",
+  "fixture": "e4ea07e57cb0f286c8408b7d45be78f93ad368e50eb67611cc6114e33f3e24d2"
  },
  "rules": [
   "an import that nothing holds, the name one of the names forbidden",
@@ -55,6 +55,17 @@
   "a module under a folder on the path that holds no Python, the folder's name declared missing",
   "a module under a folder on the path that holds no Python, its own name declared missing",
   "a folder on the path that holds no Python, declared missing",
+  "an import of a package that nothing holds, a module under it forbidden, both declared missing",
+  "an import of a package that nothing holds, a module two under it forbidden, both declared missing",
+  "a from-import of a package that nothing holds, a module under what it names forbidden, both declared missing",
+  "a from-import of a package that nothing holds, the module it names forbidden, both declared missing",
+  "an import of a package that is installed, a module under it forbidden",
+  "a from-import of a package that is installed, the module it names forbidden",
+  "a target that a file of the project bears by a root nobody gave",
+  "a target that a file of the project bears by a root nobody gave, declared missing",
+  "a target that a file of the project bears by a root nobody gave, declared missing, over the module that imports the file",
+  "a name allowed that a file of the project bears by a root nobody gave, declared missing",
+  "a name allowed that a file of the project bears by a root nobody gave, declared missing, and imported",
   "an import under a name declared missing",
   "an import of the very name declared missing, a dotted one",
   "an import over the name declared missing, which is no import of it",
@@ -89,29 +100,29 @@
  ],
  "compared": {
   "3.12": {
-   "bound": 5,
-   "raised": 21,
+   "bound": 9,
+   "raised": 24,
    "skipped": 2,
    "excused": 0,
    "calls": 3
   },
   "3.13": {
-   "bound": 5,
-   "raised": 21,
+   "bound": 9,
+   "raised": 24,
    "skipped": 2,
    "excused": 0,
    "calls": 3
   },
   "3.14": {
-   "bound": 5,
-   "raised": 21,
+   "bound": 9,
+   "raised": 24,
    "skipped": 2,
    "excused": 0,
    "calls": 3
   },
   "3.15": {
-   "bound": 5,
-   "raised": 21,
+   "bound": 9,
+   "raised": 24,
    "skipped": 2,
    "excused": 0,
    "calls": 3
@@ -2196,6 +2207,327 @@
       }
      ]
     },
+    "an import of a package that nothing holds, a module under it forbidden, both declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "an import of a package that nothing holds, a module two under it forbidden, both declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a from-import of a package that nothing holds, a module under what it names forbidden, both declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a from-import of a package that nothing holds, the module it names forbidden, both declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/from_mysql.py' should not import modules named 'MySQLdb.cursors'",
+       "ruleId": null,
+       "file": "proj/app/domain/from_mysql.py",
+       "element": "app.domain.from_mysql",
+       "line": 1,
+       "message": "`from MySQLdb import cursors` imports `MySQLdb` (declared missing: nothing holds it), which the rule forbids: modules named 'MySQLdb.cursors'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "an import of a package that is installed, a module under it forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a from-import of a package that is installed, the module it names forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/from_yaml.py' should not import modules named 'yaml.loader'",
+       "ruleId": null,
+       "file": "proj/app/domain/from_yaml.py",
+       "element": "app.domain.from_yaml",
+       "line": 1,
+       "message": "`from yaml import loader` imports `yaml.loader`, which the rule forbids: modules named 'yaml.loader'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a target that a file of the project bears by a root nobody gave": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/plain16.py' should not import modules named 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/plain16.py' should not import modules named 'gone16'",
+       "line": 0,
+       "message": "this rule's target modulesNamed('gone16') names no module: `gone16` is neither a module of the project nor installed in this environment, though the project's `proj/lib16/gone16.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `lib16` on its path, add project({ scriptDirs: ['lib16'] }). Where no environment is meant to hold it, declare it with .expectMissing('gone16'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a target that a file of the project bears by a root nobody gave, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/plain16.py' should not import modules named 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/plain16.py' should not import modules named 'gone16'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone16') declares a name that the project's `proj/lib16/gone16.py` bears: what the project holds is not missing",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a target that a file of the project bears by a root nobody gave, declared missing, over the module that imports the file": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/from_lib16.py' should not import modules named 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/from_lib16.py' should not import modules named 'gone16'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone16') declares a name that the project's `proj/lib16/gone16.py` bears: what the project holds is not missing",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a name allowed that a file of the project bears by a root nobody gave, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/plain16.py' should only import modules named 'app', 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/plain16.py' should only import modules named 'app', 'gone16'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone16') declares a name that the project's `proj/lib16/gone16.py` bears: what the project holds is not missing",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a name allowed that a file of the project bears by a root nobody gave, declared missing, and imported": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_gone16.py' should only import modules named 'app', 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/uses_gone16.py' should only import modules named 'app', 'gone16'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone16') declares a name that the project's `proj/lib16/gone16.py` bears: what the project holds is not missing",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/uses_gone16.py' should only import modules named 'app', 'gone16'",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_gone16.py",
+       "element": "app.domain.uses_gone16",
+       "line": 1,
+       "message": "what `import gone16` imports is not known: `gone16` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
     "an import under a name declared missing": {
      "examined": 1,
      "sourceEmpty": false,
@@ -3221,7 +3553,7 @@
      ]
     },
     "a declared import over every module of the domain": {
-     "examined": 9,
+     "examined": 10,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -3236,6 +3568,18 @@
        "because": null,
        "docs": null,
        "suggestion": "Install it where the rules run, or leave the folder out of the roots. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/{uses_*,from_ghost,fromlist,two,optional,clean}.py' should not import modules named 'subprocess'",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_gone16.py",
+       "element": "app.domain.uses_gone16",
+       "line": 1,
+       "message": "what `import gone16` imports is not known: `gone16` is neither a module of the project nor installed in this environment, though the project's `proj/lib16/gone16.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `lib16` on its path, add project({ scriptDirs: ['lib16'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5361,6 +5705,327 @@
       }
      ]
     },
+    "an import of a package that nothing holds, a module under it forbidden, both declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "an import of a package that nothing holds, a module two under it forbidden, both declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a from-import of a package that nothing holds, a module under what it names forbidden, both declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a from-import of a package that nothing holds, the module it names forbidden, both declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/from_mysql.py' should not import modules named 'MySQLdb.cursors'",
+       "ruleId": null,
+       "file": "proj/app/domain/from_mysql.py",
+       "element": "app.domain.from_mysql",
+       "line": 1,
+       "message": "`from MySQLdb import cursors` imports `MySQLdb` (declared missing: nothing holds it), which the rule forbids: modules named 'MySQLdb.cursors'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "an import of a package that is installed, a module under it forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a from-import of a package that is installed, the module it names forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/from_yaml.py' should not import modules named 'yaml.loader'",
+       "ruleId": null,
+       "file": "proj/app/domain/from_yaml.py",
+       "element": "app.domain.from_yaml",
+       "line": 1,
+       "message": "`from yaml import loader` imports `yaml.loader`, which the rule forbids: modules named 'yaml.loader'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a target that a file of the project bears by a root nobody gave": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/plain16.py' should not import modules named 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/plain16.py' should not import modules named 'gone16'",
+       "line": 0,
+       "message": "this rule's target modulesNamed('gone16') names no module: `gone16` is neither a module of the project nor installed in this environment, though the project's `proj/lib16/gone16.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `lib16` on its path, add project({ scriptDirs: ['lib16'] }). Where no environment is meant to hold it, declare it with .expectMissing('gone16'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a target that a file of the project bears by a root nobody gave, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/plain16.py' should not import modules named 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/plain16.py' should not import modules named 'gone16'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone16') declares a name that the project's `proj/lib16/gone16.py` bears: what the project holds is not missing",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a target that a file of the project bears by a root nobody gave, declared missing, over the module that imports the file": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/from_lib16.py' should not import modules named 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/from_lib16.py' should not import modules named 'gone16'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone16') declares a name that the project's `proj/lib16/gone16.py` bears: what the project holds is not missing",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a name allowed that a file of the project bears by a root nobody gave, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/plain16.py' should only import modules named 'app', 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/plain16.py' should only import modules named 'app', 'gone16'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone16') declares a name that the project's `proj/lib16/gone16.py` bears: what the project holds is not missing",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a name allowed that a file of the project bears by a root nobody gave, declared missing, and imported": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_gone16.py' should only import modules named 'app', 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/uses_gone16.py' should only import modules named 'app', 'gone16'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone16') declares a name that the project's `proj/lib16/gone16.py` bears: what the project holds is not missing",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/uses_gone16.py' should only import modules named 'app', 'gone16'",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_gone16.py",
+       "element": "app.domain.uses_gone16",
+       "line": 1,
+       "message": "what `import gone16` imports is not known: `gone16` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
     "an import under a name declared missing": {
      "examined": 1,
      "sourceEmpty": false,
@@ -6386,7 +7051,7 @@
      ]
     },
     "a declared import over every module of the domain": {
-     "examined": 9,
+     "examined": 10,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -6401,6 +7066,18 @@
        "because": null,
        "docs": null,
        "suggestion": "Install it where the rules run, or leave the folder out of the roots. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/{uses_*,from_ghost,fromlist,two,optional,clean}.py' should not import modules named 'subprocess'",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_gone16.py",
+       "element": "app.domain.uses_gone16",
+       "line": 1,
+       "message": "what `import gone16` imports is not known: `gone16` is neither a module of the project nor installed in this environment, though the project's `proj/lib16/gone16.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `lib16` on its path, add project({ scriptDirs: ['lib16'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -8536,6 +9213,327 @@
       }
      ]
     },
+    "an import of a package that nothing holds, a module under it forbidden, both declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "an import of a package that nothing holds, a module two under it forbidden, both declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a from-import of a package that nothing holds, a module under what it names forbidden, both declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a from-import of a package that nothing holds, the module it names forbidden, both declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/from_mysql.py' should not import modules named 'MySQLdb.cursors'",
+       "ruleId": null,
+       "file": "proj/app/domain/from_mysql.py",
+       "element": "app.domain.from_mysql",
+       "line": 1,
+       "message": "`from MySQLdb import cursors` imports `MySQLdb` (declared missing: nothing holds it), which the rule forbids: modules named 'MySQLdb.cursors'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "an import of a package that is installed, a module under it forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a from-import of a package that is installed, the module it names forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/from_yaml.py' should not import modules named 'yaml.loader'",
+       "ruleId": null,
+       "file": "proj/app/domain/from_yaml.py",
+       "element": "app.domain.from_yaml",
+       "line": 1,
+       "message": "`from yaml import loader` imports `yaml.loader`, which the rule forbids: modules named 'yaml.loader'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a target that a file of the project bears by a root nobody gave": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/plain16.py' should not import modules named 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/plain16.py' should not import modules named 'gone16'",
+       "line": 0,
+       "message": "this rule's target modulesNamed('gone16') names no module: `gone16` is neither a module of the project nor installed in this environment, though the project's `proj/lib16/gone16.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `lib16` on its path, add project({ scriptDirs: ['lib16'] }). Where no environment is meant to hold it, declare it with .expectMissing('gone16'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a target that a file of the project bears by a root nobody gave, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/plain16.py' should not import modules named 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/plain16.py' should not import modules named 'gone16'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone16') declares a name that the project's `proj/lib16/gone16.py` bears: what the project holds is not missing",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a target that a file of the project bears by a root nobody gave, declared missing, over the module that imports the file": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/from_lib16.py' should not import modules named 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/from_lib16.py' should not import modules named 'gone16'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone16') declares a name that the project's `proj/lib16/gone16.py` bears: what the project holds is not missing",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a name allowed that a file of the project bears by a root nobody gave, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/plain16.py' should only import modules named 'app', 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/plain16.py' should only import modules named 'app', 'gone16'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone16') declares a name that the project's `proj/lib16/gone16.py` bears: what the project holds is not missing",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a name allowed that a file of the project bears by a root nobody gave, declared missing, and imported": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_gone16.py' should only import modules named 'app', 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/uses_gone16.py' should only import modules named 'app', 'gone16'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone16') declares a name that the project's `proj/lib16/gone16.py` bears: what the project holds is not missing",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/uses_gone16.py' should only import modules named 'app', 'gone16'",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_gone16.py",
+       "element": "app.domain.uses_gone16",
+       "line": 1,
+       "message": "what `import gone16` imports is not known: `gone16` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
     "an import under a name declared missing": {
      "examined": 1,
      "sourceEmpty": false,
@@ -9561,7 +10559,7 @@
      ]
     },
     "a declared import over every module of the domain": {
-     "examined": 9,
+     "examined": 10,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -9576,6 +10574,18 @@
        "because": null,
        "docs": null,
        "suggestion": "Install it where the rules run, or leave the folder out of the roots. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/{uses_*,from_ghost,fromlist,two,optional,clean}.py' should not import modules named 'subprocess'",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_gone16.py",
+       "element": "app.domain.uses_gone16",
+       "line": 1,
+       "message": "what `import gone16` imports is not known: `gone16` is neither a module of the project nor installed in this environment, though the project's `proj/lib16/gone16.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `lib16` on its path, add project({ scriptDirs: ['lib16'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -11719,6 +12729,327 @@
       }
      ]
     },
+    "an import of a package that nothing holds, a module under it forbidden, both declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "an import of a package that nothing holds, a module two under it forbidden, both declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a from-import of a package that nothing holds, a module under what it names forbidden, both declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a from-import of a package that nothing holds, the module it names forbidden, both declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/from_mysql.py' should not import modules named 'MySQLdb.cursors'",
+       "ruleId": null,
+       "file": "proj/app/domain/from_mysql.py",
+       "element": "app.domain.from_mysql",
+       "line": 1,
+       "message": "`from MySQLdb import cursors` imports `MySQLdb` (declared missing: nothing holds it), which the rule forbids: modules named 'MySQLdb.cursors'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "an import of a package that is installed, a module under it forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a from-import of a package that is installed, the module it names forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/from_yaml.py' should not import modules named 'yaml.loader'",
+       "ruleId": null,
+       "file": "proj/app/domain/from_yaml.py",
+       "element": "app.domain.from_yaml",
+       "line": 1,
+       "message": "`from yaml import loader` imports `yaml.loader`, which the rule forbids: modules named 'yaml.loader'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a target that a file of the project bears by a root nobody gave": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/plain16.py' should not import modules named 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/plain16.py' should not import modules named 'gone16'",
+       "line": 0,
+       "message": "this rule's target modulesNamed('gone16') names no module: `gone16` is neither a module of the project nor installed in this environment, though the project's `proj/lib16/gone16.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `lib16` on its path, add project({ scriptDirs: ['lib16'] }). Where no environment is meant to hold it, declare it with .expectMissing('gone16'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a target that a file of the project bears by a root nobody gave, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/plain16.py' should not import modules named 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/plain16.py' should not import modules named 'gone16'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone16') declares a name that the project's `proj/lib16/gone16.py` bears: what the project holds is not missing",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a target that a file of the project bears by a root nobody gave, declared missing, over the module that imports the file": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/from_lib16.py' should not import modules named 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/from_lib16.py' should not import modules named 'gone16'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone16') declares a name that the project's `proj/lib16/gone16.py` bears: what the project holds is not missing",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a name allowed that a file of the project bears by a root nobody gave, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/plain16.py' should only import modules named 'app', 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/plain16.py' should only import modules named 'app', 'gone16'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone16') declares a name that the project's `proj/lib16/gone16.py` bears: what the project holds is not missing",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a name allowed that a file of the project bears by a root nobody gave, declared missing, and imported": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_gone16.py' should only import modules named 'app', 'gone16'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/uses_gone16.py' should only import modules named 'app', 'gone16'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone16') declares a name that the project's `proj/lib16/gone16.py` bears: what the project holds is not missing",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/uses_gone16.py' should only import modules named 'app', 'gone16'",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_gone16.py",
+       "element": "app.domain.uses_gone16",
+       "line": 1,
+       "message": "what `import gone16` imports is not known: `gone16` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
     "an import under a name declared missing": {
      "examined": 1,
      "sourceEmpty": false,
@@ -12744,7 +14075,7 @@
      ]
     },
     "a declared import over every module of the domain": {
-     "examined": 9,
+     "examined": 10,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -12759,6 +14090,18 @@
        "because": null,
        "docs": null,
        "suggestion": "Install it where the rules run, or leave the folder out of the roots. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/{uses_*,from_ghost,fromlist,two,optional,clean}.py' should not import modules named 'subprocess'",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_gone16.py",
+       "element": "app.domain.uses_gone16",
+       "line": 1,
+       "message": "what `import gone16` imports is not known: `gone16` is neither a module of the project nor installed in this environment, though the project's `proj/lib16/gone16.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `lib16` on its path, add project({ scriptDirs: ['lib16'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

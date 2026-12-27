@@ -413,8 +413,9 @@ pub(super) fn looked(project: &Project, looked: Looked, subjects: &str, files: u
     }
 }
 
-/// How many imports the rule `named` passed because it declares their names missing, each name with its count: what such a
-/// pass rests on (plan 0686, task 92).
+/// How often a condition of the rule `named` let an import by because the rule declares its name missing, each name with its
+/// count: what a pass rests on (plan 0686, task 92). It counts conditions, and says nothing of the rule's verdict: another
+/// condition may be red on the same import.
 pub(super) fn passed_as_declared(named: &str, passed: &BTreeMap<String, usize>) -> Option<Note> {
     let imports: usize = passed.values().sum();
     let each: Vec<String> = passed
@@ -423,7 +424,7 @@ pub(super) fn passed_as_declared(named: &str, passed: &BTreeMap<String, usize>) 
         .collect();
     (imports > 0).then(|| {
         Note::says(format!(
-            "`{named}` passed {imports} import{} of what it declares missing: {}",
+            "`{named}`: a condition let an import by {imports} time{} on what the rule declares missing: {}",
             if imports == 1 { "" } else { "s" },
             listed(&each, ", ")
         ))

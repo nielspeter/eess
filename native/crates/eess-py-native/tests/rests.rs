@@ -526,11 +526,24 @@ fn a_rule_says_which_imports_it_passed_as_declared_missing() {
     let answer = asked(&dir, "modules", json!({ "root": "." }), steps(declared));
     assert_eq!(answer.said["findings"], json!([]), "{}", answer.said);
     let said = notes(&answer);
-    let of_it = "`app/no-stdlib` passed 3 imports of what it declares missing: `MySQLdb` (2), `psycopg2` (1)";
+    let of_it = "`app/no-stdlib`: a condition let an import by 3 times on what the rule declares missing: `MySQLdb` (2), `psycopg2` (1)";
     assert!(said.iter().any(|note| note == of_it), "{said:?}");
+    // A program reads it on the rule's own entry, and a rule that rests on no declaration has no such member.
+    let entry = |answer: &RuleAnswer| -> Value {
+        let notes = answer.notes.iter().map(Note::for_host);
+        notes
+            .filter_map(|note| note.get("looked").cloned())
+            .next()
+            .unwrap()
+    };
+    assert_eq!(
+        entry(&answer)["declaredMissing"],
+        json!({ "MySQLdb": 2, "psycopg2": 1 })
+    );
     let undeclared = asked(&dir, "modules", json!({ "root": "." }), steps(json!([])));
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(undeclared.said["findings"].as_array().unwrap().len(), 3);
+    assert!(entry(&undeclared).get("declaredMissing").is_none());
     let said = notes(&undeclared);
     assert!(
         !said.iter().any(|note| note.contains("declares missing")),
