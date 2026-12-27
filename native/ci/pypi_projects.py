@@ -1,26 +1,37 @@
-"""Before a release's wheels are uploaded (plan 0686, task 68): every project they belong to exists on
-PyPI, so that no upload is refused halfway through a release.
+"""Before a release's wheels are uploaded (plan 0686, task 68; bug 1065): every project they belong to exists
+on PyPI, so that no upload is refused halfway through a release and nothing is uploaded until all can be.
 
     python native/ci/pypi_projects.py --environment <the job's> [--index https://test.pypi.org] <folder of wheels>...
 
 Why it is needed, read in PyPI's own source on 2026-12-25 (`warehouse/oidc/views.py`, `mint_token_from_oidc`,
 and `PendingGitHubPublisher.reify` in `warehouse/oidc/models/github.py`): a project that does not exist yet
 is made from its *pending* trusted publisher when the workflow exchanges its identity for an upload token, and
-one exchange makes one project, whichever of the matching pending publishers PyPI finds first. The token it
-answers with is for the projects the publisher has by then. eess's seven projects share one publisher
-(`publish.yml`, the environment `release`), so the first release needs seven exchanges before any token is
-for all seven; an upload begun after the first would be refused for six of them.
+one exchange makes one project. The token it answers with is for the projects the publisher has by then. eess's
+seven projects share one publisher (`publish.yml`, the environment `release`), so an upload begun after the
+first exchange would be refused for six of them.
 
-So this asks PyPI which of the wheels' projects it does not have, exchanges the workflow's identity once for
-each (the token is dropped, never printed, and ends by itself after fifteen minutes), and asks again. A
-project PyPI still does not have then has no pending publisher: the run stops, before anything is uploaded,
-and says what to add on pypi.org. From the second release on every project exists, and nothing is exchanged
-here. Running it again is always safe.
+**PyPI holds one pending publisher for one configuration** (owner, repository, workflow, environment), and all
+seven projects have the same one: the form refuses a second with "A pending trusted publisher matching this
+configuration has already been registered for a different project name" (met on test.pypi.org, 2026-12-27).
+So a first release makes its projects one in each run of the job, in seven rounds: a publisher added, the job
+run, the next added, the job run again. (An account may hold three pending publishers, as
+`warehouse/accounts/views.py` says, but of three configurations: that limit is never reached here.)
 
-**An account holds three pending publishers at a time** (`warehouse/accounts/views.py`, read the same day:
-"You can't register more than 3 pending trusted publishers at once"), so seven projects are made in three
-rounds: three publishers added, the job run, three more, the job run again, the last, and again. Each
-round but the last stops here, by design, and names the projects to add next.
+So this asks PyPI which of the wheels' projects it does not have. Where one is missing it exchanges the
+workflow's identity once (the token is dropped, never printed, and ends by itself after fifteen minutes), which
+makes the project that has the pending publisher, and asks again. Where a project is still missing, the run
+stops, before anything is uploaded, and names the one project to add a pending publisher for. Each round but
+the last stops so, by design. From the second release on every project exists, and nothing is exchanged here.
+Running it again is always safe.
+
+**The question is the simple page, and its "no" is a minute old.** A project with no file has a simple page
+(200, an empty list of files: test.pypi.org's `eess`, 2026-12-28). But the index's cache keeps a 404 for 60
+seconds (measured there the same day: a name nobody has was fetched anew at 0, 60, 121 and 181 seconds; a query
+string and `Cache-Control: no-cache` change nothing), and making a project does not take that answer back. The
+first rehearsal asked, exchanged, and asked again for 57 seconds: every answer was the first one, and it said
+of a project it had just made that it was not there. So after an exchange this asks every `EVERY` seconds for
+`PATIENCE` seconds, three times what the cache keeps, and stops asking when one project has appeared, which is
+all that one exchange can make.
 
 "PyPI has the project" is not "the project is eess's": a name someone else took answers the same. Before the
 round that uploads is approved, all of them are under "Your projects" on pypi.org (RELEASING.md).
@@ -49,8 +60,8 @@ from collections.abc import Callable, Mapping
 from typing import NoReturn
 
 PYPI = "https://pypi.org"
-#: How many pending publishers PyPI lets one account hold at a time.
-AT_ONCE = 3
+#: After an exchange: how often the index is asked again, and for how long (its cache keeps a 404 for 60 seconds).
+EVERY, PATIENCE = 10, 180
 
 
 def publisher_of(environment: Mapping[str, str], named: str) -> str:
@@ -120,7 +131,14 @@ def exists(name: str, fetch: Fetch, index: str = PYPI) -> bool:
     return status == 200
 
 
-def exchange(environment: Mapping[str, str], fetch: Fetch, index: str = PYPI, publisher: str = "this workflow's, in this job's environment") -> None:
+def to_do(name: str, index: str, publisher: str) -> str:
+    """The one thing its reader does after a stop: a pending publisher for one project, and the same job again."""
+    return (f"Nothing was uploaded. PyPI holds one pending publisher for one configuration, so a release's new projects are made "
+            f"one in each run: add a pending publisher for {name} at {index}/manage/account/publishing/ (PyPI project name "
+            f"{name}, {publisher}), then \"Re-run failed jobs\" (never \"Re-run all jobs\", which builds other wheels).")
+
+
+def exchange(environment: Mapping[str, str], fetch: Fetch, index: str = PYPI, otherwise: str = "Nothing was uploaded.") -> None:
     """The workflow's identity, exchanged at PyPI for an upload token, which is dropped."""
     url, bearer = environment.get("ACTIONS_ID_TOKEN_REQUEST_URL"), environment.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN")
     if not url or not bearer:
@@ -142,33 +160,34 @@ def exchange(environment: Mapping[str, str], fetch: Fetch, index: str = PYPI, pu
             why = "; ".join(f"{e.get('code')}: {e.get('description')}" for e in errors)
         except (ValueError, AttributeError, TypeError):
             why = ""
-        die(f"{index} refused the exchange ({why or f'status {status}'}). A project that is not there yet needs a pending "
-            f"publisher: {publisher}")
+        die(f"{index} refused the exchange ({why or f'status {status}'}), as it does where no project has this job's publisher "
+            f"and none is pending. {otherwise}")
 
 
 def make(names: list[str], environment: Mapping[str, str], fetch: Fetch, wait: Callable[[float], None], publisher: str,
-         tries: int = 6, index: str = PYPI) -> list[str]:
-    """Each of `names` the index did not have, after an exchange for each has made it; stops where one is still
-    not there, naming the ones to add a pending publisher for next."""
+         index: str = PYPI) -> list[str]:
+    """Each of `names` the index did not have and has after one exchange, which is one at most; stops where one is
+    still not there, naming the first of them as the one to add a pending publisher for."""
     missing = [name for name in names if not exists(name, fetch, index)]
-    for _ in missing:
-        exchange(environment, fetch, index, publisher)
-    still = missing
-    for attempt in range(tries):
+    if not missing:
+        return []
+    exchange(environment, fetch, index, to_do(missing[0], index, publisher))
+    still, waited = missing, 0
+    while True:
         still = [name for name in still if not exists(name, fetch, index)]
-        if not still:
-            return missing
-        if attempt + 1 < tries:
-            wait(10)
+        # One exchange makes one project: once one has appeared, no other will.
+        if len(still) < len(missing) or waited >= PATIENCE:
+            break
+        if not waited:
+            print(f"pypi-projects: one exchange made; asking {index} for up to {PATIENCE} seconds which project it made, for its "
+                  "cache keeps the answer \"not there\" for a minute", flush=True)
+        wait(EVERY)
+        waited += EVERY
     made = [name for name in missing if name not in still]
-    die(
-        f"{index} has no project {', '.join(still)} after {len(missing)} exchange(s)"
-        + (f" (made now: {', '.join(made)})" if made else "")
-        + f", so none of them has a pending publisher. Nothing was uploaded. An account holds {AT_ONCE} pending publishers at "
-        f"once: add the next for {', '.join(still[:AT_ONCE])} at {index}/manage/account/publishing/ ({publisher}), then "
-        "\"Re-run failed jobs\" (never \"Re-run all jobs\", which builds other wheels). If they were added, the answer "
-        "may be an old one: re-run the same way."
-    )
+    if not still:
+        return made
+    die(f"{index} has no project {', '.join(still)}" + (f" (made now: {', '.join(made)})" if made else "") + ". "
+        + to_do(still[0], index, publisher))
 
 
 def main() -> None:
@@ -185,7 +204,7 @@ def main() -> None:
     names = projects_of(folders)
     made = make(names, os.environ, over_http, time.sleep, publisher_of(os.environ, named), index=index)
     print(f"pypi-projects: {index} has the {len(names)} projects of these wheels ({', '.join(names)}); "
-          + (f"made now from their pending publishers: {', '.join(made)}" if made else "none was made now")
+          + (f"made now from its pending publisher: {', '.join(made)}" if made else "none was made now")
           + ". Before the upload is let go: each is under \"Your projects\" there, for a name another took answers the same")
 
 
