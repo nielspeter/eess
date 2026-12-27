@@ -6847,7 +6847,7 @@
   },
   {
    "name": "collectViolations",
-   "doc": "Collect violations from rules WITHOUT throwing.\n\nUsed to generate a baseline: run all rules via their non-throwing\n`.violations()` terminal (severity-stamped), and write them to a baseline\nfile.\n\n**This bypasses the evidence gate, deliberately and knowingly.** ADR-014\nrequires every emitter to refuse a verdict it has no evidence for, and\n`eess-ts check` / `--fix` / `baseline` / `checkAll()` all do. This helper does\nnot: it is typed to accept a bare array and documented as not throwing, so\n`collectViolations(...) + generateBaseline(...)` still mints a baseline from\nbuilders that certified nothing. **Prefer `eess-ts baseline`**, which gates\nper rule file and refuses. Closing this is a public-API decision — see\nproposal 011 ask C — not a wiring one.",
+   "doc": "Collect violations from rules WITHOUT throwing.\n\nUsed to generate a baseline: run all rules via their non-throwing\n`.violations()` terminal (severity-stamped), and write them to a baseline\nfile.\n\n**This bypasses the evidence gate, deliberately and knowingly.** ADR-014\nrequires every emitter to refuse a verdict it has no evidence for, and\n`eess-ts check` / `--fix` / `baseline` / `checkAll()` all do. This helper does\nnot: it is typed to accept a bare array and documented as not throwing, and it\nhands on the findings without their evidence. `generateBaseline` prints a\nconfiguration finding among them and returns it in `refused` (bug 0638); a\nbuilder that certified nothing and returned a bare empty array leaves nothing\nto print. **Prefer `eess-ts baseline`**, which gates per rule file and refuses.\nClosing this is a public-API decision — see proposal 011 ask C — not a wiring\none.",
    "role": "query",
    "file": "packages/ts/src/helpers/baseline-generator.ts",
    "entryPoints": [
@@ -8971,7 +8971,7 @@
   },
   {
    "name": "generateBaseline",
-   "doc": "Generate a baseline file from a list of violations.\n\nCall this to create/update the baseline:\n```typescript\nconst violations = collectAllViolations(rules)\ngenerateBaseline(violations, 'arch-baseline.json')\n```",
+   "doc": "Generate a baseline file from a list of violations.\n\nA configuration finding (`bypassFilters`) is never baselined: it reports that a rule could not\njudge, which is nothing to accept. The baseline is written for every other finding, then each\nconfiguration finding is printed to stderr and returned in the delta's `refused` (bug 0638). Over\nconfiguration findings alone it still replaces `outputPath`, with no entry.\n\nIt returns where `@nielspeter/eess`'s own `generateBaseline` throws and `eess-ts baseline` exits 1,\nso a script that must fail tests `refused` (bug 0917).\n\nCall this to create/update the baseline:\n```typescript\nconst violations = collectAllViolations(rules)\ngenerateBaseline(violations, 'arch-baseline.json')\n```",
    "role": "query",
    "file": "packages/ts/src/helpers/baseline.ts",
    "entryPoints": [
