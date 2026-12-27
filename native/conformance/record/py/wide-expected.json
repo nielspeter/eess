@@ -32,21 +32,21 @@
    "by one not known": 0,
    "imports as it loads": 36,
    "modules that do not load": 0,
-   "not known": 3,
+   "not known": 0,
    "on a cycle": 0
   },
   "django": {
-   "by one not known": 13,
+   "by one not known": 0,
    "imports as it loads": 4242,
    "modules that do not load": 91,
-   "not known": 37,
+   "not known": 0,
    "on a cycle": 206
   },
   "fastapi": {
    "by one not known": 0,
    "imports as it loads": 200,
    "modules that do not load": 0,
-   "not known": 1,
+   "not known": 0,
    "on a cycle": 37
   },
   "langchain/core": {
@@ -60,7 +60,7 @@
    "by one not known": 0,
    "imports as it loads": 405,
    "modules that do not load": 3,
-   "not known": 67,
+   "not known": 0,
    "on a cycle": 2
   }
  },
@@ -77,7 +77,7 @@
   }
  },
  "packages": {
-  "causes": 15970,
+  "causes": 8184,
   "causes of a long name": {
    "IPython": 28,
    "cffi": 38,
@@ -86,20 +86,24 @@
    "cross_web": 9,
    "debugpy": 14749,
    "defusedxml": 8,
+   "dotenv": 1,
    "fsspec": 13,
    "hypothesis": 161,
+   "ipykernel": 2,
    "langsmith": 40,
    "logfire": 77,
    "nomic": 5,
-   "onnxruntime": 1398,
+   "onnxruntime": 1403,
    "oracledb": 7,
    "packaging": 8,
    "pathspec": 19,
    "portalocker": 7,
    "prompt_toolkit": 2,
+   "psutil": 374,
    "psycopg": 5,
    "pwdlib": 3,
    "pydantic_ai": 345,
+   "pygments": 1,
    "pympler": 30,
    "pytest_benchmark": 1,
    "pythonjsonlogger": 5,
@@ -107,107 +111,24 @@
    "requests_toolbelt": 2,
    "sentry_sdk": 228,
    "setuptools": 48,
-   "sqlalchemy": 18,
+   "sqlalchemy": 23,
    "strawberry": 142,
    "tqdm": 1,
-   "zmq": 595,
+   "zmq": 617,
    "zstandard": 38
   },
   "causes of cycles": {
-   "IPython": 32,
-   "PIL": 44,
-   "_pytest": 13,
-   "aiohttp": 273,
-   "anyio": 153,
-   "attr": 13,
-   "bleach": 25,
-   "blib2to3": 3,
-   "bs4": 26,
-   "cairocffi": 74,
-   "cffi": 15,
-   "charset_normalizer": 38,
-   "chromadb": 74,
-   "click": 24,
-   "cssselect2": 2,
-   "dateutil": 15,
-   "debugpy": 1369,
-   "defusedxml": 5,
-   "dotenv": 3,
-   "execnet": 10,
-   "executing": 7,
-   "fastjsonschema": 8,
-   "filelock": 83,
-   "fireworks": 85,
-   "flask": 25,
-   "fsspec": 12,
-   "git": 5,
-   "graphql": 1,
-   "greenlet": 17,
-   "groq": 84,
-   "grpc": 8,
-   "httpx": 35,
-   "httpx2": 34,
-   "importlib_resources": 19,
-   "inline_snapshot": 37,
-   "ipykernel": 11,
-   "ipywidgets": 20,
-   "jinja2": 58,
-   "jupyter_builder": 7,
-   "jupyter_client": 15,
-   "jupyter_core": 2,
-   "jupyter_lsp": 6,
-   "jupyter_server": 9,
-   "jupyterlab_server": 16,
-   "langsmith": 206,
-   "lark": 49,
-   "logfire": 178,
-   "markdown": 10,
-   "mpmath": 280,
-   "multidict": 19,
-   "oauthlib": 17,
-   "onnxruntime": 39,
-   "oracledb": 153,
-   "packaging": 2,
-   "perplexity": 84,
-   "pexpect": 3,
-   "pluggy": 14,
-   "portalocker": 3,
-   "prompt_toolkit": 8,
-   "psutil": 132,
-   "psycopg": 71,
-   "public": 3,
-   "pydantic": 138,
-   "pydantic_ai": 346,
-   "pydantic_graph": 1,
-   "pydantic_settings": 22,
-   "pytest_examples": 3,
-   "qdrant_client": 11,
-   "redis": 12,
-   "requests": 99,
-   "rich": 46,
-   "sentry_sdk": 2,
-   "setuptools": 258,
-   "slugify": 2,
-   "sqlalchemy": 1763,
-   "sqlmodel": 20,
-   "strawberry": 10,
-   "syrupy": 21,
-   "tenacity": 5,
-   "tqdm": 12,
-   "traitlets": 20,
-   "trio": 428,
-   "truststore": 10,
-   "typer": 46,
-   "urllib3": 20,
-   "uvloop": 3,
-   "vcr": 3,
-   "watchfiles": 5,
-   "websocket": 16,
-   "websockets": 78,
-   "werkzeug": 65,
-   "wrapt": 7,
-   "yaml": 2,
-   "zmq": 32
+   "IPython": 1,
+   "chromadb": 72,
+   "debugpy": 1360,
+   "execnet": 2,
+   "onnxruntime": 13,
+   "oracledb": 29,
+   "psutil": 12,
+   "regex": 1,
+   "setuptools": 2,
+   "sqlalchemy": 4,
+   "zmq": 34
   },
   "causes of handlers": {
    "_pytest": 1,
@@ -225,25 +146,7 @@
   },
   "judged": 285,
   "larger, not judged": 16,
-  "of a path": {
-   "_pytest": 4,
-   "anyio": 90,
-   "cairocffi": 4,
-   "chromadb": 194,
-   "debugpy": 22,
-   "filelock": 38,
-   "fireworks": 3,
-   "huggingface_hub": 24,
-   "logfire": 1,
-   "oracledb": 30,
-   "psutil": 5,
-   "pygments": 1,
-   "setuptools": 213,
-   "sqlalchemy": 209,
-   "trio": 90,
-   "zmq": 63,
-   "zstandard": 1
-  },
+  "of a path": {},
   "refused": 0
  },
  "resolve": {
@@ -377,11 +280,11 @@
      "findings": 63
     },
     "no Any, argv or warning": {
-     "examined": 3336,
+     "examined": 3343,
      "findings": 5
     },
     "no environment read": {
-     "examined": 3336,
+     "examined": 3343,
      "findings": 0
     },
     "no environment read by a call": {
@@ -389,17 +292,15 @@
      "findings": 0
     },
     "no import cycle": {
-     "causes": 13,
      "examined": 19,
-     "findings": 0
+     "findings": 2
     },
     "no import cycle, deferred imports left out": {
-     "causes": 13,
      "examined": 19,
      "findings": 0
     },
     "no name of seven parts": {
-     "examined": 3336,
+     "examined": 3343,
      "findings": 0
     },
     "no print, open or eval": {
@@ -419,7 +320,7 @@
      "findings": 0
     },
     "only the standard library and itself": {
-     "causes": 14,
+     "causes": 1,
      "examined": 19,
      "findings": 0
     },
@@ -447,12 +348,12 @@
     },
     "no Any, argv or warning": {
      "causes": 8,
-     "examined": 113459,
+     "examined": 115507,
      "findings": 80
     },
     "no environment read": {
      "causes": 8,
-     "examined": 113459,
+     "examined": 115507,
      "findings": 36
     },
     "no environment read by a call": {
@@ -461,18 +362,17 @@
      "findings": 20
     },
     "no import cycle": {
-     "causes": 138,
+     "causes": 5,
      "examined": 909,
-     "findings": 1707
+     "findings": 1821
     },
     "no import cycle, deferred imports left out": {
-     "causes": 86,
      "examined": 909,
-     "findings": 486
+     "findings": 530
     },
     "no name of seven parts": {
      "causes": 8,
-     "examined": 113459,
+     "examined": 115507,
      "findings": 0
     },
     "no print, open or eval": {
@@ -495,7 +395,7 @@
     },
     "no user read by name": {
      "causes": 8,
-     "examined": 113459,
+     "examined": 115507,
      "findings": 0
     },
     "nothing beside it imports django/contrib/gis/geoip2.py": {
@@ -512,12 +412,11 @@
      "findings": 0
     },
     "nothing beside it imports django/template/backends/jinja2.py": {
-     "causes": 3,
      "examined": 6,
      "findings": 0
     },
     "nothing beside it imports django/test/selenium.py": {
-     "causes": 9,
+     "causes": 1,
      "examined": 8,
      "findings": 0
     },
@@ -535,12 +434,12 @@
      "findings": 3064
     },
     "the drivers stay in their backends": {
-     "causes": 127,
+     "causes": 11,
      "examined": 813,
      "findings": 6
     },
     "the package imports no test": {
-     "causes": 174,
+     "causes": 36,
      "examined": 909,
      "findings": 0
     }
@@ -555,11 +454,11 @@
      "findings": 63
     },
     "no Any, argv or warning": {
-     "examined": 15292,
+     "examined": 15382,
      "findings": 589
     },
     "no environment read": {
-     "examined": 15292,
+     "examined": 15382,
      "findings": 1
     },
     "no environment read by a call": {
@@ -567,17 +466,15 @@
      "findings": 9
     },
     "no import cycle": {
-     "causes": 2,
      "examined": 54,
      "findings": 67
     },
     "no import cycle, deferred imports left out": {
-     "causes": 2,
      "examined": 54,
      "findings": 61
     },
     "no name of seven parts": {
-     "examined": 15292,
+     "examined": 15382,
      "findings": 0
     },
     "no print, open or eval": {
@@ -593,7 +490,7 @@
      "findings": 12
     },
     "nothing beside it imports fastapi/requests.py": {
-     "causes": 11,
+     "causes": 9,
      "examined": 54,
      "findings": 1
     },
@@ -611,7 +508,7 @@
      "findings": 6
     },
     "the package imports no example": {
-     "causes": 11,
+     "causes": 9,
      "examined": 54,
      "findings": 0
     }
@@ -636,12 +533,12 @@
     },
     "no Any, argv or warning": {
      "causes": 1,
-     "examined": 46894,
+     "examined": 47246,
      "findings": 2166
     },
     "no environment read": {
      "causes": 1,
-     "examined": 46894,
+     "examined": 47246,
      "findings": 15
     },
     "no environment read by a call": {
@@ -649,7 +546,6 @@
      "findings": 7
     },
     "no import cycle": {
-     "causes": 20,
      "examined": 188,
      "findings": 202
     },
@@ -659,11 +555,11 @@
     },
     "no name of seven parts": {
      "causes": 1,
-     "examined": 46894,
+     "examined": 47246,
      "findings": 0
     },
     "no partner imported": {
-     "causes": 18,
+     "causes": 14,
      "examined": 188,
      "findings": 21
     },
@@ -690,7 +586,7 @@
      "findings": 1
     },
     "nothing beside it imports langchain_core/utils/pydantic.py": {
-     "causes": 11,
+     "causes": 10,
      "examined": 21,
      "findings": 3
     },
@@ -737,11 +633,11 @@
      "findings": 54
     },
     "no Any, argv or warning": {
-     "examined": 38629,
+     "examined": 38821,
      "findings": 1809
     },
     "no environment read": {
-     "examined": 38629,
+     "examined": 38821,
      "findings": 6
     },
     "no environment read by a call": {
@@ -753,17 +649,15 @@
      "findings": 2230
     },
     "no import cycle": {
-     "causes": 164,
      "examined": 106,
-     "findings": 267
+     "findings": 545
     },
     "no import cycle, deferred imports left out": {
-     "causes": 138,
      "examined": 106,
      "findings": 2
     },
     "no name of seven parts": {
-     "examined": 38629,
+     "examined": 38821,
      "findings": 0
     },
     "no print, open or eval": {
@@ -780,7 +674,7 @@
      "findings": 87
     },
     "nothing beside it imports pydantic/v1/annotated_types.py": {
-     "causes": 106,
+     "causes": 104,
      "examined": 26,
      "findings": 4
     },
@@ -789,7 +683,7 @@
      "findings": 2
     },
     "only the package and what it installs": {
-     "causes": 442,
+     "causes": 199,
      "examined": 106,
      "findings": 2
     },
@@ -798,12 +692,12 @@
      "findings": 192
     },
     "pydantic-core has one reader": {
-     "causes": 292,
+     "causes": 138,
      "examined": 76,
      "findings": 63
     },
     "the package imports no test": {
-     "causes": 443,
+     "causes": 200,
      "examined": 106,
      "findings": 0
     }
@@ -820,11 +714,11 @@
      "findings": 63
     },
     "no Any, argv or warning": {
-     "examined": 3336,
+     "examined": 3343,
      "findings": 5
     },
     "no environment read": {
-     "examined": 3336,
+     "examined": 3343,
      "findings": 0
     },
     "no environment read by a call": {
@@ -832,17 +726,15 @@
      "findings": 0
     },
     "no import cycle": {
-     "causes": 13,
      "examined": 19,
-     "findings": 0
+     "findings": 2
     },
     "no import cycle, deferred imports left out": {
-     "causes": 13,
      "examined": 19,
      "findings": 0
     },
     "no name of seven parts": {
-     "examined": 3336,
+     "examined": 3343,
      "findings": 0
     },
     "no print, open or eval": {
@@ -862,7 +754,6 @@
      "findings": 0
     },
     "only the standard library and itself": {
-     "causes": 13,
      "examined": 19,
      "findings": 0
     },
@@ -890,12 +781,12 @@
     },
     "no Any, argv or warning": {
      "causes": 8,
-     "examined": 113459,
+     "examined": 115507,
      "findings": 80
     },
     "no environment read": {
      "causes": 8,
-     "examined": 113459,
+     "examined": 115507,
      "findings": 36
     },
     "no environment read by a call": {
@@ -904,18 +795,17 @@
      "findings": 20
     },
     "no import cycle": {
-     "causes": 138,
+     "causes": 5,
      "examined": 909,
-     "findings": 1707
+     "findings": 1821
     },
     "no import cycle, deferred imports left out": {
-     "causes": 86,
      "examined": 909,
-     "findings": 486
+     "findings": 530
     },
     "no name of seven parts": {
      "causes": 8,
-     "examined": 113459,
+     "examined": 115507,
      "findings": 0
     },
     "no print, open or eval": {
@@ -938,7 +828,7 @@
     },
     "no user read by name": {
      "causes": 8,
-     "examined": 113459,
+     "examined": 115507,
      "findings": 0
     },
     "nothing beside it imports django/contrib/gis/geoip2.py": {
@@ -955,12 +845,11 @@
      "findings": 0
     },
     "nothing beside it imports django/template/backends/jinja2.py": {
-     "causes": 3,
      "examined": 6,
      "findings": 0
     },
     "nothing beside it imports django/test/selenium.py": {
-     "causes": 9,
+     "causes": 1,
      "examined": 8,
      "findings": 0
     },
@@ -978,12 +867,12 @@
      "findings": 3064
     },
     "the drivers stay in their backends": {
-     "causes": 126,
+     "causes": 10,
      "examined": 813,
      "findings": 6
     },
     "the package imports no test": {
-     "causes": 173,
+     "causes": 35,
      "examined": 909,
      "findings": 0
     }
@@ -999,12 +888,12 @@
     },
     "no Any, argv or warning": {
      "causes": 34,
-     "examined": 15292,
+     "examined": 15382,
      "findings": 589
     },
     "no environment read": {
      "causes": 34,
-     "examined": 15292,
+     "examined": 15382,
      "findings": 1
     },
     "no environment read by a call": {
@@ -1013,18 +902,16 @@
      "findings": 9
     },
     "no import cycle": {
-     "causes": 2,
      "examined": 54,
      "findings": 67
     },
     "no import cycle, deferred imports left out": {
-     "causes": 2,
      "examined": 54,
      "findings": 61
     },
     "no name of seven parts": {
      "causes": 34,
-     "examined": 15292,
+     "examined": 15382,
      "findings": 0
     },
     "no print, open or eval": {
@@ -1041,7 +928,7 @@
      "findings": 12
     },
     "nothing third-party but its own": {
-     "causes": 12,
+     "causes": 13,
      "examined": 5,
      "findings": 0
     },
@@ -1055,7 +942,7 @@
      "findings": 6
     },
     "the package imports no example": {
-     "causes": 305,
+     "causes": 303,
      "examined": 54,
      "findings": 0
     }
@@ -1081,12 +968,12 @@
     },
     "no Any, argv or warning": {
      "causes": 472,
-     "examined": 46894,
+     "examined": 47246,
      "findings": 2166
     },
     "no environment read": {
      "causes": 472,
-     "examined": 46894,
+     "examined": 47246,
      "findings": 15
     },
     "no environment read by a call": {
@@ -1095,7 +982,6 @@
      "findings": 7
     },
     "no import cycle": {
-     "causes": 20,
      "examined": 188,
      "findings": 202
     },
@@ -1105,11 +991,11 @@
     },
     "no name of seven parts": {
      "causes": 472,
-     "examined": 46894,
+     "examined": 47246,
      "findings": 0
     },
     "no partner imported": {
-     "causes": 334,
+     "causes": 330,
      "examined": 188,
      "findings": 21
     },
@@ -1170,11 +1056,11 @@
      "findings": 54
     },
     "no Any, argv or warning": {
-     "examined": 38629,
+     "examined": 38821,
      "findings": 1809
     },
     "no environment read": {
-     "examined": 38629,
+     "examined": 38821,
      "findings": 6
     },
     "no environment read by a call": {
@@ -1186,17 +1072,15 @@
      "findings": 2230
     },
     "no import cycle": {
-     "causes": 164,
      "examined": 106,
-     "findings": 267
+     "findings": 545
     },
     "no import cycle, deferred imports left out": {
-     "causes": 138,
      "examined": 106,
      "findings": 2
     },
     "no name of seven parts": {
-     "examined": 38629,
+     "examined": 38821,
      "findings": 0
     },
     "no print, open or eval": {
@@ -1213,7 +1097,7 @@
      "findings": 87
     },
     "nothing beside it imports pydantic/v1/annotated_types.py": {
-     "causes": 103,
+     "causes": 101,
      "examined": 26,
      "findings": 4
     },
@@ -1222,7 +1106,7 @@
      "findings": 2
     },
     "only the package and what it installs": {
-     "causes": 437,
+     "causes": 194,
      "examined": 106,
      "findings": 2
     },
@@ -1231,12 +1115,12 @@
      "findings": 192
     },
     "pydantic-core has one reader": {
-     "causes": 289,
+     "causes": 135,
      "examined": 76,
      "findings": 63
     },
     "the package imports no test": {
-     "causes": 438,
+     "causes": 195,
      "examined": 106,
      "findings": 0
     }
