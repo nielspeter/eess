@@ -59,6 +59,9 @@ class Criterion(NamedTuple):
 FORBIDS = "which the rule forbids"
 NOWHERE = "`{}` is neither a module of the project nor installed in this environment"
 FIND_IT = "Install the package that provides it in this environment, or correct the name."
+#: The same where files are forbidden and the name could be declared: a declaration does not settle it, the root or the name does.
+OR_THE_FILE = (FIND_IT.removesuffix(".") + ", or give the folder it is imported from as a root, or forbid the module by its name, where a file of the "
+               "project is meant.")
 #: What to do with a file that is not UTF-8, but for what comes first where a comment says so.
 LEAVE_IT_OUT = 'or leave it out: project(ignore=["app/domain/user.py"]).'
 #: What a file that Python refuses says, before its parser's words: which Python it is.
@@ -121,10 +124,10 @@ CRITERIA = [
               not_infra_by_name, "import app.infrared\n"),
     # Resolution: what is not found is said, with what to do, and never passed.
     Criterion("an import of the project that no file is", "import app.infrastucture.db\n", 1, NOWHERE.format("app.infrastucture.db"), fix=FIND_IT),
-    Criterion("an import whose first name is misspelt", "import ap.infra.db\n", 1, NOWHERE.format("ap.infra.db"), fix=FIND_IT),
+    Criterion("an import whose first name is misspelt", "import ap.infra.db\n", 1, NOWHERE.format("ap.infra.db"), fix=OR_THE_FILE),
     # That the code handles its absence says nothing of what it is: no exception to the rule above (the reviews of task 37).
     Criterion("an optional import of what no file is", OPTIONAL.format("import gone"), 2, NOWHERE.format("gone"),
-              mended=OPTIONAL.format("import app.core"), fix=FIND_IT),
+              mended=OPTIONAL.format("import app.core"), fix=OR_THE_FILE),
     Criterion("a name its module does not hold", "from app.core import gone\n", 1,
               "`app.core` is `app/core.py`, which binds no `gone` that can be read"),
     Criterion("a relative import past the top-level package", "from ....infra import db\n", 1, "it goes past the top-level package",

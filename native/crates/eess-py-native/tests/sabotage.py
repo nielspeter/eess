@@ -494,6 +494,10 @@ ROWS = [
     ('declared missing: what one condition met is forgotten', JUDGE, '            judged.declared = imports.declared();', '            let _ = imports.declared();'),
     ('declared missing: what a run met is forgotten', JUDGE, '            said.declared.merge(judged.declared);\n', ''),
     ('declared missing: what the runs met is forgotten', JUDGE, '            declared.merge(said.declared);\n', ''),
+    ('declared missing: a declaration is advised of a name that cannot be declared', IMPORTS, '            first.filter(|first| !borne && self.modules.declarable(first) == Declarable::Yes)', '            first.filter(|_| !borne)'),
+    ('declared missing: a declaration is advised where files are forbidden', IMPORTS, '        let other = if files {', '        let other = if false {'),
+    ('declared missing: a declaration alone is advised where only third-party modules are allowed', IMPORTS, '        } else if self.only && self.targets.iter().any(others) {', '        } else if false {'),
+    ('declared missing: a declaration is advised where the environment holds none of what the project imports', IMPORTS, '            .get_or_init(|| self.modules.holds_an_import_installed())', '            .get_or_init(|| true)'),
     ('declared missing: a pass by a declaration is not said', RESTS, '    (imports > 0).then(|| {', '    (imports > usize::MAX - 1).then(|| {'),
     # A stale declaration is a finding of the rule itself where it is judged, and a refusal where a selection is asked (task 92, step 1).
     ('targets: a stale declaration is no finding', JUDGE, '        violations.extend(self.declared_findings(&declared, &in_use));\n', ''),

@@ -5519,7 +5519,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5551,7 +5551,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5583,7 +5583,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5615,7 +5615,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5659,7 +5659,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5691,7 +5691,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5723,7 +5723,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5844,7 +5844,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5876,7 +5876,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5908,7 +5908,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5940,7 +5940,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5984,7 +5984,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6110,7 +6110,7 @@
        "message": "what `from mypkg import get` imports is not known: `mypkg` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('mypkg') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6142,7 +6142,7 @@
        "message": "what `from mypkg import get` imports is not known: `mypkg` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('mypkg') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15108,7 +15108,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15140,7 +15140,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15172,7 +15172,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15204,7 +15204,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15248,7 +15248,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15280,7 +15280,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15312,7 +15312,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15433,7 +15433,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15465,7 +15465,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15497,7 +15497,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15529,7 +15529,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15573,7 +15573,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15699,7 +15699,7 @@
        "message": "what `from mypkg import get` imports is not known: `mypkg` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('mypkg') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15731,7 +15731,7 @@
        "message": "what `from mypkg import get` imports is not known: `mypkg` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('mypkg') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -24728,7 +24728,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -24760,7 +24760,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -24792,7 +24792,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -24824,7 +24824,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -24868,7 +24868,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -24900,7 +24900,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -24932,7 +24932,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -25053,7 +25053,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -25085,7 +25085,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -25117,7 +25117,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -25149,7 +25149,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -25193,7 +25193,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -25319,7 +25319,7 @@
        "message": "what `from mypkg import get` imports is not known: `mypkg` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('mypkg') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -25351,7 +25351,7 @@
        "message": "what `from mypkg import get` imports is not known: `mypkg` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('mypkg') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34356,7 +34356,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34388,7 +34388,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34420,7 +34420,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34452,7 +34452,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34496,7 +34496,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34528,7 +34528,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34560,7 +34560,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34681,7 +34681,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34713,7 +34713,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34745,7 +34745,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34777,7 +34777,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34821,7 +34821,7 @@
        "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('gone') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34947,7 +34947,7 @@
        "message": "what `from mypkg import get` imports is not known: `mypkg` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('mypkg') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34979,7 +34979,7 @@
        "message": "what `from mypkg import get` imports is not known: `mypkg` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or declare it missing with .expectMissing('mypkg') where no environment that runs these rules has it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

@@ -73,11 +73,51 @@ uv run eess check tools/eess/arch_rules.py
 
 In the environment your code runs in: eess-py looks up each import where that interpreter would. Install every package the project imports, the optional ones too, for a rule cannot tell what an uninstalled package is. `eess check` says under its summary which environment that was, which imports it holds nothing for, and which folders it left out.
 
-- A package a rule names and nothing installs fails the rule. Where that is meant, say so: `.expect_missing("psycopg")`. It is about the environment, so a rule may need it on one machine and not on another.
+- A package a rule names and nothing installs fails the rule, and so does an import of a package that nothing installs: eess-py cannot tell whose it is. Install it. Where no environment that runs these rules has it (a driver for another platform, an optional backend), declare it: `.expect_missing("psycopg")`. See "Declaring a package missing" below.
 - That Python reads your files too, by its own grammar: `class Box[T = int]` is a syntax error for 3.12 and not for 3.13. The finding names the version, so run the rules by the Python the code is written for.
 - `PYTHONPATH` is not read, nor a path that a `conftest.py` adds. Name such a folder: `project(".", script_dirs=["scripts"])`.
 - What a build generates has to be there before the rules run.
 - Where a script or a coding agent edits and runs again within a second, set `PYTHONDONTWRITEBYTECODE=1`. Python can miss an edit that fast in a module it imports: a helper of the rule file, or the rule file itself under pytest.
+
+## Declaring a package missing
+
+`.expect_missing("MySQLdb")` says that no environment that runs these rules holds `MySQLdb`. It does two things. A target or a step of the rule may name it (`modules_named("MySQLdb")`) without the rule failing as one that names nothing. And an import of it, or of a module under it, in the modules the rule selects is judged by its name instead of being "not known":
+
+| the rule                                                          | `import MySQLdb`, declared                                                                                                                                                    |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `not_import(modules_named("MySQLdb"))`                            | found: the rule forbids it                                                                                                                                                    |
+| `not_import(modules_named("subprocess"))`, `not_import(stdlib())` | passes: it is neither                                                                                                                                                         |
+| `not_import(third_party())`                                       | found: what nothing holds and is no file of yours is somebody else's                                                                                                          |
+| `only_import(modules_named("MySQLdb", …))`                        | passes: the rule allows the name                                                                                                                                              |
+| `only_import(stdlib())`, `only_import(files("app/**"))`           | found: it is none of what the rule allows                                                                                                                                     |
+| `not_import(files("app/secret/**"))`                              | still not known: a file is what the rule forbids, and no name says where a file lies. Give the folder the module is imported from as a root, or forbid the module by its name |
+| `only_import(third_party())`                                      | still not known: allow the name too, `only_import(third_party(), modules_named("MySQLdb"))`                                                                                   |
+
+`from MySQLdb import cursors` is judged as `MySQLdb` and as `MySQLdb.cursors`. A rule that let an import by on a declaration says so beside its verdict, with a count, and in `--format json` on its entry in `rules` (`declaredMissing`).
+
+**What cannot be declared.** Only a name whose first part nothing holds. Not what a package that is installed gives as it runs (`six.moves.urllib`), and not a name a file of your project has: that file is missing only because its folder is no root.
+
+**A declaration that declares nothing is a finding of the rule itself**, which no `.warn()`, exclusion or baseline lowers, and it settles nothing while it stands:
+
+- it has **expired**: the name has a module now, or a folder of that name is on the path;
+- it is **stale**: no target, no step and no import of the modules selected is of the name;
+- it is **contradicted**: a file of the project bears the name (the finding names it);
+- it declares **what cannot be missing**: the name's first part is found.
+
+**Where one Python has the module and another does not**, the rule file is Python and may say so:
+
+```python
+import sys
+
+from eess_py import modules, project, stdlib
+
+rule = modules(project()).that().reside_in("app/**").should().not_import(stdlib())
+if sys.version_info < (3, 14):
+    rule = rule.expect_missing("annotationlib")
+rule.check()
+```
+
+Write the condition from what you know (a version, a platform), never from the fact itself: `if importlib.util.find_spec("MySQLdb") is None` declares the package missing exactly where it is missing, so the declaration can never expire and the rule can never tell an environment that was not installed from one that is meant to lack it.
 
 ## What eess-py judges
 

@@ -2317,7 +2317,39 @@ class Project:
                     if answer == UNKNOWN:
                         open_ = open_ or thing
                         by += [(kind, texts)] if thing is open_ else []
-        return (row["line"], f"what `{written}` imports is not known: {self.why(open_, self.keeps_open(open_, by, file, missing))}", True) if open_ else None
+        if not open_:
+            return None
+        bearer = self.keeps_open(open_, by, file, missing)
+        said = f"what `{written}` imports is not known: {self.why(open_, bearer)}"
+        files = not only and any(kind == "files" for kind, _ in by)
+        return row["line"], self.or_declared_missing(said, open_, files, bool(bearer and open_.get("where_borne")), only, targets), True
+
+    @functools.cached_property
+    def holds_an_import_installed(self) -> bool:
+        """Whether some module that a file of the project imports by its name is found among the installed packages."""
+        answers = [answer for name in sorted(self.imported_modules) if "." not in name for answer in self.found(name) if not self.only_folders(answer)]
+        return any(self.place(path, answer["found"] != "file")["owner"] == "third-party"
+                   for answer in answers for path in ([answer["path"]] if answer["found"] == "file" else answer.get("portions", [])))
+
+    def or_declared_missing(self, said: str, thing: dict, files: bool, borne: bool, only: bool, targets: list) -> str:
+        """The cause of an import whose first part nothing holds, with what a declaration would do about it (spike 1048, its third
+        step): to install the package stays first; the declaration is offered with its condition where the name can be declared,
+        and not where the environment holds none of what the project imports; under `notImport(files(…))` the root or the module's
+        name settles it, and under `onlyImport(thirdParty())` the rule must allow the name too."""
+        if not thing.get("unplaced") or not thing["missing"] or borne:
+            return said
+        first = thing["unplaced"][0].partition(".")[0]
+        if self.declarable(first) != ("yes",):
+            return said
+        where = "where no environment that runs these rules has it"
+        if files:
+            return or_else(said, "give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant")
+        # No declaration is offered, in either of its forms, where the environment is what is wrong.
+        if not self.holds_an_import_installed:
+            return said
+        if only and any(kind == "thirdParty" for kind, _ in targets):
+            return or_else(said, f"allow it by name too (modulesNamed('{first}')) and declare it missing with .expectMissing('{first}') {where}")
+        return or_else(said, f"declare it missing with .expectMissing('{first}') {where}")
 
     # The names a module reads.
 

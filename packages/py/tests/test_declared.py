@@ -201,6 +201,37 @@ def test_a_declared_target_declares_nothing_where_the_name_is_there_or_borne(at:
         assert f"this rule's {says}" in [each.message for each in failed.value.violations if each.line == 0]
 
 
+INSTALL = "Install the package that provides it in this environment, or correct the name"
+WHERE = "where no environment that runs these rules has it"
+#: What a cause of an import that nothing holds says to do (spike 1048, its third step): the condition, its targets, and what
+#: follows "install it, or correct the name".
+ADVICE: list[tuple[str, str, Callable[[], tuple[object, ...]], str]] = [
+    ("a cell a declaration settles", "not_import", lambda: (stdlib(),), f', or declare it missing with .expect_missing("MySQLdb") {WHERE}.'),
+    ("files forbidden", "not_import", lambda: (files("app/secret/**"),),
+     ", or give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant."),
+    ("only third-party modules allowed", "only_import", lambda: (third_party(),),
+     f', or allow it by name too (modules_named("MySQLdb")) and declare it missing with .expect_missing("MySQLdb") {WHERE}.'),
+]
+
+
+@pytest.mark.parametrize(("condition", "targets", "says"), [pytest.param(*row[1:], id=row[0]) for row in ADVICE])
+def test_a_cause_of_an_import_that_nothing_holds_says_what_a_declaration_would_do(at: Write, condition: str,
+                                                                                  targets: Callable[[], tuple[object, ...]], says: str) -> None:
+    """To install the package stays first. The project imports `pytest`, which this environment holds."""
+    p = at({**APP, "app/tools.py": "import pytest\n"})
+    rule: ModulesRule = getattr(domain(p), condition)(*targets())
+    (cause,) = [each for each in rule.violations() if each.line == 1]
+    assert (cause.suggestion or "").startswith(INSTALL + says), cause.suggestion
+
+
+def test_no_declaration_is_offered_where_the_environment_holds_none_of_what_the_project_imports(at: Write) -> None:
+    """In neither of its forms: under `only_import(third_party())` it would be offered beside allowing the name."""
+    p = at(APP)
+    for rule in (not_subprocess(p), getattr(domain(p), "only_import")(third_party())):
+        (cause,) = [each for each in rule.violations() if each.line == 1]
+        assert (cause.suggestion or "").startswith(INSTALL + ". "), cause.suggestion
+
+
 def test_a_declared_target_that_nothing_bears_is_a_guard_still(at: Write) -> None:
     """The declaration's first use: a module that went, forbidden still."""
     p = at({**APP, USER: "import app\n"})

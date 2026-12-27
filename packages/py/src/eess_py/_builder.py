@@ -165,7 +165,7 @@ class FunctionsRule(Rule):
         return self._to(FunctionsConditions, "andShould")
 
     def expect_missing(self, name: str, /, *names: str) -> Self:
-        """Declares names the environment is meant not to hold, so that naming them is no finding."""
+        """Declares names that no environment that runs these rules holds: a target or a step may then name one, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing: each is a finding of the rule itself that nothing lowers."""
         return self._step("expectMissing", name, *names)
 
 
@@ -233,7 +233,7 @@ class ModulesRule(Rule):
         return self._to(ModulesConditions, "andShould")
 
     def expect_missing(self, name: str, /, *names: str) -> Self:
-        """Declares names the environment is meant not to hold, so that naming them is no finding."""
+        """Declares names that no environment that runs these rules holds: a target or a step may then name one, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing: each is a finding of the rule itself that nothing lowers."""
         return self._step("expectMissing", name, *names)
 
 
@@ -297,7 +297,7 @@ class CallsRule(Rule):
         return self._to(CallsConditions, "andShould")
 
     def expect_missing(self, name: str, /, *names: str) -> Self:
-        """Declares names the environment is meant not to hold, so that naming them is no finding."""
+        """Declares names that no environment that runs these rules holds: a target or a step may then name one, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing: each is a finding of the rule itself that nothing lowers."""
         return self._step("expectMissing", name, *names)
 
 
@@ -357,7 +357,7 @@ class ReferencesRule(Rule):
         return self._to(ReferencesConditions, "andShould")
 
     def expect_missing(self, name: str, /, *names: str) -> Self:
-        """Declares names the environment is meant not to hold, so that naming them is no finding."""
+        """Declares names that no environment that runs these rules holds: a target or a step may then name one, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing: each is a finding of the rule itself that nothing lowers."""
         return self._step("expectMissing", name, *names)
 
 

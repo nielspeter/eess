@@ -3,7 +3,7 @@
 //! [`crate::modules`]'s to say; here it is compared with what the rule names. What is not known is a cause
 //! where the condition needs to know it, never an import that passes.
 use std::borrow::Cow;
-use std::cell::RefCell;
+use std::cell::{OnceCell, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::Arc;
@@ -461,6 +461,8 @@ pub(crate) struct Condition<'r, 'p> {
     modules: &'r Modules<'p>,
     /// What it met of the names the rule declares missing, as it judged ([`Declared`]).
     declared: RefCell<Declared>,
+    /// [`Modules::holds_an_import_installed`], asked once.
+    installed: OnceCell<bool>,
 }
 
 /// What an import condition met of the names its rule declares missing (plan 0686, task 92; spike 1048): which of them an
@@ -486,12 +488,56 @@ impl<'r, 'p> Condition<'r, 'p> {
             missing,
             modules,
             declared: RefCell::default(),
+            installed: OnceCell::new(),
         })
     }
 
     /// What it met of the names the rule declares missing, of the modules judged so far.
     pub(crate) fn declared(&self) -> Declared {
         self.declared.borrow().clone()
+    }
+
+    /// `said`, the cause of an import whose first part nothing holds, with what a declaration would do about it (spike 1048, its
+    /// third step; the words as decided 2026-12-27). To install the package stays first. The declaration is offered with its
+    /// condition, where the name can be declared, and not where the environment holds none of what the project imports, for there
+    /// the environment is what is wrong. Under `notImport(files(…))` (`files`) a declaration settles nothing, and the root or the
+    /// module's name does; under `onlyImport(thirdParty())` the rule must allow the name too. `borne`: a file of the project
+    /// bears the name, which the cause says already.
+    fn or_declared(&self, said: String, thing: &Thing, files: bool, borne: bool) -> String {
+        let Thing::Unplaced {
+            names,
+            missing: true,
+            ..
+        } = thing
+        else {
+            return said;
+        };
+        let first = names.first().map(|name| first_name(name));
+        let Some(first) =
+            first.filter(|first| !borne && self.modules.declarable(first) == Declarable::Yes)
+        else {
+            return said;
+        };
+        const WHERE: &str = "where no environment that runs these rules has it";
+        let words = self.modules.words;
+        let declare = words.called("expectMissing", &[&first]);
+        let others =
+            |target: &Compared<'_>| matches!(target.asks, Asks::Owner(ModuleOrigin::ThirdParty));
+        let other = if files {
+            "give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant".to_owned()
+        } else if !*self
+            .installed
+            .get_or_init(|| self.modules.holds_an_import_installed())
+        {
+            // No declaration is offered, in either of its forms, where the environment is what is wrong.
+            return said;
+        } else if self.only && self.targets.iter().any(others) {
+            let named = words.called("modulesNamed", &[&first]);
+            format!("allow it by name too ({named}) and declare it missing with .{declare} {WHERE}")
+        } else {
+            format!("declare it missing with .{declare} {WHERE}")
+        };
+        or_else(&said, &other)
     }
 
     /// The name the rule declares missing that an import nothing holds is of, by its names (`m` and, of `from m import x`,
@@ -645,7 +691,11 @@ impl<'r, 'p> Condition<'r, 'p> {
         }
         open.map(|(thing, by)| {
             let bearer = self.bearer(file, thing, &by);
-            Answered::cause(cause(self.modules, written, thing, bearer.as_ref()))
+            let said = cause(self.modules, written, thing, bearer.as_ref());
+            let files = by
+                .iter()
+                .any(|target| matches!(target.asks, Asks::Files(_)));
+            Answered::cause(self.or_declared(said, thing, files, bearer.is_some()))
         })
     }
 
@@ -714,7 +764,10 @@ impl<'r, 'p> Condition<'r, 'p> {
                 }
             }
         }
-        open.map(|thing| Answered::cause(cause(self.modules, written, thing, None)))
+        open.map(|thing| {
+            let said = cause(self.modules, written, thing, None);
+            Answered::cause(self.or_declared(said, thing, false, false))
+        })
     }
 
     /// A target that names `thing`, as the finding says it: whole where it has a few names, and else the first that does.
