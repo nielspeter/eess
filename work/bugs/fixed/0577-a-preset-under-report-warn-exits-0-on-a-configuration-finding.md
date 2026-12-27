@@ -81,7 +81,7 @@ a configuration finding lost on a kernel path that does not throw.
       real builder that examined nothing, through `collectViolations` into `generateBaseline`; the
       docstrings (`collectViolations` no longer says it never throws; `generateBaseline` has its
       `@throws`, and says it overwrites the file); [ADR-008](../../../adr/008-caller-owns-reporting.md)'s 2026-11-07 amendment and its
-      gated row; `docs/markdown.md` and eess-ts's preset JSDoc. Recorded, not fixed: [bug 0638](../0638-eess-ts-generate-baseline-drops-a-configuration-finding-without-a-word.md)
+      gated row; `docs/markdown.md` and eess-ts's preset JSDoc. Recorded, not fixed: [bug 0638](./0638-eess-ts-generate-baseline-drops-a-configuration-finding-without-a-word.md)
       (eess-ts's own `generateBaseline` drops them the same way), [bug 0639](../0639-the-docs-say-a-builders-warn-never-throws.md) (two docs say a builder's
       `.warn()` never throws), and [bug 0163](../0163-a-config-finding-prints-twice-defeating-adr-008s-gated-clause.md)'s kernel half, which this fix made reachable (a
       `warn` preset inside `eess-ts check` prints its configuration finding twice; exit 1).

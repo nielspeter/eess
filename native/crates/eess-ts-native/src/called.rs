@@ -15,7 +15,7 @@
 //! threw it; what this engine cannot answer is refused by its reason, never guessed.
 
 use eess_kernel::Violation;
-use eess_kernel::baseline::dialect;
+use eess_kernel::baseline::{dialect, say_refused};
 use eess_kernel::json_parse::JsString;
 use eess_kernel::session::Session;
 use serde_json::{Map, Value, json};
@@ -567,13 +567,15 @@ fn filter_new(args: &[Value], carrying: bool) -> Result<Called, String> {
 }
 
 /// `generateBaseline(violations, outputPath, { root }?)`: the file written by the kernel's dialect
-/// writer, and its delta.
+/// writer, and its delta. Each configuration finding it left out is printed, and `refused` in the
+/// delta holds their places in what was given (bug 0638).
 fn generate_baseline(args: &[Value], cwd: &str) -> Result<Called, String> {
     let function = "generateBaseline";
     let given = violations(function, arg(args, 0))?;
     let output = text(function, args, 1)?;
     let root = arg(args, 2).get("root").and_then(Value::as_str);
-    match dialect::generate_baseline(&Session::new(cwd), &given, output, root) {
+    let mut session = Session::new(cwd);
+    match dialect::generate_baseline(&session, &given, output, root) {
         Ok(d) => {
             // A `BaselineDelta`, its `undefined` fields left out as JSON leaves them.
             let mut delta = Map::new();
@@ -590,7 +592,11 @@ fn generate_baseline(args: &[Value], cwd: &str) -> Result<Called, String> {
                 );
             }
             delta.insert("priorUnreadable".into(), json!(d.prior_unreadable));
-            Ok(Called::Value(Value::Object(delta), String::new()))
+            if !say_refused(&mut session, &given).is_empty() {
+                let refused = (0..given.len()).filter(|&i| given[i].bypass_filters);
+                delta.insert("refused".into(), json!(refused.collect::<Vec<_>>()));
+            }
+            Ok(Called::Value(Value::Object(delta), session.stderr))
         }
         Err(dialect::GenerateError::Fs(fs)) => Ok(Called::Threw(fs.thrown())),
     }

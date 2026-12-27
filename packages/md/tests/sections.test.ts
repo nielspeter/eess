@@ -719,3 +719,16 @@ describe('unchanged behaviour', () => {
     ])
   })
 })
+
+describe('a name pattern with a loop in a loop', () => {
+  it('selects the names JavaScript matches and no other (bug 0905)', () => {
+    const c = of({ 'a.md': '# aaaa\n\n## aaaaa\n' })
+    expect(
+      selected(
+        sections(c)
+          .that()
+          .areNamed(/^(?:(?:aa|a)?){2}$/),
+      ),
+    ).toEqual(['aaaa@1..3 []'])
+  })
+})

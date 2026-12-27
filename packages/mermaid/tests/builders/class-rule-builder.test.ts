@@ -46,6 +46,17 @@ describe('ClassRuleBuilder', () => {
       }).toThrow(ArchRuleError)
     })
 
+    it('haveNameMatching takes a loop in a loop as JavaScript does (bug 0905)', () => {
+      const letters = diagram('classDiagram\nclass aaaa\nclass aaaaa')
+      const named = classes(letters)
+        .that()
+        .haveNameMatching(/^(?:(?:aa|a)?){2}$/)
+        .should()
+        .notExist()
+        .violations()
+      expect(named.map((v) => v.element)).toEqual(['aaaa'])
+    })
+
     it('haveNameStartingWith filters by prefix', () => {
       expect(() => {
         classes(d).that().haveNameStartingWith('Order').should().notExist().check()

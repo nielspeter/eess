@@ -180,7 +180,11 @@ fn eess_ts_called_functions_answer_as_stock_eess() {
             };
             let key = format!("{prefix}{function} #{at}");
             let differs = !same(&native, &recorded);
-            used.saw(&key, Ok(differs), &|| native.clone());
+            // The scratch folder is another in every run: a pinned answer names it as the cases do.
+            used.saw(&key, Ok(differs), &|| {
+                let said = native.to_string().replace(&scratch_text, "<SCRATCH>");
+                serde_json::from_str(&said).unwrap()
+            });
             if differs && !listed.contains_key(&key) && !used.is_decided(&key) {
                 differing.push(format!(
                     "{function} ({}): native {native}, stock {recorded}",

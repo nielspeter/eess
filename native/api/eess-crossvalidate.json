@@ -1289,7 +1289,7 @@
     },
     {
      "name": "extract",
-     "doc": "Custom citation extractor for transition periods — receives one\nfence-stripped line and returns the citations on it. Default: the eess\ncitation convention, a backticked feature path plus an optional quoted\nscenario title on the same line — `` `path/to/x.feature` `` · `'Title'`.",
+     "doc": "Custom citation extractor for transition periods — receives one\nfence-stripped line and returns the citations on it, `[]` for none (any\nother answer refuses the call, bug 1040). Default: a backticked feature\npath plus an optional quoted title — `` `path/to/x.feature` `` · `'Title'`.",
      "type": {
       "ts": "((line: string) => readonly ExtractedCitation[]) | undefined",
       "function": {
@@ -1746,7 +1746,7 @@
     },
     {
      "name": "entity",
-     "doc": "Which diagram entity a document describes — e.g. derive `JobSchedule`\nfrom an `# Entity: Job Schedule` heading. Return `undefined` to skip\nthe document.",
+     "doc": "Which diagram entity a document describes — e.g. `JobSchedule` from an\n`# Entity: Job Schedule` heading. Return `undefined` (or `null`, in JavaScript)\nto skip the document; any other answer that is no text refuses the call (bug 1040).",
      "type": {
       "ts": "(doc: MdDocument) => string | undefined",
       "function": {

@@ -794,6 +794,7 @@ fn type_packages(
         path: config_path.to_string(),
         root,
         files: Vec::new(),
+        listed: 0,
         directories: Vec::new(),
         verbatim_module_syntax: false,
         custom_conditions: Vec::new(),

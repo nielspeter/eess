@@ -1,4 +1,5 @@
-import { registerSourceText, nativePassed } from '@nielspeter/eess/internal'
+import { registerSourceText, nativeMadeHere, nativePassed } from '@nielspeter/eess/internal'
+import type { NativeMadeIn } from '@nielspeter/eess/internal'
 import { ArchConfigError, isArchConfigError } from '@nielspeter/eess'
 import type { MdDocument } from './model/document.js'
 import { heldBy, loadNatively, nativeDocuments, type CorpusChoice } from './native-documents.js'
@@ -87,7 +88,17 @@ const BUILTIN_IGNORE = ['node_modules', '.git', 'dist', 'coverage', '.output', '
 export function corpus(options: CorpusOptions): Corpus {
   const root = options.cwd ?? process.cwd()
   const walk = { ignoreDirs: BUILTIN_IGNORE } // the engine walks every file under the root, as the index
-  return recorded(assembleCorpus(root, walk, null, options), 'corpus', nativePassed([options])) // ADR-025 clause 2: a corpus records the call that loaded it
+  // Its call keeps the folder it was made in (bug 0971): a binding of eess-crossvalidate reads the
+  // corpus again from its recorded call, in the folder the process stands in by then.
+  const madeIn = nativeMadeHere((shown, cwd) => [
+    { ...options, cwd: options.cwd === undefined ? cwd : shown(options.cwd) },
+  ])
+  return recorded(
+    assembleCorpus(root, walk, null, options),
+    'corpus',
+    nativePassed([options]),
+    madeIn,
+  ) // ADR-025 clause 2: a corpus records the call that loaded it
 }
 
 /**
@@ -204,7 +215,7 @@ function register(root: string, files: Readonly<Record<string, string>>, rootSet
 }
 
 /** `made`, recording the entry call that made it (ADR-025 clause 2). */
-function recorded(made: Corpus, name: string, args: unknown[]): Corpus {
-  recordMade(made, name, args)
+function recorded(made: Corpus, name: string, args: unknown[], madeIn?: NativeMadeIn): Corpus {
+  recordMade(made, name, args, madeIn)
   return made
 }

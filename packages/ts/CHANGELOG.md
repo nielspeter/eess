@@ -1,5 +1,181 @@
 # @nielspeter/eess-ts
 
+## 1.0.6
+
+### Patch Changes
+
+- 6f5a5f6: `--changed`, and `check({ diff: diffAware() })`, now keep the findings in a changed file whose name
+  git writes in quotes (bug 0812): a name with a letter outside ASCII (`café.ts`), a `"`, a `\` or a
+  control character. Up to eess-ts 1.0.5 (the kernel `@nielspeter/eess` and `@nielspeter/eess-binding`
+  1.0.4), such a run dropped **every finding** in that file: git writes the name as
+  `"caf\303\251.ts"`, and the filter took that text for the path. It printed that the findings were
+  "outside the N changed files", and `eess-ts check --changed` exited 0.
+
+  **A check that was green can turn red.** Who is affected: a run with `--changed` (or a `diff` from
+  `diffAware()`) on a branch that changes such a file. In eess-md it is a document with such a name.
+
+  **What to do now:** if your repository has files with such names, upgrade, then run the check once
+  without `--changed`: a finding it shows in one of them was hidden by every `--changed` run before. If
+  you set `core.quotePath` to `false` in git to work around this, you no longer need it for eess.
+
+  A changed file whose name starts or ends with a space is now kept too.
+
+  eess-mermaid, eess-gherkin and eess-crossvalidate get the fix through `@nielspeter/eess`.
+
+- 6db54c5: A regular expression with a repeated group inside a repeated group is now matched as JavaScript
+  matches it (bug 0905). Up to eess-ts 1.0.5 (the kernel `@nielspeter/eess` and
+  `@nielspeter/eess-binding` 1.0.4, and every dialect on them), such a pattern could:
+  - **match a name it does not match.** `/^(?:(?:aa|a)?){2}$/` takes at most four letters, and
+    `classes(p).that().haveNameMatching(…)` with it also selected a class `aaaaa`. In a selector the rule
+    then judged a subject it should not have; in a condition it passed a name it should have reported; in
+    `.excluding()` it waived another finding.
+  - **never end.** `/(?:(a|)?)*b/` over a class `aaaac`, or `/^((app|lib|)?\/?)*\.txt$/` over
+    `app.models`: the run hung and its memory grew, naming no rule and no pattern.
+  - **miss a name it matches**, rarely.
+
+  **A check that was green can turn red, and one that was red can turn green.** Who is affected: a rule
+  whose pattern has a group with `*`, `+`, `?` or `{…}` that holds another such group, where the inner
+  one can match in more than one way or can match nothing. So is a path glob with one extglob inside
+  another, such as `+(b|?(*(a)|b))`; other globs are not. `resideInFile('**/src/+(b|?(*(a)|b)).ts')` over
+  a project with a `src/aac.ts` never ended; it now passes that file over, as picomatch does. Any other
+  pattern answers as before.
+
+  **What to do now:** upgrade and run your checks. A new finding under such a rule was hidden before; one
+  that is gone came from the wrong match. A pattern that is slow in JavaScript itself, such as
+  `/(a+)+$/`, is still slow here.
+
+  eess-gherkin and eess-crossvalidate get the fix through `@nielspeter/eess`.
+
+- 576c2a7: A project that holds a source file eess-ts cannot read is now refused, and every rule over it fails
+  (bugs 0910 and 0945). Up to 1.0.5 such a file was in the project with nothing in it: every rule passed
+  over its code, nothing said so, and `eess-ts check` exited 0.
+
+  **A check that was green can turn red, though you changed nothing.** Who is affected: a project that holds
+  - a file the user who runs eess-ts may not read, whether `files` or `include` in the tsconfig takes it in
+    or only an import or a reference reaches it;
+  - a file the tsconfig takes in, in a folder that user may list but not enter;
+  - a file whose name is not UTF-8;
+  - a name in the tsconfig's `files` that is not there, or that is a folder.
+
+  `tsc` fails on most of these (`TS6053`), but not on all: it accepts `import './x.js'` over a file it cannot
+  read. As before are: an import of a file that is not there, one that leads into a folder the user may not
+  enter, and a package's file in `node_modules`.
+
+  The failure names the file, says what the system says, and what to do:
+
+  ```
+  Architecture Violation [1 of 1]
+
+    Rule: eess-ts: rule file
+
+    no-eval could not be judged, so it enforced nothing in this run: eess-native declined rule "no-eval" (source-file-not-read): /app/tsconfig.json: this project holds a source file that cannot be read, so no rule can judge the project: EACCES: permission denied, open '/app/src/pay.ts'
+    arch.rules.ts:1 — no-eval
+    Fix: give the user who runs eess-ts permission to read the file and to enter its folder. If no rule should judge it, take it out of the project instead: in the tsconfig, and by importing it from no file of the project.
+
+  ✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (193ms)
+  ```
+
+  `eess-ts check` reports it once for each rule and exits 1. `.check()`, `.warn()`, `.violations()`, the
+  presets and `collectViolations` throw an `ArchConfigError`, and so do eess-crossvalidate's bindings that
+  read a TypeScript project. It cannot be waived, no baseline takes it, and `--changed` keeps it.
+
+  A large project is slow to fail this way, because each rule reads it again: 40 rules over 3,450 files took
+  61 s, and 5 s where every file can be read. It has not hung.
+
+  **What to do now:** upgrade and run your checks. Where one fails this way, do what its `Fix:` line says:
+  let the user who runs eess-ts read the file, rename it, correct `files`, or take the file out of the
+  project: in the tsconfig, and in what imports it. Then read the findings: a rule may have one in that file
+  that was never shown.
+
+  Two smaller changes come with it, both as `tsc` does it. A name in `files` with no extension (`"src/app"`)
+  is the file with `.ts`, `.tsx` or `.d.ts` added. A named pipe with a source file's name is passed over;
+  the run used to wait on it for ever.
+
+- 80311aa: A rule judged after the process changed folder now answers for the folder its project, feature set or
+  diagram was made in, and a binding for the folder each of its inputs was made in (bug 0971). eess-md's
+  own rules are not fixed: see below. Before, a value made from a relative path
+  (`project('tsconfig.json')`, `workspace([…])`, `features({ roots })` with no `cwd` or a relative one,
+  `diagram('d.mmd')`) was read again at each `.check()` from the folder the process stood in by then. Where
+  that folder held clean files of the same paths, the rule passed over them, and nothing said which folder
+  was read.
+
+  **A check that passed can fail, though you changed nothing.** Who is affected: a process that makes a
+  value in one folder and judges a rule over it after `process.chdir()`: a test that runs after another
+  test changed folder, a runner that visits several packages in one process, a script that enters a folder
+  before it checks. Such a rule is now judged over the files the value was made from. Where those files are
+  gone, it fails or is refused. A process that never changes folder sees no difference.
+
+  What changes, per package:
+  - **eess-ts**: `project()` and `workspace()` keep the tsconfig paths as they resolved when called. A
+    finding's `file` was absolute and is; the terminal shows it from where the process stands
+    (`../a/src/x.ts`). `project(<absolute path>)` after `project('tsconfig.json')` of the same file is now
+    right too.
+  - **eess-gherkin**: `features()` keeps its folder. With no `cwd`, a finding's `file` is absolute, as
+    before. With a relative `cwd`, it is written under that `cwd` as before while the process stands in the
+    folder the set was made in, and from another folder it leads back to the file from there
+    (`../a/g/x.feature`), where `g/x.feature` would name another file.
+  - **eess-mermaid**: `diagram(<path>)` keeps its folder; a finding's `file` is the path as given in the
+    folder it was made in, and leads back to it from another (`../a/d.mmd`). A diagram given as its own text
+    is as before.
+  - **eess-crossvalidate**: every binding judges each input in the folder that input was made in, a
+    `corpus()` too: a binding read a corpus made with no `cwd`, or a relative one, from the folder the
+    process stood in.
+  - **eess-md**: `corpus()` now records its folder for the bindings above. **eess-md's own rules are not
+    fixed after a change of folder.** They judge the documents of the folder the corpus was made in, but a
+    corpus made with a relative `cwd` (`cwd: 'docs'`) then reads two things from the folder the process stands
+    in: a waiver comment in that folder's `docs/x.md` waives the finding, and a pointer (`src/a.ts:9`) is
+    checked against that folder's file. Either can make a rule pass that should fail. Its finding's `file`
+    (`docs/x.md`) names that folder's document too. A corpus made with no `cwd`, or an absolute one, is right.
+    Until it is fixed: give `corpus()` an absolute `cwd` if your process changes folder.
+  - **The command lines** `eess-ts` and `eess-mermaid` stand in the folder the run began in for every rule
+    file and every rule. Every rule file, given as an argument or in the config's `rules`, is looked for from
+    there, and a relative `project('tsconfig.json')` or `diagram('d.mmd')` in it is the one there. Before, a
+    rule file that called `process.chdir` as it loaded moved both for the rule files after it:
+    `eess-ts check mover.rules.ts plain.rules.ts` could judge another folder's rule file, or this folder's
+    rule file over another folder's project, and exit 0.
+
+    **What changes for a rule file that moves the process on purpose:** its move lasts through its load, not
+    through its rules. If a rule file calls `process.chdir()` as it loads (often
+    `process.chdir(import.meta.dirname)`) and a predicate, a condition or a lazily made value of its own reads
+    a relative path while the rule is judged (`./allowlist.json`), that read was from the folder the file
+    moved to and is now from the folder the command was run in. It reads another file, or throws where none is
+    there. What to do: name such a file by an absolute path (`path.join(import.meta.dirname, …)`), or read it
+    as the rule file loads.
+
+    **A limit:** the working directory is one for the whole process. A rule file that leaves a timer which
+    moves the process later (`setTimeout(() => process.chdir(…))`) can still move a later rule file that
+    awaits at top level before it names its project, and such a run can pass over the wrong folder. Not fixed.
+
+  - **eess** (the kernel): the plan a rule is judged by is written with these paths from where the process
+    stands. No public API changes.
+
+  **What to do now:** upgrade and run your checks. If one fails that passed, read its findings: they are in
+  the folder the value was made in, which the rule never judged after the change of folder.
+
+- e8c3d28: eess-ts's `generateBaseline` now says which findings it could not put in the baseline (bug 0638): a
+  configuration finding, which reports that a rule could not judge, for example because its selector
+  matched nothing. Up to 1.0.5 it left such a finding out and said nothing, so a script that writes its
+  baseline this way looked fine over a rule that enforces nothing.
+  - It prints each one to stderr, with its `Fix:` line.
+  - It returns them as `refused`, a new optional member of the delta, there only where something was
+    refused.
+
+  The file it writes is the same, and **the call still returns, so the script still exits 0**. The rule is
+  not lost: the next `eess-ts check --baseline` over it fails and names it, as it did before.
+
+  **Who is affected:** a script that calls eess-ts's `generateBaseline`, usually with
+  `collectViolations`. `eess-ts baseline` already listed these findings and exited 1, and is unchanged.
+
+  **What to do now:** where such a line is printed, fix what it names (the selector, or `.expectEmpty()`
+  where matching nothing is meant). To stop the script on it, test the delta:
+  `if (generateBaseline(violations, path).refused) process.exitCode = 1`.
+
+- Updated dependencies [6f5a5f6]
+- Updated dependencies [6db54c5]
+- Updated dependencies [576c2a7]
+- Updated dependencies [80311aa]
+  - @nielspeter/eess@1.0.5
+
 ## 1.0.5
 
 ### Patch Changes

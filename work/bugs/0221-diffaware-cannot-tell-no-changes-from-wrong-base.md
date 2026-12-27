@@ -2,9 +2,12 @@
 
 ## Status
 
-- **State:** Draft — measured 2026-08-23; fix not built.
-- **Severity:** Medium — it silently suppresses every violation in one reachable case, but
-  only for callers who opt into `check({ diff })`, and no gate in this repo does.
+- **State:** Draft — measured 2026-08-23, and a second way in on eess-ts 1.0.5, 2026-12-23; fix not
+  built.
+- **Severity:** High — **false green**, raised from Medium 2026-12-23. It was Medium because only a
+  caller who opts into `check({ diff })` with a wrong base reached it. An ordinary workflow line reaches
+  it: `--base "$GITHUB_BASE_REF"` is empty on a push, and every finding is dropped at exit 0 (see "A
+  second way in").
 - **Origin:** self-found — architect review of an earlier, diff-gated design for
   [plan 0218](../plans/completed/0218-gate-proposal-acceptance-criteria.md). That design was reverted as
   over-built, but the finding about the **kernel's** `diffAware()` stands on its own and is
@@ -42,6 +45,31 @@ git switch -c probe main
 ```
 
 Contrast `git diff nonexistent...HEAD`, which errors and therefore reports everything.
+
+## A second way in: an empty base
+
+`eess-ts check --changed --base ""` asks git for `...HEAD`, which git reads as `HEAD...HEAD`: an empty
+diff, whatever the branch changed. Every finding is dropped and the run exits 0.
+
+It takes no mistake a reader would see. GitHub sets `GITHUB_BASE_REF` on a pull request only, so in a
+workflow that runs on both, this line checks pull requests and passes every push:
+
+```yaml
+on: [push, pull_request]
+# …
+- run: npx eess-ts check arch.rules.ts --changed --base "$GITHUB_BASE_REF"
+```
+
+Measured on eess-ts 1.0.5 from npm, on a branch that adds a call of `eval` a rule reports:
+
+| `--base` | findings | exit  |
+| -------- | -------- | ----- |
+| `main`   | 1        | 1     |
+| `""`     | 0        | **0** |
+
+The one sign is on stderr: `Diff-aware mode suppressed 1 finding outside the 0 changed files (diffed
+against '')`, above a `✓ … 0 failing`. A base that is an empty text names no branch, so this way in can
+be refused by name without the decision the rest of this record needs.
 
 ## Root cause
 
@@ -84,5 +112,6 @@ with its own release obligations.
 
 - [ ] Red first: a rule filtered by `diffAware('main')` against a resolvable-but-wrong base
       reports what it compared, rather than a bare zero.
+- [ ] Red first: `eess-ts check --changed --base ""` over a violation in a changed file does not exit 0.
 - [ ] A committed violating fixture, so an emptied implementation cannot stay green.
 - [ ] Both copies (`packages/core`, `packages/ts`) move together, or the second is filed.

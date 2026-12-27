@@ -1,5 +1,169 @@
 # @nielspeter/eess-binding
 
+## 1.0.5
+
+### Patch Changes
+
+- 6f5a5f6: `--changed`, and `check({ diff: diffAware() })`, now keep the findings in a changed file whose name
+  git writes in quotes (bug 0812): a name with a letter outside ASCII (`café.ts`), a `"`, a `\` or a
+  control character. Up to eess-ts 1.0.5 (the kernel `@nielspeter/eess` and `@nielspeter/eess-binding`
+  1.0.4), such a run dropped **every finding** in that file: git writes the name as
+  `"caf\303\251.ts"`, and the filter took that text for the path. It printed that the findings were
+  "outside the N changed files", and `eess-ts check --changed` exited 0.
+
+  **A check that was green can turn red.** Who is affected: a run with `--changed` (or a `diff` from
+  `diffAware()`) on a branch that changes such a file. In eess-md it is a document with such a name.
+
+  **What to do now:** if your repository has files with such names, upgrade, then run the check once
+  without `--changed`: a finding it shows in one of them was hidden by every `--changed` run before. If
+  you set `core.quotePath` to `false` in git to work around this, you no longer need it for eess.
+
+  A changed file whose name starts or ends with a space is now kept too.
+
+  eess-mermaid, eess-gherkin and eess-crossvalidate get the fix through `@nielspeter/eess`.
+
+- 6db54c5: A regular expression with a repeated group inside a repeated group is now matched as JavaScript
+  matches it (bug 0905). Up to eess-ts 1.0.5 (the kernel `@nielspeter/eess` and
+  `@nielspeter/eess-binding` 1.0.4, and every dialect on them), such a pattern could:
+  - **match a name it does not match.** `/^(?:(?:aa|a)?){2}$/` takes at most four letters, and
+    `classes(p).that().haveNameMatching(…)` with it also selected a class `aaaaa`. In a selector the rule
+    then judged a subject it should not have; in a condition it passed a name it should have reported; in
+    `.excluding()` it waived another finding.
+  - **never end.** `/(?:(a|)?)*b/` over a class `aaaac`, or `/^((app|lib|)?\/?)*\.txt$/` over
+    `app.models`: the run hung and its memory grew, naming no rule and no pattern.
+  - **miss a name it matches**, rarely.
+
+  **A check that was green can turn red, and one that was red can turn green.** Who is affected: a rule
+  whose pattern has a group with `*`, `+`, `?` or `{…}` that holds another such group, where the inner
+  one can match in more than one way or can match nothing. So is a path glob with one extglob inside
+  another, such as `+(b|?(*(a)|b))`; other globs are not. `resideInFile('**/src/+(b|?(*(a)|b)).ts')` over
+  a project with a `src/aac.ts` never ended; it now passes that file over, as picomatch does. Any other
+  pattern answers as before.
+
+  **What to do now:** upgrade and run your checks. A new finding under such a rule was hidden before; one
+  that is gone came from the wrong match. A pattern that is slow in JavaScript itself, such as
+  `/(a+)+$/`, is still slow here.
+
+  eess-gherkin and eess-crossvalidate get the fix through `@nielspeter/eess`.
+
+- 576c2a7: A project that holds a source file eess-ts cannot read is now refused, and every rule over it fails
+  (bugs 0910 and 0945). Up to 1.0.5 such a file was in the project with nothing in it: every rule passed
+  over its code, nothing said so, and `eess-ts check` exited 0.
+
+  **A check that was green can turn red, though you changed nothing.** Who is affected: a project that holds
+  - a file the user who runs eess-ts may not read, whether `files` or `include` in the tsconfig takes it in
+    or only an import or a reference reaches it;
+  - a file the tsconfig takes in, in a folder that user may list but not enter;
+  - a file whose name is not UTF-8;
+  - a name in the tsconfig's `files` that is not there, or that is a folder.
+
+  `tsc` fails on most of these (`TS6053`), but not on all: it accepts `import './x.js'` over a file it cannot
+  read. As before are: an import of a file that is not there, one that leads into a folder the user may not
+  enter, and a package's file in `node_modules`.
+
+  The failure names the file, says what the system says, and what to do:
+
+  ```
+  Architecture Violation [1 of 1]
+
+    Rule: eess-ts: rule file
+
+    no-eval could not be judged, so it enforced nothing in this run: eess-native declined rule "no-eval" (source-file-not-read): /app/tsconfig.json: this project holds a source file that cannot be read, so no rule can judge the project: EACCES: permission denied, open '/app/src/pay.ts'
+    arch.rules.ts:1 — no-eval
+    Fix: give the user who runs eess-ts permission to read the file and to enter its folder. If no rule should judge it, take it out of the project instead: in the tsconfig, and by importing it from no file of the project.
+
+  ✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (193ms)
+  ```
+
+  `eess-ts check` reports it once for each rule and exits 1. `.check()`, `.warn()`, `.violations()`, the
+  presets and `collectViolations` throw an `ArchConfigError`, and so do eess-crossvalidate's bindings that
+  read a TypeScript project. It cannot be waived, no baseline takes it, and `--changed` keeps it.
+
+  A large project is slow to fail this way, because each rule reads it again: 40 rules over 3,450 files took
+  61 s, and 5 s where every file can be read. It has not hung.
+
+  **What to do now:** upgrade and run your checks. Where one fails this way, do what its `Fix:` line says:
+  let the user who runs eess-ts read the file, rename it, correct `files`, or take the file out of the
+  project: in the tsconfig, and in what imports it. Then read the findings: a rule may have one in that file
+  that was never shown.
+
+  Two smaller changes come with it, both as `tsc` does it. A name in `files` with no extension (`"src/app"`)
+  is the file with `.ts`, `.tsx` or `.d.ts` added. A named pipe with a source file's name is passed over;
+  the run used to wait on it for ever.
+
+- 26762bd: `tableErAgree` and `scenarioCitationsResolve` no longer pass a document or a line over when the function
+  you gave them answers a value of another kind than its type says (bug 1040). In 1.0.0 to 1.0.5 such an
+  answer was read as "none": the document's entity was not compared, or the line cited nothing, the finding
+  was gone and the call was green. The engine before 1.0 reported it or threw.
+
+  TypeScript's types forbid each of these answers, so a typed rule file reaches them only where the answer is
+  typed `any` (`JSON.parse`, an untyped import) or, for `null` and `undefined`, where `strictNullChecks` is
+  off. A rule file in JavaScript reaches all of them.
+
+  **A check that was green can turn red, though you changed nothing.** The call now throws, naming the
+  function, what it answered, the document or line it was asked of, and what it answers:
+
+  ```
+  eess-native declined rule "tableErAgree()" (value-not-data): tableErAgree()'s `entity` answered the number 5 for the document docs/job.md. It answers a text, the name of the entity the document describes, or `undefined` to pass the document over. An answer of another kind is not read as none, since the call would pass without what it was asked of: correct the function.
+  ```
+
+  `tableErStats` and `scenarioCitationStats` throw the same, and so do the two presets with
+  `report: 'return'` and `report: 'warn'`. Nothing waives it.
+
+  Every answer 1.0.0 to 1.0.5 read, and this version refuses:
+
+  | the function answers                                                              | 1.0.0 to 1.0.5 read it as               | write instead                              |
+  | --------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------ |
+  | `entity`: `false`, `0`, a list, an object, or any other value that is no text     | no entity: the document was passed over | the name as a text, or `undefined` to skip |
+  | `entity`: a promise (an `async` function)                                         | no entity: the document was passed over | a function that is not `async`             |
+  | `extract`: `null`, `undefined`, `''`, another text, a number, `true`              | a line that cites nothing               | `[]` for a line that cites nothing         |
+  | `extract`: one citation that is not in a list, a `Set`, a generator               | a line that cites nothing               | an array of the citations                  |
+  | `extract`: a promise (an `async` function)                                        | a line that cites nothing               | a function that is not `async`             |
+  | `extract`: a list with a hole, or with an item that is no `{ path }`              | the list without that item              | an array of `{ path, title? }` only        |
+  | `extract`: a citation whose `path` is no text                                     | the list without that citation          | `path` as a text                           |
+  | `extract`: a citation whose `title` is `null`, a number or another value, no text | a citation of the whole file            | leave `title` out, or give it as a text    |
+  | the option `extract: 5`, or any other value that is no function                   | the option left out                     | a function, or leave the option out        |
+
+  Where the function answered so for a document or a line that had nothing to find, the call was green and
+  right, and it throws now all the same: `(line) => line.includes('.feature') ? cite(line) : null` must
+  answer `[]`, and `(doc) => m !== null && m[1]` must answer `undefined` where it answered `false`.
+
+  Unchanged:
+  - `entity` answering `undefined`, and `entity` answering `null`, pass the document over. `null` is what
+    `m && m[1]` answers; it is read as `undefined` is.
+  - `extract` answering `[]`, or a citation whose `title` is `undefined`.
+  - `extract: null` or `undefined` as the option left out.
+  - A `String` object, and an object with a `toJSON`, are read as what `JSON.stringify` writes of them.
+
+  **What to do:** upgrade and run your checks. Where one throws this way, correct the function as the table
+  says. Then read the findings: the document or line that was passed over may have one that was never shown.
+
+  Against the engine before 1.0: it threw a `TypeError` for most of these, and made a finding that named
+  `entity`'s answer (`erDiagram does not declare entity '5'`). It read an `extract` that answered `''`, a `Set`
+  or a generator, which are refused, and it reported `entity` answering `null` for a document with a diagram
+  (`… entity 'null'`), which is passed over.
+
+  The same reading in `scenarioTestsResolve`, `scenariosCovered` and `scenarioExemptionsCurrent` is not fixed
+  here: bug 1041.
+
+- e8c3d28: eess-ts's `generateBaseline` now says which findings it could not put in the baseline (bug 0638): a
+  configuration finding, which reports that a rule could not judge, for example because its selector
+  matched nothing. Up to 1.0.5 it left such a finding out and said nothing, so a script that writes its
+  baseline this way looked fine over a rule that enforces nothing.
+  - It prints each one to stderr, with its `Fix:` line.
+  - It returns them as `refused`, a new optional member of the delta, there only where something was
+    refused.
+
+  The file it writes is the same, and **the call still returns, so the script still exits 0**. The rule is
+  not lost: the next `eess-ts check --baseline` over it fails and names it, as it did before.
+
+  **Who is affected:** a script that calls eess-ts's `generateBaseline`, usually with
+  `collectViolations`. `eess-ts baseline` already listed these findings and exited 1, and is unchanged.
+
+  **What to do now:** where such a line is printed, fix what it names (the selector, or `.expectEmpty()`
+  where matching nothing is meant). To stop the script on it, test the delta:
+  `if (generateBaseline(violations, path).refused) process.exitCode = 1`.
+
 ## 1.0.4
 
 ### Patch Changes
