@@ -174,8 +174,33 @@ def glob_regex(glob: str, dot: bool = False) -> re.Pattern:
     """A glob as picomatch reads one: a leading `./` stripped; `**` any number of whole folders, `*` and `?` within one
     name, neither matching a name that starts with a dot but with `dot`; `{a,b}` alternatives, each a glob; a backslash
     before a character, that character; `[…]` one character of a class, `[^…]` one that is none of it (`[!…]` is a class that holds `!`); `!(a|b)` a name that is none of
-    the alternatives, and `@(…)`, `+(…)`, `*(…)`, `?(…)` one, some, any number or at most one of them."""
-    return re.compile(glob_body(glob.removeprefix("./"), dot, True, True) + r"\Z")
+    the alternatives, and `@(…)`, `+(…)`, `*(…)`, `?(…)` one, some, any number or at most one of them; a `|` that no group holds, this glob or that one."""
+    glob = glob.removeprefix("./")
+    crossing = STARS_AND_EXTENSIONS.match(glob)
+    if crossing:
+        # picomatch's fast path, which the engine's reader follows: a glob that is `**` and extensions (`**.gen.py`) is a run
+        # of any characters, `/` among them, with no name that starts with a dot, and then the extensions. Any other `**`
+        # joined to more of a name is read star by star, within the name (the review of task 107's second pull request).
+        no_dot = r"(?!\.{1,2}(?:/|\Z))" if dot else r"(?!\.)"
+        run = r"(?:(?!(?:\A|/)\.{1,2}(?:/|\Z)).)*?" if dot else r"(?:(?!(?:\A|/)\.).)*?"
+        return re.compile(no_dot + run + re.escape(crossing[1]) + r"\Z")
+    # A `|` that no group holds: the engine's reader hands such a glob to picomatch's own reading, which writes the `|` into
+    # its regular expression, so the glob is this or that. What follows one begins no name: a `*` there may match a dot,
+    # and a `**` is two stars.
+    halves = alternatives(glob, "|")
+    return re.compile("(?:" + "|".join(glob_body(half, dot, n == 0, n + 1 == len(halves)) for n, half in enumerate(halves)) + r")\Z")
+
+
+#: A glob that is `**` and one or more extensions of letters, digits and `_`, and nothing else.
+STARS_AND_EXTENSIONS = re.compile(r"\*\*((?:\.[A-Za-z0-9_]+)+)\Z")
+
+#: A backslash before a character's code, which the engine's reader takes for that character.
+ESCAPED_CODE = re.compile(r"x([0-9A-Fa-f]{2})|u([0-9A-Fa-f]{4})|c([A-Za-z])|([1-3][0-7]{0,2}|[4-7][0-7]?)")
+
+#: What a backslash before a letter or a digit is, where the engine's reader gives it a meaning: it writes the two into a
+#: regular expression as JavaScript reads one. Before any other character, that character.
+ESCAPES = {"v": r"\v", "n": r"\n", "t": r"\t", "f": r"\f", "r": r"\r", "0": r"\x00", "b": r"\b", "B": r"\B", "s": r"\s", "S": r"\S",
+           "d": "[0-9]", "D": "[^0-9]", "w": "[A-Za-z0-9_]", "W": "[^A-Za-z0-9_]"}
 
 
 def closing(glob: str, at: int, opens: str, closes: str) -> int:
@@ -221,8 +246,16 @@ def glob_body(glob: str, dot: bool, start: bool, whole: bool) -> str:
         begins = (start and i == 0) or (i > 0 and glob[i - 1] == "/")
         group = closing(glob, i + 1, "(", ")") if c in "!@+*?" and glob.startswith("(", i + 1) else -1
         if c == "\\" and i + 1 < len(glob):
-            out += re.escape(glob[i + 1])
-            i += 2
+            code = ESCAPED_CODE.match(glob, i + 1)
+            if code:
+                # A character by its code, as JavaScript's regular expression reads one: two hexadecimal digits after `x`,
+                # four after `u`, a control character after `c` and a letter, up to three octal digits.
+                digits, control, octal = code[1] or code[2], code[3], code[4]
+                out += re.escape(chr(int(digits, 16) if digits else ord(control) % 32 if control else int(octal, 8)))
+                i = code.end()
+            else:
+                out += ESCAPES.get(glob[i + 1], re.escape(glob[i + 1]))
+                i += 2
         elif group != -1:
             any_of = "(?:" + "|".join(glob_body(each, dot, begins, False) for each in alternatives(glob[i + 2:group], "|")) + ")"
             if c == "!":
@@ -232,13 +265,14 @@ def glob_body(glob: str, dot: bool, start: bool, whole: bool) -> str:
             else:
                 out += any_of + {"@": "", "+": "+", "*": "*", "?": "?"}[c]
             i = group + 1
-        elif glob.startswith("**/", i):
+        elif glob.startswith("**/", i) and begins:
             out += rf"(?:{name}[^/]*/)*"
             i += 3
         elif glob.startswith("/**", i) and i + 3 == len(glob) and whole:
             out += rf"(?:/{name}[^/]*)*"
             i += 3
-        elif glob.startswith("**", i):
+        elif glob.startswith("**", i) and begins and i + 2 == len(glob):
+            # A name that is `**` alone. One joined to more of a name is two stars, each within the name, below.
             out += rf"(?:{name}[^/]*(?:/{name}[^/]*)*)?"
             i += 2
         elif c == "*":
@@ -254,7 +288,12 @@ def glob_body(glob: str, dot: bool, start: bool, whole: bool) -> str:
             # `^` negates. `!` does not: picomatch negates by it only under `posix`, which eess never passes, so it is one of the
             # class's characters, otherwise than `fnmatch` reads it (bug 1047).
             none_of, held = held[0] == "^", held[1:] if held[0] == "^" else held
-            out += "(?!/)[" + ("^" if none_of else "") + re.sub(r"([\\\[\]^])", r"\\\1", held) + "]"
+            # The engine's reader writes a class into its regular expression as it stands, so one may hold or reach a `/`
+            # (`app[/]b`); and a class of plain characters is also the text itself, brackets and all (a folder named `[slug]`).
+            one_of = "[" + ("^" if none_of else "") + re.sub(r"([\\\[\]^])", r"\\\1", held) + "]"
+            written = glob[i:end + 1]
+            plain = not re.search(r"[-*+?.^${}(|)\[\]\\]", written[1:-1])
+            out += f"(?:{re.escape(written)}|{one_of})" if plain else one_of
             i = end + 1
         elif c == "{" and closing(glob, i, "{", "}") != -1 and len(alternatives(glob[i + 1:closing(glob, i, "{", "}")], ",")) > 1:
             end = closing(glob, i, "{", "}")
@@ -316,6 +355,30 @@ def python_files(folder: pathlib.Path) -> int:
     return count
 
 
+#: How much of a folder the walk leaves out is read (plan 0686, task 107; ADR-016), in entries of its folders, as the
+#: engine's `project::Bounds` holds them: to count its Python files for the note, and to say what a dead glob matches there.
+COUNTED, WALKED = 100_000, 500_000
+
+
+def holds_more_than(folder: pathlib.Path, entries: int) -> bool:
+    """Whether a folder not walked holds more than `entries` entries, its folders' own among them; a link to a folder is
+    one entry and is not entered."""
+    left, inside = entries, [folder]
+    while inside:
+        listed = list(os.scandir(inside.pop()))
+        left -= len(listed)
+        if left < 0:
+            return True
+        inside += [pathlib.Path(entry.path) for entry in listed if entry.is_dir(follow_symlinks=False)]
+    return False
+
+
+def counted(folder: pathlib.Path) -> dict:
+    """What a left-out folder's entry says of its Python files: how many, or, of a folder that holds more entries than are
+    read for the count, that bound."""
+    return {"moreThan": COUNTED} if holds_more_than(folder, COUNTED) else {"files": python_files(folder)}
+
+
 def from_cwd(project: dict, path: str) -> str:
     """A path from the project's root written from the working directory, as a refusal names it."""
     root = project.get("root", ".").rstrip("/")
@@ -332,7 +395,9 @@ def no_python(project: dict, left_out: list) -> str:
     ignored = "the project's ignore"
     held = [left for left in left_out if left.get("files") != 0]
     at = lambda left: left["path"] if left["reason"] == ignored else from_cwd(project, left["path"])  # noqa: E731
-    items = [f"`{at(left)}` ({left['reason']}{', ' + python_said(left['files']) if 'files' in left else ''})" for left in held]
+    said = lambda left: (', ' + python_said(left['files']) if 'files' in left  # noqa: E731
+                         else f", more than {left['moreThan']} entries, not counted" if 'moreThan' in left else '')
+    items = [f"`{at(left)}` ({left['reason']}{said(left)})" for left in held]
     items = items[:8] + [f"and {len(items) - 8} more"] * (len(items) > 8)
     nothing = f"No Python file lies under the project's root `{project.get('root', '.')}`"
     return f"{nothing} but in what the walk leaves out: {', '.join(items)}." if items else f"{nothing}."
@@ -418,7 +483,7 @@ def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
                 if reason is None:
                     into(pathlib.Path(entry.path), path)
                 else:
-                    left_out.append({"path": path, "reason": reason, "files": python_files(pathlib.Path(entry.path))})
+                    left_out.append({"path": path, "reason": reason, **counted(pathlib.Path(entry.path))})
             elif entry.is_file():
                 files.append(path)
 
@@ -438,7 +503,7 @@ def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
             or any(rel == u or rel.startswith(u + "/") for u in unreadable)
         if gone:
             entry_out["reason"] = f"a symbolic link to {what}, not followed"
-            entry_out["files"] = python_files(target)
+            entry_out.update(counted(target))
         else:
             entry_out["reason"] = f"a symbolic link to `{rel or '.'}`, which the walk enters there"
     for name in named:
@@ -3508,6 +3573,14 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
             if glob == at or glob.startswith(at + "/"):
                 return f"it names `{at}`, {reason}"
             continue
+        # Walked no further than its bound, whatever the glob names: past that the glob is at fault, for what it may match
+        # there was not read, and a rule of absence is red (ADR-016 clause 1; spike 1026).
+        if holds_more_than(root / at, WALKED):
+            return (f"it may match files in `{at}`, which the walk leaves out ({reason}) and which holds more than {WALKED} entries, "
+                    "so it was not read: a glob that matches no file eess-py reads is looked for in every folder the walk leaves "
+                    "out, however it is written, so where the rule is about what code does, select by a glob that matches files eess-py "
+                    "reads and narrow it by a filter that is no path; a rule about a path that must stay gone cannot be written beside "
+                    f"such a folder yet, and is red for as long as `{at}` holds that many entries")
         inside = [p.relative_to(root).as_posix() for p in map(pathlib.Path, python_paths(root / at))]
         matched = sum(bool(read.match(path)) for path in inside)
         if matched:

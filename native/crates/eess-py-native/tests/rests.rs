@@ -9,7 +9,8 @@ use std::path::{Path, PathBuf};
 
 use eess_kernel::notes::Note;
 use eess_kernel::report::OutputFormat;
-use eess_py_native::judge::{RuleAnswer, rule_request, terminal_answer};
+use eess_py_native::judge::{Held, RuleAnswer, rule_request, rule_request_held, terminal_answer};
+use eess_py_native::project::Bounds;
 use serde_json::{Value, json};
 
 /// A project of the test's own, each file with its text.
@@ -582,6 +583,16 @@ fn told_of<'r>(
     files: &[(&str, &str)],
     rule: impl FnOnce(&Path) -> (Value, (&'r str, Value)),
 ) -> (Vec<Value>, String, Vec<String>) {
+    told_on(Held::default(), name, files, rule).0
+}
+
+/// As [`told_of`], on the handle `held`, with the answer's `leftOut` beside what is told.
+fn told_on<'r>(
+    mut held: Held,
+    name: &str,
+    files: &[(&str, &str)],
+    rule: impl FnOnce(&Path) -> (Value, (&'r str, Value)),
+) -> ((Vec<Value>, String, Vec<String>), Value) {
     let dir = project(name, files);
     let (options, (subject, steps)) = rule(&dir);
     let mut request = the_request(&dir, subject, options, steps);
@@ -592,19 +603,145 @@ fn told_of<'r>(
         "notBeSilent": "not_be_silent", "haveTypeHints": "have_type_hints", "project": "project", "root": "root",
     } });
     let cwd = dir.to_string_lossy().into_owned();
-    let answer = rule_request(request.as_object().unwrap(), false, &cwd).unwrap();
+    let answer = rule_request_held(request.as_object().unwrap(), false, &cwd, &mut held).unwrap();
     assert_eq!(answer.said["judged"], true, "{}", answer.said);
+    let left_out = answer.said["leftOut"].clone();
     let (rule, collected, held) = answer.judged.unwrap();
     let at = ("violations", &*held, &*answer.notes);
     let said = terminal_answer(&rule, collected, at, OutputFormat::Terminal, &cwd).unwrap();
     std::fs::remove_dir_all(&dir).unwrap();
     let writes = said["writes"].as_array().unwrap().iter();
     let stderr = writes.filter(|w| w[0] == "stderr");
-    (
+    let told = (
         said["result"]["violations"].as_array().unwrap().clone(),
         stderr.map(|w| w[1].as_str().unwrap()).collect(),
         texts(&answer.notes),
-    )
+    );
+    (told, left_out)
+}
+
+/// A handle that reads a folder its walk leaves out up to `counted` entries for the note's count, and up to `walked`
+/// for what a dead glob matches there.
+fn reading_up_to(counted: i64, walked: i64) -> Held {
+    Held::default().reading_left_out_up_to(Bounds { counted, walked })
+}
+
+/// What a walk leaves out is another's and may be of any size, so it is read up to a bound (plan 0686, task 107; ADR-016).
+/// Past the bound of the count, the note says that the folder holds more and was not counted, the answer names the bound
+/// and no count, and nothing is red: no verdict rests on the count.
+#[test]
+fn a_folder_left_out_past_the_bound_is_not_counted_and_says_so() {
+    let files = [
+        ("app/a.py", "def f() -> None: ...\n"),
+        (".gen/one.py", ""),
+        (".gen/two.py", ""),
+        (".gen/deep/three.py", ""),
+        (".gen/notes.txt", ""),
+    ];
+    let rule = || ("functions", should("haveTypeHints", json!([])));
+    let asked = |name: &str, counted: i64| {
+        let held = reading_up_to(counted, Bounds::default().walked);
+        told_on(held, name, &files, |_| (json!({ "root": "." }), rule()))
+    };
+    // Five entries: four in `.gen`, one in `.gen/deep`.
+    let ((found, _, notes), left_out) = asked("bound-within", 5);
+    assert!(found.is_empty(), "{found:?}");
+    assert!(
+        notes[0].ends_with("; left out `.gen` (a hidden folder, 3 Python files)"),
+        "{notes:?}"
+    );
+    assert_eq!(
+        left_out,
+        json!([{ "path": ".gen", "reason": "a hidden folder", "files": 3 }])
+    );
+    let ((found, _, notes), left_out) = asked("bound-past", 4);
+    assert!(found.is_empty(), "{found:?}");
+    assert!(
+        notes[0].ends_with("; left out `.gen` (a hidden folder, more than 4 entries, not counted)"),
+        "{notes:?}"
+    );
+    assert_eq!(
+        left_out,
+        json!([{ "path": ".gen", "reason": "a hidden folder", "moreThan": 4 }])
+    );
+}
+
+/// A rule of absence turns on what its dead glob matches in a folder the walk leaves out, so that walk may not run out
+/// into a pass (ADR-016 clause 1; spike 1026). Every folder left out is walked for a dead glob, however the glob is
+/// written (the gate that skipped a walk by the glob's text is out, bug 1055): within its bound the walk says what it
+/// found, as before; past it the glob is at fault, for what it may match there was not read, and the rule is red.
+#[test]
+fn a_rule_of_absence_is_red_where_the_walk_of_a_folder_left_out_gives_up() {
+    let files = [
+        ("app/a.py", "def f() -> None: ...\n"),
+        ("env/pyvenv.cfg", ""),
+        ("env/lib/quiet.py", "x = 1\n"),
+        ("env/lib/notes.txt", ""),
+    ];
+    let absent = |glob: &str| {
+        let filters = json!([["resideIn", [glob]], ["catchBroadly", []]]);
+        ("exceptHandlers", that(filters, "notExist", json!([])))
+    };
+    let asked = |name: &str, glob: &str, walked: i64| {
+        let held = reading_up_to(Bounds::default().counted, walked);
+        let (told, _) = told_on(held, name, &files, |_| {
+            (json!({ "root": "." }), absent(glob))
+        });
+        told.0
+    };
+    // Four entries under `env`: two of its own and two in `env/lib`. Within the bound the walk says what is there.
+    let found = asked("absence-within", "env/**", 4);
+    let [message, _] = one(&found);
+    assert!(
+        message.contains("it matches 1 Python file in `env`, which the walk leaves out"),
+        "{message}"
+    );
+    // Within it, a glob that matches nothing there names what is not there, which is what the rule asserts: green.
+    assert!(asked("absence-read", "app/**/legacy.py", 4).is_empty());
+    // Past it, the glob may match what was not read: the rule is red, and says what to do. So it is for every glob that
+    // matches no file read, whatever folder it begins with: none is told from its text to match nothing there.
+    for (name, glob) in [
+        ("absence-past", "env/**"),
+        ("absence-one-folder", "app/**/legacy.py"),
+        ("absence-elsewhere", "gone/**"),
+        ("absence-anywhere", "**/gone/**"),
+        ("absence-bar", "gone/**|env/**"),
+    ] {
+        let found = asked(name, glob, 3);
+        let [message, _] = one(&found);
+        assert!(
+            message.contains(
+                "it may match files in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg) and which holds more than 3 entries, so it was not read: a glob that matches no file eess-py reads is looked for in every folder the walk leaves out, however it is written, so where the rule is about what code does, select by a glob that matches files eess-py reads and narrow it by a filter that is no path; a rule about a path that must stay gone cannot be written beside such a folder yet, and is red for as long as `env` holds that many entries"
+            ),
+            "{glob}: {message}"
+        );
+        assert_eq!(found[0]["bypassFilters"], true, "{found:?}");
+    }
+    // What the finding says to do clears a rule about what code does: a glob that matches a file read is not looked for in
+    // what is left out, however little of it may be read, and the rule of absence is green on what `catch_broadly` keeps.
+    assert!(asked("absence-by-a-live-glob", "app/**", 0).is_empty());
+    // And, as it says, it does not clear a rule about a path that must stay gone: narrowed by a second glob, that glob is
+    // diagnosed on its own, and the rule is red by the same sentence.
+    let two = json!([["resideIn", ["app/**"]], ["resideIn", ["app/**/legacy.py"]]]);
+    let (told, _) = told_on(
+        reading_up_to(Bounds::default().counted, 3),
+        "absence-by-two-globs",
+        &files,
+        |_| {
+            (
+                json!({ "root": "." }),
+                ("modules", that(two, "notExist", json!([]))),
+            )
+        },
+    );
+    let [message, _] = one(&told.0);
+    assert!(
+        message.contains("reside_in(\"app/**/legacy.py\")")
+            && message.contains(
+                "a rule about a path that must stay gone cannot be written beside such a folder yet"
+            ),
+        "{message}"
+    );
 }
 
 /// The steps of a rule: its filters, and `.should()` and the condition `name` with `args`.

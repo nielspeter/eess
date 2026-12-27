@@ -1617,6 +1617,8 @@ pub struct Held {
     keys: std::collections::BTreeSet<String>,
     /// What the reads may weigh between requests.
     bound: usize,
+    /// How much of a folder a walk leaves out is read.
+    bounds: project::Bounds,
     /// How many times this handle read a project.
     reads: u64,
     /// How many times this handle made a set of runs (their resolvers and what they keep of the modules).
@@ -1739,9 +1741,18 @@ impl Held {
             kept: BoundedMap::new(HeldRead::weight),
             keys: std::collections::BTreeSet::new(),
             bound,
+            bounds: project::Bounds::default(),
             reads: 0,
             runs_made: 0,
         }
+    }
+
+    /// This handle, reading the folders its walks leave out up to `bounds`: its own tests set them, as
+    /// eess-ts's set the budget of its disk walk, for no fixture holds half a million entries.
+    #[must_use]
+    pub fn reading_left_out_up_to(mut self, bounds: project::Bounds) -> Held {
+        self.bounds = bounds;
+        self
     }
 
     /// How many times this handle read a project: once for each rule while its files are unchanged.
@@ -1847,7 +1858,10 @@ impl Held {
         )]
         let reading = std::sync::Arc::new(Reading::new());
         self.reads += 1;
-        let project = std::sync::Arc::new(project::load(&reading, cwd, call, roots, version)?);
+        let bounds = self.bounds;
+        let project = std::sync::Arc::new(project::load_within(
+            &reading, cwd, call, roots, version, bounds,
+        )?);
         let held = HeldRead {
             project: std::sync::Arc::clone(&project),
             reading: std::sync::Arc::clone(&reading),

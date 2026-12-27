@@ -237,11 +237,20 @@ pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Resu
             }
             continue;
         }
-        let inside = python_files_under(
-            reading,
-            &project.root_path.join(&left.path),
-            &project.root_path,
-        );
+        let entries = project.bounds.walked;
+        let folder = project.root_path.join(&left.path);
+        let Some(inside) = python_files_under(reading, &folder, &project.root_path, entries) else {
+            // The walk gave up, and a rule of absence turns on what it would have found: the uncertain side is that
+            // the glob is at fault, never that what it names is not there (ADR-016 clause 1; spike 1026).
+            // What clears it is not the glob's own text: a glob that matches no file read is looked for in every folder
+            // left out, however it is written (a gate that skipped the walk by the glob's text was wrong three times, bug
+            // 1055). A glob that matches a file eess-py reads is not diagnosed at all, so a rule about what code does can
+            // select by one; every `reside_in` is diagnosed on its own, so a rule about a path that must stay gone cannot.
+            return Why::broken(format!(
+                "it may match files in `{}`, which the walk leaves out ({}) and which holds more than {entries} entries, so it was not read: a glob that matches no file eess-py reads is looked for in every folder the walk leaves out, however it is written, so where the rule is about what code does, select by a glob that matches files eess-py reads and narrow it by a filter that is no path; a rule about a path that must stay gone cannot be written beside such a folder yet, and is red for as long as `{}` holds that many entries",
+                left.path, left.reason, left.path
+            ));
+        };
         let matched = inside.iter().filter(|p| read.is_match(p)).count();
         if matched > 0 {
             return Why::broken(format!(

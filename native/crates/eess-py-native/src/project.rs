@@ -5,8 +5,9 @@ use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
+use eess_kernel::budget::Budget;
 use eess_kernel::code_frame::generate_code_frame_to;
-use eess_kernel::file_walk::{NotWalked, Walked, walk_marked};
+use eess_kernel::file_walk::{NotWalked, Walked, walk_marked, walk_marked_within};
 use eess_kernel::glob::Glob;
 use eess_kernel::stamp::Kind;
 use eess_kernel::words::Words;
@@ -261,6 +262,33 @@ pub(crate) fn named(absolute: &Path) -> String {
     absolute.to_string_lossy().into_owned()
 }
 
+/// How much of a folder the walk left out is read to say something of it (plan 0686, task 107;
+/// ADR-016): the folder is another's (a venv, `node_modules`, a version control's own), and may be of
+/// any size. Entries of its folders, as eess-ts's disk walk counts its own.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Bounds {
+    /// To count its Python files for the note of what was left out. No verdict rests on the count
+    /// (spike 1026's sabotage), so past this the note says "more than", and nothing is red. Set from
+    /// that spike's measurement (549,680 entries listed in 1.1 to 1.4 s and kept in about 100 MB):
+    /// 100,000 entries are about a quarter of a second and 18 MB for a folder left out, at every
+    /// read, which counts nearly every venv and stops at a tree of generated output.
+    pub counted: i64,
+    /// To say whether a dead glob matches Python there, which a rule of absence turns on: past
+    /// this the glob is at fault, for what it may match was not read ([`crate::globs::why_dead`]).
+    /// eess-ts's budget for its own walk of the disk, 500,000 entries, which that spike measured
+    /// here at 1.2 to 1.7 s and about 100 MB.
+    pub walked: i64,
+}
+
+impl Default for Bounds {
+    fn default() -> Bounds {
+        Bounds {
+            counted: 100_000,
+            walked: 500_000,
+        }
+    }
+}
+
 /// A path the walk did not walk, with why and how many Python files it holds where that is known.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct LeftOut {
@@ -268,6 +296,10 @@ pub struct LeftOut {
     pub reason: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub files: Option<usize>,
+    /// The entries it was read up to, where it holds more and its Python files were not counted
+    /// ([`Bounds::counted`]): the count limits what is known of the folder, and says so (ADR-016).
+    #[serde(rename = "moreThan", skip_serializing_if = "Option::is_none")]
+    pub more_than: Option<i64>,
     /// What it is, for what else is asked of it. Never serialised.
     #[serde(skip)]
     pub what: Left,
@@ -287,6 +319,15 @@ pub enum Left {
 }
 
 impl LeftOut {
+    /// This, with the count of its Python files, or, where it holds more entries than are read for the count, that bound.
+    fn counted(self, files: Option<usize>, bound: i64) -> LeftOut {
+        LeftOut {
+            files,
+            more_than: files.is_none().then_some(bound),
+            ..self
+        }
+    }
+
     /// The marker that leaves a folder out; none for what is no folder that can be read.
     pub(crate) fn marker(&self) -> Option<Marker> {
         match self.what {
@@ -314,6 +355,8 @@ pub struct Project {
     pub others: Vec<String>,
     /// Each link to a folder the walk saw, by its path from the root, and the folder it leads to.
     pub links: Vec<(String, std::path::PathBuf)>,
+    /// How much of a folder left out is read ([`Bounds`]).
+    pub bounds: Bounds,
 }
 
 impl Project {
@@ -322,29 +365,31 @@ impl Project {
     /// holds.
     fn disclose(&mut self, reading: &Reading, not_walked: &[(String, NotWalked)], named: &Named) {
         for (path, why) in not_walked {
+            let counted = self.bounds.counted;
             let of = |reason: String, files: Option<usize>, what: Left| LeftOut {
                 path: path.clone(),
                 reason,
                 files,
+                more_than: None,
                 what,
             };
             let left = match why {
                 NotWalked::LeftOut(reason) => {
                     let folder = self.root_path.join(path);
-                    let files = python_files_in(reading, &folder);
+                    let files = python_files_in(reading, &folder, counted);
                     let marker = leave_out(reading, &folder, path).or_else(|| {
                         let (_, marker) = named.beside_the_way(reading, &self.root_path, path)?;
                         Some(marker)
                     });
                     // Nothing but a marker leaves a folder out.
                     let marker = marker.unwrap_or(Marker::Hidden);
-                    of(reason.clone(), Some(files), Left::Folder(marker))
+                    of(reason.clone(), None, Left::Folder(marker)).counted(files, counted)
                 }
                 NotWalked::FolderLink => {
                     let leads = reading.real_path(&self.root_path.join(path));
                     self.links
                         .extend(leads.clone().map(|leads| (path.clone(), leads)));
-                    folder_link(reading, &self.root_path, path, leads, not_walked)
+                    folder_link(reading, (&self.root_path, counted), path, leads, not_walked)
                 }
                 NotWalked::BrokenLink => {
                     of("a symbolic link to nothing".to_owned(), None, Left::Link)
@@ -508,21 +553,34 @@ fn not_the_projects(reading: &Reading) -> impl Fn(&Path, &str) -> Option<String>
 /// The Python files a folder not walked holds, each path from `root`: each `.py` file under it, a
 /// link to a file among them, as the walk would keep them were nothing left out (no link to a folder
 /// followed, so the list is bounded).
-pub(crate) fn python_files_under(reading: &Reading, folder: &Path, root: &Path) -> Vec<String> {
+pub(crate) fn python_files_under(
+    reading: &Reading,
+    folder: &Path,
+    root: &Path,
+    entries: i64,
+) -> Option<Vec<String>> {
     let (dir, root) = (folder.to_string_lossy(), root.to_string_lossy());
-    let mut files = walk_marked(reading, "", &dir, &root, &|_, _| None).files;
+    let mut budget = Budget::new(entries);
+    // A walk that gave up hands on nothing: a part of what is there is no answer to whether a glob matches there.
+    let walked = walk_marked_within(reading, "", &dir, &root, &|_, _| None, &mut budget)?;
+    let mut files = walked.files;
     files.retain(|f| f.ends_with(".py"));
-    files
+    Some(files)
 }
 
 /// How many Python files a folder not walked holds, as the run's explanation names it: as many as
 /// [`python_files_under`] lists, and without their paths, for a venv holds thousands of files and every rule says this.
-fn python_files_in(reading: &Reading, folder: &Path) -> usize {
+fn python_files_in(reading: &Reading, folder: &Path, entries: i64) -> Option<usize> {
     let (mut count, mut inside) = (0, vec![folder.to_path_buf()]);
+    let mut budget = Budget::new(entries);
     while let Some(folder) = inside.pop() {
         let Ok(listing) = reading.list(&folder) else {
             continue;
         };
+        let listed = i64::try_from(listing.entries().len()).unwrap_or(i64::MAX);
+        if !budget.spend(".", listed) {
+            return None;
+        }
         for (entry, kind) in listing.entries() {
             let is_python = || entry.as_os_str().as_encoded_bytes().ends_with(b".py");
             if *kind == Kind::Folder {
@@ -532,7 +590,7 @@ fn python_files_in(reading: &Reading, folder: &Path) -> usize {
             }
         }
     }
-    count
+    Some(count)
 }
 
 /// `path` from `root`, with `/`; `None` where the root does not hold it.
@@ -641,7 +699,7 @@ fn bearers_of<'p>(
 /// large tree is never walked to count it (the reviews of tasks 30 to 32).
 fn folder_link(
     reading: &Reading,
-    root: &Path,
+    (root, counted): (&Path, i64),
     path: &str,
     leads: Option<std::path::PathBuf>,
     not_walked: &[(String, NotWalked)],
@@ -663,6 +721,7 @@ fn folder_link(
             path: path.to_owned(),
             reason: format!("a symbolic link to {what} outside the project, not followed"),
             files: None,
+            more_than: None,
             what: Left::Link,
         };
     };
@@ -673,9 +732,11 @@ fn folder_link(
         LeftOut {
             path: path.to_owned(),
             reason: format!("a symbolic link to {what}, not followed"),
-            files: Some(python_files_in(reading, &link)),
+            files: None,
+            more_than: None,
             what: Left::Link,
         }
+        .counted(python_files_in(reading, &link, counted), counted)
     } else {
         let target = if target.is_empty() {
             ".".to_owned()
@@ -686,6 +747,7 @@ fn folder_link(
             path: path.to_owned(),
             reason: format!("a symbolic link to `{target}`, which the walk enters there"),
             files: None,
+            more_than: None,
             what: Left::Link,
         }
     }
@@ -893,6 +955,18 @@ pub fn load(
     roots: &[Root],
     version: PyVersion,
 ) -> Result<Project, String> {
+    load_within(reading, cwd, call, roots, version, Bounds::default())
+}
+
+/// [`load`], what it reads of the folders it leaves out bounded by `bounds`.
+pub fn load_within(
+    reading: &Reading,
+    cwd: &str,
+    call: &ProjectCall,
+    roots: &[Root],
+    version: PyVersion,
+    bounds: Bounds,
+) -> Result<Project, String> {
     LOADS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let root_path = Path::new(cwd).join(&call.root);
     if !reading.is_dir(&root_path) {
@@ -920,6 +994,7 @@ pub fn load(
         cwd: normal(Path::new(cwd)),
         root: call.root.clone(),
         root_path: root_path.clone(),
+        bounds,
         ..Project::default()
     };
     project.disclose(reading, &walked.not_walked, &named);
@@ -936,6 +1011,7 @@ pub fn load(
             match passed.iter_mut().find(|l| l.path == parent) {
                 Some(LeftOut { files: Some(n), .. }) => *n += 1,
                 _ => passed.push(LeftOut {
+                    more_than: None,
                     path: parent.to_owned(),
                     reason: if ancestor == parent {
                         format!("{said}; the walk enters it only toward a folder the rule names")
@@ -981,6 +1057,7 @@ pub fn load(
             path: glob,
             reason: "the project's ignore".to_owned(),
             files: Some(files),
+            more_than: None,
             what: Left::Ignored,
         }));
     Ok(project)

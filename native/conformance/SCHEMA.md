@@ -1236,7 +1236,8 @@ no finding left over; and
 kernel's, a subject or an element the rule cannot judge (spike 0695 point 8); `target`, a finding
 that a condition's target names nothing, or that a `.expectMissing()` has expired (spike 0695 point 7);
 `config`, the kernel's finding of the rule's shape; `none`; and, for a green one, `leftOut`, each path
-the walk left out with its count, which the pass rests on) and, while the engine refuses it,
+the walk left out with its count (`files`; or `moreThan`, the entries it was read up to, of a folder
+that holds more and was not counted), which the pass rests on) and, while the engine refuses it,
 `pending`, the task of plan 0686 that judges it. `cases.json` holds, by `major.minor`, the
 `environment` each request carries, and for each rule either `{"examined", "sourceEmpty",
 "undecided", "kernel", "findings", "red", "leftOut"}`, `{"selected", "sourceEmpty", "leftOut"}`,
