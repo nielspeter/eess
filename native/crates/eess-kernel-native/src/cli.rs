@@ -2,7 +2,9 @@
 //! with `rule-file-findings.ts`): collect each builder's receipt, gate it, filter, report once,
 //! say what was checked, and exit on the errors. The dialect supplies its name and the receipts.
 use crate::apply_fixes::{Fix, FsError, apply_fixes_in};
-use crate::baseline::dialect::{Baseline, GenerateError, format_baseline_delta, generate_baseline};
+use crate::baseline::dialect::{
+    Baseline, GenerateError, Identity, format_baseline_delta, generate_baseline_as,
+};
 use crate::collect_result::{CollectResult, Evidence};
 use crate::dedupe::dedupe_config_findings;
 use crate::diff_aware::{DiffFilter, diff_aware};
@@ -206,6 +208,7 @@ impl Check {
             files: self.files,
             failed_rules: self.failed_rules,
             elapsed_ms,
+            says_held_back: false,
         });
         let finished = finish_run(
             session,
@@ -246,6 +249,9 @@ pub struct Summary<'a> {
     pub files: usize,
     pub failed_rules: usize,
     pub elapsed_ms: u128,
+    /// Whether the line says how many findings the run's baseline held back (plan 1063): `eess
+    /// check`'s does, of a run that was given one; eess-ts's line is stock's and says none.
+    pub says_held_back: bool,
 }
 
 /// Who ends a run that reports once (finding 5956, D2): a dialect's `check` command
@@ -282,9 +288,16 @@ pub fn finish_run(
     writer: Option<&dyn MemberWriter>,
 ) -> Finished {
     let mut left = dedupe_config_findings(collected);
+    // What a baseline may hold back is what the filters may take: before it and after it, counted.
+    let filterable = |list: &[Violation]| list.iter().filter(|v| !v.bypass_filters).count();
+    let mut held_back = None;
     if let Some(known) = filters.known {
+        let before = filterable(&left);
         match known(left) {
-            Ok(kept) => left = kept,
+            Ok(kept) => {
+                held_back = Some(before.saturating_sub(filterable(&kept)));
+                left = kept;
+            }
             Err(thrown) => {
                 session.raise(thrown);
                 return Finished {
@@ -355,7 +368,8 @@ pub fn finish_run(
     }
     if let (Ending::Command(summary), OutputFormat::Terminal) = (ending, format) {
         let warns = finished.left.len() - errors;
-        session.write_stderr(&summary.line(errors, warns));
+        let held_back = held_back.filter(|_| summary.says_held_back);
+        session.write_stderr(&summary.line_holding(errors, warns, held_back));
     }
     session.say_notes(format);
     finished
@@ -366,6 +380,13 @@ impl Summary<'_> {
     /// count and the exit code are three renderings of one fact, the errors left; warnings are
     /// said beside them.
     pub fn line(&self, errors: usize, warns: usize) -> String {
+        self.line_holding(errors, warns, None)
+    }
+
+    /// [`Summary::line`], and after its counts how many findings the run's baseline held back,
+    /// where the run had one and says so (`· 328 held back by the baseline`): a green that rests
+    /// on a baseline names the number it rests on.
+    pub fn line_holding(&self, errors: usize, warns: usize, held_back: Option<usize>) -> String {
         let (rules, files, tool) = (self.rules, self.files, self.tool);
         let s = |n: usize| if n == 1 { "" } else { "s" };
         let scope = format!("{rules} rule{} across {files} file{}", s(rules), s(files));
@@ -373,6 +394,10 @@ impl Summary<'_> {
             String::new()
         } else {
             format!(" · {warns} warning{}", s(warns))
+        };
+        let warn_note = match held_back {
+            Some(held) => format!("{warn_note} · {held} held back by the baseline"),
+            None => warn_note,
         };
         let time = elapsed(self.elapsed_ms);
         if errors == 0 {
@@ -525,6 +550,18 @@ pub fn baseline_found(
     rule_files: Vec<(String, RuleFile)>,
     output: &str,
 ) -> Result<i32, GenerateError> {
+    baseline_found_as(session, tool, rule_files, output, Identity::Subject)
+}
+
+/// [`baseline_found`], the baseline's entries known by `identity`: `eess baseline` of eess's Python
+/// packages writes one known by the file too, and counted (plan 1063).
+pub fn baseline_found_as(
+    session: &mut Session,
+    tool: &str,
+    rule_files: Vec<(String, RuleFile)>,
+    output: &str,
+    identity: Identity,
+) -> Result<i32, GenerateError> {
     let mut violations: Vec<Violation> = Vec::new();
     for (file, found) in rule_files {
         let builders = match found {
@@ -545,7 +582,7 @@ pub fn baseline_found(
             }
         }
     }
-    let delta = generate_baseline(session, &violations, output, None)?;
+    let delta = generate_baseline_as(session, &violations, output, None, identity)?;
     session.write_stdout(&format!(
         "{}\nWritten to: {output}\n",
         format_baseline_delta(&delta)
@@ -1188,6 +1225,83 @@ mod tests {
                 .as_str()
             )
         );
+    }
+
+    /// A command that says so names how many findings its baseline held back, beside the summary's
+    /// other counts (plan 1063): what the filters may not take is not counted, a run with no
+    /// baseline says none, and a command that does not say it (eess-ts's, whose line is stock's)
+    /// says none either.
+    #[test]
+    fn a_summary_says_how_many_findings_the_baseline_held_back() {
+        let error = |file: &str| Violation {
+            severity: Some(crate::violation::Severity::Error),
+            ..v(file)
+        };
+        let unfilterable = Violation {
+            bypass_filters: true,
+            ..error("/cause.py")
+        };
+        let end = |says_held_back: bool, with_baseline: bool| {
+            let mut session = Session::new("/r");
+            // A baseline that knows `/known-*`, and says one finding of its own.
+            let known = |list: Vec<Violation>| {
+                let said = Violation {
+                    bypass_filters: true,
+                    ..error("/baseline.json")
+                };
+                let kept = list.into_iter().filter(|v| !v.file.starts_with("/known"));
+                Ok(std::iter::once(said).chain(kept).collect())
+            };
+            let filters = RunFilters {
+                known: with_baseline.then_some(&known as &KnownFilter),
+                changed: None,
+            };
+            let ending = Ending::Command(Summary {
+                tool: "eess",
+                rules: 1,
+                files: 1,
+                failed_rules: 1,
+                elapsed_ms: 5,
+                says_held_back,
+            });
+            let found = vec![
+                error("/known-a.py"),
+                error("/known-b.py"),
+                error("/new.py"),
+                unfilterable.clone(),
+            ];
+            let format = OutputFormat::Terminal;
+            let done = finish_run(&mut session, found, format, &filters, &ending, None);
+            (done.errors, session.stderr.clone())
+        };
+        let (errors, said) = end(true, true);
+        assert_eq!(errors, 3, "the new one, the cause, and the baseline's own");
+        assert!(
+            said.contains("· 3 violations · 2 held back by the baseline (5ms)"),
+            "{said}"
+        );
+        let (errors, said) = end(true, false);
+        assert_eq!(errors, 4);
+        assert!(!said.contains("held back"), "{said}");
+        assert!(!end(false, true).1.contains("held back"));
+        // A green says it too, after its warnings: the number the green rests on.
+        let summary = Summary {
+            tool: "eess",
+            rules: 2,
+            files: 1,
+            failed_rules: 0,
+            elapsed_ms: 5,
+            says_held_back: true,
+        };
+        assert_eq!(
+            summary.line_holding(0, 1, Some(328)),
+            "\n✓ eess — 2 rules across 1 file · 0 failing · 1 warning · 328 held back by the baseline (5ms)\n"
+        );
+        assert_eq!(
+            summary.line_holding(0, 0, Some(0)),
+            "\n✓ eess — 2 rules across 1 file · 0 failing · 0 held back by the baseline (5ms)\n"
+        );
+        assert_eq!(summary.line(0, 0), summary.line_holding(0, 0, None));
     }
 
     /// `checkAll` under a caller that aggregates (bug 0203): the errors ride the throw, so only the
