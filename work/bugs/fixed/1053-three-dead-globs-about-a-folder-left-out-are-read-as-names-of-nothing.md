@@ -40,7 +40,7 @@ In `globs::why_dead`, for each folder left out, after the glob itself is asked o
   in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg".
 - **The separator's fault** gives the glob with its `\` written as `/` (the kernel's `backslashes_as_separators`, as
   for kept files) to the glob's reader over those files: "a `\` is an escape in a glob, not a path separator:
-  'env/lib/**' matches 1 Python file in `env`, which the walk leaves out: …".
+  `'env/lib/**'` matches 1 Python file in `env`, which the walk leaves out: …".
 - Past the walk's bound nothing of the folder was read, so neither is said: the walk's own uncertain answer stands, and
   the rule is red by it.
 

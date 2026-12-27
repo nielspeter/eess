@@ -33,7 +33,7 @@ elsewhere those are kept files, and no disk is read. For a link that is not foll
 left out) they are known only by a walk of the target: a new walk on which a verdict rests, so it is bounded and answers
 the uncertain side where it gives up
 ([ADR-016](../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md) clause 1), which would make a link
-to a very large folder outside the project the red that bug 1055 already describes. That cost is the decision.
+to a very large folder outside the project the red that that bug already describes. That cost is the decision.
 
 ## Verification
 
