@@ -2704,6 +2704,15 @@ mod tests {
         json!([user, step("should", json!([])), step(condition, args)])
     }
 
+    /// The steps that forbid `gone_user.py` the standard library and declare `gone` missing.
+    fn no_stdlib_with_gone_declared() -> Value {
+        let stdlib = json!({ "chain": [step("stdlib", json!([]))] });
+        let mut declared = of_the_user("notImport", json!([stdlib]));
+        let steps = declared.as_array_mut().unwrap();
+        steps.push(step("expectMissing", json!(["gone"])));
+        declared
+    }
+
     /// Asks `steps` of a module that imports `gone`, which nothing holds, in a project read whole and in one with a folder
     /// that cannot be read: nothing is found in the first, and the import's cause alone in the second.
     #[cfg(unix)]
@@ -2737,10 +2746,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_declared_import_is_not_settled_over_a_folder_that_cannot_be_read() {
-        let stdlib = json!({ "chain": [step("stdlib", json!([]))] });
-        let mut declared = of_the_user("notImport", json!([stdlib]));
-        let steps = declared.as_array_mut().unwrap();
-        steps.push(step("expectMissing", json!(["gone"])));
+        let declared = no_stdlib_with_gone_declared();
         a_cause_only_where_a_folder_is_not_read(["declared", "declared-not-read"], &declared);
     }
 
@@ -2749,10 +2755,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn what_is_installed_in_the_tree_does_not_contradict_a_declaration() {
-        let stdlib = json!({ "chain": [step("stdlib", json!([]))] });
-        let mut declared = of_the_user("notImport", json!([stdlib]));
-        let steps = declared.as_array_mut().unwrap();
-        steps.push(step("expectMissing", json!(["gone"])));
+        let declared = no_stdlib_with_gone_declared();
         let more = [
             ("gone_user.py", "import gone\n"),
             ("app/node_modules/x/gone.py", ""),
