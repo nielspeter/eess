@@ -178,11 +178,14 @@ pub struct Call {
 /// all that Python reads it from; the module and the names of a `fromlist` that is a list or a tuple of texts, which Python takes of it
 /// as `from module import name` does, a module of it among them; or that it does not write it (a relative name whose package is not a
 /// text, a `level` that is not `0`, a `fromlist` that is not such a list, a `*` among what it is given). A name that is computed is none
-/// of this: the source does not say it (ADR-026 clause 7).
+/// of this: the source does not say it (ADR-026 clause 7). Where `__import__` is given a name with no dot and a `fromlist` that is
+/// no such list, what it takes of the module is not written and the module that it returns is: that one, whatever the list holds.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ByName {
     Module(String),
     From(String, Vec<String>),
+    /// The module, with what is taken of it not written.
+    Of(String),
     Unwritten,
 }
 
@@ -195,6 +198,12 @@ impl Serialize for ByName {
                 let mut map = serializer.serialize_map(Some(2))?;
                 map.serialize_entry("module", module)?;
                 map.serialize_entry("names", names)?;
+                map.end()
+            }
+            ByName::Of(module) => {
+                let mut map = serializer.serialize_map(Some(2))?;
+                map.serialize_entry("module", module)?;
+                map.serialize_entry("names", &None::<Vec<String>>)?;
                 map.end()
             }
             ByName::Unwritten => serializer.serialize_bool(false),
@@ -488,9 +497,11 @@ pub(crate) fn read(
         .iter()
         .map(|reference| (reference.line, reference.col))
         .collect();
+    // Of two references that start at one place (`__import__("os").system` and its `__import__`), the one around: the first.
     let reference_at = |at: &TextSize| {
         let place = collector.reference_at.get(at)?;
-        places.binary_search(place).ok()
+        let index = places.partition_point(|reference| reference < place);
+        (places.get(index) == Some(place)).then_some(index)
     };
     collector.facts.aliases = collector.aliases(reference_at);
     let called = collector.called();
@@ -523,7 +534,11 @@ pub(crate) fn read(
         let aliases = resolution.alias_at.iter();
         resolution.aliases = aliases.filter_map(reference_at).collect();
         resolution.aliases.sort_unstable();
-        resolution.held = resolution.held_at.iter().filter_map(call_at).collect();
+        let within = |at: &TextSize| Some(last_call_index(&called, call_at(at)?));
+        resolution.held = match resolution.held_within {
+            true => resolution.held_at.iter().filter_map(within).collect(),
+            false => resolution.held_at.iter().filter_map(call_at).collect(),
+        };
         resolution.held.sort_unstable();
     }
     collector.facts.held = held;
@@ -597,6 +612,19 @@ fn call_index(
     let place = places.get(at)?;
     let index = called.partition_point(|call| call < place);
     (called.get(index) == Some(place)).then_some(index)
+}
+
+/// The same, of the calls that start at one place the one within, which is the last: the call that something is taken of
+/// in its own expression (`__import__("os")` in `__import__("os").system("ls")`). The call that Python makes of a decorator
+/// written as a name alone is around the call it is taken of, and so recorded before it (`Collector::called_as_a_decorator`).
+fn last_call_index(called: &[(usize, usize)], first: usize) -> usize {
+    let place = called.get(first);
+    let same = called.get(first..).unwrap_or_default().iter();
+    first
+        + same
+            .take_while(|call| Some(*call) == place)
+            .count()
+            .saturating_sub(1)
 }
 
 impl Collector<'_> {
@@ -829,9 +857,12 @@ impl Collector<'_> {
             .collect()
     }
 
-    /// The dotted name that `expr` is, where it is written.
+    /// The dotted name that `expr` is, where it is written. What is taken of a call is none here: of a decorator and of what
+    /// a handler catches a rule says that it is no name, a cause; a class's base and what makes a variable are read as any
+    /// expression is, so the class is no enumeration and the variable no declaration of a type (a finding, bug 1059).
     fn name_at(&self, expr: &Expr) -> Option<NameAt> {
-        dotted_parts(expr).map(|parts| NameAt {
+        let dotted = taken_of_a_call(expr).is_none();
+        dotted_parts(expr).filter(|_| dotted).map(|parts| NameAt {
             line: self.line(expr.start()),
             col: self.col(expr.start()),
             parts,
@@ -954,8 +985,10 @@ impl Collector<'_> {
         let at = self.facts.defs.len();
         self.facts.defs.push(def);
         for decorator in &function.decorator_list {
-            self.visit_decorator(decorator);
+            // Before what the decorator holds: of the calls that start at one place, the call that Python makes of it is the
+            // one around, which is the first (`@__import__("functools").cache`).
             self.called_as_a_decorator(&decorator.expression);
+            self.visit_decorator(decorator);
         }
         if let Some(type_params) = &function.type_params {
             self.visit_type_params(type_params);
@@ -1009,8 +1042,10 @@ impl Collector<'_> {
         let at = self.facts.defs.len();
         self.facts.defs.push(def);
         for decorator in &class.decorator_list {
-            self.visit_decorator(decorator);
+            // Before what the decorator holds: of the calls that start at one place, the call that Python makes of it is the
+            // one around, which is the first (`@__import__("functools").cache`).
             self.called_as_a_decorator(&decorator.expression);
+            self.visit_decorator(decorator);
         }
         if let Some(type_params) = &class.type_params {
             self.visit_type_params(type_params);
@@ -1220,7 +1255,7 @@ impl<'a> Visitor<'a> for Collector<'_> {
             self.call_at
                 .insert(start, (self.line(start), self.col(start)));
             let parts = dotted_parts(&call.func);
-            let mut resolved = self.resolution(first_name_start(&call.func), parts.as_deref());
+            let mut resolved = self.resolved(&call.func, parts.as_deref());
             resolved.scope = self.call_scope(start);
             let call = Call {
                 line: self.line(start),
@@ -1237,7 +1272,10 @@ impl<'a> Visitor<'a> for Collector<'_> {
         }
         if is_loaded_name(expr) {
             self.reference(expr);
-            // A dotted name holds nothing else to read.
+            // A dotted name holds nothing else to read; but what is taken of a call holds the call.
+            if let Some(call) = the_call_under(expr) {
+                self.visit_expr(call);
+            }
             return;
         }
         visitor::walk_expr(self, expr);
@@ -1263,12 +1301,36 @@ impl Collector<'_> {
         crate::scopes::resolution(&self.bindings, at, parts)
     }
 
+    /// What `expr`, of the names `parts`, resolves to: a dotted name by its first name, and what is taken of a call by
+    /// the call, as a name of its own that is given what the call returns and nothing else (bug 1012). No scope binds
+    /// such a name, so it is read as a function's own is: no `*` import gives it, and it is no name of the module.
+    fn resolved(&self, expr: &Expr, parts: Option<&[String]>) -> Resolution {
+        let Some(call) = taken_of_a_call(expr) else {
+            return self.resolution(first_name_start(expr), parts);
+        };
+        let callee = dotted_parts(&call.func);
+        let callee = self.resolution(first_name_start(&call.func), callee.as_deref());
+        Resolution {
+            scope: callee.scope,
+            lookup: Some("fast"),
+            bound: Some("local"),
+            binder: Binder::Local,
+            in_a_function: true,
+            opaque: true,
+            value: true,
+            held_alone: true,
+            held_at: vec![call.start()],
+            held_within: true,
+            ..self.resolution(call.start(), None)
+        }
+    }
+
     /// The call that Python makes of a decorator which is a name alone; one that is a call gives what it calls no name.
     fn called_as_a_decorator(&mut self, expr: &Expr) {
         let Some(parts) = dotted_parts(expr) else {
             return;
         };
-        let resolved = self.resolution(first_name_start(expr), Some(&parts));
+        let resolved = self.resolved(expr, Some(&parts));
         let call = Call {
             line: self.line(expr.start()),
             col: self.col(expr.start()),
@@ -1287,7 +1349,7 @@ impl Collector<'_> {
     fn reference(&mut self, expr: &Expr) {
         let start = expr.start();
         let parts = dotted_parts(expr).unwrap_or_default();
-        let resolved = self.resolution(first_name_start(expr), Some(&parts));
+        let resolved = self.resolved(expr, Some(&parts));
         let (line, col) = (self.line(start), self.col(start));
         self.reference_at.insert(start, (line, col));
         let reference = Reference {
@@ -1342,11 +1404,47 @@ pub(crate) fn dotted_parts(expr: &Expr) -> Option<Vec<String>> {
     match expr {
         Expr::Name(name) => Some(vec![name.id.to_string()]),
         Expr::Attribute(attribute) => {
-            let mut parts = dotted_parts(&attribute.value)?;
+            let mut parts = match &*attribute.value {
+                // What is taken of a call of a dotted name is a name of what the call returns (bug 1012).
+                Expr::Call(call) if is_dotted(&call.func) => vec![returned_by(call)],
+                value => dotted_parts(value)?,
+            };
             parts.push(attribute.attr.id.to_string());
             Some(parts)
         }
         _ => None,
+    }
+}
+
+/// The name that stands for what a call of a dotted name returns, where something is taken of it in the call's own
+/// expression: the callee's last name and `()`, as `__import__()` in `__import__("os").system`. It is no name of the source,
+/// so no scope binds it: what it is given is the call ([`Resolution::held`]).
+fn returned_by(call: &ExprCall) -> String {
+    let last = match &*call.func {
+        Expr::Name(name) => name.id.as_str(),
+        Expr::Attribute(attribute) => attribute.attr.id.as_str(),
+        _ => "",
+    };
+    format!("{last}()")
+}
+
+/// The call of a dotted name that `expr` takes something of, in the call's own expression: `__import__("os")` in
+/// `__import__("os").system`, and in `__import__("os").path.join`.
+pub(crate) fn taken_of_a_call(expr: &Expr) -> Option<&ExprCall> {
+    match the_call_under(expr)? {
+        Expr::Call(call) => Some(call),
+        _ => None,
+    }
+}
+
+/// That call, as the expression it is.
+fn the_call_under(expr: &Expr) -> Option<&Expr> {
+    let Expr::Attribute(attribute) = expr else {
+        return None;
+    };
+    match &*attribute.value {
+        Expr::Call(call) if is_dotted(&call.func) => Some(&attribute.value),
+        value => the_call_under(value),
     }
 }
 
@@ -1402,6 +1500,8 @@ fn by_name(call: &ExprCall, parameters: &[&str]) -> Option<ByName> {
             None => ByName::Module(name),
             Some(Some(names)) if names.is_empty() => ByName::Module(name),
             Some(Some(names)) => ByName::From(name, names),
+            // A name with no dot is the module that the call returns, whatever the list holds.
+            Some(None) if !name.contains('.') => ByName::Of(name),
             Some(None) => ByName::Unwritten,
         });
     }
@@ -1673,7 +1773,8 @@ pub(crate) fn is_loaded_name(expr: &Expr) -> bool {
     match expr {
         Expr::Name(name) => name.ctx == ExprContext::Load,
         Expr::Attribute(attribute) => {
-            attribute.ctx == ExprContext::Load && is_dotted(&attribute.value)
+            let dotted = is_dotted(&attribute.value) || taken_of_a_call(expr).is_some();
+            attribute.ctx == ExprContext::Load && dotted
         }
         _ => false,
     }
