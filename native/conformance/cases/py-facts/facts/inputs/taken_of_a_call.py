@@ -41,3 +41,9 @@ def same(function):
 @__import__("functools").cache
 class Cached:
     pass
+
+
+names = ["path"]
+__import__("os", fromlist=names).getenv("X")
+__import__("os.path", fromlist=names).join("a")
+__import__("os", fromlist=["*"])

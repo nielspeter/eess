@@ -2037,7 +2037,8 @@ class Project:
                    "type_checking": False, "try_import_error": False, "function": False, "scope": read["scope"],
                    # Where the call stands and which function it is, for Python's own run of it as it is written (`call_as_written`).
                    "by": (read["line"], read["col"], tuple(read["parts"]), "import_module" if module else "__import__")}
-            if named is False:
+            if named is False or isinstance(named, dict) and named["names"] is None:
+                # The name is written and what is taken of the module is not.
                 yield read, None
             elif isinstance(named, dict):
                 # Each name of a `fromlist` is taken of the module as `from module import name` takes it.
@@ -2525,16 +2526,17 @@ class Project:
             whys = [meaning.why(read, file, own, as_written) for meaning, *_ in said]
             return min(filter(None, whys), default=meant.MORE), None
         gaps = [gap for _, held, *_ in said for gap in held["gaps"]]
-        return self.in_a_gap(gaps, texts, whole) or lacked and self.lacked(gaps) or False, None
+        return self.in_a_gap(gaps, texts, whole) or lacked and self.lacked(gaps, texts) or False, None
 
-    def lacked(self, gaps: list):
+    def lacked(self, gaps: list, texts=()):
         """Why nobody says what a name is, whatever is asked for: the module it is taken from is the project's own, and is not found
         here. It is the project's own where a file of the project is that module once its folder is given as one modules are imported
         from, and where the project has the package that would hold it. Of anyone else's nothing is said: what that hands on is
         followed nowhere, installed or not."""
         # A module of the project that is found and not read (bug 1000), or one that a call imports and does not write out: what is
-        # taken of it, and never the module itself.
-        whys = {gap.why for gap in gaps if gap.unread and gap.last}
+        # taken of it, and the module itself only where one of the names asked for is a module's own.
+        of_a_module = any(module == meant.plain(text) for text, module in zip(texts, self.modules_of_names(list(texts))))
+        whys = {gap.why for gap in gaps if gap.unread and (gap.last or of_a_module)}
         for module, (why, where_borne) in {(gap.module, gap.lacked) for gap in gaps if gap.lacked}:
             path, folder = self.bears(module) or (None, None)
             if folder and not where_borne:

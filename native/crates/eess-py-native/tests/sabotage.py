@@ -1083,7 +1083,7 @@ ROWS = [
     ("walk: a module of the project that has no source is passed over", MODULES, "            && source.extension().is_some_and(|suffix| suffix == \"py\")\n            && self.facts_at(source).is_none()", "            && self.facts_at(source).is_none()"),
     ("walk: a module that is not read may give the name that is asked for", WALK_OF_NAMES, "            part: Some(last_part(name).into()),\n            last: true,\n            of_a_module: false,\n            lacked: None,\n            unread: true,", "            part: None,\n            last: true,\n            of_a_module: false,\n            lacked: None,\n            unread: true,"),
     ("walk: a module that is not read may give any name (bug 1000)", WALK_OF_NAMES, "            lacked: None,\n            unread: true,", "            lacked: None,\n            unread: false,"),
-    ("meant: what comes from a module that is not read is not known, whatever is asked for", MEANT, "            None => (gap.unread && gap.part.is_some()).then(|| gap.why.to_string()),", "            None => None,"),
+    ("meant: what comes from a module that is not read is not known, whatever is asked for", MEANT, "                (gap.unread && (gap.part.is_some() || of_a_module)).then(|| gap.why.to_string())", "                None"),
     ("binds: a `*` import that takes `__package__` sets the module's package (bug 0962)", BINDINGS, "        writes_own_package(facts) || stars.any(|star| self.gives_a_package(&found_as(star)))", "        writes_own_package(facts)"),
     ("binds: only an `__all__` that lists `__package__` gives it", BINDINGS, 'facts.is_some_and(|facts| facts.all.iter().any(|change| lists(change, "__package__")))', "facts.is_some_and(|facts| !facts.all.is_empty())"),
     ("walk: a module is nothing", WALK_OF_NAMES, "                    Lies::Module(_) => said.module = !said.doubted,", "                    Lies::Module(_) => {}"),
@@ -1996,7 +1996,7 @@ ROWS = [
     ("held: what a call of a dotted name gives a name is told from what no name says (bug 1009)", SCOPES, "        Expr::Call(call) if is_loaded_name(&call.func) => Some(Assigned::Held(call.start())),\n", ""),
     ("held: a name given an item's or a tuple's value too is not said to be given calls alone", NAMES, "    !assigned.iter().any(other)", "    true"),
     ("held: `__import__` of a dotted name returns the first of its packages", IMPORTS, "        Names::Yes(_) => [returned(&call.as_import, false, None), None],", "        Names::Yes(_) => [returned(&call.as_import, true, None), None],"),
-    ("held: `__import__` with a `fromlist` returns the module itself", IMPORTS, "            ByName::From(module, _) if !itself => (module, true),", "            ByName::From(module, _) if !itself => (module, false),"),
+    ("held: `__import__` with a `fromlist` returns the module itself", IMPORTS, "            ByName::From(module, _) | ByName::Of(module) if !itself => (module, true),", "            ByName::From(module, _) | ByName::Of(module) if !itself => (module, false),"),
     ("held: a call whose function is being asked is not asked again", MODULES, "        if !self.holding.borrow_mut().insert(key.clone()) {", "        if !self.holding.borrow_mut().insert(key.clone()) && false {"),
     ("held: a name that is the module is what no call gives", WAYS, "        let told = if held.is_empty() { told } else { &followed };", "        let told = if true { told } else { &followed };"),
     ("held: a name given what another call returns too holds what no name says", WAYS, "        let alone = told.held_alone && held.len() == told.held.len();", "        let alone = told.held_alone;"),
@@ -2016,7 +2016,10 @@ ROWS = [
     ("held: the doubt is a way that is doubted", WAYS, "                        ways.add(to, Stand::DOUBTED, Some(&why.as_str().into()));", "                        ways.add(to, Stand::SURE, None);"),
     ("held: a call that writes a module's name and not the rest gives what is not known", IMPORTS, "                return Some(Held::NotKnown(doubt.map_or(unwritten, str::to_owned)));", "                return None;"),
     ("held: what is not known is said whatever is asked for", WAYS, "                    lacked: None,\n                    unread: true,\n                }),", "                    lacked: None,\n                    unread: false,\n                }),"),
-    ("held: a module that nobody knows is no doubt where nothing is taken of it", MEANT, "            None => (gap.unread && gap.part.is_some()).then(|| gap.why.to_string()),", "            None => gap.unread.then(|| gap.why.to_string()),"),
+    ("held: a module that nobody knows is no doubt where nothing is taken of it", MEANT, "                (gap.unread && (gap.part.is_some() || of_a_module)).then(|| gap.why.to_string())", "                gap.unread.then(|| gap.why.to_string())"),
+    ("held: read alone it is the doubt where a module is asked for", MEANT, "        let of_a_module = named.into_iter().any(|(name, held)| plain(name) == held);", "        let of_a_module = false;"),
+    ("held: `__import__` of a name with no dot returns that module whatever its `fromlist`", FACTS, "            Some(None) if !name.contains('.') => ByName::Of(name),", "            Some(None) if false => ByName::Of(name),"),
+    ("held: of a name with dots it is not known which module the call returns", FACTS, "            Some(None) if !name.contains('.') => ByName::Of(name),", "            Some(None) => ByName::Of(name),"),
 ]
 
 

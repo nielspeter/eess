@@ -130,10 +130,28 @@ def test_what_is_taken_of_a_call_that_does_not_write_the_rest_is_not_known(tmp_p
         assert found and all(each.data["bypassFilters"] and "what Python reads that name from, or takes of it, is not" in each.message for each in found), found
 
 
-def test_a_name_given_such_a_call_is_a_module_and_read_alone_it_is_nothing(tmp_path: pathlib.Path) -> None:
-    """Which module it is is not known, and that it is one is: a read of the name with nothing taken of it is no doubt."""
+def test_a_name_given_such_a_call_is_a_module_and_read_alone_it_is_a_doubt_only_where_a_module_is_asked_for(tmp_path: pathlib.Path) -> None:
+    """Which module it is is not known, and that it is one is: a read of the name with nothing taken of it is no doubt under a
+    rule that asks for no module, and the doubt under one that does (the second look at pull request #473)."""
     root = writes(tmp_path, "import importlib\n\nk = importlib.import_module('.m', __package__)\nprint(k)\n")
     assert references(project(root)).that().reside_in("a.py").should().not_read("os.environ").violations() == []
+    rule = references(project(root)).that().reside_in("a.py").should().not_read("m")
+    with pytest.raises(ArchRuleError):
+        rule.check()
+    found = [each for each in rule.violations() if each.line == 4]
+    assert found and all(each.data["bypassFilters"] and "what Python reads that name from, or takes of it, is not" in each.message for each in found), found
+
+
+def test_dunder_import_of_a_name_with_no_dot_returns_that_module_whatever_its_fromlist(tmp_path: pathlib.Path) -> None:
+    """`__import__("os", fromlist=fl)` is `os`: what it takes of the module is not written, and what it returns is."""
+    root = writes(tmp_path, "fl = ['x']\nk = __import__('os', fromlist=fl)\nprint(k)\nk.getenv('X')\n__import__('os', fromlist=['*']).getenv('X')\n")
+    read = references(project(root)).that().reside_in("a.py").should().not_read("os")
+    called = calls(project(root)).that().reside_in("a.py").should().not_call("os.getenv")
+    for rule, lines in ((read, {3, 4, 5}), (called, {4, 5})):
+        with pytest.raises(ArchRuleError):
+            rule.check()
+        found = rule.violations()
+        assert {each.line for each in found} == lines and not any(each.data.get("bypassFilters") for each in found), found
 
 
 def test_a_read_of_such_a_name_is_the_modules_too(tmp_path: pathlib.Path) -> None:

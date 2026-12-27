@@ -333,6 +333,8 @@ pub(crate) fn importing<'f>(
                 each.collect()
             }
             ByName::Unwritten => vec![made(written, None)],
+            // The module is written, and what the call takes of it is not: not known either.
+            ByName::Of(_) => vec![made(written, None)],
         })
     });
     statements.chain(reads.flatten()).collect()
@@ -401,8 +403,8 @@ pub(crate) fn held_import(
     let returned = |by_name: &Option<ByName>, itself: bool, doubt: Option<&str>| {
         let (module, itself) = match by_name.as_ref()? {
             ByName::Module(module) => (module, itself),
-            ByName::From(module, _) if !itself => (module, true),
-            ByName::From(..) => return None,
+            ByName::From(module, _) | ByName::Of(module) if !itself => (module, true),
+            ByName::From(..) | ByName::Of(_) => return None,
             ByName::Unwritten => {
                 let unwritten = format!(
                     "what `{called}` imports, which it comes from, is not known: {UNWRITTEN}; write an import statement"

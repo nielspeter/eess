@@ -802,11 +802,13 @@ def imported_by_name(call, parameters):
         taken = given(3)
         if taken is None or isinstance(taken, ast.Constant) and taken.value is None:
             return name
+        # A name with no dot is the module that the call returns, whatever the list holds: what is taken of it is not written.
+        unwritten = False if "." in name else {"module": name, "names": None}
         if not isinstance(taken, (ast.List, ast.Tuple)):
-            return False
+            return unwritten
         names = [text(item) for item in taken.elts]
         if any(each is None or not each.isidentifier() for each in names):
-            return False
+            return unwritten
         return {"module": name, "names": names} if names else name
     if not level:
         return (name if written else False) if is_module(name) else None

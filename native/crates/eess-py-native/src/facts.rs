@@ -178,11 +178,14 @@ pub struct Call {
 /// all that Python reads it from; the module and the names of a `fromlist` that is a list or a tuple of texts, which Python takes of it
 /// as `from module import name` does, a module of it among them; or that it does not write it (a relative name whose package is not a
 /// text, a `level` that is not `0`, a `fromlist` that is not such a list, a `*` among what it is given). A name that is computed is none
-/// of this: the source does not say it (ADR-026 clause 7).
+/// of this: the source does not say it (ADR-026 clause 7). Where `__import__` is given a name with no dot and a `fromlist` that is
+/// no such list, what it takes of the module is not written and the module that it returns is: that one, whatever the list holds.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ByName {
     Module(String),
     From(String, Vec<String>),
+    /// The module, with what is taken of it not written.
+    Of(String),
     Unwritten,
 }
 
@@ -195,6 +198,12 @@ impl Serialize for ByName {
                 let mut map = serializer.serialize_map(Some(2))?;
                 map.serialize_entry("module", module)?;
                 map.serialize_entry("names", names)?;
+                map.end()
+            }
+            ByName::Of(module) => {
+                let mut map = serializer.serialize_map(Some(2))?;
+                map.serialize_entry("module", module)?;
+                map.serialize_entry("names", &None::<Vec<String>>)?;
                 map.end()
             }
             ByName::Unwritten => serializer.serialize_bool(false),
@@ -1491,6 +1500,8 @@ fn by_name(call: &ExprCall, parameters: &[&str]) -> Option<ByName> {
             None => ByName::Module(name),
             Some(Some(names)) if names.is_empty() => ByName::Module(name),
             Some(Some(names)) => ByName::From(name, names),
+            // A name with no dot is the module that the call returns, whatever the list holds.
+            Some(None) if !name.contains('.') => ByName::Of(name),
             Some(None) => ByName::Unwritten,
         });
     }

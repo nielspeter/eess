@@ -22333,7 +22333,7 @@
       "file": "unwritten/pkg/taken.py",
       "line": 11,
       "says": [
-       "what `__import__(\"os\", fromlist=[\"*\"]).getenv()` calls is not known",
+       "what `__import__(\"os.path\", fromlist=[\"*\"]).getenv()` calls is not known",
        "what Python reads that name from, or takes of it, is not"
       ]
      },
@@ -22341,7 +22341,7 @@
       "file": "unwritten/pkg/taken.py",
       "line": 12,
       "says": [
-       "what `__import__(\"os\", fromlist=NAMES).getenv()` calls is not known",
+       "what `__import__(\"os.path\", fromlist=NAMES).getenv()` calls is not known",
        "what Python reads that name from, or takes of it, is not"
       ]
      }
@@ -22419,7 +22419,7 @@
       "file": "unwritten/pkg/taken.py",
       "line": 11,
       "says": [
-       "what `__import__(\"os\", fromlist=[\"*\"]).getenv` uses is not known",
+       "what `__import__(\"os.path\", fromlist=[\"*\"]).getenv` uses is not known",
        "what Python reads that name from, or takes of it, is not"
       ]
      },
@@ -22427,7 +22427,7 @@
       "file": "unwritten/pkg/taken.py",
       "line": 12,
       "says": [
-       "what `__import__(\"os\", fromlist=NAMES).getenv` uses is not known",
+       "what `__import__(\"os.path\", fromlist=NAMES).getenv` uses is not known",
        "what Python reads that name from, or takes of it, is not"
       ]
      },
@@ -22435,7 +22435,7 @@
       "file": "unwritten/pkg/taken.py",
       "line": 13,
       "says": [
-       "what `__import__(\"os\", fromlist=NAMES).environ` uses is not known",
+       "what `__import__(\"os.path\", fromlist=NAMES).environ` uses is not known",
        "what Python reads that name from, or takes of it, is not"
       ]
      }
@@ -22502,6 +22502,261 @@
       ]
      }
     ]
+   }
+  },
+  {
+   "name": "such a name read alone, under a rule that asks for a module",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "unwritten"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "pkg/whole.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "pkg.low"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "unwritten"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "which module the name is is what the rule asks: read alone it is the doubt there, and nothing where no module is asked for (the second look at pull request #473)",
+    "because": [
+     {
+      "file": "unwritten/pkg/whole.py",
+      "line": 11,
+      "says": [
+       "what `HELD` uses is not known",
+       "what Python reads that name from, or takes of it, is not"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name given `__import__` of a name with no dot and a `fromlist` that is no list, read alone",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "unwritten"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "pkg/whole.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "unwritten"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`__import__(\"os\", fromlist=…)` returns `os` whatever the list holds: the finding, and no doubt. The name beside it that is given a relative name is the doubt, for a module is asked for",
+    "because": [
+     {
+      "file": "unwritten/pkg/whole.py",
+      "line": 12,
+      "says": [
+       "`TOP` uses `os`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "unwritten/pkg/whole.py",
+      "line": 13,
+      "says": [
+       "`__import__(\"os\", fromlist=[\"*\"]).getenv` uses `os`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "unwritten/pkg/whole.py",
+      "line": 11,
+      "says": [
+       "what `HELD` uses is not known",
+       "what Python reads that name from, or takes of it, is not"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what is taken of `__import__` of a name with no dot and a `fromlist` that is no list",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "unwritten"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "pkg/whole.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "unwritten"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "as above",
+    "because": [
+     {
+      "file": "unwritten/pkg/whole.py",
+      "line": 13,
+      "says": [
+       "`__import__(\"os\", fromlist=[\"*\"]).getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "such names under a rule that asks for no module",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "unwritten"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "pkg/whole.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.environ"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "unwritten"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "leftOut": [],
+    "note": "read alone the one is a module, whichever, and the other is `os`: neither is `os.environ`"
    }
   }
  ],

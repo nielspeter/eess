@@ -107,7 +107,11 @@ of that module. A `*` import of a module of the project that is read and binds n
 `__import__("os.path", fromlist=["*"]).join()`, a `fromlist` held in a variable), where the rules of imports say of the same call
 that what it imports is not known ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 3).
 The same place now says so: what is taken of what the call returns, or of a name that is given it, is not known, whatever the rule
-asks for, as for a module of the project that is not read. The name read alone is no doubt: it is a module, whichever.
+asks for, as for a module of the project that is not read. The name read alone is no doubt under a rule that asks for no module:
+it is a module, whichever. Under a rule that asks for a module (`notRead("pkg.m")`) which module it is is what is asked, and the
+read is the doubt (the second look at that pull request). `__import__("os", fromlist=names)`, of a name with no dot, returns `os`
+whatever the list holds: the fact says the module with what is taken of it not written (`ByName::Of`), so the name is the module
+and a rule of imports still says that what the call imports is not known.
 
 The same doubt in the rules of imports themselves is not built here:
 [bug 1058](../1058-a-rule-of-imports-passes-over-a-call-that-imports-by-name-beside-a-star-import.md). Found and recorded beside:
