@@ -213,8 +213,9 @@ impl<'m, 'p> Meant<'m, 'p> {
         let gaps = self.names.gaps.iter().flat_map(|gaps| gaps.iter());
         let whys = gaps.filter_map(|gap| match &gap.lacked {
             Some(lacked) => why_its_own_is_lacked(self.modules, &gap.module, lacked),
-            // A module of the project that is found and not read (bug 1000).
-            None => gap.unread.then(|| gap.why.to_string()),
+            // A module of the project that is found and not read (bug 1000), or one that a call imports and does not write
+            // out: what is taken of it, and never the module itself.
+            None => (gap.unread && gap.part.is_some()).then(|| gap.why.to_string()),
         });
         whys.min()
     }

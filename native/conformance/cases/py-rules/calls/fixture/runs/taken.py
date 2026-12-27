@@ -17,3 +17,12 @@ def main() -> None:
     __import__("os.path", fromlist=["join"]).join("a")
     # What a function returns is not followed.
     made().getenv("EESS")
+    importlib.import_module("os").path.join("a")
+    __import__("os", globals(), locals(), [], 0).getenv("EESS")
+    cached("A")
+
+
+# A decorator that is a name alone is called with what it decorates.
+@__import__("functools").lru_cache
+def cached(name: str) -> str:
+    return name

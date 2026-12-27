@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "98afef47480faa1f40fc1efc7e0522f73978ba45d0c32e0ed42d8faf7e77201d",
-  "fixture": "77b6e20948da462039a0ede69c87cd16aaebfc20f87a0b1395147efa59bc86ed"
+  "rules.json": "8028dab7ba2087998d27d08eaec5f4a7348899771e0786b0498a160354c0ac4a",
+  "fixture": "32654a0596f3e806c19c1268eac77d7ba780639f753e68a4fe8033215e2294fc"
  },
  "rules": [
   "calls by each import",
@@ -344,36 +344,50 @@
   "calls of what is taken of a call that imports by name",
   "a read of what is taken of a call that imports by name",
   "a call of what is taken of `__import__` with a `fromlist`",
-  "a call of what is taken of a call that imports by name, in a file with a `*` import"
+  "a call of what is taken of a call that imports by name, in a file with a `*` import",
+  "a decorator taken of a call that imports by name, written without a call of its own",
+  "a call of what is taken of a call that imports by name, in a file with a `*` import that is not read through",
+  "a read of what is taken of a call that imports by name, in a file with a `*` import that is not read through",
+  "another name than the one asked for, taken of a call that imports by name in a file with a `*` import that is not read through",
+  "a call of what is taken of a call that imports by name, in a file with a `*` import of a module nobody finds",
+  "a name that another module gives a call that imports by name beside a `*` import of a module nobody finds, taken from there",
+  "what is taken of a call that may be `import_module`, read as that function reads a dotted name",
+  "what is taken of a call that may be `__import__`, read as that function reads a dotted name",
+  "a call of what is taken of a call that imports by name, in a file with a `*` import of a module that does not parse",
+  "another name than the one asked for, taken of a call that imports by name in a file with a `*` import of a module that does not parse",
+  "a call of what is taken of a call that imports a module that does not parse",
+  "a call of what is taken of a call that writes a module's name and not the rest",
+  "a read of what is taken of a call that writes a module's name and not the rest",
+  "a name that another module gives a call that writes a module's name and not the rest, taken from there"
  ],
  "compared": {
   "3.12": {
-   "bound": 3180,
-   "raised": 95,
-   "skipped": 65,
+   "bound": 3195,
+   "raised": 96,
+   "skipped": 68,
    "excused": 0,
-   "calls": 38
+   "calls": 45
   },
   "3.13": {
-   "bound": 3180,
-   "raised": 95,
-   "skipped": 65,
+   "bound": 3195,
+   "raised": 96,
+   "skipped": 68,
    "excused": 0,
-   "calls": 38
+   "calls": 45
   },
   "3.14": {
-   "bound": 3179,
-   "raised": 95,
-   "skipped": 66,
+   "bound": 3194,
+   "raised": 96,
+   "skipped": 69,
    "excused": 0,
-   "calls": 38
+   "calls": 45
   },
   "3.15": {
-   "bound": 3179,
-   "raised": 95,
-   "skipped": 66,
+   "bound": 3194,
+   "raised": 96,
+   "skipped": 69,
    "excused": 0,
-   "calls": 38
+   "calls": 45
   }
  },
  "answers": {
@@ -3014,7 +3028,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 148,
+     "examined": 162,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -9740,7 +9754,7 @@
      "leftOut": []
     },
     "calls of what is taken of a call that imports by name": {
-     "examined": 14,
+     "examined": 23,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -9788,13 +9802,24 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/taken.py",
+       "element": "__import__(\"os\", globals(), locals(), [], 0).getenv",
+       "line": 21,
+       "message": "`__import__(\"os\", globals(), locals(), [], 0).getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
      "leftOut": []
     },
     "a read of what is taken of a call that imports by name": {
-     "examined": 16,
+     "examined": 28,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -9815,7 +9840,7 @@
      "leftOut": []
     },
     "a call of what is taken of `__import__` with a `fromlist`": {
-     "examined": 14,
+     "examined": 23,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -9827,6 +9852,17 @@
        "element": "__import__(\"os.path\", fromlist=[\"join\"]).join",
        "line": 17,
        "message": "`__import__(\"os.path\", fromlist=[\"join\"]).join()` calls `os.path.join`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'taken.py' should not call 'os.path.join'",
+       "ruleId": null,
+       "file": "runs/taken.py",
+       "element": "importlib.import_module(\"os\").path.join",
+       "line": 20,
+       "message": "`importlib.import_module(\"os\").path.join()` calls `os.path.join`, which the rule forbids",
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
@@ -9851,6 +9887,420 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator taken of a call that imports by name, written without a call of its own": {
+     "examined": 23,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken.py' should not call 'functools.lru_cache'",
+       "ruleId": null,
+       "file": "runs/taken.py",
+       "element": "__import__(\"functools\").lru_cache",
+       "line": 26,
+       "message": "`@__import__(\"functools\").lru_cache` calls `functools.lru_cache`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that imports by name, in a file with a `*` import that is not read through": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_past_a_star.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/taken_past_a_star.py",
+       "element": "__import__(\"os\").getenv",
+       "line": 8,
+       "message": "what `__import__(\"os\").getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'taken_past_a_star.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/taken_past_a_star.py",
+       "element": "HELD.getenv",
+       "line": 9,
+       "message": "what `HELD.getenv()` calls is not known: `HELD` is bound here, and a `*` import binds it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a read of what is taken of a call that imports by name, in a file with a `*` import that is not read through": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'taken_past_a_star.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "runs/taken_past_a_star.py",
+       "element": "__import__(\"os\").environ",
+       "line": 10,
+       "message": "what `__import__(\"os\").environ` uses is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "another name than the one asked for, taken of a call that imports by name in a file with a `*` import that is not read through": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that imports by name, in a file with a `*` import of a module nobody finds": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_ghost.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_ghost.py",
+       "element": "__import__(\"os\").getenv",
+       "line": 4,
+       "message": "what `__import__(\"os\").getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'taken_star_of_ghost.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_ghost.py",
+       "element": "HELD.getenv",
+       "line": 5,
+       "message": "what `HELD.getenv()` calls is not known: `HELD` is bound here, and a `*` import binds it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that another module gives a call that imports by name beside a `*` import of a module nobody finds, taken from there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'takes_of_star_of_ghost.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/takes_of_star_of_ghost.py",
+       "element": "HELD.getenv",
+       "line": 3,
+       "message": "what `HELD.getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a call that may be `import_module`, read as that function reads a dotted name": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_importlib.py' should not call 'os.path.join'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_importlib.py",
+       "element": "import_module(\"os.path\").join",
+       "line": 3,
+       "message": "what `import_module(\"os.path\").join()` calls is not known: a `*` import may bind `import_module`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a call that may be `__import__`, read as that function reads a dotted name": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_importlib.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_importlib.py",
+       "element": "__import__(\"os.path\").getenv",
+       "line": 4,
+       "message": "what `__import__(\"os.path\").getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that imports by name, in a file with a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_bad.py",
+       "element": "__import__(\"os\").getenv",
+       "line": 3,
+       "message": "what `__import__(\"os\").getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'taken_star_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_bad.py",
+       "element": "__import__",
+       "line": 3,
+       "message": "what `__import__()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "another name than the one asked for, taken of a call that imports by name in a file with a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_bad.py' should not call 'os.path.join'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_bad.py",
+       "element": "__import__",
+       "line": 3,
+       "message": "what `__import__()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that imports a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_of_bad.py",
+       "element": "importlib.import_module(\"bad\").getenv",
+       "line": 3,
+       "message": "what `importlib.import_module(\"bad\").getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that writes a module's name and not the rest": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'pkg/taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "importlib.import_module(\".low\", __package__).getenv",
+       "line": 9,
+       "message": "what `importlib.import_module(\".low\", __package__).getenv()` calls is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'pkg/taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "HELD.getenv",
+       "line": 10,
+       "message": "what `HELD.getenv()` calls is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'pkg/taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=[\"*\"]).getenv",
+       "line": 11,
+       "message": "what `__import__(\"os\", fromlist=[\"*\"]).getenv()` calls is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'pkg/taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=NAMES).getenv",
+       "line": 12,
+       "message": "what `__import__(\"os\", fromlist=NAMES).getenv()` calls is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a read of what is taken of a call that writes a module's name and not the rest": {
+     "examined": 16,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "importlib.import_module(\".low\", __package__).getenv",
+       "line": 9,
+       "message": "what `importlib.import_module(\".low\", __package__).getenv` uses is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "HELD.getenv",
+       "line": 10,
+       "message": "what `HELD.getenv` uses is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=[\"*\"]).getenv",
+       "line": 11,
+       "message": "what `__import__(\"os\", fromlist=[\"*\"]).getenv` uses is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=NAMES).getenv",
+       "line": 12,
+       "message": "what `__import__(\"os\", fromlist=NAMES).getenv` uses is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=NAMES).environ",
+       "line": 13,
+       "message": "what `__import__(\"os\", fromlist=NAMES).environ` uses is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that another module gives a call that writes a module's name and not the rest, taken from there": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'uses.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/uses.py",
+       "element": "HELD.getenv",
+       "line": 3,
+       "message": "what `HELD.getenv()` calls is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -12504,7 +12954,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 148,
+     "examined": 162,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -19230,7 +19680,7 @@
      "leftOut": []
     },
     "calls of what is taken of a call that imports by name": {
-     "examined": 14,
+     "examined": 23,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -19278,13 +19728,24 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/taken.py",
+       "element": "__import__(\"os\", globals(), locals(), [], 0).getenv",
+       "line": 21,
+       "message": "`__import__(\"os\", globals(), locals(), [], 0).getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
      "leftOut": []
     },
     "a read of what is taken of a call that imports by name": {
-     "examined": 16,
+     "examined": 28,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -19305,7 +19766,7 @@
      "leftOut": []
     },
     "a call of what is taken of `__import__` with a `fromlist`": {
-     "examined": 14,
+     "examined": 23,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -19317,6 +19778,17 @@
        "element": "__import__(\"os.path\", fromlist=[\"join\"]).join",
        "line": 17,
        "message": "`__import__(\"os.path\", fromlist=[\"join\"]).join()` calls `os.path.join`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'taken.py' should not call 'os.path.join'",
+       "ruleId": null,
+       "file": "runs/taken.py",
+       "element": "importlib.import_module(\"os\").path.join",
+       "line": 20,
+       "message": "`importlib.import_module(\"os\").path.join()` calls `os.path.join`, which the rule forbids",
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
@@ -19341,6 +19813,420 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator taken of a call that imports by name, written without a call of its own": {
+     "examined": 23,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken.py' should not call 'functools.lru_cache'",
+       "ruleId": null,
+       "file": "runs/taken.py",
+       "element": "__import__(\"functools\").lru_cache",
+       "line": 26,
+       "message": "`@__import__(\"functools\").lru_cache` calls `functools.lru_cache`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that imports by name, in a file with a `*` import that is not read through": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_past_a_star.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/taken_past_a_star.py",
+       "element": "__import__(\"os\").getenv",
+       "line": 8,
+       "message": "what `__import__(\"os\").getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'taken_past_a_star.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/taken_past_a_star.py",
+       "element": "HELD.getenv",
+       "line": 9,
+       "message": "what `HELD.getenv()` calls is not known: `HELD` is bound here, and a `*` import binds it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a read of what is taken of a call that imports by name, in a file with a `*` import that is not read through": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'taken_past_a_star.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "runs/taken_past_a_star.py",
+       "element": "__import__(\"os\").environ",
+       "line": 10,
+       "message": "what `__import__(\"os\").environ` uses is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "another name than the one asked for, taken of a call that imports by name in a file with a `*` import that is not read through": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that imports by name, in a file with a `*` import of a module nobody finds": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_ghost.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_ghost.py",
+       "element": "__import__(\"os\").getenv",
+       "line": 4,
+       "message": "what `__import__(\"os\").getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'taken_star_of_ghost.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_ghost.py",
+       "element": "HELD.getenv",
+       "line": 5,
+       "message": "what `HELD.getenv()` calls is not known: `HELD` is bound here, and a `*` import binds it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that another module gives a call that imports by name beside a `*` import of a module nobody finds, taken from there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'takes_of_star_of_ghost.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/takes_of_star_of_ghost.py",
+       "element": "HELD.getenv",
+       "line": 3,
+       "message": "what `HELD.getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a call that may be `import_module`, read as that function reads a dotted name": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_importlib.py' should not call 'os.path.join'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_importlib.py",
+       "element": "import_module(\"os.path\").join",
+       "line": 3,
+       "message": "what `import_module(\"os.path\").join()` calls is not known: a `*` import may bind `import_module`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a call that may be `__import__`, read as that function reads a dotted name": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_importlib.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_importlib.py",
+       "element": "__import__(\"os.path\").getenv",
+       "line": 4,
+       "message": "what `__import__(\"os.path\").getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that imports by name, in a file with a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_bad.py",
+       "element": "__import__(\"os\").getenv",
+       "line": 3,
+       "message": "what `__import__(\"os\").getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'taken_star_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_bad.py",
+       "element": "__import__",
+       "line": 3,
+       "message": "what `__import__()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "another name than the one asked for, taken of a call that imports by name in a file with a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_bad.py' should not call 'os.path.join'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_bad.py",
+       "element": "__import__",
+       "line": 3,
+       "message": "what `__import__()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that imports a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_of_bad.py",
+       "element": "importlib.import_module(\"bad\").getenv",
+       "line": 3,
+       "message": "what `importlib.import_module(\"bad\").getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that writes a module's name and not the rest": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'pkg/taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "importlib.import_module(\".low\", __package__).getenv",
+       "line": 9,
+       "message": "what `importlib.import_module(\".low\", __package__).getenv()` calls is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'pkg/taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "HELD.getenv",
+       "line": 10,
+       "message": "what `HELD.getenv()` calls is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'pkg/taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=[\"*\"]).getenv",
+       "line": 11,
+       "message": "what `__import__(\"os\", fromlist=[\"*\"]).getenv()` calls is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'pkg/taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=NAMES).getenv",
+       "line": 12,
+       "message": "what `__import__(\"os\", fromlist=NAMES).getenv()` calls is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a read of what is taken of a call that writes a module's name and not the rest": {
+     "examined": 16,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "importlib.import_module(\".low\", __package__).getenv",
+       "line": 9,
+       "message": "what `importlib.import_module(\".low\", __package__).getenv` uses is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "HELD.getenv",
+       "line": 10,
+       "message": "what `HELD.getenv` uses is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=[\"*\"]).getenv",
+       "line": 11,
+       "message": "what `__import__(\"os\", fromlist=[\"*\"]).getenv` uses is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=NAMES).getenv",
+       "line": 12,
+       "message": "what `__import__(\"os\", fromlist=NAMES).getenv` uses is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=NAMES).environ",
+       "line": 13,
+       "message": "what `__import__(\"os\", fromlist=NAMES).environ` uses is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that another module gives a call that writes a module's name and not the rest, taken from there": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'uses.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/uses.py",
+       "element": "HELD.getenv",
+       "line": 3,
+       "message": "what `HELD.getenv()` calls is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -22019,7 +22905,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 148,
+     "examined": 162,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -28745,7 +29631,7 @@
      "leftOut": []
     },
     "calls of what is taken of a call that imports by name": {
-     "examined": 14,
+     "examined": 23,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -28793,13 +29679,24 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/taken.py",
+       "element": "__import__(\"os\", globals(), locals(), [], 0).getenv",
+       "line": 21,
+       "message": "`__import__(\"os\", globals(), locals(), [], 0).getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
      "leftOut": []
     },
     "a read of what is taken of a call that imports by name": {
-     "examined": 16,
+     "examined": 28,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -28820,7 +29717,7 @@
      "leftOut": []
     },
     "a call of what is taken of `__import__` with a `fromlist`": {
-     "examined": 14,
+     "examined": 23,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -28832,6 +29729,17 @@
        "element": "__import__(\"os.path\", fromlist=[\"join\"]).join",
        "line": 17,
        "message": "`__import__(\"os.path\", fromlist=[\"join\"]).join()` calls `os.path.join`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'taken.py' should not call 'os.path.join'",
+       "ruleId": null,
+       "file": "runs/taken.py",
+       "element": "importlib.import_module(\"os\").path.join",
+       "line": 20,
+       "message": "`importlib.import_module(\"os\").path.join()` calls `os.path.join`, which the rule forbids",
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
@@ -28856,6 +29764,420 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator taken of a call that imports by name, written without a call of its own": {
+     "examined": 23,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken.py' should not call 'functools.lru_cache'",
+       "ruleId": null,
+       "file": "runs/taken.py",
+       "element": "__import__(\"functools\").lru_cache",
+       "line": 26,
+       "message": "`@__import__(\"functools\").lru_cache` calls `functools.lru_cache`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that imports by name, in a file with a `*` import that is not read through": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_past_a_star.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/taken_past_a_star.py",
+       "element": "__import__(\"os\").getenv",
+       "line": 8,
+       "message": "what `__import__(\"os\").getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'taken_past_a_star.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/taken_past_a_star.py",
+       "element": "HELD.getenv",
+       "line": 9,
+       "message": "what `HELD.getenv()` calls is not known: `HELD` is bound here, and a `*` import binds it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a read of what is taken of a call that imports by name, in a file with a `*` import that is not read through": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'taken_past_a_star.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "runs/taken_past_a_star.py",
+       "element": "__import__(\"os\").environ",
+       "line": 10,
+       "message": "what `__import__(\"os\").environ` uses is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "another name than the one asked for, taken of a call that imports by name in a file with a `*` import that is not read through": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that imports by name, in a file with a `*` import of a module nobody finds": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_ghost.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_ghost.py",
+       "element": "__import__(\"os\").getenv",
+       "line": 4,
+       "message": "what `__import__(\"os\").getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'taken_star_of_ghost.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_ghost.py",
+       "element": "HELD.getenv",
+       "line": 5,
+       "message": "what `HELD.getenv()` calls is not known: `HELD` is bound here, and a `*` import binds it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that another module gives a call that imports by name beside a `*` import of a module nobody finds, taken from there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'takes_of_star_of_ghost.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/takes_of_star_of_ghost.py",
+       "element": "HELD.getenv",
+       "line": 3,
+       "message": "what `HELD.getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a call that may be `import_module`, read as that function reads a dotted name": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_importlib.py' should not call 'os.path.join'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_importlib.py",
+       "element": "import_module(\"os.path\").join",
+       "line": 3,
+       "message": "what `import_module(\"os.path\").join()` calls is not known: a `*` import may bind `import_module`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a call that may be `__import__`, read as that function reads a dotted name": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_importlib.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_importlib.py",
+       "element": "__import__(\"os.path\").getenv",
+       "line": 4,
+       "message": "what `__import__(\"os.path\").getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that imports by name, in a file with a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_bad.py",
+       "element": "__import__(\"os\").getenv",
+       "line": 3,
+       "message": "what `__import__(\"os\").getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'taken_star_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_bad.py",
+       "element": "__import__",
+       "line": 3,
+       "message": "what `__import__()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "another name than the one asked for, taken of a call that imports by name in a file with a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_bad.py' should not call 'os.path.join'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_bad.py",
+       "element": "__import__",
+       "line": 3,
+       "message": "what `__import__()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that imports a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_of_bad.py",
+       "element": "importlib.import_module(\"bad\").getenv",
+       "line": 3,
+       "message": "what `importlib.import_module(\"bad\").getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that writes a module's name and not the rest": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'pkg/taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "importlib.import_module(\".low\", __package__).getenv",
+       "line": 9,
+       "message": "what `importlib.import_module(\".low\", __package__).getenv()` calls is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'pkg/taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "HELD.getenv",
+       "line": 10,
+       "message": "what `HELD.getenv()` calls is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'pkg/taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=[\"*\"]).getenv",
+       "line": 11,
+       "message": "what `__import__(\"os\", fromlist=[\"*\"]).getenv()` calls is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'pkg/taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=NAMES).getenv",
+       "line": 12,
+       "message": "what `__import__(\"os\", fromlist=NAMES).getenv()` calls is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a read of what is taken of a call that writes a module's name and not the rest": {
+     "examined": 16,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "importlib.import_module(\".low\", __package__).getenv",
+       "line": 9,
+       "message": "what `importlib.import_module(\".low\", __package__).getenv` uses is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "HELD.getenv",
+       "line": 10,
+       "message": "what `HELD.getenv` uses is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=[\"*\"]).getenv",
+       "line": 11,
+       "message": "what `__import__(\"os\", fromlist=[\"*\"]).getenv` uses is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=NAMES).getenv",
+       "line": 12,
+       "message": "what `__import__(\"os\", fromlist=NAMES).getenv` uses is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=NAMES).environ",
+       "line": 13,
+       "message": "what `__import__(\"os\", fromlist=NAMES).environ` uses is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that another module gives a call that writes a module's name and not the rest, taken from there": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'uses.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/uses.py",
+       "element": "HELD.getenv",
+       "line": 3,
+       "message": "what `HELD.getenv()` calls is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -31546,7 +32868,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 148,
+     "examined": 162,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -38272,7 +39594,7 @@
      "leftOut": []
     },
     "calls of what is taken of a call that imports by name": {
-     "examined": 14,
+     "examined": 23,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -38320,13 +39642,24 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/taken.py",
+       "element": "__import__(\"os\", globals(), locals(), [], 0).getenv",
+       "line": 21,
+       "message": "`__import__(\"os\", globals(), locals(), [], 0).getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
      "leftOut": []
     },
     "a read of what is taken of a call that imports by name": {
-     "examined": 16,
+     "examined": 28,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -38347,7 +39680,7 @@
      "leftOut": []
     },
     "a call of what is taken of `__import__` with a `fromlist`": {
-     "examined": 14,
+     "examined": 23,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -38359,6 +39692,17 @@
        "element": "__import__(\"os.path\", fromlist=[\"join\"]).join",
        "line": 17,
        "message": "`__import__(\"os.path\", fromlist=[\"join\"]).join()` calls `os.path.join`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'taken.py' should not call 'os.path.join'",
+       "ruleId": null,
+       "file": "runs/taken.py",
+       "element": "importlib.import_module(\"os\").path.join",
+       "line": 20,
+       "message": "`importlib.import_module(\"os\").path.join()` calls `os.path.join`, which the rule forbids",
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
@@ -38383,6 +39727,420 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator taken of a call that imports by name, written without a call of its own": {
+     "examined": 23,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken.py' should not call 'functools.lru_cache'",
+       "ruleId": null,
+       "file": "runs/taken.py",
+       "element": "__import__(\"functools\").lru_cache",
+       "line": 26,
+       "message": "`@__import__(\"functools\").lru_cache` calls `functools.lru_cache`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that imports by name, in a file with a `*` import that is not read through": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_past_a_star.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/taken_past_a_star.py",
+       "element": "__import__(\"os\").getenv",
+       "line": 8,
+       "message": "what `__import__(\"os\").getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'taken_past_a_star.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/taken_past_a_star.py",
+       "element": "HELD.getenv",
+       "line": 9,
+       "message": "what `HELD.getenv()` calls is not known: `HELD` is bound here, and a `*` import binds it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a read of what is taken of a call that imports by name, in a file with a `*` import that is not read through": {
+     "examined": 6,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'taken_past_a_star.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "runs/taken_past_a_star.py",
+       "element": "__import__(\"os\").environ",
+       "line": 10,
+       "message": "what `__import__(\"os\").environ` uses is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "another name than the one asked for, taken of a call that imports by name in a file with a `*` import that is not read through": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that imports by name, in a file with a `*` import of a module nobody finds": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_ghost.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_ghost.py",
+       "element": "__import__(\"os\").getenv",
+       "line": 4,
+       "message": "what `__import__(\"os\").getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'taken_star_of_ghost.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_ghost.py",
+       "element": "HELD.getenv",
+       "line": 5,
+       "message": "what `HELD.getenv()` calls is not known: `HELD` is bound here, and a `*` import binds it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that another module gives a call that imports by name beside a `*` import of a module nobody finds, taken from there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'takes_of_star_of_ghost.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/takes_of_star_of_ghost.py",
+       "element": "HELD.getenv",
+       "line": 3,
+       "message": "what `HELD.getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a call that may be `import_module`, read as that function reads a dotted name": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_importlib.py' should not call 'os.path.join'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_importlib.py",
+       "element": "import_module(\"os.path\").join",
+       "line": 3,
+       "message": "what `import_module(\"os.path\").join()` calls is not known: a `*` import may bind `import_module`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a call that may be `__import__`, read as that function reads a dotted name": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_importlib.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_importlib.py",
+       "element": "__import__(\"os.path\").getenv",
+       "line": 4,
+       "message": "what `__import__(\"os.path\").getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that imports by name, in a file with a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_bad.py",
+       "element": "__import__(\"os\").getenv",
+       "line": 3,
+       "message": "what `__import__(\"os\").getenv()` calls is not known: a `*` import may bind `__import__`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import each name that the module takes. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'taken_star_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_bad.py",
+       "element": "__import__",
+       "line": 3,
+       "message": "what `__import__()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "another name than the one asked for, taken of a call that imports by name in a file with a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_star_of_bad.py' should not call 'os.path.join'",
+       "ruleId": null,
+       "file": "broken/taken_star_of_bad.py",
+       "element": "__import__",
+       "line": 3,
+       "message": "what `__import__()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that imports a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'taken_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/taken_of_bad.py",
+       "element": "importlib.import_module(\"bad\").getenv",
+       "line": 3,
+       "message": "what `importlib.import_module(\"bad\").getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a call of what is taken of a call that writes a module's name and not the rest": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'pkg/taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "importlib.import_module(\".low\", __package__).getenv",
+       "line": 9,
+       "message": "what `importlib.import_module(\".low\", __package__).getenv()` calls is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'pkg/taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "HELD.getenv",
+       "line": 10,
+       "message": "what `HELD.getenv()` calls is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'pkg/taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=[\"*\"]).getenv",
+       "line": 11,
+       "message": "what `__import__(\"os\", fromlist=[\"*\"]).getenv()` calls is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'pkg/taken.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=NAMES).getenv",
+       "line": 12,
+       "message": "what `__import__(\"os\", fromlist=NAMES).getenv()` calls is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a read of what is taken of a call that writes a module's name and not the rest": {
+     "examined": 16,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "importlib.import_module(\".low\", __package__).getenv",
+       "line": 9,
+       "message": "what `importlib.import_module(\".low\", __package__).getenv` uses is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "HELD.getenv",
+       "line": 10,
+       "message": "what `HELD.getenv` uses is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=[\"*\"]).getenv",
+       "line": 11,
+       "message": "what `__import__(\"os\", fromlist=[\"*\"]).getenv` uses is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=NAMES).getenv",
+       "line": 12,
+       "message": "what `__import__(\"os\", fromlist=NAMES).getenv` uses is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'pkg/taken.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "unwritten/pkg/taken.py",
+       "element": "__import__(\"os\", fromlist=NAMES).environ",
+       "line": 13,
+       "message": "what `__import__(\"os\", fromlist=NAMES).environ` uses is not known: what `__import__` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that another module gives a call that writes a module's name and not the rest, taken from there": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'uses.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "unwritten/uses.py",
+       "element": "HELD.getenv",
+       "line": 3,
+       "message": "what `HELD.getenv()` calls is not known: what `importlib.import_module` imports, which it comes from, is not known: it is given a module's name that is written out, and what Python reads that name from, or takes of it, is not: the package of a relative name, a level, or a `fromlist` that is no list of names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Write an import statement. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,

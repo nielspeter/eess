@@ -661,7 +661,8 @@ def decorator_name(expr):
     # The dotted name left once a decorator's calls are taken off, where its reference is.
     while isinstance(expr, ast.Call):
         expr = expr.func
-    # What is taken of a call is none here: of what a handler catches, a class's base and a decorator a rule says that it is no name.
+    # What is taken of a call is none here: of a decorator and of what a handler catches a rule says that it is no name; a class's
+    # base and what makes a variable are read as any expression is.
     parts = dotted_parts(expr) if taken_of_a_call(expr) is None else None
     return None if parts is None else {"line": expr.lineno, "col": expr.col_offset, "parts": parts}
 
@@ -1198,8 +1199,10 @@ class Facts:
         for default in [*args.defaults, *filter(None, args.kw_defaults)]:
             self.node(default)
         for decorator in stmt.decorator_list:
-            self.node(decorator)
+            # Before what the decorator holds: of the calls that start at one place, the call that Python makes of it is the one
+            # around, which is the first (`@__import__("functools").cache`).
             self.called_as_a_decorator(decorator)
+            self.node(decorator)
         self.type_params.append({t.name for t in getattr(stmt, "type_params", [])})
         for type_param in getattr(stmt, "type_params", []):
             self.node(type_param)
@@ -1236,8 +1239,10 @@ class Facts:
             "base_names": [decorator_name(base) if dotted_parts(base) else None for base in stmt.bases],
         })
         for decorator in stmt.decorator_list:
-            self.node(decorator)
+            # Before what the decorator holds: of the calls that start at one place, the call that Python makes of it is the one
+            # around, which is the first (`@__import__("functools").cache`).
             self.called_as_a_decorator(decorator)
+            self.node(decorator)
         self.type_params.append({t.name for t in getattr(stmt, "type_params", [])})
         for type_param in getattr(stmt, "type_params", []):
             self.node(type_param)

@@ -31,3 +31,13 @@ except __import__("json").JSONDecodeError:
     pass
 del_me = importlib.import_module("os")
 importlib.import_module("os").x = 1
+
+
+def same(function):
+    return function
+
+
+@same
+@__import__("functools").cache
+class Cached:
+    pass

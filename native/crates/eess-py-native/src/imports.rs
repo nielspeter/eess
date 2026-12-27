@@ -348,54 +348,90 @@ fn called<'f>(read: &Reference, facts: &'f Facts) -> Option<&'f Call> {
     here.find(|call| call.parts.as_ref() == Some(&read.parts))
 }
 
-/// The import that a name makes which is given what the call at `at` among the module's calls returns, written as the statement
-/// that binds `name` to the same (bug 1009): `import m as name` for `importlib.import_module("m")`, and for `__import__("m")`
-/// with a `fromlist`, which return the module; `import a.b` for `__import__("a.b")`, which returns `a`. None where the call is
-/// not for certain one of those functions, asked as [`importing`] asks it (through `as` and an assignment, and what the project's
-/// own modules hand on), or does not write out all that Python reads the module from: what it returns is then what any call
-/// returns, which no name says. One asked while it is being asked (`a = b.import_module("x")` where `b` is given
-/// what a call of `a.import_module` returns) is none either.
+/// What a name is that is given what a call of a dotted name returns, where the call may import a module by a name written out.
+pub(crate) enum Held {
+    /// The module: the import that the call makes, written as the statement that binds the name to the same.
+    Import(Import),
+    /// The module, unless the call is of another function than one that imports by name: the same import, and why which
+    /// function it is is not known.
+    Perhaps(Import, String),
+    /// What nobody knows, and why: the call writes a module's name and not all that Python reads the module from.
+    NotKnown(String),
+}
+
+/// What a name is given by the call at `at` among the module's calls, written as the statement that binds `name` to the same
+/// (bug 1009): `import m as name` for `importlib.import_module("m")`, and for `__import__("m")` with a `fromlist`, which return
+/// the module; `import a.b` for `__import__("a.b")`, which returns `a`. Which function the call is of is asked as [`importing`]
+/// asks it (through `as` and an assignment, and what the project's own modules hand on). Where that is not known (a `*` import
+/// may bind `__import__`), the name is the module in doubt, by each of the two ways such a function reads what it is given; and
+/// where the call does not write out all that Python reads the module from, what it returns is not known, as the import is not
+/// to the rules of imports. Nothing where the call is none of those functions, or writes no name: what it returns is then what
+/// any call returns, which no name says. One asked while it is being asked (`a = b.import_module("x")` where `b` is given what a
+/// call of `a.import_module` returns) is nothing either.
 pub(crate) fn held_import(
     at: usize,
     name: &str,
     facts: &Facts,
     file: &Path,
     modules: &Modules<'_>,
-) -> Option<Import> {
-    let call = facts.calls.get(at)?;
-    let parts = call.parts.as_ref()?;
-    let place = (call.line, call.col);
-    let reads = &facts.references;
-    let from = reads.partition_point(|read| (read.line, read.col) < place);
-    let here = reads.get(from..)?.iter();
-    let mut here = here.take_while(|read| (read.line, read.col) == place);
-    let read = here.find(|read| &read.parts == parts)?;
-    if !may_be_one(read, facts, file, modules) {
-        return None;
-    }
-    let function = modules.holding(file, at, || {
-        let own = names::OfItsOwn::ByItsModule;
-        let meant = Meant::of(read.into(), file, own, modules)?;
-        match meant.is_one_of(modules.imports_by_name()) {
-            Names::Yes(function) => Some(function),
-            _ => None,
+) -> Vec<Held> {
+    let asked = || {
+        let call = facts.calls.get(at)?;
+        let parts = call.parts.as_ref()?;
+        let place = (call.line, call.col);
+        let reads = &facts.references;
+        let from = reads.partition_point(|read| (read.line, read.col) < place);
+        let here = reads.get(from..)?.iter();
+        let mut here = here.take_while(|read| (read.line, read.col) == place);
+        let read = here.find(|read| &read.parts == parts)?;
+        if !may_be_one(read, facts, file, modules) {
+            return None;
         }
-    })?;
-    let (module, itself) = match function.as_str() {
-        "importlib.import_module" => match call.as_import_module.as_ref()? {
-            ByName::Module(module) => (module, true),
-            ByName::From(..) | ByName::Unwritten => return None,
-        },
-        _ => match call.as_import.as_ref()? {
-            ByName::Module(module) => (module, false),
-            ByName::From(module, _) => (module, true),
-            ByName::Unwritten => return None,
-        },
+        let function = modules.holding(file, at, || {
+            let own = names::OfItsOwn::ByItsModule;
+            let meant = Meant::of(read.into(), file, own, modules)?;
+            Some(meant.is_one_of(modules.imports_by_name()))
+        })?;
+        Some((call, read, function))
     };
-    Some(Import {
-        asname: itself.then(|| name.to_owned()),
-        ..import_of(module, call.line)
-    })
+    let Some((call, read, function)) = asked() else {
+        return Vec::new();
+    };
+    let written = on_one_line(&read.name, &read.parts);
+    let returned = |by_name: &Option<ByName>, itself: bool, doubt: Option<&str>| {
+        let (module, itself) = match by_name.as_ref()? {
+            ByName::Module(module) => (module, itself),
+            ByName::From(module, _) if !itself => (module, true),
+            ByName::From(..) => return None,
+            ByName::Unwritten => {
+                let unwritten = format!(
+                    "what `{written}` imports, which it comes from, is not known: {UNWRITTEN}; write an import statement"
+                );
+                return Some(Held::NotKnown(doubt.map_or(unwritten, str::to_owned)));
+            }
+        };
+        let import = Import {
+            asname: itself.then(|| name.to_owned()),
+            ..import_of(module, call.line)
+        };
+        Some(match doubt {
+            None => Held::Import(import),
+            Some(why) => Held::Perhaps(import, why.to_owned()),
+        })
+    };
+    let held = match &function {
+        Names::Yes(function) if function == "importlib.import_module" => {
+            [returned(&call.as_import_module, true, None), None]
+        }
+        Names::Yes(_) => [returned(&call.as_import, false, None), None],
+        // Which of them it would be is not known either: each reads what it is given in its own way.
+        Names::Open(why) => [
+            returned(&call.as_import_module, true, Some(why)),
+            returned(&call.as_import, false, Some(why)),
+        ],
+        Names::No => [None, None],
+    };
+    held.into_iter().flatten().collect()
 }
 
 /// `import name`, on this line.

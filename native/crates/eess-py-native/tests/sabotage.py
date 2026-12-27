@@ -1995,8 +1995,8 @@ ROWS = [
     ("author: a selection asks no function of the author's", JUDGE, '        let answers = rule.ask_predicates(project, &modules, &kept.owners, host)?;\n        let selected', '        let answers = Answers::default();\n        let selected'),
     ("held: what a call of a dotted name gives a name is told from what no name says (bug 1009)", SCOPES, "        Expr::Call(call) if is_loaded_name(&call.func) => Some(Assigned::Held(call.start())),\n", ""),
     ("held: a name given an item's or a tuple's value too is not said to be given calls alone", NAMES, "    !assigned.iter().any(other)", "    true"),
-    ("held: `__import__` of a dotted name returns the first of its packages", IMPORTS, "            ByName::Module(module) => (module, false),", "            ByName::Module(module) => (module, true),"),
-    ("held: `__import__` with a `fromlist` returns the module itself", IMPORTS, "            ByName::From(module, _) => (module, true),", "            ByName::From(module, _) => (module, false),"),
+    ("held: `__import__` of a dotted name returns the first of its packages", IMPORTS, "        Names::Yes(_) => [returned(&call.as_import, false, None), None],", "        Names::Yes(_) => [returned(&call.as_import, true, None), None],"),
+    ("held: `__import__` with a `fromlist` returns the module itself", IMPORTS, "            ByName::From(module, _) if !itself => (module, true),", "            ByName::From(module, _) if !itself => (module, false),"),
     ("held: a call whose function is being asked is not asked again", MODULES, "        if !self.holding.borrow_mut().insert(key.clone()) {", "        if !self.holding.borrow_mut().insert(key.clone()) && false {"),
     ("held: a name that is the module is what no call gives", WAYS, "        let told = if held.is_empty() { told } else { &followed };", "        let told = if true { told } else { &followed };"),
     ("held: a name given what another call returns too holds what no name says", WAYS, "        let alone = told.held_alone && held.len() == told.held.len();", "        let alone = told.held_alone;"),
@@ -2007,6 +2007,16 @@ ROWS = [
     ("taken: the call that something is taken of is the one within", FACTS, "            true => resolution.held_at.iter().filter_map(within).collect(),", "            true => resolution.held_at.iter().filter_map(call_at).collect(),"),
     ("taken: of two reads that start at one place a name is given the one around", FACTS, "        let index = places.partition_point(|reference| reference < place);", "        let index = places.partition_point(|reference| reference <= place).saturating_sub(1);"),
     ("taken: the call is read for what it holds", FACTS, "            if let Some(call) = the_call_under(expr) {\n                self.visit_expr(call);\n            }", "            if let Some(_call) = the_call_under(expr) {}"),
+    ("taken: a decorator's call is the one around the call it is taken of, so it is recorded first", FACTS, "            self.called_as_a_decorator(&decorator.expression);\n            self.visit_decorator(decorator);\n        }\n        if let Some(type_params) = &function.type_params {", "            self.visit_decorator(decorator);\n            self.called_as_a_decorator(&decorator.expression);\n        }\n        if let Some(type_params) = &function.type_params {"),
+    ("taken: a class's decorator is recorded before the call it is taken of too", FACTS, "            self.called_as_a_decorator(&decorator.expression);\n            self.visit_decorator(decorator);\n        }\n        if let Some(type_params) = &class.type_params {", "            self.visit_decorator(decorator);\n            self.called_as_a_decorator(&decorator.expression);\n        }\n        if let Some(type_params) = &class.type_params {"),
+    ("taken: what a call returns is a function's own name, which no `*` import gives", FACTS, "            in_a_function: true,", "            in_a_function: false,"),
+    ("held: a call that may be of a function that imports by name gives the module in doubt", IMPORTS, "            Some(why) => Held::Perhaps(import, why.to_owned()),", "            Some(_) => return None,"),
+    ("held: such a call is read as `import_module` reads what it is given", IMPORTS, "            returned(&call.as_import_module, true, Some(why)),", "            None,"),
+    ("held: and as `__import__` reads it", IMPORTS, "            returned(&call.as_import, false, Some(why)),", "            None,"),
+    ("held: the doubt is a way that is doubted", WAYS, "                        ways.add(to, Stand::DOUBTED, Some(&why.as_str().into()));", "                        ways.add(to, Stand::SURE, None);"),
+    ("held: a call that writes a module's name and not the rest gives what is not known", IMPORTS, "                return Some(Held::NotKnown(doubt.map_or(unwritten, str::to_owned)));", "                return None;"),
+    ("held: what is not known is said whatever is asked for", WAYS, "                    lacked: None,\n                    unread: true,\n                }),", "                    lacked: None,\n                    unread: false,\n                }),"),
+    ("held: a module that nobody knows is no doubt where nothing is taken of it", MEANT, "            None => (gap.unread && gap.part.is_some()).then(|| gap.why.to_string()),", "            None => gap.unread.then(|| gap.why.to_string()),"),
 ]
 
 

@@ -37124,21 +37124,6 @@
       {
        "line": 36,
        "col": 1,
-       "callee": "route",
-       "parts": [
-        "route"
-       ],
-       "text": "/",
-       "scope": "top",
-       "lookup": "name",
-       "bound": "local",
-       "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 36,
-       "col": 1,
        "callee": "route(\"/\").inner",
        "parts": [
         "route()",
@@ -37158,6 +37143,21 @@
         7
        ],
        "held_alone": true
+      },
+      {
+       "line": 36,
+       "col": 1,
+       "callee": "route",
+       "parts": [
+        "route"
+       ],
+       "text": "/",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
       },
       {
        "line": 40,
@@ -38017,21 +38017,6 @@
       {
        "line": 36,
        "col": 1,
-       "callee": "route",
-       "parts": [
-        "route"
-       ],
-       "text": "/",
-       "scope": "top",
-       "lookup": "name",
-       "bound": "local",
-       "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 36,
-       "col": 1,
        "callee": "route(\"/\").inner",
        "parts": [
         "route()",
@@ -38051,6 +38036,21 @@
         7
        ],
        "held_alone": true
+      },
+      {
+       "line": 36,
+       "col": 1,
+       "callee": "route",
+       "parts": [
+        "route"
+       ],
+       "text": "/",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
       },
       {
        "line": 40,
@@ -38910,21 +38910,6 @@
       {
        "line": 36,
        "col": 1,
-       "callee": "route",
-       "parts": [
-        "route"
-       ],
-       "text": "/",
-       "scope": "top",
-       "lookup": "name",
-       "bound": "local",
-       "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 36,
-       "col": 1,
        "callee": "route(\"/\").inner",
        "parts": [
         "route()",
@@ -38944,6 +38929,21 @@
         7
        ],
        "held_alone": true
+      },
+      {
+       "line": 36,
+       "col": 1,
+       "callee": "route",
+       "parts": [
+        "route"
+       ],
+       "text": "/",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
       },
       {
        "line": 40,
@@ -39803,21 +39803,6 @@
       {
        "line": 36,
        "col": 1,
-       "callee": "route",
-       "parts": [
-        "route"
-       ],
-       "text": "/",
-       "scope": "top",
-       "lookup": "name",
-       "bound": "local",
-       "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 36,
-       "col": 1,
        "callee": "route(\"/\").inner",
        "parts": [
         "route()",
@@ -39837,6 +39822,21 @@
         7
        ],
        "held_alone": true
+      },
+      {
+       "line": 36,
+       "col": 1,
+       "callee": "route",
+       "parts": [
+        "route"
+       ],
+       "text": "/",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
       },
       {
        "line": 40,
@@ -223084,8 +223084,8 @@
   },
   {
    "file": "taken_of_a_call.py",
-   "bytes": 787,
-   "sha256": "b87a4418065a03b924a080f6282e6ff01fdece82fd26cec79477b49ea01e8b28",
+   "bytes": 891,
+   "sha256": "4b7e4c7d1d323bafd5e42e91dd63eaa9fba1cab7f152f650b5f2afc7d1f615e0",
    "answers": {
     "3.12": {
      "imports": [
@@ -223151,6 +223151,52 @@
        "base_names": [
         null
        ]
+      },
+      {
+       "line": 36,
+       "name": "same",
+       "qualname": "same",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 36,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "function",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 42,
+       "name": "Cached",
+       "qualname": "Cached",
+       "in_class": false,
+       "decorators": [
+        "same",
+        "__import__(\"functools\").cache"
+       ],
+       "decorator_names": [
+        {
+         "line": 40,
+         "col": 1,
+         "parts": [
+          "same"
+         ]
+        },
+        null
+       ],
+       "first_line": 40,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
       }
      ],
      "type_aliases": [],
@@ -223513,23 +223559,6 @@
       {
        "line": 19,
        "col": 1,
-       "callee": "__import__",
-       "parts": [
-        "__import__"
-       ],
-       "text": "functools",
-       "as_import": "functools",
-       "as_import_module": "functools",
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "__import__",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 19,
-       "col": 1,
        "callee": "__import__(\"functools\").cache",
        "parts": [
         "__import__()",
@@ -223549,6 +223578,23 @@
         18
        ],
        "held_alone": true
+      },
+      {
+       "line": 19,
+       "col": 1,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": "functools",
+       "as_import": "functools",
+       "as_import_module": "functools",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
       },
       {
        "line": 21,
@@ -223679,6 +223725,62 @@
        "imports": [
         0
        ]
+      },
+      {
+       "line": 40,
+       "col": 1,
+       "callee": "same",
+       "parts": [
+        "same"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 1,
+       "callee": "__import__(\"functools\").cache",
+       "parts": [
+        "__import__()",
+        "cache"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        28
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 41,
+       "col": 1,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": "functools",
+       "as_import": "functools",
+       "as_import_module": "functools",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
       }
      ],
      "references": [
@@ -224192,6 +224294,70 @@
        "imports": [
         0
        ]
+      },
+      {
+       "line": 37,
+       "col": 11,
+       "name": "function",
+       "parts": [
+        "function"
+       ],
+       "scope": "top/same",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 40,
+       "col": 1,
+       "name": "same",
+       "parts": [
+        "same"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 1,
+       "name": "__import__(\"functools\").cache",
+       "parts": [
+        "__import__()",
+        "cache"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        28
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 41,
+       "col": 1,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
       }
      ],
      "handlers": [
@@ -224239,6 +224405,14 @@
       "symbols": [
        {
         "name": "Based",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Cached",
         "flags": [
          "assigned",
          "local",
@@ -224301,6 +224475,15 @@
         ]
        },
        {
+        "name": "same",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "taken",
         "flags": [
          "assigned",
@@ -224353,6 +224536,29 @@
           ]
          }
         ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "same",
+        "line": 36,
+        "symbols": [
+         {
+          "name": "function",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Cached",
+        "line": 42,
+        "symbols": [],
         "children": []
        }
       ]
@@ -224429,6 +224635,52 @@
        "base_names": [
         null
        ]
+      },
+      {
+       "line": 36,
+       "name": "same",
+       "qualname": "same",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 36,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "function",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 42,
+       "name": "Cached",
+       "qualname": "Cached",
+       "in_class": false,
+       "decorators": [
+        "same",
+        "__import__(\"functools\").cache"
+       ],
+       "decorator_names": [
+        {
+         "line": 40,
+         "col": 1,
+         "parts": [
+          "same"
+         ]
+        },
+        null
+       ],
+       "first_line": 40,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
       }
      ],
      "type_aliases": [],
@@ -224791,23 +225043,6 @@
       {
        "line": 19,
        "col": 1,
-       "callee": "__import__",
-       "parts": [
-        "__import__"
-       ],
-       "text": "functools",
-       "as_import": "functools",
-       "as_import_module": "functools",
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "__import__",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 19,
-       "col": 1,
        "callee": "__import__(\"functools\").cache",
        "parts": [
         "__import__()",
@@ -224827,6 +225062,23 @@
         18
        ],
        "held_alone": true
+      },
+      {
+       "line": 19,
+       "col": 1,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": "functools",
+       "as_import": "functools",
+       "as_import_module": "functools",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
       },
       {
        "line": 21,
@@ -224957,6 +225209,62 @@
        "imports": [
         0
        ]
+      },
+      {
+       "line": 40,
+       "col": 1,
+       "callee": "same",
+       "parts": [
+        "same"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 1,
+       "callee": "__import__(\"functools\").cache",
+       "parts": [
+        "__import__()",
+        "cache"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        28
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 41,
+       "col": 1,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": "functools",
+       "as_import": "functools",
+       "as_import_module": "functools",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
       }
      ],
      "references": [
@@ -225470,6 +225778,70 @@
        "imports": [
         0
        ]
+      },
+      {
+       "line": 37,
+       "col": 11,
+       "name": "function",
+       "parts": [
+        "function"
+       ],
+       "scope": "top/same",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 40,
+       "col": 1,
+       "name": "same",
+       "parts": [
+        "same"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 1,
+       "name": "__import__(\"functools\").cache",
+       "parts": [
+        "__import__()",
+        "cache"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        28
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 41,
+       "col": 1,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
       }
      ],
      "handlers": [
@@ -225517,6 +225889,14 @@
       "symbols": [
        {
         "name": "Based",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Cached",
         "flags": [
          "assigned",
          "local",
@@ -225579,6 +225959,15 @@
         ]
        },
        {
+        "name": "same",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "taken",
         "flags": [
          "assigned",
@@ -225631,6 +226020,29 @@
           ]
          }
         ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "same",
+        "line": 36,
+        "symbols": [
+         {
+          "name": "function",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Cached",
+        "line": 42,
+        "symbols": [],
         "children": []
        }
       ]
@@ -225707,6 +226119,52 @@
        "base_names": [
         null
        ]
+      },
+      {
+       "line": 36,
+       "name": "same",
+       "qualname": "same",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 36,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "function",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 42,
+       "name": "Cached",
+       "qualname": "Cached",
+       "in_class": false,
+       "decorators": [
+        "same",
+        "__import__(\"functools\").cache"
+       ],
+       "decorator_names": [
+        {
+         "line": 40,
+         "col": 1,
+         "parts": [
+          "same"
+         ]
+        },
+        null
+       ],
+       "first_line": 40,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
       }
      ],
      "type_aliases": [],
@@ -226069,23 +226527,6 @@
       {
        "line": 19,
        "col": 1,
-       "callee": "__import__",
-       "parts": [
-        "__import__"
-       ],
-       "text": "functools",
-       "as_import": "functools",
-       "as_import_module": "functools",
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "__import__",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 19,
-       "col": 1,
        "callee": "__import__(\"functools\").cache",
        "parts": [
         "__import__()",
@@ -226105,6 +226546,23 @@
         18
        ],
        "held_alone": true
+      },
+      {
+       "line": 19,
+       "col": 1,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": "functools",
+       "as_import": "functools",
+       "as_import_module": "functools",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
       },
       {
        "line": 21,
@@ -226235,6 +226693,62 @@
        "imports": [
         0
        ]
+      },
+      {
+       "line": 40,
+       "col": 1,
+       "callee": "same",
+       "parts": [
+        "same"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 1,
+       "callee": "__import__(\"functools\").cache",
+       "parts": [
+        "__import__()",
+        "cache"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        28
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 41,
+       "col": 1,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": "functools",
+       "as_import": "functools",
+       "as_import_module": "functools",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
       }
      ],
      "references": [
@@ -226748,6 +227262,70 @@
        "imports": [
         0
        ]
+      },
+      {
+       "line": 37,
+       "col": 11,
+       "name": "function",
+       "parts": [
+        "function"
+       ],
+       "scope": "top/same",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 40,
+       "col": 1,
+       "name": "same",
+       "parts": [
+        "same"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 1,
+       "name": "__import__(\"functools\").cache",
+       "parts": [
+        "__import__()",
+        "cache"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        28
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 41,
+       "col": 1,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
       }
      ],
      "handlers": [
@@ -226795,6 +227373,14 @@
       "symbols": [
        {
         "name": "Based",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Cached",
         "flags": [
          "assigned",
          "local",
@@ -226857,6 +227443,15 @@
         ]
        },
        {
+        "name": "same",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "taken",
         "flags": [
          "assigned",
@@ -226909,6 +227504,29 @@
           ]
          }
         ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "same",
+        "line": 36,
+        "symbols": [
+         {
+          "name": "function",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Cached",
+        "line": 42,
+        "symbols": [],
         "children": []
        }
       ]
@@ -226985,6 +227603,52 @@
        "base_names": [
         null
        ]
+      },
+      {
+       "line": 36,
+       "name": "same",
+       "qualname": "same",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 36,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "function",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 42,
+       "name": "Cached",
+       "qualname": "Cached",
+       "in_class": false,
+       "decorators": [
+        "same",
+        "__import__(\"functools\").cache"
+       ],
+       "decorator_names": [
+        {
+         "line": 40,
+         "col": 1,
+         "parts": [
+          "same"
+         ]
+        },
+        null
+       ],
+       "first_line": 40,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
       }
      ],
      "type_aliases": [],
@@ -227347,23 +228011,6 @@
       {
        "line": 19,
        "col": 1,
-       "callee": "__import__",
-       "parts": [
-        "__import__"
-       ],
-       "text": "functools",
-       "as_import": "functools",
-       "as_import_module": "functools",
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "__import__",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 19,
-       "col": 1,
        "callee": "__import__(\"functools\").cache",
        "parts": [
         "__import__()",
@@ -227383,6 +228030,23 @@
         18
        ],
        "held_alone": true
+      },
+      {
+       "line": 19,
+       "col": 1,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": "functools",
+       "as_import": "functools",
+       "as_import_module": "functools",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
       },
       {
        "line": 21,
@@ -227513,6 +228177,62 @@
        "imports": [
         0
        ]
+      },
+      {
+       "line": 40,
+       "col": 1,
+       "callee": "same",
+       "parts": [
+        "same"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 1,
+       "callee": "__import__(\"functools\").cache",
+       "parts": [
+        "__import__()",
+        "cache"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        28
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 41,
+       "col": 1,
+       "callee": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "text": "functools",
+       "as_import": "functools",
+       "as_import_module": "functools",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
       }
      ],
      "references": [
@@ -228026,6 +228746,70 @@
        "imports": [
         0
        ]
+      },
+      {
+       "line": 37,
+       "col": 11,
+       "name": "function",
+       "parts": [
+        "function"
+       ],
+       "scope": "top/same",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 40,
+       "col": 1,
+       "name": "same",
+       "parts": [
+        "same"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 1,
+       "name": "__import__(\"functools\").cache",
+       "parts": [
+        "__import__()",
+        "cache"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "opaque": true,
+       "value": true,
+       "held": [
+        28
+       ],
+       "held_alone": true
+      },
+      {
+       "line": 41,
+       "col": 1,
+       "name": "__import__",
+       "parts": [
+        "__import__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "__import__",
+       "declined": null,
+       "imports": []
       }
      ],
      "handlers": [
@@ -228073,6 +228857,14 @@
       "symbols": [
        {
         "name": "Based",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Cached",
         "flags": [
          "assigned",
          "local",
@@ -228135,6 +228927,15 @@
         ]
        },
        {
+        "name": "same",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "taken",
         "flags": [
          "assigned",
@@ -228187,6 +228988,29 @@
           ]
          }
         ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "same",
+        "line": 36,
+        "symbols": [
+         {
+          "name": "function",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Cached",
+        "line": 42,
+        "symbols": [],
         "children": []
        }
       ]

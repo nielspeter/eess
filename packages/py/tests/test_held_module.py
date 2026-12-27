@@ -39,7 +39,29 @@ FOLLOWED.update({
     "taken of the call, given a name, and called": ("import importlib\n\nf = importlib.import_module('m').fetch\nf('X')\n", 4),
     "taken of `__import__` of a dotted name": ("__import__('os.path').getenv('X')\n", 1),
     "taken of the call in a function": ("import importlib\n\n\ndef f() -> None:\n    importlib.import_module('m').fetch('X')\n", 5),
+    # A decorator that is a name alone is called with what it decorates (the review of pull request #473, B1).
+    "a decorator taken of the call, with no call of its own": ("import importlib\n\n\n@importlib.import_module('m').fetch\ndef f() -> None: ...\n", 4),
+    "such a decorator of a class, the second of two": ("def same(x: object) -> object:\n    return x\n\n\n@same\n@__import__('os').getenv\nclass K: ...\n", 6),
+    "taken of the call beside a `*` import of a module that is read": ("from holder import *\n\n__import__('os').getenv('X')\n", 3),
 })
+# A `*` import that is not read through may bind the function's name: what is taken of the call, and a name that is given it, is
+# the module in doubt, said as a call of a builtin is in such a file (the review of pull request #473, B2). The line of the cause.
+STARS = ["from os import *", "from ghost_xyz import *", "from puts_together import *"]
+PAST_A_STAR = {
+    "taken of `__import__`": ("{star}\n\n__import__('os').getenv('X')\n", 3, "a `*` import may bind `__import__`"),
+    "a name given `__import__`": ("{star}\n\nk = __import__('os')\nk.getenv('X')\n", 4, "what `k.getenv()` calls is not known"),
+    "the builtin itself, as before": ("{star}\n\nopen('f')\n", 3, "a `*` import may bind `open`"),
+}
+# The call writes a module's name out, and not all that Python reads the module from: what is taken of what it returns, or of a
+# name that is given it, is not known, as the import is not to the rules of imports (ADR-026 clause 3; the same review, S1).
+UNWRITTEN = {
+    "taken of a relative name whose package is no text": ("import importlib\n\nimportlib.import_module('.m', __package__).fetch('X')\n", 3),
+    "a name given that": ("import importlib\n\nk = importlib.import_module('.m', __package__)\nk.fetch('X')\n", 4),
+    "a fromlist of an empty name": ("__import__('os.path', fromlist=['']).join('a', 'b')\n", 1),
+    "a fromlist of a star": ("__import__('os.path', fromlist=['*']).join('a', 'b')\n", 1),
+    "a fromlist held in a variable": ("fl = ['x']\n__import__('os.path', fromlist=fl).join('a', 'b')\n", 2),
+    "a name given a call with such a fromlist": ("fl = ['x']\nk = __import__('os.path', fromlist=fl)\nk.join('a', 'b')\n", 3),
+}
 # The same, written as the statement: the name given a call's value and bound by an import, in both orders.
 AS_A_STATEMENT = ["k = len('x')\nimport m as k\n\nk.fetch('X')\n", "import m as k\n\nk = len('x')\nk.fetch('X')\n"]
 NOT_FOLLOWED = {
@@ -62,7 +84,8 @@ def library() -> None:
 
 
 def writes(folder: pathlib.Path, a: str, m: str = M) -> str:
-    for name, text in {"m.py": m, "holder.py": "import importlib\n\nk = importlib.import_module('m')\n", "a.py": a}.items():
+    files = {"m.py": m, "holder.py": "import importlib\n\nk = importlib.import_module('m')\n", "puts_together.py": "__all__ = ['a'] + ['b']\na = b = 1\n", "a.py": a}
+    for name, text in files.items():
         (folder / name).write_text(text, encoding="utf-8")
     return str(folder)
 
@@ -75,6 +98,42 @@ def test_a_name_given_what_a_call_that_imports_by_name_returns_is_the_module(tmp
         rule.check()
     found = rule.violations()
     assert [each.line for each in found] == [line] and "calls `os.getenv`, which the rule forbids" in found[0].message, found
+
+
+@pytest.mark.parametrize("star", STARS)
+@pytest.mark.parametrize("form", PAST_A_STAR)
+def test_past_a_star_import_that_is_not_read_through_the_module_is_in_doubt(tmp_path: pathlib.Path, form: str, star: str) -> None:
+    text, line, says = PAST_A_STAR[form]
+    name = "open" if "open" in text else "os.getenv"
+    rule = calls(project(writes(tmp_path, text.format(star=star)))).that().reside_in("a.py").should().not_call(name)
+    with pytest.raises(ArchRuleError):
+        rule.check()
+    found = [each for each in rule.violations() if each.line == line]
+    assert found and all(each.data["bypassFilters"] for each in found) and any(says in each.message for each in found), found
+
+
+def test_past_such_a_star_import_another_name_than_the_one_asked_for_is_nothing(tmp_path: pathlib.Path) -> None:
+    """The doubt is said where what is asked for is what would be taken of the module, and nowhere else."""
+    root = writes(tmp_path, "from ghost_xyz import *\n\n__import__('json').dumps('X')\n")
+    assert calls(project(root)).that().reside_in("a.py").should().not_call("os.getenv").violations() == []
+
+
+@pytest.mark.parametrize("form", UNWRITTEN)
+def test_what_is_taken_of_a_call_that_does_not_write_the_rest_is_not_known(tmp_path: pathlib.Path, form: str) -> None:
+    text, line = UNWRITTEN[form]
+    asked = (calls(project(writes(tmp_path, text))).that().reside_in("a.py").should().not_call("os.getenv"),
+             references(project(writes(tmp_path, text))).that().reside_in("a.py").should().not_read("os.environ"))
+    for rule in asked:
+        with pytest.raises(ArchRuleError):
+            rule.check()
+        found = [each for each in rule.violations() if each.line == line]
+        assert found and all(each.data["bypassFilters"] and "what Python reads that name from, or takes of it, is not" in each.message for each in found), found
+
+
+def test_a_name_given_such_a_call_is_a_module_and_read_alone_it_is_nothing(tmp_path: pathlib.Path) -> None:
+    """Which module it is is not known, and that it is one is: a read of the name with nothing taken of it is no doubt."""
+    root = writes(tmp_path, "import importlib\n\nk = importlib.import_module('.m', __package__)\nprint(k)\n")
+    assert references(project(root)).that().reside_in("a.py").should().not_read("os.environ").violations() == []
 
 
 def test_a_read_of_such_a_name_is_the_modules_too(tmp_path: pathlib.Path) -> None:
@@ -121,8 +180,8 @@ def test_names_that_turn_on_each_other_are_not_followed_and_nothing_breaks(tmp_p
 
 
 def test_a_decorator_and_a_handlers_type_taken_of_a_call_are_no_name_still(tmp_path: pathlib.Path) -> None:
-    """Of a decorator and of what a handler catches a rule says that such an expression is no name, as before: a cause, never a
-    pass. Only calls and reads have the name (bug 1012)."""
+    """Of a decorator that a rule filters by and of what a handler catches a rule says that such an expression is no name, as
+    before: a cause, never a pass. Only calls and reads have the name (bug 1012); the call that Python makes of a decorator is one."""
     text = "@__import__('functools').cache\ndef kept() -> int:\n    return 1\n\n\ntry:\n    kept()\nexcept __import__('json').JSONDecodeError:\n    pass\n"
     root = project(writes(tmp_path, text))
     decorated = functions(root).that().reside_in("a.py").have_decorator("functools.cache").should().expect_empty()

@@ -2050,10 +2050,12 @@ class Project:
     def held(self, calls, name: str, facts: dict, file: str, own) -> list:
         """The import that each call makes whose value a name is given and that imports a module by a name written out, as the row
         of the statement that binds the name to the same: `import m as name` for `importlib.import_module("m")` and for
-        `__import__("m")` with a `fromlist`, which return the module; `import a.b` for `__import__("a.b")`, which returns `a`. A
-        call that is not for certain such a function, asked as `by_name` asks it, or that does not write out all that Python reads
-        the module from, makes none: what it returns is what a call gives. One asked while it is being asked makes none either
-        (bug 1009)."""
+        `__import__("m")` with a `fromlist`, which return the module; `import a.b` for `__import__("a.b")`, which returns `a`
+        (bug 1009). Which function the call is of is asked as `by_name` asks it. Where that is not known (a `*` import may bind
+        `__import__`), the row says why (`doubt`), once for each of the two ways such a function reads what it is given: the name is
+        the module in doubt. Where the call does not write out all that Python reads the module from, a row says that what it
+        returns is not known (`not_known`), as the import is not to the rules of imports. A call that is none of those functions,
+        or writes no name, makes none: what it returns is what a call gives. One asked while it is being asked makes none either."""
         rows = []
         for at in calls:
             call, key = facts["calls"][at], (file, at)
@@ -2065,16 +2067,21 @@ class Project:
             try:
                 module = self.asks(read, file, own, ["importlib.import_module"], False)[0] is True
                 other = not module and self.asks(read, file, own, sorted(IMPORTS_BY_NAME - {"importlib.import_module"}), False)[0] is True
+                # Which of them it would be is not known either: each reads what it is given in its own way.
+                doubt = None if module or other else self.asks(read, file, own, sorted(IMPORTS_BY_NAME), False)[0]
             finally:
                 self.holding.discard(key)
-            named = call.get("as_import_module" if module else "as_import") if module or other else None
-            if not isinstance(named, (str, dict)) or module and isinstance(named, dict):
-                continue
-            to, itself = (named["module"], True) if isinstance(named, dict) else (named, module)
-            rows.append({"line": call["line"], "kind": "import", "module": to, "level": 0, "name": None, "asname": name if itself else None,
-                         "lazy": False, "eager": True, "type_checking": False, "try_import_error": False, "function": False,
-                         # Asked of by its name, as the call that it is.
-                         "call": f'{as_called(read)}("{to}")'})
+            for itself in ([module] if module or other else [True, False] if isinstance(doubt, str) else []):
+                named, why = call.get("as_import_module" if itself else "as_import"), doubt if isinstance(doubt, str) else None
+                if named is False:
+                    rows.append({"not_known": why or f"what `{as_called(read)}` imports, which it comes from, is not known: {UNWRITTEN}; write an import statement"})
+                if not isinstance(named, (str, dict)) or itself and isinstance(named, dict):
+                    continue
+                to, as_itself = (named["module"], True) if isinstance(named, dict) else (named, itself)
+                rows.append({"line": call["line"], "kind": "import", "module": to, "level": 0, "name": None, "asname": name if as_itself else None,
+                             "lazy": False, "eager": True, "type_checking": False, "try_import_error": False, "function": False,
+                             # Asked of by its name, as the call that it is.
+                             "call": f'{as_called(read)}("{to}")', **({"doubt": why} if why else {})})
         return rows
 
     def may_import(self, read: dict, facts: dict, file: str, own) -> bool:
@@ -2525,8 +2532,9 @@ class Project:
         here. It is the project's own where a file of the project is that module once its folder is given as one modules are imported
         from, and where the project has the package that would hold it. Of anyone else's nothing is said: what that hands on is
         followed nowhere, installed or not."""
-        # A module of the project that is found and not read (bug 1000).
-        whys = {gap.why for gap in gaps if gap.unread}
+        # A module of the project that is found and not read (bug 1000), or one that a call imports and does not write out: what is
+        # taken of it, and never the module itself.
+        whys = {gap.why for gap in gaps if gap.unread and gap.last}
         for module, (why, where_borne) in {(gap.module, gap.lacked) for gap in gaps if gap.lacked}:
             path, folder = self.bears(module) or (None, None)
             if folder and not where_borne:
@@ -4994,7 +5002,8 @@ print("\n" + repr({"calls": sorted((at, sorted(names)) for at, names in calls.it
 
 def ends_of(path: str, calls: bool) -> dict:
     """Where each call of a file ends, or each read of a dotted name and of what is taken of a call, by where it starts: the one
-    around first, as the facts have them."""
+    around first, as the facts have them. A decorator that is a name alone is a call too, of the name with what it decorates:
+    Python makes it over the decorator, on each Python that eess-py reads."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         tree = ast.parse(pathlib.Path(path).read_bytes())
@@ -5003,14 +5012,15 @@ def ends_of(path: str, calls: bool) -> dict:
     def dotted(expr) -> bool:
         return isinstance(expr, ast.Name) or isinstance(expr, ast.Attribute) and dotted(expr.value)
 
+    decorators = {id(each) for node in ast.walk(tree) for each in getattr(node, "decorator_list", ())}
     for node in ast.walk(tree):
         chain = node
         while isinstance(chain, ast.Attribute):
             chain = chain.value
-        # A read is the whole of its chain, never a part of it.
-        read = (isinstance(node, (ast.Name, ast.Attribute)) and isinstance(node.ctx, ast.Load) and id(node) not in within and
-                (isinstance(chain, ast.Name) or isinstance(chain, ast.Call) and chain is not node and dotted(chain.func)))
-        if isinstance(node, ast.Call) if calls else read:
+        # A dotted name, or what is taken of a call of one. A read is the whole of its chain, never a part of it.
+        named = (isinstance(node, (ast.Name, ast.Attribute)) and isinstance(node.ctx, ast.Load) and
+                 (isinstance(chain, ast.Name) or isinstance(chain, ast.Call) and chain is not node and dotted(chain.func)))
+        if isinstance(node, ast.Call) or named and id(node) in decorators if calls else named and id(node) not in within:
             ends[node.lineno, node.col_offset].append((node.end_lineno, node.end_col_offset))
     return {at: sorted(each, reverse=True) for at, each in ends.items()}
 
@@ -5027,7 +5037,13 @@ def ran_as_named(python: str, fixture: pathlib.Path, runs: dict, environment: di
                                                                 "names": names})).strip().splitlines()[-1])
     project = Project(fixture, root, {"root": runs["root"]}, [str(pathlib.Path(path).relative_to(root)) for path in kept], [],
                       {"ignored": [], "others": []}, roots, resolved)
-    wrong, missed, counted = [], [], collections.Counter()
+    wrong, missed, counted, paired = [], [], collections.Counter(), set()
+
+    def unsaid(each: dict, read: dict, path: str, own) -> bool:
+        # What no name says, which a run cannot gainsay; but not what is the module that each call it is given imports (bug 1012).
+        held = [row for row in project.held(each.get("held", ()), each["parts"][0], read, path, own) if "doubt" not in row and "not_known" not in row]
+        return bool(each.get("opaque")) and not (each.get("held_alone") and held and len(held) == len(each["held"]))
+
     for kind, ran, done, whole in (("calls", dict(answer["calls"]), set(answer["made"]), False), ("references", dict(answer["reads"]), set(answer["seen"]), True)):
         for path, read in kept.items():
             own, _ = module_name(pathlib.Path(path), roots)
@@ -5036,14 +5052,12 @@ def ran_as_named(python: str, fixture: pathlib.Path, runs: dict, environment: di
             for each in read[kind]:
                 here = ends.get((each["line"], each["col"]), [])
                 same = [other for other in read[kind] if (other["line"], other["col"]) == (each["line"], each["col"])]
-                end = here[met[each["line"], each["col"]]] if len(here) == len(same) else None
+                if len(here) != len(same):
+                    # Each is paired with Python's own by both ends, or the recording stops: none is asked by where it starts alone.
+                    raise SystemExit(f"{path}:{each['line']}:{each['col']}: the facts have {len(same)} {kind} that start here, and Python's tree has {len(here)}")
+                at = (path, each["line"], each["col"], *here[met[each["line"], each["col"]]])
                 met[each["line"], each["col"]] += 1
-                if end is None:
-                    # A decorator's call has no place of its own in the source: asked as before, by where it starts.
-                    started = lambda where: where[:3] == (path, each["line"], each["col"])  # noqa: E731
-                    ran_here = {name for where, names in ran.items() if started(where) for name in names}
-                    ran, done = {**ran, (path, each["line"], each["col"]): ran_here}, done | ({(path, each["line"], each["col"])} if any(map(started, done)) else set())
-                at = (path, each["line"], each["col"], *end) if end else (path, each["line"], each["col"])
+                paired.add(at)
                 if not each["parts"]:
                     continue
                 for name in names:
@@ -5052,9 +5066,12 @@ def ran_as_named(python: str, fixture: pathlib.Path, runs: dict, environment: di
                     counted[kind] += truly
                     if truly and said is False:
                         missed.append(f"{pathlib.Path(path).name}:{each['line']} {'.'.join(each['parts'])} is {name}")
-                    elif said is True and at in done and not truly and not each.get("opaque") and pathlib.Path(path).stem not in runs["wider"]:
+                    elif said is True and at in done and not truly and not unsaid(each, read, path, own) and pathlib.Path(path).stem not in runs["wider"]:
                         wrong.append(f"{where} is not {name}, and it is found")
     counted["missed"] = len(missed)
+    # What Python called or read of what is asked for where the facts have nothing: it is compared with nothing, so it stops the recording.
+    wrong += [f"{pathlib.Path(at[0]).name}:{at[1]}:{at[2]} is {name}, and the facts have nothing that ends where it does"
+              for at, names in [*answer["calls"], *answer["reads"]] if at[0] in kept and at not in paired for name in names]
     wrong += [f"{each}, and it is not found" for each in sorted(set(missed) - set(runs["limits"]))]
     wrong += [f"{each}: a limit that is none" for each in runs["limits"] if each not in missed]
     if wrong:

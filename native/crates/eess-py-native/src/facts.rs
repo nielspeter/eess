@@ -606,7 +606,8 @@ fn call_index(
 }
 
 /// The same, of the calls that start at one place the one within, which is the last: the call that something is taken of
-/// in its own expression (`__import__("os")` in `__import__("os").system("ls")`).
+/// in its own expression (`__import__("os")` in `__import__("os").system("ls")`). The call that Python makes of a decorator
+/// written as a name alone is around the call it is taken of, and so recorded before it (`Collector::called_as_a_decorator`).
 fn last_call_index(called: &[(usize, usize)], first: usize) -> usize {
     let place = called.get(first);
     let same = called.get(first..).unwrap_or_default().iter();
@@ -847,8 +848,9 @@ impl Collector<'_> {
             .collect()
     }
 
-    /// The dotted name that `expr` is, where it is written. What is taken of a call is none here: of what a handler catches,
-    /// a class's base, a decorator and what makes a variable, a rule says that it is no name, which is no pass.
+    /// The dotted name that `expr` is, where it is written. What is taken of a call is none here: of a decorator and of what
+    /// a handler catches a rule says that it is no name, a cause; a class's base and what makes a variable are read as any
+    /// expression is, so the class is no enumeration and the variable no declaration of a type (a finding, bug 1059).
     fn name_at(&self, expr: &Expr) -> Option<NameAt> {
         let dotted = taken_of_a_call(expr).is_none();
         dotted_parts(expr).filter(|_| dotted).map(|parts| NameAt {
@@ -974,8 +976,10 @@ impl Collector<'_> {
         let at = self.facts.defs.len();
         self.facts.defs.push(def);
         for decorator in &function.decorator_list {
-            self.visit_decorator(decorator);
+            // Before what the decorator holds: of the calls that start at one place, the call that Python makes of it is the
+            // one around, which is the first (`@__import__("functools").cache`).
             self.called_as_a_decorator(&decorator.expression);
+            self.visit_decorator(decorator);
         }
         if let Some(type_params) = &function.type_params {
             self.visit_type_params(type_params);
@@ -1029,8 +1033,10 @@ impl Collector<'_> {
         let at = self.facts.defs.len();
         self.facts.defs.push(def);
         for decorator in &class.decorator_list {
-            self.visit_decorator(decorator);
+            // Before what the decorator holds: of the calls that start at one place, the call that Python makes of it is the
+            // one around, which is the first (`@__import__("functools").cache`).
             self.called_as_a_decorator(&decorator.expression);
+            self.visit_decorator(decorator);
         }
         if let Some(type_params) = &class.type_params {
             self.visit_type_params(type_params);
