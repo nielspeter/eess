@@ -748,10 +748,17 @@ impl PyRule {
         })
     }
 
-    /// What is said of a stale declaration of `name`, after "this rule's".
+    /// What is said of a stale declaration of `name`, after "this rule's": of a rule whose conditions judge imports, that
+    /// no import of what it selects is of the name either.
     pub(crate) fn stale_said(&self, name: &str) -> String {
+        let imports = match self.targets().next() {
+            Some(_) => format!(
+                ", no step of it asks for it, and no import of the modules it selects is of a module `{name}` that nothing holds"
+            ),
+            None => ", and no step of it asks for it".to_owned(),
+        };
         format!(
-            ".{} is stale: no condition of the rule has `{name}` in {}(), and no step of it asks for it",
+            ".{} is stale: no condition of the rule has `{name}` in {}(){imports}",
             self.words.called("expectMissing", &[name]),
             self.words.step("modulesNamed")
         )
@@ -962,7 +969,7 @@ pub(crate) mod tests {
         assert_eq!(
             stale("app"),
             [
-                ".expectMissing('app') is stale: no condition of the rule has `app` in modulesNamed(), and no step of it asks for it"
+                ".expectMissing('app') is stale: no condition of the rule has `app` in modulesNamed(), no step of it asks for it, and no import of the modules it selects is of a module `app` that nothing holds"
             ]
         );
         assert!(

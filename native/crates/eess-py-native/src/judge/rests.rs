@@ -413,6 +413,23 @@ pub(super) fn looked(project: &Project, looked: Looked, subjects: &str, files: u
     }
 }
 
+/// How many imports the rule `named` passed because it declares their names missing, each name with its count: what such a
+/// pass rests on (plan 0686, task 92).
+pub(super) fn passed_as_declared(named: &str, passed: &BTreeMap<String, usize>) -> Option<Note> {
+    let imports: usize = passed.values().sum();
+    let each: Vec<String> = passed
+        .iter()
+        .map(|(name, count)| format!("`{name}` ({count})"))
+        .collect();
+    (imports > 0).then(|| {
+        Note::says(format!(
+            "`{named}` passed {imports} import{} of what it declares missing: {}",
+            if imports == 1 { "" } else { "s" },
+            listed(&each, ", ")
+        ))
+    })
+}
+
 /// Of how many of the variables examined the rule `named` asks no hint.
 pub(super) fn asked_no_hint(named: &str, none: usize, examined: usize) -> Option<Note> {
     (none > 0).then(|| {

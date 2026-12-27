@@ -4335,7 +4335,7 @@
        "file": "proj/src/app/importers/optional.py",
        "element": "app.importers.optional",
        "line": 2,
-       "message": "`import psycopg` imports `psycopg`, which the rule forbids: modules named 'psycopg'",
+       "message": "`import psycopg` imports `psycopg` (declared missing: nothing holds it), which the rule forbids: modules named 'psycopg'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -5481,7 +5481,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), no step of it asks for it, and no import of the modules it selects is of a module `psycopg` that nothing holds",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -5525,8 +5525,8 @@
      ]
     },
     "a declaration of no target, asked for its selection": {
-     "refusedFor": "select() cannot answer: a declaration of the rule is stale",
-     "path": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it"
+     "refusedFor": "select() cannot answer: a declaration of the rule names no target and no step",
+     "path": "expectMissing('psycopg')"
     },
     "two declarations of no target": {
      "examined": 1,
@@ -5540,7 +5540,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), no step of it asks for it, and no import of the modules it selects is of a module `psycopg` that nothing holds",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -5552,7 +5552,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('nothere') is stale: no condition of the rule has `nothere` in modulesNamed(), and no step of it asks for it",
+       "message": "this rule's .expectMissing('nothere') is stale: no condition of the rule has `nothere` in modulesNamed(), no step of it asks for it, and no import of the modules it selects is of a module `nothere` that nothing holds",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -5609,7 +5609,7 @@
        "file": "",
        "element": "modules that reside in '**' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), no step of it asks for it, and no import of the modules it selects is of a module `psycopg` that nothing holds",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -6153,18 +6153,6 @@
      "undecided": 0,
      "kernel": [],
      "findings": [
-      {
-       "rule": "modules that reside in 'src/app/importers/unresolved.py' should only import modules named 'app', 'gone'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/unresolved.py",
-       "element": "app.importers.unresolved",
-       "line": 1,
-       "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
-       "because": null,
-       "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
       {
        "rule": "modules that reside in 'src/app/importers/unresolved.py' should only import modules named 'app', 'gone'",
        "ruleId": null,
@@ -12873,7 +12861,7 @@
        "file": "proj/src/app/importers/optional.py",
        "element": "app.importers.optional",
        "line": 2,
-       "message": "`import psycopg` imports `psycopg`, which the rule forbids: modules named 'psycopg'",
+       "message": "`import psycopg` imports `psycopg` (declared missing: nothing holds it), which the rule forbids: modules named 'psycopg'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -14019,7 +14007,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), no step of it asks for it, and no import of the modules it selects is of a module `psycopg` that nothing holds",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -14063,8 +14051,8 @@
      ]
     },
     "a declaration of no target, asked for its selection": {
-     "refusedFor": "select() cannot answer: a declaration of the rule is stale",
-     "path": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it"
+     "refusedFor": "select() cannot answer: a declaration of the rule names no target and no step",
+     "path": "expectMissing('psycopg')"
     },
     "two declarations of no target": {
      "examined": 1,
@@ -14078,7 +14066,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), no step of it asks for it, and no import of the modules it selects is of a module `psycopg` that nothing holds",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -14090,7 +14078,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('nothere') is stale: no condition of the rule has `nothere` in modulesNamed(), and no step of it asks for it",
+       "message": "this rule's .expectMissing('nothere') is stale: no condition of the rule has `nothere` in modulesNamed(), no step of it asks for it, and no import of the modules it selects is of a module `nothere` that nothing holds",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -14147,7 +14135,7 @@
        "file": "",
        "element": "modules that reside in '**' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), no step of it asks for it, and no import of the modules it selects is of a module `psycopg` that nothing holds",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -14691,18 +14679,6 @@
      "undecided": 0,
      "kernel": [],
      "findings": [
-      {
-       "rule": "modules that reside in 'src/app/importers/unresolved.py' should only import modules named 'app', 'gone'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/unresolved.py",
-       "element": "app.importers.unresolved",
-       "line": 1,
-       "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
-       "because": null,
-       "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
       {
        "rule": "modules that reside in 'src/app/importers/unresolved.py' should only import modules named 'app', 'gone'",
        "ruleId": null,
@@ -21421,7 +21397,7 @@
        "file": "proj/src/app/importers/optional.py",
        "element": "app.importers.optional",
        "line": 2,
-       "message": "`import psycopg` imports `psycopg`, which the rule forbids: modules named 'psycopg'",
+       "message": "`import psycopg` imports `psycopg` (declared missing: nothing holds it), which the rule forbids: modules named 'psycopg'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -22567,7 +22543,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), no step of it asks for it, and no import of the modules it selects is of a module `psycopg` that nothing holds",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -22611,8 +22587,8 @@
      ]
     },
     "a declaration of no target, asked for its selection": {
-     "refusedFor": "select() cannot answer: a declaration of the rule is stale",
-     "path": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it"
+     "refusedFor": "select() cannot answer: a declaration of the rule names no target and no step",
+     "path": "expectMissing('psycopg')"
     },
     "two declarations of no target": {
      "examined": 1,
@@ -22626,7 +22602,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), no step of it asks for it, and no import of the modules it selects is of a module `psycopg` that nothing holds",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -22638,7 +22614,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('nothere') is stale: no condition of the rule has `nothere` in modulesNamed(), and no step of it asks for it",
+       "message": "this rule's .expectMissing('nothere') is stale: no condition of the rule has `nothere` in modulesNamed(), no step of it asks for it, and no import of the modules it selects is of a module `nothere` that nothing holds",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -22695,7 +22671,7 @@
        "file": "",
        "element": "modules that reside in '**' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), no step of it asks for it, and no import of the modules it selects is of a module `psycopg` that nothing holds",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -23239,18 +23215,6 @@
      "undecided": 0,
      "kernel": [],
      "findings": [
-      {
-       "rule": "modules that reside in 'src/app/importers/unresolved.py' should only import modules named 'app', 'gone'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/unresolved.py",
-       "element": "app.importers.unresolved",
-       "line": 1,
-       "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
-       "because": null,
-       "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
       {
        "rule": "modules that reside in 'src/app/importers/unresolved.py' should only import modules named 'app', 'gone'",
        "ruleId": null,
@@ -29977,7 +29941,7 @@
        "file": "proj/src/app/importers/optional.py",
        "element": "app.importers.optional",
        "line": 2,
-       "message": "`import psycopg` imports `psycopg`, which the rule forbids: modules named 'psycopg'",
+       "message": "`import psycopg` imports `psycopg` (declared missing: nothing holds it), which the rule forbids: modules named 'psycopg'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -31123,7 +31087,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), no step of it asks for it, and no import of the modules it selects is of a module `psycopg` that nothing holds",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -31167,8 +31131,8 @@
      ]
     },
     "a declaration of no target, asked for its selection": {
-     "refusedFor": "select() cannot answer: a declaration of the rule is stale",
-     "path": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it"
+     "refusedFor": "select() cannot answer: a declaration of the rule names no target and no step",
+     "path": "expectMissing('psycopg')"
     },
     "two declarations of no target": {
      "examined": 1,
@@ -31182,7 +31146,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), no step of it asks for it, and no import of the modules it selects is of a module `psycopg` that nothing holds",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -31194,7 +31158,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('nothere') is stale: no condition of the rule has `nothere` in modulesNamed(), and no step of it asks for it",
+       "message": "this rule's .expectMissing('nothere') is stale: no condition of the rule has `nothere` in modulesNamed(), no step of it asks for it, and no import of the modules it selects is of a module `nothere` that nothing holds",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -31251,7 +31215,7 @@
        "file": "",
        "element": "modules that reside in '**' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), no step of it asks for it, and no import of the modules it selects is of a module `psycopg` that nothing holds",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -31795,18 +31759,6 @@
      "undecided": 0,
      "kernel": [],
      "findings": [
-      {
-       "rule": "modules that reside in 'src/app/importers/unresolved.py' should only import modules named 'app', 'gone'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/unresolved.py",
-       "element": "app.importers.unresolved",
-       "line": 1,
-       "message": "what `import gone` imports is not known: `gone` is neither a module of the project nor installed in this environment",
-       "because": null,
-       "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
       {
        "rule": "modules that reside in 'src/app/importers/unresolved.py' should only import modules named 'app', 'gone'",
        "ruleId": null,

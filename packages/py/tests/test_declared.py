@@ -1,0 +1,175 @@
+"""`.expect_missing()` of an import that nothing holds (plan 0686, task 92, its second step; spike 1048's table). Only a name
+whose first part nothing holds can be declared. Declared, an import is settled by its name in three cells that pass, is a
+finding in five, and stays a cause under `not_import(files(…))` and `only_import(third_party())`, which would pass on
+elimination. A declaration that the project contradicts, that names what a package that is there gives, that has expired or
+that no import has is a finding of the rule itself, which nothing lowers, and settles nothing in the same run. Each through
+`rule.check()`."""
+
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import textwrap
+from collections.abc import Callable, Mapping
+
+import eess_binding
+import pytest
+
+from eess_py import ArchRuleError, ArchWarning, ModulesRule, files, modules, modules_named, project, stdlib, third_party
+from eess_py._runtime import Made, Project
+
+
+@pytest.fixture(scope="module", autouse=True)
+def library() -> None:
+    assert eess_binding.available, eess_binding.why
+
+
+Write = Callable[[Mapping[str, str]], Project]
+USER = "app/domain/user.py"
+APP = {"app/__init__.py": "", "app/domain/__init__.py": "", "app/secret/db.py": "", USER: "import MySQLdb\n"}
+
+
+@pytest.fixture
+def at(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> Write:
+    """Writes a project in a folder of its own, and stands in it."""
+    made = 0
+
+    def write(texts: Mapping[str, str]) -> Project:
+        nonlocal made
+        made += 1
+        folder = tmp_path / f"p{made}"
+        for name, text in texts.items():
+            (folder / name).parent.mkdir(parents=True, exist_ok=True)
+            (folder / name).write_text(text, encoding="utf-8")
+        monkeypatch.chdir(folder)
+        return project()
+
+    return write
+
+
+def domain(p: Project) -> ModulesRule | object:
+    return modules(p).that().reside_in("app/domain/**").should()
+
+
+NOT_KNOWN = "what `import MySQLdb` imports is not known"
+DECLARED = "`import MySQLdb` imports `MySQLdb` (declared missing: nothing holds it)"
+#: Each cell of the table: the condition, its targets, what the import is without the declaration, and with it. `None` is a pass.
+CELLS: list[tuple[str, str, Callable[[], tuple[Made, ...]], str | None, str | None]] = [
+    ("the name forbidden", "not_import", lambda: (modules_named("MySQLdb"),), "which the rule forbids", f"{DECLARED}, which the rule forbids"),
+    ("another name forbidden", "not_import", lambda: (modules_named("subprocess"),), None, None),
+    ("files forbidden", "not_import", lambda: (files("app/secret/**"),), NOT_KNOWN, NOT_KNOWN),
+    ("the standard library forbidden", "not_import", lambda: (stdlib(),), NOT_KNOWN, None),
+    ("third-party modules forbidden", "not_import", lambda: (third_party(),), NOT_KNOWN, f"{DECLARED}, which the rule forbids: third-party modules"),
+    ("the name allowed", "only_import", lambda: (modules_named("MySQLdb"),), NOT_KNOWN, None),
+    ("another name allowed", "only_import", lambda: (modules_named("os"),), NOT_KNOWN, f"{DECLARED}, which is none of what the rule allows"),
+    ("files allowed", "only_import", lambda: (files("app/**"),), NOT_KNOWN, f"{DECLARED}, which is none of what the rule allows"),
+    ("the standard library allowed", "only_import", lambda: (stdlib(),), NOT_KNOWN, f"{DECLARED}, which is none of what the rule allows"),
+    ("third-party modules allowed", "only_import", lambda: (third_party(),), NOT_KNOWN, NOT_KNOWN),
+    ("its name allowed beside third-party modules", "only_import", lambda: (third_party(), modules_named("MySQLdb")), NOT_KNOWN, None),
+    ("files forbidden beside another name", "not_import", lambda: (files("app/secret/**"), modules_named("subprocess")), NOT_KNOWN, NOT_KNOWN),
+]
+
+
+def of_the_import(rule: ModulesRule) -> list[str]:
+    """What the rule says of the import on the first line of the module, and no finding of the rule itself."""
+    return [each.message for each in rule.violations() if each.line == 1]
+
+
+@pytest.mark.parametrize(("condition", "targets", "undeclared", "declared"), [pytest.param(*cell[1:], id=cell[0]) for cell in CELLS])
+def test_a_cell_of_the_table(at: Write, condition: str, targets: Callable[[], tuple[Made, ...]], undeclared: str | None,
+                             declared: str | None) -> None:
+    p = at(APP)
+    rule: ModulesRule = getattr(domain(p), condition)(*targets())
+    for judged, says in ((rule, undeclared), (rule.expect_missing("MySQLdb"), declared)):
+        said = of_the_import(judged)
+        assert (said == []) if says is None else (len(said) == 1 and says in said[0]), said
+    # What stays a cause is lowered by nothing, declared or not; what is a finding by the declaration is one a rule may waive.
+    if declared == NOT_KNOWN:
+        with pytest.raises(ArchRuleError, match="No waiver applies to this"):
+            rule.expect_missing("MySQLdb").warn()
+
+
+#: A from-import of a declared module is judged by the module and by the submodule it names; so is the same by a fromlist.
+SUBMODULES: list[tuple[str, str, str, tuple[str, ...], str | None]] = [
+    ("the submodule forbidden", "from ghost import db\n", "not_import", ("ghost.db",), "which the rule forbids: modules named 'ghost.db'"),
+    ("the submodule forbidden, by a fromlist", 'found = __import__("ghost", fromlist=["db"])\n', "not_import", ("ghost.db",),
+     "which the rule forbids: modules named 'ghost.db'"),
+    ("another submodule forbidden", "from ghost import db\n", "not_import", ("ghost.core",), None),
+    ("the module allowed", "from ghost import db\n", "only_import", ("ghost",), None),
+    ("the submodule alone allowed", "from ghost import db\n", "only_import", ("ghost.db",), "imports is not known"),
+    ("another submodule allowed", "from ghost import db\n", "only_import", ("ghost.core",), "which is none of what the rule allows"),
+]
+
+
+@pytest.mark.parametrize(("written", "condition", "names", "says"), [pytest.param(*row[1:], id=row[0]) for row in SUBMODULES])
+def test_a_from_import_of_a_declared_module_is_judged_by_its_submodule_too(at: Write, written: str, condition: str,
+                                                                          names: tuple[str, ...], says: str | None) -> None:
+    rule: ModulesRule = getattr(domain(at({**APP, USER: written})), condition)(modules_named(*names)).expect_missing("ghost")
+    said = of_the_import(rule)
+    assert (said == []) if says is None else (len(said) == 1 and says in said[0]), said
+
+
+def not_subprocess(p: Project) -> ModulesRule:
+    rule: ModulesRule = getattr(domain(p), "not_import")(stdlib())
+    return rule
+
+
+#: A declaration that declares nothing: the module, the name declared, and what is said. What is there is `pytest`, which the
+#: Python that judges has installed: its path is read as `python -I` gives it (ADR-026), so no variable can put a folder on it.
+SPENT: list[tuple[str, str, str, str]] = [
+    ("stale", "import os\n", "MySQLdb",
+     '.expect_missing("MySQLdb") is stale: no condition of the rule has `MySQLdb` in modules_named(), no step of it asks for it, and no import of '
+     "the modules it selects is of a module `MySQLdb` that nothing holds"),
+    ("expired", "import pytest\n", "pytest", '.expect_missing("pytest") has expired: `pytest` is `'),
+    ("contradicted by a file of the project", "import db\n", "db",
+     '.expect_missing("db") declares a name that the project\'s `app/secret/db.py` bears: what the project holds is not missing'),
+    ("of what a package of the project lacks", "import app.schema_pb2\n", "app.schema_pb2",
+     '.expect_missing("app.schema_pb2") declares a name that the project\'s `app` bears: what the project holds is not missing'),
+    ("of what a package that is there gives", "import pytest.nothing_of_its\n", "pytest.nothing_of_its",
+     '.expect_missing("pytest.nothing_of_its") declares what cannot be missing: `pytest` is there, and what it gives as '
+     "`pytest.nothing_of_its` is not read"),
+]
+
+
+@pytest.mark.parametrize(("written", "name", "says"), [pytest.param(*row[1:], id=row[0]) for row in SPENT])
+def test_a_declaration_that_declares_nothing_is_a_finding_that_nothing_lowers_and_settles_nothing(at: Write, written: str, name: str,
+                                                                                                  says: str) -> None:
+    p = at({**APP, USER: written})
+    declared = not_subprocess(p).expect_missing(name)
+    undeclared = sorted(each.message for each in not_subprocess(p).violations())
+    for judge in (declared.check, declared.warn):
+        with pytest.raises(ArchRuleError) as failed:
+            judge()
+        of_itself = [each for each in failed.value.violations if each.line == 0]
+        assert [each.message.startswith(f"this rule's {says}") for each in of_itself] == [True], [each.message for each in of_itself]
+        assert (of_itself[0].suggestion or "").startswith("Remove the declaration.") and "No waiver applies to this" in (of_itself[0].suggestion or "")
+    # It settles nothing: what the rule says of the module is what it says without the declaration.
+    assert sorted(each.message for each in declared.violations() if each.line != 0) == undeclared
+    with pytest.warns(ArchWarning, match="Unused exclusion"):
+        kept = declared.excluding(of_itself[0].message).violations()
+    assert of_itself[0].message in [each.message for each in kept]
+
+
+def test_a_name_under_the_one_declared_is_declared_and_one_over_it_is_not(at: Write) -> None:
+    p = at({**APP, USER: "import MySQLdb.cursors\n"})
+    not_subprocess(p).expect_missing("MySQLdb").check()
+    not_subprocess(p).expect_missing("MySQLdb.cursors").check()
+    with pytest.raises(ArchRuleError, match="is stale"):
+        not_subprocess(at(APP)).expect_missing("MySQLdb.cursors").check()
+
+
+def test_a_pass_by_a_declaration_says_what_it_rests_on(at: Write) -> None:
+    at({**APP, USER: "import MySQLdb\nimport MySQLdb.cursors\nimport psycopg2\n"})
+    pathlib.Path("arch_rules.py").write_text(textwrap.dedent('''
+        from eess_py import modules, project, stdlib
+        RULES = [modules(project("app")).that().reside_in("domain/**").should().not_import(stdlib())
+                 .expect_missing("MySQLdb", "psycopg2").rule(id="domain/no-stdlib")]
+    '''), encoding="utf-8")
+    ran = subprocess.run([sys.executable, "-m", "eess", "check", "--format", "json", "arch_rules.py"], capture_output=True, text=True,
+                         env={**os.environ, "PYTHONPATH": ""})
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    notes = [note["text"] for note in json.loads(ran.stdout)["notes"]]
+    assert "`domain/no-stdlib` passed 3 imports of what it declares missing: `MySQLdb` (2), `psycopg2` (1)" in notes, notes

@@ -3,6 +3,7 @@
 //! [`crate::modules`]'s to say; here it is compared with what the rule names. What is not known is a cause
 //! where the condition needs to know it, never an import that passes.
 use std::borrow::Cow;
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::Arc;
@@ -14,8 +15,8 @@ use crate::defined::{Unchecked, declared_module, expired, found_of, no_module, p
 use crate::facts::{ByName, Call, Facts, Import, ImportContext, ImportKind, Reference};
 use crate::globs;
 use crate::modules::{
-    Asked, Borne, Dependency, INSTALL_OR_CORRECT, Module, Modules, Named, Place, Settled, Thing,
-    WhereBorne, folder_over,
+    Asked, Borne, Declarable, Dependency, INSTALL_OR_CORRECT, Module, Modules, Named, Place,
+    Settled, Thing, WhereBorne, folder_over,
 };
 use crate::names::{self, Meant, Names};
 use crate::project;
@@ -370,6 +371,17 @@ pub(crate) struct Condition<'r, 'p> {
     targets: Vec<Compared<'r>>,
     missing: &'r BTreeSet<&'r String>,
     modules: &'r Modules<'p>,
+    /// What it met of the names the rule declares missing, as it judged ([`Declared`]).
+    declared: RefCell<Declared>,
+}
+
+/// What an import condition met of the names its rule declares missing (plan 0686, task 92; spike 1048): which of them an
+/// import that nothing holds is of, where no such import is the declaration is stale; and how many imports each settled into
+/// a pass, which a run says beside its verdict.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Declared {
+    pub met: BTreeSet<String>,
+    pub passed: BTreeMap<String, usize>,
 }
 
 impl<'r, 'p> Condition<'r, 'p> {
@@ -385,7 +397,38 @@ impl<'r, 'p> Condition<'r, 'p> {
             targets: compared.collect::<Result<_, _>>()?,
             missing,
             modules,
+            declared: RefCell::default(),
         })
+    }
+
+    /// What it met of the names the rule declares missing, of the modules judged so far.
+    pub(crate) fn declared(&self) -> Declared {
+        self.declared.borrow().clone()
+    }
+
+    /// The name the rule declares missing that an import nothing holds is of, by its names (`m` and, of `from m import x`,
+    /// `m.x`): the import's module itself, or a package over it. It is met, whatever else holds.
+    fn declared_of(&self, names: &[String]) -> Option<&'r String> {
+        let module = names.first()?;
+        let over = |declared: &&&String| {
+            let under = module.strip_prefix(declared.as_str());
+            under.is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+        };
+        let declared = self.missing.iter().find(over).copied()?;
+        self.declared.borrow_mut().met.insert(declared.clone());
+        Some(declared)
+    }
+
+    /// [`Condition::declared_of`], where the declaration may settle the import: nothing holds the name's first part, no finder
+    /// may serve it, and nothing of the project's could bear it ([`Modules::declarable`], which is asked of the name, and so
+    /// answers for an import that is relative or declined as for any other). A declaration that is contradicted, or of a
+    /// name whose first part is found, settles nothing: the import is judged as if it were not there.
+    fn settled_by(&self, thing: &Thing) -> Option<&'r String> {
+        let Thing::Unplaced { names, .. } = thing else {
+            return None;
+        };
+        let declared = self.declared_of(names)?;
+        (self.modules.declarable(declared) == Declarable::Yes).then_some(declared)
     }
 
     /// What the condition says of the imports of the module `facts`, read at `file`.
@@ -429,6 +472,20 @@ impl<'r, 'p> Condition<'r, 'p> {
             .collect();
         answers.sort();
         answers.dedup();
+        // An import that passes because the rule declares its name missing is counted, for the run to say.
+        if let ([None], Some(declared)) = (
+            answers.as_slice(),
+            readings
+                .first()
+                .and_then(|named| self.settled_by(&named.module)),
+        ) {
+            *self
+                .declared
+                .borrow_mut()
+                .passed
+                .entry(declared.clone())
+                .or_default() += 1;
+        }
         let answered = match answers.as_slice() {
             [one] => one.clone()?,
             // Found wrong under each of them: whichever it is, it is said once.
@@ -618,13 +675,23 @@ impl<'r, 'p> Condition<'r, 'p> {
             (Thing::Perhaps { .. }, _) => Answer::No,
             (Thing::Unplaced { names, missing, .. }, Asks::Modules(asked)) => {
                 let first = names.first().map(String::as_str).unwrap_or_default();
+                // Asked first: an import of a declared name is met, whichever answer follows.
+                let declared = self.settled_by(thing).is_some();
                 if asked.holds(first) {
                     Answer::Yes
+                } else if declared {
+                    // Declared missing: it is what its names say, `m.x` of `from m import x` too (spike 1048, D2).
+                    Answer::of(names.iter().any(|name| asked.holds(name)))
                 } else if *missing && self.settles(target.target, first) == Settled::Yes {
                     Answer::No
                 } else {
                     Answer::Unknown
                 }
+            }
+            // Declared missing, it is no module of the standard library, which is known by name; and it is somebody else's,
+            // which is the direction that finds. Whether a file of the project is it stays not known (spike 1048, D3).
+            (Thing::Unplaced { .. }, Asks::Owner(owner)) if self.settled_by(thing).is_some() => {
+                Answer::of(*owner == ModuleOrigin::ThirdParty)
             }
             (Thing::Unplaced { .. }, _) => Answer::Unknown,
         }
@@ -671,6 +738,23 @@ impl<'r, 'p> Condition<'r, 'p> {
                 } else {
                     named
                 }
+            }
+            // Declared missing, it is what its name says: allowed where the rule allows the name, and none of the project's
+            // files nor of the standard library. Whether it is third-party stays not known: that would pass on elimination
+            // (spike 1048).
+            Thing::Unplaced { names, .. } if self.settled_by(thing).is_some() => {
+                some(&|asks| match (asks, names.first()) {
+                    (Asks::Modules(asked), Some(first)) if asked.holds(first) => Answer::Yes,
+                    (Asks::Modules(asked), Some(_))
+                        if names.iter().any(|name| asked.holds(name)) =>
+                    {
+                        Answer::Unknown
+                    }
+                    (Asks::Owner(ModuleOrigin::ThirdParty | ModuleOrigin::Project), _) => {
+                        Answer::Unknown
+                    }
+                    _ => Answer::No,
+                })
             }
             // An import that resolves to nothing is broken whatever it would name, so a name that is
             // allowed does not settle it, but for one the code handles the absence of.
@@ -733,11 +817,76 @@ impl<'r, 'p> Condition<'r, 'p> {
             }
             Thing::Perhaps { name, .. } => format!("`{name}`"),
             Thing::May { .. } => String::new(),
+            // What is found, or allowed, by a declaration says so: without it the import would be a cause.
             Thing::Unplaced { names, .. } => {
-                format!("`{}`", names.first().map_or("", String::as_str))
+                let name = names.first().map_or("", String::as_str);
+                match self.settled_by(thing) {
+                    Some(_) => format!("`{name}` (declared missing: nothing holds it)"),
+                    None => format!("`{name}`"),
+                }
             }
         }
     }
+}
+
+impl Declared {
+    /// Takes in what another condition, or another run, met.
+    pub(crate) fn merge(&mut self, other: Declared) {
+        self.met.extend(other.met);
+        for (name, passed) in other.passed {
+            *self.passed.entry(name).or_default() += passed;
+        }
+    }
+}
+
+/// What is wrong with a declaration that `name` is missing which no target and no step of the rule names, so that it rests on
+/// the imports of the modules judged: what is said of it after "this rule's", and what to do. It has expired where a run has a
+/// module of the name; it is stale where no import that nothing holds is of it (`met`, and `stale` says it); it is
+/// contradicted where the project's own folder bears the name; and it declares nothing where the name's first part is there
+/// (spike 1048, D1). None where it holds, or where what it rests on is not known: the import's own cause says that.
+pub(crate) fn declaration_fault(
+    name: &String,
+    (met, stale): (bool, String),
+    runs: &[&Modules<'_>],
+    words: &Words,
+) -> Option<(String, String)> {
+    let declared = words.called("expectMissing", &[name]);
+    let remove = "Remove the declaration.".to_owned();
+    let has = |run: &&Modules<'_>| match run.find_named(name) {
+        Found::NotFound | Found::Declined { .. } => None,
+        found => Some(resolved_to(&found, run)),
+    };
+    if let Some(what) = runs.iter().find_map(has) {
+        return Some((
+            format!(".{declared} has expired: `{name}` is {what}."),
+            remove,
+        ));
+    }
+    if !met {
+        return Some((stale, remove));
+    }
+    runs.iter().find_map(|run| match run.declarable(name) {
+        Declarable::Borne(bearer) => {
+            let fix = match &bearer.folder {
+                Some(folder) => {
+                    format!("{remove} If the import is of that file, {}.", on_its_path(folder, words))
+                }
+                None => remove.clone(),
+            };
+            let said = format!(
+                ".{declared} declares a name that the project's `{}` bears: what the project holds is not missing",
+                bearer.shown(run)
+            );
+            Some((said, fix))
+        }
+        Declarable::Held(first) => Some((
+            format!(
+                ".{declared} declares what cannot be missing: `{first}` is there, and what it gives as `{name}` is not read"
+            ),
+            remove.clone(),
+        )),
+        Declarable::Yes | Declarable::Open => None,
+    })
 }
 
 /// Why an import of one name under too many roots is not known.

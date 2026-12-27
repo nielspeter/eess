@@ -390,7 +390,9 @@ def test_what_cannot_be_judged_is_lowered_by_nothing(at: Write) -> None:
 
 #: A declaration that a name is missing which declares nothing: what its one finding says, and the rule.
 SPENT: list[tuple[str, str, Rule]] = [
-    ("stale, of an import rule", '.expect_missing("yaml") is stale: no condition of the rule has `yaml` in modules_named(), and no step of it asks for it',
+    ("stale, of an import rule",
+     '.expect_missing("yaml") is stale: no condition of the rule has `yaml` in modules_named(), no step of it asks for it, and no import of the '
+     "modules it selects is of a module `yaml` that nothing holds",
      lambda p: modules(p).that().reside_in("app/domain/**").should().not_import(modules_named("app.infra")).expect_missing("yaml")),
     ("expired", '.expect_missing("app.infra") has expired: `app.infra` is `app/infra/__init__.py`',
      lambda p: modules(p).that().reside_in("app/domain/**").should().not_import(modules_named("app.infra")).expect_missing("app.infra")),

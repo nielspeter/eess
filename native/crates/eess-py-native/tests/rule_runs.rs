@@ -581,6 +581,14 @@ fn is_expired(message: &str) -> bool {
     message.starts_with("this rule's .expectMissing(") && message.contains(" has expired: ")
 }
 
+/// Whether a finding is that no import of the modules the rule selects is of a name it declares missing: so of the runs together
+/// only where each says it alone, for the import may be of any run's files (plan 0686, task 92; spike 1048).
+fn is_stale_by_the_imports(message: &str) -> bool {
+    message.starts_with("this rule's .expectMissing(")
+        && message.contains(" is stale: ")
+        && message.contains(", and no import of the modules it selects is of a module ")
+}
+
 /// Where what the runs say of the rule's own names (`told`) is not what each that has a say says alone (`by_run`), combined by hand:
 /// a name that one run has nothing to say of is right; one that a run cannot say of is open, in that run's words; and of any other
 /// one thing is said, one run's. What to do about that may be more than one run's, and this law does not read it.
@@ -807,6 +815,8 @@ fn differs(
     // Run by run, in the request's order: what an earlier run said is said once (a multiset otherwise).
     let mut by_hand: Vec<String> = Vec::new();
     let mut of_the_rule: BTreeSet<String> = BTreeSet::new();
+    // A declaration that no import is of, and how many of the askings say so.
+    let mut stale: BTreeMap<String, usize> = BTreeMap::new();
     let (mut examined, mut undecided) = (0, 0);
     let mut examined_too = 0;
     for at in 0..runs.len() {
@@ -831,7 +841,9 @@ fn differs(
                     continue;
                 }
                 let seen = seen(finding, restricted, &original);
-                if file.is_empty() {
+                if file.is_empty() && is_stale_by_the_imports(message) {
+                    *stale.entry(seen).or_default() += 1;
+                } else if file.is_empty() {
                     of_the_rule.insert(seen);
                 } else if !by_hand[..before].contains(&seen) {
                     by_hand.push(seen);
@@ -847,6 +859,8 @@ fn differs(
             }
         }
     }
+    let everywhere = |said: &(String, usize)| said.1 == alone.len();
+    of_the_rule.extend(stale.into_iter().filter(everywhere).map(|(seen, _)| seen));
     if examined_too > 0 {
         match only_collected(&asked, fixture) {
             Ok(more) => {

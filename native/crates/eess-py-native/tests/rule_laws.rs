@@ -313,16 +313,22 @@ fn report(law: &str, asked: usize, broken: &[String]) {
     );
 }
 
-/// Two conditions in one rule find exactly what each finds alone, in whichever order they are written.
+/// Two conditions in one rule find exactly what each finds alone, in whichever order they are written. A declaration that a
+/// name is missing is the rule's, and no condition's: an import of the name is settled by it under every condition of the
+/// rule (plan 0686, task 92; spike 1048's table), so each condition is asked alone with what the rule of both declares.
 #[test]
 fn two_conditions_find_what_each_finds_alone_in_either_order() {
     let (mut asked, mut broken) = (0, Vec::new());
     for (context, a, b) in pairs() {
-        let apart: BTreeSet<Finding> = context
-            .findings(std::slice::from_ref(&a))
-            .union(&context.findings(std::slice::from_ref(&b)))
-            .cloned()
-            .collect();
+        let declared: BTreeSet<String> = a.missing.union(&b.missing).cloned().collect();
+        let alone = |condition: &Condition| {
+            let alone = Condition {
+                step: condition.step.clone(),
+                missing: declared.clone(),
+            };
+            context.findings(&[alone])
+        };
+        let apart: BTreeSet<Finding> = alone(&a).union(&alone(&b)).cloned().collect();
         for both in [[a.clone(), b.clone()], [b.clone(), a.clone()]] {
             asked += 1;
             let together = context.findings(&both);
