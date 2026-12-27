@@ -2535,7 +2535,8 @@ class Project:
         followed nowhere, installed or not."""
         # A module of the project that is found and not read (bug 1000), or one that a call imports and does not write out: what is
         # taken of it, and the module itself only where one of the names asked for is a module's own.
-        of_a_module = any(module == meant.plain(text) for text, module in zip(texts, self.modules_of_names(list(texts))))
+        asked = [meant.plain(text) for text in texts]
+        of_a_module = any(module == text for text, module in zip(asked, self.modules_of_names(asked)))
         whys = {gap.why for gap in gaps if gap.unread and (gap.last or of_a_module)}
         for module, (why, where_borne) in {(gap.module, gap.lacked) for gap in gaps if gap.lacked}:
             path, folder = self.bears(module) or (None, None)

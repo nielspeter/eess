@@ -2017,7 +2017,7 @@ ROWS = [
     ("held: a call that writes a module's name and not the rest gives what is not known", IMPORTS, "                return Some(Held::NotKnown(doubt.map_or(unwritten, str::to_owned)));", "                return None;"),
     ("held: what is not known is said whatever is asked for", WAYS, "                    lacked: None,\n                    unread: true,\n                }),", "                    lacked: None,\n                    unread: false,\n                }),"),
     ("held: a module that nobody knows is no doubt where nothing is taken of it", MEANT, "                (gap.unread && (gap.part.is_some() || of_a_module)).then(|| gap.why.to_string())", "                gap.unread.then(|| gap.why.to_string())"),
-    ("held: read alone it is the doubt where a module is asked for", MEANT, "        let of_a_module = named.into_iter().any(|(name, held)| plain(name) == held);", "        let of_a_module = false;"),
+    ("held: read alone it is the doubt where a module is asked for", MEANT, "        let of_a_module = asked.names.iter().any(is_a_module);", "        let of_a_module = false;"),
     ("held: `__import__` of a name with no dot returns that module whatever its `fromlist`", FACTS, "            Some(None) if !name.contains('.') => ByName::Of(name),", "            Some(None) if false => ByName::Of(name),"),
     ("held: of a name with dots it is not known which module the call returns", FACTS, "            Some(None) if !name.contains('.') => ByName::Of(name),", "            Some(None) => ByName::Of(name),"),
 ]

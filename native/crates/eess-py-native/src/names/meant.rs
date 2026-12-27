@@ -210,9 +210,10 @@ impl<'m, 'p> Meant<'m, 'p> {
 
     /// Why it may be anything: a module of the project's own that it is taken of is not found, or is found and not read.
     fn lacked(&self, asked: &Asked) -> Option<String> {
-        // Whether one of the names asked for is a module's own: then which module a name is is what is asked.
-        let named = asked.names.iter().zip(&asked.held);
-        let of_a_module = named.into_iter().any(|(name, held)| plain(name) == held);
+        // Whether one of the names asked for is a module's own: then which module a name is is what is asked. A name of
+        // `builtins` is the name alone.
+        let is_a_module = |name: &String| module_of_name(plain(name), self.modules) == plain(name);
+        let of_a_module = asked.names.iter().any(is_a_module);
         let gaps = self.names.gaps.iter().flat_map(|gaps| gaps.iter());
         let whys = gaps.filter_map(|gap| match &gap.lacked {
             Some(lacked) => why_its_own_is_lacked(self.modules, &gap.module, lacked),
