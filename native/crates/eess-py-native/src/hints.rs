@@ -6,6 +6,7 @@
 use ruff_python_ast::Expr;
 use ruff_python_parser::parse_expression;
 
+use crate::facts::taken_of_a_call;
 use crate::facts::{
     Def, DefKind, Facts, ImportKind, NameAt, Param, ParamKind, Reference, dotted_parts,
 };
@@ -126,6 +127,8 @@ pub(crate) fn is_any(annotation: &str, facts: &Facts) -> bool {
     };
     let name = match tree {
         Some(Expr::Name(name)) => name.id,
+        // What is taken of a call is no name of a type.
+        Some(dotted @ Expr::Attribute(_)) if taken_of_a_call(&dotted).is_some() => return false,
         Some(dotted @ Expr::Attribute(_)) => {
             return dotted_parts(&dotted)
                 .is_some_and(|parts| parts.last().is_some_and(|last| last == "Any"));

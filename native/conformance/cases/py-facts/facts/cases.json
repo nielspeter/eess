@@ -36942,14 +36942,7 @@
         "route(\"/\").inner"
        ],
        "decorator_names": [
-        {
-         "line": 36,
-         "col": 1,
-         "parts": [
-          "route()",
-          "inner"
-         ]
-        }
+        null
        ],
        "first_line": 36,
        "type_params": [],
@@ -37842,14 +37835,7 @@
         "route(\"/\").inner"
        ],
        "decorator_names": [
-        {
-         "line": 36,
-         "col": 1,
-         "parts": [
-          "route()",
-          "inner"
-         ]
-        }
+        null
        ],
        "first_line": 36,
        "type_params": [],
@@ -38742,14 +38728,7 @@
         "route(\"/\").inner"
        ],
        "decorator_names": [
-        {
-         "line": 36,
-         "col": 1,
-         "parts": [
-          "route()",
-          "inner"
-         ]
-        }
+        null
        ],
        "first_line": 36,
        "type_params": [],
@@ -39642,14 +39621,7 @@
         "route(\"/\").inner"
        ],
        "decorator_names": [
-        {
-         "line": 36,
-         "col": 1,
-         "parts": [
-          "route()",
-          "inner"
-         ]
-        }
+        null
        ],
        "first_line": 36,
        "type_params": [],
@@ -113241,14 +113213,7 @@
        "has_value": true,
        "in_class": true,
        "class": 8,
-       "made_by": {
-        "line": 38,
-        "col": 11,
-        "parts": [
-         "open()",
-         "read"
-        ]
-       },
+       "made_by": null,
        "annotated": false,
        "first": true
       },
@@ -113956,14 +113921,7 @@
        "has_value": true,
        "in_class": true,
        "class": 8,
-       "made_by": {
-        "line": 38,
-        "col": 11,
-        "parts": [
-         "open()",
-         "read"
-        ]
-       },
+       "made_by": null,
        "annotated": false,
        "first": true
       },
@@ -114671,14 +114629,7 @@
        "has_value": true,
        "in_class": true,
        "class": 8,
-       "made_by": {
-        "line": 38,
-        "col": 11,
-        "parts": [
-         "open()",
-         "read"
-        ]
-       },
+       "made_by": null,
        "annotated": false,
        "first": true
       },
@@ -115385,14 +115336,7 @@
        "has_value": true,
        "in_class": true,
        "class": 8,
-       "made_by": {
-        "line": 38,
-        "col": 11,
-        "parts": [
-         "open()",
-         "read"
-        ]
-       },
+       "made_by": null,
        "annotated": false,
        "first": true
       },
@@ -223182,14 +223126,7 @@
         "__import__(\"functools\").cache"
        ],
        "decorator_names": [
-        {
-         "line": 19,
-         "col": 1,
-         "parts": [
-          "__import__()",
-          "cache"
-         ]
-        }
+        null
        ],
        "first_line": 19,
        "type_params": [],
@@ -223212,14 +223149,7 @@
         "__import__(\"collections\").OrderedDict"
        ],
        "base_names": [
-        {
-         "line": 24,
-         "col": 12,
-         "parts": [
-          "__import__()",
-          "OrderedDict"
-         ]
-        }
+        null
        ]
       }
      ],
@@ -224272,14 +224202,7 @@
        "name": null,
        "star": false,
        "catches": [
-        {
-         "line": 30,
-         "col": 7,
-         "parts": [
-          "__import__()",
-          "JSONDecodeError"
-         ]
-        }
+        null
        ],
        "body": "pass",
        "within": null,
@@ -224481,14 +224404,7 @@
         "__import__(\"functools\").cache"
        ],
        "decorator_names": [
-        {
-         "line": 19,
-         "col": 1,
-         "parts": [
-          "__import__()",
-          "cache"
-         ]
-        }
+        null
        ],
        "first_line": 19,
        "type_params": [],
@@ -224511,14 +224427,7 @@
         "__import__(\"collections\").OrderedDict"
        ],
        "base_names": [
-        {
-         "line": 24,
-         "col": 12,
-         "parts": [
-          "__import__()",
-          "OrderedDict"
-         ]
-        }
+        null
        ]
       }
      ],
@@ -225571,14 +225480,7 @@
        "name": null,
        "star": false,
        "catches": [
-        {
-         "line": 30,
-         "col": 7,
-         "parts": [
-          "__import__()",
-          "JSONDecodeError"
-         ]
-        }
+        null
        ],
        "body": "pass",
        "within": null,
@@ -225780,14 +225682,7 @@
         "__import__(\"functools\").cache"
        ],
        "decorator_names": [
-        {
-         "line": 19,
-         "col": 1,
-         "parts": [
-          "__import__()",
-          "cache"
-         ]
-        }
+        null
        ],
        "first_line": 19,
        "type_params": [],
@@ -225810,14 +225705,7 @@
         "__import__(\"collections\").OrderedDict"
        ],
        "base_names": [
-        {
-         "line": 24,
-         "col": 12,
-         "parts": [
-          "__import__()",
-          "OrderedDict"
-         ]
-        }
+        null
        ]
       }
      ],
@@ -226870,14 +226758,7 @@
        "name": null,
        "star": false,
        "catches": [
-        {
-         "line": 30,
-         "col": 7,
-         "parts": [
-          "__import__()",
-          "JSONDecodeError"
-         ]
-        }
+        null
        ],
        "body": "pass",
        "within": null,
@@ -227079,14 +226960,7 @@
         "__import__(\"functools\").cache"
        ],
        "decorator_names": [
-        {
-         "line": 19,
-         "col": 1,
-         "parts": [
-          "__import__()",
-          "cache"
-         ]
-        }
+        null
        ],
        "first_line": 19,
        "type_params": [],
@@ -227109,14 +226983,7 @@
         "__import__(\"collections\").OrderedDict"
        ],
        "base_names": [
-        {
-         "line": 24,
-         "col": 12,
-         "parts": [
-          "__import__()",
-          "OrderedDict"
-         ]
-        }
+        null
        ]
       }
      ],
@@ -228169,14 +228036,7 @@
        "name": null,
        "star": false,
        "catches": [
-        {
-         "line": 30,
-         "col": 7,
-         "parts": [
-          "__import__()",
-          "JSONDecodeError"
-         ]
-        }
+        null
        ],
        "body": "pass",
        "within": null,

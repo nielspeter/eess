@@ -525,7 +525,7 @@ pub(crate) fn read(
         let aliases = resolution.alias_at.iter();
         resolution.aliases = aliases.filter_map(reference_at).collect();
         resolution.aliases.sort_unstable();
-        let within = |at: &TextSize| last_call_index(&collector.call_at, &called, at);
+        let within = |at: &TextSize| Some(last_call_index(&called, call_at(at)?));
         resolution.held = match resolution.held_within {
             true => resolution.held_at.iter().filter_map(within).collect(),
             false => resolution.held_at.iter().filter_map(call_at).collect(),
@@ -607,15 +607,14 @@ fn call_index(
 
 /// The same, of the calls that start at one place the one within, which is the last: the call that something is taken of
 /// in its own expression (`__import__("os")` in `__import__("os").system("ls")`).
-fn last_call_index(
-    places: &BTreeMap<TextSize, (usize, usize)>,
-    called: &[(usize, usize)],
-    at: &TextSize,
-) -> Option<usize> {
-    let place = places.get(at)?;
-    let after = called.partition_point(|call| call <= place);
-    let index = after.checked_sub(1)?;
-    (called.get(index) == Some(place)).then_some(index)
+fn last_call_index(called: &[(usize, usize)], first: usize) -> usize {
+    let place = called.get(first);
+    let same = called.get(first..).unwrap_or_default().iter();
+    first
+        + same
+            .take_while(|call| Some(*call) == place)
+            .count()
+            .saturating_sub(1)
 }
 
 impl Collector<'_> {

@@ -78,7 +78,7 @@ given. What is taken of a call of anything but a dotted name (`f()().x`, `a[0]()
 The recorder pairs Python's own run with the facts by where a call or a read ends too, for the call around and the call within
 start at one place; without that Python's answer for the one was held against the other.
 
-CORPUS
+Measured over the 314 projects. By `ast`: 198 places in 41 projects take something of such a call with a written name (the review's 262 in 47 was a count by text). With seven rules, against the head before: 14 places gained in 4 projects, 3 of them a finding (`__import__("os").environ` under `notRead`, in one project's tests) and 11 a cause (a module that the call names and that is not installed here: `__import__('greenlet').getcurrent`); nothing lost; no rule of any project changes between pass, cause and finding. All 14 read. A read of what is taken of a call of a dotted name is now an element of its own, so `notRead` examines about 304,000 more reads over the corpus; calls were elements already.
 
 ## Verification
 
