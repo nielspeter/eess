@@ -87,7 +87,7 @@ gone red by not compiling: it names the new one.
 ## Not in this fix
 
 - `from .m import *` of the module itself, where its `__all__` lists a name it has not bound yet: a `*` of a plain module names the module
-  alone, a limit [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) states.
+  alone, a limit [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) states.
 - Whoever imports from a module is not asked whether that module loads: where its import of itself raises, the finding is there, and not at
   the importer's.
 - An import in a class's body is read as the module's own ([bug 0880](../0880-an-import-in-a-class-s-body-is-read-as-the-module-s-own.md)), and a branch that raises as a way that does not bind

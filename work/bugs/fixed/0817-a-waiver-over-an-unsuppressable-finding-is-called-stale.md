@@ -9,7 +9,7 @@
   delete or move a waiver that does reach the finding, and learn nothing about why the finding stays.
   [Bug 0487](../0487-an-exclusion-refused-by-an-unsuppressable-finding-is-called-stale.md)'s defect,
   on the comment's path rather than `.excluding()`'s.
-- **Origin:** self-found · building [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
+- **Origin:** self-found · building [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
   task 44 (eess-py's waivers), on a trial project whose three failing rules were each a cause on one
   line, which the author waived; recorded here because the notice is the kernel's, for every
   dialect. The number was taken on that branch, and its draft removed from it.

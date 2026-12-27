@@ -6,7 +6,7 @@
   have, is a finding of the rule, where the class's source says so.
 - **Severity:** High. A false green, by the name of what the rule forbids, and nothing tells its author. It is on what people can already
   try.
-- **Origin:** self-found · building task 105 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+- **Origin:** self-found · building task 105 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)
 - **Reported:** 2026-12-23 · **Fixed:** 2026-12-23
 - **Scope:** eess-py's four steps that take a dotted name of a definition: `not_call`, `not_read`, `have_decorator`, and `call`, which is on
   a branch of its own and asks the same place.

@@ -5,7 +5,7 @@
 - **State:** Draft
 - **Severity:** High — every rule of such a project is refused, SQLAlchemy's among them, and following the refusal's words gives the same refusal.
   It fails closed: nothing passes that should not.
-- **Origin:** self-found · the adopter's review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42
+- **Origin:** self-found · the adopter's review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42
 - **Reported:** 2026-12-23
 - **Scope:** eess-py, `packages/py/src/eess_py/_roots.py`. eess-ts reads no build backend.
 

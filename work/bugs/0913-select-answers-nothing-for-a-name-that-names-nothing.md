@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low — no Python author can reach it: eess-py has no `select()` yet, and only the seam's own request asks it.
-- **Origin:** self-found · the review of the filter `call()` ([plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), task 105), its finding 8
+- **Origin:** self-found · the review of the filter `call()` ([plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), task 105), its finding 8
 - **Reported:** 2026-12-23
 - **Scope:** eess-py's engine, `select` over `call` and `haveDecorator`.
 

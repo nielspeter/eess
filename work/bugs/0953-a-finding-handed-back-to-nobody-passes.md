@@ -5,7 +5,7 @@
 - **State:** Draft
 - **Severity:** Medium — a rule file whose author wrote `report="return"`, or `.violations()`, and did nothing with what came back is green over a rule that fails. He asked for the
   findings and dropped them, which the documentation of both says is his to act on. Both languages do the same.
-- **Origin:** self-found · the review of task 82's presets in [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), its small finding 1
+- **Origin:** self-found · the review of task 82's presets in [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), its small finding 1
 - **Reported:** 2026-12-23
 
 ## Symptom

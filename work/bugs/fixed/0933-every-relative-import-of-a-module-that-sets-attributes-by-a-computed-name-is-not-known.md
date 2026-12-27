@@ -4,7 +4,7 @@
 
 - **State:** Fixed — 2026-12-25, out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25): eess-py judges the source as it is written, and the guess that a module with `setattr`, `globals()`, `vars()` or `sys.modules` somewhere may set its own `__package__` is gone with every other reader of it. No declaration by the rule's author was built: there is nothing left to declare.
 - **Severity:** Medium. A false red that no waiver applies to, on code that every Python author writes: 916 modules of 102,414, in 135 of 314 projects.
-- **Origin:** self-found · the review of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42, one import rule over httpx: 35 findings, all of one module
+- **Origin:** self-found · the review of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42, one import rule over httpx: 35 findings, all of one module
 - **Reported:** 2026-12-23
 
 ## Symptom

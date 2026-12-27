@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-22, by task 42 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-report`. From the adopter's review of task 43 (its finding 6).
+- **State:** Fixed — 2026-12-22, by task 42 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-report`. From the adopter's review of task 43 (its finding 6).
 - **Severity:** Medium — the lines a finding shows are not the ones it is about, and a waiver written where Python's own tools
   put one is refused with a text that is wrong for its author. Nothing goes green.
 - **Origin:** self-found · the review of the pull request that built task 43

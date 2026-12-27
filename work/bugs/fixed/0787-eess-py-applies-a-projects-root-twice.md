@@ -8,7 +8,7 @@
   usual layout, `project("pkg")` over `pkg/pkg/` judged the package and not the project, and `project("src")`
   was refused wherever `src/src` did not exist.
 - **Origin:** self-found · the audit of eess-py against the family of 2026-12-18 (its item 3), on
-  [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 97, 56 and 57
+  [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 97, 56 and 57
 - **Reported:** 2026-12-18 · **Fixed:** 2026-12-18
 
 ## Symptom

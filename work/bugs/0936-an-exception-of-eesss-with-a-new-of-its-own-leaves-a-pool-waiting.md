@@ -5,7 +5,7 @@
 - **State:** Draft
 - **Severity:** Low — an author has to subclass one of eess's exceptions with a `__new__` that takes more than the message, and raise it in a worker. Python's own exceptions
   do the same. Nothing passes.
-- **Origin:** self-found · the review of the forked process in [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 82
+- **Origin:** self-found · the review of the forked process in [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 82
 - **Reported:** 2026-12-23
 
 ## Symptom

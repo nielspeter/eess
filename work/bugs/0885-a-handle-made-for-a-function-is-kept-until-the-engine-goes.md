@@ -4,7 +4,7 @@
 
 - **State:** Draft. Measured; not built.
 - **Severity:** Low. Memory, never an answer.
-- **Origin:** self-found · the review of task 84 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), its finding 7
+- **Origin:** self-found · the review of task 84 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), its finding 7
 - **Reported:** 2026-12-22
 
 ## Symptom

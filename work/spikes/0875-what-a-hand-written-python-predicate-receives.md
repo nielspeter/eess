@@ -2,7 +2,7 @@
 
 Run 2026-12-22, time-boxed to two hours, on `eess-py-predicates`, cut from `eess-py` at 2cad1371. It ran over: about six
 hours of wall clock, with the builds and the waits of a machine that others were using. It is task 52 of
-[plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md). The question: a rule of eess-py may hold a
+[plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md). The question: a rule of eess-py may hold a
 function that its author wrote in Python ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
 clause 6). What does that function receive: Python's own `ast` nodes, plain records of the engine's facts, or a mix?
 Tasks 58 and 59 build the answer. Nothing that ships was built; the prototype is the last commit of the branch
@@ -234,7 +234,7 @@ its resolver or its other facts: they are not on the view. `ast` is Python's pro
 4. **Refusing what is no `Exception`.** Node has no counterpart to `SystemExit`.
 
 A sentence for [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) (clause 6, "The view") was worded here. The review's text takes
-its place; [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) holds it, beside task 58, for the owner to accept.
+its place; [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) holds it, beside task 58, for the owner to accept.
 
 ## What the review found, and what was decided
 
@@ -288,7 +288,7 @@ change to the kernel.
 
 ## The build
 
-In [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), in this order: task 43 (whose words close
+In [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), in this order: task 43 (whose words close
 [bug 0877](../bugs/fixed/0877-eess-py-respells-the-authors-words-and-the-projects-code.md)), 105 (the `call` filter), 84
 (`judge_with`), 108 (`elements`), 58 (functions), 104 (`.node` and calls), 109 (conditions over the whole selection), 59
 (combinations) and 106 (the other subjects). The rows say what each proves. The prototype is about 1,150 lines with its

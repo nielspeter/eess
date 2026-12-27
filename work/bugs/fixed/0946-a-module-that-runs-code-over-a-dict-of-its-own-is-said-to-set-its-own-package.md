@@ -4,7 +4,7 @@
 
 - **State:** Fixed — 2026-12-26, out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25): the guess that a module which runs `exec` or `eval`, over a dict of its own or not, may set its own `__package__` is gone with [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)'s, and the relative imports of such a module are read from the package its place gives it. Measured at the head of the pull request by its review: `from .other import X` beside `exec("y = 1", names)` is the finding where it was a cause. No exact reading of what `exec` is given was built: there is nothing left for it to decide.
 - **Severity:** Low: a false red that no waiver applies to, but few modules have no other reason for it: 14 of the 544 modules it holds of, over 317 installed packages.
-- **Origin:** self-found · the wide comparison of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), whose rule over attrs gave 14 causes where 1 was recorded
+- **Origin:** self-found · the wide comparison of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), whose rule over attrs gave 14 causes where 1 was recorded
 - **Reported:** 2026-12-23
 - **Scope:** eess-py: every rule that reads a relative import. The same reading as [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)'s, whose rules keep `exec` and `eval` a cause however they are called.
 
@@ -63,7 +63,7 @@ attrs is not one of the 14: its `_make.py` runs `eval(bytecode, globs, locs)`, a
 
 ## Decision
 
-Of 2026-12-23, by the coordinator of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md):
+Of 2026-12-23, by the coordinator of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md):
 
 - **The exact part is not built yet.** It was begun on the branch of [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md), whose narrowing of the same reading was taken out after its
   reviews. Whether it can stand without that is asked after tasks 58 and 117.

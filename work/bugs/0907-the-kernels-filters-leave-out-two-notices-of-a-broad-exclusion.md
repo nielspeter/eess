@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low — no verdict differs. The author of an exclusion that is too broad is told the wrong cause, or nothing.
-- **Origin:** self-found · the review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks
+- **Origin:** self-found · the review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks
   111 and 112
 - **Reported:** 2026-12-23
 
@@ -18,7 +18,7 @@ The same exclusion in eess-py, `pattern(".")`, and in eess-ts, `/./`:
 | two separate import cycles, and `expectAllExcluded()` | the pattern "matched 4 distinct cycle edges … silently absorbs any future cycle among the edges it matches — name each edge separately" | nothing                                                                                                          |
 
 Both verdicts are the same in the two dialects. An exclusion of eess-py was a text until
-[plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 112, and one text seldom matches two
+[plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 112, and one text seldom matches two
 edges; a pattern does so easily.
 
 ## Root cause

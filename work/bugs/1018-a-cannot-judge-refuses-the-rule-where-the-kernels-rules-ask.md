@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low. The rule is refused by name (`cannot-judge-not-taken`), never passed; the author loses the finding at the one element, which eess-py and eess-md's filters give.
-- **Origin:** self-found · building task 85 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+- **Origin:** self-found · building task 85 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)
 - **Reported:** 2026-12-25
 
 ## Symptom

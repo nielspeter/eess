@@ -4,7 +4,7 @@
 
 - **State:** Draft. Measured, not designed.
 - **Severity:** Low. No verdict of eess-py's is wrong by it: the engine's reader is the kernel's, held against picomatch by its own cases. It is the oracle of eess-py's recorded rules (`native/conformance/record/py/rules.py`) that reads otherwise, and on two of the three shapes it errs toward a pass (below). The engine is compared with every recording, so a rule of such a shape would be red in that comparison the day it is recorded. No recorded rule has one.
-- **Origin:** review · the third enforcement review of the second pull request of task 107 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), its S4, and the comparison run to close it, 2026-12-27
+- **Origin:** review · the third enforcement review of the second pull request of task 107 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), its S4, and the comparison run to close it, 2026-12-27
 - **Reported:** 2026-12-27
 
 ## Symptom

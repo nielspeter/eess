@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-22, by task 42 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-report`. From the adopter's review of task 43 (its finding 1).
+- **State:** Fixed — 2026-12-22, by task 42 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-report`. From the adopter's review of task 43 (its finding 1).
 - **Severity:** Medium — a declaration that is false is kept, and the rule that holds it is green over the calls it was written
   for. eess says no lie of its own: since task 43 no `Fix:` offers the declaration there, so its author has to write it unasked.
 - **Origin:** self-found · the review of the pull request that built task 43

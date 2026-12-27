@@ -4,7 +4,7 @@ Run 2026-12-18, time-boxed to two hours (it used about 40 minutes of wall clock)
 `eess-py-reads` at fb94bcdb (the pull request of [plan 0795](../plans/completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md), under review). The question: on a uv workspace of
 twenty members, one `eess check` of 13 import rules took about 0.95 s of CPU after that plan (0.72 to 0.82 s
 here, on the preview wheel at fb94bcdb), against 0.38 s of wall clock (0.50 s of CPU) for the workspace's own
-import check ([plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s performance row, under task 97, which left it for task 42). What
+import check ([plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s performance row, under task 97, which left it for task 42). What
 is left is judging: each rule is judged in each of the workspace's 21 runs of pytest (`runs="members"`), and
 each rule request builds every run's resolver and modules anew. What design judges the runs without repeating
 work, with the answers unchanged? The owner's instruction bounds the answer: take what the family already does
@@ -43,11 +43,11 @@ class of cache that task 93 removed.
    answers live in its `Asked` (`Goals`, `said`), dropped with the rule. The resolver keeps each answer with the
    order questions that turned on while it was made (`found`, `path_uses`; [spike 0759](./0759-whether-a-name-is-settled-from-the-one-a-rule-asks-for.md)), and gives them
    again to whoever is told it again. `Modules::under_orders` empties the turned-on set before it asks.
-6. **Task 93's lesson** ([plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)): an answer kept by less than everything it read turns on what was asked
+6. **Task 93's lesson** ([plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)): an answer kept by less than everything it read turns on what was asked
    first, and is a false green. The `star_said` cache went for it. The law that guards the class: each thing
    asked alone answers as among all. Since [plan 0795](../plans/completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md), the random comparison also asks its import requests twice
    on a kept handle and compares each answer with a fresh handle's.
-7. **The architect's review of task 42** ([plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), "For task 42") found sharing "not yet a small change":
+7. **The architect's review of task 42** ([plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), "For task 42") found sharing "not yet a small change":
    the seam sends one rule a request, `named_stdlib_modules` holds what one rule's names need, and an `Asked`
    has meaning only with one `Kept`. [Plan 0795](../plans/completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md) answered the first: the held read now lives across requests.
 
@@ -270,7 +270,7 @@ gain.
 ## Not measured
 
 - A quiet machine: every time here was taken at a load average of 8 to 14 on 12 cores, so CPU is the
-  measure and wall clock is close to it. The import check's 0.38 s and 0.50 s are [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s measurement on a
+  measure and wall clock is close to it. The import check's 0.38 s and 0.50 s are [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s measurement on a
   quiet machine; its configuration is not in the copy, so it was not run again.
 - The prototype's spans were in both replays and in the prototype's library, not in the preview wheel: they
   cost the prototype, not the baseline.

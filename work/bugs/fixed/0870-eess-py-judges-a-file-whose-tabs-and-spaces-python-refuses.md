@@ -5,7 +5,7 @@
 - **State:** Fixed — 2026-12-22, on the branch `eess-py-parser-grammar`: an indentation is compared as CPython compares it.
 - **Severity:** Medium — a wrong verdict: a file no Python runs is judged as one, and passes. Not High, for no code that
   Python runs is passed: the project fails wherever Python imports it, as in [bug 0694](../0694-eess-py-judges-code-cpython-refuses-when-it-compiles-it.md).
-- **Origin:** self-found · [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 61, running each of the nine rejected files of
+- **Origin:** self-found · [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 61, running each of the nine rejected files of
   [spike 0417](../../spikes/0417-which-engine-reads-python-for-eess-py.md)'s Result 3 through `rule.check()`
 - **Reported:** 2026-12-22 · **Fixed:** 2026-12-22
 
@@ -27,7 +27,7 @@ eess-py reads it as valid: `modules(p)….should().not_import(files("app/infra/*
 Ruff's lexer compared two indentations by a column in which a tab is 2 wide, and by a count of characters
 (`vendor/ruff/ruff_python_parser/src/lexer/indentation.rs`). CPython compares a column in which a tab goes to the
 next multiple of 8, and one in which it is 1 wide. Eight spaces are deeper than one tab by both of Ruff's, and by one of
-CPython's only. It is none of the three forms of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 5, and no input of the `py-parse` cases holds one.
+CPython's only. It is none of the three forms of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 5, and no input of the `py-parse` cases holds one.
 
 ## Fix
 

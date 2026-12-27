@@ -5,7 +5,7 @@
 - **State:** Draft
 - **Severity:** Low — the feature is a joke of PEP 401's, and of the 10,405 files of the wide comparison only a test of Ruff's names it, and writes neither sign. A file with `<>` is refused, though Python
   runs it (red, with its line), and one with `!=` is judged, though Python refuses it.
-- **Origin:** self-found · [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7, CPython's own tests of its grammar
+- **Origin:** self-found · [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7, CPython's own tests of its grammar
 - **Reported:** 2026-12-22
 
 ## Symptom

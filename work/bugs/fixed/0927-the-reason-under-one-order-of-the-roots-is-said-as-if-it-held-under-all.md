@@ -6,7 +6,7 @@
 - **Severity:** Low. No verdict was wrong: each of the two is a finding that nothing suppresses. The author was told one of two reasons, each
   true where one root comes first and false where the other does, and so to install a package that would change nothing. The random step
   of CI goes red on it by chance, whatever a pull request changes.
-- **Origin:** self-found · the random step of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), seed
+- **Origin:** self-found · the random step of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), seed
   78823698, project 45
 - **Reported:** 2026-12-23 · **Fixed:** 2026-12-23
 

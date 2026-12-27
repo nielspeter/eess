@@ -5,7 +5,7 @@
 - **State:** Draft
 - **Severity:** Low — a finding that is not true and that nothing waives, beside the right ones. The same function asked for by the module
   that defines it (`pkg.run.run`) has none.
-- **Origin:** self-found · [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 93, writing its cases; older than that
+- **Origin:** self-found · [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 93, writing its cases; older than that
   task
 - **Reported:** 2026-12-17
 

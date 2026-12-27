@@ -4,7 +4,7 @@
 
 - **State:** Fixed — 2026-12-18, on the branch `eess-py-flakes`, with [bug 0762](./0762-the-random-projects-of-names-make-one-python-cannot-run.md), whose fault it is: what a `*` import of a made module gives follows a name it binds again to a module.
 - **Severity:** Low. The CI step stops with a traceback and no verdict, about once in twenty runs of 80 projects. It is no false green: the step goes red. But a red that says nothing about the engine teaches people to run it again.
-- **Origin:** self-found · the final gates of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 93: 1,600 projects of seed 718001
+- **Origin:** self-found · the final gates of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 93: 1,600 projects of seed 718001
 - **Reported:** 2026-12-18 · **Fixed:** 2026-12-18
 
 ## Symptom

@@ -50,7 +50,10 @@ const GLUE = 'packages/crossvalidate/src/native/glue.ts'
 const PARSE = 'packages/md/src/model/code-block-parse.ts'
 const TS_INDEX = 'packages/ts/src/index.ts'
 const ORPHANS = 'packages/ts/src/core/orphan-exclusions.ts'
-const PLAN = 'work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md'
+const PLAN = 'work/plans/1062-eess-py-after-its-first-release.md'
+/** An open plan that has built its task, planted: no plan that is open has one of `PLAN`'s shape since plan 0686 closed. */
+const BUILT = 'work/plans/9998-planted-open.md'
+const built = new Map([[join(ROOT, BUILT), '# Plan 9998: planted\n\n| # | task |\n| --- | --- |\n| 75 | planted |\n\n## Progress\n\n- [x] Task 75: planted.\n']])
 const CLOSED = 'work/plans/completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md'
 /** Where a member is planted: before `DocsRuleBuilder.haveTable()`. */
 const MEMBER = '  /** Assert each matched document contains'
@@ -336,9 +339,10 @@ const SCENARIOS = {
       [{ plan: 'work/plans/9999-planted.md', task: 1 }, 'work/plans/9999-planted.md is not there'],
       [{ plan: CLOSED, task: 1 }, `${CLOSED} is closed`],
       [{ plan: PLAN, task: 9999 }, `${PLAN} has no task 9999`],
-      [{ plan: PLAN, task: 75 }, `${PLAN} has built its task 75`],
+      [{ plan: BUILT, task: 75 }, `${BUILT} has built its task 75`, built],
       [{ plan: PLAN, outOfScope: '**Planted.**' }, `${PLAN}, "Out of scope", does not say **Planted.**`],
-    ].map(([home, why]) => ({
+    ].map(([home, why, overlay]) => ({
+      overlay,
       notYet: new Map([...NOT_YET, ['Python eess-ts', home]]),
       gives: [['api/not-yet-without-a-home', `NOT_YET says where Python eess-ts is planned, and ${why}`]],
     })),

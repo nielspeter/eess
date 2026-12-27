@@ -4,7 +4,7 @@
 
 - **State:** Draft. Measured by a review, not designed. Since the gate it was measured on was taken out ([bug 1055](1055-a-dead-glob-walks-every-folder-left-out-whatever-it-names.md)), every row of its table is red, the second among them: this record is what a gate that came back as that bug says would still leave red.
 - **Severity:** Low. Never a pass that should fail: the rule is red where it could be green. It needs a folder the walk leaves out that holds more than 500,000 entries (a very large `node_modules`), and a rule of absence whose glob names its folders by a brace, a group or a `*`. The finding says what clears it: a glob that matches files eess-py reads, narrowed by another filter.
-- **Origin:** review · the enforcement review of the second pull request of task 107 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), its S1, 2026-12-27
+- **Origin:** review · the enforcement review of the second pull request of task 107 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), its S1, 2026-12-27
 - **Reported:** 2026-12-27
 
 ## Symptom

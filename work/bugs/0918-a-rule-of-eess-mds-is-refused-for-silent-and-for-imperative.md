@@ -5,7 +5,7 @@
 - **State:** Draft
 - **Severity:** Low — both are refused by name, so no verdict is wrong, and a rule reads the same without them. An author who
   follows the reference (`docs/api-reference.md` lists `silent()` among what every builder takes) gets a rule that is not judged.
-- **Origin:** self-found · the review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 82,
+- **Origin:** self-found · the review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 82,
   its design of eess-md's rules in Python
 - **Reported:** 2026-12-23
 
@@ -38,7 +38,7 @@ links(c).should().resolve().rule({ id: 'a/b', imperative: 'Fix it' }).violations
 
 eess-md reads the shared rule steps by a reader of its own (`native/crates/eess-md-native/src/judge.rs`, the arms `"rule"` and
 `"excluding"`), which has neither. The kernel's reader has both: `read_exclusion`, which eess-py, eess-gherkin and eess-mermaid
-use since [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 112. This is one of the
+use since [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 112. This is one of the
 differences [bug 0738](./0738-the-family-reads-the-shared-rule-steps-six-ways.md) lists, and the first that an author meets.
 
 ## Fix

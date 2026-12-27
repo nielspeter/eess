@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low. A false green that eess-ts and eess-md share for their own forms: the glob matches no file, the rule of absence passes with `declaredEmpty`, and the files it was written for are there. eess-py already finds five such forms by writing the glob another way and matching again; these are the ones it does not.
-- **Origin:** review · the enforcement review of pull request 464 (task 94 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)), its should-fix 4 and two of its small findings
+- **Origin:** review · the enforcement review of pull request 464 (task 94 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)), its should-fix 4 and two of its small findings
 - **Reported:** 2026-12-26
 
 ## Symptom

@@ -5,7 +5,7 @@
 - **State:** Draft
 - **Severity:** Medium — a forbidden import, or a cycle, passes in silence. It takes a package that adds a second
   root's folder to its own `__path__` (`pkgutil.extend_path`), and a module name that both of its folders hold.
-- **Origin:** self-found · the random projects of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 38 and 39, seed 261216
+- **Origin:** self-found · the random projects of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 38 and 39, seed 261216
 - **Reported:** 2026-12-17
 
 ## Symptom

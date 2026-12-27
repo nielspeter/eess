@@ -7,7 +7,7 @@
 - **Severity:** Low. The process ends with a signal after its work is done, so its exit code is not 0: a red for no reason, never
   a pass. Only on Python 3.12 of those tried, and only where the process exits while a daemon thread is inside a function of the author's that the
   library called.
-- **Origin:** self-found, building task 84 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md); its cause and its
+- **Origin:** self-found, building task 84 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md); its cause and its
   width by the review of that task.
 - **Reported:** 2026-12-22
 

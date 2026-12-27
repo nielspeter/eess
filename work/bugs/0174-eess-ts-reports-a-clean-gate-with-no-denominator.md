@@ -120,7 +120,7 @@ The plan narrows [proposal 017](../proposals/017-md-blocks-to-check-a-documents-
 counts here, together with consumer-feedback decision 3's count of frozen documents a selection
 excluded, which no plan computes yet.
 
-**Added 2026-12-23: eess-py says it.** Since [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
+**Added 2026-12-23: eess-py says it.** Since [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
 task 42 a run of eess-py ends with the rule that looked at the smallest part of what it is about, with the count of what it
 examined, how many there are and in how many of the files read ("the rule that looked at least: `one-config`, 10 of the 489
 Python files read"), and `--format json` gives each rule's id, what it examined and of how many (`rules`). The dialect tells the

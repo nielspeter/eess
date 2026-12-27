@@ -1,6 +1,6 @@
 # Spike 0687: how eess-py survives deeply nested Python
 
-Run 2026-12-12, 16:28 to 16:55, against a two-hour box: [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 3. It was
+Run 2026-12-12, 16:28 to 16:55, against a two-hour box: [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 3. It was
 first recorded as lab finding 6224, on eess `main` c815dcc. This record carries its question, its measurements and
 the decision into eess, so the code and the cases that rest on it cite a record this repository
 holds. The numbers below are the lab's, as recorded that day.
@@ -55,7 +55,7 @@ needs 39 to 123 KiB of stack, and 291 KiB for the worst f-string mix.
 
 ## Decided
 
-Decided 2026-12-12 by the agent building [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), under the owner's delegation of technical choices,
+Decided 2026-12-12 by the agent building [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), under the owner's delegation of technical choices,
 and overrulable: **option (b), a depth guard at 100 levels.** No crates and no `unsafe`; of the 168
 inputs, none aborts and none is accepted that CPython refuses; parse time unchanged. 100 is above the deepest real
 source measured (78) and below the shallowest source CPython refuses as too complex (186).
@@ -78,7 +78,7 @@ source measured (78) and below the shallowest source CPython refuses as too comp
   (`native/crates/eess-py-native/tests/parse.rs`), until a decided answer can cite this record
   ([bug 0691](../bugs/0691-a-decided-answer-cannot-cite-this-repositorys-records.md)).
 
-Built as [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 4. Three consequences were found later, beyond the 168 inputs:
+Built as [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 4. Three consequences were found later, beyond the 168 inputs:
 
 - The guard counts only the parser's recursion. The chains Ruff's parser builds in a loop escaped it,
   in expressions and in `match` patterns, and a long one aborted: [bug 0688](../bugs/fixed/0688-a-long-python-chain-aborts-eess-py-native.md),
@@ -88,4 +88,4 @@ Built as [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engi
 - The guard bounds the stack a parse needs, about 300 KiB; it does not choose the thread. A host can
   shrink a thread below that (`threading.stack_size()`, `RUST_MIN_STACK`). Keeping eess-py's requests
   in the seam's pool, and giving that pool an explicit `stack_size`, closes it; that is a change to
-  `eess-seam`, recorded for [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s seam task (task 23), not built here.
+  `eess-seam`, recorded for [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s seam task (task 23), not built here.

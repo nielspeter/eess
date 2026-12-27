@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low. A field the description says and the engine does not send raises where a record is read (`element-not-read`), and the rule is not judged; a field the engine sends and the description lacks is seen by the test alone, over the documents the test writes.
-- **Origin:** self-found · building task 83 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+- **Origin:** self-found · building task 83 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)
 - **Reported:** 2026-12-25
 
 ## Symptom

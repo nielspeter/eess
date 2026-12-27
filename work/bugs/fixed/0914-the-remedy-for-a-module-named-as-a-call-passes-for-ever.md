@@ -2,9 +2,9 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-23, beside task 42 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-report`.
+- **State:** Fixed — 2026-12-23, beside task 42 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-report`.
 - **Severity:** Medium — a false green, reached by following the finding's own `Fix:` line; the finding itself is right.
-- **Origin:** self-found · the review of the filter `call()` ([plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), task 105), its finding 9
+- **Origin:** self-found · the review of the filter `call()` ([plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), task 105), its finding 9
 - **Reported:** 2026-12-23 · **Fixed:** 2026-12-23
 - **Scope:** eess-py: `not_call` and `have_decorator` of a module's name, and the filter `call`, which asks the same function (merged from `eess-py` meanwhile).
 

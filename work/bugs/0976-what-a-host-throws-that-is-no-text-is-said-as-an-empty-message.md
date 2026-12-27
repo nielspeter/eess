@@ -4,7 +4,7 @@
 
 - **State:** Draft. No false pass: the rule stops.
 - **Severity:** Low: no host of eess's writes such an answer. One that did would send the rule's author nowhere.
-- **Origin:** self-found · the enforcement review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 58
+- **Origin:** self-found · the enforcement review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 58
 - **Reported:** 2026-12-23
 
 ## Symptom

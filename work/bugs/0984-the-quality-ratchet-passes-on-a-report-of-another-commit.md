@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** High. A false green: a gate passes over the drift it is there to catch. It is met where the gate is run by hand, which `CLAUDE.md` asks for before every pull request. CI is not affected, by its `&&` alone.
-- **Origin:** self-found · task 42 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), whose head was told green from a duplication report two commits old
+- **Origin:** self-found · task 42 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), whose head was told green from a duplication report two commits old
 - **Reported:** 2026-12-23
 - **Scope:** `native/code-quality/run.sh` and its `check.mjs`; `native/code-coverage/run.sh`'s `check` has the same shape
 

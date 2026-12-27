@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low — the answer is right and comes late, over a shape nobody writes: Python itself takes 5 to 11 s to compile the file. No real file was found to be slow: Django's 2,283 take 2.7 s of processor time.
-- **Origin:** the enforcement review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7 (2026-12-23); older than that task
+- **Origin:** the enforcement review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7 (2026-12-23); older than that task
 - **Reported:** 2026-12-23
 
 ## Symptom

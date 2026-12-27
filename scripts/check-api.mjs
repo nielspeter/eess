@@ -48,7 +48,8 @@ const REGENERATE = 'Run `npm run generate:api` and commit what it writes, if the
 const HOSTS = {
   Python: new Set(TARGETS.map(([dialect]) => dialect)),
 }
-const PLAN = 'work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md'
+// The open plan whose "Out of scope" says them, since plan 0686 closed with eess-py's first release.
+const PLAN = 'work/plans/1062-eess-py-after-its-first-release.md'
 /**
  * `<host> <dialect>` with no builders yet, and where that is planned (ADR-027 clause 1): a plan, and its
  * `task` that builds them or, where it builds none, the words of its "Out of scope" that say what will.

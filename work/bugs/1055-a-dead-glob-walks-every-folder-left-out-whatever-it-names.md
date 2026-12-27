@@ -4,7 +4,7 @@
 
 - **State:** Draft. Built three times and taken out; how it must be built if it comes back is below, not designed further.
 - **Severity:** Medium. Never a pass that should fail: a rule is red where it could be green, and a run is slower than it could be. But one kind of rule is red with nothing its author can write to clear it: a rule about a path that must stay gone (`reside_in("app/**/legacy.py")` … `not_exist()`). It needs a folder the walk leaves out that holds more than 500,000 entries (a very large `node_modules`, a tree of generated output).
-- **Origin:** review · the three enforcement reviews of the second pull request of task 107 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) (pull request 467), 2026-12-27
+- **Origin:** review · the three enforcement reviews of the second pull request of task 107 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) (pull request 467), 2026-12-27
 - **Reported:** 2026-12-27
 
 ## Symptom

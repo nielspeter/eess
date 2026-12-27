@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low. A gate goes red on code no change touched; nothing about eess's verdicts is wrong.
-- **Origin:** self-found · the gates of tasks 97, 56 and 57 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), on a fresh clone
+- **Origin:** self-found · the gates of tasks 97, 56 and 57 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), on a fresh clone
 - **Reported:** 2026-12-18
 
 ## Symptom

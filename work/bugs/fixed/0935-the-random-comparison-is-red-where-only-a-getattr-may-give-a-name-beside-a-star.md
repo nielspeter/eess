@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 ```
 
 `from .util import X` raises `ImportError`, and is read as `pkg.util`: what only a module's `__getattr__` may give is a limit that
-[plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) states, and the comparison lets it pass. Here it was red all the same.
+[plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) states, and the comparison lets it pass. Here it was red all the same.
 
 ## Root cause
 

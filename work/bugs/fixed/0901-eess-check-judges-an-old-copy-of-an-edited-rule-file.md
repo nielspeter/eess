@@ -5,7 +5,7 @@
 - **State:** Fixed — 2026-12-22, on `eess-py-rule-file-read`
 - **Severity:** High — a false green, until the next edit. It is rare: it takes two edits of one size in one second with a run between them, which a
   script does and a person does not.
-- **Origin:** self-found · the adopter review of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 43, its finding 11
+- **Origin:** self-found · the adopter review of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 43, its finding 11
 - **Reported:** 2026-12-22
 - **Scope:** eess-py's `eess check`. Not the JavaScript dialects: a rule file that Node does not import goes through jiti, whose cache on disk holds
   a hash of the source (the same two edits give the new text).

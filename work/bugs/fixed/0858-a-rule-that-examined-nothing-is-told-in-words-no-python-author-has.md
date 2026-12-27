@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-22, by task 42 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-report`. From the adopter's review of task 43 (its finding 3).
+- **State:** Fixed — 2026-12-22, by task 42 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-report`. From the adopter's review of task 43 (its finding 3).
 - **Severity:** Medium — an honesty gap (`BUGS.md`'s Medium row): the advice, followed as it is written, turns a mistyped
   decorator's rule green. The finding itself is right, and red.
 - **Origin:** self-found · the review of the pull request that built task 43

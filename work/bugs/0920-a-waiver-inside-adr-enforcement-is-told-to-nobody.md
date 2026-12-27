@@ -6,7 +6,7 @@
 - **Severity:** Medium — the verdict is right, but an exemption reads as a pass. A comment that waives one of the preset's
   findings is not in the run's count, and a region that is never closed waives nothing and says nothing. Both were said before
   1.0.0.
-- **Origin:** self-found · [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 82, the presets of
+- **Origin:** self-found · [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 82, the presets of
   eess-md in Python
 - **Reported:** 2026-12-23
 

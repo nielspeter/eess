@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-23, on the branch `eess-py-dialects-followup`, for task 82 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md).
+- **State:** Fixed — 2026-12-23, on the branch `eess-py-dialects-followup`, for task 82 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md).
 - **Severity:** Medium. An exclusion written as the documentation shows it did nothing in Python. Where it covers every finding of a rule, `.warn()` raises in TypeScript and returned in Python. Not a pass: the findings stayed.
 - **Origin:** self-found · the enforcement review of pull requests #438 and #439, its C1
 - **Reported:** 2026-12-23 · **Fixed:** 2026-12-23

@@ -1,7 +1,7 @@
 # [Spike 1048](./1048-how-a-declaration-that-an-import-is-missing-is-judged.md): how a declaration that an import is missing is judged
 
 Run 2026-12-27, time-boxed to two hours (it used about that), on `eess-py-spike-92`, cut from `eess-py` at 7ea452c6, for
-task 92 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md): `expectMissing(…)` naming an
+task 92 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md): `expectMissing(…)` naming an
 import that resolves to nothing. Records only; no engine code. Three questions: what one declaration means for a name
 that one environment lacks and another holds; which cells of the conditions' answers a declared import may turn into a
 pass, and what closes each; and the order of the build.

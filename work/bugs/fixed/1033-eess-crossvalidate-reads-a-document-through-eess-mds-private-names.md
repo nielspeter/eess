@@ -5,7 +5,7 @@
 - **State:** Fixed — 2026-12-27: eess-md has a door for what a dialect that binds it is built on (`eess_md.internal`), and
   eess-crossvalidate imports through it; a rule of `arch_rules.py` holds it.
 - **Severity:** Low. Nothing is wrong today, and a break would be loud (`import eess_crossvalidate` fails). Owed before the first release to PyPI.
-- **Origin:** review · the enforcement review of pull request 456 (task 120 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)), its small 3
+- **Origin:** review · the enforcement review of pull request 456 (task 120 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)), its small 3
 - **Reported:** 2026-12-26
 
 ## Symptom

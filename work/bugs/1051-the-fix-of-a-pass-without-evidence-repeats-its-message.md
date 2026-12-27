@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low. Words only: the finding is right, red and unsuppressable. Its `Fix:` line tells the reader nothing the message above it has not said, and is the longest line of the report.
-- **Origin:** review · the adopter's review of pull request 460 (task 91 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)), its small on the words "No waiver applies to this."
+- **Origin:** review · the adopter's review of pull request 460 (task 91 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)), its small on the words "No waiver applies to this."
 - **Reported:** 2026-12-26
 
 ## Symptom

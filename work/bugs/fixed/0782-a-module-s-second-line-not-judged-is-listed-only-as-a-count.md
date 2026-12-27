@@ -2,10 +2,10 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-23, on the branch `eess-py-0782`, after task 42 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md).
+- **State:** Fixed — 2026-12-23, on the branch `eess-py-0782`, after task 42 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md).
 - **Severity:** Medium (Low until 2026-12-22). The rule fails, as it should, but the report leaves findings out, and may say of
   two that differ that one is a repeat of the other. The adopter's review of task 43 measured both, below.
-- **Origin:** review · the customer review of tasks 97, 56 and 57 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), its F5
+- **Origin:** review · the customer review of tasks 97, 56 and 57 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), its F5
 - **Reported:** 2026-12-18 · **Fixed:** 2026-12-23
 
 ## Symptom

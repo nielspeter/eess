@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low, and not reproduced: the two reads are milliseconds apart, inside one `check()`. A file that changes between them and leaves as many scenarios hands a function another scenario than the engine judged.
-- **Origin:** self-found · building task 85 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+- **Origin:** self-found · building task 85 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)
 - **Reported:** 2026-12-25
 
 ## Symptom

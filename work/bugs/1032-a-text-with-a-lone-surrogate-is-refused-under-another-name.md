@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low. Loud, never a pass: the rule or the call is refused. The name is wrong (`rule-kind-not-ported`) and the function is not said.
-- **Origin:** review · the enforcement review of pull request 456 (task 120 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)), its small 1
+- **Origin:** review · the enforcement review of pull request 456 (task 120 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)), its small 1
 - **Reported:** 2026-12-26
 
 ## Symptom

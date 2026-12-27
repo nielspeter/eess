@@ -1,6 +1,6 @@
 # Spike 0693: how eess-py proves what a name resolves to
 
-Run 2026-12-13, about an hour, after the reviews of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 17–19 found task 19 failing open
+Run 2026-12-13, about an hour, after the reviews of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 17–19 found task 19 failing open
 (the testing and architecture reviews of 2026-12-13). It brings back the design task 19 is rebuilt on; the
 owner said go ("yes - do spike if you need"). The decisions below are the building agent's, under the
 owner's delegation of technical choices, and each is overrulable.
@@ -67,7 +67,7 @@ follow keeps its chain as written.
    so a name a class binds otherwise is read as the import that scope makes.
 4. **A method's first parameter is provably local:** `self.session.get` names nothing, without a
    decline, as eess-ts does. `instance-attribute` is withdrawn; it declined a quarter to a third of the
-   calls of the standard-library files the architecture review measured. [Plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 19 row is
+   calls of the standard-library files the architecture review measured. [Plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 19 row is
    amended to say so.
 5. **A name no scope binds keeps its chain as written**, as eess-ts's does: whether it is a builtin is the
    rule's to judge, against the interpreter's names the host hands over ([ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 1), in section D.

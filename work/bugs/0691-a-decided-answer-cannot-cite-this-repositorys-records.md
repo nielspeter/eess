@@ -5,7 +5,7 @@
 - **State:** Draft — found 2026-12-12 on the branch `eess-py`; one py case set waits on it.
 - **Severity:** Medium — a difference eess chose sits in a `known-differences.json`, where any answer
   that differs from the oracle passes, so a change of the chosen answer is not caught by the case runner.
-- **Origin:** self-found · the architecture and testing reviews of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s section A (2026-12-12).
+- **Origin:** self-found · the architecture and testing reviews of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s section A (2026-12-12).
 - **Reported:** 2026-12-12
 
 ## Symptom
@@ -32,7 +32,7 @@ CLAUDE.md says new work under `native/` cites this repository's records (bugs, s
 
 Teach `decided.rs` to resolve `bug NNNN`, `spike NNNN` and `plan NNNN` against `work/` as it resolves
 lab findings, with the same refusal of a record closed as fixed. It is shared by every engine's case
-runner, so it is its own change, not part of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md); then move `limit-after-too-complex-line` to a
+runner, so it is its own change, not part of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md); then move `limit-after-too-complex-line` to a
 `decided.json`.
 
 ## Verification

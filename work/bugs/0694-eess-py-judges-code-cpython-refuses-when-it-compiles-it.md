@@ -3,11 +3,11 @@
 ## Status
 
 - **State:** Parked — what CPython's symbol table refuses, and what its code generator refuses that one place of the file shows, is built
-  (2026-12-22, parts (b) and (c) of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7). The rest is left on purpose: each form takes a copy of the
+  (2026-12-22, parts (b) and (c) of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7). The rest is left on purpose: each form takes a copy of the
   code generator's own state or of its words, and no file outside the tests of Python and of Ruff was found to have one. **Reopens on:** a file of a project that has one.
 - **Severity:** Medium — a wrong verdict: eess-py judges, and passes, a file CPython refuses to run. Not High, for no
   code that Python runs is passed: the project fails wherever Python imports it. Of the 10,405 files of the wide comparison four are left, all Ruff's own tests of these errors.
-- **Origin:** self-found · the testing review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 17–19 (2026-12-13), and
+- **Origin:** self-found · the testing review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 17–19 (2026-12-13), and
   [spike 0693](../spikes/0693-how-eess-py-proves-what-a-name-resolves-to.md)'s cases.
 - **Reported:** 2026-12-13
 
@@ -43,7 +43,7 @@ names this bug.
 
 ## Root cause
 
-eess-py's validity is what `ast.parse` accepts ([plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s Proof table). The errors CPython raises
+eess-py's validity is what `ast.parse` accepts ([plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s Proof table). The errors CPython raises
 after parsing, in `symtable.c` and the compiler, are not part of it; the recorder now records them as
 each version's answer, so the cases can see them.
 

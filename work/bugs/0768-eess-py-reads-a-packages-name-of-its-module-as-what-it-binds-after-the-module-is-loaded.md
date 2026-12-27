@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low — a finding where a cause is right: 12 false findings in 3,700 calls of the architect's random packages, never a green.
-- **Origin:** self-found · the architect's re-check of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 93 (N3)
+- **Origin:** self-found · the architect's re-check of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 93 (N3)
 - **Reported:** 2026-12-18
 
 ## Symptom

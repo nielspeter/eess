@@ -6,7 +6,7 @@
 - **Severity:** Low — no host writes one today: a JavaScript `RegExp` can hold only its own flags, and eess-py's builder
   takes no pattern. A second host that writes a flag of its own language (Python's `re.X`) gets a verdict on another
   pattern, which can be a pass, so it is fixed before one does.
-- **Origin:** self-found · [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 80
+- **Origin:** self-found · [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 80
 - **Reported:** 2026-12-22 · **Fixed:** 2026-12-22
 
 ## Symptom

@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Medium — a rule is green over code it did not read, and the run's note of what was left out does not name it.
-- **Origin:** self-found · the adopter's review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42
+- **Origin:** self-found · the adopter's review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42
 - **Reported:** 2026-12-23
 - **Scope:** eess-py, the walk (`project.rs`) and its note (`judge/rests.rs`).
 

@@ -42,7 +42,7 @@ command line does. The builder's docstring (from
 `native/api/eess-py.json`) and the README say what the kernel does. Whether an unused exclusion should fail is
 [ADR-018](../../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md)'s question (Proposed),
 for every dialect in the kernel's filters, recorded in
-[plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s Out of scope.
+[plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s Out of scope.
 
 ## Verification
 

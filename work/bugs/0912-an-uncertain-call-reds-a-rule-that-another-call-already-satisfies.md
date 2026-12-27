@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Medium — a false red that nothing waives; never a false green.
-- **Origin:** self-found · the review of the filter `call()` ([plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), task 105), its finding 7
+- **Origin:** self-found · the review of the filter `call()` ([plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), task 105), its finding 7
 - **Reported:** 2026-12-23
 - **Scope:** eess-py, every filter that can answer "not known" (`call`, `have_decorator`, `catch_broadly`) under
   `expect_non_empty()`. The other dialects end a selection through the same kernel, and were not measured.

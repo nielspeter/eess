@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low — a red run that says nothing of the code; no adopter meets it.
-- **Origin:** self-found · the runs of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42
+- **Origin:** self-found · the runs of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42
 - **Reported:** 2026-12-23
 - **Scope:** `packages/md/tests/sections-corpus.test.ts`, "names, depths and lines equal doc.sections; each endLine is read from mdast positions".
 

@@ -1,7 +1,7 @@
 # [Spike 1026](./1026-what-eess-pys-walks-of-what-is-left-out-cost-and-what-rests-on-them.md): what eess-py's walks of what is left out cost, and what rests on them
 
 Run 2026-12-26, about two and a half hours, read at `eess-py` 008c5eeb, for task 107 of
-[plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md). The task's row moved eess-ts's exhausted disk
+[plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md). The task's row moved eess-ts's exhausted disk
 walk into the kernel and said that eess-py's counts of what its walk leaves out are bounded the same way, running out a
 finding and the project red once ([ADR-016](../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md)). The
 questions: what does eess-ts have and what would the kernel own; which walks of eess-py are unbounded and what do they cost on

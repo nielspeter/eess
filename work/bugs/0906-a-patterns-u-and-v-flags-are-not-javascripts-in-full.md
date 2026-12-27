@@ -6,7 +6,7 @@
 - **Severity:** Medium — a pattern answers otherwise than `RegExp` does, so a rule selects, checks or waives another set, and
   nothing says so. Each needs `u` or `v` and a character beyond U+FFFF, or `v` and one of three rare forms; none is in the
   1,739 patterns of the recorded cases.
-- **Origin:** self-found · the review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks
+- **Origin:** self-found · the review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks
   111 and 112
 - **Reported:** 2026-12-23
 

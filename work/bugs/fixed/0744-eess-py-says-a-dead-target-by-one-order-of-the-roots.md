@@ -5,7 +5,7 @@
 - **State:** Fixed — 2026-12-16, on the branch `eess-py`: the folder is looked for under every order of the roots that decides the name.
 - **Severity:** Low — the finding is made, and blocks, as it must. Its words say that no folder holds the
   module, where one does and holds no Python.
-- **Origin:** self-found · the random projects of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 38 and 39
+- **Origin:** self-found · the random projects of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 38 and 39
 - **Reported:** 2026-12-16 · **Fixed:** 2026-12-16
 
 ## Symptom

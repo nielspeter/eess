@@ -6,11 +6,11 @@
   toward the depth guard (`eess-py-native` patch 4), at every place it builds one (the enumeration below),
   so such a chain past about 100 levels is declined as `nested-too-deeply`. Fixed first for expressions;
   the second review of section A found the pattern parser's loop and the recovery of an or-pattern, fixed
-  the same day. Not on `main` yet: it lands with [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), when eess-py merges into `main`.
+  the same day. Not on `main` yet: it lands with [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), when eess-py merges into `main`.
 - **Severity:** High — input a user can write killed the process (`panic = "abort"` in the release
   profile), against CLAUDE.md's rule that such input never panics. No library linked the crate yet, so no
   release shipped it.
-- **Origin:** self-found · [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 5, before building its walks (lab finding
+- **Origin:** self-found · [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 5, before building its walks (lab finding
   6225, 2026-12-12); confirmed by the testing review of tasks 1–5 (2026-12-12).
 - **Reported:** 2026-12-12 · **Fixed:** 2026-12-12 (on `eess-py`)
 
@@ -94,4 +94,4 @@ vendored tree with every later walk written without recursion, was rejected for 
 - [x] `cargo test -p eess-py-native` and `cargo clippy -p eess-py-native --all-targets -- -D warnings`
       green.
 
-Deferred: the seam pool's explicit `stack_size` ([spike 0687](../../spikes/0687-how-eess-py-survives-deeply-nested-python.md)) → [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 23, the seam task.
+Deferred: the seam pool's explicit `stack_size` ([spike 0687](../../spikes/0687-how-eess-py-survives-deeply-nested-python.md)) → [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 23, the seam task.

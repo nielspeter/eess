@@ -6,7 +6,7 @@
 - **Severity:** Medium. A forbidden import passes as green: pytest imports each module a `conftest.py` names in
   `pytest_plugins`, and eess-py sees no import there. Tests are judged from tasks 50 and 51 on, so this lies on the
   path of real rules.
-- **Origin:** review · the enforcement review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
+- **Origin:** review · the enforcement review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
   tasks 50 and 51 (its record R1), reproduced with the generated builder of task 81
 - **Reported:** 2026-12-18
 

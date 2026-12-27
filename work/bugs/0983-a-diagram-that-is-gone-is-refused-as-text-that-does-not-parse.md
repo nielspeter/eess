@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low. The rule fails, in both languages, and what it says sends the reader to the diagram's syntax.
-- **Origin:** self-found · the enforcement review of pull request #439, its small finding 2, for task 82 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+- **Origin:** self-found · the enforcement review of pull request #439, its small finding 2, for task 82 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)
 - **Reported:** 2026-12-23
 
 ## Symptom

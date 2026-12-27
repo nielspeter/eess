@@ -2,9 +2,9 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-25, on the branch `eess-py-hosts`, for task 83 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md).
+- **State:** Fixed — 2026-12-25, on the branch `eess-py-hosts`, for task 83 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md).
 - **Severity:** Low. No verdict is wrong: a function that reads `document.text` is refused by name (`author-function-raised`, an `AttributeError`), and a type checker refuses it as it is written.
-- **Origin:** self-found · building task 83 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+- **Origin:** self-found · building task 83 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)
 - **Reported:** 2026-12-25 · **Fixed:** 2026-12-25
 
 ## Symptom

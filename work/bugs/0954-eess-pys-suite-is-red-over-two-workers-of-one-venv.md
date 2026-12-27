@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low — a test suite that must run in one process, as CI runs it. No verdict of a user's is in it.
-- **Origin:** self-found · a run of task 82's in [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+- **Origin:** self-found · a run of task 82's in [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)
 - **Reported:** 2026-12-23
 
 ## Symptom

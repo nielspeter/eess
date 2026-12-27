@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low. Red either way: the rule is a finding of its target with or without it. What is wrong is the reason given, which sends the reader to another run of pytest for a module that run does not have.
-- **Origin:** review · the second look of the enforcement review of pull request 472 (task 92 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), the second step of [spike 1048](../spikes/1048-how-a-declaration-that-an-import-is-missing-is-judged.md)), its small points
+- **Origin:** review · the second look of the enforcement review of pull request 472 (task 92 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), the second step of [spike 1048](../spikes/1048-how-a-declaration-that-an-import-is-missing-is-judged.md)), its small points
 - **Reported:** 2026-12-27
 
 ## Symptom

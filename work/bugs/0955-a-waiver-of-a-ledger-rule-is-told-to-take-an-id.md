@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low — advice that nobody can follow. The finding stays, so nothing passes.
-- **Origin:** self-found · the review of task 82's presets in [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), its small finding 3
+- **Origin:** self-found · the review of task 82's presets in [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), its small finding 3
 - **Reported:** 2026-12-23
 
 ## Symptom

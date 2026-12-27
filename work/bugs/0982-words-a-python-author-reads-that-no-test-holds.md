@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low. Wrong or unpinned wording in a finding that is there either way: nothing passes.
-- **Origin:** self-found · the enforcement review of pull requests #438 and #439, its W1, W2 and small findings 1, 4, 5, 7 and 8, for task 82 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+- **Origin:** self-found · the enforcement review of pull requests #438 and #439, its W1, W2 and small findings 1, 4, 5, 7 and 8, for task 82 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)
 - **Reported:** 2026-12-23
 
 ## Symptom

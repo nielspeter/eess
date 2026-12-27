@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low — no verdict passes for it. In the environment a project is developed in, 19 of 202 findings over fastapi name such a line. In one that lacks the project's packages there are far more (below).
-- **Origin:** self-found · the coordinator's reading of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42 on public projects
+- **Origin:** self-found · the coordinator's reading of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42 on public projects
 - **Reported:** 2026-12-23
 - **Scope:** eess-py, `resolve.rs` (`unless_served`) and [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 3.
 
