@@ -1,6 +1,6 @@
 # Python dialect: `eess-py`
 
-Rules about Python code, written in Python. In the making, and not on PyPI yet.
+Rules about Python code, written in Python, on PyPI as `eess-py`. In the making: what a rule says may still change.
 
 Start with the [README](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md): it takes you from nothing to a rule that fails, in `eess check` and in pytest. This page is what comes next: a set of rules to start from, and what each finds and does not see. What no step says, a function of your own does ([A rule of your own](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#a-rule-of-your-own)).
 
@@ -476,13 +476,13 @@ A Python project needs only its own toolchain. Rules about its Markdown, its fea
 
 Nothing here binds to code. There is no Python package for rules about TypeScript code, and from Python `eess-crossvalidate` holds Markdown to feature files and a table to its ER diagram, and no more: it holds no diagram or story to code, TypeScript's or Python's ([What a Python host refuses](#what-a-python-host-refuses)). Rules about Python code are eess-py's, above.
 
-Each package brings `eess`, whose command `eess check` judges the rules of every dialect, and with it `eess-binding`, the engine. `eess-crossvalidate` brings `eess-md` and `eess-gherkin` too. None of them is on PyPI yet. From the first release this will install them:
+Each package brings `eess`, whose command `eess check` judges the rules of every dialect, and with it `eess-binding`, the engine. `eess-crossvalidate` brings `eess-md` and `eess-gherkin` too. Each is on PyPI:
 
 ```sh
 pip install eess-md eess-gherkin eess-mermaid eess-crossvalidate
 ```
 
-Today they are installed from their wheels. Every build makes the wheels of all seven packages together, so the folder that the [README's first section](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#1-install-it) fetches, `vendor/eess`, holds these four beside `eess-py`. Follow it to the line that adds a dependency, and name the dialects you want there. You do not need `eess-py` for them:
+A build that is newer than the last release is installed from its wheels. Every build makes the wheels of all seven packages together, so the folder that the [README's first section](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#1-install-it) fetches, `vendor/eess`, holds these four beside `eess-py`. Follow it to the line that adds a dependency, and name the dialects you want there. You do not need `eess-py` for them:
 
 ```sh
 uv add --dev eess-md eess-gherkin eess-mermaid eess-crossvalidate
