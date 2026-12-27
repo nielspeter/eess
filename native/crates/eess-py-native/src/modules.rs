@@ -1670,6 +1670,11 @@ impl<'p> Modules<'p> {
         }
     }
 
+    /// What is found by `name` under some order of the roots, a folder with no Python in it too.
+    pub(crate) fn there_at_all(&self, name: &str) -> Option<Found> {
+        self.resolver.found_in_any(name).into_iter().next()
+    }
+
     /// What is found by `name`, but folders with no Python in them (`docs/yaml/`), which say nothing of whose a name is.
     pub(crate) fn held(&self, name: &str) -> Vec<Module> {
         let found = self.resolver.found_in_any(name);

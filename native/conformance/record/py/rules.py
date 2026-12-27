@@ -603,7 +603,7 @@ def declaration_fault(rule, name: str, project, cwd: pathlib.Path):
     remove = "Remove the declaration."
     if project is None:
         return stale_said(name, rule), remove
-    found = [answer for answer in project.found(name) if not project.only_folders(answer)]
+    found = project.found(name)
     if found or project.known_to_python(name):
         at = [path for a in found[:1] for path in ([a["path"]] if a["found"] == "file" else a.get("portions", []))]
         shown = [pathlib.Path(p).relative_to(cwd).as_posix() if pathlib.Path(p).is_relative_to(cwd) else p for p in at]
@@ -1954,7 +1954,8 @@ class Project:
         stems, whole = self.names_in_the_tree()
         if first in stems:
             return "borne", stems[first], self.root_for(stems[first], first, name)
-        if [answer for answer in self.found(first) if not self.only_folders(answer)] or self.known_to_python(first):
+        # A folder with no Python in it is there too: Python imports it, as a package that holds nothing.
+        if self.found(first) or self.known_to_python(first):
             return "held", first
         if self.why_declined(first, self.readings[0].finds) or not whole:
             return ("open",)

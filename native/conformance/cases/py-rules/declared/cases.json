@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "fe23d6567aa0c9084e024e50be82e9535445ee25e6f643e0326bfb3d6f2b9698",
-  "fixture": "afdca108e26d7b2bdc5f66d56d6df3597074b3abd671bd78cf6eda4ad816c1ba"
+  "rules.json": "43086d86e6df7d601f657e43de6f8604c6bb8a2f21f5678947af75f471cfefc8",
+  "fixture": "b7d9d7fc22f47d52f1d99d35e93f06ffaa23bf0d4f2e605e77f54f2f83ed6b8d"
  },
  "rules": [
   "an import that nothing holds, the name one of the names forbidden",
@@ -48,6 +48,13 @@
   "an import by a call of import_module of a module that nothing holds, third-party modules forbidden",
   "an import by a call of import_module of a module that nothing holds, third-party modules forbidden, declared missing",
   "an import by a call of import_module of a module that nothing holds, another name forbidden, declared missing",
+  "a name given what import_module returns of a module that nothing holds, third-party modules forbidden",
+  "a name given what import_module returns of a module that nothing holds, third-party modules forbidden, declared missing",
+  "a name given what import_module returns of a module that nothing holds, another name forbidden, declared missing",
+  "a module under a folder on the path that holds no Python",
+  "a module under a folder on the path that holds no Python, the folder's name declared missing",
+  "a module under a folder on the path that holds no Python, its own name declared missing",
+  "a folder on the path that holds no Python, declared missing",
   "an import under a name declared missing",
   "an import of the very name declared missing, a dotted one",
   "an import over the name declared missing, which is no import of it",
@@ -82,32 +89,32 @@
  ],
  "compared": {
   "3.12": {
-   "bound": 3,
-   "raised": 20,
-   "skipped": 1,
+   "bound": 5,
+   "raised": 21,
+   "skipped": 2,
    "excused": 0,
-   "calls": 2
+   "calls": 3
   },
   "3.13": {
-   "bound": 3,
-   "raised": 20,
-   "skipped": 1,
+   "bound": 5,
+   "raised": 21,
+   "skipped": 2,
    "excused": 0,
-   "calls": 2
+   "calls": 3
   },
   "3.14": {
-   "bound": 3,
-   "raised": 20,
-   "skipped": 1,
+   "bound": 5,
+   "raised": 21,
+   "skipped": 2,
    "excused": 0,
-   "calls": 2
+   "calls": 3
   },
   "3.15": {
-   "bound": 3,
-   "raised": 20,
-   "skipped": 1,
+   "bound": 5,
+   "raised": 21,
+   "skipped": 2,
    "excused": 0,
-   "calls": 2
+   "calls": 3
   }
  },
  "answers": {
@@ -1936,6 +1943,259 @@
       }
      ]
     },
+    "a name given what import_module returns of a module that nothing holds, third-party modules forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/held.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/app/domain/held.py",
+       "element": "app.domain.held",
+       "line": 3,
+       "message": "what `import_module(\"MySQLdb\")` imports is not known: `MySQLdb` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a name given what import_module returns of a module that nothing holds, third-party modules forbidden, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/held.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/app/domain/held.py",
+       "element": "app.domain.held",
+       "line": 3,
+       "message": "`import_module(\"MySQLdb\")` imports `MySQLdb` (declared missing: nothing holds it), which the rule forbids: third-party modules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a name given what import_module returns of a module that nothing holds, another name forbidden, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a module under a folder on the path that holds no Python": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder.py",
+       "element": "app.domain.uses_folder",
+       "line": 1,
+       "message": "what `import onlyfolder.core` imports is not known: `onlyfolder.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a module under a folder on the path that holds no Python, the folder's name declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "line": 0,
+       "message": "this rule's .expectMissing('onlyfolder') has expired: `onlyfolder` is `site/onlyfolder`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder.py",
+       "element": "app.domain.uses_folder",
+       "line": 1,
+       "message": "what `import onlyfolder.core` imports is not known: `onlyfolder.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a module under a folder on the path that holds no Python, its own name declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "line": 0,
+       "message": "this rule's .expectMissing('onlyfolder.core') declares what cannot be missing: `onlyfolder` is there, and what it gives as `onlyfolder.core` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder.py",
+       "element": "app.domain.uses_folder",
+       "line": 1,
+       "message": "what `import onlyfolder.core` imports is not known: `onlyfolder.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a folder on the path that holds no Python, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder_itself.py' should not import the standard library",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/uses_folder_itself.py' should not import the standard library",
+       "line": 0,
+       "message": "this rule's .expectMissing('onlyfolder') has expired: `onlyfolder` is `site/onlyfolder`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder_itself.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder_itself.py",
+       "element": "app.domain.uses_folder_itself",
+       "line": 1,
+       "message": "what `import onlyfolder` imports is not known: `onlyfolder` is only the folder `site/onlyfolder`, which holds no Python, so a package of that name is not installed",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install it where the rules run, or leave the folder out of the roots. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
     "an import under a name declared missing": {
      "examined": 1,
      "sourceEmpty": false,
@@ -2961,12 +3221,25 @@
      ]
     },
     "a declared import over every module of the domain": {
-     "examined": 7,
+     "examined": 9,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/{uses_*,from_ghost,fromlist,two,optional,clean}.py' should not import modules named 'subprocess'",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder_itself.py",
+       "element": "app.domain.uses_folder_itself",
+       "line": 1,
+       "message": "what `import onlyfolder` imports is not known: `onlyfolder` is only the folder `site/onlyfolder`, which holds no Python, so a package of that name is not installed",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install it where the rules run, or leave the folder out of the roots. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".old13",
@@ -4835,6 +5108,259 @@
       }
      ]
     },
+    "a name given what import_module returns of a module that nothing holds, third-party modules forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/held.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/app/domain/held.py",
+       "element": "app.domain.held",
+       "line": 3,
+       "message": "what `import_module(\"MySQLdb\")` imports is not known: `MySQLdb` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a name given what import_module returns of a module that nothing holds, third-party modules forbidden, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/held.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/app/domain/held.py",
+       "element": "app.domain.held",
+       "line": 3,
+       "message": "`import_module(\"MySQLdb\")` imports `MySQLdb` (declared missing: nothing holds it), which the rule forbids: third-party modules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a name given what import_module returns of a module that nothing holds, another name forbidden, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a module under a folder on the path that holds no Python": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder.py",
+       "element": "app.domain.uses_folder",
+       "line": 1,
+       "message": "what `import onlyfolder.core` imports is not known: `onlyfolder.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a module under a folder on the path that holds no Python, the folder's name declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "line": 0,
+       "message": "this rule's .expectMissing('onlyfolder') has expired: `onlyfolder` is `site/onlyfolder`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder.py",
+       "element": "app.domain.uses_folder",
+       "line": 1,
+       "message": "what `import onlyfolder.core` imports is not known: `onlyfolder.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a module under a folder on the path that holds no Python, its own name declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "line": 0,
+       "message": "this rule's .expectMissing('onlyfolder.core') declares what cannot be missing: `onlyfolder` is there, and what it gives as `onlyfolder.core` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder.py",
+       "element": "app.domain.uses_folder",
+       "line": 1,
+       "message": "what `import onlyfolder.core` imports is not known: `onlyfolder.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a folder on the path that holds no Python, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder_itself.py' should not import the standard library",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/uses_folder_itself.py' should not import the standard library",
+       "line": 0,
+       "message": "this rule's .expectMissing('onlyfolder') has expired: `onlyfolder` is `site/onlyfolder`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder_itself.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder_itself.py",
+       "element": "app.domain.uses_folder_itself",
+       "line": 1,
+       "message": "what `import onlyfolder` imports is not known: `onlyfolder` is only the folder `site/onlyfolder`, which holds no Python, so a package of that name is not installed",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install it where the rules run, or leave the folder out of the roots. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
     "an import under a name declared missing": {
      "examined": 1,
      "sourceEmpty": false,
@@ -5860,12 +6386,25 @@
      ]
     },
     "a declared import over every module of the domain": {
-     "examined": 7,
+     "examined": 9,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/{uses_*,from_ghost,fromlist,two,optional,clean}.py' should not import modules named 'subprocess'",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder_itself.py",
+       "element": "app.domain.uses_folder_itself",
+       "line": 1,
+       "message": "what `import onlyfolder` imports is not known: `onlyfolder` is only the folder `site/onlyfolder`, which holds no Python, so a package of that name is not installed",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install it where the rules run, or leave the folder out of the roots. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".old13",
@@ -7744,6 +8283,259 @@
       }
      ]
     },
+    "a name given what import_module returns of a module that nothing holds, third-party modules forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/held.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/app/domain/held.py",
+       "element": "app.domain.held",
+       "line": 3,
+       "message": "what `import_module(\"MySQLdb\")` imports is not known: `MySQLdb` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a name given what import_module returns of a module that nothing holds, third-party modules forbidden, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/held.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/app/domain/held.py",
+       "element": "app.domain.held",
+       "line": 3,
+       "message": "`import_module(\"MySQLdb\")` imports `MySQLdb` (declared missing: nothing holds it), which the rule forbids: third-party modules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a name given what import_module returns of a module that nothing holds, another name forbidden, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a module under a folder on the path that holds no Python": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder.py",
+       "element": "app.domain.uses_folder",
+       "line": 1,
+       "message": "what `import onlyfolder.core` imports is not known: `onlyfolder.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a module under a folder on the path that holds no Python, the folder's name declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "line": 0,
+       "message": "this rule's .expectMissing('onlyfolder') has expired: `onlyfolder` is `site/onlyfolder`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder.py",
+       "element": "app.domain.uses_folder",
+       "line": 1,
+       "message": "what `import onlyfolder.core` imports is not known: `onlyfolder.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a module under a folder on the path that holds no Python, its own name declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "line": 0,
+       "message": "this rule's .expectMissing('onlyfolder.core') declares what cannot be missing: `onlyfolder` is there, and what it gives as `onlyfolder.core` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder.py",
+       "element": "app.domain.uses_folder",
+       "line": 1,
+       "message": "what `import onlyfolder.core` imports is not known: `onlyfolder.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a folder on the path that holds no Python, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder_itself.py' should not import the standard library",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/uses_folder_itself.py' should not import the standard library",
+       "line": 0,
+       "message": "this rule's .expectMissing('onlyfolder') has expired: `onlyfolder` is `site/onlyfolder`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder_itself.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder_itself.py",
+       "element": "app.domain.uses_folder_itself",
+       "line": 1,
+       "message": "what `import onlyfolder` imports is not known: `onlyfolder` is only the folder `site/onlyfolder`, which holds no Python, so a package of that name is not installed",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install it where the rules run, or leave the folder out of the roots. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
     "an import under a name declared missing": {
      "examined": 1,
      "sourceEmpty": false,
@@ -8769,12 +9561,25 @@
      ]
     },
     "a declared import over every module of the domain": {
-     "examined": 7,
+     "examined": 9,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/{uses_*,from_ghost,fromlist,two,optional,clean}.py' should not import modules named 'subprocess'",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder_itself.py",
+       "element": "app.domain.uses_folder_itself",
+       "line": 1,
+       "message": "what `import onlyfolder` imports is not known: `onlyfolder` is only the folder `site/onlyfolder`, which holds no Python, so a package of that name is not installed",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install it where the rules run, or leave the folder out of the roots. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".old13",
@@ -10661,6 +11466,259 @@
       }
      ]
     },
+    "a name given what import_module returns of a module that nothing holds, third-party modules forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/held.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/app/domain/held.py",
+       "element": "app.domain.held",
+       "line": 3,
+       "message": "what `import_module(\"MySQLdb\")` imports is not known: `MySQLdb` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a name given what import_module returns of a module that nothing holds, third-party modules forbidden, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/held.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/app/domain/held.py",
+       "element": "app.domain.held",
+       "line": 3,
+       "message": "`import_module(\"MySQLdb\")` imports `MySQLdb` (declared missing: nothing holds it), which the rule forbids: third-party modules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a name given what import_module returns of a module that nothing holds, another name forbidden, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a module under a folder on the path that holds no Python": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder.py",
+       "element": "app.domain.uses_folder",
+       "line": 1,
+       "message": "what `import onlyfolder.core` imports is not known: `onlyfolder.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a module under a folder on the path that holds no Python, the folder's name declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "line": 0,
+       "message": "this rule's .expectMissing('onlyfolder') has expired: `onlyfolder` is `site/onlyfolder`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder.py",
+       "element": "app.domain.uses_folder",
+       "line": 1,
+       "message": "what `import onlyfolder.core` imports is not known: `onlyfolder.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a module under a folder on the path that holds no Python, its own name declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "line": 0,
+       "message": "this rule's .expectMissing('onlyfolder.core') declares what cannot be missing: `onlyfolder` is there, and what it gives as `onlyfolder.core` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder.py",
+       "element": "app.domain.uses_folder",
+       "line": 1,
+       "message": "what `import onlyfolder.core` imports is not known: `onlyfolder.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
+    "a folder on the path that holds no Python, declared missing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder_itself.py' should not import the standard library",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'app/domain/uses_folder_itself.py' should not import the standard library",
+       "line": 0,
+       "message": "this rule's .expectMissing('onlyfolder') has expired: `onlyfolder` is `site/onlyfolder`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'app/domain/uses_folder_itself.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder_itself.py",
+       "element": "app.domain.uses_folder_itself",
+       "line": 1,
+       "message": "what `import onlyfolder` imports is not known: `onlyfolder` is only the folder `site/onlyfolder`, which holds no Python, so a package of that name is not installed",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install it where the rules run, or leave the folder out of the roots. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".old13",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "node_modules",
+       "reason": "node_modules, which is not the project's source",
+       "files": 1
+      }
+     ]
+    },
     "an import under a name declared missing": {
      "examined": 1,
      "sourceEmpty": false,
@@ -11686,12 +12744,25 @@
      ]
     },
     "a declared import over every module of the domain": {
-     "examined": 7,
+     "examined": 9,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/domain/{uses_*,from_ghost,fromlist,two,optional,clean}.py' should not import modules named 'subprocess'",
+       "ruleId": null,
+       "file": "proj/app/domain/uses_folder_itself.py",
+       "element": "app.domain.uses_folder_itself",
+       "line": 1,
+       "message": "what `import onlyfolder` imports is not known: `onlyfolder` is only the folder `site/onlyfolder`, which holds no Python, so a package of that name is not installed",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install it where the rules run, or leave the folder out of the roots. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".old13",

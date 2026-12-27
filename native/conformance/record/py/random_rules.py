@@ -302,9 +302,10 @@ class Made:
         kept = sorted(self.kept())
         return conditions, [name for name in named if rnd.random() < 0.4], rnd.choice(("**", *[rnd.choice(kept) for _ in range(3)]))
 
-    def plan(self, conditions: list, missing: list, reside: str) -> dict:
+    def plan(self, conditions: list, missing: list, reside: str, of: list | None = None) -> dict:
+        """The plan of `conditions`, which declares missing what the rule of the conditions `of` does: its own, by default."""
         options = {"root": self.project, **({"ignore": self.ignore} if self.ignore else {})}
-        named = names_of(conditions)
+        named = names_of(of or conditions)
         missing = [name for name in missing if name in named]
         steps = [("that",), ("resideIn", reside), ("should",), *((name, *targets) for name, targets in conditions),
                  *([("expectMissing", *missing)] if missing else [])]
@@ -410,10 +411,11 @@ def laws(made: Made, environment: dict) -> list:
     """The requests of the laws on a project's rules, and, of their answers, what breaks one."""
     asked = []
     for conditions, missing, reside in made.rules:
-        ask = lambda some, roots=None: made.request(made.plan(some, missing, reside), environment, roots or made.roots)  # noqa: E731
-        # A name a condition names is declared missing in each rule that names it, so each stands alone as it does together.
+        ask = lambda some, roots=None, of=None: made.request(made.plan(some, missing, reside, of), environment, roots or made.roots)  # noqa: E731
+        # A declaration that a name is missing is the rule's and no condition's: an import of the name is settled by it under each
+        # condition (plan 0686, task 92; spike 1048), so each stands alone with what the rule of them all declares.
         asked.append({
-            "whole": ask(conditions), "reversed": ask(conditions[::-1]), "apart": [ask([one]) for one in conditions],
+            "whole": ask(conditions), "reversed": ask(conditions[::-1]), "apart": [ask([one], of=conditions) for one in conditions],
             # Every module asked, for what one file imports is compared with what another does.
             "wide": [made.request(made.plan([one], missing, "**"), environment, made.roots) for one in conditions],
             # A cycle found with deferred imports left out is found with them too.

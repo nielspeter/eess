@@ -902,8 +902,11 @@ pub(crate) fn declaration_fault(
 ) -> Option<(String, String)> {
     let declared = words.called("expectMissing", &[name]);
     let remove = "Remove the declaration.".to_owned();
+    // A folder with no Python in it is there too: Python imports it, as a package that holds nothing.
     let has = |run: &&Modules<'_>| match run.find_named(name) {
-        Found::NotFound | Found::Declined { .. } => None,
+        Found::NotFound | Found::Declined { .. } => {
+            run.there_at_all(name).map(|found| resolved_to(&found, run))
+        }
         found => Some(resolved_to(&found, run)),
     };
     if let Some(what) = runs.iter().find_map(has) {
