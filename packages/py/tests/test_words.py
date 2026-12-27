@@ -203,7 +203,7 @@ def test_a_project_with_no_python_says_so_and_names_no_tsconfig(app: pathlib.Pat
 
 def test_a_refusal_names_the_steps_as_the_rule_does(app: pathlib.Path) -> None:
     module(app, "X = 1\n")
-    with pytest.raises(Refused, match=re.escape('expect_missing("yaml") declares a name no condition of the rule has in modules_named()')):
+    with pytest.raises(ArchRuleError, match=re.escape('.expect_missing("yaml") is stale: no condition of the rule has `yaml` in modules_named()')):
         modules(project()).should().not_import(modules_named("os")).expect_missing("yaml").check()
     with pytest.raises(Refused, match=re.escape('project(root="gone") is no folder in ')):
         modules(project("gone")).should().not_import(stdlib()).check()

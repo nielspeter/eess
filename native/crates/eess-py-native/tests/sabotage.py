@@ -441,7 +441,11 @@ ROWS = [
     # The imports and what a rule asks of them (task 36).
     ("imports: a module with no name has no element", MODULES, "named.unwrap_or_else(|| file.file.clone())", "named.unwrap_or_default()"),
     ("targets: a name no module has passed over", IMPORTS, '        (Found::NotFound, false) => {\n            let (why, fix) = no_module(name, modules, &declared);', '        (Found::NotFound, false) if !name.is_empty() => None,\n        (Found::NotFound, false) => {\n            let (why, fix) = no_module(name, modules, &declared);'),
-    ("targets: a stale declaration taken", PLAN, "    rule.missing_is_named()?;\n", ""),
+    # A stale declaration is a finding of the rule itself where it is judged, and a refusal where a selection is asked (task 92, step 1).
+    ('targets: a stale declaration is no finding', JUDGE, '        violations.extend(self.stale_findings());\n', ''),
+    ('targets: a stale declaration handed a selection', JUDGE, '        if let Some(name) = self.stale().next() {', '        if let Some(name) = self.stale().next().filter(|_| false) {'),
+    ("targets: a declaration of a target's name is stale", PLAN, 'Target::ModulesNamed(names) if names.contains(name)))\n                && !self.definitions()', 'Target::ModulesNamed(names) if names.contains(name) && false))\n                && !self.definitions()'),
+    ('targets: a declaration of what a step asks for is stale', PLAN, '                && !self.definitions().any(|(_, names)| names.contains(name))\n        })\n    }\n\n    /// What is said of a stale', '                && !self.definitions().any(|_| false)\n        })\n    }\n\n    /// What is said of a stale'),
     ("targets: only the first condition's", PLAN, "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .flatten()", "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .take(1)\n            .flatten()"),
     ("targets: said of a project with no Python", JUDGE, "        if !project.source_empty() {\n            let faults", "        if true {\n            let faults"),
     ("targets: a negated glob taken", TARGETS, "if glob.is_empty() || glob.starts_with('!') {", "if glob.is_empty() {"),
@@ -2098,6 +2102,7 @@ FLOOR = 1500
 # name is judged only while the base still holds the old), for a fault there would red every open branch the day after
 # its row's pull request merged, and a misspelt name is seen at once: its row is then reported gone.
 RETIRED: list[tuple[str, str]] = [
+    ('targets: a stale declaration taken', 'renamed: targets: a stale declaration is no finding'),
     ('defined: a module given by importlib.import_module gives itself nothing', "out of scope by the owner's ruling of 2026-12-23 (ADR-026, amended): the guess that a module may give itself names (`may_add`) is gone with its readers; the row broke it so that a module given by importlib.import_module gives itself nothing"),
     ('binds: a name a module may give itself and binds nowhere is taken as not bound', "out of scope by the owner's ruling of 2026-12-23 (ADR-026, amended): the guess that a module may give itself names (`may_add`) is gone with its readers; the row broke it so that a name a module may give itself and binds nowhere is taken as not bound"),
     ('stores: a name that a package imports a module of its own by is not asked of what is set', "out of scope by the owner's ruling of 2026-12-23 (ADR-026, amended): the `stores` fact and its readers are gone (a name that code sets on a module from elsewhere, and a `__package__` set through a function's `__globals__`); the row broke them so that a name that a package imports a module of its own by is not asked of what is set"),
