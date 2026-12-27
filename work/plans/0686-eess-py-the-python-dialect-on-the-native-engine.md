@@ -2595,7 +2595,7 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
       14 places more, 3 a finding and 11 a cause, in 4 projects; no rule of any project changes state. Its review found three
       silences, closed on the same branch: a decorator written without a call of its own, a `*` import that is not read through
       beside the call (a cause, as for a builtin called there), and a call that writes the name and not the rest (not known, as
-      to the rules of imports); 19 causes more in one file of one project. Recorded, not built:
+      to the rules of imports); 7 causes more in one file of one project. Recorded, not built:
       [bug 1058](../bugs/1058-a-rule-of-imports-passes-over-a-call-that-imports-by-name-beside-a-star-import.md) (the rules of
       imports beside such a `*` import, a false pass),
       [bug 1059](../bugs/1059-a-type-declared-by-a-call-taken-of-a-call-that-imports-is-asked-for-a-type-hint.md),

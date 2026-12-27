@@ -114,9 +114,10 @@ The same doubt in the rules of imports themselves is not built here:
 [bug 1060](../1060-what-is-taken-of-a-named-expression-that-imports-by-name-passes.md) (what is taken of a `:=`) and
 [bug 1061](../1061-an-annotation-taken-of-a-call-that-imports-typing-is-not-read-as-any.md) (an annotation under `refuse_any`).
 
-Measured over the 314 projects, seven rules, against the head before: 19 causes more, all in one file of one project under
-`notRead` (five names that are each given `__import__` with a `fromlist` held in a variable, and what is taken of them); no finding
-gained or lost; no rule of any project changes between pass, cause and finding. The doubt of a `*` import adds nothing there: the
+Measured over the 314 projects, seven rules, against the head before: 7 causes more, all in one file of one project under
+`notRead` (seven names that are each given `__import__` with a `fromlist` that is a text and no list, and one thing taken of each);
+no finding gained or lost; no rule of any project changes between pass, cause and finding. A first measurement, which said the
+doubt of the name read alone too, had 19: the 12 of the bare name are gone. The doubt of a `*` import adds nothing there: the
 four places of the corpus in a file with a `*` import are beside one of a module of the project that is read.
 
 ## Verification

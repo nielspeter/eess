@@ -397,7 +397,7 @@ pub(crate) fn held_import(
     let Some((call, read, function)) = asked() else {
         return Vec::new();
     };
-    let written = on_one_line(&read.name, &read.parts);
+    let called = on_one_line(&read.name, &read.parts);
     let returned = |by_name: &Option<ByName>, itself: bool, doubt: Option<&str>| {
         let (module, itself) = match by_name.as_ref()? {
             ByName::Module(module) => (module, itself),
@@ -405,7 +405,7 @@ pub(crate) fn held_import(
             ByName::From(..) => return None,
             ByName::Unwritten => {
                 let unwritten = format!(
-                    "what `{written}` imports, which it comes from, is not known: {UNWRITTEN}; write an import statement"
+                    "what `{called}` imports, which it comes from, is not known: {UNWRITTEN}; write an import statement"
                 );
                 return Some(Held::NotKnown(doubt.map_or(unwritten, str::to_owned)));
             }
