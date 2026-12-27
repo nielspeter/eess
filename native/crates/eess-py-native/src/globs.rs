@@ -260,6 +260,32 @@ pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Resu
                 left.reason
             ));
         }
+        // The folder's fault and the separator's, asked of what the walk left out as of what it kept (bug 1053). The
+        // first is the kept files' own question: whether the text is the path of a folder that holds Python. The second
+        // gives the glob with its `\` written as `/` to the reader. Neither reads the glob's text as a glob.
+        let folder = glob.trim_end_matches('/');
+        let under = |path: &&String| path.starts_with(&format!("{folder}/"));
+        let held = inside.iter().filter(under).count();
+        if !folder.is_empty() && held > 0 {
+            return Why::broken(format!(
+                "it names a folder, and a glob matches files: the folder holds {}, in `{}`, which the walk leaves out: {}",
+                python_files(held),
+                left.path,
+                left.reason
+            ));
+        }
+        if let Some((written, _)) = backslashes_as_separators(glob) {
+            let slashed = Glob::new(&written, false)?;
+            let escaped = inside.iter().filter(|p| slashed.is_match(p)).count();
+            if escaped > 0 {
+                return Why::broken(format!(
+                    "{BACKSLASH_IS_AN_ESCAPE}: '{written}' matches {} in `{}`, which the walk leaves out: {}",
+                    python_files(escaped),
+                    left.path,
+                    left.reason
+                ));
+            }
+        }
     }
     let kept = || project.files.iter().map(|f| f.path.as_str());
     // Written with `\` between its folders, as eess-md says it of a corpus's glob: the kernel's reading of it.

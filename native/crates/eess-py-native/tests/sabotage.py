@@ -447,6 +447,10 @@ ROWS = [
     ("bounds: the kernel's budget over at its limit", BUDGET, "        self.left >= 0\n", "        self.left > 0\n"),
     ("bounds: the kernel's walk does not say that it gave up", WALK, "                walked.gave_up = true;\n                return;", "                return;"),
     ("bounds: the kernel's walk gives up while its budget holds", WALK, "if !budget.borrow_mut().spend(", "if budget.borrow_mut().spend("),
+    ("left out: a folder left out named as a folder taken for what is not there", GLOBS, "        if !folder.is_empty() && held > 0 {", "        if false {"),
+    ("left out: every folder named as a folder said to hold Python left out", GLOBS, 'let under = |path: &&String| path.starts_with(&format!("{folder}/"));', "let under = |_: &&String| true;"),
+    ("left out: a folder left out written with backslashes taken for what is not there", GLOBS, "            if escaped > 0 {", "            if false {"),
+    ("left out: every glob written with backslashes said to match in a folder left out", GLOBS, "let escaped = inside.iter().filter(|p| slashed.is_match(p)).count();", "let escaped = inside.len();"),
     ("globs: the kernel drops the diagnosis", TERMINAL, "        dead_glob: evidence.dead_glob,\n", ""),
     ("globs: the kernel says a dead glob after the undecided", TERMINAL, "        } else if let Some(dead) = &out.dead_glob {", "        } else if let Some(dead) = out.dead_glob.as_ref().filter(|_| !undecided) {"),
     # The imports and what a rule asks of them (task 36).

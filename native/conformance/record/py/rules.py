@@ -3585,6 +3585,18 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
         matched = sum(bool(read.match(path)) for path in inside)
         if matched:
             return f"it matches {plural(matched)} in `{at}`, which the walk leaves out: {reason}"
+        # The folder's fault and the separator's, asked of what the walk left out as of what it kept (bug 1053): the first is
+        # the kept files' own question, whether the text is the path of a folder that holds Python; the second gives the glob
+        # with its `\\` written as `/` to the reader.
+        folder, slashed = glob.rstrip("/"), as_separators(glob)
+        under = sum(path.startswith(folder + "/") for path in inside) if folder else 0
+        if under:
+            return (f"it names a folder, and a glob matches files: the folder holds {plural(under)}, in `{at}`, which the walk leaves out: "
+                    f"{reason}")
+        escaped = sum(matches(slashed, path) for path in inside) if slashed else 0
+        if escaped:
+            return (f"a `\\` is an escape in a glob, not a path separator: '{slashed}' matches {plural(escaped)} in `{at}`, which the walk "
+                    f"leaves out: {reason}")
     slashed = as_separators(glob)
     if slashed and any(matches(slashed, path) for path in files):
         return f"a `\\` is an escape in a glob, not a path separator: write '{slashed}'"

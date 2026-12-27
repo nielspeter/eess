@@ -744,6 +744,105 @@ fn a_rule_of_absence_is_red_where_the_walk_of_a_folder_left_out_gives_up() {
     );
 }
 
+/// The folder's fault and the separator's are asked of what the walk left out as of what it kept (bug 1053): a folder left
+/// out that is named without `/**`, or written with `\\` between its folders, is no name of what is not there, for the folder
+/// holds Python, or the glob with its `\\` written as `/` matches Python there, by the files the bounded walk lists. A rule of absence over
+/// it is red; its twin, written the same way of what is truly not there, is green; and past the bound the walk's own
+/// uncertain answer comes first.
+#[test]
+fn a_folder_left_out_named_as_a_folder_or_with_backslashes_is_at_fault() {
+    let broad = "try:\n    pass\nexcept Exception:\n    pass\n";
+    let files = [
+        ("app/a.py", "def f() -> None: ...\n"),
+        ("env/pyvenv.cfg", ""),
+        ("env/lib/site.py", broad),
+        ("node_modules/p/y.py", broad),
+    ];
+    let asked = |name: &str, glob: &str, walked: i64| {
+        let filters = json!([["resideIn", [glob]], ["catchBroadly", []]]);
+        let rule = ("exceptHandlers", that(filters, "notExist", json!([])));
+        let held = reading_up_to(Bounds::default().counted, walked);
+        let (told, _) = told_on(held, name, &files, |_| (json!({ "root": "." }), rule));
+        told.0
+    };
+    let enough = Bounds::default().walked;
+    let venv = "which the walk leaves out: a venv: it holds pyvenv.cfg";
+    let store = "which the walk leaves out: node_modules, which is not the project's source";
+    for (name, glob, said) in [
+        (
+            "left-folder",
+            "env",
+            format!(
+                "it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, {venv}"
+            ),
+        ),
+        (
+            "left-folder-slash",
+            "env/",
+            format!(
+                "it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, {venv}"
+            ),
+        ),
+        (
+            "left-folder-inside",
+            "env/lib",
+            format!(
+                "it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, {venv}"
+            ),
+        ),
+        (
+            "left-folder-store",
+            "node_modules",
+            format!(
+                "it names a folder, and a glob matches files: the folder holds 1 Python file, in `node_modules`, {store}"
+            ),
+        ),
+        (
+            "left-backslash",
+            "env\\lib\\**",
+            format!(
+                "a `\\` is an escape in a glob, not a path separator: 'env/lib/**' matches 1 Python file in `env`, {venv}"
+            ),
+        ),
+        (
+            "left-backslash-all",
+            "env\\**",
+            format!(
+                "a `\\` is an escape in a glob, not a path separator: 'env/**' matches 1 Python file in `env`, {venv}"
+            ),
+        ),
+        (
+            "left-backslash-file",
+            "node_modules\\p\\y.py",
+            format!(
+                "a `\\` is an escape in a glob, not a path separator: 'node_modules/p/y.py' matches 1 Python file in `node_modules`, {store}"
+            ),
+        ),
+    ] {
+        let found = asked(name, glob, enough);
+        let [message, _] = one(&found);
+        assert!(message.contains(&said), "{glob}: {message}");
+        assert_eq!(found[0]["bypassFilters"], true, "{found:?}");
+    }
+    // The twins: the same way of writing, of what is truly not there, is what the rule asserts.
+    for (name, glob) in [
+        ("left-twin-folder", "gone"),
+        ("left-twin-slash", "gone/"),
+        ("left-twin-inside", "env/gone"),
+        ("left-twin-backslash", "gone\\lib\\**"),
+        ("left-twin-backslash-inside", "env\\gone\\**"),
+        ("left-twin-backslash-file", "node_modules\\p\\z.py"),
+    ] {
+        assert!(asked(name, glob, enough).is_empty(), "{glob}");
+    }
+    // Past the bound nothing of the folder was read, so neither fault can be said of it: the walk's own answer stands.
+    let found = asked("left-folder-past", "env", 1);
+    assert!(
+        one(&found)[0].contains("it may match files in `env`"),
+        "{found:?}"
+    );
+}
+
 /// The steps of a rule: its filters, and `.should()` and the condition `name` with `args`.
 fn that(filters: Value, name: &str, args: Value) -> Value {
     let mut steps = vec![json!({ "name": "that", "args": [] })];

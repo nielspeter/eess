@@ -57,3 +57,53 @@ def test_a_rule_of_absence_sees_what_a_star_joined_to_a_dot_reaches_in_a_folder_
         except_handlers(project()).that().reside_in(glob).catch_broadly().should().not_exist().check()
     (found,) = failed.value.violations
     assert "it matches 1 Python file in `env`, which the walk leaves out" in found.message, found.message
+
+
+#: A glob about a folder the walk leaves out, written as a folder's name or with `\\` between its folders, and what the finding
+#: says of it: the fault a kept folder gets, with what the glob written rightly matches there (bug 1053).
+LEFT_OUT_AT_FAULT = [
+    pytest.param("env", "it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out",
+                 id="a venv by its name"),
+    pytest.param("env/", "it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out",
+                 id="a venv by its name and a slash"),
+    pytest.param("env/lib", "it names a folder, and a glob matches files: the folder holds 1 Python file, in `env`, which the walk leaves out",
+                 id="a folder of a venv"),
+    pytest.param("node_modules", "it names a folder, and a glob matches files: the folder holds 1 Python file, in `node_modules`, "
+                 "which the walk leaves out", id="node_modules by its name"),
+    pytest.param("env\\lib\\**", "a `\\` is an escape in a glob, not a path separator: 'env/lib/**' matches 1 Python file in `env`, "
+                 "which the walk leaves out", id="a folder of a venv with backslashes"),
+    pytest.param("env\\**", "a `\\` is an escape in a glob, not a path separator: 'env/**' matches 1 Python file in `env`, which the walk leaves out",
+                 id="a venv with a backslash"),
+    pytest.param("node_modules\\p\\y.py", "a `\\` is an escape in a glob, not a path separator: 'node_modules/p/y.py' matches 1 Python file in "
+                 "`node_modules`, which the walk leaves out", id="a file of node_modules with backslashes"),
+]
+
+
+def left_out_tree(tmp_path: pathlib.Path) -> None:
+    files = {"app/__init__.py": "", "env/pyvenv.cfg": "home = /usr/bin\n", "env/lib/site.py": BROAD, "node_modules/p/y.py": BROAD}
+    for name, text in files.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+
+
+@pytest.mark.parametrize(("glob", "why"), LEFT_OUT_AT_FAULT)
+def test_a_rule_of_absence_about_a_folder_left_out_is_red_however_the_folder_is_written(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch,
+                                                                                    glob: str, why: str) -> None:
+    """A folder the walk leaves out, named without `/**` or with `\\` between its folders, is the fault that a kept folder written
+    so is: the rule of absence is red, for the glob written rightly matches Python there. It was green, as a name of what is not
+    there, while those two faults were asked of the kept files only (bug 1053)."""
+    left_out_tree(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(ArchRuleError) as failed:
+        except_handlers(project()).that().reside_in(glob).catch_broadly().should().not_exist().check()
+    (found,) = failed.value.violations
+    assert why in found.message, found.message
+
+
+@pytest.mark.parametrize("glob", ["gone", "gone/", "env/gone", "gone\\lib\\**", "env\\gone\\**", "node_modules\\p\\z.py"])
+def test_a_rule_of_absence_about_a_folder_that_is_not_there_is_green_written_the_same_way(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch,
+                                                                                      glob: str) -> None:
+    """The twin of each: the same way of writing, of a folder or a file that is truly not there, is what the rule asserts."""
+    left_out_tree(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    except_handlers(project()).that().reside_in(glob).catch_broadly().should().not_exist().check()
