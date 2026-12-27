@@ -2597,10 +2597,11 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
       beside the call (a cause, as for a builtin called there), and a call that writes the name and not the rest (not known, as
       to the rules of imports); 7 causes more in one file of one project. Recorded, not built:
       [bug 1058](../bugs/1058-a-rule-of-imports-passes-over-a-call-that-imports-by-name-beside-a-star-import.md) (the rules of
-      imports beside such a `*` import, a false pass),
+      imports beside such a `*` import),
       [bug 1059](../bugs/1059-a-type-declared-by-a-call-taken-of-a-call-that-imports-is-asked-for-a-type-hint.md),
       [bug 1060](../bugs/1060-what-is-taken-of-a-named-expression-that-imports-by-name-passes.md) and
-      [bug 1061](../bugs/1061-an-annotation-taken-of-a-call-that-imports-typing-is-not-read-as-any.md).
+      [bug 1061](../bugs/1061-an-annotation-taken-of-a-call-that-imports-typing-is-not-read-as-any.md): 1058, 1060 and 1061 are forms met nowhere in the 314 projects,
+      known limits that `docs/python.md` states, not owed before the release.
 - [x] A false pass on source as written, on the branch `eess-py-held-module` (2026-12-27): a name that is given what `importlib.import_module`
       or `__import__` returns, with the module's name written out, is the module, as `import m as k` binds it
       ([bug 1009](../bugs/fixed/1009-what-a-call-that-imports-by-name-returns-is-not-followed.md)). Over the 314 projects: 149 places more,

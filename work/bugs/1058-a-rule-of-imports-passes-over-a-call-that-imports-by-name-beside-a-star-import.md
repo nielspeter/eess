@@ -2,8 +2,8 @@
 
 ## Status
 
-- **State:** Draft. Measured; the fix is one branch in the place that asks the question, which another pull request is changing.
-- **Severity:** High: a false pass on source as written. `not_import("os")` is green over `__import__("os")`, with no finding and no cause.
+- **State:** Draft. A known limit, stated in `docs/python.md`; not built.
+- **Severity:** A false pass on source as written, met nowhere in the corpus, and not owed before the release (the owner, 2026-12-27). `not_import("os")` is green over `__import__("os")`, with no finding and no cause. Over the 314 projects, counted by the second look at pull request #473 with `ast`: 50 places in 5 projects have the ingredients (the bare function, no import statement binding it, a `*` import in the file), and in each the `*` import is of a module of the project that is read through, so none is this form.
 - **Origin:** self-found · the answer to the review of pull request #473 (its B2), where the same doubt was built for `not_call` and `not_read` ([bug 1012](fixed/1012-a-call-that-imports-by-name-used-in-its-own-expression-passes.md))
 - **Reported:** 2026-12-27
 - **Scope:** eess-py: `not_import`, `only_import` and the cycles, for a call of `__import__` or `import_module` by its bare name in a file with a `*` import of a module that eess-py does not read through.

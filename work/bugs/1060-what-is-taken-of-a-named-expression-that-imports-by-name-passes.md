@@ -2,8 +2,8 @@
 
 ## Status
 
-- **State:** Draft. Measured by a review; not designed.
-- **Severity:** High by the rule for false passes: a forbidden call is not found and nothing says so. Rare: by `ast`, no place of the 314 projects of the corpus takes something of a `:=` whose value is such a call.
+- **State:** Draft. A known limit, stated in `docs/python.md`; not built.
+- **Severity:** A false pass on source as written, met nowhere in the corpus, and not owed before the release (the owner, 2026-12-27): a forbidden call is not found and nothing says so. By `ast`, no place of the 314 projects takes something of a `:=` whose value is such a call.
 - **Origin:** review · pull request #473 (its small findings), on the fix of [bug 1012](fixed/1012-a-call-that-imports-by-name-used-in-its-own-expression-passes.md)
 - **Reported:** 2026-12-27
 - **Scope:** eess-py: `not_call`, `not_read`, for what is taken of `(name := call)` in the expression itself.

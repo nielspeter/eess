@@ -2,8 +2,8 @@
 
 ## Status
 
-- **State:** Draft. Measured; not designed.
-- **Severity:** High by the rule for false passes: `refuse_any` is green over an annotation that is `typing.Any`. Rare: by `ast`, no annotation of the 314 projects of the corpus holds what is taken of such a call.
+- **State:** Draft. A known limit, stated in `docs/python.md`; not built.
+- **Severity:** A false pass on source as written, met nowhere in the corpus, and not owed before the release (the owner, 2026-12-27): `refuse_any` is green over an annotation that is `typing.Any`. By `ast`, no annotation of the 314 projects holds what is taken of such a call.
 - **Origin:** review · pull request #473 (its point 5, read from the source there and run here), on the fix of [bug 1012](fixed/1012-a-call-that-imports-by-name-used-in-its-own-expression-passes.md)
 - **Reported:** 2026-12-27
 - **Scope:** eess-py: `have_type_hints(refuse_any=True)` of functions and of variables.

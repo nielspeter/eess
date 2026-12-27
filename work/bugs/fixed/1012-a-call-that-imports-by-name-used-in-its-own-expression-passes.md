@@ -121,7 +121,8 @@ The same doubt in the rules of imports themselves is not built here:
 Measured over the 314 projects, seven rules, against the head before: 7 causes more, all in one file of one project under
 `notRead` (seven names that are each given `__import__` with a `fromlist` that is a text and no list, and one thing taken of each);
 no finding gained or lost; no rule of any project changes between pass, cause and finding. A first measurement, which said the
-doubt of the name read alone too, had 19: the 12 of the bare name are gone. The doubt of a `*` import adds nothing there: the
+doubt of the name read alone too, had 19: the 12 of the bare name are gone. After the second look 5 are left: two of the seven
+names are given `__import__` of a name with no dot, which is that module. The doubt of a `*` import adds nothing there: the
 four places of the corpus in a file with a `*` import are beside one of a module of the project that is read.
 
 ## Verification
