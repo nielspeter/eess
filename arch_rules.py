@@ -54,4 +54,11 @@ RULES = [
         because="eess-py is a development dependency of every project it checks: what it needs, each of them installs",
         suggestion="write it with the standard library, or make it a dependency by a decision (plan 0686)",
     ),
+    modules(crossvalidate).that().reside_in("src/eess_crossvalidate/**")
+    .should().not_import(modules_named("eess_md._runtime", "eess_md._steps", "eess_md._builder"))
+    .rule(
+        id="py/eess-crossvalidate-reads-eess-md-by-its-doors",
+        because="it asks for a range of eess-md with no upper bound, so a private name that a later eess-md renames breaks every installed eess-crossvalidate (bug 1033)",
+        suggestion="import it from `eess_md` or from `eess_md.internal`, and add it there if it is not",
+    ),
 ]
