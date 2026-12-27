@@ -174,7 +174,7 @@ def glob_regex(glob: str, dot: bool = False) -> re.Pattern:
     """A glob as picomatch reads one: a leading `./` stripped; `**` any number of whole folders, `*` and `?` within one
     name, neither matching a name that starts with a dot but with `dot`; `{a,b}` alternatives, each a glob; a backslash
     before a character, that character; `[…]` one character of a class, `[^…]` one that is none of it (`[!…]` is a class that holds `!`); `!(a|b)` a name that is none of
-    the alternatives, and `@(…)`, `+(…)`, `*(…)`, `?(…)` one, some, any number or at most one of them."""
+    the alternatives, and `@(…)`, `+(…)`, `*(…)`, `?(…)` one, some, any number or at most one of them; a `|` that no group holds, this glob or that one."""
     glob = glob.removeprefix("./")
     crossing = STARS_AND_EXTENSIONS.match(glob)
     if crossing:
@@ -184,7 +184,11 @@ def glob_regex(glob: str, dot: bool = False) -> re.Pattern:
         no_dot = r"(?!\.{1,2}(?:/|\Z))" if dot else r"(?!\.)"
         run = r"(?:(?!(?:\A|/)\.{1,2}(?:/|\Z)).)*?" if dot else r"(?:(?!(?:\A|/)\.).)*?"
         return re.compile(no_dot + run + re.escape(crossing[1]) + r"\Z")
-    return re.compile(glob_body(glob, dot, True, True) + r"\Z")
+    # A `|` that no group holds: the engine's reader hands such a glob to picomatch's own reading, which writes the `|` into
+    # its regular expression, so the glob is this or that. What follows one begins no name: a `*` there may match a dot,
+    # and a `**` is two stars.
+    halves = alternatives(glob, "|")
+    return re.compile("(?:" + "|".join(glob_body(half, dot, n == 0, n + 1 == len(halves)) for n, half in enumerate(halves)) + r")\Z")
 
 
 #: A glob that is `**` and one or more extensions of letters, digits and `_`, and nothing else.
@@ -373,28 +377,6 @@ def counted(folder: pathlib.Path) -> dict:
     """What a left-out folder's entry says of its Python files: how many, or, of a folder that holds more entries than are
     read for the count, that bound."""
     return {"moreThan": COUNTED} if holds_more_than(folder, COUNTED) else {"files": python_files(folder)}
-
-
-def may_match_under(glob: str, folder: str) -> bool:
-    """Whether `glob` may match some file under `folder`. It says no only of a glob it can read as the reader does: one in
-    which `/` is nothing but what parts its names, and every name is letters, `*` and `?`; that glob is taken name by name
-    down to the folder, and must go on after it. Any other may: a backslash or a class can hold a `/` that parts no name, a
-    brace or a group several, a `!` negates, and a name that holds `**` reaches any number of folders. The engine's
-    `globs::may_match_under`; `test_glob_gate.py` holds it against this evaluator's own reader."""
-    if not folder or any(c in glob for c in "\\[{(!"):
-        return True
-    while glob.startswith("./"):
-        glob = glob[2:]
-    written = iter(glob.split("/"))
-    for name in folder.split("/"):
-        part = next(written, None)
-        if part is None:
-            return False
-        if "**" in part:
-            return True
-        if not glob_regex(part).match(name):
-            return False
-    return next(written, None) is not None
 
 
 def from_cwd(project: dict, path: str) -> str:
@@ -3583,20 +3565,13 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
             if glob == at or glob.startswith(at + "/"):
                 return f"it names `{at}`, {reason}"
             continue
-        # Walked only where the glob could match under it, and no further than its bound: past that the glob is at fault,
-        # for what it may match there was not read, and a rule of absence is red (ADR-016 clause 1; spike 1026).
-        if not may_match_under(glob, at):
-            continue
+        # Walked no further than its bound, whatever the glob names: past that the glob is at fault, for what it may match
+        # there was not read, and a rule of absence is red (ADR-016 clause 1; spike 1026).
         if holds_more_than(root / at, WALKED):
-            written = glob
-            while written.startswith("./"):
-                written = written[2:]
-            mend = ("the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule "
-                    "about the project's own folders" if written == at or written.startswith(at + "/") else
-                    "begin the glob with the one folder it is about, as 'app/**' does, for a glob that begins with `**`, a `*`, a brace "
-                    "or a group is looked for there too")
             return (f"it may match files in `{at}`, which the walk leaves out ({reason}) and which holds more than {WALKED} entries, "
-                    f"so it was not read: {mend}")
+                    "so it was not read: a glob that matches no file eess-py reads is looked for in every folder the walk leaves "
+                    "out, however it is written, so select by a glob that matches files eess-py reads and narrow it with another "
+                    f"filter, or the rule is red for as long as `{at}` holds that many entries")
         inside = [p.relative_to(root).as_posix() for p in map(pathlib.Path, python_paths(root / at))]
         matched = sum(bool(read.match(path)) for path in inside)
         if matched:

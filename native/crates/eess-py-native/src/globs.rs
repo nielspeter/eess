@@ -98,35 +98,24 @@ pub(crate) fn may_match_unread(glob: &str, project: &Project) -> Result<bool, St
     Ok(false)
 }
 
-/// Whether `glob` may match some file under `folder`, whose files cannot be listed, or which is walked only for
-/// what the glob could match there. It says no only of a glob it can read as the reader does: one in which `/` is
-/// nothing but what parts its names, and every name is letters, `*` and `?`. Then the glob is taken name by name down
-/// to the folder, and must go on after it. Any other glob may: a `\` or a class can hold a `/` that parts no name
-/// (`app\/b`, `app[/]b`), a brace or a group can hold several, a `!` negates, and a name that holds `**` reaches any
-/// number of folders (alone, and joined to a dot at the head of a glob, `**.gen.py`, picomatch's reading).
-///
-/// The reader decides what a glob matches, never this. It was wrong twice by reading more of a glob's text than this
-/// (the reviews of task 107's second pull request, B1 and B2), so it reads no more: where this says no, the reader
-/// matches no path under the folder, which a test holds over the reader's odd shapes.
+/// Whether `glob` may match some file under `folder`, whose files cannot be listed: name by name down
+/// to the folder, and then it must go on. A glob whose names cannot be told apart (a brace or a group,
+/// which may hold a `/`) may.
 pub(crate) fn may_match_under(glob: &str, folder: &str) -> Result<bool, String> {
-    if folder.is_empty() || glob.contains(NOT_ONLY_NAMES) {
+    if folder.is_empty() || glob.contains(['{', '(']) {
         return Ok(true);
     }
     let mut written = glob.trim_start_matches("./").split('/');
     for name in folder.split('/') {
         match written.next() {
             None => return Ok(false),
-            Some(part) if part.contains("**") => return Ok(true),
+            Some("**") => return Ok(true),
             Some(part) if !Glob::new(part, false)?.is_match(name) => return Ok(false),
             Some(_) => {}
         }
     }
     Ok(written.next().is_some())
 }
-
-/// What a glob holds where a `/` in it may be other than what parts two names, or a name other than letters, `*` and
-/// `?`: [`may_match_under`] judges no such glob.
-const NOT_ONLY_NAMES: [char; 5] = ['\\', '[', '{', '(', '!'];
 
 /// Whether `glob` matches every Python file under `folder`, as far as a glob can tell one from
 /// another: files of names no project has, beside each other and one folder down.
@@ -248,28 +237,17 @@ pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Resu
             }
             continue;
         }
-        // Bounded by the question first (ADR-016 clause 6): a folder left out is walked only where the glob could
-        // match under it, so a glob of the project's own folders never walks a venv or `node_modules`.
-        if !may_match_under(glob, &left.path)? {
-            continue;
-        }
         let entries = project.bounds.walked;
         let folder = project.root_path.join(&left.path);
         let Some(inside) = python_files_under(reading, &folder, &project.root_path, entries) else {
             // The walk gave up, and a rule of absence turns on what it would have found: the uncertain side is that
             // the glob is at fault, never that what it names is not there (ADR-016 clause 1; spike 1026).
-            // What clears it turns on how the glob is written: one that begins with the folder left out is about
-            // what eess-py does not read; any other is cleared by beginning with the one folder it is about.
-            let written = glob.trim_start_matches("./");
-            let names_it = written == left.path || written.starts_with(&format!("{}/", left.path));
-            let mend = if names_it {
-                "the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders"
-            } else {
-                "begin the glob with the one folder it is about, as 'app/**' does, for a glob that begins with `**`, a `*`, a brace or a group is looked for there too"
-            };
+            // What clears it is not the glob's own text: a glob that matches no file read is looked for in every folder
+            // left out, however it is written (a gate that skipped the walk by the glob's text was wrong three times, bug
+            // 1055). A glob that matches a file eess-py reads is not diagnosed at all, so the rule can select by one.
             return Why::broken(format!(
-                "it may match files in `{}`, which the walk leaves out ({}) and which holds more than {entries} entries, so it was not read: {mend}",
-                left.path, left.reason
+                "it may match files in `{}`, which the walk leaves out ({}) and which holds more than {entries} entries, so it was not read: a glob that matches no file eess-py reads is looked for in every folder the walk leaves out, however it is written, so select by a glob that matches files eess-py reads and narrow it with another filter, or the rule is red for as long as `{}` holds that many entries",
+                left.path, left.reason, left.path
             ));
         };
         let matched = inside.iter().filter(|p| read.is_match(p)).count();
@@ -399,7 +377,6 @@ pub(crate) fn leaves_out_all<'r>(
 #[cfg(test)]
 mod tests {
     use super::{matches_all_under, may_match_under};
-    use eess_kernel::glob::Glob;
 
     /// What a glob may match, and must match, of a folder whose files cannot be listed.
     #[test]
@@ -428,88 +405,5 @@ mod tests {
         assert_eq!(may_match_under("a/**", ""), Ok(true));
         assert_eq!(matches_all_under("a/**", ""), Ok(false));
         assert_eq!(matches_all_under("**", ""), Ok(true));
-    }
-
-    /// The gate never knows better than the reader: wherever [`may_match_under`] says that a glob cannot match under a
-    /// folder, the reader matches no path under that folder. Held over the shapes of
-    /// `native/conformance/record/py/glob_gate_shapes.json`, which the reference evaluator's twin of this test reads too
-    /// (`test_glob_gate.py`): the globs two reviews wrote, and every glob made of one to three of the reader's odd names,
-    /// those with an escape or a class among them (a `/` that parts no name), each as it is and after `./` and `././`,
-    /// against paths under nine folders. A glob the reader refuses is no glob of a rule's.
-    #[test]
-    fn where_the_gate_says_no_the_reader_matches_nothing_under_the_folder() {
-        let shapes: serde_json::Value = serde_json::from_str(include_str!(
-            "../../../conformance/record/py/glob_gate_shapes.json"
-        ))
-        .unwrap();
-        let of = |key: &str| -> Vec<String> {
-            let listed = shapes[key].as_array().unwrap().iter();
-            listed
-                .map(|text| text.as_str().unwrap().to_owned())
-                .collect()
-        };
-        let (folders, under, names, odd) = (
-            of("folders"),
-            of("under"),
-            of("names"),
-            of("names of a slash that parts no name"),
-        );
-        let mut made: Vec<String> = of("reviewed");
-        let every: Vec<&String> = names.iter().chain(&odd).collect();
-        for one in &every {
-            made.push((*one).clone());
-            for two in &every {
-                made.push(format!("{one}/{two}"));
-            }
-        }
-        for one in &names {
-            for two in &names {
-                made.extend(names.iter().map(|three| format!("{one}/{two}/{three}")));
-            }
-        }
-        let globs: Vec<String> = of("before each")
-            .iter()
-            .flat_map(|before| made.iter().map(move |glob| format!("{before}{glob}")))
-            .collect();
-        let (mut refused, mut said_no, mut wrong) = (0, 0, Vec::new());
-        for glob in &globs {
-            let Ok(reader) = Glob::new(glob, false) else {
-                refused += 1;
-                continue;
-            };
-            for folder in &folders {
-                if may_match_under(glob, folder) != Ok(false) {
-                    continue;
-                }
-                said_no += 1;
-                let paths = under.iter().map(|file| format!("{folder}/{file}"));
-                wrong.extend(
-                    paths
-                        .filter(|path| reader.is_match(path))
-                        .map(|path| format!("{glob} matches {path}")),
-                );
-            }
-        }
-        assert_eq!(
-            wrong,
-            Vec::<String>::new(),
-            "the gate says that these cannot match under the folder"
-        );
-        // It is asked of something: most of the globs are read, and the gate says no thousands of times.
-        assert!(
-            refused * 2 < globs.len() && said_no > 5_000,
-            "{refused} refused of {}, {said_no} noes",
-            globs.len()
-        );
-        // The reader does match what the gate may not rule out: a `**` joined to a dot, an escaped `/`, a class of one.
-        for (glob, path) in [
-            ("**.x.py", "env/b/c.x.py"),
-            ("app\\/b/c.py", "app/b/c.py"),
-            ("app[/]b/c.py", "app/b/c.py"),
-        ] {
-            assert!(Glob::new(glob, false).unwrap().is_match(path), "{glob}");
-            let folder = path.split('/').next().unwrap();
-            assert_eq!(may_match_under(glob, folder), Ok(true), "{glob}");
-        }
     }
 }

@@ -667,9 +667,9 @@ fn a_folder_left_out_past_the_bound_is_not_counted_and_says_so() {
 }
 
 /// A rule of absence turns on what its dead glob matches in a folder the walk leaves out, so that walk may not run out
-/// into a pass (ADR-016 clause 1; spike 1026). It is walked only where the glob could match under the folder; within its
-/// bound it says what it found, as before; past it the glob is at fault, for what it may match there was not read, and
-/// the rule is red.
+/// into a pass (ADR-016 clause 1; spike 1026). Every folder left out is walked for a dead glob, however the glob is
+/// written (the gate that skipped a walk by the glob's text is out, bug 1055): within its bound the walk says what it
+/// found, as before; past it the glob is at fault, for what it may match there was not read, and the rule is red.
 #[test]
 fn a_rule_of_absence_is_red_where_the_walk_of_a_folder_left_out_gives_up() {
     let files = [
@@ -696,43 +696,30 @@ fn a_rule_of_absence_is_red_where_the_walk_of_a_folder_left_out_gives_up() {
         message.contains("it matches 1 Python file in `env`, which the walk leaves out"),
         "{message}"
     );
-    // Past it, the glob may match what was not read: the rule is red, and says what to do.
-    let found = asked("absence-past", "env/**", 3);
-    let [message, _] = one(&found);
-    assert!(
-        message.contains(
-            "it may match files in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg) and which holds more than 3 entries, so it was not read: the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders"
-        ),
-        "{message}"
-    );
-    assert_eq!(found[0]["bypassFilters"], true, "{found:?}");
-    // A glob that could match nothing under the folder never walks it, however little may be read: it names what is not
-    // there, which is what the rule asserts, and the rule is green.
-    assert!(asked("absence-elsewhere", "gone/**", 0).is_empty());
-    // One that could is red there too, and is told what clears it: to begin with the one folder it is about.
-    let found = asked("absence-anywhere", "**/gone/**", 0);
-    assert!(
-        one(&found)[0].contains("so it was not read: begin the glob with the one folder it is about, as 'app/**' does, for a glob that begins with `**`, a `*`, a brace or a group is looked for there too"),
-        "{found:?}"
-    );
-    assert!(
-        one(&found)[0].contains("it may match files in `env`"),
-        "{found:?}"
-    );
-    // What the finding says to do clears it: the glob begun with the one folder it is about is green, and so the
-    // sentence names that form. A brace or a group of folders is still looked for in the folder left out, as it says.
-    assert!(asked("absence-one-folder", "app/**/legacy.py", 0).is_empty());
+    // Within it, a glob that matches nothing there names what is not there, which is what the rule asserts: green.
+    assert!(asked("absence-read", "app/**/legacy.py", 4).is_empty());
+    // Past it, the glob may match what was not read: the rule is red, and says what to do. So it is for every glob that
+    // matches no file read, whatever folder it begins with: none is told from its text to match nothing there.
     for (name, glob) in [
-        ("absence-brace", "{app,lib}/**/legacy.py"),
-        ("absence-group", "@(app|lib)/**/legacy.py"),
-        ("absence-star", "*/legacy.py"),
+        ("absence-past", "env/**"),
+        ("absence-one-folder", "app/**/legacy.py"),
+        ("absence-elsewhere", "gone/**"),
+        ("absence-anywhere", "**/gone/**"),
+        ("absence-bar", "gone/**|env/**"),
     ] {
-        let found = asked(name, glob, 0);
+        let found = asked(name, glob, 3);
+        let [message, _] = one(&found);
         assert!(
-            one(&found)[0].contains("as 'app/**' does"),
-            "{glob}: {found:?}"
+            message.contains(
+                "it may match files in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg) and which holds more than 3 entries, so it was not read: a glob that matches no file eess-py reads is looked for in every folder the walk leaves out, however it is written, so select by a glob that matches files eess-py reads and narrow it with another filter, or the rule is red for as long as `env` holds that many entries"
+            ),
+            "{glob}: {message}"
         );
+        assert_eq!(found[0]["bypassFilters"], true, "{found:?}");
     }
+    // What the finding says to do clears it: a glob that matches a file read is not looked for in what is left out,
+    // however little of it may be read, and the rule of absence is green on what its other filter keeps.
+    assert!(asked("absence-by-a-live-glob", "app/**", 0).is_empty());
 }
 
 /// The steps of a rule: its filters, and `.should()` and the condition `name` with `args`.
