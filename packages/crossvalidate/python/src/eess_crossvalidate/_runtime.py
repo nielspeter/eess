@@ -17,8 +17,8 @@ from eess.internal import Dialect, Element, Made, Reader, Writing, host, preset,
 from eess_gherkin import FeatureSet as FeatureSet
 from eess_md import Corpus as Corpus
 from eess_md import MdDocument as MdDocument
-from eess_md._runtime import _element as _of_a_corpus
-from eess_md._steps import SPELLING as _OF_A_CORPUS
+from eess_md.internal import SPELLING as _OF_A_CORPUS
+from eess_md.internal import element as _of_a_corpus
 
 from eess_crossvalidate._steps import SPELLING
 
