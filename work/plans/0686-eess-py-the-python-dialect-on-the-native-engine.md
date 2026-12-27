@@ -434,6 +434,12 @@ eess-py is done when all of these hold:
    (task 82); and
    [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)'s rows that this plan builds move from `pending` to `gated`.
 
+**Item 4, as it is true (the coordinator, 2026-12-27).** Each row of [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)'s Enforcement table is `gated`, naming what runs
+in CI, or says why it is `pending`: rows 3, 4, 5 and 7 are `gated`; rows 1, 2 and 6 are `pending`, each for one mechanism that is not built (a
+check that the engine's crate spawns no process, one that it opens no configuration file by name, a recorded rule over a file nested too
+deeply), and those three are deferred to [plan 1062](./1062-eess-py-after-its-first-release.md). Item 5's rows of [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) stand the same way: `gated`, or `pending` with its reason
+there.
+
 **For the first release (2026-12-27).** The owner's decision of that day defers tasks 45 and 74 to
 [plan 1062](./1062-eess-py-after-its-first-release.md), and two clauses above change with it. Item 2's mutation run of `eess-py-native` is run after the
 release, not before it. Item 1's "holds" cannot put rule 1's 328 findings behind a baseline, for eess-py
@@ -2412,13 +2418,18 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         until a run knows whether its venvs are the recorded ones ([bug 1022](../bugs/1022-the-wide-comparison-of-rules-knows-not-whose-venvs-it-reads.md), Draft: a digest of what each venv holds, with the recording after the change in flight).
         **Who reads a red weekly run:** no other job of this repository runs on a schedule, so there is no way of the family's to follow; until one is decided it is whoever makes a release, by "Done", item 2, which names the run. The job opens no issue.
         **A run on a runner:** #455's, the first; its result is the pull request's to say. **Left, each named in the spike:** `wide.py compare` and `wide_resolve.py compare` in the same workflow, and a schedule for `random_rules.py`'s search.
-  - [ ] Task 70 waits for what its row says (2026-12-22). It stays here for the first release. **Measured again (2026-12-27, the branch `eess-py-release-1b`, before
+  - [x] Task 70, for the first release: **the baselines tightened, and that alone** (the coordinator, 2026-12-27; below). It waited for what its row says (2026-12-22). It stays here for the first release. **Measured again (2026-12-27, the branch `eess-py-release-1b`, before
         the two branches of the engine still open are in):** 99.29% of lines and 99.52% of functions, 106 lines of 14,900 that no Rust test reaches, at
         75 places in 27 files; the ratchet is green and asks for eess-crossvalidate-native's and eess-seam's baselines to be raised
         (91.76 and 89.63 against 87.3 and 84.1; 87.53 and 88.80 against 85.1 and 87.2). Read by eye and not yet by sabotage, about 31 of
         the places decide an answer, 9 choose words, and 35 are an invariant's arm or the closing line of a branch always taken. No
         case is written and no baseline is edited: it is a pull request of its own after those branches, its first step the sabotage of
-        the 31, and the baselines are tightened once from the figures CI prints there.
+        the 31, and the baselines are tightened once from the figures CI prints there. **Done so (2026-12-27, the branch `eess-py-release-1c`):** `native/code-coverage/baseline.json` is raised to what CI's `coverage` job printed
+        on the last pull request that changed the engine's crates other than eess-py-native (its run of 2026-12-27): eess-crossvalidate-native 91.7 and 89.6, eess-seam 87.5 and
+        88.8, eess-kernel-native 95.4 and 95.7, eess-md-native 86.6 and 87.1, eess-gherkin-native 100 and 100, eess-ts-native 92.6 and 94.4, each the
+        figure cut to one decimal and none lowered. eess-py-native's stays at 99.23 and 99.47: that run measured 99.27 and 99.45, the second 0.02 under its
+        baseline and inside the ratchet's tenth, so there is nothing to tighten. **Not done, and deferred→[plan 1062](./1062-eess-py-after-its-first-release.md):** the row's other half, a case for each line
+        that can decide an answer and that no Rust test reaches (about 31 places by reading), which is that plan's row of its own.
   - [ ] deferred→[plan 1062](./1062-eess-py-after-its-first-release.md) — Task 74, the mutation run: it waits for what its row says (2026-12-22), and is run after the first release (2026-12-27; "Done", item 2).
   - [ ] Task 73, the done run: not run (2026-12-27). It stays here for the first release, as "Done" says item 1 for that release.
 - [ ] G. The builders generated, once for every host (tasks 75 to 80, 111 and 112).

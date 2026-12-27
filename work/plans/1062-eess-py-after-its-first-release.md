@@ -8,7 +8,7 @@
 - **Priority:** Medium — none of it changes what a green run of the first release means. Group A is
   time and memory, B bounds two walks that are slow and not wrong, C and E are things an author cannot
   yet write and is told so by name, D aligns eess-py with the family's mechanisms, F is a proof.
-- **Effort:** Large — eighteen rows. That plan sized the rest of its task 120 at about three days and
+- **Effort:** Large — twenty-four rows. That plan sized the rest of its task 120 at about three days and
   the mutation run at five days of machine time; the others stand at its rule of an hour or two a task,
   and three are a spike or a decision with no size yet.
 - **Created:** 2026-12-27
@@ -100,6 +100,61 @@ own sizing: about three days in three pull requests.
 | ---- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | 74   | the mutation run of `eess-py-native` (`code-quality/run.sh mutants -p eess-py-native`) | its row: it "waits for the engine to settle, and for a smaller form: 3,598 mutants on 2026-12-22, one at a time, at about 2 minutes each as the sabotage rows took, is five days" | a form by file, for the files a group has finished, to be decided; and groups A and B, which change the engine | the surviving mutants are each killed or recorded |
 
+### G. What no Rust test reaches (the rest of task 70)
+
+[plan 0686](./0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 70 asked that each line of `eess-py-native` that can decide an answer and that no test reaches has
+a case or is gone. For the first release its baselines were tightened and no more (the coordinator, 2026-12-27).
+Measured that day at 4ef9eb67, before the last two branches of the engine were in: 99.29% of lines and 99.52% of
+functions, 106 lines of 14,900 at 75 places in 27 files. **The reading below is by eye, not yet by sabotage**, and
+the line numbers are that commit's: the first step is to measure again (`native/code-coverage/run.sh tests`, then
+`report`; 34 minutes) and to break each place in turn, which says whether anything turns on it.
+
+| task                        | what                                                                                                                                                                                                          | why it waited                                                                                              | needs first                                                                                                                                                              | proves                                                                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 70, the places that decide  | about 31 places, each a branch that gives an answer and that no Rust test enters (the list below)                                                                                                             | more than a day of fixtures and sabotage rows, and two branches of the engine were still open in its files | the measurement again, and a sabotage row for each place: one that breaks nothing recorded has no test and gets one, red first through `rule.check()` or a recorded case | the ratchet's figure for eess-py-native rises and is tightened; each place below has a case, or is shown to decide nothing and is moved to the list after it |
+| 70, the words               | 9 places that choose a sentence and no answer: `imports.rs` 784, 802, 833, 846, 852, 877, 990; `cycles.rs` 352; `project.rs` 139; `words.rs` 64                                                               | the same                                                                                                   | nothing                                                                                                                                                                  | a case where a neighbouring test already builds the fixture                                                                                                  |
+| 70, the arms nothing enters | 35 places: a `let … else` or `_ =>` arm over a kind its caller has already matched, the closing line of a branch that is always taken, and the compile-time `Send` check of `judge.rs`, which no test can run | the same                                                                                                   | the sabotage above, which moves to the first row any that turn out to be reachable                                                                                       | each is written so that no line is left (a true invariant keeps an `expect` under its reason, the house form), or has its case                               |
+
+The places that decide, by file (line at 4ef9eb67: what the branch answers):
+
+- `bindings.rs` 96: a `*` import of a package that is no file binds nothing. 135: a submodule a `*` may bring that
+  resolves to nothing is left out. 400: a `*` over a module whose `__all__` is not read is not known. 436: a name every
+  module has is bound.
+- `defined.rs` 594: what a module holds, where the module it comes from is not found, is not known.
+- `imports.rs` 387, 392: a name given what `import_module` or `__import__` returns for a name not written out is no import.
+- `judge.rs` 761: one way of running out, met twice, is one cause. 1446: an element two runs select is one element. 1886:
+  a root given twice is one root.
+- `modules.rs` 459, 541: a path met twice (an extension beside its source; a link) is one path. 757: a module imported by
+  a file that is not read is not "off the path". 1285: a name of a module found, with no decline to say why. 1777: what is
+  neither a file nor a namespace has no entries.
+- `names/ways.rs` 446, 684: a held import, or a `*` import, that resolves to no module is passed over. 695: a `*` import of
+  a namespace package binds no name. 819: a module that may be another than the one found is a gap, so a cause.
+- `names/walk.rs` 331: a node of another kind leads nowhere.
+- `own_path.rs` 109, 118: forms of `__import__("m").f(…)` that are no call of the names asked.
+- `project.rs` 615: a folder that cannot be read may hold Python. 618: a folder a link leads back to is not entered twice.
+  742: a link whose target is the folder itself is written `.`. 983: `project(ignore=…)` with a glob that does not read
+  is refused. 1087: a parse that fails as a module is declined as not read. 99: an option of `project()` that nothing
+  reads is refused.
+- `resolve.rs` 406: an owner asked of a path with no real path. 737, 897: a package's folder that is a file, or nothing,
+  holds no children.
+- `variables.rs` 134: a base class in a module whose facts are not read is passed over.
+- `plan.rs` 520: a rule's step given an option that is `project()`'s is refused. `targets.rs` 136: a target of no known
+  kind is refused.
+
+Of the row's own list of 2026-12-22: `project.rs`'s folder that cannot be read or is met twice is still among them, and
+`bindings.rs` 94, 324 and 341 are the 96, 400 and 436 above; the others it named are covered or gone.
+
+### H. Three checks that [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)'s rows wait for
+
+Rows 1, 2 and 6 of its Enforcement table are `pending`, each for one mechanism that is not built ([plan 0686](./0686-eess-py-the-python-dialect-on-the-native-engine.md),
+"Done", item 4, as the coordinator amended it on 2026-12-27).
+
+| row | what                                                                                | why it waited                                                                                                                 | needs first                                                                                                                                      | proves                                                                                             |
+| --- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| 1   | a check over the sources of `eess-py-native` that it spawns no process              | the row's other half runs in `py-tests`; this half was never built                                                            | nothing: the family's way is a `disallowed-methods` entry of `native/clippy.toml`, which the crate denies as a whole, or a test over its sources | red with a `std::process::Command` planted in the crate; the row is `gated`                        |
+| 2   | a check over the same sources that the engine opens no configuration file by name   | the same                                                                                                                      | nothing; `pyvenv.cfg` is probed as a marker and never opened, which the check must tell apart                                                    | red with a read of `pyproject.toml` planted; the row is `gated`                                    |
+| 6   | a recorded rule over a file nested too deeply: its decline is a cause, never a pass | the parse half runs; `native/conformance/cases/py-rules/declined` holds a syntax error and a codec, and no file of 100 levels | a fixture file, recorded by the oracle as every rule set is                                                                                      | the rule's verdict written by hand is red by a cause, and the engine's is that; the row is `gated` |
+
 ## Known limits that are not work
 
 The owner decided on 2026-12-27 that a false pass in a form met nowhere in the 314-project corpus is a
@@ -108,12 +163,12 @@ not a row here. A limit becomes work when a project is found that writes the for
 
 ## To decide before it is Ready
 
-- **The split.** This is six pieces of work, not one: a plan must close with one delivery, and group F
+- **The split.** This is eight pieces of work, not one: a plan must close with one delivery, and group F
   could still be unrun when A is merged. Before anything here is Ready each group becomes a plan of its
   own (or, for A, its three bugs are built as bugs and need no plan), and this record is closed as
   done-otherwise by them. The groups are by relationship: A shares one spike and three files; B one
   kernel mechanism; C one runtime (`eess._functions`) and one decision; D one audit; E one seam change
-  that its other two pull requests stand on.
+  that its other two pull requests stand on; G one measurement and one crate's tests; H one ADR's table.
 - **Whether `node` is promised** (group C; the owner's, asked on 2026-12-23).
 - **The order of the groups.** Nothing above orders them; A is the one an adopter with a large project
   meets first.
@@ -141,3 +196,5 @@ for each branch that decides something; what Python does is decided by running P
 - [ ] D. Tasks 99, 45 and 102.
 - [ ] E. The rest of task 120, in its three pull requests.
 - [ ] F. Task 74, in the form decided for it.
+- [ ] G. The rest of task 70: the places no Rust test reaches, by sabotage first.
+- [ ] H. The three checks of [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)'s rows 1, 2 and 6.
