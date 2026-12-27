@@ -2408,7 +2408,13 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         until a run knows whether its venvs are the recorded ones ([bug 1022](../bugs/1022-the-wide-comparison-of-rules-knows-not-whose-venvs-it-reads.md), Draft: a digest of what each venv holds, with the recording after the change in flight).
         **Who reads a red weekly run:** no other job of this repository runs on a schedule, so there is no way of the family's to follow; until one is decided it is whoever makes a release, by "Done", item 2, which names the run. The job opens no issue.
         **A run on a runner:** #455's, the first; its result is the pull request's to say. **Left, each named in the spike:** `wide.py compare` and `wide_resolve.py compare` in the same workflow, and a schedule for `random_rules.py`'s search.
-  - [ ] Task 70 waits for what its row says (2026-12-22). It stays here for the first release.
+  - [ ] Task 70 waits for what its row says (2026-12-22). It stays here for the first release. **Measured again (2026-12-27, the branch `eess-py-release-1b`, before
+        the two branches of the engine still open are in):** 99.29% of lines and 99.52% of functions, 106 lines of 14,900 that no Rust test reaches, at
+        75 places in 27 files; the ratchet is green and asks for eess-crossvalidate-native's and eess-seam's baselines to be raised
+        (91.76 and 89.63 against 87.3 and 84.1; 87.53 and 88.80 against 85.1 and 87.2). Read by eye and not yet by sabotage, about 31 of
+        the places decide an answer, 9 choose words, and 35 are an invariant's arm or the closing line of a branch always taken. No
+        case is written and no baseline is edited: it is a pull request of its own after those branches, its first step the sabotage of
+        the 31, and the baselines are tightened once from the figures CI prints there.
   - [ ] deferred→[plan 1062](./1062-eess-py-after-its-first-release.md) — Task 74, the mutation run: it waits for what its row says (2026-12-22), and is run after the first release (2026-12-27; "Done", item 2).
   - [ ] Task 73, the done run: not run (2026-12-27). It stays here for the first release, as "Done" says item 1 for that release.
 - [ ] G. The builders generated, once for every host (tasks 75 to 80, 111 and 112).
