@@ -5,8 +5,7 @@
 - **State:** Done — closed on 2026-12-27 in the pull request that brings the branch `eess-py` to `main` (#478), with
   eess-py's first release cut from what is built. Every task is done, or deferred to
   [plan 1062](../1062-eess-py-after-its-first-release.md) by the owner's decision of that day (the amendment below), or
-  dropped on purpose (task 96); two things are owed after the merge and say so under Progress: the green run of
-  `py-wide` on that pull request, and the owner's publishers on pypi.org. Before that: Ready — accepted by the owner on 2026-12-12 with
+  dropped on purpose (task 96); one thing is owed after the merge and says so under Progress: the owner's publishers on pypi.org. Before that: Ready — accepted by the owner on 2026-12-12 with
   [ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) ("merge #359 and
   start the build"); the build started the same day with phase A's tasks 1 and 2. The owner decided
   on 2026-12-12 to build eess-py after the eess-rs spike (lab finding 6183), which follows the native
@@ -2390,7 +2389,7 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         _3, a side that is a rule's selection (a day):_ `select()` of eess-md, eess-gherkin and eess-mermaid, which `LEFT_OUT` keeps out until `correspondence()` is there; without it a side is `files()` or a list its author made. Each with its twin in TypeScript, as here.
   - [ ] deferred→[plan 1062](../1062-eess-py-after-its-first-release.md) — Tasks 59, 104, 106, 109 and 110: not built (2026-12-27).
 
-- [x] F. CI, publishing, documents and the done run (tasks 63 to 74). Closed 2026-12-27: each task is done below, deferred (74) or owed on the pull request into `main` (65).
+- [x] F. CI, publishing, documents and the done run (tasks 63 to 74). Closed 2026-12-27: each task is done below or deferred (74).
   - [x] Tasks 63 and 64 (2026-12-22). `py-tests` runs eess-py's tests, mypy `--strict` and `eess check arch_rules.py` on 3.12 and on 3.15, each venv saying its version, and the binding's own tests (`test_wheels_script.py`, `test_wheel.py` on both, `test_fallback.py`), which no job ran.
         **One job and not the table's two:** the wheel is abi3, so one build serves both, and building it is half the job (198 s of 367 s in run 51145318734; the tests 129 s). About 8.5 min, where two jobs would take 12 on two runners.
         **The filter:** `py` names what the job reads outside `native/` and `packages/binding/`, which `native` covers: `packages/py/`, `docs/python.md`, `arch_rules.py`. Row 63's criterion was seen on #408, which touched `packages/py/` and no engine: `py-tests` ran, the Rust jobs were skipped, `native` passed. `py-wide` does not join `needs`: [spike 1020](../../spikes/1020-what-py-wide-runs-and-when.md).
@@ -2419,7 +2418,7 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
   - [x] Task 69 (2026-12-25). `RELEASING.md` has "The Python packages"; `.changeset/config.json` writes out `privatePackages` (`version: true`, `tag: false`); eess-py's README says `pip install -U eess-py eess`. **The stamp is held three times:** `check:release` holds each manifest to its
         `package.json` (`python-versions.test.mjs`, which was there, and which `publish-pypi` now runs again, for a range that is not its `package.json`'s and still takes the build's version is seen by that test alone); `wheels.py` now refuses to build a pure wheel from a manifest that says another version than its `package.json` (it held the binding's alone); and `wheels.py --release <folder>`, which `publish-pypi` runs, refuses a folder that is
         not the release: a wheel missing or one too many, a preview's stamp, a name, a version or a pin that is not the manifest's, a wheel without the page PyPI shows of it. Each seen red on a planted mismatch and green without (`test_wheels_script.py`, and by hand on wheels built from this tree).
-  - [ ] validation-owed — Task 65: built, its counts recorded again (below), and one thing owed that only the pull request into `main` can show: the green run of `py-wide` on #478, which adds the workflow and so runs it ("Done", item 2). Its entry of 2026-12-26, on the branch `eess-py-tooling`: the spike and the build, not yet green then. **[Spike 1020](../../spikes/1020-what-py-wide-runs-and-when.md) decided a run on a schedule, not a check a merge needs**, so `py-wide` is a workflow of its own
+  - [x] Task 65: built, its counts recorded again (below), and green where only the pull request into `main` could show it: `py-wide (3.12, 3.15)` passed on #478 at 2a107316 (2026-12-27, 45 min 45 s; 194 comparisons agree and no recorded count differs), the first run of the workflow ("Done", item 2). Its entry of 2026-12-26, on the branch `eess-py-tooling`: the spike and the build, not yet green then. **[Spike 1020](../../spikes/1020-what-py-wide-runs-and-when.md) decided a run on a schedule, not a check a merge needs**, so `py-wide` is a workflow of its own
         (`.github/workflows/py-wide.yml`) and no job of `ci.yml`: it does not join `native`'s `needs`, and the "CI" section, "Done" and the entries that named it say so now. It runs `wide_rules.py compare` on 3.12.15
         and 3.15.0, as uv 0.13.1 installs them, each Monday, when asked, and on a pull request that changes the workflow and nothing else: the recorders and the recorded counts join its paths when [bug 1021](../../bugs/1021-the-wide-comparisons-venvs-are-what-one-machine-could-build.md) is closed (the review of 2026-12-26: until the venvs are the same on every machine, such a pull request could be red for the runner's sake). Every input is written down but one, the machine that builds what has no wheel
         ([bug 1021](../../bugs/1021-the-wide-comparisons-venvs-are-what-one-machine-could-build.md), Draft). **Its time:** the steps as the workflow writes them, run as a user with an empty home on four cores: 36 min from a cache (the comparison alone 2,173 s, not
@@ -2730,4 +2729,4 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
 
 Deferred: [plan 1062](../1062-eess-py-after-its-first-release.md)
 
-Owed after the merge: the green run of `py-wide` on #478 (task 65), and the owner's publishers on pypi.org.
+Owed after the merge: the owner's publishers on pypi.org.
