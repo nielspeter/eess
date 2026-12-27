@@ -430,7 +430,7 @@ ROWS = [
     ("globs: a link not named", GLOBS, 'if glob == left.path || glob.starts_with(&format!("{}/", left.path)) {', "if false {"),
     ("globs: left-out files not named", GLOBS, "        if matched > 0 {", "        if false {"),
     ("globs: files that are not Python not named", GLOBS, "    if let Some(first) = other.first() {", "    if let Some(first) = other.first().filter(|_| false) {"),
-    ("globs: a folder not named", GLOBS, "    if !folder.is_empty() && kept()", "    if false && kept()"),
+    ("globs: a folder not named", GLOBS, "    if names_kept {\n        return Why::broken(format!(\n            \"it names a folder", "    if false {\n        return Why::broken(format!(\n            \"it names a folder"),
     ("globs: a hidden name not named", GLOBS, "    let hidden = Glob::new(glob, true)?;", "    let hidden = Glob::new(glob, false)?;"),
     ("globs: a glob from the working directory not named", GLOBS, "        && matches_any(rest, &kept().collect::<Vec<_>>())?\n", "        && false\n"),
     # What a dead glob's text alone settles is said first, by the kernel's helper, as eess-md says it (task 100).
@@ -447,6 +447,12 @@ ROWS = [
     ("bounds: the kernel's budget over at its limit", BUDGET, "        self.left >= 0\n", "        self.left > 0\n"),
     ("bounds: the kernel's walk does not say that it gave up", WALK, "                walked.gave_up = true;\n                return;", "                return;"),
     ("bounds: the kernel's walk gives up while its budget holds", WALK, "if !budget.borrow_mut().spend(", "if budget.borrow_mut().spend("),
+    ("left out: a folder left out named as a folder taken for what is not there", GLOBS, "        if !named.is_empty() && !names_kept && held > 0 {", "        if false {"),
+    ("left out: a kept folder named as a folder told of a folder left out below it", GLOBS, "!named.is_empty() && !names_kept && held > 0", "!named.is_empty() && held > 0"),
+    ("left out: a folder written after `./` compared as it is written", GLOBS, "let named = text_of(glob).trim_end_matches('/');", "let named = glob.trim_end_matches('/');"),
+    ("left out: every folder named as a folder said to hold Python left out", GLOBS, 'let under = |path: &&String| path.starts_with(&format!("{named}/"));', "let under = |_: &&String| true;"),
+    ("left out: a folder left out written with backslashes taken for what is not there", GLOBS, "            if escaped > 0 {", "            if false {"),
+    ("left out: every glob written with backslashes said to match in a folder left out", GLOBS, "let escaped = inside.iter().filter(|p| slashed.is_match(p)).count();", "let escaped = inside.len();"),
     ("globs: the kernel drops the diagnosis", TERMINAL, "        dead_glob: evidence.dead_glob,\n", ""),
     ("globs: the kernel says a dead glob after the undecided", TERMINAL, "        } else if let Some(dead) = &out.dead_glob {", "        } else if let Some(dead) = out.dead_glob.as_ref().filter(|_| !undecided) {"),
     # The imports and what a rule asks of them (task 36).
@@ -2013,6 +2019,16 @@ ROWS = [
     ('author: an element with no record holds of a condition', JUDGE, '            match said_of(written, element, answers) {', '            if element.about().is_none() {\n                continue;\n            }\n            match said_of(written, element, answers) {'),
     ('author: what a function threw is a refusal', JUDGE, '            threw @ Stopped::Threw(_) => threw,', '            Stopped::Threw(why) => Stopped::Refused(why),'),
     ("author: a selection asks no function of the author's", JUDGE, '        let answers = rule.ask_predicates(project, &modules, &kept.owners, host)?;\n        let selected', '        let answers = Answers::default();\n        let selected'),
+    ("held: what a call of a dotted name gives a name is told from what no name says (bug 1009)", SCOPES, "        Expr::Call(call) if is_loaded_name(&call.func) => Some(Assigned::Held(call.start())),\n", ""),
+    ("held: a name given an item's or a tuple's value too is not said to be given calls alone", NAMES, "    !assigned.iter().any(other)", "    true"),
+    ("held: `__import__` of a dotted name returns the first of its packages", IMPORTS, "            ByName::Module(module) => (module, false),", "            ByName::Module(module) => (module, true),"),
+    ("held: `__import__` with a `fromlist` returns the module itself", IMPORTS, "            ByName::From(module, _) => (module, true),", "            ByName::From(module, _) => (module, false),"),
+    ("held: a call whose function is being asked is not asked again", MODULES, "        if !self.holding.borrow_mut().insert(key.clone()) {", "        if !self.holding.borrow_mut().insert(key.clone()) && false {"),
+    ("held: a name that is the module is what no call gives", WAYS, "        let told = if held.is_empty() { told } else { &followed };", "        let told = if true { told } else { &followed };"),
+    ("held: a name given what another call returns too holds what no name says", WAYS, "        let alone = told.held_alone && held.len() == told.held.len();", "        let alone = told.held_alone;"),
+    ("held: a name that is the module alone holds no value", WAYS, "            value: told.value && !alone,", "            value: told.value,"),
+    ("held: the module stands beside what else the name is given", WAYS, "            followed: true,", "            followed: false,"),
+
 ]
 
 

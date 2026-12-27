@@ -1089,7 +1089,11 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
 (tasks 40 and 41): what makes it `opaque`, a tuple, what is added to it, a parameter's. `aliases` beside `references` lists the same of the module's own
   names, `{ "name", "reference" }`, which another module may import, and `imported` the imports that give it one,
   `{ "name", "import" }`: in its own code, not a class's, or under `global`; and `values` lists its own names that are
-  given such a value;
+  given such a value. `held` (bug 1009) lists, by their indices in `calls`, the calls whose value assignments give the name
+  there, where every assignment that gives it what no name says is a call whose callee's last name is `import_module` or `__import__`
+  (left out where there is none, or where another call's value, a tuple or a parameter's is given it too); `held` beside `references`
+  lists the same of the module's own names, `{ "name", "call" }`, left out where there is none. Which function the callee is is no
+  fact: it is asked where the name is read;
 - `handlers`: `line`, `col`, `type`, `name`, `star`, `catches` (each type named, as `line`, `col` and a dotted name's
   parts, or null), `body`, `within` (the qualname of the function or the class it is in, or null), `raises`, `calls` and `uses`
   (what it does as it runs: a `raise` or an `assert`, a call, a read of the exception by the name after `as`; what a

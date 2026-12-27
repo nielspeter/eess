@@ -1137,7 +1137,7 @@ class Project:
                 self.links.append((self.real / left["path"], at.resolve()))
         self.placed, self.named, self.bearers, self.spellings, self.enums = {}, {}, None, {}, None
         # Whether each first name of an import is the project's, and the names the rule declares missing.
-        self.tops, self.declared, self.met = {}, set(), set()
+        self.tops, self.declared, self.met, self.holding = {}, set(), set(), set()
         # Each name the project's code sets on what a reference gives, and on which modules.
         # Not where the names walk asks, whoever asks the walk: what sets a name on which module is what the walk says.
         self.walks = threading.local()
@@ -2123,6 +2123,36 @@ class Project:
                                  "call": f'{as_called(read)}("{named["module"]}", fromlist=["{name}"])'}
             else:
                 yield read, {**row, "module": named, "call": f'{as_called(read)}("{named}")'}
+
+    def held(self, calls, name: str, facts: dict, file: str, own) -> list:
+        """The import that each call makes whose value a name is given and that imports a module by a name written out, as the row
+        of the statement that binds the name to the same: `import m as name` for `importlib.import_module("m")` and for
+        `__import__("m")` with a `fromlist`, which return the module; `import a.b` for `__import__("a.b")`, which returns `a`. A
+        call that is not for certain such a function, asked as `by_name` asks it, or that does not write out all that Python reads
+        the module from, makes none: what it returns is what a call gives. One asked while it is being asked makes none either
+        (bug 1009)."""
+        rows = []
+        for at in calls:
+            call, key = facts["calls"][at], (file, at)
+            read = next((read for read in facts["references"] if call["parts"] is not None and
+                         (read["line"], read["col"], read["parts"]) == (call["line"], call["col"], call["parts"])), None)
+            if read is None or key in self.holding or not self.may_import(read, facts, file, own):
+                continue
+            self.holding.add(key)
+            try:
+                module = self.asks(read, file, own, ["importlib.import_module"], False)[0] is True
+                other = not module and self.asks(read, file, own, sorted(IMPORTS_BY_NAME - {"importlib.import_module"}), False)[0] is True
+            finally:
+                self.holding.discard(key)
+            named = call.get("as_import_module" if module else "as_import") if module or other else None
+            if not isinstance(named, (str, dict)) or module and isinstance(named, dict):
+                continue
+            to, itself = (named["module"], True) if isinstance(named, dict) else (named, module)
+            rows.append({"line": call["line"], "kind": "import", "module": to, "level": 0, "name": None, "asname": name if itself else None,
+                         "lazy": False, "eager": True, "type_checking": False, "try_import_error": False, "function": False,
+                         # Asked of by its name, as the call that it is.
+                         "call": f'{as_called(read)}("{to}")'})
+        return rows
 
     def may_import(self, read: dict, facts: dict, file: str, own) -> bool:
         """Whether a read is worth asking: one of no such last name is one only where another name, a `*` import or a module
@@ -3644,6 +3674,9 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
     ignored = sum(bool(read.match(path)) for path in seen["ignored"])
     if ignored:
         return f"it matches {plural(ignored)} the project's ignore leaves out"
+    # The text as a folder's path: without the one leading `./` a glob's reader strips, and without a trailing `/`.
+    folder = glob.removeprefix("./").rstrip("/")
+    names_kept = bool(folder) and any(path.startswith(folder + "/") for path in files)
     for left in left_out:
         at, reason = left["path"], left["reason"]
         if "a symbolic link" in reason or reason == "the project's ignore":
@@ -3662,6 +3695,20 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
         matched = sum(bool(read.match(path)) for path in inside)
         if matched:
             return f"it matches {plural(matched)} in `{at}`, which the walk leaves out: {reason}"
+        # The folder's fault and the separator's, asked of what the walk left out as of what it kept (bug 1053): the first is
+        # the kept files' own question, whether the text is the path of a folder that holds Python; the second gives the glob
+        # with its `\\` written as `/` to the reader.
+        # A folder that holds kept files is the kept files' to say, below, with what to write.
+        slashed = as_separators(glob)
+        under = sum(path.startswith(folder + "/") for path in inside) if folder and not names_kept else 0
+        if under:
+            return (f"it names a folder, and a glob matches files: the folder holds {plural(under)}, in `{at}`, which the walk leaves out "
+                    f"({reason}): the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write "
+                    "the rule about the project's own folders")
+        escaped = sum(matches(slashed, path) for path in inside) if slashed else 0
+        if escaped:
+            return (f"a `\\` is an escape in a glob, not a path separator: '{slashed}' matches {plural(escaped)} in `{at}`, which the walk "
+                    f"leaves out: {reason}")
     slashed = as_separators(glob)
     if slashed and any(matches(slashed, path) for path in files):
         return f"a `\\` is an escape in a glob, not a path separator: write '{slashed}'"
@@ -3669,8 +3716,7 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
     if others:
         more = f" and {len(others) - 1} more" if len(others) > 1 else ""
         return (f"it matches no Python file, only others (`{others[0]}`{more})",)
-    folder = glob.rstrip("/")
-    if folder and any(path.startswith(folder + "/") for path in files):
+    if names_kept:
         return f"it names a folder, and a glob matches files: write '{folder}/**'"
     hidden = glob_regex(glob, dot=True)
     for path in files:

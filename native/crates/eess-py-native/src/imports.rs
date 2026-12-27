@@ -349,6 +349,56 @@ fn called<'f>(read: &Reference, facts: &'f Facts) -> Option<&'f Call> {
     here.find(|call| call.parts.as_ref() == Some(&read.parts))
 }
 
+/// The import that a name makes which is given what the call at `at` among the module's calls returns, written as the statement
+/// that binds `name` to the same (bug 1009): `import m as name` for `importlib.import_module("m")`, and for `__import__("m")`
+/// with a `fromlist`, which return the module; `import a.b` for `__import__("a.b")`, which returns `a`. None where the call is
+/// not for certain one of those functions, asked as [`importing`] asks it (through `as` and an assignment, and what the project's
+/// own modules hand on), or does not write out all that Python reads the module from: what it returns is then what any call
+/// returns, which no name says. One asked while it is being asked (`a = b.import_module("x")` where `b` is given
+/// what a call of `a.import_module` returns) is none either.
+pub(crate) fn held_import(
+    at: usize,
+    name: &str,
+    facts: &Facts,
+    file: &Path,
+    modules: &Modules<'_>,
+) -> Option<Import> {
+    let call = facts.calls.get(at)?;
+    let parts = call.parts.as_ref()?;
+    let place = (call.line, call.col);
+    let reads = &facts.references;
+    let from = reads.partition_point(|read| (read.line, read.col) < place);
+    let here = reads.get(from..)?.iter();
+    let mut here = here.take_while(|read| (read.line, read.col) == place);
+    let read = here.find(|read| &read.parts == parts)?;
+    if !may_be_one(read, facts, file, modules) {
+        return None;
+    }
+    let function = modules.holding(file, at, || {
+        let own = names::OfItsOwn::ByItsModule;
+        let meant = Meant::of(read.into(), file, own, modules)?;
+        match meant.is_one_of(modules.imports_by_name()) {
+            Names::Yes(function) => Some(function),
+            _ => None,
+        }
+    })?;
+    let (module, itself) = match function.as_str() {
+        "importlib.import_module" => match call.as_import_module.as_ref()? {
+            ByName::Module(module) => (module, true),
+            ByName::From(..) | ByName::Unwritten => return None,
+        },
+        _ => match call.as_import.as_ref()? {
+            ByName::Module(module) => (module, false),
+            ByName::From(module, _) => (module, true),
+            ByName::Unwritten => return None,
+        },
+    };
+    Some(Import {
+        asname: itself.then(|| name.to_owned()),
+        ..import_of(module, call.line)
+    })
+}
+
 /// `import name`, on this line.
 pub(crate) fn import_of(name: &str, line: usize) -> Import {
     Import {

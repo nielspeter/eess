@@ -301,6 +301,8 @@ pub(crate) struct Memo {
     every_way: RefCell<BTreeMap<EveryWay, bool>>,
     /// What [`Modules::imports_by_name`] answered for the rule being judged: never kept for the next.
     by_name: OnceCell<names::Asked>,
+    /// The calls whose function is being asked for a name that is given what they return ([`Modules::holding`]).
+    holding: RefCell<BTreeSet<(PathBuf, usize)>>,
     /// What [`Modules::called_by`] answered.
     called_by: OnceCell<(BTreeSet<String>, bool)>,
     /// Whether each first name of an import is a module of the project's.
@@ -375,6 +377,7 @@ impl Memo {
             always: RefCell::new(BTreeMap::new()),
             every_way: RefCell::new(BTreeMap::new()),
             by_name: OnceCell::new(),
+            holding: RefCell::new(BTreeSet::new()),
             called_by: OnceCell::new(),
             ours: RefCell::new(BTreeMap::new()),
         }
@@ -1341,6 +1344,23 @@ impl<'p> Modules<'p> {
     pub(crate) fn imports_by_name_ran_out(&self) -> impl Iterator<Item = String> {
         let asked = self.by_name.get().into_iter();
         asked.flat_map(names::Asked::ran_out)
+    }
+
+    /// What `ask` says of the call at `at` among the calls of `file`, for a name that is given what the call returns; none where
+    /// that is being asked already: a name whose own answer it turns on is not followed.
+    pub(crate) fn holding<T>(
+        &self,
+        file: &Path,
+        at: usize,
+        ask: impl FnOnce() -> Option<T>,
+    ) -> Option<T> {
+        let key = (file.to_path_buf(), at);
+        if !self.holding.borrow_mut().insert(key.clone()) {
+            return None;
+        }
+        let answer = ask();
+        self.holding.borrow_mut().remove(&key);
+        answer
     }
 
     pub(crate) fn imports_by_name(&self) -> &names::Asked {
