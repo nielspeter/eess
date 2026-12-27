@@ -1363,10 +1363,31 @@ class Project:
         source = beside(pathlib.Path(place["file"]), self.environment["extension_suffixes"])
         return self.facts_by_file.get(str(source) if source else place["file"]) if ours else None
 
+    def source_is_unread(self, module: dict) -> bool:
+        """Whether a module that is found is a source of the project's own that nobody could read (it does not parse, or is not
+        UTF-8). What has no source is passed over, as a library's is."""
+        place = self.place(module["path"], False)
+        source = beside(pathlib.Path(place["file"]), self.environment["extension_suffixes"])
+        path = str(source) if source else place["file"]
+        return self.place(path, False)["owner"] == "project" and path.endswith(".py") and self.facts_by_file.get(path) is None
+
     def source_path(self, module: dict) -> str:
         """The file a module's source is read from: the one beside it for an extension."""
         path = pathlib.Path(self.place(module["path"], False)["file"])
         return str(beside(path, self.environment["extension_suffixes"]) or path)
+
+    def sets_own_package(self, read: dict, found_as) -> bool:
+        """Whether a module sets its own `__package__`, from which Python reads its relative imports: by its own statements, or by a `*`
+        import of a module whose `__all__`, as it is written, lists the name, which the `*` then takes as any other name (bug 0962).
+        `found_as`: what an import of the module is found as."""
+        if writes_own_package(read["scopes"]):
+            return True
+        for star in read["imports"]:
+            answer = found_as(star) if star["name"] == "*" else None
+            given = self.source_of(answer) if answer and answer["found"] == "file" else None
+            if given and any("__package__" in (change["names"] or []) for change in given["all"]):
+                return True
+        return False
 
     def written_in(self, package: dict, row: dict, reading: "Reading") -> dict:
         """What an import written in a module is found as, the module the one it was itself found as."""
@@ -1400,7 +1421,7 @@ class Project:
         elsewhere = before is None and set_elsewhere(top, name)
         others = others or elsewhere
         itself = annotated = may = False
-        sets_package = writes_own_package(read["scopes"])
+        sets_package = self.sets_own_package(read, lambda star: self.written_in(package, star, reading))
         for row in above(read["imports"]):
             if row["function"] or row["name"] == "*" or (row["asname"] or row["name"] or row["module"].partition(".")[0]) != name:
                 continue
@@ -1604,7 +1625,7 @@ class Project:
         for row in read["imports"]:
             if row["function"] or row["type_checking"]:
                 continue
-            if row["level"] and writes_own_package(read["scopes"]):
+            if row["level"] and self.sets_own_package(read, lambda star: self.written_in(package, star, reading)):
                 # Read from the package the `__init__` sets for itself: any module of it may be imported (bug 0843).
                 more = True
                 continue
@@ -1639,7 +1660,7 @@ class Project:
 
     def named_things(self, row: dict, reading: Reading, file: str) -> dict:
         own = self.facts_by_file.get(os.path.realpath(file))
-        if row["level"] and own is not None and writes_own_package(own["scopes"]):
+        if row["level"] and own is not None and self.sets_own_package(own, lambda star: reading.answer(star, file)):
             return {"module": {"unplaced": [], "missing": False,
                                "why": "this module sets its own `__package__`, from which Python reads its relative imports; import by the module's full name"},
                     "others": [], "alone": False}
@@ -2467,7 +2488,8 @@ class Project:
         here. It is the project's own where a file of the project is that module once its folder is given as one modules are imported
         from, and where the project has the package that would hold it. Of anyone else's nothing is said: what that hands on is
         followed nowhere, installed or not."""
-        whys = set()
+        # A module of the project that is found and not read (bug 1000).
+        whys = {gap.why for gap in gaps if gap.unread}
         for module, (why, where_borne) in {(gap.module, gap.lacked) for gap in gaps if gap.lacked}:
             path, folder = self.bears(module) or (None, None)
             if folder and not where_borne:
@@ -3264,24 +3286,23 @@ def always_binds(init: str, name: str, package: str) -> bool:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         body = ast.parse(pathlib.Path(init).read_bytes()).body
-    if name in unbound(body):
-        return False
-    itself = f"{package}.{name}"
-    for node in body:
-        if isinstance(node, ast.ImportFrom):
-            base = absolute_module({"level": node.level, "module": node.module}, package, True)
-            bound = [alias.asname or alias.name for alias in node.names if f"{base}.{alias.name}" != itself]
-        elif isinstance(node, ast.Import):
-            bound = [alias.asname or alias.name.partition(".")[0] for alias in node.names if not (alias.asname and alias.name == itself)]
-        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            bound = [node.name]
-        elif isinstance(node, ast.Assign):
-            bound = [each for target in node.targets for each in names_in(target)]
-        else:
-            bound = names_in(node.target) if isinstance(node, ast.AnnAssign) and node.value else []
-        if name in bound:
-            return True
-    return False
+    return name not in unbound(body) and any(name in bound_here(node, package) for node in body)
+
+
+def bound_here(node: ast.stmt, package: str) -> list:
+    """The names a statement of a module's own body binds, in the `__init__` of `package`: but not the name of the package's
+    own submodule by an import of it, which is the module itself."""
+    if isinstance(node, ast.ImportFrom):
+        base = absolute_module({"level": node.level, "module": node.module}, package, True)
+        return [alias.asname or alias.name for alias in node.names if f"{base}.{alias.name}" != f"{package}.{alias.asname or alias.name}"]
+    if isinstance(node, ast.Import):
+        return [alias.asname or alias.name.partition(".")[0] for alias in node.names
+                if not (alias.asname and alias.name == f"{package}.{alias.asname}")]
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        return [node.name]
+    if isinstance(node, ast.Assign):
+        return [each for target in node.targets for each in names_in(target)]
+    return names_in(node.target) if isinstance(node, ast.AnnAssign) and node.value else []
 
 
 def child_names(folders: list, suffixes: list) -> list:

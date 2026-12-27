@@ -93,7 +93,7 @@ package. It did not hold either.
 time the next hour found another. The agreement of engine and evaluator said nothing of it, for both were written from the same list. What found the holes was to ask Python, and a sabotage row that stayed green.
 
 What is known of the ways themselves does not go away with the rules. They pass today, in a module that has no place: [bug 0972](../rejected/0972-a-module-that-sets-its-own-package-by-an-attribute-is-read-as-known.md) for the
-module's own code, [bug 0967](../rejected/0967-a-package-that-another-modules-code-sets-is-not-seen.md) for another module's, [bug 0962](../0962-a-star-import-that-binds-the-package-a-module-has-is-not-seen.md) and
+module's own code, [bug 0967](../rejected/0967-a-package-that-another-modules-code-sets-is-not-seen.md) for another module's, [bug 0962](./0962-a-star-import-that-binds-the-package-a-module-has-is-not-seen.md) and
 [bug 0948](../rejected/0948-a-module-that-gives-itself-names-beside-a-star-import-is-not-seen-to.md) for a `*` import.
 
 Two smaller things were learned:

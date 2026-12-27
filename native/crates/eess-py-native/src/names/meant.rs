@@ -208,11 +208,13 @@ impl<'m, 'p> Meant<'m, 'p> {
             .map_or(Names::No, |why| Names::Open(why.to_string()))
     }
 
-    /// Why it may be anything: a module of the project's own that it is taken of is not found.
+    /// Why it may be anything: a module of the project's own that it is taken of is not found, or is found and not read.
     fn lacked(&self) -> Option<String> {
         let gaps = self.names.gaps.iter().flat_map(|gaps| gaps.iter());
-        let whys = gaps.filter_map(|gap| {
-            why_its_own_is_lacked(self.modules, &gap.module, gap.lacked.as_ref()?)
+        let whys = gaps.filter_map(|gap| match &gap.lacked {
+            Some(lacked) => why_its_own_is_lacked(self.modules, &gap.module, lacked),
+            // A module of the project that is found and not read (bug 1000).
+            None => gap.unread.then(|| gap.why.to_string()),
         });
         whys.min()
     }

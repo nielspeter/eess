@@ -4610,4 +4610,59 @@ mod tests {
         assert_eq!(answer["examined"], 2, "{answer}");
         assert_eq!(answer["findings"], json!([]), "{answer}");
     }
+
+    /// A `*` import gives the importing module a package only where the `__all__` it takes of lists `__package__` (bug 0962):
+    /// the relative import after it is then not known, and after a `*` of any other list it is the module's own.
+    #[test]
+    fn only_a_star_of_a_list_that_holds_the_package_moves_a_relative_import() {
+        let said = |listed: &str| {
+            let name = format!(
+                "eess-py-star-package-{}-{}",
+                listed.len(),
+                std::process::id()
+            );
+            let dir = std::env::temp_dir().join(name);
+            let _ = std::fs::remove_dir_all(&dir);
+            let write = |file: &str, text: &str| {
+                let path = dir.join(file);
+                std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+                std::fs::write(path, text).unwrap();
+            };
+            write("gives/__init__.py", "");
+            write(
+                "gives/listed.py",
+                &format!("WHO = 0\n__all__ = [{listed}]\n"),
+            );
+            write("gives/util.py", "WHO = 1\n");
+            write("takes/__init__.py", "");
+            write("takes/util.py", "WHO = 2\n");
+            let takes = "from gives.listed import *\nfrom .util import WHO\n";
+            write("takes/star_listed.py", takes);
+            let allowed = step("files", json!(["gives/listed.py", "takes/util.py"]));
+            let steps = json!([
+                step("that", json!([])),
+                step("resideIn", json!(["takes/star_listed.py"])),
+                step("should", json!([])),
+                step("onlyImport", json!([{ "chain": [allowed] }])),
+            ]);
+            let answer = said_in(
+                &dir,
+                &json!({
+                    "plan": { "chain": chain("modules", steps) }, "environment": bare_environment(),
+                    "roots": [{ "path": ".", "reason": "the test's" }],
+                }),
+            );
+            let _ = std::fs::remove_dir_all(&dir);
+            let findings = answer["findings"].as_array().unwrap().clone();
+            let words = |f: &Value| f["message"].as_str().unwrap_or_default().to_owned();
+            findings.iter().map(words).collect::<Vec<String>>()
+        };
+        let moved = said("\"__package__\"");
+        assert_eq!(moved.len(), 1, "{moved:?}");
+        assert!(
+            moved[0].contains("this module sets its own `__package__`"),
+            "{moved:?}"
+        );
+        assert_eq!(said("\"WHO\""), Vec::<String>::new());
+    }
 }
