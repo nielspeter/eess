@@ -4,7 +4,7 @@
 
 - **State:** Draft. Read from the code, not measured: no run of eess-ts shows it here.
 - **Severity:** Medium. A false pass behind a baseline, if it is as read: a second finding that says what an accepted one says, of the same element, is held back as known. How often eess-ts's findings say the same of one element is not counted.
-- **Origin:** the build of [plan 1063](../plans/1063-a-baseline-for-rules-written-in-python.md), where the same reading was measured for eess-py and closed for the `eess` run
+- **Origin:** the build of [plan 1063](../plans/completed/1063-a-baseline-for-rules-written-in-python.md), where the same reading was measured for eess-py and closed for the `eess` run
 - **Reported:** 2026-12-27
 - **Scope:** the family's baselines: eess-ts's `withBaseline()` and `eess-ts check --baseline`, and the kernel's `withBaseline()` of `@nielspeter/eess`.
 
@@ -17,7 +17,7 @@ is accepted with one call the rule forbids, and the message does not tell a seco
 call added later would be known.
 
 For eess-py this was measured and is closed for `eess check --baseline`
-([plan 1063](../plans/1063-a-baseline-for-rules-written-in-python.md)): its findings name an element by its text, so
+([plan 1063](../plans/completed/1063-a-baseline-for-rules-written-in-python.md)): its findings name an element by its text, so
 three accepted comments let a fourth through in another file.
 
 ## Root cause
