@@ -5,7 +5,7 @@
 - **State:** Draft — reproduced 2026-12-12 on the branch `eess-py`; the two cases are recorded and listed as
   known differences in `native/conformance/cases/py-parse/forms/known-differences.json`.
 - **Severity:** Low — both sides answer a syntax error, so no verdict differs; the message and its column do.
-- **Origin:** self-found · the testing review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 1–5 (2026-12-12) found the `yield`
+- **Origin:** self-found · the testing review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 1–5 (2026-12-12) found the `yield`
   check firing inside an f-string with the wrong message; probing CPython around it found these two.
 - **Reported:** 2026-12-12
 

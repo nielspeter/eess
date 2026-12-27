@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Medium (raised from Low by the adopter's review of pull request 460). It fails closed: every route is red when it should be, never a false pass. But the one thing a Markdown-and-Gherkin adopter asks first of two dialects, that the stories cite real scenarios, cannot be run alone through the family's one command, and each way round it costs something (Symptom, the five measured).
-- **Origin:** self-found · building task 91 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), running the examples of `docs/python.md`
+- **Origin:** self-found · building task 91 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), running the examples of `docs/python.md`
 - **Reported:** 2026-12-26
 
 ## Symptom

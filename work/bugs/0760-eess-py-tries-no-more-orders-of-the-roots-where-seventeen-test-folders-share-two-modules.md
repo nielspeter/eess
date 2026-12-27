@@ -6,7 +6,7 @@
 - **Severity:** Low — a cause that the author can only meet by renaming modules or by a rule for each package. It fails
   red and says why ([ADR-016](../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md)), and no project
   measured so far has the shape.
-- **Origin:** self-found · beside the fixes of the trial on a workspace ([plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md))
+- **Origin:** self-found · beside the fixes of the trial on a workspace ([plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md))
 - **Reported:** 2026-12-17
 
 ## Symptom

@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low. No door reads it as a pass (measured by the review: `check()` and `warn()` raise, `eess check` exits 1 in `json` and `terminal`): the receipt holds a finding and evidence that contradicts it.
-- **Origin:** review · the enforcement review of pull request 464 (task 94 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)), its should-fix 8
+- **Origin:** review · the enforcement review of pull request 464 (task 94 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)), its should-fix 8
 - **Reported:** 2026-12-26
 
 ## Symptom

@@ -4,7 +4,7 @@
 
 - **State:** Fixed — 2026-12-22, on the branch `eess-py-patterns`: every dialect names the pattern and the step it was given to, in the kernel's words.
 - **Severity:** Low — the refusal is right and fails the run; its words send the author looking.
-- **Origin:** self-found · [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 80
+- **Origin:** self-found · [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 80
 - **Reported:** 2026-12-22 · **Fixed:** 2026-12-22
 
 ## Symptom

@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Draft — a list of what [plan 0686](./0686-eess-py-the-python-dialect-on-the-native-engine.md)
+- **State:** Draft — a list of what [plan 0686](./completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)
   leaves unbuilt at eess-py's first release, each row taken from that plan's own row and entry. Nothing
   here is decided beyond "after the first release"; it is split before any of it is Ready (below).
 - **Priority:** Medium — none of it changes what a green run of the first release means. Group A is
@@ -14,13 +14,13 @@
 - **Created:** 2026-12-27
 - **Context:** the owner's decision of 2026-12-27: eess-py's first release is cut from what is built,
   and tasks 45, 59, 74, 99, 102, 104, 106, 109, 110 and 121 of
-  [plan 0686](./0686-eess-py-the-python-dialect-on-the-native-engine.md), the two pull requests left of
+  [plan 0686](./completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), the two pull requests left of
   its task 107 and the rest of its task 120 are built after it. That plan's Progress disposes each of
   them to this one by link, so that it can be closed when the release is cut.
 
 ## Problem
 
-[Plan 0686](./0686-eess-py-the-python-dialect-on-the-native-engine.md) grew from 74 tasks to 117 while
+[Plan 0686](./completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) grew from 74 tasks to 117 while
 it was built: reviews, an audit against the family and three spikes each added rows. The rows below are
 the ones still open on 2026-12-27 that the first release does not wait for. Left in that plan they would
 keep it open after its release had shipped, and a plan whose finished work reads as open work lies to
@@ -28,7 +28,7 @@ every later reader. Here each has its row, why it waited, and what it needs firs
 
 ## The deferred work
 
-The task numbers are [plan 0686](./0686-eess-py-the-python-dialect-on-the-native-engine.md)'s, and the
+The task numbers are [plan 0686](./completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s, and the
 words of "what" and "proves" are its rows', shortened. "Why it waited" is the row's own reason where it
 gave one; where it gave none, the reason is the owner's decision of 2026-12-27 alone.
 
@@ -102,7 +102,7 @@ own sizing: about three days in three pull requests.
 
 ### G. What no Rust test reaches (the rest of task 70)
 
-[plan 0686](./0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 70 asked that each line of `eess-py-native` that can decide an answer and that no test reaches has
+[plan 0686](./completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 70 asked that each line of `eess-py-native` that can decide an answer and that no test reaches has
 a case or is gone. For the first release its baselines were tightened and no more (the coordinator, 2026-12-27).
 Measured that day at 4ef9eb67, before the last two branches of the engine were in: 99.29% of lines and 99.52% of
 functions, 106 lines of 14,900 at 75 places in 27 files. **The reading below is by eye, not yet by sabotage**, and
@@ -146,7 +146,7 @@ Of the row's own list of 2026-12-22: `project.rs`'s folder that cannot be read o
 
 ### H. Three checks that [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)'s rows wait for
 
-Rows 1, 2 and 6 of its Enforcement table are `pending`, each for one mechanism that is not built ([plan 0686](./0686-eess-py-the-python-dialect-on-the-native-engine.md),
+Rows 1, 2 and 6 of its Enforcement table are `pending`, each for one mechanism that is not built ([plan 0686](./completed/0686-eess-py-the-python-dialect-on-the-native-engine.md),
 "Done", item 4, as the coordinator amended it on 2026-12-27).
 
 | row | what                                                                                | why it waited                                                                                                                 | needs first                                                                                                                                      | proves                                                                                             |
@@ -176,17 +176,36 @@ not a row here. A limit becomes work when a project is found that writes the for
 ## Test inventory
 
 Each row's "proves" cell is its test, in the words of
-[plan 0686](./0686-eess-py-the-python-dialect-on-the-native-engine.md)'s row. What that plan asks of
+[plan 0686](./completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s row. What that plan asks of
 every task holds here: red first through `rule.check()`, `eess check` or a recorded case; a sabotage row
 for each branch that decides something; what Python does is decided by running Python.
 
 ## Out of scope
 
 - Anything the first release needs: tasks 70, 73 and 92 of
-  [plan 0686](./0686-eess-py-the-python-dialect-on-the-native-engine.md) stay there.
+  [plan 0686](./completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) stay there.
 - The wide comparison's venvs ([bug 1021](../bugs/1021-the-wide-comparisons-venvs-are-what-one-machine-could-build.md),
   [bug 1022](../bugs/1022-the-wide-comparison-of-rules-knows-not-whose-venvs-it-reads.md)): bugs of their own.
 - New forms of source as written. A false pass is a bug, recorded and ranked as the section above says.
+- The two combinations of a host and a dialect that have no builders, carried here as
+  [plan 0686](./completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) had them when it closed, in its words; `check:api` reads
+  them here (`NOT_YET`, `scripts/check-api.mjs`), for a closed plan is no home:
+- **eess-ts's Python builders.** [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 1 asks for them, but they need eess-ts's
+  syntax-only Python views and eess-ts's argument checks moved from TypeScript into the engine
+  (clause 4) first; a project with TypeScript code has Node already. Section G describes eess-ts
+  (tasks 75 and 78), so its Python builders are a plan of their own on this one, named in
+  [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)'s row for clause 1 until it is written.
+  **The argument checks, as measured by task 80** (its third part, which is that plan's): asked with the values
+  TypeScript refuses at the call, the engine refuses six too (`areHtmlElements()` with no tag,
+  `haveArgumentWithProperty()` with no name, `haveMaxExports(-1)`, an unknown kind, `workspace([])`,
+  `crossLayer()` of one layer) and judges two: `areOfKind()` with no kind passes over `notExist()`
+  ([bug 0867](../bugs/0867-a-kind-filter-with-no-kind-selects-nothing-and-passes.md)), and `expectEmpty()` with `expectNonEmpty()` is read as `expectEmpty()` (what the other dialects do of the two is [bug 0874](../bugs/0874-the-kernel-lets-the-last-of-two-contradictory-emptiness-declarations-win.md)). Not
+  asked: `havePropertyNamed()` and its two kin, which want the type checker first, and
+  `crossProject()`'s two checks. The gate `check:api` reads this entry (`NOT_YET`,
+  `scripts/check-api.mjs`): when this plan closes, it fails until the plan that builds them is named.
+- **eess-py's TypeScript builders** (`@nielspeter/eess-py`), which [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 1 also
+  asks for: the TypeScript emitter of task 79 writes them from eess-py's description; packaging them
+  for npm is a plan of its own after this one.
 
 ## Progress
 

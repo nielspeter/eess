@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low — a folder, a file or a text that no one writes on purpose. Each is refused, in both languages; none passes.
-- **Origin:** self-found · the second review of task 82's part b1 in [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), its item 9
+- **Origin:** self-found · the second review of task 82's part b1 in [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), its item 9
 - **Reported:** 2026-12-23
 
 ## Symptom

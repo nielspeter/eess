@@ -2,9 +2,9 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-23, on the branch `eess-py-run-names`, for task 105 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+- **State:** Fixed — 2026-12-23, on the branch `eess-py-run-names`, for task 105 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)
 - **Severity:** Medium — a right rule is red in a workspace, and what its finding says to do makes another finding. A rule over the one member (`project("b")`) is right.
-- **Origin:** self-found · task 105 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+- **Origin:** self-found · task 105 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)
 - **Reported:** 2026-12-23 · **Fixed:** 2026-12-23
 - **Scope:** eess-py, a project with more than one run of pytest (`runs="members"`): `not_import(modules_named(…))`, `not_call`, `not_read`, `have_decorator`, `call`.
 
@@ -37,7 +37,7 @@ A name is the rule's and not a run's, so it is asked once for the rule, of the r
 - Where each says that it is nothing, that is said once, by the run that finds the most of it: `` `only_b` binds no `gone` ``, and not that `only_b` is no module, which holds of another run.
   A method of a class's objects is found whole. Where two find as much and would correct the name differently, the fix says what each run holds, each by its folder.
 
-**A run of which the rule's globs select no file has no say** (decided 2026-12-23 by the coordinator of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), after the enforcement review of this fix). Each member may have an `app`,
+**A run of which the rule's globs select no file has no say** (decided 2026-12-23 by the coordinator of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), after the enforcement review of this fix). Each member may have an `app`,
 and only `b`'s an `app/db.py`. A rule over `a/**` that forbids `app.db` guards nothing in `a`, and says so, as it does over `project("a")` ([ADR-018](../../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md)). A rule that `a` may not
 use `b`'s `only_b` is told that only another run finds it, and declares it with `.expect_missing("only_b")`; an import of it in `a` is found all the same. Where the globs select no file of any run, each run is asked.
 

@@ -7,7 +7,7 @@
   [bug 0762](./0762-the-random-projects-of-names-make-one-python-cannot-run.md). The engine's words were wrong, and the law was right to
   go red: each cause named a reason that Python shows false.
 - **Origin:** self-found · the proof of [bug 0762](./0762-the-random-projects-of-names-make-one-python-cannot-run.md)'s branch, the
-  random step of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) run 107 times: seed 448272169, project 39
+  random step of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) run 107 times: seed 448272169, project 39
 - **Reported:** 2026-12-18 · **Fixed:** 2026-12-18
 
 ## Symptom

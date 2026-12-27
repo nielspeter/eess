@@ -5,7 +5,7 @@
 - **State:** Draft
 - **Severity:** Low — a false refusal: every rule over such a file is red, and nothing suppresses it but leaving the file out. No real file was found to have one: none of the 10,405 files of the
   wide comparison, nor of the 62,604 of a developer's machine that the review read.
-- **Origin:** the enforcement review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7 (2026-12-23), short f-strings made from every combination of a small alphabet; older than
+- **Origin:** the enforcement review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7 (2026-12-23), short f-strings made from every combination of a small alphabet; older than
   that task
 - **Reported:** 2026-12-23
 

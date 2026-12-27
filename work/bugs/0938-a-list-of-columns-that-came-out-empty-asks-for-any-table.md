@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low — only where the list is computed and came out empty; written by hand it says what it does. A document with no table is still red.
-- **Origin:** self-found · the second review of task 82's part b1 in [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), its item 8
+- **Origin:** self-found · the second review of task 82's part b1 in [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), its item 8
 - **Reported:** 2026-12-23
 
 ## Symptom

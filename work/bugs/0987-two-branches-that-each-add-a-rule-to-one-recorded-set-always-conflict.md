@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low — no verdict is wrong: the cost is a recording made again (about 40 minutes) for each pair of branches that meet in one set.
-- **Origin:** self-found · measuring where the open branches of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) conflict, 2026-12-23
+- **Origin:** self-found · measuring where the open branches of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) conflict, 2026-12-23
 - **Reported:** 2026-12-23
 - **Scope:** eess-py's recorded rule sets (`native/conformance/cases/py-rules/*/cases.json`), their recorder and their runner.
 

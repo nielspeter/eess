@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Medium — a red that is right to be red, with advice that is wrong: the name is spelt right, and a package is missing.
-- **Origin:** self-found · the adopter's review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42
+- **Origin:** self-found · the adopter's review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42
 - **Reported:** 2026-12-23
 - **Scope:** eess-py, `native/crates/eess-py-native` (`bindings.rs`), and the evaluator beside it.
 

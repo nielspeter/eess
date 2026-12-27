@@ -4,7 +4,7 @@
 
 - **State:** Fixed — 2026-12-27, on the branch `eess-py-left-out-faults`: the first two of its three. The folder's fault and the separator's are asked of the files that the bounded walk of each folder left out lists, as of the kept ones. The third, a link named through a wildcard, is not built and is [bug 1057](../1057-a-link-named-through-a-wildcard-is-read-as-a-name-of-what-is-not-there.md): no question to the glob's reader answers it without listing what lies behind the link.
 - **Severity:** Medium: each is a rule of absence that is green where its glob is about Python the walk leaves out, which is the pass that the selector fault exists to stop. Older than task 107: the three paths of `why_dead` are the same lines before its pull requests.
-- **Origin:** review · the enforcement review of the second pull request of task 107 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), its first small finding, 2026-12-27
+- **Origin:** review · the enforcement review of the second pull request of task 107 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), its first small finding, 2026-12-27
 - **Reported:** 2026-12-27 · **Fixed:** 2026-12-27
 
 ## Symptom

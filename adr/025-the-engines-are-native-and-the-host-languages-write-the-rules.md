@@ -32,7 +32,7 @@
 - **Amended:** 2026-12-17, built by [bug 0748](../work/bugs/fixed/0748-a-view-of-a-node-is-no-instance-of-ts-morphs-class.md):
   a view is an instance of ts-morph's own class (clause 6), so `instanceof` and `constructor` in a rule are answered.
   They are refused by name where eess-ts sees two copies of ts-morph and cannot tell whose class the rule holds.
-- **Amended:** 2026-12-23, by the owner, with [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 117:
+- **Amended:** 2026-12-23, by the owner, with [plan 0686](../work/plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 117:
   what eess-py hands a function an adopter wrote is a frozen record of what the file writes (clause 6).
 - **Amended:** 2026-12-23, built by [bug 0910](../work/bugs/fixed/0910-a-source-file-eess-ts-cannot-read-is-passed-over-in-silence.md):
   clause 5's closed list of reasons has one more, a source file of the project that cannot be read
@@ -389,7 +389,7 @@ TypeScript engines stay frozen until one major release deletes them.**
      holds a class, and `constructor` is the view's own, by ts-morph's name. The view's members stay its own: no
      method of ts-morph's answers in their place.
    - **The view of eess-py** (amended 2026-12-23,
-     [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), task 117). It is a frozen record of what the
+     [plan 0686](../work/plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), task 117). It is a frozen record of what the
      file says of the element, as written, the same in every host. Neither the record nor anything else a
      function is handed says what a name means; a filter of the engine does.
    - **Type reads go to the language's own checker, built lazily.** A function's type read

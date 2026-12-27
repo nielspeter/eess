@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-23, beside task 42 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-report`.
+- **State:** Fixed — 2026-12-23, beside task 42 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-report`.
 - **Severity:** Low — no answer of eess is wrong. CI's random step takes a seed of its own on every run, so any pull request could end
   red for it: 2 of 84,080 projects made, so about one run in 500 (a run makes 80).
 - **Origin:** self-found · the random comparison under seed 210419300, run for task 43

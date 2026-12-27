@@ -6,8 +6,8 @@
   this defect recorded and fixed on `main` (pull request 458, released in 1.0.6) and taken into the branch `eess-py` with
   `main`. Nothing was built for this record: it is closed as the same defect under the branch's own number, as that record
   says. What that fix decided otherwise than this record asked is said under Verification.
-- **Severity:** High. A false pass: a finding is gone and the call is green. From a rule file in JavaScript, or in TypeScript where the answer's type is not checked (`null` for `undefined` among them, where `strictNullChecks` is off). From Python the call is refused by name since task 120 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md).
-- **Origin:** self-found · building task 120 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+- **Severity:** High. A false pass: a finding is gone and the call is green. From a rule file in JavaScript, or in TypeScript where the answer's type is not checked (`null` for `undefined` among them, where `strictNullChecks` is off). From Python the call is refused by name since task 120 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md).
+- **Origin:** self-found · building task 120 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)
 - **Reported:** 2026-12-26
 
 ## Symptom

@@ -8,7 +8,7 @@
 - **Severity:** Low. A hang, never a pass, and only where the function of one rule waits for another rule to be judged on
   another thread, and both are judged in the library's pool: eess-md's and eess-crossvalidate's once it is built, and the
   kernel's, eess-gherkin's and eess-mermaid's as Python writes them.
-- **Origin:** self-found, building task 84 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md).
+- **Origin:** self-found, building task 84 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md).
 - **Reported:** 2026-12-22 · **Fixed:** 2026-12-22
 
 ## Symptom

@@ -3,7 +3,7 @@
 ## Status
 
 - **State:** Draft — recorded 2026-12-22 from the architecture review of task 43 of
-  [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) (its findings 7 and 8), which ran the
+  [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) (its findings 7 and 8), which ran the
   first half. The second half is read off the source.
 - **Severity:** Medium — an honesty gap (`BUGS.md`'s Medium row): a finding says something else than what it found. No
   false green: the finding stays red, and nothing suppresses it. Measured reach: none of the 103,841 Python files of

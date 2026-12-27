@@ -57,7 +57,7 @@ must keep:
     ([spike 0714](./0714-what-a-projects-file-list-depends-on-and-what-checking-it-costs.md))
 11. **An answer kept before it settled is a false green, and turns on which read was asked first.**
     The law: each thing asked alone answers as among all.
-    ([spike 0759](./0759-whether-a-name-is-settled-from-the-one-a-rule-asks-for.md), [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 93)
+    ([spike 0759](./0759-whether-a-name-is-settled-from-the-one-a-rule-asks-for.md), [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 93)
 
 ## Method
 

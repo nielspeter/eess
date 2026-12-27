@@ -5,7 +5,7 @@
 - **State:** Draft. Measured, not designed.
 - **Severity:** Low. The defect is the wide comparison's (`native/conformance/record/py`), which no adopter runs, and it is no false pass: the engine and the evaluator are still compared over whatever each venv holds.
   Its cost is a comparison that is red on another machine for nothing the engine did, so `py-wide` cannot be a check a merge needs until it is closed.
-- **Origin:** self-found · [spike 1020](../spikes/1020-what-py-wide-runs-and-when.md), the measurement before task 65 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+- **Origin:** self-found · [spike 1020](../spikes/1020-what-py-wide-runs-and-when.md), the measurement before task 65 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)
 - **Reported:** 2026-12-26
 
 ## Symptom

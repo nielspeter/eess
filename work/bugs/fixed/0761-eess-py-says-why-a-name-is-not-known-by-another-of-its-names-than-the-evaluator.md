@@ -5,7 +5,7 @@
 - **State:** Fixed — 2026-12-17, on the branch `eess-py`: of two reasons, both sides say the first by its words.
 - **Severity:** Low — words alone: both make the same call a cause. But the random comparison that CI runs is red on such a
   project, about one in 1,600.
-- **Origin:** self-found · the random projects of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), seed 709203967, beside the fixes of the trial on a workspace
+- **Origin:** self-found · the random projects of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), seed 709203967, beside the fixes of the trial on a workspace
 - **Reported:** 2026-12-17 · **Fixed:** 2026-12-17
 
 ## Symptom

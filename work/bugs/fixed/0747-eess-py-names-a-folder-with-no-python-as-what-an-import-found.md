@@ -5,7 +5,7 @@
 - **State:** Fixed — 2026-12-17, on the branch `eess-py`: of a package spread over several folders, the words show one that the finding is about: one the target names, or for `onlyImport` one that no target does; of those, the first by its path that holds Python.
 - **Severity:** Low — the finding is made, at the right line, and is right. The path in its words is of a
   folder that holds no Python.
-- **Origin:** self-found · the random projects of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 38 and 39, seed 171226
+- **Origin:** self-found · the random projects of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 38 and 39, seed 171226
 - **Reported:** 2026-12-17 · **Fixed:** 2026-12-17
 
 ## Symptom

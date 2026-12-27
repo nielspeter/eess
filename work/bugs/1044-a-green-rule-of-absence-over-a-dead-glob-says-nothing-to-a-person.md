@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Medium. No verdict is wrong by the family's rule, and the limit is stated; but the one case the limit is about, a misspelt folder under a rule of absence, is green at every door a person reads, while the engine holds the sentence that would show it.
-- **Origin:** review · the enforcement review of pull request 464 (task 94 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)), its should-fix 7. Input to a proposal for the report, not a defect of one line.
+- **Origin:** review · the enforcement review of pull request 464 (task 94 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)), its should-fix 7. Input to a proposal for the report, not a defect of one line.
 - **Reported:** 2026-12-26
 
 ## Symptom

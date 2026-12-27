@@ -12,7 +12,7 @@
   ([ADR-009](../../../adr/009-agent-first-failure-surfaces.md) rule 2). An enforcement reviewer
   measured it through eess-py: `# eess-exclude other/rule\nimport os\n` under the rule
   `app/no-stdlib` alone gave two findings; with the remedy followed, the build passed.
-- **Origin:** self-found · building [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
+- **Origin:** self-found · building [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
   task 44 (eess-py's waivers), measured there first; recorded here because the defect is the
   kernel's and reaches released eess-ts, eess-md and every dialect. The number was taken on that
   branch, and its draft removed from it.
@@ -50,7 +50,7 @@ says (`// eess-exclude demo/no-forbidden-call: <why>`) waives the call on line 2
 holds where `demo/no-other-call` is no rule at all, a stale or mistyped id: nothing else in the run
 comes back red.
 
-The enforcement review's measurement, through eess-py on [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
+The enforcement review's measurement, through eess-py on [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
 branch: `app/a.py` is
 
 ```python

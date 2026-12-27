@@ -5,7 +5,7 @@
 - **State:** Draft
 - **Severity:** Low — no host writes one today: TypeScript, the only host that writes eess-ts rules, refuses it at the
   call. A second host that wrote it would get a pass that says nothing, so it is fixed before one does.
-- **Origin:** self-found · the architecture review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
+- **Origin:** self-found · the architecture review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
   tasks 75 to 80
 - **Reported:** 2026-12-22
 
@@ -31,7 +31,7 @@ eess-ts rules. No description says it either: a parameter is `rest`, which a hos
 Not built. The engine refuses both with the words TypeScript has, `name at least one kind, e.g. constructor, getter or
 setter`, so every host gives the same error; `namedKinds` then has nothing of its own to say. eess-ts's other argument
 checks move with it, in the plan of eess-ts's Python builders
-([plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), "Out of scope").
+([plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), "Out of scope").
 
 ## Verification
 

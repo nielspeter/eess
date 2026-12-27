@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-23, on the branch `eess-py-project-folder`, for task 82 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md).
+- **State:** Fixed — 2026-12-23, on the branch `eess-py-project-folder`, for task 82 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md).
 - **Severity:** High. A fake green: a rule passed on a tree its author did not name, and said how many modules it had examined there. No caller could prevent it beside another thread.
 - **Origin:** self-found · the second review of forks and threads, of pull request #432, its S1. Older than what that review read.
 - **Reported:** 2026-12-23 · **Fixed:** 2026-12-23

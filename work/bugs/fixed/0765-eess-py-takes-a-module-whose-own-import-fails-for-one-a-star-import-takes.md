@@ -5,7 +5,7 @@
 - **State:** Fixed — 2026-12-18, on the branch `eess-py-flakes`: a module that a `*` import takes by its name, where the package may bind that name to something else, is one of the two in what the import depends on, as it is of `from pkg import db`.
 - **Severity:** Low — a finding said for certain of a module that Python does not give the importer. It takes a package that
   imports its own module under `try`, with a fallback, and a module that cannot load. The finding can be waived.
-- **Origin:** self-found · the random projects of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 93,
+- **Origin:** self-found · the random projects of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 93,
   seed 93001, project 339, on the code from before that task; and seeds 180102, project 240, and 240101, project 261, after it
 - **Reported:** 2026-12-17 · **Fixed:** 2026-12-18
 

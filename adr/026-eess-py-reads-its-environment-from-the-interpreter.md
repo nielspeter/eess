@@ -1,18 +1,18 @@
 # ADR-026: eess-py reads its environment from the interpreter, and declines what it cannot read
 
 - **Status:** Accepted (2026-12-12), by the owner, with
-  [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) ("merge #359
+  [plan 0686](../work/plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) ("merge #359
   and start the build"). Proposed the same day, drafted with that plan.
 - **Amendment proposed (2026-12-12), not yet accepted:** clause 6, a source whose tree is deeper
   than the engine can hold is declined by name, as clause 5's encodings are, from
   [spike 0687](../work/spikes/0687-how-eess-py-survives-deeply-nested-python.md) and
   [bug 0688](../work/bugs/fixed/0688-a-long-python-chain-aborts-eess-py-native.md). The owner
   accepts or rejects it at the merge of eess-py into `main`, when
-  [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) is done, as
+  [plan 0686](../work/plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) is done, as
   [ADR-020](./020-a-package-supports-a-runtime-only-where-ci-checks-it-there.md) and
   [ADR-027](./027-every-host-language-writes-every-dialect.md) were accepted; that merge rewrites this line and the clause's mark.
 - **Amendment proposed (2026-12-16), not yet accepted:** clause 1 carries two things more, and clause 3 reads a literal `import_module`, from
-  [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 22, 38 and 39 and
+  [plan 0686](../work/plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 22, 38 and 39 and
   their reviews: the builtins' names, and what the standard library's modules that a rule names hold. The owner
   accepts or rejects it at the merge of eess-py into `main`, with clause 6's; that merge rewrites this line and the marks.
 - **Amended:** 2026-12-25, by the owner's ruling of 2026-12-23 and 2026-12-24, on the count of every reason
@@ -239,7 +239,7 @@ __name__)`, `pkg_resources.declare_namespace(__name__)`); `__main__`.
 
 ## Enforcement
 
-Built by [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md); a
+Built by [plan 0686](../work/plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md); a
 row is `pending` until all of its mechanism runs, and says what does not (set from the tree on
 2026-12-27: rows 3, 4, 5 and 7's first are `gated`; 1, 2 and 6 each lack one mechanism).
 

@@ -5,7 +5,7 @@
 - **State:** Fixed — 2026-12-18, on the branch `eess-py-preview-4`: `eess check` words what a rule file threw in Python.
 - **Severity:** Medium (raised from Low by the enforcement review of tasks 97, 56 and 57): the `Fix:` line is what an agent
   acts on ([ADR-008](../../../adr/008-caller-owns-reporting.md)), and it sent a Python author to TypeScript; an engine's fault on one rule was worded as the rule file's.
-- **Origin:** build · [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 57, on
+- **Origin:** build · [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 57, on
   the command's own tests
 - **Reported:** 2026-12-18 · **Fixed:** 2026-12-18
 

@@ -5,7 +5,7 @@
 - **State:** Fixed — 2026-12-23, on `eess-py-bug-0960`.
 - **Severity:** High: a false green. `.expect_empty()` passes over an element that the rule selects. It takes a member nested in another, `runs="members"`,
   and a filter that the two runs answer otherwise.
-- **Origin:** self-found, from a sabotage row of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 58. The
+- **Origin:** self-found, from a sabotage row of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 58. The
   counting is task 97's.
 - **Reported:** 2026-12-23 · **Fixed:** 2026-12-23
 

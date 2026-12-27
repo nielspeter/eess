@@ -6,7 +6,7 @@
 - **Severity:** Low. The defect is the wide comparison's (`native/conformance/record/py/wide_rules.py`), which no adopter runs, and it is no false pass of the engine: a difference between the engine and the
   evaluator is red on every machine. Its cost is that the recorded counts bind only on the machine they were recorded on, and by nothing the command checks: on a runner they are a warning, so a count that an
   engine change moved is not red there.
-- **Origin:** self-found · the review of the workflow `py-wide` (task 65 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)), 2026-12-26
+- **Origin:** self-found · the review of the workflow `py-wide` (task 65 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)), 2026-12-26
 - **Reported:** 2026-12-26
 
 ## Symptom

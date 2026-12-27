@@ -7,7 +7,7 @@
   [bug 0762](./0762-the-random-projects-of-names-make-one-python-cannot-run.md). The engine's answers are right; the law of the random comparison asked a file
   alone for what only another module's question says.
 - **Origin:** self-found · the proof of [bug 0762](./0762-the-random-projects-of-names-make-one-python-cannot-run.md)'s branch, the
-  random step of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) run 107 times: seed 412329404, project 73; and seed 705409621, project 5
+  random step of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) run 107 times: seed 412329404, project 73; and seed 705409621, project 5
 - **Reported:** 2026-12-18 · **Fixed:** 2026-12-18
 
 ## Symptom

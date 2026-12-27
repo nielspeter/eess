@@ -5,7 +5,7 @@
 - **State:** Draft
 - **Severity:** Low — the verdict is right and the line it says to write does waive, but it is a line every reader of the
   document sees
-- **Origin:** self-found · [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 114, eess-md's
+- **Origin:** self-found · [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 114, eess-md's
   sentences in Python's words
 - **Reported:** 2026-12-23
 

@@ -6,7 +6,7 @@
   `future.c` reads them, on every version.
 - **Severity:** Low — eess-py judges a file CPython 3.14 refuses to parse; the project fails wherever
   Python 3.14 loads it.
-- **Origin:** self-found · the architecture review of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 11–12 (2026-12-12), which noted
+- **Origin:** self-found · the architecture review of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 11–12 (2026-12-12), which noted
   that the eess-py spike's check of future features was not carried into the build.
 - **Reported:** 2026-12-12 · **Fixed:** 2026-12-22
 
@@ -30,7 +30,7 @@ depends on the version that reads the file, which is task 7's grammar of each ve
 
 ## Fix
 
-In [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7, part (b) (`src/scopes/refusals.rs`, `futures`): a module's leading
+In [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7, part (b) (`src/scopes/refusals.rs`, `futures`): a module's leading
 future imports, after a docstring, are read against the features CPython knows, before anything else that is refused after the parse; one further on is refused where the walk of the
 scopes meets it. CPython 3.12 and 3.13 refuse all of these too, when they compile the file: `ast.parse` alone read them. 3.12 also takes `from .__future__ import x` for Python's own, and so does eess-py
 there. A `lazy` one is the parser's error on 3.15 (`src/checks.rs`). The one walk that reads the scopes takes `annotations` from the same reading.

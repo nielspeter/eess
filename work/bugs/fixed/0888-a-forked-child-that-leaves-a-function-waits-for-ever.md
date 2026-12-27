@@ -2,9 +2,9 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-23, by task 82 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-forked`.
+- **State:** Fixed — 2026-12-23, by task 82 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-forked`.
 - **Severity:** Low. A hang of the child, never a pass. `multiprocessing`'s children do not meet it: they end inside the function, by `os._exit`.
-- **Origin:** self-found · the review of task 84 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), its finding 9
+- **Origin:** self-found · the review of task 84 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), its finding 9
 - **Reported:** 2026-12-22 · **Fixed:** 2026-12-23
 
 ## Symptom

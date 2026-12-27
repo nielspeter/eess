@@ -5,7 +5,7 @@
 - **State:** Fixed — 2026-12-18, on the branch `eess-py-align-1`: a finding names its file by its absolute path, as
   eess-ts's and eess-md's do, and the kernel's report writes it from the working directory, as it does theirs.
 - **Severity:** High (latent). Nothing reads it wrong today; the day `--changed` or a `diff` option reaches eess-py
-  (tasks 45 and 88 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)), every
+  (tasks 45 and 88 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)), every
   eess-py finding would be dropped and the run would go green: a fail-open.
 - **Origin:** self-found · the audit of eess-py against the family of 2026-12-18 (its item 4)
 - **Reported:** 2026-12-18 · **Fixed:** 2026-12-18
@@ -53,4 +53,4 @@ any other way fails them.
 - [x] The rule cases, laws and runs, the random comparison, the seam's tests and eess-py's tests.
 
 Deferred: the selection's file (`.select()`'s elements still name it from the working directory) → task 103 of
-[plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md).
+[plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md).

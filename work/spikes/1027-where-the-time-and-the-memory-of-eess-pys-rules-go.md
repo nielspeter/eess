@@ -1,7 +1,7 @@
 # [Spike 1027](./1027-where-the-time-and-the-memory-of-eess-pys-rules-go.md): where the time and the memory of eess-py's rules go
 
 Run 2026-12-26, time-boxed to two hours (it used about that), on `eess-py-spike-121`, cut from `eess-py` at cf772243, for
-task 121 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md): the five clauses of work done more
+task 121 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md): the five clauses of work done more
 than once that were split from task 107. The question: for one rule and for a rule of each subject on one handle, where do
 the time and the memory go; is each of the five clauses still true, and what share is it; what does the family already do
 about it; and which are worth building before the first release.

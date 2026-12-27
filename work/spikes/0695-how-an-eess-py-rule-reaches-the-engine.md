@@ -1,6 +1,6 @@
 # Spike 0695: how an eess-py rule reaches the engine
 
-Run 2026-12-13, before [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s section D (tasks 30 to 45), on the owner's "go on with section D".
+Run 2026-12-13, before [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s section D (tasks 30 to 45), on the owner's "go on with section D".
 Task 30 ("the rule in the request") defines eess-py's part of the plan format, which
 [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 3 makes a versioned public interface: a mistake here is a break later. So the
 task is split into this spike, which brings back the design, and the build. The decisions are the
@@ -9,7 +9,7 @@ design is reviewed before it is built.
 
 ## The question
 
-[Plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) sketched the request as an eess-py rule with its own fields (`id`, `subject`, `that`,
+[Plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) sketched the request as an eess-py rule with its own fields (`id`, `subject`, `that`,
 `should`, `because`, `severity`; the layout table's `project`, `files`, `environment`, `roots`,
 `rules`). The family has since settled how a dialect's rule crosses the seam, and
 [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) binds every host to write the same plan. What does an eess-py rule look like on the seam,
@@ -35,7 +35,7 @@ which steps does it read, and what does the engine answer?
 - **The kernel's finding** (`Violation`) carries the rule as a sentence, its id, the element, the
   file, the line, the message, `because`, the suggestion and the docs. A Python finding fits it.
 - **A hand-written function** is called back on the host ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 6). eess-py's view for one is
-  [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 52 (a spike), built by tasks 58 and 59.
+  [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 52 (a spike), built by tasks 58 and 59.
 
 ## Measured
 
@@ -84,11 +84,11 @@ says which finding it settles.
    else the rule is refused by name: the host derived them from the call, and the two must agree.
 3. **The files** (architecture I4, enforcement C3, C4, C5). The kernel's walk
    (`eess-kernel-native/src/file_walk.rs`, extended to see a folder's path) lists every `.py` under
-   `root` (amended by [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 30 to 32 after their review: a folder the rule
+   `root` (amended by [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 30 to 32 after their review: a folder the rule
    names, and each on the way to it, is walked whatever marks it). It leaves a folder out only by a marker, never by a name a package can have: a folder
    holding `pyvenv.cfg` (a venv, by Python's own marker), a hidden folder (`.*`), `node_modules`
    and `__pycache__`, and the caller's `ignore`; a folder holding `__init__.py` or `__init__.pyi` is
-   never left out. What it leaves out (each folder, its reason and its count of `.py` files), each symbolic link to a folder (not followed) are listed in the answer (`leftOut`), which the run's explanation prints (tasks 42 and 57). A symbolic link to a file is followed. An unreadable folder is a cause, as an unreadable file is, where the path filters admit its path (point 8; built by [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 37 as "where they may select a file in it", since `locked/*.py` does not match `locked`). `.pyi` files are not subjects: importlib never loads one, and a stub's
+   never left out. What it leaves out (each folder, its reason and its count of `.py` files), each symbolic link to a folder (not followed) are listed in the answer (`leftOut`), which the run's explanation prints (tasks 42 and 57). A symbolic link to a file is followed. An unreadable folder is a cause, as an unreadable file is, where the path filters admit its path (point 8; built by [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 37 as "where they may select a file in it", since `locked/*.py` does not match `locked`). `.pyi` files are not subjects: importlib never loads one, and a stub's
    imports are type-only; they serve resolution only (enforcement M6, architecture I4). A file
    CPython refuses or the engine declines (a syntax error, an encoding other than UTF-8, unreadable,
    nested too deeply) is never judged from a recovered tree: it is loaded, not examined, and a
@@ -166,7 +166,7 @@ says which finding it settles.
     the parents it runs are not counted as imported. `stdlib()`, `thirdParty()` and a project's
     `files()` split every resolved import by its origin (task 25's `project`, `stdlib`,
     `third-party`); an import with no origin is a cause, never a member of a split.
-    **Amended by [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s review of tasks 33 to 37** (2026-12-15, the entry of that review says why and how
+    **Amended by [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s review of tasks 33 to 37** (2026-12-15, the entry of that review says why and how
     each was measured):
     - _Origin_ is of the file, where it lies, never of the module's first name; a namespace package's is its
       folders', and not known where they are not all one's.
@@ -191,7 +191,7 @@ says which finding it settles.
     renamed `files()` target, a star import, an alias for `notCall`, an empty root under
     `expectEmpty`) are cases whose verdict, red or green and the finding's kind, is written by hand,
     reviewed, and checked at the terminal: new behaviour, decided ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 7), the
-    one exception to [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s "no expected answer is written by hand". Task 31's and task
+    one exception to [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s "no expected answer is written by hand". Task 31's and task
     34's proofs, which read the lab's counts, are these cases.
 13. **Cost** (architecture D3): each rule's request walks, reads, parses and resolves the project
     again; task 33 measures it on Django's 2,922 files, and a memo on the handle, keyed by what the

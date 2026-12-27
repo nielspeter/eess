@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low. A false pass only where a file of the corpus is changed between `corpus()` and the call in one process, in both languages; a rule file makes the corpus and calls at once. A file that is new by then fails the call, loudly.
-- **Origin:** self-found · building task 120 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+- **Origin:** self-found · building task 120 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)
 - **Reported:** 2026-12-26
 
 ## Symptom

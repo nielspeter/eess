@@ -4,7 +4,7 @@
 
 - **State:** Fixed — 2026-12-26, on the branch `eess-py-conditions`, with task 94 of the plan: the evaluator reads the three text faults first, as the engine does.
 - **Severity:** Low. The defect is the reference evaluator's (`native/conformance/record/py`), which no adopter runs, and it is in the words of one finding, never in a verdict: the glob is dead by both, and the rule fails by both. No recorded rule and no rule the random step draws writes such a glob (the random rules make their globs from the project's folders), so nothing is red today.
-- **Origin:** self-found · building task 100 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), 2026-12-26
+- **Origin:** self-found · building task 100 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), 2026-12-26
 - **Reported:** 2026-12-26 · **Fixed:** 2026-12-26
 
 ## Symptom

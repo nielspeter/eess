@@ -6,7 +6,7 @@
   `elif-5963.py` (a known difference citing this record). Needs a decision before a fix.
 - **Severity:** Medium — eess-py gives a verdict on a file Python cannot compile, so a rule may pass over
   it; the project still fails wherever Python loads the file.
-- **Origin:** self-found · the testing review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s section A, second round (2026-12-12).
+- **Origin:** self-found · the testing review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s section A, second round (2026-12-12).
 - **Reported:** 2026-12-12
 
 ## Symptom

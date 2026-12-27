@@ -7,7 +7,7 @@
   [bug 0762](./0762-the-random-projects-of-names-make-one-python-cannot-run.md). The reference evaluator reads an import that Python
   cannot run as one that takes what a package binds, and the engine alike: `onlyImport` passed an import that raises.
 - **Origin:** self-found · the proof of [bug 0762](./0762-the-random-projects-of-names-make-one-python-cannot-run.md)'s branch, the
-  random step of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) run 107 times: seed 360709215, project 65
+  random step of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) run 107 times: seed 360709215, project 65
 - **Reported:** 2026-12-18 · **Fixed:** 2026-12-18
 
 ## Symptom

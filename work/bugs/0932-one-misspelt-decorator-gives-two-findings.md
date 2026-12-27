@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low — the rule is red, and both findings say to correct the name; the second adds a way out that is wrong for it.
-- **Origin:** self-found · the adopter's review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42
+- **Origin:** self-found · the adopter's review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42
 - **Reported:** 2026-12-23
 - **Scope:** eess-py, `judge.rs`, and the evaluator beside it.
 

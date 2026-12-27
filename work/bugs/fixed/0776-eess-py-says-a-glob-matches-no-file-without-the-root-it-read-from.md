@@ -6,7 +6,7 @@
   absolute path of the folder it read, how many Python files that holds and what the walk left out.
 - **Severity:** Low. The run is red, rightly; but the most likely first mistake, judging from another folder than
   the project's, is not named, so the author looks for the fault in the rule.
-- **Origin:** review · the product review of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
+- **Origin:** review · the product review of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
   tasks 75 and 81 (its record R6), reproduced with the generated builder
 - **Reported:** 2026-12-18 · **Fixed:** 2026-12-22
 
@@ -37,7 +37,7 @@ project's root when it writes the finding.
 
 ## Fix
 
-What a verdict rests on is said beside it ([task 42](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)):
+What a verdict rests on is said beside it ([task 42](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)):
 "read 1 Python file under `/…/proj/tools`", after the summary of `eess check` in every format, after the report of a
 `.check()` that fails, and in `.violations().notes`. It is not in the finding's message: the folder is one fact of the
 run and not of each finding, and a message with a machine's path in it matches no baseline written on another. A source

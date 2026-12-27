@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Medium. A false green of the family's, not of one dialect: a rule of absence over such a glob examines nothing and passes with `declaredEmpty`, whatever the code holds. It needs a glob written in one of the ways below, each of which reads as a slip of the hand.
-- **Origin:** review · the enforcement review of pull request 464 (task 94 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)), its should-fix 3
+- **Origin:** review · the enforcement review of pull request 464 (task 94 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)), its should-fix 3
 - **Reported:** 2026-12-26
 
 ## Symptom

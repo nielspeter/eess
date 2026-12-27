@@ -256,11 +256,11 @@ working directory is deleted cannot ask the engine anything: Node's own error.
 - [ ] deferred→[bug 0991](../0991-a-timer-of-one-rule-file-moves-a-later-one-that-awaits.md): a timer of one rule file and a later one that awaits.
 - [ ] deferred→[bug 0990](../0990-no-gate-holds-that-a-value-keeps-the-folder-it-was-made-in.md): a gate for
       the rule.
-- [ ] deferred→[plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md): the Python
+- [ ] deferred→[plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md): the Python
       builders of eess-ts, eess-gherkin, eess-mermaid, eess-md and eess-crossvalidate are on the branch
       `eess-py`, not on `main`, and write the same plans: the rule is theirs to hold there.
 
 Deferred: [bug 0991](../0991-a-timer-of-one-rule-file-moves-a-later-one-that-awaits.md),
 [bug 0989](../0989-after-a-move-a-corpus-with-a-relative-cwd-passes-over-another-folders-files.md),
 [bug 0990](../0990-no-gate-holds-that-a-value-keeps-the-folder-it-was-made-in.md),
-[plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+[plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)

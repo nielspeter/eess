@@ -6,7 +6,7 @@
 - **Severity:** Medium — no wrong verdict is measured; the readers have drifted, so one plan can be
   read differently by two dialects, and a dialect moving onto the kernel's reader would change its
   answer for a plan it accepts today.
-- **Origin:** self-found · the architecture review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 30 to 32 (its F4 and F5)
+- **Origin:** self-found · the architecture review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 30 to 32 (its F4 and F5)
 - **Reported:** 2026-12-15
 
 ## Symptom
@@ -30,7 +30,7 @@ And the assertion gate (no condition, a misplaced filter, no `.should()`: `asser
 with its advice) is written three times: `native/crates/eess-gherkin-native/src/builder.rs`,
 `native/crates/eess-mermaid-native/src/rules.rs` and `native/crates/eess-py-native/src/plan.rs`.
 
-**Since 2026-12-22** ([plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 112) the first of
+**Since 2026-12-22** ([plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 112) the first of
 these is closed for three of the six: the kernel's `read_exclusion` reads a text, a pattern and `silent()` into
 `filters::Exclusion`, for `read_rule_steps` and so eess-py, and for eess-mermaid and eess-gherkin, whose twins are gone.
 eess-ts, eess-md (which refuses `silent()`) and eess-crossvalidate read theirs still. Two readers more take an exclusion
@@ -46,7 +46,7 @@ the same `RuleSteps`.
 ## Root cause
 
 The kernel's reader was written for its first user, with that user's current limits (eess-py took
-`excluding()` texts until [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 112), and no record held the migration of the
+`excluding()` texts until [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 112), and no record held the migration of the
 others, which [spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) names as "its own work".
 
 ## Fix

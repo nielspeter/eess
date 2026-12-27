@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low. A rule of several names gives a cause where a rule of one of them finds the read for certain. A cause fails the build too, so this is no false green, but it breaks the law that a rule of several names finds what each of them finds.
-- **Origin:** self-found · the enforcement review's second re-check of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 93
+- **Origin:** self-found · the enforcement review's second re-check of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 93
 - **Reported:** 2026-12-18
 
 ## Symptom

@@ -5,7 +5,7 @@
 - **State:** Fixed — 2026-12-18, on the branch `eess-py-flakes`: what a `*` import of a made module gives is every name it binds, a module too, and a project Python cannot run is said to be the maker's fault, by its seed.
 - **Severity:** Low — no verdict of the engine is wrong. But the random comparison that CI runs stops with a traceback on such a project,
   where it should say what differs, and it does so at a random seed.
-- **Origin:** self-found · the random projects of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), seed 660079286, beside the fixes of the trial on a workspace
+- **Origin:** self-found · the random projects of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), seed 660079286, beside the fixes of the trial on a workspace
 - **Reported:** 2026-12-17 · **Fixed:** 2026-12-18
 
 ## Symptom

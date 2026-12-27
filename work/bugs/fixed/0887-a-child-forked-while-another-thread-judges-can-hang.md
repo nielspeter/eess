@@ -2,10 +2,10 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-23, by task 82 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-forked`.
+- **State:** Fixed — 2026-12-23, by task 82 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-forked`.
 - **Severity:** Low. A hang, never a pass. It takes a fork of a process that is judging on another thread, or that has judged a large eess-md corpus. `fork` is `multiprocessing`'s
   default on Linux up to Python 3.13.
-- **Origin:** self-found · the review of task 84 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), its finding 9
+- **Origin:** self-found · the review of task 84 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), its finding 9
 - **Reported:** 2026-12-22 · **Fixed:** 2026-12-23
 
 ## Symptom

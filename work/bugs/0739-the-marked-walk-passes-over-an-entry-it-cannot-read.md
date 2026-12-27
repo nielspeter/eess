@@ -6,7 +6,7 @@
   kind cannot be read.
 - **Severity:** Low — rare (an entry `read_dir` lists but whose `DirEntry` or kind then fails); where
   it happens, a Python file is neither walked nor reported, and a left-out count is too low.
-- **Origin:** self-found · the architecture, testing and enforcement reviews of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 30 to 32
+- **Origin:** self-found · the architecture, testing and enforcement reviews of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 30 to 32
 - **Reported:** 2026-12-15
 
 ## Symptom
@@ -18,7 +18,7 @@ is dropped too. eess-py's count of the `.py` files in a folder left out (`python
 `native/crates/eess-py-native/src/project.rs`) counts through a marked walk and ignores what it could not read, so a
 disclosed count can be too low.
 
-Since the fixes of the trial on a workspace ([plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)), the names that something of the project's could be
+Since the fixes of the trial on a workspace ([plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)), the names that something of the project's could be
 imported by come from that walk too, where they came from a reading of their own that stopped at such an entry: an
 import nothing holds is settled though the entry passed over may bear its name.
 

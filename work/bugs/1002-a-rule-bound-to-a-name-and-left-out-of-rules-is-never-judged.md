@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Medium: a silent pass. `eess check` exits 0 over a rule its author wrote and thinks is judged. The run says how many rules it judged, and the README says that `RULES` is all that is read, so an author who counts sees it.
-- **Origin:** the adopter's review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 117, 2026-12-25. It is older than that task
+- **Origin:** the adopter's review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 117, 2026-12-25. It is older than that task
 - **Reported:** 2026-12-25
 
 ## Symptom

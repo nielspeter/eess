@@ -17,7 +17,7 @@
   [bug 0718](../../bugs/fixed/0718-the-kernels-trim-grown-leaves-its-invariant-to-each-caller.md),
   [bug 0720](../../bugs/fixed/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md) and
   [bug 0721](../../bugs/fixed/0721-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md),
-  and [plan 0686](../0686-eess-py-the-python-dialect-on-the-native-engine.md), whose branch it is built on.
+  and [plan 0686](./0686-eess-py-the-python-dialect-on-the-native-engine.md), whose branch it is built on.
 - **This moves eess-ts code on the eess-py branch.** Piece 1 moves eess-ts's door (`disk.rs`) into the
   kernel and puts eess-ts on it. It is code `main` ships, so the merge of `eess-py` into `main`
   carries it. Nothing in eess-ts's behaviour changes: its suite, its recorded cases and its runs on

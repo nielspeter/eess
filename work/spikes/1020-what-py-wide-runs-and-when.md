@@ -1,7 +1,7 @@
 # [Spike 1020](./1020-what-py-wide-runs-and-when.md): what `py-wide` runs, and when
 
 Run 2026-12-26, time-boxed to two hours, on `eess-py-tooling`, cut from `eess-py` at f35bf94a. It is the spike that the row of
-task 65 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) asks for before its build. The
+task 65 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) asks for before its build. The
 question: the wide comparison holds eess-py's engine to the reference evaluator over real projects with their packages
 installed. What must a job download and install to run it, how long does that take from nothing and from a cache, what makes
 it red, and is it a check on pull requests or a run on a schedule?

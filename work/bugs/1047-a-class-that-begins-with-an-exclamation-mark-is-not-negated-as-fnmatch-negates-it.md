@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Medium. No engine is wrong by its oracle. A Python author who knows `fnmatch` writes `[!_]*` for "not an underscore" and gets the opposite files, with no word said: a rule over it examines other files than the author named, and a rule of absence over it can pass.
-- **Origin:** review · the second and third looks of the enforcement review of pull request 464 (task 94 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)), and a measurement on `main` after them
+- **Origin:** review · the second and third looks of the enforcement review of pull request 464 (task 94 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)), and a measurement on `main` after them
 - **Reported:** 2026-12-26
 
 ## Symptom

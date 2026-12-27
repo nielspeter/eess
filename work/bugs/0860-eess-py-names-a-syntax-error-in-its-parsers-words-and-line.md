@@ -5,7 +5,7 @@
 - **State:** Draft
 - **Severity:** Low — the file is refused, as Python refuses it, and the finding names it; the line is another one in 1 of 100
   sources of the corpus and in 1 of 200 of CPython's own tests, and the words are seldom Python's.
-- **Origin:** self-found · [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 10, the parser corpus replayed against four interpreters
+- **Origin:** self-found · [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 10, the parser corpus replayed against four interpreters
 - **Reported:** 2026-12-22
 
 ## Symptom
@@ -22,7 +22,7 @@ differs in 4 of them on each. Where it is the same, the words differ in 252, 251
 syntax`. Of the 5,363 sources of CPython's own tests (`py-parse/cpython`) both refuse 2,786, 2,742, 2,708 and 2,595; the line differs in 15, and in 16 on 3.15, and the
 words in some 2,250.
 
-**Mended since**, with [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7, part (a): the line and the words of a bracket never closed, closed by another or never opened, of a
+**Mended since**, with [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7, part (a): the line and the words of a bracket never closed, closed by another or never opened, of a
 string never ended, of a character no token starts with, of a number and of an indentation. They were 17 of the corpus's 21 lines.
 
 **In files as they are while they are written**, which the corpus is not: the review of that part changed real files a token at a time (1.86 million programs, 2026-12-23). Of those that both refuse about 31% had

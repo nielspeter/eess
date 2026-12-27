@@ -2,9 +2,9 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-23, on the branch `eess-py-faulted-handle`, for task 58 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md).
+- **State:** Fixed — 2026-12-23, on the branch `eess-py-faulted-handle`, for task 58 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md).
 - **Severity:** Low. Red, never a pass, and only after the engine has already failed on a request.
-- **Origin:** self-found · the review of task 84 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), its finding 8
+- **Origin:** self-found · the review of task 84 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), its finding 8
 - **Reported:** 2026-12-22 · **Fixed:** 2026-12-23
 
 ## Symptom

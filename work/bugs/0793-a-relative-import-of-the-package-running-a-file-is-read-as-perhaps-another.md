@@ -6,7 +6,7 @@
 - **Severity:** Low. A cause where a violation is right: `beFreeOfCycles` says a cycle is not known that Python makes whenever the
   modules run. It fails closed, and no verdict passes that should fail.
 - **Origin:** self-found · beside [bug 0792](./fixed/0792-a-cycle-s-cause-at-a-file-is-said-among-all-and-not-of-the-file-alone.md), the
-  random step of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md): seed 412329404, project 73
+  random step of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md): seed 412329404, project 73
 - **Reported:** 2026-12-18
 
 ## Symptom

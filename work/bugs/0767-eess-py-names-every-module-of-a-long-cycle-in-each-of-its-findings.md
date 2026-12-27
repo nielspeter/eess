@@ -5,7 +5,7 @@
 - **State:** Draft
 - **Severity:** Low — the process is killed for want of memory where an import cycle has tens of thousands of modules. Nobody writes
   such a cycle, but input that a user can write should never end the process.
-- **Origin:** self-found · the reviews of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 93, looking for
+- **Origin:** self-found · the reviews of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 93, looking for
   recursion over the input
 - **Reported:** 2026-12-18
 

@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Medium. A false green: the rule's path filters can select no file whatever the project holds, so the rule of absence passes with `declaredEmpty` and can never fail. eess-py sees one form of it, an exclusion whose text is the selecting glob's own.
-- **Origin:** review · the second and third looks of the enforcement review of pull request 464 (task 94 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md))
+- **Origin:** review · the second and third looks of the enforcement review of pull request 464 (task 94 of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md))
 - **Reported:** 2026-12-26
 
 ## Symptom

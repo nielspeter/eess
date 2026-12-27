@@ -5,7 +5,7 @@
 - **State:** Draft
 - **Severity:** Low — it takes an empty text for `cwd`, as a variable that is not set gives, and then a rule is judged on
   the feature files of another folder than its author means
-- **Origin:** self-found · [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 82, eess-gherkin's
+- **Origin:** self-found · [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 82, eess-gherkin's
   rules in Python
 - **Reported:** 2026-12-23
 

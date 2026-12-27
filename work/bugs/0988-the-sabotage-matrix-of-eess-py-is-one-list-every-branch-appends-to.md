@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low — no row is lost by it: the cost is a merge settled by hand where two branches add rows at one place.
-- **Origin:** self-found · measuring where the open branches of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) conflict, 2026-12-23
+- **Origin:** self-found · measuring where the open branches of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) conflict, 2026-12-23
 - **Reported:** 2026-12-23
 - **Scope:** `native/crates/eess-py-native/tests/sabotage.py`, its `ROWS`.
 

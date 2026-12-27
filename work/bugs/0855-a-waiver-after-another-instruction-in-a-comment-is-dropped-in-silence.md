@@ -3,7 +3,7 @@
 ## Status
 
 - **State:** Draft — recorded 2026-12-22 while building task 43 of
-  [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), which says it for a `#`
+  [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), which says it for a `#`
   comment of a Python file. Measured for a `//` comment through the built `eess-ts check`.
 - **Severity:** Medium — an honesty gap between a stated claim and its mechanism (`BUGS.md`'s Medium row), beside
   [bug 0421](./0421-a-waiver-in-a-file-the-kernel-cannot-lex-is-ignored-in-silence.md): `docs/violation-reporting.md`

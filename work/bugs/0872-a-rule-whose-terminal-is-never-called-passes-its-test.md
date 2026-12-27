@@ -6,7 +6,7 @@
 - **Severity:** High — a false green: the test passes over the drift its rule finds, and nothing says that it judged
   nothing. That it takes the author's omission is how likely it is, which the scale does not weigh. A rule file run by
   `eess check` or `eess-ts check` has no terminal to forget.
-- **Origin:** self-found · [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 60
+- **Origin:** self-found · [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 60
 - **Reported:** 2026-12-22
 - **Scope:** every dialect, in every test runner: a question for the family. What Python can do that JavaScript cannot is
   [bug 0873](./fixed/0873-eess-py-says-nothing-of-a-rule-never-judged.md), eess-py's own part.
@@ -33,7 +33,7 @@ over a rule that has a violation, before [bug 0873](./fixed/0873-eess-py-says-no
 | `return rule`                 | passes, with pytest's own warning | silent          | silent  |
 | `assert rule`, for comparison | fails: a rule has no truth value  | silent          | error   |
 
-The last passed too, until [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 60 (`Chain.__bool__`).
+The last passed too, until [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 60 (`Chain.__bool__`).
 
 ## Root cause
 

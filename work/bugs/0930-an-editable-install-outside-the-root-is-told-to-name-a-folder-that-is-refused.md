@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Medium — the finding's own remedy is refused, and the refusal does not name the root it speaks of. It fails closed.
-- **Origin:** self-found · the adopter's review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42
+- **Origin:** self-found · the adopter's review of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42
 - **Reported:** 2026-12-23
 - **Scope:** eess-py, `resolve.rs` (`Decline::MetaPathFinder`, `Decline::PthImport`) and `project.rs` (`script_dirs`).
 

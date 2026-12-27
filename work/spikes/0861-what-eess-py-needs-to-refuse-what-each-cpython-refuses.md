@@ -1,6 +1,6 @@
 # Spike 0861: what eess-py needs to refuse what each CPython refuses
 
-Run 2026-12-22, inside a two-hour box: the design of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7, brought
+Run 2026-12-22, inside a two-hour box: the design of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7, brought
 back for a decision before it is built. The code of the spike is scratch and is not kept; its inputs are named below.
 
 ## The question
@@ -100,7 +100,7 @@ Accepted as designed, 2026-12-22: (a), then (b), then (c), each on a branch from
 - **The review of tasks 6 to 10** (pull request #407) found two things the three sets do not show. A name in a Unicode newer than the version's own, which Ruff's lexer reads by its
   own newest one, is in (a), as the table is recorded where the character names' is. A docstring that holds a surrogate, and an integer of more than 4,300 decimal digits, are in (c).
 - **(a) is built.** A generator of sources, held to the four interpreters, found more than the sets did: what it found is in `py-parse/forms` and `py-parse/grammar`, and
-  [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7 lists it. So (b) and (c) are held to a generator of their own beside the sets.
+  [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7 lists it. So (b) and (c) are held to a generator of their own beside the sets.
 - **(b) is built in the walk of `src/scopes.rs`, and not by Ruff's checker**, a change of the design above, accepted the same day. The walk is CPython's symbol table
   already, name for name and scope for scope, and a count of the checker's 41 kinds of error decided it: 21 are that table's, met where the walk stands with the fact in
   hand; 1 is `future.c`'s, 1 the parser's (`lazy from __future__`) and 1 for Pythons before 3.11; and 17 are the code generator's, most of them a line or two, of which the checker places five

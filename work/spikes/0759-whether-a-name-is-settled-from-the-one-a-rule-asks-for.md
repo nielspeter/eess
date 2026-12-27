@@ -1,7 +1,7 @@
 # Spike 0759: whether a name is settled from the one a rule asks for
 
 Run 2026-12-17, time-boxed at three hours, on `eess-py-names-spike` at d127ad2f:
-[plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 93 and 95 as one piece. No source changed: the
+[plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 93 and 95 as one piece. No source changed: the
 prototype stood beside the present code, both answered every question, and it was taken out again.
 It used two hours of wall clock.
 
@@ -10,7 +10,7 @@ the walk finds what today's passes in two of 285 packages. The same walk reads w
 11 of the 13 avoidable causes go, and of 12,000 projects made at random no broad handler turned from a cause
 to green. It is more code, not less. The decision is the owner's.
 
-**Since then** (2026-12-17): the owner had pieces 1 and 2 built, the names; [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
+**Since then** (2026-12-17): the owner had pieces 1 and 2 built, the names; [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
 entry for task 93 says what was built, and where it differs: no second pass was needed. Piece 3, the tuples, waits.
 
 ## The question

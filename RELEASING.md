@@ -501,7 +501,7 @@ registry, so a re-run after a partial failure is safe, and re-tagging is fine.
 
 ## The Python packages
 
-Seven projects go to PyPI ([plan 0686](./work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md),
+Seven projects go to PyPI ([plan 0686](./work/plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md),
 [ADR-027](./adr/027-every-host-language-writes-every-dialect.md)): `eess-binding` (the engine: one wheel
 with a library for each claimed platform, and one without, which refuses to judge, for every other),
 `eess` (the kernel), and the dialects `eess-md`, `eess-gherkin`, `eess-mermaid`, `eess-py` and
@@ -583,7 +583,7 @@ version rule does not make.
 bumps the engine and the kernel and no dialect reaches a project that runs `uv pip install -U
 eess-py`, and does not reach one that runs `pip install -U eess-py`: pip upgrades the package it is
 named and leaves a dependency that still satisfies its range (measured with pip 26.2.1 and uv 0.13.1,
-[plan 0686](./work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), task 82). The
+[plan 0686](./work/plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), task 82). The
 packages' pages say `pip install -U eess-py eess`; a changeset that names the dialect makes the plain
 command enough.
 

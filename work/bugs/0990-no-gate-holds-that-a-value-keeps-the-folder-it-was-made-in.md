@@ -50,7 +50,7 @@ Not built. What would hold it, in the family's own terms:
   [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)), which is what "every" can be read
   from; on `main` it would be read from each package's entry.
 - **The other hosts.** The same list drives the same test for each host language's builders
-  ([plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)).
+  ([plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)).
 
 Smaller, from the same review: `argsFromHere`'s `|| '.'` (a path whose target is the folder the process
 stands in) has no test; and the in-folder plan of `project('tsconfig.json')` changed spelling with

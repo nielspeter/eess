@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-22, by task 43 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch
+- **State:** Fixed — 2026-12-22, by task 43 of [plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch
   `eess-py-words`.
 - **Severity:** Low: wording, never a verdict. A finding quotes a line that the file does not hold, and a rule's `because`
   says another word than its author wrote.
@@ -45,7 +45,7 @@ it is written"; that holds only where the code does not call it.
 ## Fix
 
 Turn the engine's own words where they are made, before the author's and the code's are put into them, and leave the
-finished answer alone. A function's message ([plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 58) is the author's too.
+finished answer alone. A function's message ([plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 58) is the author's too.
 
 **Task 43 did this.** A request carries the host's words, each message is built with them, and `answer_in_python`, which
 rewrote the finished answer, is deleted.

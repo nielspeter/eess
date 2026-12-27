@@ -7,7 +7,7 @@
   [ADR-014](../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) forbids "on every path". No host sends such a
   receipt today: TypeScript's builders make the evidence as they judge, and the runtime of the Python packages refuses a
   receipt that lacks it before it asks. A host written tomorrow, or a dialect's engine that misspells a key, has nothing behind it.
-- **Origin:** self-found · the second review of the design of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
+- **Origin:** self-found · the second review of the design of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
   task 82, its finding 16
 - **Reported:** 2026-12-23
 
