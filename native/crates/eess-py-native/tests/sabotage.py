@@ -1979,7 +1979,7 @@ ROWS = [
     ("held: a call whose function is being asked is not asked again", MODULES, "        if !self.holding.borrow_mut().insert(key.clone()) {", "        if !self.holding.borrow_mut().insert(key.clone()) && false {"),
     ("held: a name that is the module is what no call gives", WAYS, "        let told = if held.is_empty() { told } else { &followed };", "        let told = if true { told } else { &followed };"),
     ("held: one call that is no import by a name written out leaves the name what a call gives", WAYS, "        held.unwrap_or_default()", "        calls.iter().filter_map(import).collect()"),
-    ("held: a module's own name that is the module is no value to those that take it", WAYS, "        ways.value &= held.is_empty();", "        ways.value &= true;"),
+
 ]
 
 

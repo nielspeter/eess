@@ -4672,17 +4672,14 @@ mod tests {
             let mut environment = bare_environment();
             environment["stdlib_module_names"] = json!(["os", "importlib"]);
             environment["named_stdlib_modules"] = json!({ "os": ["getenv"] });
-            let answer = said_in(
-                &dir,
-                &json!({
-                    "plan": { "chain": chain("calls", json!(asks)) }, "environment": environment,
-                    "roots": [{ "path": ".", "reason": "the test's" }],
-                }),
-            );
+            let mut request = json!({ "environment": environment });
+            request["plan"] = json!({ "chain": chain("calls", json!(asks)) });
+            request["roots"] = json!([{ "path": ".", "reason": "the test's" }]);
+            let answer = said_in(&dir, &request);
             let _ = std::fs::remove_dir_all(&dir);
-            let findings = answer["findings"].as_array().unwrap().clone();
-            let line = |f: &Value| f["line"].as_u64().unwrap_or_default();
-            findings.iter().map(line).collect::<Vec<u64>>()
+            let lines = answer["findings"].as_array().unwrap().iter();
+            let lines = lines.map(|finding| finding["line"].as_u64().unwrap_or_default());
+            lines.collect::<Vec<u64>>()
         };
         let held = "import importlib\nk = importlib.import_module('m')\nk.fetch('X')\n";
         assert_eq!(said(held), [3]);

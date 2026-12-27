@@ -21,6 +21,11 @@ def main() -> None:
     leaf.join("a")
     again = by_module
     again.getenv("EESS")
+    # One call of two that does not write the name out leaves the name what a call gives.
+    name = "os"
+    partly = importlib.import_module("os")
+    partly = importlib.import_module(name)
+    partly.getenv("EESS")
     # What is passed around, returned or stored is not followed.
     load = importlib.import_module
     handed = load("os")

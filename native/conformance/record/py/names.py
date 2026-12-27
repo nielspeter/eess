@@ -256,7 +256,7 @@ class Meaning:
         # What a `*` import that is not read may give: where nothing else gives the name, what nothing holds is a gap already.
         otherwise = bool(ways or defined or first in facts["values"])
         ways += [Way(("dotted", name), True, False, may_be_starred(first)) for name, followed in unread if otherwise or followed]
-        return Ways(ways, gaps, rest, parted, first in facts["values"] and not held, (project.source_path(over), first) if defined else None)
+        return Ways(ways, gaps, rest, parted, first in facts["values"], (project.source_path(over), first) if defined else None)
 
     def own_module(self, path: str, first: str, bound):
         """The module of a package's own that a name of its `__init__` that nothing binds is: importing a submodule binds its name

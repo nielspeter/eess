@@ -493,23 +493,9 @@ pub(crate) fn read(
         places.binary_search(place).ok()
     };
     collector.facts.aliases = collector.aliases(reference_at);
-    // Of two calls that start at one place (`f()()`), the one around: the first.
-    let calls = &collector.facts.calls;
-    let called: Vec<(usize, usize)> = calls.iter().map(|call| (call.line, call.col)).collect();
-    let call_at = |at: &TextSize| {
-        let place = collector.call_at.get(at)?;
-        let index = called.partition_point(|call| call < place);
-        (called.get(index) == Some(place)).then_some(index)
-    };
-    let held = collector.bindings.module_held().filter_map(|(name, at)| {
-        let name = name.to_owned();
-        Some(Held {
-            name,
-            call: call_at(&at)?,
-        })
-    });
-    let mut held: Vec<Held> = held.collect();
-    held.sort_by(|a, b| (&a.name, a.call).cmp(&(&b.name, b.call)));
+    let called = collector.called();
+    let call_at = |at: &TextSize| call_index(&collector.call_at, &called, at);
+    let held = collector.held(call_at);
     collector.facts.imported = collector.imported_names();
     let index = &collector.import_index;
     let values = collector.bindings.module_values().into_iter();
@@ -601,6 +587,18 @@ struct Scope {
     globals: Vec<String>,
 }
 
+/// The index of the call written at `at` among `called`, each by its line and column as `places` has them: of two that start
+/// at one place (`f()()`), the one around, which is the first.
+fn call_index(
+    places: &BTreeMap<TextSize, (usize, usize)>,
+    called: &[(usize, usize)],
+    at: &TextSize,
+) -> Option<usize> {
+    let place = places.get(at)?;
+    let index = called.partition_point(|call| call < place);
+    (called.get(index) == Some(place)).then_some(index)
+}
+
 impl Collector<'_> {
     /// The module's own names that an assignment gives another name's value; `reference_at`: the index of the reference that starts there.
     fn aliases(&self, reference_at: impl Fn(&TextSize) -> Option<usize>) -> Vec<Alias> {
@@ -613,6 +611,25 @@ impl Collector<'_> {
         let mut aliases: Vec<Alias> = aliases.collect();
         aliases.sort_by(|a, b| (&a.name, a.reference).cmp(&(&b.name, b.reference)));
         aliases
+    }
+
+    /// Where each call is, in the order of the calls.
+    fn called(&self) -> Vec<(usize, usize)> {
+        let calls = self.facts.calls.iter();
+        calls.map(|call| (call.line, call.col)).collect()
+    }
+
+    /// The module's own names that are given what a call that may import a module by name gives; `call_at`: the index of the
+    /// call that starts there.
+    fn held(&self, call_at: impl Fn(&TextSize) -> Option<usize>) -> Vec<Held> {
+        let held = self.bindings.module_held().filter_map(|(name, at)| {
+            let name = name.to_owned();
+            let call = call_at(&at)?;
+            Some(Held { name, call })
+        });
+        let mut held: Vec<Held> = held.collect();
+        held.sort_by(|a, b| (&a.name, a.call).cmp(&(&b.name, b.call)));
+        held
     }
 
     /// The module's own names that an import gives it, in order.

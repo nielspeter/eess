@@ -21232,9 +21232,10 @@
    "limits.py:25 function is os.getenv",
    "limits.py:25 function is sorted",
    "limits.py:33 reader is os.getenv",
-   "held.py:27 handed.getenv is os.getenv",
-   "held.py:29 returned.getenv is os.getenv",
-   "held.py:32 stored.getenv is os.getenv"
+   "held.py:28 partly.getenv is os.getenv",
+   "held.py:32 handed.getenv is os.getenv",
+   "held.py:34 returned.getenv is os.getenv",
+   "held.py:37 stored.getenv is os.getenv"
   ],
   "wider": [
    "classes"

@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "f71d3d36ca6bcbf25e0adfcb593c52ce6eb22b5b7ea072df77a44fa7fa887c64",
-  "fixture": "7aede64c5803aaacca0a01274bd3a3c71e456cbbe83d20cc6224348c8ab15a20"
+  "rules.json": "955b6efb8d8f53cd3f281cd0b4098569517cab913b934de64fd10719ccf62180",
+  "fixture": "38dd0951309a7c9369695ce740835d5b079a587d56e798a3cee7cb30ded3582b"
  },
  "rules": [
   "calls by each import",
@@ -344,32 +344,32 @@
  ],
  "compared": {
   "3.12": {
-   "bound": 3146,
+   "bound": 3148,
    "raised": 95,
    "skipped": 65,
    "excused": 0,
-   "calls": 16
+   "calls": 18
   },
   "3.13": {
-   "bound": 3146,
+   "bound": 3148,
    "raised": 95,
    "skipped": 65,
    "excused": 0,
-   "calls": 16
+   "calls": 18
   },
   "3.14": {
-   "bound": 3145,
+   "bound": 3147,
    "raised": 95,
    "skipped": 66,
    "excused": 0,
-   "calls": 16
+   "calls": 18
   },
   "3.15": {
-   "bound": 3145,
+   "bound": 3147,
    "raised": 95,
    "skipped": 66,
    "excused": 0,
-   "calls": 16
+   "calls": 18
   }
  },
  "answers": {
@@ -3010,7 +3010,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 124,
+     "examined": 127,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -9557,7 +9557,7 @@
      "leftOut": []
     },
     "calls of a name that is given what a call that imports by name returns": {
-     "examined": 17,
+     "examined": 20,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -9611,7 +9611,7 @@
      "leftOut": []
     },
     "a read of a name that is given what a call that imports by name returns": {
-     "examined": 21,
+     "examined": 25,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -9653,7 +9653,7 @@
      "leftOut": []
     },
     "a call of a name that is given what `__import__` with a `fromlist` returns": {
-     "examined": 17,
+     "examined": 20,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -12321,7 +12321,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 124,
+     "examined": 127,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -18868,7 +18868,7 @@
      "leftOut": []
     },
     "calls of a name that is given what a call that imports by name returns": {
-     "examined": 17,
+     "examined": 20,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -18922,7 +18922,7 @@
      "leftOut": []
     },
     "a read of a name that is given what a call that imports by name returns": {
-     "examined": 21,
+     "examined": 25,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -18964,7 +18964,7 @@
      "leftOut": []
     },
     "a call of a name that is given what `__import__` with a `fromlist` returns": {
-     "examined": 17,
+     "examined": 20,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -21657,7 +21657,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 124,
+     "examined": 127,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -28204,7 +28204,7 @@
      "leftOut": []
     },
     "calls of a name that is given what a call that imports by name returns": {
-     "examined": 17,
+     "examined": 20,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -28258,7 +28258,7 @@
      "leftOut": []
     },
     "a read of a name that is given what a call that imports by name returns": {
-     "examined": 21,
+     "examined": 25,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -28300,7 +28300,7 @@
      "leftOut": []
     },
     "a call of a name that is given what `__import__` with a `fromlist` returns": {
-     "examined": 17,
+     "examined": 20,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -31005,7 +31005,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 124,
+     "examined": 127,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -37552,7 +37552,7 @@
      "leftOut": []
     },
     "calls of a name that is given what a call that imports by name returns": {
-     "examined": 17,
+     "examined": 20,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -37606,7 +37606,7 @@
      "leftOut": []
     },
     "a read of a name that is given what a call that imports by name returns": {
-     "examined": 21,
+     "examined": 25,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -37648,7 +37648,7 @@
      "leftOut": []
     },
     "a call of a name that is given what `__import__` with a `fromlist` returns": {
-     "examined": 17,
+     "examined": 20,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
