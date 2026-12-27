@@ -28,9 +28,10 @@ name: Publish to npm and PyPI
 # One-time PyPI setup (per project: eess-binding, eess, eess-md, eess-gherkin, eess-mermaid, eess-py,
 # eess-crossvalidate): on pypi.org, Account settings → Publishing, add a pending publisher → GitHub ·
 # Owner: nielspeter · Repository: eess · Workflow: publish.yml · Environment: release
-# An account holds three pending publishers at a time, so the first release makes the seven projects
-# in three rounds, each but the last ending in a `publish-pypi` that stops by design and is run again
-# with "Re-run failed jobs" (RELEASING.md, "One-time setup on pypi.org", has the rounds).
+# PyPI holds one pending publisher for one configuration, and the seven share this one, so the first
+# release makes the seven projects in seven rounds: a publisher added, `publish-pypi` run, which makes
+# that project and (but for the last) stops by design, naming the next, and is run again with "Re-run
+# failed jobs" (RELEASING.md, "One-time setup on pypi.org", has the rounds).
 # `publish-testpypi.yml` rehearses all of it against test.pypi.org, with no tag and nothing of npm's.
 
 on:
@@ -186,10 +187,11 @@ jobs:
         uses: actions/attest-build-provenance@v3
         with:
           subject-path: dist/py/*.whl
-      # A first release only: PyPI makes one project from its pending publisher at each exchange of the
-      # workflow's identity, so every project is made before the upload (native/ci/pypi_projects.py says
-      # why, and why it stops twice by design on the first release). From the second release on this
-      # asks PyPI seven questions and changes nothing.
+      # A first release only: PyPI makes one project from its pending publisher at an exchange of the
+      # workflow's identity, and holds one pending publisher for this job's configuration, so every
+      # project is made before the upload, one in each run (native/ci/pypi_projects.py says why, and why
+      # it stops six times by design on the first release). From the second release on this asks PyPI
+      # seven questions and changes nothing.
       - name: Every project of the release exists on PyPI
         run: python native/ci/pypi_projects.py --environment release dist/py
       # v1.14.3, pinned by its commit, for it runs with the release's identity; called once, as its

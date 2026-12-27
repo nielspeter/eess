@@ -340,10 +340,12 @@ environment exists):
 2. Account settings → Publishing → **Add a new pending publisher**, GitHub, for each of the seven
    names: **PyPI project name** `eess-py` (then each of the others), **Owner** `nielspeter`,
    **Repository name** `eess`, **Workflow name** `publish.yml`, **Environment name** `release`.
-   **Three at a time** (the release review of tasks 66 to 69, 2026-12-25): an account holds three
-   pending publishers at once, so the seven are added in three rounds on the first release, each
-   round but the last ending in a `publish-pypi` that stops by design and is run again with "Re-run
-   failed jobs". `RELEASING.md`, "One-time setup on pypi.org", has the rounds, the choice of an
+   **One at a time** (the first rehearsal, 2026-12-27,
+   [bug 1065](../../bugs/fixed/1065-the-first-pypi-release-counted-on-three-pending-publishers-and-an-answer-a-minute-old.md);
+   the release review of tasks 66 to 69 had read three, which is the account's limit and not the one
+   met): PyPI holds one pending publisher for one configuration, so the seven are added in seven rounds
+   on the first release, each round but the last ending in a `publish-pypi` that stops by design and is
+   run again with "Re-run failed jobs". `RELEASING.md`, "One-time setup on pypi.org", has the rounds, the choice of an
    environment of its own for PyPI (to be made before the first publisher is added), and the
    rehearsal on TestPyPI.
 3. A pending publisher does not reserve the name; the first upload from the workflow creates the
@@ -784,7 +786,7 @@ Every expected answer is recorded from Python (The proof). By kind:
 
 - [x] Accepted by the owner, with [ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md); [proposal 016](../../proposals/promoted/016-eess-py-a-python-dialect.md) moved to `promoted/`, naming this plan.
 - [x] The amendment accepted by the owner, with [ADR-027](../../../adr/027-every-host-language-writes-every-dialect.md) (2026-12-12, "merge #363").
-- [ ] validation-owed — The seven pending publishers set up on pypi.org, three at a time: the owner's step after the merge and before the release's tag, which no check of this repository can exercise ([RELEASING.md](../../../RELEASING.md), "One-time setup on pypi.org"). A plan does not wait on a release: `publish-pypi` stops by name, before any upload, where a publisher is missing.
+- [ ] validation-owed — The seven pending publishers set up on pypi.org, one at a time ([bug 1065](../../bugs/fixed/1065-the-first-pypi-release-counted-on-three-pending-publishers-and-an-answer-a-minute-old.md)): the owner's step after the merge and before the release's tag, which no check of this repository can exercise ([RELEASING.md](../../../RELEASING.md), "One-time setup on pypi.org"). A plan does not wait on a release: `publish-pypi` stops by name, before any upload, where a publisher is missing.
 - [x] A. The engine crate and its parser (tasks 1 to 10). Built on the branch `eess-py`, not on
       `main`: the code was merged unreviewed as #361 and #364 and taken back out by #366
       (2026-12-12); it lands when eess-py merges into `main`, the plan done.
