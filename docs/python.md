@@ -120,7 +120,7 @@ Two things follow:
 
 An import by a name that is written out is an import: `__import__("app.db", globals(), locals(), [], 0)` and `importlib.import_module(".db", "app")` import `app.db`, and `__import__("app", fromlist=["db"])` is read as `from app import db`, for Python loads `app.db` for it. Where the name is written and the rest is not (`importlib.import_module(".db", package)`, a `fromlist` that is a variable, a `level` other than `0`), which module it is is not known, and the rule fails.
 
-What is still said, as a finding that nothing waives, is what is missing or left open by the source itself: a package that is not installed, a file that does not parse, a name bound in a `try` and again in its `except`, an `__all__` that is put together, two roots that hold a module of one name, and a `*` import of a module that is not read where the rule looks at that module too.
+What is still said, as a finding that nothing waives, is what is missing or left open by the source itself: a package that is not installed, a file that does not parse, a name bound in a `try` and again in its `except`, an `__all__` that is put together, two roots that hold a module of one name, and a name that comes from a module of your own that is not read (one that does not parse, or is not UTF-8), by an import of the name or by a `*` import. One thing is not followed there: a `*` import of a module that is not read is not taken to give `__package__`, though an `__all__` that nobody could read may list it, so the relative imports after it are read from the module's own package. The unread file fails the rules itself.
 
 A rule that a project can switch on to flag such code, so that it is seen where it is not wanted, is planned for after the first release.
 
@@ -310,7 +310,9 @@ Three cases of that may surprise you:
 - A library is not installed, and a file of yours has its name (`app/parsers/pydantic.py`, and no `pydantic`): eess-py cannot tell which of the two is meant. Install the library. The folder that the finding offers too helps only where your own file is the one meant.
 - `from .local_settings import *`, and that file is not there: every name the importing file does not bind itself may come from it, `len` and `int` among them. Generate the file before the rules run, or leave the importing file out with `.do_not_reside_in("app/settings.py")`.
 
-It covers what eess-py does not find, not what it finds and cannot read. A module of yours that does not parse fails the rules itself, but once `ignore` leaves it out, a name taken from it passes.
+What eess-py finds and cannot read is covered too. A module of yours that does not parse, or is not UTF-8, fails the rules itself; once `ignore` leaves it out, or the rule selects other files only, a name that comes from that module is not judged, whatever the name is and whether an import names it or a `*` import takes it: the finding says that the module is not read. Correct the file, or run the rules on the Python that it is written for. Under a `*` import of such a module, a name that the importing file binds itself is not judged either, as under a `*` import of a module that binds the name: which of the two it is turns on the order of the statements, which eess-py does not read.
+
+A module of your own project that has no source is not: an extension module built in the project's tree (`app/_speedups.abi3.so`) is passed over as a library is. What it binds is not read, and a name taken from it passes.
 
 ### `no-silent-handler`
 

@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "0a195f97f6125576bcc24402238b60b0c252af3be8ea34a627fbdace8105b4eb",
-  "fixture": "665cc35e72ed1da89fc2b12c82df5ec56442756f61ea4cd3bc6a7a3562243046"
+  "rules.json": "94458b19b391c87d50b39271d52708768cd142bf8f758e28e2cafa1dbc637b89",
+  "fixture": "9fed69a7a4946abb7a78f8fbdb9bd81bde53e72c9e72f32c2b30cc4e549d5088"
  },
  "rules": [
   "calls by each import",
@@ -317,34 +317,53 @@
   "handed on by a `*` import of another's module that is not installed",
   "of a module that another's package lacks, under a name the project has a part of",
   "of a module that no part of a namespace package has, one of them the project's",
-  "of either of two modules that the project's package lacks"
+  "of either of two modules that the project's package lacks",
+  "a called name that only a `*` import of a module that does not parse could bind",
+  "a called name that only a `*` import of a module that is not UTF-8 could bind",
+  "a called name that the file imports itself after a `*` import of a module that does not parse",
+  "a called name imported from a module that does not parse",
+  "a called name taken of a module that does not parse",
+  "a name read that is imported from a module that does not parse",
+  "a decorator imported from a module that does not parse",
+  "a called name that only a `*` import of a module nobody finds could bind",
+  "a called name imported from a module nobody finds",
+  "a called name imported from a library's module that does not parse",
+  "a called name of another name than the one asked for, imported from a module that does not parse",
+  "a called name of another name than the one asked for, that only a `*` import of a module that does not parse could bind",
+  "names the file binds itself after a `*` import of a module that does not parse",
+  "names the file binds itself before a `*` import of a module that does not parse",
+  "a name the file binds after a `*` import of a module that does not parse, on one way only",
+  "a called name that comes from a module that does not parse by two imports",
+  "a called name imported from a package whose __init__ does not parse",
+  "a relative import after a `*` import of a module that does not parse",
+  "a name used before the file binds it, and one bound to itself, after a `*` import of a module that does not parse"
  ],
  "compared": {
   "3.12": {
-   "bound": 3114,
-   "raised": 93,
-   "skipped": 48,
+   "bound": 3120,
+   "raised": 95,
+   "skipped": 65,
    "excused": 0,
    "calls": 0
   },
   "3.13": {
-   "bound": 3114,
-   "raised": 93,
-   "skipped": 48,
+   "bound": 3120,
+   "raised": 95,
+   "skipped": 65,
    "excused": 0,
    "calls": 0
   },
   "3.14": {
-   "bound": 3114,
-   "raised": 93,
-   "skipped": 48,
+   "bound": 3119,
+   "raised": 95,
+   "skipped": 66,
    "excused": 0,
    "calls": 0
   },
   "3.15": {
-   "bound": 3114,
-   "raised": 93,
-   "skipped": 48,
+   "bound": 3119,
+   "raised": 95,
+   "skipped": 66,
    "excused": 0,
    "calls": 0
   }
@@ -9126,6 +9145,407 @@
        "because": null,
        "docs": null,
        "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that only a `*` import of a module that does not parse could bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/star_of_bad.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that only a `*` import of a module that is not UTF-8 could bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_of_latin.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/star_of_latin.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `latin`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that the file imports itself after a `*` import of a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_then_own.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/star_then_own.py",
+       "element": "getenv",
+       "line": 4,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name imported from a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'from_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/from_bad.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name taken of a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/of_bad.py",
+       "element": "bad.getenv",
+       "line": 3,
+       "message": "what `bad.getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name read that is imported from a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'reads_bad.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "broken/reads_bad.py",
+       "element": "environ",
+       "line": 3,
+       "message": "what `environ` uses is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator imported from a module that does not parse": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'marked_by_bad.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "broken/marked_by_bad.py",
+       "element": "kept",
+       "line": 4,
+       "message": "whether a decorator of `kept` is `functools.cache` is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that only a `*` import of a module nobody finds could bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a called name imported from a module nobody finds": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a called name imported from a library's module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a called name of another name than the one asked for, imported from a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'any_from_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/any_from_bad.py",
+       "element": "fetch",
+       "line": 3,
+       "message": "what `fetch()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name of another name than the one asked for, that only a `*` import of a module that does not parse could bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'any_star_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/any_star_of_bad.py",
+       "element": "fetch",
+       "line": 3,
+       "message": "what `fetch()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "names the file binds itself after a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'rebound_after.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_after.py",
+       "element": "j.loads",
+       "line": 8,
+       "message": "what `j.loads()` calls is not known: `j` is imported, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'rebound_after.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_after.py",
+       "element": "go",
+       "line": 9,
+       "message": "what `go()` calls is not known: `go` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "names the file binds itself before a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'rebound_before.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_before.py",
+       "element": "j.loads",
+       "line": 9,
+       "message": "what `j.loads()` calls is not known: `j` is imported, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'rebound_before.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_before.py",
+       "element": "go",
+       "line": 10,
+       "message": "what `go()` calls is not known: `go` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name the file binds after a `*` import of a module that does not parse, on one way only": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'rebound_on_one_way.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_on_one_way.py",
+       "element": "j.loads",
+       "line": 6,
+       "message": "what `j.loads()` calls is not known: `j` is imported, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that comes from a module that does not parse by two imports": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'two_hops.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/two_hops.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name imported from a package whose __init__ does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'from_unread_init.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/from_unread_init.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `unread_pkg`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a relative import after a `*` import of a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name used before the file binds it, and one bound to itself, after a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'used_before.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/used_before.py",
+       "element": "fetch",
+       "line": 3,
+       "message": "what `fetch()` calls is not known: `fetch` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'used_before.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/used_before.py",
+       "element": "taken",
+       "line": 10,
+       "message": "what `taken()` calls is not known: `taken` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -17919,6 +18339,407 @@
        "because": null,
        "docs": null,
        "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that only a `*` import of a module that does not parse could bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/star_of_bad.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that only a `*` import of a module that is not UTF-8 could bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_of_latin.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/star_of_latin.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `latin`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that the file imports itself after a `*` import of a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_then_own.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/star_then_own.py",
+       "element": "getenv",
+       "line": 4,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name imported from a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'from_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/from_bad.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name taken of a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/of_bad.py",
+       "element": "bad.getenv",
+       "line": 3,
+       "message": "what `bad.getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name read that is imported from a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'reads_bad.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "broken/reads_bad.py",
+       "element": "environ",
+       "line": 3,
+       "message": "what `environ` uses is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator imported from a module that does not parse": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'marked_by_bad.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "broken/marked_by_bad.py",
+       "element": "kept",
+       "line": 4,
+       "message": "whether a decorator of `kept` is `functools.cache` is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that only a `*` import of a module nobody finds could bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a called name imported from a module nobody finds": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a called name imported from a library's module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a called name of another name than the one asked for, imported from a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'any_from_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/any_from_bad.py",
+       "element": "fetch",
+       "line": 3,
+       "message": "what `fetch()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name of another name than the one asked for, that only a `*` import of a module that does not parse could bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'any_star_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/any_star_of_bad.py",
+       "element": "fetch",
+       "line": 3,
+       "message": "what `fetch()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "names the file binds itself after a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'rebound_after.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_after.py",
+       "element": "j.loads",
+       "line": 8,
+       "message": "what `j.loads()` calls is not known: `j` is imported, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'rebound_after.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_after.py",
+       "element": "go",
+       "line": 9,
+       "message": "what `go()` calls is not known: `go` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "names the file binds itself before a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'rebound_before.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_before.py",
+       "element": "j.loads",
+       "line": 9,
+       "message": "what `j.loads()` calls is not known: `j` is imported, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'rebound_before.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_before.py",
+       "element": "go",
+       "line": 10,
+       "message": "what `go()` calls is not known: `go` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name the file binds after a `*` import of a module that does not parse, on one way only": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'rebound_on_one_way.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_on_one_way.py",
+       "element": "j.loads",
+       "line": 6,
+       "message": "what `j.loads()` calls is not known: `j` is imported, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that comes from a module that does not parse by two imports": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'two_hops.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/two_hops.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name imported from a package whose __init__ does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'from_unread_init.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/from_unread_init.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `unread_pkg`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a relative import after a `*` import of a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name used before the file binds it, and one bound to itself, after a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'used_before.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/used_before.py",
+       "element": "fetch",
+       "line": 3,
+       "message": "what `fetch()` calls is not known: `fetch` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'used_before.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/used_before.py",
+       "element": "taken",
+       "line": 10,
+       "message": "what `taken()` calls is not known: `taken` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -26737,6 +27558,407 @@
        "because": null,
        "docs": null,
        "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that only a `*` import of a module that does not parse could bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/star_of_bad.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that only a `*` import of a module that is not UTF-8 could bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_of_latin.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/star_of_latin.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `latin`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that the file imports itself after a `*` import of a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_then_own.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/star_then_own.py",
+       "element": "getenv",
+       "line": 4,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name imported from a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'from_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/from_bad.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name taken of a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/of_bad.py",
+       "element": "bad.getenv",
+       "line": 3,
+       "message": "what `bad.getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name read that is imported from a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'reads_bad.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "broken/reads_bad.py",
+       "element": "environ",
+       "line": 3,
+       "message": "what `environ` uses is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator imported from a module that does not parse": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'marked_by_bad.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "broken/marked_by_bad.py",
+       "element": "kept",
+       "line": 4,
+       "message": "whether a decorator of `kept` is `functools.cache` is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that only a `*` import of a module nobody finds could bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a called name imported from a module nobody finds": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a called name imported from a library's module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a called name of another name than the one asked for, imported from a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'any_from_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/any_from_bad.py",
+       "element": "fetch",
+       "line": 3,
+       "message": "what `fetch()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name of another name than the one asked for, that only a `*` import of a module that does not parse could bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'any_star_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/any_star_of_bad.py",
+       "element": "fetch",
+       "line": 3,
+       "message": "what `fetch()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "names the file binds itself after a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'rebound_after.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_after.py",
+       "element": "j.loads",
+       "line": 8,
+       "message": "what `j.loads()` calls is not known: `j` is imported, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'rebound_after.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_after.py",
+       "element": "go",
+       "line": 9,
+       "message": "what `go()` calls is not known: `go` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "names the file binds itself before a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'rebound_before.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_before.py",
+       "element": "j.loads",
+       "line": 9,
+       "message": "what `j.loads()` calls is not known: `j` is imported, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'rebound_before.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_before.py",
+       "element": "go",
+       "line": 10,
+       "message": "what `go()` calls is not known: `go` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name the file binds after a `*` import of a module that does not parse, on one way only": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'rebound_on_one_way.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_on_one_way.py",
+       "element": "j.loads",
+       "line": 6,
+       "message": "what `j.loads()` calls is not known: `j` is imported, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that comes from a module that does not parse by two imports": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'two_hops.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/two_hops.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name imported from a package whose __init__ does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'from_unread_init.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/from_unread_init.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `unread_pkg`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a relative import after a `*` import of a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name used before the file binds it, and one bound to itself, after a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'used_before.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/used_before.py",
+       "element": "fetch",
+       "line": 3,
+       "message": "what `fetch()` calls is not known: `fetch` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'used_before.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/used_before.py",
+       "element": "taken",
+       "line": 10,
+       "message": "what `taken()` calls is not known: `taken` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -35567,6 +36789,407 @@
        "because": null,
        "docs": null,
        "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that only a `*` import of a module that does not parse could bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/star_of_bad.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that only a `*` import of a module that is not UTF-8 could bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_of_latin.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/star_of_latin.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `latin`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that the file imports itself after a `*` import of a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_then_own.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/star_then_own.py",
+       "element": "getenv",
+       "line": 4,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name imported from a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'from_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/from_bad.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name taken of a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/of_bad.py",
+       "element": "bad.getenv",
+       "line": 3,
+       "message": "what `bad.getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name read that is imported from a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'reads_bad.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "broken/reads_bad.py",
+       "element": "environ",
+       "line": 3,
+       "message": "what `environ` uses is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator imported from a module that does not parse": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'marked_by_bad.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "broken/marked_by_bad.py",
+       "element": "kept",
+       "line": 4,
+       "message": "whether a decorator of `kept` is `functools.cache` is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that only a `*` import of a module nobody finds could bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a called name imported from a module nobody finds": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a called name imported from a library's module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a called name of another name than the one asked for, imported from a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'any_from_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/any_from_bad.py",
+       "element": "fetch",
+       "line": 3,
+       "message": "what `fetch()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name of another name than the one asked for, that only a `*` import of a module that does not parse could bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'any_star_of_bad.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/any_star_of_bad.py",
+       "element": "fetch",
+       "line": 3,
+       "message": "what `fetch()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "names the file binds itself after a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'rebound_after.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_after.py",
+       "element": "j.loads",
+       "line": 8,
+       "message": "what `j.loads()` calls is not known: `j` is imported, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'rebound_after.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_after.py",
+       "element": "go",
+       "line": 9,
+       "message": "what `go()` calls is not known: `go` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "names the file binds itself before a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'rebound_before.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_before.py",
+       "element": "j.loads",
+       "line": 9,
+       "message": "what `j.loads()` calls is not known: `j` is imported, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'rebound_before.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_before.py",
+       "element": "go",
+       "line": 10,
+       "message": "what `go()` calls is not known: `go` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name the file binds after a `*` import of a module that does not parse, on one way only": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'rebound_on_one_way.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/rebound_on_one_way.py",
+       "element": "j.loads",
+       "line": 6,
+       "message": "what `j.loads()` calls is not known: `j` is imported, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name that comes from a module that does not parse by two imports": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'two_hops.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/two_hops.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `bad`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a called name imported from a package whose __init__ does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'from_unread_init.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/from_unread_init.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `unread_pkg`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a relative import after a `*` import of a module that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name used before the file binds it, and one bound to itself, after a `*` import of a module that does not parse": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'used_before.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/used_before.py",
+       "element": "fetch",
+       "line": 3,
+       "message": "what `fetch()` calls is not known: `fetch` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'used_before.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "broken/used_before.py",
+       "element": "taken",
+       "line": 10,
+       "message": "what `taken()` calls is not known: `taken` is bound here, and a `*` import of `bad`, a module of the project that is not read, may bind it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

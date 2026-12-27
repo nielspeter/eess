@@ -155,6 +155,29 @@ impl Modules<'_> {
             .resolve_inside(order, inside, import.level, module, name)
     }
 
+    /// Whether a module whose facts are `facts` sets its own `__package__`, from which Python reads its relative imports: by its
+    /// own statements ([`writes_own_package`]), or by a `*` import of a module whose `__all__` lists the name, which the `*`
+    /// then takes as any other (bug 0962). `found_as`: what an import of the module is found as.
+    pub(crate) fn sets_own_package(
+        &self,
+        facts: &Facts,
+        found_as: &dyn Fn(&Import) -> Found,
+    ) -> bool {
+        let stars = facts.imports.iter();
+        let mut stars = stars.filter(|import| import.name.as_deref() == Some("*"));
+        writes_own_package(facts) || stars.any(|star| self.gives_a_package(&found_as(star)))
+    }
+
+    /// Whether a `*` import of the module found as `found`, one of the project's, takes its `__package__`: its `__all__`, as it is
+    /// written, lists the name.
+    fn gives_a_package(&self, found: &Found) -> bool {
+        let Found::File { path, .. } = found else {
+            return false;
+        };
+        let facts = self.facts_at(path);
+        facts.is_some_and(|facts| facts.all.iter().any(|change| lists(change, "__package__")))
+    }
+
     /// The public submodules of the package `module` that its `__init__` imports, for
     /// Python binds each in the package; and whether any other of them may be loaded by then, by a module of
     /// the project that the `__init__` imports.
@@ -168,7 +191,8 @@ impl Modules<'_> {
         let runs = |import: &&Import| !import.context.function && !import.context.type_checking;
         let (mut names, mut runs_more) = (Vec::new(), false);
         for import in facts.imports.iter().filter(runs) {
-            if import.level > 0 && writes_own_package(facts) {
+            let found_as = |star: &Import| self.resolve_in_it((module, true), star, order).found;
+            if import.level > 0 && self.sets_own_package(facts, &found_as) {
                 // Read from the package the `__init__` sets for itself: any module of it may be imported (bug 0843).
                 runs_more = true;
                 continue;
@@ -415,6 +439,7 @@ impl Modules<'_> {
             .file_name()
             .is_some_and(|file| file.to_string_lossy().starts_with("__init__."));
         let itself_is = (module, is_init);
+        let found_as = |star: &Import| self.resolve_in_it(itself_is, star, order).found;
         let is_above = |line: usize| above.is_none_or(|above| line < above);
         let imports = || {
             let runs = |import: &&Import| !import.context.function && is_above(import.line);
@@ -429,7 +454,7 @@ impl Modules<'_> {
             imports(),
             (module, name),
             itself_is,
-            (order, taking, writes_own_package(&facts)),
+            (order, taking, self.sets_own_package(&facts, &found_as)),
         );
         match binds_otherwise(&facts, name, above) {
             _ if said.is_some() => {}

@@ -118,6 +118,8 @@ pub(super) struct Gap {
     pub of_a_module: bool,
     /// Where nothing holds the module.
     pub lacked: Option<Lacked>,
+    /// Whether the module is one of the project's that is found and not read: it may give any name, whatever is asked for.
+    pub unread: bool,
 }
 
 /// What gives one name what it is.
@@ -151,6 +153,7 @@ impl Ways {
             last: true,
             of_a_module: false,
             lacked: None,
+            unread: false,
         }));
         (self.rest, self.parted) = (true, Some(why));
     }
@@ -245,6 +248,9 @@ struct Starred {
     sure: BTreeSet<String>,
     /// Those that a module which is not read may give.
     perhaps: Vec<String>,
+    /// The modules of the project's own that are found and not read, each with the name it may give, which is among `perhaps`
+    /// too: it may give it whatever the name is.
+    unread: Vec<(String, String)>,
     gaps: Vec<Gap>,
     /// Whether one goes past the top-level package.
     past: bool,
@@ -253,9 +259,34 @@ struct Starred {
 }
 
 impl Starred {
-    /// Every name they may give it, for certain or not.
+    /// Every name they may give it, for certain or not: but not what a module that is not read may, which
+    /// [`Starred::of_the_unread`] says.
     fn given(self) -> impl Iterator<Item = String> {
-        self.sure.into_iter().chain(self.perhaps)
+        let unread = self.unread;
+        let read = move |name: &String| !unread.iter().any(|(_, given)| given == name);
+        self.sure.into_iter().chain(self.perhaps).filter(read)
+    }
+
+    /// Why `first`, which the module binds itself (`how`), is not known where a `*` import takes of a module of the project
+    /// that is not read: which of the two it is turns on their order, which is not read, as for a module that is read and
+    /// binds the name.
+    fn of_the_unread(&self, first: &str, how: &str) -> Vec<Gap> {
+        let gap = |(module, _): &(String, String)| {
+            Gap {
+            module: module.as_str().into(),
+            missing: false,
+            why: format!(
+                "`{first}` {how}, and a `*` import of `{module}`, a module of the project that is not read, may bind it too; correct the file, or run the rules on the Python that it is written for"
+            )
+            .into(),
+            part: Some(first.into()),
+            last: true,
+            of_a_module: false,
+            lacked: None,
+            unread: true,
+        }
+        };
+        self.unread.iter().map(gap).collect()
     }
 }
 
@@ -291,7 +322,10 @@ impl Reading<'_, '_, '_> {
             self.add_imports(&mut ways, first, told);
             if has_stars {
                 let why = format!("`{first}` is imported, and a `*` import binds it too").into();
-                for name in self.starred(first).given() {
+                let starred = self.starred(first);
+                ways.gaps
+                    .extend(starred.of_the_unread(first, "is imported"));
+                for name in starred.given() {
                     ways.add(To::Dotted(name), Stand::ASIDE, Some(&why));
                 }
             }
@@ -321,7 +355,10 @@ impl Reading<'_, '_, '_> {
             if told.binding == Binding::Local && has_stars {
                 // Which of the two it is turns on their order, which is not read.
                 let why = format!("`{first}` is bound here, and a `*` import binds it too").into();
-                for name in self.starred(first).given() {
+                let starred = self.starred(first);
+                ways.gaps
+                    .extend(starred.of_the_unread(first, "is bound here"));
+                for name in starred.given() {
                     ways.add(To::Dotted(name), Stand::DOUBTED, Some(&why));
                 }
             }
@@ -482,6 +519,8 @@ impl Reading<'_, '_, '_> {
                 starred.past = true;
                 continue;
             };
+            // A source of the project that nobody could read may give any name, as a module that is read and binds it does.
+            let unread = matches!(&resolution.found, Found::File { path, .. } if self.modules.is_unread_source(path));
             let of_python = resolver.origin_of(&resolution.found) == Some(ModuleOrigin::Stdlib);
             if of_python && module == "builtins" && is_a_builtin {
                 always = true;
@@ -509,6 +548,9 @@ impl Reading<'_, '_, '_> {
                 _ => Binds::Unknown,
             };
             let name = format!("{module}.{first}");
+            if unread && matches!(binds, Binds::Unknown) {
+                starred.unread.push((module.clone(), name.clone()));
+            }
             match binds {
                 // What a `*` import is told: whether the module gives the name, or that it is not known.
                 Binds::No | Binds::Itself | Binds::Served { .. } => {}
@@ -646,6 +688,7 @@ impl Reading<'_, '_, '_> {
             last: true,
             of_a_module: false,
             lacked: None,
+            unread: false,
         })
     }
 
@@ -665,6 +708,7 @@ impl Reading<'_, '_, '_> {
             last: true,
             of_a_module: false,
             lacked: None,
+            unread: false,
         };
         let comes = match import.name.as_deref() {
             Some("*") => "may come",

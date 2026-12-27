@@ -17324,6 +17324,220 @@
      }
     ]
    }
+  },
+  {
+   "name": "a relative import of a module that takes its __package__ by a `*` import",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_pkg/star_listed.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/gives_pkg/listed.py",
+           "src/takes_pkg/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`gives_pkg.listed` lists `__package__` in its `__all__`, so the `*` binds it to `gives_pkg`, and Python reads `from .util import WHO` from there: it loads `gives_pkg/util.py` (bug 0962)",
+    "because": [
+     {
+      "file": "known/src/takes_pkg/star_listed.py",
+      "line": 2,
+      "says": [
+       "what `from .util import WHO` imports is not known",
+       "this module sets its own `__package__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds by a relative import under the package a `*` import gives it, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_star_set.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/star_set/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the `*` gives `star_set` the `__package__` of `gives_pkg.listed`, so `from . import util` takes `gives_pkg`'s `util`, and `star_set/util.py` is never loaded: the import may take the package's binding, which is not allowed (bug 0962)",
+    "because": [
+     {
+      "file": "known/src/takes_star_set.py",
+      "line": 1,
+      "says": [
+       "`from star_set import util` imports `star_set`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "all of a package whose __init__ imports relatively under the package a `*` import gives it, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_star_set_all.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/star_set/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the `*` gives `star_set` the `__package__` of `gives_pkg.listed`, so which modules its `from . import util` loads is not read from the `__init__` (bug 0962)",
+    "because": [
+     {
+      "file": "known/src/takes_star_set_all.py",
+      "line": 1,
+      "says": [
+       "what `from star_set import *` imports is not known",
+       "which modules of `star_set` a `*` import takes is not read from its `__init__`"
+      ]
+     }
+    ]
+   }
   }
  ],
  "rewritten_at_run_time": {
