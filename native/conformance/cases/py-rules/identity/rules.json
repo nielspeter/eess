@@ -11914,9 +11914,17 @@
    },
    "verdict": {
     "red": true,
-    "kind": "cause",
-    "note": "condition 3: `old/` is a root nobody gave, and the rule forbids `old.legacy`",
+    "kind": "target",
+    "note": "condition 3: `old/` is a root nobody gave, and the rule forbids `old.legacy`. The declaration is contradicted by what the project bears (spike 1048, at the target's door as at an import's), and the import's cause stays",
     "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('old.legacy')",
+       "declares a name that the project's `names/old/legacy.py` bears"
+      ]
+     },
      {
       "file": "names/src/importers/uses_legacy.py",
       "line": 1,
@@ -15465,9 +15473,25 @@
    },
    "verdict": {
     "red": true,
-    "kind": "cause",
-    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: the binding does not run, so Python imports the installed `plugin.py`",
+    "kind": "target",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: the binding does not run, so Python imports the installed `plugin.py`. The target lies under a package whose `__path__` moves, so it cannot be declared missing (spike 1048, a declared target; decided 2026-12-27 on the second review of its second step): the declaration is a finding of the rule itself, and the target stays not known",
     "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('may_tried.plugin')",
+       "declares what cannot be missing"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "modulesNamed('may_tried.plugin')",
+       "the package `may_tried` extends its own `__path__`"
+      ]
+     },
      {
       "file": "stands/src/importers/may_tried.py",
       "line": 1,
@@ -15548,9 +15572,25 @@
    },
    "verdict": {
     "red": true,
-    "kind": "cause",
-    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: the binding does not run, so Python imports the installed `plugin.py`",
+    "kind": "target",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: the binding does not run, so Python imports the installed `plugin.py`. The target lies under a package whose `__path__` moves, so it cannot be declared missing (spike 1048, a declared target; decided 2026-12-27 on the second review of its second step): the declaration is a finding of the rule itself, and the target stays not known",
     "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('may_typed.plugin')",
+       "declares what cannot be missing"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "modulesNamed('may_typed.plugin')",
+       "the package `may_typed` extends its own `__path__`"
+      ]
+     },
      {
       "file": "stands/src/importers/may_typed.py",
       "line": 1,
@@ -15630,13 +15670,31 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
-    "note": "the package binds it whenever it runs, so no module is looked for",
+    "red": true,
+    "kind": "target",
+    "note": "the package binds it whenever it runs, so no module is looked for. The target lies under a package whose `__path__` moves, so it cannot be declared missing (spike 1048, a declared target; decided 2026-12-27 on the second review of its second step): the declaration is a finding of the rule itself, and the target stays not known",
     "leftOut": [
      {
       "path": "site",
       "files": 21
+     }
+    ],
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('may_always.plugin')",
+       "declares what cannot be missing"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "modulesNamed('may_always.plugin')",
+       "the package `may_always` extends its own `__path__`"
+      ]
      }
     ]
    }

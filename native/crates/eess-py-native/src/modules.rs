@@ -1641,10 +1641,63 @@ impl<'p> Modules<'p> {
         let first = first_name(name);
         let unheld = self.resolver.found_in_any(&first).is_empty();
         let bearer = self.stems().0.get(&*first).filter(|_| unheld);
-        bearer.map(|path| Borne {
-            path: path.clone(),
-            folder: self.root_for(path, &first, name),
-        })
+        bearer.map(|path| self.borne(path, &first, name))
+    }
+
+    /// [`Modules::bears`], where a folder with no Python in it holds nothing: what a declaration of a target is asked (spike 1048,
+    /// the target's door), for such a folder is nobody's module and would hide the file that bears the name.
+    pub(crate) fn bears_past_folders(&self, name: &str) -> Option<Borne> {
+        let first = first_name(name);
+        let bearer = self.stems().0.get(&*first)?;
+        self.held(&first)
+            .is_empty()
+            .then(|| self.borne(bearer, &first, name))
+    }
+
+    /// The file of the project that would be the module `name`, whole, under a folder that nobody gave and that is no package
+    /// itself: the first by its path.
+    pub(crate) fn bears_whole(&self, name: &str) -> Option<Borne> {
+        let mut named = self.bearers().get(name)?.iter();
+        let bearer = named.find(|bearer| !bearer.in_a_package)?;
+        Some(self.borne_whole(&bearer.path, name))
+    }
+
+    /// Whether another run of pytest has `name`, with Python in it.
+    pub(crate) fn another_run_has(&self, name: &str) -> bool {
+        let has = |found: &Found| !self.is_empty(found);
+        let mut others = self.elsewhere.iter();
+        others.any(|(_, resolver)| resolver.found_in_any(name).iter().any(has))
+    }
+
+    /// What lies at `path` as the bearer of the first part of `name`, with the folder that would have Python find the name there.
+    fn borne(&self, path: &str, first: &str, name: &str) -> Borne {
+        Borne {
+            path: path.to_owned(),
+            folder: self.root_for(path, first, name),
+        }
+    }
+
+    /// Whether a declaration that `name` is missing may settle an import of it (plan 0686, task 92; spike 1048, D1 and its
+    /// contradiction check): asked of the project's stems whether or not something holds the name's first part.
+    pub(crate) fn declarable(&self, name: &str) -> Declarable {
+        let first = first_name(name);
+        let (stems, whole) = self.stems();
+        if let Some(path) = stems.get(&*first) {
+            return Declarable::Borne(self.borne(path, &first, name));
+        }
+        let held = !self.resolver.found_in_any(&first).is_empty();
+        match self.find_named(&first) {
+            Found::NotFound if !held && *whole => Declarable::Yes,
+            Found::NotFound if !held => Declarable::Open,
+            // What a finder or a `.pth` line may serve is declined, not missing: its cause stays.
+            Found::Declined { .. } if !held => Declarable::Open,
+            _ => Declarable::Held(first),
+        }
+    }
+
+    /// What is found by `name` under some order of the roots, a folder with no Python in it too.
+    pub(crate) fn there_at_all(&self, name: &str) -> Option<Found> {
+        self.resolver.found_in_any(name).into_iter().next()
     }
 
     /// What is found by `name`, but folders with no Python in them (`docs/yaml/`), which say nothing of whose a name is.
@@ -1712,6 +1765,21 @@ struct Bearer {
     in_a_package: bool,
 }
 
+/// Whether a name may be declared missing ([`Modules::declarable`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum Declarable {
+    /// Nothing holds its first part, and nothing in the project's folder could be imported by it.
+    Yes,
+    /// Something in the project's folder could be imported by its first part: the declaration is contradicted.
+    Borne(Borne),
+    /// Its first part is found: a package that is there is not missing, whatever it gives by the rest of the name, which is
+    /// not read (ADR-026 clause 7).
+    Held(String),
+    /// Not known: a folder of the project could not be read, so what it bears is not known, or a finder may serve the name.
+    /// The declaration settles nothing, and the import's own cause stays.
+    Open,
+}
+
 /// What of the project's bears a name that nothing holds: its path, and the folder that would have Python find the name there
 /// ([`Modules::root_for`]).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1723,8 +1791,15 @@ pub(crate) struct Borne {
 impl Borne {
     /// That it bears the name, as a reason goes on to say it.
     pub(crate) fn said(&self, modules: &Modules<'_>) -> String {
-        let path = project::from_cwd(&modules.project.root, &self.path);
-        format!("though the project's `{path}` bears the name")
+        format!(
+            "though the project's `{}` bears the name",
+            self.shown(modules)
+        )
+    }
+
+    /// Its path, as a finding writes it.
+    pub(crate) fn shown(&self, modules: &Modules<'_>) -> String {
+        project::from_cwd(&modules.project.root, &self.path)
     }
 }
 

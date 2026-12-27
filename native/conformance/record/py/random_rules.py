@@ -302,9 +302,10 @@ class Made:
         kept = sorted(self.kept())
         return conditions, [name for name in named if rnd.random() < 0.4], rnd.choice(("**", *[rnd.choice(kept) for _ in range(3)]))
 
-    def plan(self, conditions: list, missing: list, reside: str) -> dict:
+    def plan(self, conditions: list, missing: list, reside: str, of: list | None = None) -> dict:
+        """The plan of `conditions`, which declares missing what the rule of the conditions `of` does: its own, by default."""
         options = {"root": self.project, **({"ignore": self.ignore} if self.ignore else {})}
-        named = names_of(conditions)
+        named = names_of(of or conditions)
         missing = [name for name in missing if name in named]
         steps = [("that",), ("resideIn", reside), ("should",), *((name, *targets) for name, targets in conditions),
                  *([("expectMissing", *missing)] if missing else [])]
@@ -410,10 +411,11 @@ def laws(made: Made, environment: dict) -> list:
     """The requests of the laws on a project's rules, and, of their answers, what breaks one."""
     asked = []
     for conditions, missing, reside in made.rules:
-        ask = lambda some, roots=None: made.request(made.plan(some, missing, reside), environment, roots or made.roots)  # noqa: E731
-        # A name a condition names is declared missing in each rule that names it, so each stands alone as it does together.
+        ask = lambda some, roots=None, of=None: made.request(made.plan(some, missing, reside, of), environment, roots or made.roots)  # noqa: E731
+        # A declaration that a name is missing is the rule's and no condition's: an import of the name is settled by it under each
+        # condition (plan 0686, task 92; spike 1048), so each stands alone with what the rule of them all declares.
         asked.append({
-            "whole": ask(conditions), "reversed": ask(conditions[::-1]), "apart": [ask([one]) for one in conditions],
+            "whole": ask(conditions), "reversed": ask(conditions[::-1]), "apart": [ask([one], of=conditions) for one in conditions],
             # Every module asked, for what one file imports is compared with what another does.
             "wide": [made.request(made.plan([one], missing, "**"), environment, made.roots) for one in conditions],
             # A cycle found with deferred imports left out is found with them too.
@@ -531,6 +533,14 @@ def runs_broken(answers: list) -> tuple:
         said_here = own(answer["findings"])
         by_hand |= {f for f in said_here if not (f[4] and (f[0], f[1], f[3]) in told)}
         told |= {(f[0], f[1], f[3]) for f in said_here if f[4]}
+    # That the project bears a name the rule declares missing is said of the runs together only where each run says something of
+    # the declaration and none that it has expired: a name whose first part another run holds is that run's, and is declared
+    # for this one (plan 0686, task 92; spike 1048).
+    BORNE = " declares a name that the project's "
+    of_itself = [[f["message"] for f in answer["findings"] if not f["file"]] for answer in restricted]
+    expired = {m.partition(" has expired: ")[0] for answer in alone for m in [f["message"] for f in answer["findings"] if not f["file"]] if " has expired: " in m}
+    stands = lambda declared: declared not in expired and all(any(m.startswith(declared + " ") for m in said) for said in of_itself)  # noqa: E731
+    by_hand = {f for f in by_hand if f[0] or BORNE not in f[3] or stands(f[3].partition(BORNE)[0])}
     out = []
     if own(whole["findings"]) != by_hand:
         out.append(f"the runs' findings are not the runs' own alone: {sorted(own(whole['findings']) ^ by_hand)[:3]}")

@@ -590,9 +590,45 @@ def stale_of(rule) -> list:
     return [missing for name, args in rule["steps"] if name == "expectMissing" for missing in args if missing not in named]
 
 
-def stale_said(name: str) -> str:
-    return (f"this rule's .expectMissing('{name}') is stale: no condition of the rule has `{name}` in modulesNamed(), "
-            "and no step of it asks for it")
+# Whether the set being recorded excuses files from Python's own run of their imports (`rewritten_at_run_time`).
+EXCUSED = False
+
+
+def declaration_fault(rule, name: str, project, cwd: pathlib.Path):
+    """What is wrong with a declaration that a name is missing which no target and no step of the rule names, so that it rests on
+    the imports of the modules judged (plan 0686, task 92; spike 1048), with what to do: it has expired where the name has a
+    module; it is stale where no import that nothing holds is of it; it is contradicted where the project's own folder bears
+    the name; and it declares nothing where the name's first part is there. None where it holds, or where what it rests on is not
+    known. A project with no Python asks only whether it is stale."""
+    remove = "Remove the declaration."
+    if project is None:
+        return stale_said(name, rule), remove
+    found = project.found(name)
+    if found or project.known_to_python(name):
+        at = [path for a in found[:1] for path in ([a["path"]] if a["found"] == "file" else a.get("portions", []))]
+        shown = [pathlib.Path(p).relative_to(cwd).as_posix() if pathlib.Path(p).is_relative_to(cwd) else p for p in at]
+        is_ = " and ".join(f"`{p}`" for p in shown) or "the standard library's"
+        return f"this rule's .expectMissing('{name}') has expired: `{name}` is {is_}.", remove
+    if name not in project.met:
+        return stale_said(name, rule), remove
+    may = project.declarable(name)
+    if may[0] == "borne":
+        _, path, folder = may
+        fix = f"{remove} If the import is of that file, {on_its_path(folder)}." if folder else remove
+        return (f"this rule's .expectMissing('{name}') declares a name that the project's `{project.from_cwd(path)}` bears: what the project "
+                "holds is not missing"), fix
+    if may[0] == "held":
+        return (f"this rule's .expectMissing('{name}') declares what cannot be missing: `{may[1]}` is there, and what it gives as `{name}` "
+                "is not read"), remove
+    return None
+
+
+def stale_said(name: str, rule) -> str:
+    """What is said of a stale declaration: of a rule whose conditions judge imports, that no import of what it selects is of
+    the name either."""
+    imports = (f", no step of it asks for it, and no import of the modules it selects is of a module `{name}` that nothing holds"
+               if targets_of(rule) else ", and no step of it asks for it")
+    return f"this rule's .expectMissing('{name}') is stale: no condition of the rule has `{name}` in modulesNamed(){imports}"
 
 
 def dotted(text) -> bool:
@@ -1101,7 +1137,7 @@ class Project:
                 self.links.append((self.real / left["path"], at.resolve()))
         self.placed, self.named, self.bearers, self.spellings, self.enums = {}, {}, None, {}, None
         # Whether each first name of an import is the project's, and the names the rule declares missing.
-        self.tops, self.declared, self.holding = {}, set(), set()
+        self.tops, self.declared, self.met, self.settled, self.holding = {}, set(), set(), set(), set()
         # Each name the project's code sets on what a reference gives, and on which modules.
         # Not where the names walk asks, whoever asks the walk: what sets a name on which module is what the walk says.
         self.walks = threading.local()
@@ -1830,11 +1866,17 @@ class Project:
             # spans folders of others.
             return UNKNOWN if thing["spans"] else NO
         if "unplaced" in thing:
+            declared = self.settled_by(thing, missing)
             if kind != "modulesNamed":
-                return UNKNOWN
+                # Declared missing, it is none of the standard library's, which is known by name, and it is somebody else's: the
+                # direction that finds. Whether a file of the project is it stays not known (spike 1048, D3).
+                return UNKNOWN if kind == "files" or not declared else YES if kind == "thirdParty" else NO
             names = thing["unplaced"]
             if names and self.under(names[0], texts):
                 return YES
+            if declared:
+                # It is what its names say, `m.x` of `from m import x` too (D2).
+                return YES if any(self.under(name, texts) for name in names) else NO
             if any(self.under(name, texts) for name in names) or not thing["missing"]:
                 return UNKNOWN
             return NO if self.settles(texts, names[0].partition(".")[0], missing) else UNKNOWN
@@ -1868,6 +1910,13 @@ class Project:
             answers = [UNKNOWN if kind in OWNERS and thing["spans"] else YES if kind == "modulesNamed" and self.under(thing["perhaps"], texts) or kind in OWNERS and thing["owner"] == OWNERS[kind]
                        else UNKNOWN if thing["owner"] is None and kind != "modulesNamed" or thing["owner"] == "project" and kind == "files" else NO
                        for kind, texts in targets]
+        elif "unplaced" in thing and self.settled_by(thing, self.declared):
+            # Declared missing, it is what its name says: allowed where the rule allows the name, and none of the project's files
+            # nor of the standard library. Whether it is third-party stays not known: that would pass on elimination.
+            names = thing["unplaced"]
+            answers = [YES if kind == "modulesNamed" and self.under(names[0], texts) else
+                       UNKNOWN if kind == "thirdParty" or kind == "modulesNamed" and any(self.under(n, texts) for n in names) else NO
+                       for kind, texts in targets]
         elif "unplaced" in thing:
             if not optional:
                 return UNKNOWN
@@ -1895,6 +1944,37 @@ class Project:
     def under(self, name: str, texts: list) -> bool:
         modules, under = self.asked(tuple(texts))
         return name in modules or name.startswith(under)
+
+    def declarable(self, name: str) -> tuple:
+        """Whether a declaration that a name is missing may settle an import of it (spike 1048, D1 and its contradiction check):
+        `borne`, with the path and the folder, where something in the project's folder could be imported by its first part,
+        asked whether or not something holds that part; `held`, with the part, where the first part is found; `open` where a
+        folder was not read or a finder may serve the name; else `yes`."""
+        first = name.partition(".")[0]
+        stems, whole = self.names_in_the_tree()
+        if first in stems:
+            return "borne", stems[first], self.root_for(stems[first], first, name)
+        # A folder with no Python in it is there too: Python imports it, as a package that holds nothing.
+        if self.found(first) or self.known_to_python(first):
+            return "held", first
+        if self.why_declined(first, self.readings[0].finds) or not whole:
+            return ("open",)
+        return ("yes",)
+
+    def settled_by(self, thing: dict, missing: set):
+        """The name the rule declares missing that an import nothing holds is of, where the declaration may settle it: the import's
+        module itself or a package over it; nothing holding the name's first part, and no finder able to serve it; and nothing of
+        the project's able to bear the name (`declarable`, which is asked of the name, and so answers for an import that is relative
+        or declined as for any other). The name is met, whatever else holds."""
+        names = thing.get("unplaced") or []
+        declared = next((name for name in sorted(missing) if names and (names[0] == name or names[0].startswith(name + "."))), None)
+        if declared is None:
+            return None
+        self.met.add(declared)
+        if self.declarable(declared) != ("yes",):
+            return None
+        self.settled.add(declared)
+        return declared
 
     def settles(self, texts: list, first: str, missing: set) -> bool:
         """Whether a name no folder holds, whose first part is `first`, is certainly none of the modules a
@@ -1929,6 +2009,22 @@ class Project:
         path = None if self.found(first) else self.names_in_the_tree()[0].get(first)
         return path and (path, self.root_for(path, first, name))
 
+    def bears_declared(self, name: str):
+        """The path of what of the project's bears a target's name that the rule declares missing (spike 1048, the target's door):
+        the first file that would be the whole name under a folder nobody gave, which is no package itself; else what bears the
+        name's first part, where nothing with Python in it holds that."""
+        tail, whole = name.replace(".", "/"), []
+        for path in self.by_tail.get(tail, ()):
+            as_module = path.removesuffix(".py").removesuffix("/__init__")
+            root = as_module[:len(as_module) - len(tail)].rstrip("/")
+            if not (self.root / root / "__init__.py").is_file():
+                whole.append(path)
+        if whole:
+            return min(whole)
+        first = name.partition(".")[0]
+        held = [answer for answer in self.found(first) if not self.only_folders(answer)] or self.known_to_python(first)
+        return None if held else self.names_in_the_tree()[0].get(first)
+
     def root_for(self, path: str, borne: str, name: str):
         """The folder that what lies at a path would be imported from as `borne`, where Python, asked with it given, finds `name`
         there; None where it takes something else first, or finds nothing."""
@@ -1960,7 +2056,8 @@ class Project:
         """A thing an import names, with one file it is: of several, one that the finding is about (`meant`) and that holds
         Python, whichever root comes first."""
         if "unplaced" in thing:
-            return f"`{thing['unplaced'][0]}`"
+            # What is found, or allowed, by a declaration says so.
+            return f"`{thing['unplaced'][0]}`" + (" (declared missing: nothing holds it)" if self.settled_by(thing, self.declared) else "")
         if "perhaps" in thing:
             return f"`{thing['perhaps']}`"
         paths = sorted((not meant(place, path), not (os.path.isfile(place["file"]) or self.holds_python(place["file"])), place["paths"][0], at, path)
@@ -3421,14 +3518,26 @@ def target_faults(rule, project: Project, cwd: pathlib.Path, root: pathlib.Path,
                                 f"run the rules with a Python that has it, or declare it with .expectMissing('{text}')")
                 elif project.stdlib[text] != "missing":
                     raise SystemExit(f"{text}: the interpreter has it, and the fixture's standard library does not")
-            if known:
+            # A declared name is there as an import's door reads it (spike 1048): a folder with no Python too, which Python imports.
+            there = found or (project.found(text) if text in missing else [])
+            if known or there:
                 if text in missing:
-                    at = [path for a in found[:1] for path in ([a["path"]] if a["found"] == "file" else a.get("portions", []))]
+                    at = [path for a in there[:1] for path in ([a["path"]] if a["found"] == "file" else a.get("portions", []))]
                     shown = [pathlib.Path(p).relative_to(cwd).as_posix() if pathlib.Path(p).is_relative_to(cwd) else p for p in at]
                     is_ = " and ".join(f"`{p}`" for p in shown) or "the standard library's"
                     faults.append((f"this rule's .expectMissing('{text}') has expired: `{text}` is {is_}.", "Remove the declaration."))
             elif text in missing:
-                continue
+                moved = re.search(r"the package `([^`]+)` (?:extends its own `__path__`|is not read)", declined or "")
+                bearer = None if moved else project.bears_declared(text)
+                if moved:
+                    # Under a package whose `__path__` moves, or may: what the package gives is not read (D1), and it stays not known.
+                    faults.append((f"this rule's .expectMissing('{text}') declares what cannot be missing: `{moved.group(1)}` is there, and what it "
+                                   f"gives as `{text}` is not read", "Remove the declaration."))
+                    causes.append(f"whether the target modulesNamed('{text}') names a module is not known: " + perhaps_a_module(project, text, declined))
+                elif bearer:
+                    # Contradicted at this door as at an import's (spike 1048, C1): what the project bears is not missing.
+                    faults.append((f"this rule's .expectMissing('{text}') declares a name that the project's `{project.from_cwd(bearer)}` bears: "
+                                   "what the project holds is not missing", "Remove the declaration."))
             elif declined:
                 causes.append(f"whether the target modulesNamed('{text}') names a module is not known: " + perhaps_a_module(project, text, declined))
             else:
@@ -3447,7 +3556,8 @@ def no_module(project: Project, name: str, empty) -> tuple:
         first = name[len(held[0]) + 1:].partition(".")[0]
         return empty or f"`{held[0]}` has no module `{first}`", advised(project.correct(*held, first, True))
     if empty:
-        return empty, meant_for_nothing(name)
+        # Python imports such a folder, so the name is there, and a declaration that it is missing would have expired.
+        return empty, "Correct the name, or take the target out: Python imports a folder with no Python in it, so the name cannot be declared missing."
     return project.of_nobody(f"{held[0]}.{name[len(held[0]) + 1:].partition('.')[0]}" if held else name.partition(".")[0], name)
 
 
@@ -3809,7 +3919,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     at_roots = [pathlib.Path(os.path.normpath(fixture / r)) for r in roots]
     imports = Project(fixture, root, project, files, left_out, seen, at_roots, resolved, named) if resolved and files else None
     if imports:
-        imports.declared = missing_of(rule)
+        imports.declared, imports.met, imports.settled = missing_of(rule), set(), set()
     for path in files:
         if not admitted_path(rule, path):
             continue
@@ -3902,7 +4012,11 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     if rule["select"]:
         return select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out)
     # A stale declaration is said whatever the project holds, as the refusal it was: of a project with no Python too.
-    faults = [(stale_said(name), "Remove the declaration.") for name in stale_of(rule)] + faults
+    faults = [fault for name in stale_of(rule) for fault in [declaration_fault(rule, name, imports, fixture)] if fault] + faults
+    if imports and imports.settled and EXCUSED:
+        # What Python says of a declared import is the oracle for "missing": no file that changes itself as it runs may excuse it.
+        raise SystemExit(f"{rule['id'] or sentence(rule)}: an import is settled by a declaration in a set that excuses files (`rewritten_at_run_time`): "
+                         "record a declared import where Python's own run of it is compared whole")
     findings += [{"rule": said, "ruleId": rule["id"], "file": "", "element": rule["id"] or said, "line": 0, "message": fault,
                   **meant, "suggestion": f"{fix} {UNSUPPRESSABLE}", "unsuppressable": True} for fault, fix in faults]
     kept = next((args for name, args in rule["steps"] if name == "call"), None)
@@ -4001,7 +4115,7 @@ def select(rule, selected, undecided, selecting, excluding, project, root, at_ro
     finding, so it refuses what a rule would report (ADR-021 clause 6)."""
     stale = stale_of(rule)
     if stale:
-        return {"refusedFor": "select() cannot answer: a declaration of the rule is stale", "path": stale_said(stale[0])}
+        return {"refusedFor": "select() cannot answer: a declaration of the rule names no target and no step", "path": f"expectMissing('{stale[0]}')"}
     if undecided:
         return {"refusedFor": "select() cannot answer: a predicate cannot judge a subject", "path": undecided[0]["message"]}
     dead = excluding + ([] if rule["expect"] == "expectEmpty" else selecting)
@@ -5397,6 +5511,8 @@ def main() -> None:
     answers, full = {}, {}
     # The files that change at run time what an import means, each with what it does: outside what eess-py judges (ADR-026).
     rewritten = held.get("rewritten_at_run_time", {})
+    global EXCUSED
+    EXCUSED = bool(rewritten)
     took_out, compared, compared_as = set(), False, {}
     missing = sorted(path for path in rewritten if not (fixture / path).is_file())
     if missing:

@@ -413,6 +413,24 @@ pub(super) fn looked(project: &Project, looked: Looked, subjects: &str, files: u
     }
 }
 
+/// How often a condition of the rule `named` let an import by because the rule declares its name missing, each name with its
+/// count: what a pass rests on (plan 0686, task 92). It counts conditions, and says nothing of the rule's verdict: another
+/// condition may be red on the same import.
+pub(super) fn passed_as_declared(named: &str, passed: &BTreeMap<String, usize>) -> Option<Note> {
+    let imports: usize = passed.values().sum();
+    let each: Vec<String> = passed
+        .iter()
+        .map(|(name, count)| format!("`{name}` ({count})"))
+        .collect();
+    (imports > 0).then(|| {
+        Note::says(format!(
+            "`{named}`: a condition let an import by {imports} time{} on what the rule declares missing: {}",
+            if imports == 1 { "" } else { "s" },
+            listed(&each, ", ")
+        ))
+    })
+}
+
 /// Of how many of the variables examined the rule `named` asks no hint.
 pub(super) fn asked_no_hint(named: &str, none: usize, examined: usize) -> Option<Note> {
     (none > 0).then(|| {

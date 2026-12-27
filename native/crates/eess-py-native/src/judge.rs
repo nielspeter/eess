@@ -29,7 +29,7 @@ use crate::facts::{Call, Comment, CommentKind, Def, DefKind, Facts, Handler, Ref
 use crate::globs::{self, DeadGlob};
 use crate::handlers::{self, Broad};
 use crate::hints;
-use crate::imports::{self, Condition, Fault};
+use crate::imports::{self, Condition, Declared, Fault};
 use crate::modules::{Memo, Modules};
 use crate::names::{Asked, Asks, Meant, Names, OfItsOwn, Read as NameRead};
 use crate::plan::{Kind, NOT_EXIST, PyArgs, PyRule, PyStep, read};
@@ -422,6 +422,8 @@ struct Judged {
     none_asked: BTreeSet<variables::At>,
     /// The names it asks for that it found used.
     used: BTreeSet<String>,
+    /// What its import conditions met of the names the rule declares missing.
+    declared: Declared,
 }
 
 /// A line as a finding holds it.
@@ -652,6 +654,9 @@ impl PyRule {
                     judged.violations.extend(found);
                 }
             }
+        }
+        if let Some(imports) = &imports {
+            judged.declared = imports.declared();
         }
         let ran_out = hinted.iter().flat_map(Hinted::ran_out);
         self.ran_out(
@@ -957,21 +962,28 @@ impl PyRule {
         Ok(judged)
     }
 
-    /// A finding of the rule itself for each declaration of it that declares nothing ([`PyRule::stale`]), which nothing
-    /// suppresses.
-    fn stale_findings(&self) -> Vec<Violation> {
+    /// A finding of the rule itself for each declaration of it that declares nothing, which nothing suppresses: of a name
+    /// that no target and no step names ([`PyRule::stale`]), one that is stale, has expired, is contradicted or cannot be
+    /// missing ([`imports::declaration_fault`]).
+    fn declared_findings(&self, declared: &Declared, runs: &[&Modules<'_>]) -> Vec<Violation> {
         let rule = self.terminal();
         let finding = |name: &String| {
-            configuration_finding(
+            let stale = (declared.met.contains(name), self.stale_said(name));
+            let (said, fix) = imports::declaration_fault(name, stale, runs, &self.words)?;
+            Some(configuration_finding(
                 &rule.facts(),
-                format!("this rule's {}", self.stale_said(name)),
-                Some(format!(
-                    "Remove the declaration. {}",
-                    self.words.unsuppressable()
-                )),
-            )
+                format!("this rule's {said}"),
+                Some(format!("{fix} {}", self.words.unsuppressable())),
+            ))
         };
-        self.stale().map(finding).collect()
+        self.stale().filter_map(finding).collect()
+    }
+
+    /// What the rule passed because it declares a name missing, said beside its verdict: a pass that rests on a declaration
+    /// names it (spike 1048).
+    fn passed_as_declared(&self, declared: &Declared) -> Option<Note> {
+        let named = self.steps.id.clone().unwrap_or_else(|| self.description());
+        rests::passed_as_declared(&named, &declared.passed)
     }
 
     /// The kernel's finding for a rule that asserts nothing, where it does and declares nothing of
@@ -1154,13 +1166,12 @@ impl PyRule {
             .filter(|glob| glob.selects)
             .map(DeadGlob::said)
             .collect();
-        // A stale declaration is said whatever the project holds, as the refusal it was.
-        violations.extend(self.stale_findings());
         let mut causes = Vec::new();
         // A project with no Python file names none: the kernel's zero-loaded finding says that.
         let mut not_checked = Vec::new();
+        let in_use = self.in_use(project, runs, owners)?;
         if !project.source_empty() {
-            let faults = self.faults(&self.in_use(project, runs, owners)?)?;
+            let faults = self.faults(&in_use)?;
             violations.extend(faults.violations);
             causes.extend(faults.causes);
             not_checked = faults.not_checked;
@@ -1168,6 +1179,7 @@ impl PyRule {
         let mut undecided = Vec::new();
         let (mut examined, mut files) = (Vec::new(), BTreeSet::new());
         let (mut none_asked, mut used) = (BTreeSet::new(), BTreeSet::new());
+        let mut declared = Declared::default();
         for (modules, picked) in runs.iter().zip(picked) {
             let Picked {
                 selected,
@@ -1182,6 +1194,7 @@ impl PyRule {
             }
             none_asked.extend(said.none_asked);
             used.extend(said.used);
+            declared.merge(said.declared);
             // What an earlier run said is said once: of the rule itself, and of a file two runs collect.
             for violation in said.violations {
                 if !violations[..said_before].contains(&violation) {
@@ -1192,6 +1205,8 @@ impl PyRule {
             causes.extend(said.causes);
             undecided.extend(left);
         }
+        // A declaration that declares nothing is said whatever the project holds, as the refusal it was.
+        violations.extend(self.declared_findings(&declared, &in_use));
         // An element is examined where any run selects it, and counted once however many do (bug 0960).
         examined.sort_unstable();
         examined.dedup();
@@ -1228,10 +1243,15 @@ impl PyRule {
                 used.insert(name.clone());
             }
         }
-        let (looked, no_hint) = self.looked(project, (examined, files.len()), none_asked.len())?;
+        let (looked, no_hint) = self.looked(
+            project,
+            (examined, files.len(), none_asked.len()),
+            &declared.passed,
+        )?;
         let rests = [looked]
             .into_iter()
             .chain(rests::not_checked(&not_checked, &used))
+            .chain(self.passed_as_declared(&declared))
             .chain(no_hint)
             .collect();
         Ok((CollectResult::new(violations, evidence), rests))
@@ -1260,6 +1280,7 @@ impl PyRule {
             said.causes.extend(judged.causes);
             said.none_asked.extend(judged.none_asked);
             said.used.extend(judged.used);
+            said.declared.merge(judged.declared);
         }
         Ok(said)
     }
@@ -1324,8 +1345,8 @@ impl PyRule {
     fn looked(
         &self,
         project: &Project,
-        (examined, files): (usize, usize),
-        none_asked: usize,
+        (examined, files, none_asked): (usize, usize, usize),
+        let_by: &std::collections::BTreeMap<String, usize>,
     ) -> Result<(Note, Option<Note>), String> {
         let id = self.steps.id.clone();
         let named = id.clone().unwrap_or_else(|| self.description());
@@ -1337,6 +1358,10 @@ impl PyRule {
             id,
             examined: u64::try_from(examined).unwrap_or(u64::MAX),
             of: u64::try_from(of).unwrap_or(u64::MAX),
+            declared_missing: let_by
+                .iter()
+                .map(|(name, count)| (name.clone(), u64::try_from(*count).unwrap_or(u64::MAX)))
+                .collect(),
         };
         Ok((
             rests::looked(project, looked, &self.subjects(of), files),
@@ -1409,8 +1434,8 @@ impl PyRule {
     ) -> Result<Value, String> {
         if let Some(name) = self.stale().next() {
             return Err(format!(
-                "select() cannot answer: a declaration of the rule is stale, and select() hands back no findings to report it: this rule's {}. Remove the declaration, or use the rule's check(), warn() or violations(), which report it.",
-                self.stale_said(name)
+                "select() cannot answer: a declaration of the rule names no target and no step of it, so what it declares is asked of the imports the rule judges, and select() hands back no findings to report it: {}. Use the rule's check(), warn() or violations(), which report it.",
+                self.words.called("expectMissing", &[name])
             ));
         }
         let (mut selected, mut undecided) = (Vec::new(), Vec::new());
@@ -2679,16 +2704,22 @@ mod tests {
         json!([user, step("should", json!([])), step(condition, args)])
     }
 
-    /// An import that nothing holds is settled by its name only where every folder of the project was read: one
-    /// that was not may hold a file of that name (question 1 of plan 0686's task 37, its third condition).
+    /// The steps that forbid `gone_user.py` the standard library and declare `gone` missing.
+    fn no_stdlib_with_gone_declared() -> Value {
+        let stdlib = json!({ "chain": [step("stdlib", json!([]))] });
+        let mut declared = of_the_user("notImport", json!([stdlib]));
+        let steps = declared.as_array_mut().unwrap();
+        steps.push(step("expectMissing", json!(["gone"])));
+        declared
+    }
+
+    /// Asks `steps` of a module that imports `gone`, which nothing holds, in a project read whole and in one with a folder
+    /// that cannot be read: nothing is found in the first, and the import's cause alone in the second.
     #[cfg(unix)]
-    #[test]
-    fn a_folder_that_cannot_be_read_may_hold_what_an_import_names() {
-        let os = json!({ "chain": [step("modulesNamed", json!(["os"]))] });
-        let forbids_os = of_the_user("notImport", json!([os]));
+    fn a_cause_only_where_a_folder_is_not_read(projects: [&str; 2], steps: &Value) {
         let more = [("gone_user.py", "import gone\n")];
-        for (name, locked, causes) in [("settled", false, 0), ("not-settled", true, 1)] {
-            let said = over_a_folder(name, locked, &more, json!({}), forbids_os.clone(), false);
+        for (name, locked, causes) in [(projects[0], false, 0), (projects[1], true, 1)] {
+            let said = over_a_folder(name, locked, &more, json!({}), steps.clone(), false);
             let found = said["findings"].as_array().unwrap();
             assert_eq!(found.len(), causes, "{name}: {said}");
             let gone = |finding: &Value| {
@@ -2697,6 +2728,40 @@ mod tests {
             };
             assert!(found.iter().all(gone), "{name}: {said}");
         }
+    }
+
+    /// An import that nothing holds is settled by its name only where every folder of the project was read: one
+    /// that was not may hold a file of that name (question 1 of plan 0686's task 37, its third condition).
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_that_cannot_be_read_may_hold_what_an_import_names() {
+        let os = json!({ "chain": [step("modulesNamed", json!(["os"]))] });
+        let forbids_os = of_the_user("notImport", json!([os]));
+        a_cause_only_where_a_folder_is_not_read(["settled", "not-settled"], &forbids_os);
+    }
+
+    /// A declaration that an import is missing rests on nothing of the project's bearing the name, which is known only where
+    /// every folder was read: over one that was not, it settles nothing, and the import's cause stays (plan 0686, task 92;
+    /// spike 1048). No fixture can hold a folder that cannot be read.
+    #[cfg(unix)]
+    #[test]
+    fn a_declared_import_is_not_settled_over_a_folder_that_cannot_be_read() {
+        let declared = no_stdlib_with_gone_declared();
+        a_cause_only_where_a_folder_is_not_read(["declared", "declared-not-read"], &declared);
+    }
+
+    /// A file in a folder of packages is none of the project's, so it does not contradict a declaration that its name is missing:
+    /// the import is settled by the declaration. No fixture can hold this: git stores no `node_modules`.
+    #[cfg(unix)]
+    #[test]
+    fn what_is_installed_in_the_tree_does_not_contradict_a_declaration() {
+        let declared = no_stdlib_with_gone_declared();
+        let more = [
+            ("gone_user.py", "import gone\n"),
+            ("app/node_modules/x/gone.py", ""),
+        ];
+        let said = over_a_folder("declared-store", false, &more, json!({}), declared, false);
+        assert_eq!(said["findings"], json!([]), "{said}");
     }
 
     /// What lies in a folder of packages, or among a version control's own files, is none of the project's, so an import that

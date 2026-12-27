@@ -264,6 +264,10 @@ fn of_nobody(absent: &str, modules: &Modules<'_>, declared: &str) -> (String, St
     (why, fix)
 }
 
+/// What to do about a name that only a folder with no Python in it has: Python imports such a folder, so the name is there, and a
+/// declaration that it is missing would have expired (spike 1048, a declared target).
+const ONLY_A_FOLDER: &str = "Correct the name, or take the target out: Python imports a folder with no Python in it, so the name cannot be declared missing.";
+
 /// What to do about a name that nothing here could hold, installed or not.
 fn meant_for_nothing(declared: &str) -> String {
     format!(
@@ -286,7 +290,7 @@ pub(crate) fn no_module(name: &str, modules: &Modules<'_>, declared: &str) -> (S
                 advised(&correct((module, &found), first, true, modules)),
             )
         }
-        (_, Some(empty)) => (empty, meant_for_nothing(declared)),
+        (_, Some(empty)) => (empty, ONLY_A_FOLDER.to_owned()),
         (held, None) => {
             let absent = held.map_or_else(
                 || first_name(name),

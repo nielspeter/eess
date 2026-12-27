@@ -6,6 +6,7 @@
 //! JSON the document's `notes`; on GitHub a line of the log, and an annotation where the note warns, for a
 //! step shows no more than ten. What the rules of a run say of one kind it says in one line ([`Told`]).
 use serde_json::{Map, Value, json};
+use std::collections::BTreeMap;
 
 use crate::report::OutputFormat;
 use crate::session::Session;
@@ -45,6 +46,9 @@ pub struct Looked {
     pub examined: u64,
     /// How many there are of what it is about.
     pub of: u64,
+    /// How often a condition of it let something by on a declaration of the rule's own, by what was declared: a pass that rests
+    /// on one is told from a plain pass by this (ADR-014). Empty for a rule that rests on none, and then left out.
+    pub declared_missing: BTreeMap<String, u64>,
 }
 
 impl Looked {
@@ -103,6 +107,15 @@ impl Note {
                         id: id.map_or(Some(None), |id| id.map(Some))?,
                         examined: looked.get("examined")?.as_u64()?,
                         of: looked.get("of")?.as_u64()?,
+                        declared_missing: match looked.get("declaredMissing") {
+                            None => BTreeMap::new(),
+                            Some(counts) => {
+                                let counts = counts.as_object()?.iter();
+                                let counts = counts
+                                    .map(|(name, count)| Some((name.clone(), count.as_u64()?)));
+                                counts.collect::<Option<_>>()?
+                            }
+                        },
                     };
                     (text(looked.get("at")?)?, Told::Least(looked_at))
                 }
@@ -177,10 +190,14 @@ fn looked_entry(looked: &Looked) -> Map<String, Value> {
     entry.insert("ruleId".into(), json!(looked.id));
     entry.insert("examined".into(), json!(looked.examined));
     entry.insert("of".into(), json!(looked.of));
+    if !looked.declared_missing.is_empty() {
+        entry.insert("declaredMissing".into(), json!(looked.declared_missing));
+    }
     entry
 }
 
-/// How much each rule of `notes` looked at, for a program to read: `{"rule", "ruleId", "examined", "of"}`.
+/// How much each rule of `notes` looked at, for a program to read: `{"rule", "ruleId", "examined", "of"}`, and `declaredMissing`
+/// where a condition of it let something by on a declaration of the rule's.
 pub(crate) fn rules(notes: &[Note]) -> Vec<Value> {
     notes
         .iter()
@@ -303,6 +320,7 @@ mod tests {
                 id: Some(id.to_owned()),
                 examined,
                 of,
+                declared_missing: BTreeMap::new(),
             }),
             ..Note::says(format!("{examined} of the {of} files"))
         }
@@ -423,6 +441,7 @@ mod tests {
                 id: None,
                 examined: 1,
                 of: 2,
+                declared_missing: BTreeMap::new(),
             }),
             ..Note::says("1 of the 2 calls".to_owned())
         };

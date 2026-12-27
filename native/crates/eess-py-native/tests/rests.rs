@@ -501,6 +501,56 @@ fn a_rule_says_of_how_many_variables_it_asks_no_hint() {
     );
 }
 
+/// A pass that rests on a declaration names it: each import that the rule passes because it declares the name missing is
+/// counted beside the verdict, by the name declared (plan 0686, task 92). A rule that declares nothing says nothing of it.
+#[test]
+fn a_rule_says_which_imports_it_passed_as_declared_missing() {
+    let dir = project(
+        "declared",
+        &[(
+            "app/a.py",
+            "import MySQLdb\nimport MySQLdb.cursors\nimport psycopg2\n",
+        )],
+    );
+    let stdlib = json!({ "chain": [{ "name": "stdlib", "args": [] }] });
+    let steps = |declared: Value| {
+        let mut steps = vec![
+            json!({ "name": "should", "args": [] }),
+            json!({ "name": "notImport", "args": [stdlib.clone()] }),
+        ];
+        steps.extend(declared.as_array().unwrap().iter().cloned());
+        steps.push(json!({ "name": "rule", "args": [{ "id": "app/no-stdlib" }] }));
+        Value::from(steps)
+    };
+    let declared = json!([{ "name": "expectMissing", "args": ["MySQLdb", "psycopg2"] }]);
+    let answer = asked(&dir, "modules", json!({ "root": "." }), steps(declared));
+    assert_eq!(answer.said["findings"], json!([]), "{}", answer.said);
+    let said = notes(&answer);
+    let of_it = "`app/no-stdlib`: a condition let an import by 3 times on what the rule declares missing: `MySQLdb` (2), `psycopg2` (1)";
+    assert!(said.iter().any(|note| note == of_it), "{said:?}");
+    // A program reads it on the rule's own entry, and a rule that rests on no declaration has no such member.
+    let entry = |answer: &RuleAnswer| -> Value {
+        let notes = answer.notes.iter().map(Note::for_host);
+        notes
+            .filter_map(|note| note.get("looked").cloned())
+            .next()
+            .unwrap()
+    };
+    assert_eq!(
+        entry(&answer)["declaredMissing"],
+        json!({ "MySQLdb": 2, "psycopg2": 1 })
+    );
+    let undeclared = asked(&dir, "modules", json!({ "root": "." }), steps(json!([])));
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(undeclared.said["findings"].as_array().unwrap().len(), 3);
+    assert!(entry(&undeclared).get("declaredMissing").is_none());
+    let said = notes(&undeclared);
+    assert!(
+        !said.iter().any(|note| note.contains("declares missing")),
+        "{said:?}"
+    );
+}
+
 #[test]
 fn a_source_that_loaded_nothing_says_what_the_walk_left_out() {
     let dir = project("nothing", &[(".src/a.py", ""), ("notes.md", "")]);

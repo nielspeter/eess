@@ -141,19 +141,59 @@ project's own package that is found (D1's). So of the four cells that went from 
 An import whose first part nothing holds (`Thing::Unplaced` with `missing`, and D1's first kind). "Cause" is the
 unsuppressable finding that the rule cannot judge.
 
-| the condition and its target                                                                                     | today                                                     | with the name declared | direction        | what it rests on                                                                                             |
-| ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ---------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------ |
-| `notImport(modulesNamed(T))`, the name one of `T`                                                                | finding                                                   | finding                | none             |                                                                                                              |
-| `notImport(modulesNamed(T))`, the name none of `T` and no prefix of one                                          | pass where the six conditions of task 37 hold, else cause | pass                   | cause to pass    | the names of `T`, and the contradiction check                                                                |
-| `notImport(modulesNamed(T))`, `from m import x` with `m` declared and `m.x`, or a name under it, one of `T` (D2) | cause                                                     | finding                | cause to finding | safe: the statement asks for `m.x`                                                                           |
-| `notImport(files(g))` (D3)                                                                                       | cause                                                     | **cause**              | none             | the advice says what settles it: give the root that holds the file, or forbid the module by its name         |
-| `notImport(stdlib())`                                                                                            | cause                                                     | pass                   | cause to pass    | the standard library is known by name: a name of it would resolve, or be declined by name                    |
-| `notImport(thirdParty())`                                                                                        | cause                                                     | finding                | cause to finding | safe: see "Cause to finding" below                                                                           |
-| `onlyImport(modulesNamed(T))`, the name one of `T`                                                               | cause (allowed only under `except ImportError`)           | pass                   | cause to pass    | the rule allows the name itself, whatever bears it                                                           |
-| `onlyImport(modulesNamed(T))`, the name none of `T`; and `from m import x` where `T` has `m` and not `m.x` (D2)  | cause                                                     | finding                | cause to finding | safe                                                                                                         |
-| `onlyImport(files(g))`                                                                                           | cause                                                     | finding                | cause to finding | safe: the finding is red whatever the gaps hide                                                              |
-| `onlyImport(stdlib())`                                                                                           | cause                                                     | finding                | cause to finding | safe                                                                                                         |
-| `onlyImport(thirdParty())`                                                                                       | cause                                                     | **cause**              | none             | the advice is to allow the name: `only_import(third_party(), modules_named("MySQLdb"))` with the declaration |
+| the condition and its target                                                                                    | today                                                     | with the name declared | direction        | what it rests on                                                                                             |
+| --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ---------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------ |
+| `notImport(modulesNamed(T))`, the name one of `T`                                                               | finding                                                   | finding                | none             |                                                                                                              |
+| `notImport(modulesNamed(T))`, no name of the import one of `T` (a prefix of one is none of them)                | pass where the six conditions of task 37 hold, else cause | pass                   | cause to pass    | the names of `T`, and the contradiction check                                                                |
+| `notImport(modulesNamed(T))`, `from m import x` with `m` declared and `m.x` one of `T` (D2)                     | cause                                                     | finding                | cause to finding | safe: the statement asks for `m.x`                                                                           |
+| `notImport(files(g))` (D3)                                                                                      | cause                                                     | **cause**              | none             | the advice says what settles it: give the root that holds the file, or forbid the module by its name         |
+| `notImport(stdlib())`                                                                                           | cause                                                     | pass                   | cause to pass    | the standard library is known by name: a name of it would resolve, or be declined by name                    |
+| `notImport(thirdParty())`                                                                                       | cause                                                     | finding                | cause to finding | safe: see "Cause to finding" below                                                                           |
+| `onlyImport(modulesNamed(T))`, the name one of `T`                                                              | cause (allowed only under `except ImportError`)           | pass                   | cause to pass    | the rule allows the name itself, whatever bears it                                                           |
+| `onlyImport(modulesNamed(T))`, the name none of `T`; and `from m import x` where `T` has `m` and not `m.x` (D2) | cause                                                     | finding                | cause to finding | safe                                                                                                         |
+| `onlyImport(files(g))`                                                                                          | cause                                                     | finding                | cause to finding | safe: the finding is red whatever the gaps hide                                                              |
+| `onlyImport(stdlib())`                                                                                          | cause                                                     | finding                | cause to finding | safe                                                                                                         |
+| `onlyImport(thirdParty())`                                                                                      | cause                                                     | **cause**              | none             | the advice is to allow the name: `only_import(third_party(), modules_named("MySQLdb"))` with the declaration |
+
+**The second row as corrected (decided by the coordinator, 2026-12-27, on the measurement of the review of the second step).**
+The row read "the name none of `T` and no prefix of one", and the build passes `import MySQLdb` under
+`notImport(modulesNamed("MySQLdb.cursors"))`. The build is right and the row's words changed: an import of a package is
+not an import of a module under it, which is how every import that resolves is judged (`import six` under
+`not_import(modules_named("six.moves"))` passes), and `from m import x` is `m.x` and nothing deeper. A declared name is
+judged as a name that resolves would be, and no stricter. The review's four rows are its cases, recorded in
+`cases/py-rules/declared` with the same two shapes over a package that is installed beside them, so that the two cannot
+drift apart: `import MySQLdb` under a target `MySQLdb.cursors` or `MySQLdb.cursors.x` passes; `from MySQLdb import cursors`
+under `MySQLdb.cursors.x` passes; under `MySQLdb.cursors` it is the finding.
+
+**A declared target (decided by the coordinator, 2026-12-27, on the rows of the two reviews of the second step).** A
+declared name that is a target of the rule was asked only whether a file is found as it (expired). It is asked three
+things more, in this order, and each is a finding of the rule itself that nothing lowers:
+
+1. **Whether the name is there as an import's door reads it** (`Modules::there_at_all`): a folder with no Python in it
+   too, which Python imports. "has expired: `gone` is `gone`". One question for both doors: a folder of data or templates
+   at a root (`config/`, `static/`) that shares its name with a module elsewhere in the tree would otherwise hold the name
+   for the one question and not be there for the other.
+2. **Whether it lies under a package whose `__path__` moves, or may** (`extend_path`, or an `__init__` that is not read).
+   That takes D1's answer for an import of such a name: it cannot be declared ("declares what cannot be missing: `app` is
+   there, and what it gives as `app.db` is not read"), and the target stays not known, as without the declaration.
+3. **Whether the project bears it.** A file that would be the whole name under a folder nobody gave, which is no package
+   itself, bears it, whatever holds the name's first part (`other/app/legacy.py` for `app.legacy`: `Modules::bears_whole`,
+   what an import's cause asks). So does what bears the name's first part where nothing with Python in it holds that
+   (`lib/gone.py` for `gone`, in the words of the rule without the declaration). What another run of pytest has is that
+   run's, and is declared for this one.
+
+What stays declarable, on purpose: a target under a package that is found and that no file bears (`app.legacy`, kept as
+a guard after the module went, the declaration's first use), and a name another run of the same request holds (the
+package's own page, `only_b`). `Modules::declarable`, asked whole, would refuse both, for it answers "borne" for any name
+whose first part the project has. A pass by a declared target over a file the project bears is older than the second
+step; this closes it.
+
+**If a third green is found at this door**, a declared target is asked `declarable` whole, with those two uses excepted by
+name in the code and everything else refused. Beside what is refused today that would refuse: a target under a package
+that is found where a file of the project lies in the package's own folder tree under another name of its first part (a
+vendored copy, `vendor/app/…`, inside a package), a target whose first part is a module and not a package (`six.moves`,
+which is a "names no module" of the target today and may be declared), and a target whose first part only a file under a
+package bears.
 
 **The contradiction check, and which function it is.** A declaration is contradicted where something in the project's
 folder could be imported by the name's first part. That is `Modules::stems` (`native/crates/eess-py-native/src/modules.rs`):

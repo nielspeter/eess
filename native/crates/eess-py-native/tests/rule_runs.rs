@@ -581,6 +581,29 @@ fn is_expired(message: &str) -> bool {
     message.starts_with("this rule's .expectMissing(") && message.contains(" has expired: ")
 }
 
+/// Whether a finding is that no import of the modules the rule selects is of a name it declares missing: so of the runs together
+/// only where each says it alone, for the import may be of any run's files (plan 0686, task 92; spike 1048).
+fn is_stale_by_the_imports(message: &str) -> bool {
+    message.starts_with("this rule's .expectMissing(")
+        && message.contains(" is stale: ")
+        && message.contains(", and no import of the modules it selects is of a module ")
+}
+
+/// The declaration that a finding says the project bears the name of: so of the runs together only where each asking says
+/// something of the declaration and none that it has expired, for a name whose first part another run holds is that run's,
+/// and is declared for this one (the same task; the review of its second step).
+fn borne_declaration(message: &str) -> Option<&str> {
+    let (declared, _) = message.split_once(" declares a name that the project's ")?;
+    declared.strip_prefix("this rule's ")
+}
+
+/// The declaration a finding of the rule itself is about, as the rule writes it.
+fn declaration_of(message: &str) -> Option<&str> {
+    let said = message.strip_prefix("this rule's .expectMissing(")?;
+    let end = said.find("')")?;
+    Some(&message["this rule's ".len()..message.len() - said.len() + end + 2])
+}
+
 /// Where what the runs say of the rule's own names (`told`) is not what each that has a say says alone (`by_run`), combined by hand:
 /// a name that one run has nothing to say of is right; one that a run cannot say of is open, in that run's words; and of any other
 /// one thing is said, one run's. What to do about that may be more than one run's, and this law does not read it.
@@ -807,6 +830,11 @@ fn differs(
     // Run by run, in the request's order: what an earlier run said is said once (a multiset otherwise).
     let mut by_hand: Vec<String> = Vec::new();
     let mut of_the_rule: BTreeSet<String> = BTreeSet::new();
+    // A declaration that no import is of, and how many of the askings say so; and each that some run says has expired.
+    let mut expired: BTreeSet<String> = BTreeSet::new();
+    // How many findings of the rule itself the askings give of each declaration: one each at most.
+    let mut spoken_of: BTreeMap<String, usize> = BTreeMap::new();
+    let mut stale: BTreeMap<String, usize> = BTreeMap::new();
     let (mut examined, mut undecided) = (0, 0);
     let mut examined_too = 0;
     for at in 0..runs.len() {
@@ -827,11 +855,20 @@ fn differs(
                 if file.is_empty() && of_a_name(message).is_some() {
                     continue;
                 }
-                if file.is_empty() && is_expired(message) && !has_a_say.contains(&at) {
-                    continue;
+                if let Some(declared) = declaration_of(message).filter(|_| file.is_empty()) {
+                    *spoken_of.entry(declared.to_owned()).or_default() += 1;
+                }
+                if file.is_empty() && is_expired(message) {
+                    let (declared, _) = message.split_once(" has expired: ").unwrap();
+                    expired.insert(declared.trim_start_matches("this rule's ").to_owned());
+                    if !has_a_say.contains(&at) {
+                        continue;
+                    }
                 }
                 let seen = seen(finding, restricted, &original);
-                if file.is_empty() {
+                if file.is_empty() && is_stale_by_the_imports(message) {
+                    *stale.entry(seen).or_default() += 1;
+                } else if file.is_empty() {
                     of_the_rule.insert(seen);
                 } else if !by_hand[..before].contains(&seen) {
                     by_hand.push(seen);
@@ -847,6 +884,15 @@ fn differs(
             }
         }
     }
+    let everywhere = |said: &(String, usize)| said.1 == alone.len();
+    of_the_rule.extend(stale.into_iter().filter(everywhere).map(|(seen, _)| seen));
+    of_the_rule.retain(|seen| {
+        let whole: Value = serde_json::from_str(seen).unwrap();
+        let declared = borne_declaration(whole["message"].as_str().unwrap_or_default());
+        declared.is_none_or(|declared| {
+            !expired.contains(declared) && spoken_of.get(declared) == Some(&alone.len())
+        })
+    });
     if examined_too > 0 {
         match only_collected(&asked, fixture) {
             Ok(more) => {

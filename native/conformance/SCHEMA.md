@@ -1240,7 +1240,7 @@ subject and one for its reason, where a cause is read as its message and what it
 no finding left over; and
 `kind`: `violation`, a condition's finding; `cause`, an unsuppressable finding that is not the
 kernel's, a subject or an element the rule cannot judge (spike 0695 point 8); `target`, a finding
-that a condition's target names nothing, or that a `.expectMissing()` has expired (spike 0695 point 7);
+that a condition's target names nothing, or that a `.expectMissing()` has expired, is stale, is contradicted by what the project bears, or declares what cannot be missing (spike 0695 point 7; spike 1048);
 `config`, the kernel's finding of the rule's shape; `none`; and, for a green one, `leftOut`, each path
 the walk left out with its count (`files`; or `moreThan`, the entries it was read up to, of a folder
 that holds more and was not counted), which the pass rests on) and, while the engine refuses it,
@@ -1307,6 +1307,20 @@ standard library, extends its `__path__`, `m.x` may be anyone's, so whose it is 
 puts under another in `sys.modules` (`from os import path`) is named as that module, `os.path`. `from m import *` names beside `m` each submodule its `__all__` lists or, with none, its
 `__init__` imports, and may name any other where `__all__` is not read or the `__init__` runs a module of the
 project.
+
+`.expectMissing(name)` of a name that no target and no step of the rule names rests on the imports of the modules selected
+(plan 0686, task 92; spike 1048, whose table this is). It may settle an import whose module nothing holds, of the name or
+under it, where nothing holds the name's first part, no finder may serve it, and nothing under the project's root could be
+imported by that part. Settled, the import passes `notImport(modulesNamed(…))` where none of its
+names (`m`, and `m.x` of `from m import x`) is one of the target's, `notImport(stdlib())`, and `onlyImport(modulesNamed(…))`
+where the module is one of the target's; it is a finding, which says "(declared missing: nothing holds it)", under
+`notImport(thirdParty())`, under `notImport(modulesNamed(…))` of `m.x`, and under `onlyImport` of other names, of files and of
+the standard library; and it stays a cause under `notImport(files(…))` and `onlyImport(thirdParty())`. A declaration is a
+finding of the rule itself, unsuppressable, and settles nothing, where the name has a module (expired), where no import
+that nothing holds is of it (stale), where something under the project's root bears its first part (contradicted), and
+where its first part is found (what a package that is there gives is not read). A declared name that is a target is asked the same of, at its own door: it has expired where the name is there, a folder with no Python too; it cannot be declared under a package whose `__path__` moves, and the target stays not known; and it is contradicted where a file of the project would be the whole name under a folder nobody gave, or bears its first part where nothing with Python in it holds that. What another run of pytest has is declared for this one. The recorder's own run of each import by
+Python stops the recording where Python binds a module for an import read as missing, and a set that excuses files from
+that run (`rewritten_at_run_time`) may hold no declared import.
 
 A call of `importlib.import_module`, `importlib.__import__` or `__import__` (by whatever name, as `notCall` reads it below: an assignment's, or one a module of the project hands on) that is
 given a module's name as a text written out imports it as `import` does, for each of the three conditions, whatever else it is given,
