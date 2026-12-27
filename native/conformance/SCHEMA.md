@@ -1367,7 +1367,9 @@ says (a `__getattr__`, a module that gives itself names by code, a compiled one 
 module is dead, for nothing calls one. `record/py/wide_names.py` asks every name of every module of the standard library, and one of each that it has not.
 
 The set `calls` is **run by Python** beside (`runs` in its `rules.json`): `sys.monitoring` says of every call what is called, and the bytecode of
-each read what is read, by identity with what is asked for, at its line and column. Each is found by the evaluator and none
+each read what is read, by identity with what is asked for, at where it starts and where it ends (of two that start at one place, as `__import__("os").getenv("X")`
+and its `__import__("os")`, each is its own; the call that Python makes of a decorator written as a name alone is over the decorator). Where the facts and Python's tree
+disagree on how many start at a place, or Python called or read something asked for where no fact ends, the recording stops. Each is found by the evaluator and none
 besides, but for `limits`, which lists each that the paragraph above does not follow, and `wider`, the files where a name is
 bound twice and the evaluator rightly says more than one run shows.
 
