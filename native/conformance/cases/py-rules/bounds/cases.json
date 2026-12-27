@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "5e20ecac120d66b9fa7c30a0c13ff4488a234d1e078a050df3651377b2c0de36",
+  "rules.json": "a9bb43d20204cde4168e25b39140e2be1defb7726efa0ef95006c2577e891840",
   "fixture": "d4d2f24ccbb624661ebf56ea50c8e68e203d7469132c5cafab1ec72cba51a525"
  },
  "rules": [
@@ -21,7 +21,15 @@
   "an absence over a backslash before a letter of no meaning, which is the letter",
   "an absence over a backslash before a letter that stands for a class of characters",
   "an absence over a folder the walk leaves out, by its name",
-  "an absence over a glob that could match nothing the walk leaves out"
+  "an absence over a glob that could match nothing the walk leaves out",
+  "an absence over an escaped `/` after the folder the walk leaves out, which parts no name",
+  "an absence over an escaped `/` and `**`, of the folder the walk leaves out",
+  "an absence over a class and an escaped `/`, of the folder the walk leaves out",
+  "an absence over a class that holds the `/` after the folder the walk leaves out",
+  "an absence over a backslash before a character's code of two hexadecimal digits",
+  "an absence over a backslash before a character's code of four hexadecimal digits",
+  "an absence over a backslash before a control character's letter",
+  "an absence over a backslash before a digit, which is no digit"
  ],
  "compared": {
   "3.12": {
@@ -812,6 +820,138 @@
        "files": 3
       }
      ]
+    },
+    "an absence over an escaped `/` after the folder the walk leaves out, which parts no name": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('env\\/b/c.x.py'): it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over an escaped `/` and `**`, of the folder the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('env\\/**'): it matches 3 Python files in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a class and an escaped `/`, of the folder the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('e[n]v\\/lib/site.py'): it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a class that holds the `/` after the folder the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('env[/]lib/site.py'): it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a backslash before a character's code of two hexadecimal digits": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('en\\x76/**'): it matches 3 Python files in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a backslash before a character's code of four hexadecimal digits": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('en\\u0076/**'): it matches 3 Python files in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a backslash before a control character's letter": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a backslash before a digit, which is no digit": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
     }
    }
   },
@@ -1551,6 +1691,138 @@
      ]
     },
     "an absence over a glob that could match nothing the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over an escaped `/` after the folder the walk leaves out, which parts no name": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('env\\/b/c.x.py'): it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over an escaped `/` and `**`, of the folder the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('env\\/**'): it matches 3 Python files in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a class and an escaped `/`, of the folder the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('e[n]v\\/lib/site.py'): it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a class that holds the `/` after the folder the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('env[/]lib/site.py'): it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a backslash before a character's code of two hexadecimal digits": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('en\\x76/**'): it matches 3 Python files in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a backslash before a character's code of four hexadecimal digits": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('en\\u0076/**'): it matches 3 Python files in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a backslash before a control character's letter": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a backslash before a digit, which is no digit": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
@@ -2326,6 +2598,138 @@
        "files": 3
       }
      ]
+    },
+    "an absence over an escaped `/` after the folder the walk leaves out, which parts no name": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('env\\/b/c.x.py'): it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over an escaped `/` and `**`, of the folder the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('env\\/**'): it matches 3 Python files in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a class and an escaped `/`, of the folder the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('e[n]v\\/lib/site.py'): it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a class that holds the `/` after the folder the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('env[/]lib/site.py'): it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a backslash before a character's code of two hexadecimal digits": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('en\\x76/**'): it matches 3 Python files in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a backslash before a character's code of four hexadecimal digits": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('en\\u0076/**'): it matches 3 Python files in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a backslash before a control character's letter": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a backslash before a digit, which is no digit": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
     }
    }
   },
@@ -3083,6 +3487,138 @@
      ]
     },
     "an absence over a glob that could match nothing the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over an escaped `/` after the folder the walk leaves out, which parts no name": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('env\\/b/c.x.py'): it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over an escaped `/` and `**`, of the folder the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('env\\/**'): it matches 3 Python files in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a class and an escaped `/`, of the folder the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('e[n]v\\/lib/site.py'): it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a class that holds the `/` after the folder the walk leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('env[/]lib/site.py'): it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a backslash before a character's code of two hexadecimal digits": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('en\\x76/**'): it matches 3 Python files in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a backslash before a character's code of four hexadecimal digits": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('en\\u0076/**'): it matches 3 Python files in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a backslash before a control character's letter": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      }
+     ]
+    },
+    "an absence over a backslash before a digit, which is no digit": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,

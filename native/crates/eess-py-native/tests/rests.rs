@@ -701,7 +701,7 @@ fn a_rule_of_absence_is_red_where_the_walk_of_a_folder_left_out_gives_up() {
     let [message, _] = one(&found);
     assert!(
         message.contains(
-            "it may match files in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg) and which holds more than 3 entries, so it was not read: begin the glob with the one folder it is about, as 'app/**' does, for a glob that begins with `**`, a `*`, a brace or a group is looked for there too"
+            "it may match files in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg) and which holds more than 3 entries, so it was not read: the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write the rule about the project's own folders"
         ),
         "{message}"
     );
@@ -709,8 +709,12 @@ fn a_rule_of_absence_is_red_where_the_walk_of_a_folder_left_out_gives_up() {
     // A glob that could match nothing under the folder never walks it, however little may be read: it names what is not
     // there, which is what the rule asserts, and the rule is green.
     assert!(asked("absence-elsewhere", "gone/**", 0).is_empty());
-    // One that could is red there too.
+    // One that could is red there too, and is told what clears it: to begin with the one folder it is about.
     let found = asked("absence-anywhere", "**/gone/**", 0);
+    assert!(
+        one(&found)[0].contains("so it was not read: begin the glob with the one folder it is about, as 'app/**' does, for a glob that begins with `**`, a `*`, a brace or a group is looked for there too"),
+        "{found:?}"
+    );
     assert!(
         one(&found)[0].contains("it may match files in `env`"),
         "{found:?}"

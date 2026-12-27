@@ -444,6 +444,8 @@ ROWS = [
     ("bounds: a folder not counted said as one of no Python", RESTS, '(None, Some(entries)) => format!(", more than {entries} entries, not counted"),', "(None, Some(_)) => String::new(),"),
     ("bounds: the kernel hands on a walk that gave up", WALK, "    (!walked.gave_up).then_some(walked)\n", "    Some(walked)\n"),
     ("bounds: a name that holds `**` taken for a folder's name", GLOBS, 'Some(part) if part.contains("**") => return Ok(true),', 'Some("**") => return Ok(true),'),
+    ("bounds: a glob with an escape or a class split at its slashes", GLOBS, "glob.contains(NOT_ONLY_NAMES)", "glob.contains(['{', '('])"),
+    ("bounds: a rule about the folder left out told to begin its glob with it", GLOBS, "            let mend = if names_it {", "            let mend = if false {"),
     ("bounds: a walk that gave up taken for a glob of what is not there", GLOBS, '            return Why::broken(format!(\n                "it may match files in', '            return Why::absent(format!(\n                "it may match files in'),
     ("bounds: a folder left out walked whatever the glob names", GLOBS, "        if !may_match_under(glob, &left.path)? {\n            continue;\n        }\n", ""),
     ("bounds: the kernel's budget over at its limit", BUDGET, "        self.left >= 0\n", "        self.left > 0\n"),

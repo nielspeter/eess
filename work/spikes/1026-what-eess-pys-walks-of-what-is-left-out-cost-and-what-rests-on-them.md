@@ -165,6 +165,11 @@ reading took it for a name, the walk was skipped, and a rule of absence that was
 is only as sound as the question's answer, so that answer is now held against the reader by a test, in the engine and in
 the reference evaluator, and a name that holds `**` is taken to reach anywhere.
 
+A second look found the same mistake in another place (an escaped `/`, a class that holds one), and the gate was
+narrowed to the globs it can read as the reader does: names of letters, `*` and `?` parted by `/`. That is its limit: with
+one more miss it is taken out, and every dead glob walks every folder left out up to its bound, which the tables above
+price at 1.2 to 1.7 s for each dead glob beside a folder of 549,680 entries and at nothing measurable beside 41,505.
+
 ## What the kernel owns, and the order
 
 - The kernel: a `Budget` (what may still be read, counted for each consumer before it is checked) and an `Exhaustion` (what
