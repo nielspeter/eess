@@ -370,7 +370,7 @@ with contextlib.suppress(Exception):  # not seen
 
 ### `no-broad-handler`
 
-`.should().not_exist()` says that the filters select nothing, and names each thing they do select: here, no broad handler in the domain, silent or not. Every subject has it: `comments(p).that().reside_in("app/domain/**").and_().are_type_ignores().should().not_exist()` is "no `# type: ignore` in the domain". When there is none, the rule passes; so it does where the folder is not there at all, misspelt or gone (below). A glob that begins with `**` is also looked for in the folders the walk leaves out, a venv or `node_modules` among them, and one of those that holds more than 500,000 entries is not read: the rule then fails and says so, and a glob that begins with the folder it is about, `app/**/legacy.py`, clears it.
+`.should().not_exist()` says that the filters select nothing, and names each thing they do select: here, no broad handler in the domain, silent or not. Every subject has it: `comments(p).that().reside_in("app/domain/**").and_().are_type_ignores().should().not_exist()` is "no `# type: ignore` in the domain". When there is none, the rule passes; so it does where the folder is not there at all, misspelt or gone (below). A glob that matches no file eess-py reads is also looked for in the folders the walk leaves out, a venv or `node_modules` among them, however it is written, and one of those that holds more than 500,000 entries is not read: the rule then fails and says so. What clears it is a glob that matches files eess-py reads, narrowed by another filter, as `.are_type_ignores()` narrows `app/domain/**` here, or a folder under that size.
 
 ```python
 # app/domain/orders.py

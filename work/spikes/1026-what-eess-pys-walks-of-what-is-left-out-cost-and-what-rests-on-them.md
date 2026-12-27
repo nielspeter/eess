@@ -166,9 +166,21 @@ is only as sound as the question's answer, so that answer is now held against th
 the reference evaluator, and a name that holds `**` is taken to reach anywhere.
 
 A second look found the same mistake in another place (an escaped `/`, a class that holds one), and the gate was
-narrowed to the globs it can read as the reader does: names of letters, `*` and `?` parted by `/`. That is its limit: with
-one more miss it is taken out, and every dead glob walks every folder left out up to its bound, which the tables above
-price at 1.2 to 1.7 s for each dead glob beside a folder of 549,680 entries and at nothing measurable beside 41,505.
+narrowed to the globs it can read as the reader does: names of letters, `*` and `?` parted by `/`. That was its limit: with
+one more miss it was to be taken out.
+
+**The gate was tried and taken out (2026-12-27).** A third look found the miss: a `|` that no group holds
+(`legacy/**|app/**`), which the reader takes as "this glob or that one" and the gate read as part of a name. Step 1 of
+the decision above is therefore not built: every dead glob walks every folder left out up to its bound, as before this
+work but bounded, and a walk that gives up still answers the uncertain side (step 3). The measured cost is the tables'
+above: 1.2 to 1.7 s for each dead glob beside a folder of 549,680 entries, and nothing measurable beside an ordinary venv
+and `node_modules` (41,505 entries). Past the bound, narrowing the glob no longer clears the finding, so its remedy is the
+other one: select by a glob that matches files eess-py reads, which is not looked for in what is left out, and narrow it
+with another filter; or the rule is red for as long as the folder holds that many entries. What the gate saved, its three
+corrections and how it must be built if it comes back are
+[bug 1055](../bugs/1055-a-dead-glob-walks-every-folder-left-out-whatever-it-names.md). The comparison its tests forced
+also showed that the reference evaluator's glob reader is not the engine's on three shapes, none of them in a recorded
+rule: [bug 1056](../bugs/1056-the-reference-evaluators-glob-reader-differs-from-the-engines-on-three-shapes.md).
 
 ## What the kernel owns, and the order
 
