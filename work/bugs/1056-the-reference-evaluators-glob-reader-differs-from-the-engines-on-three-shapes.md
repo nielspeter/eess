@@ -3,7 +3,7 @@
 ## Status
 
 - **State:** Draft. Measured, not designed.
-- **Severity:** Low. No verdict of eess-py's is wrong by it: the engine's reader is the kernel's, held against picomatch by its own cases. It is the oracle of eess-py's recorded rules (`native/conformance/record/py/rules.py`) that reads otherwise, so a rule of one of these shapes could not be recorded: the engine would differ from the recorded answer, and the comparison would be red. No recorded rule has one.
+- **Severity:** Low. No verdict of eess-py's is wrong by it: the engine's reader is the kernel's, held against picomatch by its own cases. It is the oracle of eess-py's recorded rules (`native/conformance/record/py/rules.py`) that reads otherwise, and on two of the three shapes it errs toward a pass (below). The engine is compared with every recording, so a rule of such a shape would be red in that comparison the day it is recorded. No recorded rule has one.
 - **Origin:** review · the third enforcement review of the second pull request of task 107 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), its S4, and the comparison run to close it, 2026-12-27
 - **Reported:** 2026-12-27
 
@@ -21,6 +21,25 @@ a `|` outside any group. Neither refuses a glob of them. They agree on 17,769 an
   match nothing, so `env/*/**` matches `env/x.py`; the engine does not, as picomatch does not after a star.
 - **4 open with `!(…)`** (`!(app)/lib/**`, `!(node_modules)/**/legacy.py`, each also after `./`). The engine matches
   under a folder whose name starts with a dot (`.hidden/lib/site.py`); the evaluator does not.
+
+## Which way each errs
+
+The evaluator alone, on a tree with `except Exception` in `app/x.py`, `app/sub/y.py` and `.hidden/lib/site.py`, seven
+rules of absence (the fourth review of that pull request; the engine's side is its reader as described above, not run):
+
+- **A name that ends in a star, then a slash and two stars: the evaluator selects more.** As a selector
+  (`reside_in("app/*/**")`) that is the strict side: red in both, the evaluator with both files, the engine with
+  `app/sub/y.py`. As an exclusion (`reside_in("app/**").do_not_reside_in("app/*/**")`) it is a pass: the evaluator leaves
+  `app/x.py` out and is green with `examined: 0`, where the engine finds the handler there.
+- **A leading `!(…)` beside a hidden folder: the engine selects more.** `reside_in("!(app|lib)/lib/**")` is green in
+  the evaluator, "names what is not there", where the engine matches `.hidden/lib/site.py` and says the selector's
+  fault. A pass in the evaluator.
+- **`././`: the engine selects more, and the evaluator is red.** As a selector the evaluator says the text's fault, as
+  an exclusion the dead exclusion, where the engine selects and leaves out. No pass.
+
+So the first as an exclusion and the second as a selector would be recorded green where the engine is red. The oracle's
+answer may not be recorded again from the engine, so these are mended in `glob_regex` before a rule of either shape is
+recorded: the mend is the evaluator's, and never a decided answer.
 
 A `|` outside any group is read alike by both since that pull request (two rules of the recorded set `bounds` hold it),
 and so are the escapes and the classes it mended.

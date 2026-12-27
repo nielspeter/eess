@@ -711,15 +711,37 @@ fn a_rule_of_absence_is_red_where_the_walk_of_a_folder_left_out_gives_up() {
         let [message, _] = one(&found);
         assert!(
             message.contains(
-                "it may match files in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg) and which holds more than 3 entries, so it was not read: a glob that matches no file eess-py reads is looked for in every folder the walk leaves out, however it is written, so select by a glob that matches files eess-py reads and narrow it with another filter, or the rule is red for as long as `env` holds that many entries"
+                "it may match files in `env`, which the walk leaves out (a venv: it holds pyvenv.cfg) and which holds more than 3 entries, so it was not read: a glob that matches no file eess-py reads is looked for in every folder the walk leaves out, however it is written, so where the rule is about what code does, select by a glob that matches files eess-py reads and narrow it by a filter that is no path; a rule about a path that must stay gone cannot be written beside such a folder yet, and is red for as long as `env` holds that many entries"
             ),
             "{glob}: {message}"
         );
         assert_eq!(found[0]["bypassFilters"], true, "{found:?}");
     }
-    // What the finding says to do clears it: a glob that matches a file read is not looked for in what is left out,
-    // however little of it may be read, and the rule of absence is green on what its other filter keeps.
+    // What the finding says to do clears a rule about what code does: a glob that matches a file read is not looked for in
+    // what is left out, however little of it may be read, and the rule of absence is green on what `catch_broadly` keeps.
     assert!(asked("absence-by-a-live-glob", "app/**", 0).is_empty());
+    // And, as it says, it does not clear a rule about a path that must stay gone: narrowed by a second glob, that glob is
+    // diagnosed on its own, and the rule is red by the same sentence.
+    let two = json!([["resideIn", ["app/**"]], ["resideIn", ["app/**/legacy.py"]]]);
+    let (told, _) = told_on(
+        reading_up_to(Bounds::default().counted, 3),
+        "absence-by-two-globs",
+        &files,
+        |_| {
+            (
+                json!({ "root": "." }),
+                ("modules", that(two, "notExist", json!([]))),
+            )
+        },
+    );
+    let [message, _] = one(&told.0);
+    assert!(
+        message.contains("reside_in(\"app/**/legacy.py\")")
+            && message.contains(
+                "a rule about a path that must stay gone cannot be written beside such a folder yet"
+            ),
+        "{message}"
+    );
 }
 
 /// The steps of a rule: its filters, and `.should()` and the condition `name` with `args`.

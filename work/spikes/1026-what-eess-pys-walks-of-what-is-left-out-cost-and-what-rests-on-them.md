@@ -174,9 +174,10 @@ one more miss it was to be taken out.
 the decision above is therefore not built: every dead glob walks every folder left out up to its bound, as before this
 work but bounded, and a walk that gives up still answers the uncertain side (step 3). The measured cost is the tables'
 above: 1.2 to 1.7 s for each dead glob beside a folder of 549,680 entries, and nothing measurable beside an ordinary venv
-and `node_modules` (41,505 entries). Past the bound, narrowing the glob no longer clears the finding, so its remedy is the
-other one: select by a glob that matches files eess-py reads, which is not looked for in what is left out, and narrow it
-with another filter; or the rule is red for as long as the folder holds that many entries. What the gate saved, its three
+and `node_modules` (41,505 entries). Past the bound, narrowing the glob no longer clears the finding. A rule about what
+code does has a remedy: select by a glob that matches files eess-py reads, which is not looked for in what is left out,
+and narrow it by a filter that is no path. A rule about a path that must stay gone has none yet, for every `reside_in` is
+diagnosed on its own: it is red for as long as the folder holds that many entries, and the finding says so. What the gate saved, its three
 corrections and how it must be built if it comes back are
 [bug 1055](../bugs/1055-a-dead-glob-walks-every-folder-left-out-whatever-it-names.md). The comparison its tests forced
 also showed that the reference evaluator's glob reader is not the engine's on three shapes, none of them in a recorded

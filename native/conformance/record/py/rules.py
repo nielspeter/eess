@@ -3570,8 +3570,9 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
         if holds_more_than(root / at, WALKED):
             return (f"it may match files in `{at}`, which the walk leaves out ({reason}) and which holds more than {WALKED} entries, "
                     "so it was not read: a glob that matches no file eess-py reads is looked for in every folder the walk leaves "
-                    "out, however it is written, so select by a glob that matches files eess-py reads and narrow it with another "
-                    f"filter, or the rule is red for as long as `{at}` holds that many entries")
+                    "out, however it is written, so where the rule is about what code does, select by a glob that matches files eess-py "
+                    "reads and narrow it by a filter that is no path; a rule about a path that must stay gone cannot be written beside "
+                    f"such a folder yet, and is red for as long as `{at}` holds that many entries")
         inside = [p.relative_to(root).as_posix() for p in map(pathlib.Path, python_paths(root / at))]
         matched = sum(bool(read.match(path)) for path in inside)
         if matched:

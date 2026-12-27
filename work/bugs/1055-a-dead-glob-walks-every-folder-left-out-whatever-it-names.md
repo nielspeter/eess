@@ -3,7 +3,7 @@
 ## Status
 
 - **State:** Draft. Built three times and taken out; how it must be built if it comes back is below, not designed further.
-- **Severity:** Low. Never a pass that should fail: a rule is red where it could be green, and a run is slower than it could be. It needs a folder the walk leaves out that holds more than 500,000 entries (a very large `node_modules`, a tree of generated output), and a glob that matches no file eess-py reads, which is every rule of absence written with a glob of its own.
+- **Severity:** Medium. Never a pass that should fail: a rule is red where it could be green, and a run is slower than it could be. But one kind of rule is red with nothing its author can write to clear it: a rule about a path that must stay gone (`reside_in("app/**/legacy.py")` … `not_exist()`). It needs a folder the walk leaves out that holds more than 500,000 entries (a very large `node_modules`, a tree of generated output).
 - **Origin:** review · the three enforcement reviews of the second pull request of task 107 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) (pull request 467), 2026-12-27
 - **Reported:** 2026-12-27
 
@@ -20,9 +20,13 @@ and in a venv too, though it can match nothing there.
   up answers that the glob is at fault
   ([ADR-016](../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md) clause 1). So
   `modules(p).that().reside_in("app/**/legacy.py").should().not_exist()` is red there, "it may match files in
-  `node_modules` … so it was not read", where the folder holds nothing the glob could match. The finding says what clears
-  it: select by a glob that matches files eess-py reads (`app/**`), which is not looked for in what is left out, and
-  narrow it with another filter; or the folder under that size.
+  `node_modules` … so it was not read", where the folder holds nothing the glob could match.
+- **The case with no remedy:** a rule about a path that must stay gone, which is what a glob that matches no file read
+  usually is. Every `reside_in` of a rule is diagnosed on its own, so `reside_in("app/**").reside_in("app/**/legacy.py")`
+  is red by the second glob, and as `do_not_reside_in` a glob that matches nothing is a dead exclusion, a finding of its
+  own. The rule is red for as long as the folder holds that many entries, and the finding says so. A rule about what
+  code does has a remedy, which the finding names: select by a glob that matches files eess-py reads (`app/**`), which
+  is not looked for in what is left out, and narrow by a filter that is no path (`catch_broadly()`, a call).
 
 ## What was built, and why it came out
 
@@ -60,6 +64,11 @@ The reviewer's sentence: an allowed list. The gate judges a glob only where ever
 over the reader's whole alphabet, `|` included: every character the reader gives a meaning, alone and joined, against
 paths under a folder, and wherever the gate says no the reader matches no path there. A list of shapes someone thought
 of is what failed three times.
+
+The function has two older callers, which ask it of a folder that cannot be listed (`may_match_unread`, `admit_under`),
+with the reading that was wrong three times: where it says that a glob cannot match there, a dead glob is diagnosed as a
+path that is not there. No way to reach that from a rule is known (the Python builder refuses a project with such a
+folder before the engine is asked). The rebuild covers those callers too.
 
 Such a gate would still answer "may" for a brace, a group and a glob of fixed depth, which is
 [bug 1052](1052-a-glob-of-a-brace-or-a-group-of-folders-is-looked-for-in-every-folder-left-out.md).
