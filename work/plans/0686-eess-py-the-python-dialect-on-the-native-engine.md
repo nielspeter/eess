@@ -2054,6 +2054,8 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
     - [x] Lookups shared across runs: **dropped on purpose**: measured and declined by [spike 0800](../spikes/0800-how-eess-py-judges-a-workspaces-runs-without-repeating-work.md), and not measured again.
     - [x] A cycle's way shortened: **deferred to [bug 1029](../bugs/1029-a-cycles-way-is-written-whole-however-long-the-cycle.md)** (Draft): unbounded on a ring of 3,000 modules, under six steps a way on Django.
 
+  - [ ] Task 92, spiked and not built (2026-12-27): [spike 1048](../spikes/1048-how-a-declaration-that-an-import-is-missing-is-judged.md). It recommends no new form of the declaration for a name that one environment lacks and another holds (the rule file says it in Python; measured on the wide comparison's projects, the only such name is `annotationlib`), a declared import settled by its name in every cell but `onlyImport(thirdParty())`, where the cause stays, and a build of four pull requests. The owner's to decide before any of it is built.
+
 - [ ] E. The Python packages (tasks 46 to 62, 97, 104 to 106 and 108 to 110).
   - [x] Task 46: `eess-binding` as a Python distribution. `native/crates/eess-seam-python` is a maturin mixed project: the loader, moved from `load.py`, is
         `python/eess_binding/__init__.py`, typed (`py.typed`, the extension's stub `_native.pyi`), and wraps the extension `eess_binding._native` (`#[pyo3(name = "_native")]`) instead of subclassing it.
