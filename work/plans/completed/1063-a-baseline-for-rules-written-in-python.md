@@ -2,12 +2,14 @@
 
 ## Status
 
-- **State:** Ready — the owner's decisions of 2026-12-27: eess-py's first release waits for this; the
-  command line only; a finding known by its file too, and counted. Piece 1 is built; piece 2 closes it.
+- **State:** Done — built 2026-12-27 in two pull requests into `eess-py`, the kernel's half and then the
+  command line's, and closed with the second. Before that: Ready, by the owner's decisions of
+  2026-12-27: eess-py's first release waits for this; the command line only; a finding known by its
+  file too, and counted.
 - **Priority:** High — eess-py's first release is held for it.
 - **Effort:** Small — two pull requests of about a day each.
 - **Created:** 2026-12-27
-- **Context:** task 45 of [plan 1062](./1062-eess-py-after-its-first-release.md) (group D), whose row
+- **Context:** task 45 of [plan 1062](../1062-eess-py-after-its-first-release.md) (group D), whose row
   says "baselines, as the kernel keeps them", and which waited for that plan's task 99. This plan builds
   the part of it that needs nothing of task 99.
 
@@ -33,7 +35,7 @@ that lets a new violation through is not one.
 - **The command line, in eess-ts's words:** `eess baseline <rules.py>… --output <file>` (the file is
   `arch-baseline.json` where none is named) and `eess check --baseline <file> <rules.py>…`. One
   command for the rules of every dialect. `.check()` takes no baseline: that is task 99 of
-  [plan 1062](./1062-eess-py-after-its-first-release.md), and the page says so.
+  [plan 1062](../1062-eess-py-after-its-first-release.md), and the page says so.
 - **No second mechanism.** The run's end is the kernel's, as it was: the `eess` run reads the file its
   `filters` name, as the kernel's own `Check::begin` does, and the file is written by the kernel's
   `baseline` command with the tool's name a parameter. eess-ts's command hands its baseline as a
@@ -96,13 +98,16 @@ that grew and the finding of another identity's file; `generate_baseline_as` and
 ## Out of scope
 
 - `.check(baseline=…)`, `.warn()`, `.violations()` and pytest: task 99 of
-  [plan 1062](./1062-eess-py-after-its-first-release.md).
+  [plan 1062](../1062-eess-py-after-its-first-release.md).
 - `diffAware()` and `--changed`, a `root` option, and a configuration file that names the baseline:
   the rest of task 45 there.
 - The same coarseness in eess-ts within one element, read and not measured:
-  [bug 1064](../bugs/1064-a-baseline-knows-two-findings-of-one-text-in-one-element-as-one.md).
+  [bug 1064](../../bugs/1064-a-baseline-knows-two-findings-of-one-text-in-one-element-as-one.md).
 
 ## Progress
 
 - [x] Piece 1 — the kernel and the seam
-- [ ] Piece 2 — the command line, its proof and the page
+- [x] Piece 2 — the command line, its proof and the page. On pydantic's own package, of the wide
+      comparison: 312 findings of `have_a_reason()` behind a baseline, `0 failing · 312 held back`; one
+      more bare `# type: ignore` in a new file fails with that one alone; one more in a file that holds
+      one fails with that file's two and "accepted 1 … finds 2".

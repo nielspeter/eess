@@ -1013,7 +1013,7 @@ It prints nothing where the rule holds. Where it does not, `.check()` raises `Ar
 
 ### A rule over what already breaks it
 
-Python has no baseline for these dialects yet: TypeScript's `withBaseline()` and `diffAware()` are not offered. To turn a rule on over files that already break it, name what it is to leave for now, and take the names out as the files are mended:
+A rule that a project already breaks is turned on with a baseline: what the rule finds today is written to a file once, and from then on a run passes on those findings and fails on a new one. Two commands do it, for the rules of every dialect, eess-py's among them:
 
 ```markdown
 <!-- docs/legacy.md -->
@@ -1029,13 +1029,43 @@ from eess_md import corpus, links
 
 RULES = [
     links(corpus(roots=["docs/**/*.md"])).should().resolve()
-    .rule(id="docs/links", because="a reader follows them")
-    .excluding("docs/legacy.md → old-notes.md"),
+    .rule(id="docs/links", because="a reader follows them"),
 ]
 ```
 
 ```sh
-eess check legacy_rules.py
+eess baseline legacy_rules.py --output docs-baseline.json
+```
+
+```
+Baseline created: 2 entries accepted (no previous baseline).
+Written to: docs-baseline.json
+```
+
+Commit the file. `--output` may be left out: the file is then `arch-baseline.json`. In the build, the run names it:
+
+```sh
+eess check legacy_rules.py --baseline docs-baseline.json
+```
+
+```
+✓ eess — 1 rule across 1 file · 0 failing · 2 held back by the baseline (58ms)
+```
+
+The summary says how many findings the baseline held back, so a green that rests on one names the number it rests on. A third broken link is new:
+
+```markdown
+<!-- docs/legacy.md -->
+
+# Legacy
+
+See [the old notes](old-notes.md) and [the plan](plan.md).
+
+And [the minutes](minutes.md).
+```
+
+```sh
+eess check legacy_rules.py --baseline docs-baseline.json
 ```
 
 ```
@@ -1043,22 +1073,25 @@ Architecture Violation [1 of 1]
 
   Rule: docs/links — should resolve to an existing file
 
-  broken link: "plan.md" does not resolve to a file in the repo
-  docs/legacy.md:5 — docs/legacy.md → plan.md
-
-    2 |
-    3 | # Legacy
-    4 |
-  > 5 | See [the old notes](old-notes.md) and [the plan](plan.md).
-    6 |
-  Why: a reader follows them
-
-✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (58ms)
+  broken link: "minutes.md" does not resolve to a file in the repo
+  docs/legacy.md:7 — docs/legacy.md → minutes.md
+…
+✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation · 2 held back by the baseline (58ms)
 ```
 
-The link that was named is left out, and the other is still found. `.excluding()` takes an element as a finding names it, after the `—` on the line of its file, or a `pattern()`, and every dialect's rules have it. It cannot hide a rule: an exclusion that matches nothing is reported, and one that takes every finding of its rule fails the rule.
+What a baseline is, and is not:
 
-In Markdown a comment on the line above a finding leaves that one out, and the run lists what comments left out: `<!-- eess-exclude docs/links: the page comes with the next release -->`. A feature file and a diagram have no such comment. A rule that is not to fail anything yet is run by `.warn()`, in a test.
+- **A finding is known by its rule, its file and what it says**, as many times as the baseline holds it, and not by its line: code that moves within a file stays known. Many findings say the same (every bare `# type: ignore` of eess-py's `have_a_reason()` does), so one more of them in a file is new: the run then shows that file's findings of the text, and says how the count grew, for it cannot tell which of them is the new one. One mended and another added, of the same text in the same file, is the count the baseline holds, and passes.
+- **A file that is moved or renamed** has new findings where it is now, and the run fails on them. Write the baseline again; it says what it took in and what it dropped (`Baseline updated: 4 → 4 entries (+2, −2)`). When nothing of a baseline matches, the run says so and names the likely causes.
+- **A finding that was mended** stays in the file until the baseline is written again, and no run says so: read the `−` of the next `eess baseline`, and write it again as the count falls, or the mended finding may come back unseen.
+- **What cannot be judged is in no baseline.** A finding that says something is not known, a rule that examined nothing, a rule file that did not load: `eess baseline` leaves each out, lists it, and exits 1, and `eess check --baseline` fails on it as it does without one.
+- **A rule whose words change** (a filter added, a step taken out) is another rule to the baseline: the run says which, and that its findings are reported as new.
+- **A comment that waives a finding** still waives it: the baseline is asked about what the waivers left.
+- **The file is `eess`'s own.** eess-ts writes a baseline too, which knows a finding by its rule and its text alone; each command says so of the other's file and reads none of it.
+- **The count is on the summary line**, which the terminal's report has: `--format json` and GitHub's annotations show the findings left and no count.
+- **`.check()` takes no baseline yet**, so neither does a rule under pytest: keep a rule that is being adopted in a rule file of its own, run by `eess check --baseline`, until it holds. `diffAware()` is not offered.
+
+To leave out a few findings by name instead, a rule takes `.excluding()`: an element as a finding names it, after the `—` on the line of its file (`.excluding("docs/legacy.md → old-notes.md")`), or a `pattern()`. It cannot hide a rule: an exclusion that matches nothing is reported, and one that takes every finding of its rule fails the rule. In Markdown a comment on the line above a finding leaves that one out, and the run lists what comments left out: `<!-- eess-exclude docs/links: the page comes with the next release -->`. A feature file and a diagram have no such comment. A rule that is not to fail anything yet is run by `.warn()`, in a test.
 
 ## What a Python host refuses
 
@@ -1127,7 +1160,7 @@ No other engine answers in its place.
 - **`correspondence()`**, eess-crossvalidate's **`files()`** and a rule's **`select()`**: not in Python yet.
 - **Questions about a corpus or a finding**, which no rule is written with: eess-md's `resolveLink()`, `resolveFieldValue()`, `collectMentions()`, `collectTaskItems()`, `findState()`, `ledgerStats()` and `matchTableRows()`, and eess-crossvalidate's functions that count, such as `tableErStats()`. A function of your own is handed each element as a record, and `.violations()` says what a rule found.
 - **`.severity()`**: `.check()` and `.warn()` are the two.
-- **`diffAware()` and `withBaseline()`**: see [A rule over what already breaks it](#a-rule-over-what-already-breaks-it).
+- **`diffAware()` and `withBaseline()`**: a baseline is the command line's, `eess baseline` and `eess check --baseline`; see [A rule over what already breaks it](#a-rule-over-what-already-breaks-it).
 - **What a preset is written with**: `dispatchRule()`, `finishPreset()`, `reportViolations()`, `collectResult()` and `mergeCollectResults()`. A preset of your own in Python is a function that returns its rules for `RULES`.
 - **The globs of a predicate written by hand**: `globAnyOf()`, `globNode()` and the option `globs`. A glob is given to a filter of eess's own.
 - **Two more options**: `signal`, which is JavaScript's `AbortSignal`, and `declarationSpelling`.
