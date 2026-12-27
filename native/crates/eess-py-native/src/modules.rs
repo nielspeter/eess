@@ -1695,6 +1695,19 @@ impl<'p> Modules<'p> {
         }
     }
 
+    /// Whether some module that a file of the project imports by its name is found among the installed packages. Where none
+    /// is, the environment holds none of what the project imports, and to declare a name missing is not what to do (spike 1048,
+    /// its third step).
+    pub(crate) fn holds_an_import_installed(&self) -> bool {
+        let installed = |place: &Arc<Place>| place.owner == Some(ModuleOrigin::ThirdParty);
+        let mut firsts = self.called().iter().filter(|name| !name.contains('.'));
+        firsts.any(|name| {
+            self.held(name)
+                .iter()
+                .any(|module| module.places.iter().any(installed))
+        })
+    }
+
     /// What is found by `name` under some order of the roots, a folder with no Python in it too.
     pub(crate) fn there_at_all(&self, name: &str) -> Option<Found> {
         self.resolver.found_in_any(name).into_iter().next()

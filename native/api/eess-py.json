@@ -413,7 +413,7 @@
     },
     {
      "name": "expectMissing",
-     "doc": "Declares names the environment is meant not to hold, so that naming them is no finding.",
+     "doc": "Declares names that no environment that runs these rules holds: a target or a step may then name one, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing: each is a finding of the rule itself that nothing lowers.",
      "role": "step",
      "kind": "declaration",
      "params": [
@@ -699,7 +699,7 @@
     },
     {
      "name": "expectMissing",
-     "doc": "Declares names the environment is meant not to hold, so that naming them is no finding.",
+     "doc": "Declares names that no environment that runs these rules holds: a target or a step may then name one, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing: each is a finding of the rule itself that nothing lowers.",
      "role": "step",
      "kind": "declaration",
      "params": [
@@ -932,7 +932,7 @@
     },
     {
      "name": "expectMissing",
-     "doc": "Declares names the environment is meant not to hold, so that naming them is no finding.",
+     "doc": "Declares names that no environment that runs these rules holds: a target or a step may then name one, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing: each is a finding of the rule itself that nothing lowers.",
      "role": "step",
      "kind": "declaration",
      "params": [
@@ -1140,7 +1140,7 @@
     },
     {
      "name": "expectMissing",
-     "doc": "Declares names the environment is meant not to hold, so that naming them is no finding.",
+     "doc": "Declares names that no environment that runs these rules holds: a target or a step may then name one, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing: each is a finding of the rule itself that nothing lowers.",
      "role": "step",
      "kind": "declaration",
      "params": [
