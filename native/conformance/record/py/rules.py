@@ -3567,6 +3567,9 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
     ignored = sum(bool(read.match(path)) for path in seen["ignored"])
     if ignored:
         return f"it matches {plural(ignored)} the project's ignore leaves out"
+    # The text as a folder's path: without the one leading `./` a glob's reader strips, and without a trailing `/`.
+    folder = glob.removeprefix("./").rstrip("/")
+    names_kept = bool(folder) and any(path.startswith(folder + "/") for path in files)
     for left in left_out:
         at, reason = left["path"], left["reason"]
         if "a symbolic link" in reason or reason == "the project's ignore":
@@ -3585,6 +3588,20 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
         matched = sum(bool(read.match(path)) for path in inside)
         if matched:
             return f"it matches {plural(matched)} in `{at}`, which the walk leaves out: {reason}"
+        # The folder's fault and the separator's, asked of what the walk left out as of what it kept (bug 1053): the first is
+        # the kept files' own question, whether the text is the path of a folder that holds Python; the second gives the glob
+        # with its `\\` written as `/` to the reader.
+        # A folder that holds kept files is the kept files' to say, below, with what to write.
+        slashed = as_separators(glob)
+        under = sum(path.startswith(folder + "/") for path in inside) if folder and not names_kept else 0
+        if under:
+            return (f"it names a folder, and a glob matches files: the folder holds {plural(under)}, in `{at}`, which the walk leaves out "
+                    f"({reason}): the rule is about a folder that eess-py does not read, so nothing can be said of what it holds: write "
+                    "the rule about the project's own folders")
+        escaped = sum(matches(slashed, path) for path in inside) if slashed else 0
+        if escaped:
+            return (f"a `\\` is an escape in a glob, not a path separator: '{slashed}' matches {plural(escaped)} in `{at}`, which the walk "
+                    f"leaves out: {reason}")
     slashed = as_separators(glob)
     if slashed and any(matches(slashed, path) for path in files):
         return f"a `\\` is an escape in a glob, not a path separator: write '{slashed}'"
@@ -3592,8 +3609,7 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
     if others:
         more = f" and {len(others) - 1} more" if len(others) > 1 else ""
         return (f"it matches no Python file, only others (`{others[0]}`{more})",)
-    folder = glob.rstrip("/")
-    if folder and any(path.startswith(folder + "/") for path in files):
+    if names_kept:
         return f"it names a folder, and a glob matches files: write '{folder}/**'"
     hidden = glob_regex(glob, dot=True)
     for path in files:
