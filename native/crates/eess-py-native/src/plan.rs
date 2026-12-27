@@ -700,7 +700,6 @@ pub fn read(chain: &[Value], words: &Words) -> Result<PyRule, String> {
         steps,
         words: words.clone(),
     };
-    rule.missing_is_named()?;
     Ok(rule)
 }
 
@@ -736,23 +735,26 @@ impl PyRule {
             .flatten()
     }
 
-    /// A name `.expectMissing()` declares is one the rule's conditions name: any other declares
-    /// nothing, and is refused as stale (spike 0695, point 7).
-    fn missing_is_named(&self) -> Result<(), String> {
-        let stale = self.missing().find(|name| {
+    /// The names `.expectMissing()` declares that declare nothing, in the order written: one that no condition of the rule has
+    /// in `modulesNamed()` and no step of it asks for (spike 0695, point 7). Each is a finding of the rule itself where it is
+    /// judged ([`PyRule::stale_said`]), which nothing lowers, as the refusal it was failed every door: what makes a name stale
+    /// will be asked of the project's imports too (plan 0686, task 92; spike 1048), and that needs the facts.
+    pub(crate) fn stale(&self) -> impl Iterator<Item = &String> {
+        self.missing().filter(|name| {
             let mut targets = self.targets();
             !targets
                 .any(|target| matches!(target, Target::ModulesNamed(names) if names.contains(name)))
                 && !self.definitions().any(|(_, names)| names.contains(name))
-        });
-        match stale {
-            Some(name) => Err(format!(
-                "{} declares a name no condition of the rule has in {}(), and no step of it asks for: remove it",
-                self.words.called("expectMissing", &[name]),
-                self.words.step("modulesNamed")
-            )),
-            None => Ok(()),
-        }
+        })
+    }
+
+    /// What is said of a stale declaration of `name`, after "this rule's".
+    pub(crate) fn stale_said(&self, name: &str) -> String {
+        format!(
+            ".{} is stale: no condition of the rule has `{name}` in {}(), and no step of it asks for it",
+            self.words.called("expectMissing", &[name]),
+            self.words.step("modulesNamed")
+        )
     }
 
     /// `describeRule().rule`: the subject, its filters after "that", its conditions after
@@ -952,11 +954,16 @@ pub(crate) mod tests {
                 ]),
             ))
         };
-        assert!(expecting("app.db").is_ok());
-        assert!(
-            expecting("app")
-                .unwrap_err()
-                .contains("expectMissing('app') declares a name no condition of the rule has")
+        let stale = |name: &str| -> Vec<String> {
+            let rule = expecting(name).unwrap();
+            rule.stale().map(|name| rule.stale_said(name)).collect()
+        };
+        assert!(stale("app.db").is_empty());
+        assert_eq!(
+            stale("app"),
+            [
+                ".expectMissing('app') is stale: no condition of the rule has `app` in modulesNamed(), and no step of it asks for it"
+            ]
         );
         assert!(
             refused(chain("modules", json!([step("frobnicate", json!([]))])))

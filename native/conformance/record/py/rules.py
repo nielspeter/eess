@@ -513,13 +513,21 @@ def read_rule(plan):
             return None, {"notJudged": f"{name}()"}
     if subject == "comments" and not any(name == "areTypeIgnores" for name, _ in rule["steps"]):
         return None, {"refusedFor": "does not say which comments", "path": ".areTypeIgnores()"}
+    return rule, None
+
+
+def stale_of(rule) -> list:
+    """The names `.expectMissing()` declares that declare nothing, in the order written: one that no condition of the rule has in
+    `modulesNamed()` and no step of it asks for. Each is a finding of the rule itself where it is judged, which nothing lowers,
+    and no refusal at the reading of the plan (plan 0686, task 92, its first step: spike 1048)."""
     named = {text for kind, texts in targets_of(rule) for text in texts if kind == "modulesNamed"}
     named |= {text for name, args in rule["steps"] if name in DEFINED for text in args}
-    for name, args in rule["steps"]:
-        for missing in args if name == "expectMissing" else []:
-            if missing not in named:
-                return None, {"refusedFor": "declares a name no condition of the rule has", "path": f"expectMissing('{missing}')"}
-    return rule, None
+    return [missing for name, args in rule["steps"] if name == "expectMissing" for missing in args if missing not in named]
+
+
+def stale_said(name: str) -> str:
+    return (f"this rule's .expectMissing('{name}') is stale: no condition of the rule has `{name}` in modulesNamed(), "
+            "and no step of it asks for it")
 
 
 def dotted(text) -> bool:
@@ -3763,6 +3771,8 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                                      "suggestion": rule["suggestion"] or (fix or [fix_of(name, rule, False)])[0]})
     if rule["select"]:
         return select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out)
+    # A stale declaration is said whatever the project holds, as the refusal it was: of a project with no Python too.
+    faults = [(stale_said(name), "Remove the declaration.") for name in stale_of(rule)] + faults
     findings += [{"rule": said, "ruleId": rule["id"], "file": "", "element": rule["id"] or said, "line": 0, "message": fault,
                   **meant, "suggestion": f"{fix} {UNSUPPRESSABLE}", "unsuppressable": True} for fault, fix in faults]
     kept = next((args for name, args in rule["steps"] if name == "call"), None)
@@ -3859,6 +3869,9 @@ def kept_nothing(rule, files, root, reads, facts, imports, at_roots) -> str:
 def select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out):
     """What `.select()` hands back: the elements the filters hold of, or why it cannot: it reports no
     finding, so it refuses what a rule would report (ADR-021 clause 6)."""
+    stale = stale_of(rule)
+    if stale:
+        return {"refusedFor": "select() cannot answer: a declaration of the rule is stale", "path": stale_said(stale[0])}
     if undecided:
         return {"refusedFor": "select() cannot answer: a predicate cannot judge a subject", "path": undecided[0]["message"]}
     dead = excluding + ([] if rule["expect"] == "expectEmpty" else selecting)

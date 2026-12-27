@@ -6954,8 +6954,26 @@
      "leftOut": []
     },
     "a declared name nothing asks for": {
-     "refusedFor": "declares a name no condition of the rule has",
-     "path": "expectMissing('os.putenv')"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'os.getenv'",
+       "line": 0,
+       "message": "this rule's .expectMissing('os.putenv') is stale: no condition of the rule has `os.putenv` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a name whose module a finder may serve": {
      "examined": 1,
@@ -16148,8 +16166,26 @@
      "leftOut": []
     },
     "a declared name nothing asks for": {
-     "refusedFor": "declares a name no condition of the rule has",
-     "path": "expectMissing('os.putenv')"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'os.getenv'",
+       "line": 0,
+       "message": "this rule's .expectMissing('os.putenv') is stale: no condition of the rule has `os.putenv` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a name whose module a finder may serve": {
      "examined": 1,
@@ -25367,8 +25403,26 @@
      "leftOut": []
     },
     "a declared name nothing asks for": {
-     "refusedFor": "declares a name no condition of the rule has",
-     "path": "expectMissing('os.putenv')"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'os.getenv'",
+       "line": 0,
+       "message": "this rule's .expectMissing('os.putenv') is stale: no condition of the rule has `os.putenv` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a name whose module a finder may serve": {
      "examined": 1,
@@ -34598,8 +34652,26 @@
      "leftOut": []
     },
     "a declared name nothing asks for": {
-     "refusedFor": "declares a name no condition of the rule has",
-     "path": "expectMissing('os.putenv')"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'os.getenv'",
+       "line": 0,
+       "message": "this rule's .expectMissing('os.putenv') is stale: no condition of the rule has `os.putenv` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a name whose module a finder may serve": {
      "examined": 1,

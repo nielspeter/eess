@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "724ad9ee0b3b0342525fce4d6d6e9bed1ea01470a3c47fc77a55e3654292ebc3",
-  "fixture": "4cfadc8deb349582fc9bc42c7040f3827c91589b43307137c7a252ec5a9433ee"
+  "rules.json": "ad5712bcb02cf0153ffc08d368aa6c274c12eb0380bcf7abac19df8289fd9ca3",
+  "fixture": "58a99bb66e0dc816d8d20e9fc9026b454926573fa7d82e0fc8809878b57ae8f4"
  },
  "rules": [
   "no file of the project",
@@ -78,6 +78,9 @@
   "a declaration that has expired, of the project",
   "a declaration that has expired, of a namespace package",
   "a declaration of no target",
+  "a declaration of no target, asked for its selection",
+  "two declarations of no target",
+  "a declaration of no target, in a project with no Python",
   "a declaration before should",
   "a target that names nothing, where nothing is selected",
   "a target that names nothing, in a project with no Python",
@@ -5467,8 +5470,154 @@
      ]
     },
     "a declaration of no target": {
-     "refusedFor": "declares a name no condition of the rule has",
-     "path": "expectMissing('psycopg')"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "line": 0,
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a declaration of no target, asked for its selection": {
+     "refusedFor": "select() cannot answer: a declaration of the rule is stale",
+     "path": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it"
+    },
+    "two declarations of no target": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "line": 0,
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "line": 0,
+       "message": "this rule's .expectMissing('nothere') is stale: no condition of the rule has `nothere` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a declaration of no target, in a project with no Python": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `nopy`."
+     ],
+     "findings": [
+      {
+       "rule": "modules that reside in '**' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in '**' should not import modules named 'yaml'",
+       "line": 0,
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a declaration before should": {
      "examined": 1,
@@ -13859,8 +14008,154 @@
      ]
     },
     "a declaration of no target": {
-     "refusedFor": "declares a name no condition of the rule has",
-     "path": "expectMissing('psycopg')"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "line": 0,
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a declaration of no target, asked for its selection": {
+     "refusedFor": "select() cannot answer: a declaration of the rule is stale",
+     "path": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it"
+    },
+    "two declarations of no target": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "line": 0,
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "line": 0,
+       "message": "this rule's .expectMissing('nothere') is stale: no condition of the rule has `nothere` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a declaration of no target, in a project with no Python": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `nopy`."
+     ],
+     "findings": [
+      {
+       "rule": "modules that reside in '**' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in '**' should not import modules named 'yaml'",
+       "line": 0,
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a declaration before should": {
      "examined": 1,
@@ -22261,8 +22556,154 @@
      ]
     },
     "a declaration of no target": {
-     "refusedFor": "declares a name no condition of the rule has",
-     "path": "expectMissing('psycopg')"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "line": 0,
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a declaration of no target, asked for its selection": {
+     "refusedFor": "select() cannot answer: a declaration of the rule is stale",
+     "path": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it"
+    },
+    "two declarations of no target": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "line": 0,
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "line": 0,
+       "message": "this rule's .expectMissing('nothere') is stale: no condition of the rule has `nothere` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a declaration of no target, in a project with no Python": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `nopy`."
+     ],
+     "findings": [
+      {
+       "rule": "modules that reside in '**' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in '**' should not import modules named 'yaml'",
+       "line": 0,
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a declaration before should": {
      "examined": 1,
@@ -30671,8 +31112,154 @@
      ]
     },
     "a declaration of no target": {
-     "refusedFor": "declares a name no condition of the rule has",
-     "path": "expectMissing('psycopg')"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "line": 0,
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a declaration of no target, asked for its selection": {
+     "refusedFor": "select() cannot answer: a declaration of the rule is stale",
+     "path": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it"
+    },
+    "two declarations of no target": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "line": 0,
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
+       "line": 0,
+       "message": "this rule's .expectMissing('nothere') is stale: no condition of the rule has `nothere` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a declaration of no target, in a project with no Python": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `nopy`."
+     ],
+     "findings": [
+      {
+       "rule": "modules that reside in '**' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in '**' should not import modules named 'yaml'",
+       "line": 0,
+       "message": "this rule's .expectMissing('psycopg') is stale: no condition of the rule has `psycopg` in modulesNamed(), and no step of it asks for it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a declaration before should": {
      "examined": 1,
