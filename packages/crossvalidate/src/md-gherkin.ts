@@ -16,9 +16,9 @@ export interface ScenarioCitationsResolveOptions extends PresetReportOptions {
   readonly dir?: string
   /**
    * Custom citation extractor for transition periods — receives one
-   * fence-stripped line and returns the citations on it. Default: the eess
-   * citation convention, a backticked feature path plus an optional quoted
-   * scenario title on the same line — `` `path/to/x.feature` `` · `'Title'`.
+   * fence-stripped line and returns the citations on it, `[]` for none (any
+   * other answer refuses the call, bug 1040). Default: a backticked feature
+   * path plus an optional quoted title — `` `path/to/x.feature` `` · `'Title'`.
    */
   readonly extract?: (line: string) => readonly ExtractedCitation[]
 }

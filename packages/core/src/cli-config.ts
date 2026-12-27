@@ -284,3 +284,14 @@ export function exitOnRefusal(error: unknown): void {
   writeStderr(`Error: ${error.message}`)
   process.exitCode = 1
 }
+
+/**
+ * Stand in `folder`, the folder a run of a command line began in, before the run hands control to a
+ * rule file or to a rule (bug 0971). A rule file may move the process (`process.chdir`) for as long
+ * as it runs; the next rule file, and the rules judged after it, do not inherit that: the person ran
+ * the command in `folder`, and a relative `project('tsconfig.json')` in any of their rule files means
+ * the one there. A folder that is gone is Node's own error, never a run in another folder.
+ */
+export function standIn(folder: string): void {
+  if (process.cwd() !== folder) process.chdir(folder)
+}

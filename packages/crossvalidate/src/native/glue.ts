@@ -120,7 +120,7 @@ function called(
     DIALECT,
     `${fn}()`,
     { op: 'call', function: fn, args: plan },
-    hosts.length === 0 ? undefined : (call) => answerHost(call, hosts, args),
+    hosts.length === 0 ? undefined : (call) => answerHost(call, hosts, args, NAMED.has(fn)),
   )
   if (typeof answer['refused'] === 'string') {
     return nativeDecline(DIALECT, `${fn}()`, answer['refused'], String(answer['detail']))
@@ -239,6 +239,7 @@ function answerHost(
   call: Record<string, unknown>,
   hosts: readonly unknown[],
   args: readonly unknown[],
+  names: boolean,
 ): Record<string, unknown> {
   const fn = hosts[Number(call['fn'])]
   if (typeof fn !== 'function')
@@ -249,9 +250,95 @@ function answerHost(
     if (elements.some((e) => e === undefined))
       throw new NativeSeamError('the engine named an element the arguments do not hold')
     const value: unknown = Reflect.apply(fn, undefined, elements)
+    if (names) return written(value)
+    // As 1.0 wrote it: the rest is `JSON.stringify`'s, which throws where it threw.
     return value === undefined ? null : value
   })
   return { values }
+}
+
+/**
+ * The functions whose engine side reads what {@link written} names: md↔mermaid-er's, whose one
+ * function of the caller's is `entity`, and md↔gherkin's, whose one is `extract` (bug 1040). Every
+ * other function's answer is written as 1.0 wrote it, so nothing it is handed has changed; gherkin↔ts's
+ * three come here when their readers decide the kind too (bug 1041).
+ */
+const NAMED: ReadonlySet<string> = new Set([
+  'tableErAgree',
+  'tableErStats',
+  'scenarioCitationsResolve',
+  'scenarioCitationStats',
+])
+
+/** How deep an answer is written: a list of records and their members (`extract`'s citations). */
+const WRITTEN_DEEP = 3
+
+/** The members this wire names a value by. A caller's record of one such member is marked its own. */
+const NAMES: ReadonlySet<string> = new Set(['$null', '$number', '$bigint', '$opaque', '$deep'])
+
+/**
+ * What the caller's function answered, for an engine that decides what kind its place takes
+ * ({@link NAMED}): nothing may reach it as another value than it was (bug 1040).
+ *
+ * Each value is first what `JSON.stringify` writes in its place ({@link asJson}), as 1.0 read it.
+ * Then: `undefined` is `null`, as it always was on this wire, and a value JSON would write as
+ * `null`, drop or refuse is named. `null` is `{ $null: true }`: eess-md's host sends the other pair
+ * (`undefined` tagged, `null` bare), and this wire keeps `undefined` bare, as 1.0 sent it and as a
+ * host whose "none" is `null` sends it. A number that is not finite is `{ $number }`, a bigint
+ * `{ $bigint }`, a function or a symbol `{ $opaque }`, as eess-md's host names them; a promise is
+ * `{ $opaque: 'promise' }`, since no function here is awaited. A record's member that is
+ * `undefined` is left out, as a spread of the record reads it. Deeper than {@link WRITTEN_DEEP}
+ * nothing is read: `{ $deep: true }`, which also ends a value that holds itself. A caller's own
+ * record of one member with one of these names is sent with `$own` beside it, so the engine reads
+ * a record and never a name.
+ */
+function written(value: unknown): unknown {
+  return named(asJson(value), 0)
+}
+
+/** {@link written} of a value {@link asJson} has read, `level` deep. */
+function named(read: unknown, level: number): unknown {
+  if (read === undefined) return null
+  if (typeof read === 'string' || typeof read === 'boolean') return read
+  if (typeof read === 'number') return Number.isFinite(read) ? read : { $number: String(read) }
+  if (typeof read === 'bigint') return { $bigint: String(read) }
+  if (typeof read !== 'object') return { $opaque: typeof read }
+  if (read === null) return { $null: true }
+  if (classOf(read) === 'Promise') return { $opaque: 'promise' }
+  if (level >= WRITTEN_DEEP) return { $deep: true }
+  if (Array.isArray(read)) return Array.from(read, (v: unknown) => named(asJson(v), level + 1))
+  const members = Object.entries(read)
+    .map(([k, v]: [string, unknown]): [string, unknown] => [k, asJson(v)])
+    .filter(([, v]) => v !== undefined)
+    .map(([k, v]): [string, unknown] => [k, named(v, level + 1)])
+  const [only] = members
+  if (members.length === 1 && only !== undefined && NAMES.has(only[0])) members.push(['$own', true])
+  return Object.fromEntries(members)
+}
+
+/** The class a value says it is of (`Object.prototype.toString`), in whatever realm it was made. */
+const classOf = (value: object): string => Object.prototype.toString.call(value).slice(8, -1)
+
+/**
+ * The value `JSON.stringify` writes in place of `value`: what its `toJSON` answers, asked once, of
+ * an object or a function, and the primitive a `String`, `Number` or `Boolean` object holds, of
+ * any realm. Any other value is itself.
+ */
+function asJson(value: unknown): unknown {
+  if (value === null || (typeof value !== 'object' && typeof value !== 'function')) return value
+  const toJSON: unknown = Reflect.get(value, 'toJSON')
+  const read: unknown = typeof toJSON === 'function' ? Reflect.apply(toJSON, value, ['']) : value
+  if (read === null || typeof read !== 'object') return read
+  switch (classOf(read)) {
+    case 'String':
+      return String.prototype.toString.call(read)
+    case 'Number':
+      return Number.prototype.valueOf.call(read)
+    case 'Boolean':
+      return Boolean.prototype.valueOf.call(read)
+    default:
+      return read
+  }
 }
 
 /** What the argument holding a method `name` answers of it (`scenarios()`, `documents()`), or `[]`. */
