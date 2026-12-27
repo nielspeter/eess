@@ -61,7 +61,8 @@ turn on each other (`a = b.import_module("m")`, `b = a.import_module("m")`) are 
 
 **The stated limit, pinned by tests and by the recorded limits of the `calls` set, which Python runs:** the call used on its own
 line (`importlib.import_module("m").fetch()`), the function handed on first (`load = importlib.import_module`), a module that a
-function returns or a list holds, and a name given another call's value too. The last is a false pass in one order of the
+function returns or a list holds, a name given two such calls of which one does not write the name out, and a name given another
+call's value too. The last is a false pass in one order of the
 statements (`k = f()`, then `k = importlib.import_module("m")`, then `k.fetch()`): the order of assignments is not read for any name.
 
 Measured over the 314 projects with seven rules: 776 names of the corpus are given such a call with a written name, in 56
@@ -76,5 +77,5 @@ project bears its name: what `import zmq as k` says there too.
 - [x] Red first, through `.check()`: `packages/py/tests/test_held_module.py`, the review's five forms among them (four a finding
       or a cause, the one-line form the pinned limit).
 - [x] By Python's own run: `calls`, `runs/held.py` and `runs/takes_held.py`, where the recorder has Python run each call and read
-      and compares what it is with what the evaluator names; the three limits are listed there and nothing else is missed.
+      and compares what it is with what the evaluator names; the four limits are listed there and nothing else is missed.
 - [x] The facts by CPython: `py-facts`, `inputs/held_calls.py`, on Python 3.12 to 3.15.
