@@ -803,7 +803,7 @@ eess check diagram_rules.py
 
 ### Two dialects against each other: `eess_crossvalidate`
 
-`eess_crossvalidate` judges two dialects against each other where it is called: `scenario_citations_resolve(corpus(…), features(…))` and `table_er_agree(corpus(…), table=…, entity=…)`. It makes no rule to hold in `RULES`, and `eess check` reads the `RULES` of a file. So the call goes in the rule file whose rules it belongs with, above them. Here that is `spec_rules.py`, and one more page cites a scenario:
+`eess_crossvalidate` judges two dialects against each other. Two of its functions judge where they are called: `scenario_citations_resolve(corpus(…), features(…))` and `table_er_agree(corpus(…), table=…, entity=…)`. They make no rule to hold in `RULES`, and `eess check` reads the `RULES` of a file. So the call goes in the rule file whose rules it belongs with, above them. Here that is `spec_rules.py`, and one more page cites a scenario:
 
 ```markdown
 <!-- docs/checkout.md -->
@@ -958,6 +958,42 @@ A script of a call prints nothing where the call finds nothing, and exits 0.
 A function of yours that one takes is asked as it judges: `entity=` of each document, an `MdDocument`, whole, answering the entity's name or `None`; `extract=` of each line of prose, answering a list of `{"path": …, "title": …}`. Whatever such a function raises, `CannotJudge` too, and an answer of another kind refuse the call by name (`author-function-raised`, `cannot-judge-not-taken`, `author-function-answered-no-data`): no document or line is passed over for it. A citation has its `path` and, where it names a scenario, its `title`, and no other key; TypeScript takes one with more.
 
 `report="return"` hands the findings back and raises nothing, and `report="warn"` warns of them. What is handed back is yours to act on: `eess check` does not see it.
+
+`correspondence()` is a rule, and goes in `RULES` like any other: two selections held to each other, each element named by a function of yours. A selection is a dict of its `elements`, its `label` and `identify`; a list of your own is one, and `files()` makes one of the files a glob names, whose texts it does not read. Here a list of the pages a reader is sent to is held to the pages there are:
+
+```python
+# index_rules.py
+from eess_crossvalidate import correspondence, files
+
+LISTED = ["docs/order.md", "docs/refund.md"]
+
+listed = {"elements": LISTED, "label": "listed page", "identify": lambda path: {"name": path, "file": "index_rules.py", "line": 4}}
+pages = files(glob="docs/*.md", label="page", identify=lambda file: {"name": file.path, "file": file.path, "line": 1})
+RULES = [
+    correspondence(left=listed, right=pages)
+    .should()
+    .be_complete(direction="left-to-right")
+    .rule(id="docs/listed-pages-are-there", because="a page the list names is one a reader opens"),
+]
+```
+
+```sh
+eess check index_rules.py
+```
+
+```
+Architecture Violation [1 of 1]
+
+  Rule: docs/listed-pages-are-there — correspondence
+
+  listed page "docs/refund.md" has no matching page
+  index_rules.py:4 — docs/refund.md
+  Why: a page the list names is one a reader opens
+
+✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (17ms)
+```
+
+Two elements correspond where `identify` names them alike, or by `key_by=` or `match_by=` where you give one; `be_complete()` asks that none lacks its counterpart, and `preserve_relations(left=…, right=…)` that what an element is related to, its counterpart is too. A correspondence with no check is no rule, and has no `check()`. Its functions are held as the two above are: whatever one raises, `CannotJudge` too, and an answer of another kind refuse the rule by name, and no element is passed over for it. What `identify` answers is what a finding says of an element: eess holds nothing to compare it with, so a file or a line it names wrongly is shown as it was named. The files are selected as `files()` is called, which is as the rule file is read. A side may also be what a rule of eess-md, eess-gherkin or eess-mermaid selects: `links(c).that().are_internal().select(label="linked record", identify=…)` hands back the elements the filters admit, each the record a function of yours is handed elsewhere, read as `select()` is called. It judges nothing, and a filter that cannot judge an element refuses it by name: a side is never short in silence.
 
 ### Several files, pytest, and `.check()`
 
@@ -1226,7 +1262,6 @@ No other engine answers in its place.
 **Not offered.** The name is not in the package, so Python raises its own `ImportError` or `AttributeError`, and `eess check` reports a rule file that could not be evaluated. The names below are TypeScript's, as its guides write them:
 
 - **eess-ts.** There is no `eess_ts`: rules about TypeScript code are written in TypeScript.
-- **`correspondence()`**, eess-crossvalidate's **`files()`** and a rule's **`select()`**: not in Python yet.
 - **Questions about a corpus or a finding**, which no rule is written with: eess-md's `resolveLink()`, `resolveFieldValue()`, `collectMentions()`, `collectTaskItems()`, `findState()`, `ledgerStats()` and `matchTableRows()`, and eess-crossvalidate's functions that count, such as `tableErStats()`. A function of your own is handed each element as a record, and `.violations()` says what a rule found.
 - **`.severity()`**: `.check()` and `.warn()` are the two.
 - **`diffAware()` and `withBaseline()`**: a baseline is the command line's, `eess baseline` and `eess check --baseline`; see [A rule over what already breaks it](#a-rule-over-what-already-breaks-it).

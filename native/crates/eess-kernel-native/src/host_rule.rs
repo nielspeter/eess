@@ -35,12 +35,24 @@
 //! functions returned, in the order returned, so the host keeps its object; `{"host": i, "to": j}`
 //! the `i`-th to the one before the `j`-th, finding 6184) or one the kernel made (`{"violation"}`,
 //! with its keys).
+//!
+//! A host that keeps a rule as the steps it was written with (Python's, plan 1075) has no fields to
+//! read those facts from. Its request ([`answer_read`]) holds a correspondence's steps after its
+//! head (`"steps"`, in the plan) and asks for the rule's context (`"context": true`), the two
+//! together: the kernel reads the steps once ([`written`]) for what the plan otherwise says as
+//! facts (its `describe` too) and for what the rule is filtered by, and answers as every dialect's engine answers a
+//! request with `context` ([`terminal_answer`]): the receipt before the filters and the rule the
+//! kernel's `terminal` filters it by, which the host hands on unread. Its `host` says whose words a
+//! finding of the kernel's own is said in.
 use std::collections::{HashMap, HashSet};
 
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 use crate::collect_result::{CollectResult, Evidence, with_source_empty};
-use crate::recorded_rule::{ConditionContext, stopped_answer};
+use crate::filters::{Exclusion, RuleContext};
+use crate::recorded_rule::{
+    ConditionContext, RuleStep, read_rule_steps, stopped_answer, terminal_answer,
+};
 use crate::terminal::assertion_advice;
 use crate::undecided::Undecided;
 use crate::vacuity::{
@@ -49,6 +61,7 @@ use crate::vacuity::{
     zero_loaded_source_violation,
 };
 use crate::violation::{Violation, from_host, host_answer, member_keys, written_keys};
+use crate::words::{TYPESCRIPT, Words};
 
 /// The host the caller's functions are called back on: one JSON value in, one out (`Err`: the host
 /// could not answer).
@@ -307,12 +320,15 @@ struct Rule {
     docs: Option<String>,
     expect_empty: Option<bool>,
     hooks: HashSet<String>,
+    /// The words a finding of the kernel's own is said in: the request's host's.
+    words: Words,
 }
 
 impl Rule {
-    fn of(plan: &Value) -> Self {
+    fn of(plan: &Value, words: &Words) -> Self {
         let describe = plan.get("describe").unwrap_or(&Value::Null);
         Rule {
+            words: words.clone(),
             class: text(plan, "class").unwrap_or_default(),
             describe: text(describe, "rule").unwrap_or_default(),
             describe_id: text(describe, "id"),
@@ -338,7 +354,7 @@ impl Rule {
             id,
             class_name: &self.class,
             reason: self.reason.as_deref(),
-            words: &crate::words::TYPESCRIPT,
+            words: &self.words,
         }
     }
     /// `describeRule()`'s `rule` and `id`: the plan's, or, where the plan asks for them
@@ -363,6 +379,7 @@ struct Context {
     rule_id: Option<String>,
     suggestion: Option<String>,
     docs: Option<String>,
+    words: Words,
 }
 
 impl Context {
@@ -403,7 +420,7 @@ fn undecided_violations(
         rule_id: context.rule_id.as_deref(),
         because: context.because.as_deref(),
         docs: context.docs.as_deref(),
-        words: &crate::words::TYPESCRIPT,
+        words: &context.words,
     };
     crate::undecided::undecided_violations(undecided, &rule, &already)
         .into_iter()
@@ -604,6 +621,7 @@ fn context_of(rule: &Rule, plan: &Value, description: &str) -> Context {
             rule_id: text(given, "ruleId"),
             suggestion: text(given, "suggestion"),
             docs: text(given, "docs"),
+            words: rule.words.clone(),
         },
         _ => Context {
             rule: description.to_string(),
@@ -611,6 +629,7 @@ fn context_of(rule: &Rule, plan: &Value, description: &str) -> Context {
             rule_id: rule.id.clone(),
             suggestion: rule.suggestion.clone(),
             docs: rule.docs.clone(),
+            words: rule.words.clone(),
         },
     }
 }
@@ -1186,6 +1205,243 @@ pub fn judge(plan: &Value, host: &mut Host<'_>) -> Value {
 /// [`judge`], the host's answers its texts, which the kernel reads: a call that returns findings is
 /// read straight into them (finding 6184).
 pub fn judge_read(plan: &Value, host: &mut HostText<'_>) -> Value {
+    judge_in(plan, &TYPESCRIPT, host)
+}
+
+/// The members of a plan that its `steps` say, which a plan with steps therefore has none of: its
+/// sentence and id (`describe`) among them, for the kernel's own findings are named by those and the
+/// context by the steps'.
+const SAID_BY_STEPS: [&str; 7] = [
+    "describe",
+    "reason",
+    "id",
+    "suggestion",
+    "docs",
+    "expectEmpty",
+    "checks",
+];
+
+/// What a rule's steps say it is filtered by: each `.excluding(…)`, `true` in `silent()`, and
+/// `.expectAllExcluded()`.
+struct Filters {
+    exclusions: Vec<(Exclusion, bool)>,
+    expect_all_excluded: bool,
+}
+
+/// One check of a correspondence as its step writes it: `beComplete({ direction? })`, or
+/// `preserveRelations({ left, right, direction? })`, each of whose two functions the host holds.
+/// What the step was given beyond that is read by nothing, so it is refused.
+fn check_of(name: &str, args: &[Value]) -> Result<Value, String> {
+    let (check, takes): (&str, &[&str]) = match name {
+        "beComplete" => ("complete", &["direction"]),
+        "preserveRelations" => ("relations", &["left", "right", "direction"]),
+        other => {
+            return Err(format!(
+                "the step `{other}()` is not read of a correspondence"
+            ));
+        }
+    };
+    let none = Map::new();
+    let options = match args {
+        [] => &none,
+        [Value::Object(options)] => options,
+        _ => return Err(format!("{name}() takes one object, and was given {args:?}")),
+    };
+    if let Some(unread) = options.keys().find(|key| !takes.contains(&key.as_str())) {
+        return Err(format!(
+            "{name}() was given `{unread}`, which it does not read"
+        ));
+    }
+    let mut made = json!({ "check": check });
+    match options.get("direction") {
+        None => {}
+        Some(Value::String(direction)) => made["direction"] = json!(direction),
+        Some(other) => {
+            return Err(format!(
+                "{name}() was given the direction {other}, which is no text"
+            ));
+        }
+    }
+    if check == "relations" {
+        for side in ["left", "right"] {
+            let held = options.get(side).and_then(|function| function.get("host"));
+            if !held.is_some_and(Value::is_u64) {
+                return Err(format!(
+                    "preserveRelations() without a function of the host's for its {side} side"
+                ));
+            }
+        }
+    }
+    Ok(made)
+}
+
+/// The plan of a correspondence whose host keeps it as steps, as [`judged`] reads one (its facts and
+/// its checks, where its `steps` stood), and what the steps say it is filtered by; `None` for a plan
+/// with no steps that is asked without its context, which is judged as it is. `context`: whether
+/// the request asks for the rule's context. The steps and the context go together, and a fact is
+/// said once: anything else is refused by name, for a step read by nobody is an exclusion, or a
+/// declaration, lost in silence.
+fn written(plan: &Value, context: bool) -> Result<Option<(Value, Filters)>, Stopped> {
+    let Some(steps) = plan.get("steps") else {
+        return if context {
+            Err(refused(
+                "a rule asked with its context, whose plan holds no `steps` to say what it is filtered by",
+            ))
+        } else {
+            Ok(None)
+        };
+    };
+    if !context {
+        return Err(refused(
+            "a plan with `steps`, asked without its context: what they exclude would be read by nobody",
+        ));
+    }
+    let (Some(steps), Some(members)) = (steps.as_array(), plan.as_object()) else {
+        return Err(refused(format!("`steps` that are no list: {steps}")));
+    };
+    let kind = plan.get("kind").and_then(Value::as_str);
+    if kind != Some("correspondence") {
+        return Err(refused(format!(
+            "`steps` are read of a correspondence alone, and this plan is {kind:?}"
+        )));
+    }
+    if let Some(door) = ["select", "collect"]
+        .into_iter()
+        .find(|door| members.contains_key(*door))
+    {
+        return Err(refused(format!(
+            "a plan with `steps` and `{door}`, which answers no receipt for its context"
+        )));
+    }
+    if let Some(said) = SAID_BY_STEPS
+        .into_iter()
+        .find(|said| members.contains_key(*said))
+    {
+        return Err(refused(format!(
+            "a plan that says `{said}` beside the `steps` that say it"
+        )));
+    }
+    // `should()` and `andShould()` are a correspondence's markers, which change nothing
+    // (`correspondence.ts`); `that()` and `and()` are a rule builder's, and no step of this one.
+    let mut own = Vec::with_capacity(steps.len());
+    for step in steps {
+        match step.get("name").and_then(Value::as_str) {
+            Some("should" | "andShould") => {}
+            Some(other @ ("that" | "and")) => {
+                return Err(refused(format!(
+                    "the step `{other}()` is not read of a correspondence"
+                )));
+            }
+            _ => own.push(step.clone()),
+        }
+    }
+    let read = read_rule_steps(&own, &mut check_of).map_err(Stopped::Refused)?;
+    let mut plan = members.clone();
+    plan.remove("steps");
+    let mut checks = Vec::new();
+    for step in read.steps {
+        if let RuleStep::Dialect(mut check) = step {
+            check["fn"] = checks.len().into();
+            checks.push(check);
+        }
+    }
+    plan.insert("checks".into(), Value::Array(checks));
+    for (name, said) in [
+        ("reason", &read.because),
+        ("id", &read.id),
+        ("suggestion", &read.suggestion),
+        ("docs", &read.docs),
+    ] {
+        plan.extend(said.as_ref().map(|said| (name.to_owned(), json!(said))));
+    }
+    plan.extend(
+        read.expect_empty
+            .map(|empty| ("expectEmpty".to_owned(), empty.into())),
+    );
+    // `TerminalBuilder.describeRule()`: `metadata.id ?? 'unnamed'`, and the id beside it.
+    let mut described = json!({ "rule": read.id.as_deref().unwrap_or("unnamed") });
+    if let Some(id) = &read.id {
+        described["id"] = json!(id);
+    }
+    plan.insert("describe".into(), described);
+    let filters = Filters {
+        exclusions: read.exclusions,
+        expect_all_excluded: read.expect_all_excluded,
+    };
+    Ok(Some((Value::Object(plan), filters)))
+}
+
+/// The kernel's `rule` as a request asks it: its `plan` judged ([`judge`]) in the words of its
+/// `host`; or, with `"context": true` and the plan's `steps` ([`written`]), the answer every
+/// dialect's engine gives a request with its context ([`terminal_answer`]): the receipt before the
+/// filters, and the rule as the kernel's `terminal` takes it.
+pub fn answer(request: &Map<String, Value>, host: &mut Host<'_>) -> Value {
+    answer_read(request, &mut |call| {
+        host(call).map(|answer| answer.to_string())
+    })
+}
+
+/// [`answer`], the host's answers its texts ([`judge_read`]).
+pub fn answer_read(request: &Map<String, Value>, host: &mut HostText<'_>) -> Value {
+    let plan = request.get("plan").unwrap_or(&Value::Null);
+    let context = request.get("context") == Some(&Value::Bool(true));
+    let asked = Words::of_host(request.get("host"))
+        .map_err(Stopped::Refused)
+        .and_then(|words| Ok((written(plan, context)?, words)));
+    match asked {
+        Ok((None, words)) => judge_in(plan, &words, host),
+        Ok((Some((plan, filters)), words)) => {
+            with_context(&plan, filters, &words, host).unwrap_or_else(stopped_answer)
+        }
+        Err(stopped) => stopped_answer(stopped),
+    }
+}
+
+/// The rule `plan` describes, judged, and answered with what its steps say it is `filtered` by.
+fn with_context(
+    plan: &Value,
+    filtered: Filters,
+    words: &Words,
+    host: &mut HostText<'_>,
+) -> Result<Value, Stopped> {
+    let mut asker = Asker { host, returned: 0 };
+    let (found, evidence) = judged(plan, words, &mut asker)?;
+    let rule = Rule::of(plan, words);
+    let (described, _) = rule.described(&mut asker)?;
+    let mut violations = Vec::with_capacity(found.len());
+    for one in &found {
+        match one.violation() {
+            Some(violation) => violations.push(violation.clone()),
+            // A correspondence's findings are the kernel's own; one the host kept to itself has no
+            // place in a receipt that is handed on whole.
+            None => return Err(refused("a finding the host answered by its count alone")),
+        }
+    }
+    let silent = filtered
+        .exclusions
+        .iter()
+        .enumerate()
+        .filter(|(_, (_, silent))| *silent)
+        .map(|(at, _)| at)
+        .collect();
+    let context = RuleContext {
+        reason: rule.reason,
+        describe: Some(described),
+        id: rule.id,
+        suggestion: rule.suggestion,
+        docs: rule.docs,
+        exclusions: filtered.exclusions.into_iter().map(|(e, _)| e).collect(),
+        silent,
+        expect_all_excluded: filtered.expect_all_excluded,
+        words: words.clone(),
+        ..RuleContext::default()
+    };
+    let receipt = CollectResult::new(violations, evidence);
+    Ok(terminal_answer(&receipt, &context))
+}
+
+/// [`judge_read`], a finding of the kernel's own said in `words`.
+fn judge_in(plan: &Value, words: &Words, host: &mut HostText<'_>) -> Value {
     let mut asker = Asker { host, returned: 0 };
     if plan.get("select").and_then(Value::as_bool) == Some(true) {
         return match partition(plan, &mut asker) {
@@ -1207,9 +1463,9 @@ pub fn judge_read(plan: &Value, host: &mut HostText<'_>) -> Value {
     // `"collect": true`: the builder's own `collectViolations()` (a correspondence's checks), what it
     // collects as it is, without the evidence gate of a terminal (finding 5291).
     let said = if plan.get("collect").and_then(Value::as_bool) == Some(true) {
-        collected(&Rule::of(plan), plan, &mut asker)
+        collected(&Rule::of(plan, words), plan, &mut asker)
     } else {
-        judged(plan, &mut asker)
+        judged(plan, words, &mut asker)
     };
     match said {
         Ok((found, evidence)) => json!({
@@ -1245,8 +1501,12 @@ pub fn correspondence_asserts_cardinality(checks: &[Value]) -> bool {
         })
 }
 
-fn judged(plan: &Value, asker: &mut Asker<'_, '_>) -> Result<(Vec<Found>, Evidence), Stopped> {
-    let rule = Rule::of(plan);
+fn judged(
+    plan: &Value,
+    words: &Words,
+    asker: &mut Asker<'_, '_>,
+) -> Result<(Vec<Found>, Evidence), Stopped> {
+    let rule = Rule::of(plan, words);
     let kind = plan.get("kind").and_then(Value::as_str);
     let collected = collected(&rule, plan, asker)?;
     // `assertsCardinality()`: the builder's own when it overrides it, asked once; otherwise the
