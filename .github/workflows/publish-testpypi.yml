@@ -6,16 +6,17 @@ name: Rehearse the PyPI release on TestPyPI
 # tag, runs nothing of npm's, and publishes nothing a user installs by accident (TestPyPI is another index).
 #
 # What it proves that nothing else can before the release: that the index makes one project from its
-# pending publisher at each exchange of the workflow's identity, three publishers at a time, in rounds
-# (`native/ci/pypi_projects.py`); the upload by trusted publishing; the index's own attestations; the
+# pending publisher at an exchange of the workflow's identity, one pending publisher at a time, in seven
+# rounds (`native/ci/pypi_projects.py`); the upload by trusted publishing; the index's own attestations; the
 # action pulled by its commit; and the release stamps built and checked on linux-arm64 and macOS, which
 # a pull request never builds.
 #
-# It does nothing until its owner has an account on test.pypi.org and has added pending publishers
-# there (Account settings → Publishing → GitHub · Owner: nielspeter · Repository: eess · Workflow:
-# publish-testpypi.yml · Environment: testpypi), three at a time: without them the job stops at
-# "Every project of the release exists", naming the next to add, and nothing is uploaded. Each round
-# after the first is "Re-run failed jobs" on the same run, never a new run, which would build again.
+# It does nothing until its owner has an account on test.pypi.org and adds pending publishers there
+# (Account settings → Publishing → GitHub · Owner: nielspeter · Repository: eess · Workflow:
+# publish-testpypi.yml · Environment: testpypi), one at a time, for the index holds one for one
+# configuration: without one the job stops at "Every project of the release exists", naming the one
+# project to add it for, and nothing is uploaded. Each round after the first is "Re-run failed jobs"
+# on the same run, never a new run, which would build again.
 #
 # GitHub starts a workflow by hand only once its file is on `main`: the rehearsal's place is after the
 # branch that brings this file has merged, and before the release's tag.

@@ -2310,11 +2310,14 @@ RULES = "native/conformance/cases/py-rules"
 RULES_FLOOR = 1300
 RULES_RETIRED: list[tuple[str, str]] = []
 
-# The bases declared to hold neither the matrix nor the recorded rules: eess-py is not merged into `main` yet
-# (plan 0686). Against one of them nothing is compared and the floors alone hold, and `--check` says so. Anywhere
-# else a base that holds none is a fault; so is a declared base on a pull request whose target it is not, and one
-# that holds some after all, which is how this says it is stale: delete both names when eess-py has merged.
-HOLDS_NONE = ("origin/main", "main")
+# The bases declared to hold neither the matrix nor the recorded rules. None is declared since eess-py merged into
+# `main` on 2026-12-27 (plan 0686; until then `origin/main` and `main` were named here): `main` is a base like any
+# other, its rows and recorded rules are compared, and a base that holds none is a fault there as anywhere. A long
+# branch that is to merge into a base which does not hold the matrix yet would name that base here, for as long as
+# that is so: against a declared base nothing is compared and the floors alone hold, and `--check` says so. A
+# declared base on a pull request whose target it is not is a fault, and so is one that holds some after all, which
+# is how this says a name is stale: delete it then. `self_check` asks all of it of a declared name of its own.
+HOLDS_NONE: tuple[str, ...] = ()
 
 SELF = "native/crates/eess-py-native/tests/sabotage.py"
 
@@ -2385,21 +2388,22 @@ def rules_in(read, files: list[str]) -> list[str] | None:
         raise NoBase(f"a recorded set does not read: {type(error).__name__}: {error}") from error
 
 
-def read_of(ref: str, what: str, held: list[str] | None, floor: int, target: str | None = None) -> list[str] | None:
+def read_of(ref: str, what: str, held: list[str] | None, floor: int, target: str | None = None,
+            declared: tuple[str, ...] = HOLDS_NONE) -> list[str] | None:
     """What was read at the base, judged before anything is compared with it: `None` (nothing to compare) only for a
     base declared to hold none, and a reading under the floor is no base at all. Either raises `NoBase`: "every one of
     the 0 rows is held" would be a pass built from nothing (ADR-010; the enforcement review of #441, its B2)."""
     # On a pull request (`target`: its `GITHUB_BASE_REF`), a declared base is honoured only where it is the pull
     # request's own target: `EESS_RELEASE_BASE`, which `check:release` reads too in the same job, cannot turn a pull
     # request into `eess-py` into a run on the floors alone (the second review of #441, its S2).
-    if ref in HOLDS_NONE and target and ref != f"origin/{target}":
+    if ref in declared and target and ref != f"origin/{target}":
         raise NoBase(f"{ref} is declared to hold no {what} (HOLDS_NONE), and the pull request's target is origin/{target}: "
                      "a base that holds none is taken only where it is the target")
     if held is None:
-        if ref in HOLDS_NONE:
+        if ref in declared:
             return None
         raise NoBase(f"{ref} holds no {what} where its merge base with HEAD is, and is not a base declared to hold none (HOLDS_NONE)")
-    if ref in HOLDS_NONE:
+    if ref in declared:
         raise NoBase(f"{ref} is declared to hold no {what} (HOLDS_NONE) and holds {len(held)}: the declaration is stale, delete it")
     if len(held) < floor:
         raise NoBase(f"the base read {len(held)} {what}, fewer than the floor of {floor}: that is not a reading to compare with "
@@ -2490,12 +2494,16 @@ def self_check() -> list[str]:
     if not (raised(lambda: read_of("origin/eess-py", "rows", None, 3)) and raised(lambda: read_of("origin/eess-py", "rows", [], 3))
             and raised(lambda: read_of("origin/eess-py", "rows", three[:2], 3))):
         wrong.append("read_of takes a base that holds nothing, or one read as fewer than the floor, as a base to compare with")
+    # A declared base of the self-check's own, for `HOLDS_NONE` may name none (it does since eess-py merged).
+    long, named = "origin/long", ("origin/long", "long")
+    if not raised(lambda: read_of(long, "rows", None, 3)) or not raised(lambda: read_of("origin/main", "rows", None, 3, "main")):
+        wrong.append("read_of takes a base that holds none and is not declared to (HOLDS_NONE)")
     try:
-        if read_of(HOLDS_NONE[0], "rows", None, 3) is not None or read_of("origin/eess-py", "rows", three, 3, "eess-py") != three:
+        if read_of(long, "rows", None, 3, declared=named) is not None or read_of("origin/eess-py", "rows", three, 3, "eess-py", named) != three:
             wrong.append("read_of refuses a base declared to hold none, or one read whole")
-        if read_of("origin/main", "rows", None, 3, "main") is not None or not raised(lambda: read_of("origin/main", "rows", None, 3, "eess-py")):
+        if read_of(long, "rows", None, 3, "long", named) is not None or not raised(lambda: read_of(long, "rows", None, 3, "eess-py", named)):
             wrong.append("read_of does not take a base declared to hold none where it is the pull request's target, and only there")
-        if not raised(lambda: read_of(HOLDS_NONE[0], "rows", three, 3)):
+        if not raised(lambda: read_of(long, "rows", three, 3, declared=named)):
             wrong.append("read_of takes a base declared to hold none that holds some")
     except NoBase as error:
         wrong.append(f"read_of refuses a base it is to take: {error}")

@@ -1,6 +1,7 @@
-"""`pypi_projects.py` against a stand-in for PyPI that does what PyPI's source does (plan 0686, task 68): one
-exchange makes one project of those that have a pending publisher, in an order the caller does not choose, and
-an account holds three pending publishers at a time. No network, no registry:
+"""`pypi_projects.py` against a stand-in for PyPI that does what PyPI does (plan 0686, task 68; bug 1065): one
+exchange makes one project, the one that has the pending publisher; the form holds one pending publisher for one
+configuration, and all of eess's projects share one; and the simple page that answered 404 answers 404 from the
+index's cache for a minute more, whatever was made in between. No network, no registry:
 
     python native/ci/test_pypi_projects.py
 """
@@ -10,6 +11,7 @@ import importlib.util
 import io
 import json
 import pathlib
+import re
 import tempfile
 import unittest
 import zipfile
@@ -24,20 +26,32 @@ spec.loader.exec_module(pypi_projects)
 GITHUB = {"ACTIONS_ID_TOKEN_REQUEST_URL": "https://github.test/token?x=1", "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "bearer-of-the-job"}
 RELEASE = {"GITHUB_WORKFLOW_REF": "nielspeter/eess/.github/workflows/publish.yml@refs/tags/v1.1.0"}
 REHEARSAL = {"GITHUB_WORKFLOW_REF": "nielspeter/eess/.github/workflows/publish-testpypi.yml@refs/heads/main"}
-SEVEN = ["eess-binding", "eess", "eess-md", "eess-gherkin", "eess-mermaid", "eess-py", "eess-crossvalidate"]
+#: In the order of the wheels' file names, which is the order the job names them in.
+SEVEN = ["eess", "eess-binding", "eess-crossvalidate", "eess-gherkin", "eess-md", "eess-mermaid", "eess-py"]
+
+#: What a run prints before it asks again, and all it prints where the last project is made.
+WAITING = ("pypi-projects: one exchange made; asking https://pypi.org for up to 180 seconds which project it made, for its cache "
+           'keeps the answer "not there" for a minute\n')
 
 
 class Registry:
-    """PyPI's side: the projects it has, those with a pending publisher, and what was asked of it."""
+    """PyPI's side: the projects it has, the one pending publisher, its cache's old answers, a clock, and what was
+    asked of it."""
 
-    def __init__(self, has: list[str], pending: list[str], index: str = "https://pypi.org") -> None:
-        self.has, self.pending, self.exchanges, self.identities, self.index = set(has), [], 0, 0, index
-        self.add(*pending)
+    #: How long the index's cache answers 404 after it first did (measured on test.pypi.org, 2026-12-28).
+    CACHED = 60
 
-    def add(self, *names: str) -> None:
-        """The owner adds pending publishers, as the form lets him: no more than three held at once."""
-        assert len(self.pending) + len(names) <= pypi_projects.AT_ONCE, "PyPI's form refuses the fourth"
-        self.pending += names
+    def __init__(self, has: list[str], pending: str | None = None, index: str = "https://pypi.org") -> None:
+        self.has, self.pending, self.exchanges, self.identities, self.index = set(has), pending, 0, 0, index
+        self.now, self.not_found_until = 0.0, dict[str, float]()
+
+    def add(self, name: str) -> None:
+        """The owner adds a pending publisher, as the form lets him: one for one configuration."""
+        assert self.pending is None, "A pending trusted publisher matching this configuration has already been registered for a different project name."
+        self.pending = name
+
+    def wait(self, seconds: float) -> None:
+        self.now += seconds
 
     def fetch(self, method: str, url: str, headers: Mapping[str, str], body: bytes | None) -> tuple[int, bytes]:
         if url == f"{self.index}/_/oidc/audience":
@@ -49,16 +63,24 @@ class Registry:
         if url == f"{self.index}/_/oidc/mint-token":
             assert method == "POST" and body is not None and json.loads(body) == {"token": f"identity-{self.identities}"}
             self.exchanges += 1
-            if self.pending:
-                # The last first: never the order the wheels are in.
-                self.has.add(self.pending.pop())
+            self.now += 1
+            if self.pending is not None:
+                self.has.add(self.pending)
+                self.pending = None
             if not self.has:
                 return 422, json.dumps({"message": "Token request failed", "errors": [
                     {"code": "invalid-publisher", "description": "valid token, but no corresponding publisher"}]}).encode()
             return 200, json.dumps({"success": True, "token": "pypi-SECRET"}).encode()
         prefix = f"{self.index}/simple/"
         assert method == "GET" and url.startswith(prefix), url
-        return (200 if url[len(prefix):].strip("/") in self.has else 404), b"{}"
+        name = url[len(prefix):].strip("/")
+        if self.now < self.not_found_until.get(name, 0):
+            return 404, b"404 Not Found"
+        if name in self.has:
+            # A project with no file yet: the page is there, and lists nothing.
+            return 200, json.dumps({"name": name, "files": [], "versions": []}).encode()
+        self.not_found_until[name] = self.now + self.CACHED
+        return 404, b"404 Not Found"
 
 
 def run(registry: Registry, names: list[str]) -> tuple[list[str] | None, str]:
@@ -68,92 +90,117 @@ def run(registry: Registry, names: list[str]) -> tuple[list[str] | None, str]:
         try:
             rehearsal = registry.index != "https://pypi.org"
             publisher = pypi_projects.publisher_of(REHEARSAL if rehearsal else RELEASE, "testpypi" if rehearsal else "release")
-            made: list[str] | None = pypi_projects.make(names, GITHUB, registry.fetch, lambda seconds: None, publisher, index=registry.index)
+            made: list[str] | None = pypi_projects.make(names, GITHUB, registry.fetch, registry.wait, publisher, index=registry.index)
         except SystemExit:
             made = None
     return made, said.getvalue()
 
 
-class Projects(unittest.TestCase):
-    def test_the_first_release_makes_seven_projects_in_three_rounds_of_three_publishers(self) -> None:
-        # The owner adds the three the last message named; the job is run again.
-        registry = Registry([], SEVEN[:3])
-        made, said = run(registry, SEVEN)
-        self.assertIsNone(made)
-        self.assertEqual((registry.exchanges, sorted(registry.has)), (7, sorted(SEVEN[:3])))
-        self.assertIn("https://pypi.org has no project eess-gherkin, eess-mermaid, eess-py, eess-crossvalidate after 7 exchange(s) "
-                      "(made now: eess-binding, eess, eess-md)", said)
-        self.assertIn("An account holds 3 pending publishers at once: add the next for eess-gherkin, eess-mermaid, eess-py at "
-                      "https://pypi.org/manage/account/publishing/", said)
-        self.assertIn('"Re-run failed jobs" (never "Re-run all jobs"', said)
-        registry.add("eess-gherkin", "eess-mermaid", "eess-py")
-        made, said = run(registry, SEVEN)
-        self.assertIsNone(made)
-        self.assertEqual((registry.exchanges, len(registry.has)), (7 + 4, 6))
-        self.assertIn("has no project eess-crossvalidate after 4 exchange(s) (made now: eess-gherkin, eess-mermaid, eess-py)", said)
-        self.assertIn("add the next for eess-crossvalidate at", said)
-        registry.add("eess-crossvalidate")
-        made, said = run(registry, SEVEN)
-        self.assertEqual((made, registry.exchanges, sorted(registry.has)), (["eess-crossvalidate"], 7 + 4 + 1, sorted(SEVEN)))
-        self.assertNotIn("SECRET", said)
-        with self.assertRaises(AssertionError):
-            Registry([], SEVEN)
+def round_of(registry: Registry, add: str | None) -> tuple[list[str] | None, str, str | None]:
+    """One run of the job after the owner added a pending publisher for `add`: what `make` answered, what it
+    printed, and the one project its stop says to add next."""
+    if add is not None:
+        registry.add(add)
+    made, said = run(registry, SEVEN)
+    named = re.findall(r"add a pending publisher for (\S+) at ", said)
+    assert len(named) <= 1, said
+    return made, said, named[0] if named else None
 
-    def test_three_new_projects_are_made_in_one_run(self) -> None:
-        registry = Registry(SEVEN[:4], SEVEN[4:])
+
+class Projects(unittest.TestCase):
+    def test_the_first_release_makes_seven_projects_in_seven_rounds_of_one_publisher(self) -> None:
+        # Before any publisher: the index refuses the exchange, and the stop names the first project to add.
+        registry = Registry([])
+        made, said, add = round_of(registry, None)
+        self.assertEqual((made, registry.exchanges, add), (None, 1, SEVEN[0]))
+        self.assertIn("invalid-publisher: valid token, but no corresponding publisher", said)
+        for number in range(1, 8):
+            with self.subTest(round=number):
+                assert add is not None
+                adding, before = add, registry.exchanges
+                made, said, add = round_of(registry, adding)
+                # One exchange in each round, which makes the one project that had the publisher.
+                self.assertEqual((registry.exchanges - before, sorted(registry.has)), (1, sorted(SEVEN[:number])))
+                self.assertNotIn("SECRET", said)
+                if number < 7:
+                    self.assertIsNone(made)
+                    self.assertEqual(add, SEVEN[number])
+                    self.assertIn(f"https://pypi.org has no project {', '.join(SEVEN[number:])} (made now: {adding}). Nothing was uploaded.", said)
+                    self.assertIn(f"add a pending publisher for {add} at https://pypi.org/manage/account/publishing/ (PyPI project name "
+                                  f"{add}, owner nielspeter, repository eess, workflow publish.yml, environment release), then "
+                                  '"Re-run failed jobs" (never "Re-run all jobs"', said)
+                    self.assertIn("one pending publisher for one configuration", said)
+                else:
+                    self.assertEqual((made, add, said), ([SEVEN[6]], None, WAITING))
+        self.assertEqual(registry.exchanges, 8)
+        # The form's own refusal, which the first rehearsal met: a second publisher while one is pending.
+        registry = Registry([], SEVEN[0])
+        with self.assertRaises(AssertionError):
+            registry.add(SEVEN[1])
+
+    def test_a_later_release_exchanges_nothing(self) -> None:
+        registry = Registry(SEVEN)
+        self.assertEqual((run(registry, SEVEN), registry.exchanges, registry.now), (([], ""), 0, 0))
+
+    def test_a_project_made_now_is_seen_once_the_cache_forgets_that_it_was_not_there(self) -> None:
+        # What the first rehearsal met: the page asked before the exchange answers 404 for a minute after it.
+        registry = Registry(SEVEN[:6], SEVEN[6])
         made, said = run(registry, SEVEN)
-        self.assertEqual((made, registry.exchanges, sorted(registry.has)), (SEVEN[4:], 3, sorted(SEVEN)))
-        self.assertNotIn("SECRET", said)
+        self.assertEqual((made, registry.exchanges, said), ([SEVEN[6]], 1, WAITING))
+        self.assertGreaterEqual(registry.now, Registry.CACHED)
+        self.assertLess(registry.now, Registry.CACHED + 2 * pypi_projects.EVERY)
+
+    def test_a_run_with_no_publisher_added_waits_the_cache_out_and_names_the_same_project_again(self) -> None:
+        # The state the first rehearsal left: `eess` is there, empty; nothing is pending.
+        registry = Registry(["eess"], index="https://test.pypi.org")
+        made, said = run(registry, SEVEN)
+        self.assertEqual((made, registry.exchanges), (None, 1))
+        self.assertGreaterEqual(registry.now, 2 * Registry.CACHED)
+        self.assertIn("https://test.pypi.org has no project eess-binding, eess-crossvalidate, eess-gherkin, eess-md, eess-mermaid, eess-py. "
+                      "Nothing was uploaded.", said)
+        self.assertNotIn("made now", said)
+        self.assertIn("add a pending publisher for eess-binding at https://test.pypi.org/manage/account/publishing/ (PyPI project name "
+                      "eess-binding, owner nielspeter, repository eess, workflow publish-testpypi.yml, environment testpypi)", said)
 
     def test_another_index_is_asked_at_its_own_address(self) -> None:
-        registry = Registry([], ["eess"], index="https://test.pypi.org")
+        registry = Registry([], "eess", index="https://test.pypi.org")
         self.assertEqual((run(registry, ["eess"])[0], registry.exchanges), (["eess"], 1))
-        made, said = run(Registry([], [], index="https://test.pypi.org"), ["eess"])
+        made, said = run(Registry([], index="https://test.pypi.org"), ["eess"])
         self.assertIsNone(made)
         self.assertIn("https://test.pypi.org refused the exchange (invalid-publisher", said)
-        self.assertIn("needs a pending publisher: owner nielspeter, repository eess, workflow publish-testpypi.yml, environment testpypi", said)
+        self.assertIn("add a pending publisher for eess at https://test.pypi.org/manage/account/publishing/ (PyPI project name eess, "
+                      "owner nielspeter, repository eess, workflow publish-testpypi.yml, environment testpypi)", said)
 
     def test_each_stop_names_the_publisher_this_jobs_identity_matches(self) -> None:
         # The rehearsal's is not the release's: a publisher added as the other's would never be found.
-        made, said = run(Registry([], ["eess"], index="https://test.pypi.org"), ["eess", "eess-md"])
+        made, said = run(Registry([], "eess", index="https://test.pypi.org"), ["eess", "eess-md"])
         self.assertIsNone(made)
-        self.assertIn("add the next for eess-md at https://test.pypi.org/manage/account/publishing/ "
-                      "(owner nielspeter, repository eess, workflow publish-testpypi.yml, environment testpypi)", said)
+        self.assertIn("add a pending publisher for eess-md at https://test.pypi.org/manage/account/publishing/ "
+                      "(PyPI project name eess-md, owner nielspeter, repository eess, workflow publish-testpypi.yml, environment testpypi)", said)
         self.assertNotIn("environment release", said)
-        made, said = run(Registry([], ["eess"]), ["eess", "eess-md"])
-        self.assertIn("at https://pypi.org/manage/account/publishing/ (owner nielspeter, repository eess, workflow publish.yml, environment release)", said)
+        made, said = run(Registry([], "eess"), ["eess", "eess-md"])
+        self.assertIn("at https://pypi.org/manage/account/publishing/ (PyPI project name eess-md, owner nielspeter, repository eess, "
+                      "workflow publish.yml, environment release)", said)
         self.assertNotIn("testpypi", said)
         for variables, named in (({}, "release"), (RELEASE, ""), ({"GITHUB_WORKFLOW_REF": "nielspeter/eess"}, "release")):
             with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()) as refused:
                 pypi_projects.publisher_of(variables, named)
             self.assertIn("which publisher this job is cannot be said", refused.getvalue())
 
-    def test_a_later_release_exchanges_nothing(self) -> None:
-        registry = Registry(SEVEN, [])
-        self.assertEqual((run(registry, SEVEN)[0], registry.exchanges), ([], 0))
-
     def test_a_release_that_adds_one_project_makes_that_one(self) -> None:
-        registry = Registry(SEVEN[:6], ["eess-crossvalidate"])
-        self.assertEqual((run(registry, SEVEN)[0], registry.exchanges), (["eess-crossvalidate"], 1))
+        registry = Registry(SEVEN[:6], "eess-py")
+        self.assertEqual((run(registry, SEVEN)[0], registry.exchanges), (["eess-py"], 1))
 
-    def test_a_project_without_a_pending_publisher_stops_the_run_and_is_named(self) -> None:
-        registry = Registry([name for name in SEVEN if name not in ("eess-md", "eess-py", "eess")], ["eess"])
+    def test_a_publisher_added_for_another_project_than_the_one_named_is_made_and_said(self) -> None:
+        registry = Registry(["eess-binding", "eess-gherkin", "eess-mermaid", "eess-crossvalidate"], "eess-py")
         made, said = run(registry, SEVEN)
-        self.assertIsNone(made)
-        self.assertEqual(registry.exchanges, 3)
-        self.assertIn("has no project eess-md, eess-py after 3 exchange(s) (made now: eess)", said)
-        self.assertIn("workflow publish.yml, environment release", said)
+        self.assertEqual((made, registry.exchanges), (None, 1))
+        self.assertIn("has no project eess, eess-md (made now: eess-py). Nothing was uploaded.", said)
+        self.assertIn("add a pending publisher for eess at ", said)
         self.assertNotIn("SECRET", said)
 
-    def test_no_publisher_at_all_is_pypis_refusal_in_its_words(self) -> None:
-        registry = Registry([], [])
-        made, said = run(registry, SEVEN)
-        self.assertIsNone(made)
-        self.assertEqual(registry.exchanges, 1)
-        self.assertIn("invalid-publisher: valid token, but no corresponding publisher", said)
-
     def test_an_answer_that_is_neither_there_nor_not_there_is_no_answer(self) -> None:
-        made, said = run(Registry([], []), [])
+        made, said = run(Registry([]), [])
         self.assertEqual(made, [])
 
         def down(method: str, url: str, headers: Mapping[str, str], body: bytes | None) -> tuple[int, bytes]:
@@ -177,7 +224,7 @@ class Projects(unittest.TestCase):
 
     def test_a_job_without_an_identity_is_told_what_it_lacks(self) -> None:
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()) as said:
-            pypi_projects.exchange({}, Registry([], SEVEN[:3]).fetch)
+            pypi_projects.exchange({}, Registry([], "eess").fetch)
         self.assertIn("id-token: write", said.getvalue())
 
     def test_the_projects_are_the_names_the_wheels_say_in_the_folders_order(self) -> None:

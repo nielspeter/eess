@@ -592,7 +592,7 @@ page on pypi.org → Manage → Releases → Options → Yank, by hand, with a r
 yanked version unless a project pins it exactly. A version number is never free again on PyPI
 either, so the fix is the next patch.
 
-### One-time setup on pypi.org (owed for all seven, three at a time)
+### One-time setup on pypi.org (owed for all seven, one at a time)
 
 Unlike npm, PyPI needs no first publish by hand: a **pending publisher** stands for a project that
 does not exist yet, and the workflow makes the project. So no placeholder version is published, and
@@ -609,22 +609,35 @@ publisher → GitHub**:
 - **Workflow name:** `publish.yml`
 - **Environment name:** `release` (see "One environment or two" below, before the first is added)
 
-**An account holds three pending publishers at a time** (the form refuses the fourth: "You can't
-register more than 3 pending trusted publishers at once"; PyPI's `warehouse/accounts/views.py`, read
-2026-12-25). And PyPI makes **one** project from its pending publisher each time the workflow
-exchanges its identity for an upload token, a token that is for the projects made by then
-(`native/ci/pypi_projects.py` cites the source). So the seven projects are made in three rounds, on
-the first release's tag, and `publish-pypi` uploads nothing until all seven are there:
+**PyPI holds one pending publisher for one configuration** (owner, repository, workflow and
+environment), and the seven projects share one: the form refuses a second while one is pending, with
+"A pending trusted publisher matching this configuration has already been registered for a different
+project name" (met on test.pypi.org at the first rehearsal, 2026-12-27,
+[bug 1065](./work/bugs/fixed/1065-the-first-pypi-release-counted-on-three-pending-publishers-and-an-answer-a-minute-old.md)).
+An account may hold three pending publishers (PyPI's `warehouse/accounts/views.py`: "You can't
+register more than 3 pending trusted publishers at once"), but of three configurations, so that
+limit is never the one met here. And PyPI makes **one** project from its pending publisher when the
+workflow exchanges its identity for an upload token, a token that is for the projects made by then
+(`native/ci/pypi_projects.py` cites the source). So the seven projects are made in seven rounds, on
+the first release's tag, one in each run of `publish-pypi`, which uploads nothing until all seven
+are there:
 
-1. Before the tag: add three pending publishers (any three).
-2. Push the tag and approve. `publish-pypi` makes three projects and **stops, by design**, at "Every
-   project of the release exists on PyPI". Its last line names the next three to add.
-3. Add those three. On the run's page: **Re-run failed jobs**, and approve. It makes three more and
-   stops again, naming the last.
-4. Add the last. Before approving this round, look at **Your projects** on pypi.org: all seven are
+1. Before the tag: add one pending publisher (the job names `eess` first; any of the seven will do).
+2. Push the tag and approve. `publish-pypi` makes that project and **stops, by design**, at "Every
+   project of the release exists on PyPI". Its last line names the one project to add a pending
+   publisher for next, with the five values of the form.
+3. Add that one. On the run's page: **Re-run failed jobs**, and approve. It makes that project and
+   stops again, naming the next. Five times more, the same.
+4. Add the seventh. Before approving this round, look at **Your projects** on pypi.org: all seven are
    there after it, and the six already made are there now. A name that someone else took in the
    meantime answers the job as a project of ours does, and its upload would be refused halfway.
    **Re-run failed jobs**, approve: the seventh is made and everything is uploaded.
+
+A round takes the job a minute or two, and up to three where nothing was pending: PyPI's cache
+answers "not there" for a minute after it was asked about a name it did not have, also about a
+project made since, so after its exchange the job asks again every ten seconds, for three minutes at
+most, until the project shows. A run started with no publisher added changes nothing and names the
+same project again.
 
 npm has gone out at step 2 already (`publish` does not wait for PyPI), so between steps 2 and 4 the
 release is on npm and not on PyPI. From the second release on, every project exists, nothing is
@@ -640,10 +653,11 @@ The workflow says `release` until the owner says otherwise.
 **The rehearsal, on TestPyPI (optional, and the only proof before the release).** None of the above
 has run against PyPI: the exchange is tested against a stand-in (`native/ci/test_pypi_projects.py`).
 `.github/workflows/publish-testpypi.yml` runs the same steps against test.pypi.org, which has pending
-publishers and the same limit of three, from a commit and not a tag, with nothing of npm's:
+publishers and the same limit of one for a configuration, from a commit and not a tag, with nothing of
+npm's:
 
 1. An account on test.pypi.org (it is another index: another account, another two-factor setup).
-2. There, three pending publishers as above, with **Workflow name** `publish-testpypi.yml` and
+2. There, one pending publisher as above, with **Workflow name** `publish-testpypi.yml` and
    **Environment name** `testpypi`.
 3. `gh workflow run publish-testpypi.yml --ref <the branch to be released>`, then the rounds as
    above, each after the first by **Re-run failed jobs**.
