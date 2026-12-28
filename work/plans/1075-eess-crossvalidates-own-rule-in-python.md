@@ -84,11 +84,11 @@ The row of an ADR's Enforcement table for "no document is passed over for it".
 
 ## Files changed
 
-| piece | files                                                                                                                                                                                                                       |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | `native/crates/eess-kernel-native/src/host_rule.rs`, `tests/host_rule_refusals.rs`; `native/crates/eess-seam/src/kernel.rs`, `tests/seam/kernel.rs`; `native/conformance/eess-plan-1.schema.json`                           |
-| 2     | `packages/core/python/src/eess/` (the runtime and its dispatcher); `packages/crossvalidate/python/`; `scripts/api/python-layout.mjs`; `packages/crossvalidate/tests/fixtures/authors-functions`; an ADR's Enforcement table |
-| 3     | `packages/md/python/`, `packages/gherkin/python/`, `packages/mermaid/python/`; `scripts/api/python-layout.mjs`                                                                                                              |
+| piece | files                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1     | `native/crates/eess-kernel-native/src/host_rule.rs`, `tests/host_rule_refusals.rs`; `native/crates/eess-seam/src/kernel.rs`, `tests/seam/kernel.rs`; `native/conformance/eess-plan-1.schema.json`                                                                                                                                                                                                                                                                                                |
+| 2     | `packages/core/python/src/eess/` (the hook, the dispatcher, the generated builder); `packages/crossvalidate/python/`; each dialect's `__init__.py`; `scripts/api/` (the layout, the emitter, the words, the extractor); `packages/crossvalidate/tests/fixtures/a-correspondence`; `docs/python.md`; the Enforcement tables of [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) and [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) |
+| 3     | `packages/md/python/`, `packages/gherkin/python/`, `packages/mermaid/python/`; `scripts/api/python-layout.mjs`                                                                                                                                                                                                                                                                                                                                                                                   |
 
 ## Test inventory
 
@@ -130,5 +130,33 @@ The row of an ADR's Enforcement table for "no document is passed over for it".
       recorded cases and the seam's replay of them against stock, the seam's own test of a host rule,
       and the TypeScript suites of the kernel (380 tests) and of eess-crossvalidate (359) on a library
       built of this tree were run after the change and are green, none of them edited.
-- [ ] Piece 2 — the kernel's rule in Python
+- [x] Piece 2 — the kernel's rule in Python (2026-12-28). `correspondence(left=, right=, key_by=, match_by=, suggest=)`
+      with `be_complete()` and `preserve_relations()` is generated from the kernel's description
+      (`packages/core/python/src/eess/_builder.py`): a class for each place, each of its two sides' elements
+      (`Correspondence[L, R]`), and a correspondence with no check has no terminal. Its hook is written by hand
+      (`packages/core/python/src/eess/_kernel.py`): the request of piece 1, and which function a call of the kernel's
+      means. `files()` is written by hand (`packages/crossvalidate/python/src/eess_crossvalidate/_files.py`), and
+      `LEFT_OUT` says so. **In the dispatcher, one way more** (`Reader.asks`, `Answering.applied`): the kernel's calls
+      name what they ask (`identify`, `key`, `match`, `suggest`, `relations`) and no function, so the hook says which
+      one, and it is then called, held and refused as every plain function is. **Each answer is held to its place
+      before the kernel reads it.** Measured with the checks taken out: a `match_by` that answers `"yes"` or `None`
+      is read by the kernel as "no match", in silence (TypeScript reads it by its truth); a line of `identify`
+      that is a text is dropped; a key, a suggestion and relations of another kind are refused, but as
+      `rule-kind-not-ported`, which names nothing of the author's. **Red first:** `packages/crossvalidate/python/tests/test_correspondence.py`
+      imported nothing before the change; each of the ten places a function stands is asked with six things raised,
+      `CannotJudge`, a coroutine and answers of another kind, through `check()`, `warn()` and `violations()`, and
+      through `eess check`; twenty branches of the Python half broken in place once, each red. **Python beside
+      TypeScript:** fifteen rules written in both over `packages/crossvalidate/tests/fixtures/a-correspondence`, held
+      to one file of answers that TypeScript's run wrote, fourteen of which find something; CI runs Python's half
+      when TypeScript's changes. **The kinds:** `beComplete()` and `preserveRelations()` are conditions in the
+      kernel's description, read from the source (a step that adds to the builder's checks), so `KINDLESS` fell
+      from 20 to 18. `SelectionDict` and `ElementInfo` are `eess`'s, and eess-md takes them from there. The row for
+      "no element, document or line is passed over for it" is in
+      [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s table, clause 6.
+      **Decided, and said to the author:** what `identify` answers is what a finding says of an element, and eess
+      holds nothing to compare it with, so a file or a line named wrongly is shown as named
+      (`docs/python.md`, the docstring). **After the review of piece 1:** a plan of steps that describes itself is
+      refused, the schema says "steps and context together", `native/conformance/SCHEMA.md` names the three shapes
+      now refused, and the exception to [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 4
+      is in that ADR.
 - [ ] Piece 3 — a side that is a rule's selection
