@@ -496,6 +496,78 @@ fn vacuity(rule: &Rule, name: &str, element: &str, message: String, suggestion: 
     }
 }
 
+/// The finding of a disk walk that gave up, the same for every rule that lost a check to it.
+fn walk_gave_up(rule: &Rule, gave_up: crate::vacuity::WalkExhausted) -> Finding {
+    const DISK_WALK: &str = "eess-ts: disk walk";
+    Finding {
+        rule_id: DISK_WALK.to_string(),
+        because: Some(gave_up.because),
+        ..Finding::about_rule(
+            rule,
+            DISK_WALK.to_string(),
+            gave_up.root,
+            gave_up.message,
+            gave_up.suggestion,
+            crate::shapes::WALK_EXHAUSTED,
+        )
+    }
+}
+
+/// The globs of the rule's import conditions, each once, with what it is read against: an
+/// import's target, or the file that imports.
+fn condition_globs(rule: &Rule) -> Vec<(&str, crate::vacuity::Kind)> {
+    use crate::vacuity::Kind;
+    let mut seen = std::collections::HashSet::new();
+    rule.conds
+        .iter()
+        .flat_map(|cond| {
+            let (globs, kind): (&[String], Kind) = match cond {
+                Cond::NotImportFrom { globs, .. }
+                | Cond::OnlyImportFrom { globs, .. }
+                | Cond::DependOn { globs, .. }
+                | Cond::Rest(crate::eval_rest::RestCond::TypeImportsOnly { globs, .. }) => {
+                    (globs, Kind::Other)
+                }
+                Cond::OnlyBeImportedVia { globs, .. } => (globs, Kind::FilePath),
+                _ => (&[], Kind::Other),
+            };
+            globs.iter().map(move |glob| (glob.as_str(), kind))
+        })
+        .filter(|(glob, _)| seen.insert(*glob))
+        .collect()
+}
+
+/// One finding for each glob of the rule's import conditions that reads the name of a path that
+/// is there as syntax (eess bug 1118), or the walk's own finding where the disk could not say.
+fn misread_targets(rule: &Rule, ground: &crate::vacuity::Ground) -> Vec<Finding> {
+    let named = if rule.id != NO_ID {
+        &rule.id
+    } else {
+        &rule.sentence
+    };
+    let mut found = Vec::new();
+    for (glob, kind) in condition_globs(rule) {
+        match ground.misread(glob, kind, named) {
+            Ok(None) => {}
+            Ok(Some(misread)) => {
+                let remedy = misread.remedy();
+                found.push(vacuity(
+                    rule,
+                    &rule.id,
+                    glob,
+                    format!(
+                        "This rule's condition cannot fail for the path its glob is written like: {}. {remedy} {UNSUPPRESSABLE}",
+                        misread.cause()
+                    ),
+                    remedy,
+                ));
+            }
+            Err(gave_up) => return vec![walk_gave_up(rule, gave_up)],
+        }
+    }
+    found
+}
+
 /// Each glob that can never match, as a vacuity finding that names it and why.
 fn dead(rule: &Rule, found: Vec<crate::vacuity::Dead>) -> Vec<Finding> {
     found
@@ -558,6 +630,14 @@ fn judge_selected(
         let found = crate::vacuity::dead_selectors(&rule.trees, world.ground());
         if !found.is_empty() {
             return dead(rule, found);
+        }
+    }
+    // A condition's glob that reads the name of a folder that is there as syntax matches nothing
+    // the author sees: the rule cannot fail for it, and says so (eess bug 1118).
+    if !rule.queried {
+        let found = misread_targets(rule, world.ground());
+        if !found.is_empty() {
+            return found;
         }
     }
     // `resolvers(p, glob)`: a discovery glob that can never match, said before anything is selected.
@@ -1126,19 +1206,7 @@ fn nothing_examined(rule: &Rule, context: &Context, cardinal: bool) -> Vec<Findi
             &rule.sentence
         };
         if let Some(gave_up) = world.ground().walk_exhausted(&rule.trees, named) {
-            const DISK_WALK: &str = "eess-ts: disk walk";
-            return vec![Finding {
-                rule_id: DISK_WALK.to_string(),
-                because: Some(gave_up.because),
-                ..Finding::about_rule(
-                    rule,
-                    DISK_WALK.to_string(),
-                    gave_up.root,
-                    gave_up.message,
-                    gave_up.suggestion,
-                    crate::shapes::WALK_EXHAUSTED,
-                )
-            }];
+            return vec![walk_gave_up(rule, gave_up)];
         }
         if rule.expect_non_empty {
             return vec![never_passes(rule)];

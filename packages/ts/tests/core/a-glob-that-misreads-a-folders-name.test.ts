@@ -2,6 +2,7 @@ import path from 'node:path'
 import { describe, it, expect } from 'vitest'
 import { modules, project } from '../../src/index.js'
 import type { ArchViolation } from '@nielspeter/eess'
+import { notExist } from '../../src/conditions/structural.js'
 
 /**
  * Bug 1118: a glob written with a folder's real name, where the glob language reads part of that
@@ -52,9 +53,7 @@ describe("a glob that reads a folder's real name as syntax (bug 1118)", () => {
   it('fails notImportFromWithOptions and onlyHaveTypeImportsFrom', () => {
     const glob = 'src/app/(staff)/**'
     misread(
-      home()
-        .notImportFromWithOptions([glob], { ignoreTypeImports: true })
-        .violations(),
+      home().notImportFromWithOptions([glob], { ignoreTypeImports: true }).violations(),
       glob,
       'src/app/(staff)',
     )
@@ -62,11 +61,15 @@ describe("a glob that reads a folder's real name as syntax (bug 1118)", () => {
   })
 
   it('says why onlyImportFrom was red', () => {
+    // Red before too, with "does not match any of [src/app/(shop)/**]" and no word of why.
     misread(
-      home().onlyImportFrom('src/app/(shop)/**', 'src/app/(staff)/**').violations(),
+      home().onlyImportFrom('src/app/(shop)/**').violations(),
       'src/app/(shop)/**',
       'src/app/(shop)',
     )
+    // One finding for each glob of the condition that is misread.
+    const both = home().onlyImportFrom('src/app/(shop)/**', 'src/app/(staff)/**').violations()
+    expect(both.map((found) => found.element)).toEqual(['src/app/(shop)/**', 'src/app/(staff)/**'])
   })
 
   it.each([
@@ -98,14 +101,11 @@ describe("a glob that reads a folder's real name as syntax (bug 1118)", () => {
   )
 
   it('is not softened by warn(), an exclusion or a severity', () => {
-    const rule = home()
-      .notImportFrom('src/app/(staff)/**')
-      .excluding(/.*/)
-      .expectAllExcluded()
+    const rule = home().notImportFrom('src/app/(staff)/**').excluding(/.*/).expectAllExcluded()
     expect(rule.violations()).toHaveLength(1)
     expect(() => {
       home().notImportFrom('src/app/(staff)/**').warn()
-    }).toThrow(/src\/app\/\(staff\)/)
+    }).toThrow(/Architecture violation \(1 found\)/)
   })
 
   it('is one finding for a rule and a text, however many conditions hold the text', () => {
@@ -151,5 +151,16 @@ describe("a glob that reads a folder's real name as syntax (bug 1118)", () => {
       .subjects()
       .map((file) => path.basename(file.getFilePath()))
     expect(selected.sort()).toEqual(['layout.ts', 'page.ts'])
+  })
+  it('fails a rule of absence whose selector is written like a folder that holds modules', () => {
+    const absent = (glob: string) =>
+      modules(p).that().resideInFolder(glob).should().satisfy(notExist()).violations()
+    const found = absent('src/app/(staff)/**')
+    expect(found).toHaveLength(1)
+    expect(found[0]?.message).toContain('the absence it asserts was never actually checked')
+    expect(found[0]?.message).toContain('"src/app/\\\\(staff\\\\)/**"')
+    // Written so, the modules are found; and a folder that is gone is absent.
+    expect(absent('src/app/\\(staff\\)/**')).toHaveLength(2)
+    expect(absent('src/app/(gone)/**')).toHaveLength(0)
   })
 })

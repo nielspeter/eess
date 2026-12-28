@@ -8,6 +8,7 @@ use std::sync::{Arc, OnceLock, Weak};
 use serde_json::Value;
 
 use crate::eval::{args, glob_args, name, steps};
+use crate::misread::{Misread, Reading};
 use crate::project::Project;
 use eess_kernel::budget::{Budget, Exhaustion};
 use eess_kernel::path_universe::{PathGlob, name_under};
@@ -764,6 +765,95 @@ impl Ground {
             ),
         })
     }
+    /// What `glob`, at a site of `kind`, misreads (eess bug 1118, [`crate::misread`]): a path that
+    /// exists, of the project first and then of the disk under it, that the glob names when a
+    /// level of it is read as the text it is, and does not match as written. `Ok(None)` for a
+    /// glob no level of which can be misread (the disk is not walked for one), and where nothing
+    /// of that name is there. `Err` where the project's paths hold none and the walk of the disk
+    /// gave up: then it is not known (ADR-016), and `named` is the rule the finding names.
+    pub fn misread(
+        &self,
+        glob: &str,
+        kind: Kind,
+        named: &str,
+    ) -> Result<Option<Misread>, WalkExhausted> {
+        let Some(reading) = Reading::of(glob) else {
+            return Ok(None);
+        };
+        let as_written = |glob: &str, path: &str| self.matches_as_written(glob, kind, path);
+        let among = |paths: &[String]| {
+            let listed = paths
+                .iter()
+                .map(|path| (path.as_str(), Vec::from_iter(self.names(path))));
+            crate::misread::among(glob, &reading, listed, &as_written)
+        };
+        let folders = kind == Kind::ParentDir;
+        if let Some(found) = among(if folders { &self.dirs } else { &self.files }) {
+            return Ok(Some(found));
+        }
+        let disk = self.disk();
+        if let Some(exhaustion) = &disk.exhaustion {
+            let list = exhaustion.listed(NAMED_CONSUMERS);
+            return Err(WalkExhausted {
+                root: exhaustion.root.clone(),
+                message: format!(
+                    "The filesystem walk that would say whether the glob \"{glob}\" names a path that exists gave up after {} directory entries, so it is not known whether this rule can fail: a level of that glob is read as pattern syntax, and a folder of that literal name would never be matched. Largest first, what the walk read under {}: {list}. {UNSUPPRESSABLE}",
+                    exhaustion.budget, exhaustion.root
+                ),
+                suggestion: "Stop the walk reaching generated output: delete or relocate the directories above that hold build, cache or framework output. Or write the level so that it is read as text, with a \"\\\\\" before each character a glob reads as syntax: such a glob is not asked of the disk.".to_string(),
+                because: format!(
+                    "A glob written with a folder's real name can be read as another pattern, and then matches nothing the author sees. Whether that happened is decided by what is on disk; above the walk's budget it cannot be, so {named} is not passing: it is unexamined."
+                ),
+            });
+        }
+        if !disk.determined {
+            return Ok(None);
+        }
+        Ok(among(if folders {
+            &disk.dirs
+        } else {
+            &disk.every_file
+        }))
+    }
+    /// What a dead site's glob misreads, where it matched nothing: said in its dead-glob finding.
+    /// Where the walk of the disk gave up it is not known, and the finding keeps its own words.
+    fn misread_at(&self, site: &Site, fault: Fault) -> Option<Misread> {
+        if fault != Fault::NoMatch {
+            return None;
+        }
+        self.misread(&site.glob, site.kind, "").ok().flatten()
+    }
+    /// A path's names, the one a finding names it by first: from the tsconfig's folder, from the
+    /// repository's root, and as it is.
+    fn names<'p>(&self, path: &'p str) -> impl Iterator<Item = &'p str> {
+        let named = |root: &str| {
+            Some(root)
+                .filter(|r| !r.is_empty())
+                .and_then(|r| name_under(r, path))
+        };
+        let repo = self.repo_root.as_deref().and_then(named);
+        named(&self.root).into_iter().chain(repo).chain([path])
+    }
+    /// Whether `glob`, as the engine reads it at a site of `kind`, matches `path`: an import
+    /// target's by the names of a resolved file, a selector's by the names the dead-glob check
+    /// reads. A glob this reader cannot compile is said to match: nothing is claimed of it.
+    fn matches_as_written(&self, glob: &str, kind: Kind, path: &str) -> bool {
+        if kind != Kind::Other {
+            return PathGlob::new(glob).is_ok_and(|matcher| self.holds(&matcher, path));
+        }
+        let Ok(matcher) = PathGlob::import(glob) else {
+            return true;
+        };
+        let named = |root: &str| {
+            Some(root)
+                .filter(|r| !r.is_empty())
+                .and_then(|r| name_under(r, path))
+        };
+        let repo = self.repo_root.as_deref().and_then(named);
+        matcher
+            .target(Some((path, named(&self.root), repo)), None)
+            .is_some()
+    }
     /// Whether a glob matches one of the project's paths under any of the names it is read by.
     /// A glob this reader cannot compile never gets here: reading the rule (`eval::path_glob`,
     /// `eval::targets`) declines it first. Were one to, it is never judged dead.
@@ -992,8 +1082,15 @@ fn dead_sites<'t>(trees: &'t [Tree], ground: &Ground) -> Vec<&'t Site> {
     out
 }
 
-fn finding(site: &Site, fault: Fault, on_disk: Option<OnDisk>, cardinal: bool) -> Dead {
-    position_finding(site, fault, on_disk, cardinal, false)
+fn finding(
+    site: &Site,
+    fault: Fault,
+    on_disk: Option<OnDisk>,
+    cardinal: bool,
+    ground: &Ground,
+) -> Dead {
+    let misread = ground.misread_at(site, fault);
+    position_finding(site, fault, on_disk, cardinal, false, misread.as_ref())
 }
 
 /// `deadSelectorViolation`'s text for a site of either fault position: a selector, or a discovery
@@ -1004,12 +1101,16 @@ fn position_finding(
     on_disk: Option<OnDisk>,
     cardinal: bool,
     discovery: bool,
+    misread: Option<&Misread>,
 ) -> Dead {
     let seen = on_disk.map_or("", on_disk_advice);
-    let cause = if seen.is_empty() {
-        fault_advice(fault)
-    } else {
-        seen
+    // A glob that reads the name of a folder that is there as syntax says so, and how to write
+    // the name (eess bugs 1118 and 1119), in place of what is said of a path that is not there.
+    let misread = misread.map(|m| (m.cause(), m.remedy()));
+    let cause = match &misread {
+        Some((cause, _)) => cause.as_str(),
+        None if seen.is_empty() => fault_advice(fault),
+        None => seen,
     };
     let consequence = if cardinal {
         "so the absence it asserts was never actually checked"
@@ -1019,10 +1120,11 @@ fn position_finding(
         "so it has no subjects and cannot fail"
     };
     let route = route(fault, on_disk);
-    let remedy = match (cardinal, route) {
-        (false, _) => "Correct the glob, or remove the rule.",
-        (true, None) => cardinality_remedy(Route::Syntactic),
-        (true, Some(route)) => cardinality_remedy(route),
+    let remedy = match (&misread, cardinal, route) {
+        (Some((_, remedy)), _, _) => remedy.as_str(),
+        (None, false, _) => "Correct the glob, or remove the rule.",
+        (None, true, None) => cardinality_remedy(Route::Syntactic),
+        (None, true, Some(route)) => cardinality_remedy(route),
     };
     let scope = if matches!(route, Some(Route::Syntactic)) {
         "can never match anything in any project"
@@ -1070,7 +1172,8 @@ pub fn dead_layers(layers: &[(String, String)], ground: &Ground) -> Vec<Dead> {
         .into_iter()
         .map(|site| {
             let (fault, on_disk) = ground.diagnose(site);
-            position_finding(site, fault, on_disk, false, true)
+            let misread = ground.misread_at(site, fault);
+            position_finding(site, fault, on_disk, false, true, misread.as_ref())
         })
         .collect()
 }
@@ -1081,7 +1184,7 @@ pub fn dead_selectors(trees: &[Tree], ground: &Ground) -> Vec<Dead> {
         .into_iter()
         .map(|site| {
             let (fault, on_disk) = ground.diagnose(site);
-            finding(site, fault, on_disk, false)
+            finding(site, fault, on_disk, false, ground)
         })
         .collect()
 }
@@ -1101,13 +1204,17 @@ pub fn unchecked_absence(trees: &[Tree], ground: &Ground) -> Vec<Dead> {
         .collect();
     let admitted: std::collections::HashSet<&str> = diagnosed
         .iter()
-        .filter(|(_, fault, on_disk)| route(*fault, *on_disk).is_some())
+        // Or by what the glob misreads: a folder of the name it is written like is there, so
+        // the absence was asked of another path (eess bug 1118).
+        .filter(|(site, fault, on_disk)| {
+            route(*fault, *on_disk).is_some() || ground.misread_at(site, *fault).is_some()
+        })
         .map(|(site, _, _)| site.glob.as_str())
         .collect();
     diagnosed
         .iter()
         .filter(|(site, _, _)| admitted.contains(site.glob.as_str()))
-        .map(|(site, fault, on_disk)| finding(site, *fault, *on_disk, true))
+        .map(|(site, fault, on_disk)| finding(site, *fault, *on_disk, true, ground))
         .collect()
 }
 
@@ -1625,5 +1732,170 @@ mod tests {
         assert_eq!(held.held(), 0);
         assert!(held.latest.is_empty());
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// The project of [`fixture`] with a folder named `(staff)` in it and a module that imports a
+    /// file of that folder, and a folder named `(old)` beside the project, on disk alone.
+    fn named_like_a_group(repo: &std::path::Path) -> String {
+        let tsconfig = fixture(repo);
+        std::fs::create_dir_all(repo.join("apps/api/src/(staff)")).unwrap();
+        std::fs::create_dir_all(repo.join("apps/(old)")).unwrap();
+        std::fs::write(repo.join("apps/(old)/gone.ts"), "export const g = 1\n").unwrap();
+        std::fs::write(
+            repo.join("apps/api/src/(staff)/rota.ts"),
+            "export const rota = 1\n",
+        )
+        .unwrap();
+        std::fs::write(
+            repo.join("apps/api/src/home.ts"),
+            "import { rota } from './(staff)/rota'\nexport const home = rota\n",
+        )
+        .unwrap();
+        tsconfig
+    }
+
+    /// `modules(p).that().resideInFile('src/home.ts').should().<condition>`.
+    fn of_home(
+        tsconfig: &str,
+        condition: serde_json::Value,
+        budget: Option<i64>,
+    ) -> Vec<Violation> {
+        let steps = json!([
+            { "name": "that", "args": [] },
+            { "name": "resideInFile", "args": ["src/home.ts"] },
+            { "name": "should", "args": [] },
+            condition,
+        ]);
+        modules_rule(tsconfig, steps, "test/1118", budget)
+    }
+
+    /// eess bug 1118: an import condition whose glob is written like a folder that is there, and
+    /// reads its name as a group, passed over the import. Each condition that takes a glob says
+    /// so, once for the glob, with the folder and the two ways to write it.
+    #[test]
+    fn a_condition_s_glob_that_misreads_a_folder_s_name_fails_the_rule() {
+        let dir = std::env::temp_dir().join(format!("eess-ts-1118-a-{}", std::process::id()));
+        let tsconfig = named_like_a_group(&dir.join("repo"));
+        let glob = "src/(staff)/**";
+        for condition in [
+            json!({ "name": "notImportFrom", "args": [glob] }),
+            json!({ "name": "notImportFromWithOptions", "args": [[glob], { "ignoreTypeImports": true }] }),
+            json!({ "name": "onlyHaveTypeImportsFrom", "args": [glob] }),
+            json!({ "name": "onlyImportFrom", "args": [glob] }),
+            json!({ "name": "satisfy", "args": [{ "chain": [{ "name": "dependOn", "from": "@nielspeter/eess-ts", "args": [glob] }] }] }),
+            json!({ "name": "onlyBeImportedVia", "args": [glob] }),
+        ] {
+            let found = of_home(&tsconfig, condition.clone(), None);
+            assert_eq!(found.len(), 1, "{condition}: {found:?}");
+            let message = &found[0].message;
+            assert_eq!(found[0].element, glob, "{condition}");
+            for said in [
+                "This rule's condition cannot fail",
+                r#""(staff)" is read as pattern syntax"#,
+                r#"does not match "src/(staff)", which exists (1 path there"#,
+                r#"write "src/\\(staff\\)/**" or "src/[(]staff[)]/**""#,
+                super::UNSUPPRESSABLE,
+            ] {
+                assert!(message.contains(said), "{condition}: {message}");
+            }
+        }
+        // Written as the finding says, the import is found; and a folder that is not there, or
+        // one the glob matches as a glob, is no finding of the glob.
+        for (glob, findings) in [
+            ("src/\\(staff\\)/**", 1),
+            ("src/[(]staff[)]/**", 1),
+            ("src/(gone)/**", 0),
+            ("src/legacy/**", 0),
+            ("(src|lib)/nothing/**", 0),
+        ] {
+            let found = of_home(
+                &tsconfig,
+                json!({ "name": "notImportFrom", "args": [glob] }),
+                None,
+            );
+            assert_eq!(found.len(), findings, "{glob}: {found:?}");
+            assert!(
+                found.iter().all(|v| v.message.contains("forbidden")),
+                "{glob}"
+            );
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// The folder may be on disk alone, outside what the tsconfig includes: then the walk of the
+    /// disk says it is there. A walk that gave up says nothing of it, so the rule is not passed
+    /// and not blamed by guess (ADR-016): the walk's own finding. A glob no level of which can be
+    /// misread is never walked for.
+    #[test]
+    fn a_folder_on_disk_alone_is_asked_of_the_walk_and_a_walk_that_gave_up_is_said() {
+        let dir = std::env::temp_dir().join(format!("eess-ts-1118-b-{}", std::process::id()));
+        let tsconfig = named_like_a_group(&dir.join("repo"));
+        let not_import = |glob: &str, budget| {
+            of_home(
+                &tsconfig,
+                json!({ "name": "notImportFrom", "args": [glob] }),
+                budget,
+            )
+        };
+        let found = not_import("**/apps/(old)/**", None);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(
+            found[0]
+                .message
+                .contains(r#"does not match "apps/(old)", which exists"#),
+            "{}",
+            found[0].message
+        );
+        let gave_up = not_import("**/apps/(old)/**", Some(1));
+        assert_eq!(walk_findings(&gave_up).len(), 1, "{gave_up:?}");
+        assert!(
+            gave_up[0]
+                .message
+                .contains("it is not known whether this rule can fail")
+        );
+        assert!(gave_up[0].message.contains(super::UNSUPPRESSABLE));
+        // Decided by the project's own paths, the walk is not asked.
+        let in_project = not_import("src/(staff)/**", Some(1));
+        assert!(walk_findings(&in_project).is_empty(), "{in_project:?}");
+        assert_eq!(in_project.len(), 1);
+        // No level to misread: no walk, and the rule of absence passes.
+        assert!(not_import("**/apps/old/**", Some(1)).is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// A selector's dead glob for the same reason says how to write the name, where it said to
+    /// match the level with `*` (eess bug 1119), for a rule that asserts and one of absence.
+    #[test]
+    fn a_dead_selector_that_misreads_a_folder_s_name_says_how_to_write_it() {
+        let dir = std::env::temp_dir().join(format!("eess-ts-1118-c-{}", std::process::id()));
+        let tsconfig = named_like_a_group(&dir.join("repo"));
+        let asserting = modules_rule(
+            &tsconfig,
+            json!([
+                { "name": "that", "args": [] },
+                { "name": "resideInFolder", "args": ["src/(staff)/**"] },
+                { "name": "should", "args": [] },
+                { "name": "notImportFrom", "args": ["src/legacy/**"] },
+            ]),
+            "test/1119",
+            None,
+        );
+        let absent = ratchet_of(&tsconfig, "src/(staff)/**", "test/1119", None);
+        let gone = ratchet_of(&tsconfig, "src/(gone)/**", "test/1119", None);
+        std::fs::remove_dir_all(&dir).unwrap();
+        for found in [&asserting, &absent] {
+            assert_eq!(found.len(), 1, "{found:?}");
+            let message = &found[0].message;
+            assert!(
+                message.contains("can never match anything in this project"),
+                "{message}"
+            );
+            assert!(
+                message.contains(r#"write "src/\\(staff\\)/**""#),
+                "{message}"
+            );
+            assert!(!message.contains("match that level with"), "{message}");
+        }
+        assert!(gone.is_empty(), "{gone:?}");
     }
 }
