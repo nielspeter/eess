@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Draft. Measured on eess-py 1.0.0 as released (from PyPI, Python 3.13), on a generated project, five times in two sessions. Recorded as seen: the cause is not read from the code.
+- **State:** Draft. The cause is read ([spike 1074](../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md)); the fix waits for a decision between its options. Measured on eess-py 1.0.0 as released (from PyPI, Python 3.13), on a generated project, five times in two sessions.
 - **Severity:** Medium: a cost, never a verdict. A rule file of two rules run right after a file of the project changed took about twice the time and twice the peak memory of the same run a few seconds later (1,743 MB against 893 MB on 3,001 generated files). It is the run a coding agent makes after each edit, and the one CI makes after a checkout.
 - **Origin:** self-found · measuring [bug 1083](./1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md), 2026-12-28
 - **Reported:** 2026-12-28
@@ -46,24 +46,30 @@ The second of the three lines is about twice the first and the third.
 
 ## Root cause
 
-Not read. What is seen: after a change to one file of the project, to its `pyproject.toml` or to the rule file where
-it lies in the project, the second rule of a rule file costs what the first does, and the peak is that of two reads
-held at once; a few seconds later it costs next to nothing. The engine's handle says of what it keeps that a "read is
-handed out again only while it holds, checked once for each rule" (`Held`,
-`native/crates/eess-py-native/src/judge.rs:1639`), and
-[bug 0831](./fixed/0831-eess-py-derives-its-roots-again-for-each-rule-just-after-an-install.md) measured a like cost
-for the roots within 2 s of a change. Whether this is that window, for the read of the files, is for whoever takes it
-to establish.
+Read 2026-12-28 by [spike 1074](../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md), which
+ran the reproduction above as written and counted the engine's work.
+
+- **The time is the kernel's rule for a read that cannot yet be trusted, working as decided.** A read that began less than
+  two seconds after a file it depends on changed never holds (`Fingerprint::holds`, the racily-clean rule), so the next
+  rule reads the whole project again, and each rule after it, until one begins two seconds after the change. Everything
+  is done again for each of them: five rules right after a change read the project five times, parse its files five
+  times and work out its imports five times. It is not "twice": the run ends about two seconds after the change and one
+  read later, whatever its size (14 rules over 200 files: 2.49 s for 0.64 s at rest). A rule file of one rule never asks
+  again, so it does not pay.
+- **The peak is a second thing.** The handle makes the new read before it lets the old one go, so two reads of the
+  project are held at once.
 
 ## Fix
 
-Not designed. Two things to decide once the cause is read: whether a read that cannot yet be trusted has to be made
-again for each rule of one run, and whether the earlier read has to be held while the next is made (the peak). It
-belongs with group A of [plan 1062](../plans/1062-eess-py-after-its-first-release.md).
+Not built: the time is a decision about what a run may trust.
+[Spike 1074](../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md) brings four options back
+(leave it; let the read that does not hold go before the next is made, which gives the peak back and decides nothing; settle
+a young stamp by what the file holds, as git does; one read for one run, which is a risk to accept) and recommends the
+second now and the third as a design.
 
 ## Verification
 
-- [ ] The cause is read and written here.
+- [x] The cause is read and written here ([spike 1074](../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md)).
 - [ ] Red test written first: a run of two rules right after one file changed reads the project once (the handle's count of reads); red today if the cause is as supposed.
 - [ ] The table above again: the peak after a change is the peak at rest.
 
