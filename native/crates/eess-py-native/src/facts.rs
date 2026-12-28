@@ -553,15 +553,13 @@ pub(crate) fn read(
         .facts
         .handlers
         .sort_by_key(|handler| (handler.line, handler.col));
-    let mut facts = collector.facts;
-    facts.shrink();
-    facts
+    collector.facts.shrunk()
 }
 
 impl Facts {
-    /// Gives back what its lists were given beyond what they hold: a list grows by doubling as it is read, and the facts of
+    /// These facts, with what their lists were given beyond what they hold given back: a list grows by doubling as it is read, and the facts of
     /// a text are held for as long as its read is.
-    fn shrink(&mut self) {
+    fn shrunk(mut self) -> Self {
         self.imports.shrink_to_fit();
         self.defs.shrink_to_fit();
         self.type_aliases.shrink_to_fit();
@@ -576,6 +574,7 @@ impl Facts {
         self.imported.shrink_to_fit();
         self.values.shrink_to_fit();
         self.comments.shrink_to_fit();
+        self
     }
 }
 
