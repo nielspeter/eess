@@ -1,4 +1,4 @@
-# Bug 1095: a rule whose builder names no files is not told of a waiver that waives nothing
+# Bug 1105: a rule whose builder names no files is not told of a waiver that waives nothing
 
 ## Status
 

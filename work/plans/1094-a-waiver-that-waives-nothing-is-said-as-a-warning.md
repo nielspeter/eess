@@ -171,7 +171,7 @@ overruled.
    `TerminalBuilder` hands the files of its project in what it already hands the kernel for a terminal (the filter
    context, beside the emptiness fact [ADR-013](../../adr/013-the-kernel-takes-the-fact-not-the-project.md) put there); `terminalRequest` sends them; `GivenWaivers` answers
    `Named` with them and looks each up as [ADR-024](../../adr/024-a-claimed-files-waivers-are-read-from-its-registered-text.md) says (its registered text, never the disk for a claimed path). A
-   request that names none is `HandedNoProject`: [bug 1095](../bugs/1095-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md).
+   request that names none is `HandedNoProject`: [bug 1105](../bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md).
 4. **One finding, made once, in the kernel.** `stale_waiver_violation`, beside `undocumented_violation_in`, the only
    constructor of it. Its message names the three ways ([ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 1), in the host's words: "This waiver waives
    nothing: `<id>` has no finding under it. Either the finding it was written for is gone, or the comment is no longer
@@ -363,7 +363,7 @@ eess-py take a `minor`; each package whose tests or pages change is named.
 - **`.excluding()`.** [Spike 0386](../spikes/0386-strings-that-name-code.md)'s ruling.
 - **A waiver of an id no rule of the run holds.** [Bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)'s first box.
 - **A waiver bound to the identity of what it waived.** A proposal, after [plan 0346](./0346-a-finding-is-identified-by-the-code-it-matched.md).
-- **A rule whose builder names no files.** [Bug 1095](../bugs/1095-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md).
+- **A rule whose builder names no files.** [Bug 1105](../bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md).
 - **A file only the source names whose text cannot be consulted.** Nothing is said until the major ([ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md), what it
   leaves open).
 - **What `.check()` says of a waived finding.** [Bug 0537](../bugs/0537-eess-md-alone-has-no-run-level-services.md).
