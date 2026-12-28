@@ -41,6 +41,6 @@
     "eess"
   ],
   "dependencies": {
-    "@nielspeter/eess": "^1.0.5"
+    "@nielspeter/eess": "^1.0.6"
   }
 }

@@ -1,5 +1,101 @@
 # @nielspeter/eess
 
+## 1.0.6
+
+### Patch Changes
+
+- c396c01: A run lists two configuration findings that a reader can tell apart as two (bugs 0782 and 0621). `eess-ts check` and
+  `checkAll` list a misconfiguration that several rules report once, and took two for one by their file, their rule and their
+  subject alone: two failures of one code-block parser for two reasons, or two links on one line that eess-md cannot read, were
+  one finding, and it said that it was reported twice. Their line, their message and their `Fix:` are compared too. A run that
+  failed on such a finding may list more of them than before; no run that passed fails for it, and one that lists the same
+  finding from many rules lists it once, as it did. The same holds of `eess-mermaid check` and of `dedupeConfigFindings`, which a
+  script gate calls itself.
+- Updated dependencies [ab9a023]
+- Updated dependencies [c396c01]
+- Updated dependencies
+- Updated dependencies [40b0d2f]
+- Updated dependencies [56d5186]
+- Updated dependencies [c305bc9]
+- Updated dependencies [56266d0]
+- Updated dependencies [b919ba3]
+- Updated dependencies [bff7921]
+- Updated dependencies [4483de3]
+- Updated dependencies [8e34589]
+- Updated dependencies [c8e3010]
+- Updated dependencies [18a7215]
+- Updated dependencies [b34cdb0]
+- Updated dependencies [d98506a]
+- Updated dependencies [30d410f]
+- Updated dependencies [a14c0bc]
+- Updated dependencies [fd0b227]
+- Updated dependencies [e79bb50]
+- Updated dependencies [4542619]
+- Updated dependencies [7ce13e6]
+- Updated dependencies [ac8afe8]
+- Updated dependencies [0da464d]
+- Updated dependencies [452af9e]
+- Updated dependencies [7de1c9f]
+- Updated dependencies [2f01867]
+- Updated dependencies [8603c8a]
+- Updated dependencies [52a6e80]
+- Updated dependencies [0ca7493]
+- Updated dependencies [514acf7]
+- Updated dependencies [fa26e6e]
+- Updated dependencies [fb64610]
+- Updated dependencies [452af9e]
+- Updated dependencies [9e6cf33]
+- Updated dependencies [eccae6b]
+- Updated dependencies [2cdfe8a]
+- Updated dependencies [f68fcc9]
+- Updated dependencies [a3b6a91]
+- Updated dependencies [23acd1c]
+- Updated dependencies [4416c78]
+- Updated dependencies [f42ef64]
+- Updated dependencies [090ff67]
+- Updated dependencies [f01eb33]
+- Updated dependencies [a7c9129]
+- Updated dependencies [6808404]
+- Updated dependencies [14f8ea7]
+- Updated dependencies [8aa71a2]
+- Updated dependencies [11af9c9]
+- Updated dependencies [f276b34]
+- Updated dependencies [de6bfcb]
+- Updated dependencies [54ce242]
+- Updated dependencies [3b44154]
+- Updated dependencies [36b28da]
+- Updated dependencies [df5313c]
+- Updated dependencies [694104c]
+- Updated dependencies [96fa095]
+- Updated dependencies [658cc46]
+- Updated dependencies [64b0a8d]
+- Updated dependencies [88e0d3c]
+- Updated dependencies [5f5d69b]
+- Updated dependencies [b241436]
+- Updated dependencies [2ea2e99]
+- Updated dependencies [3ce5f32]
+- Updated dependencies [c001775]
+- Updated dependencies [93faab7]
+- Updated dependencies [eb93a41]
+- Updated dependencies [6e12e44]
+- Updated dependencies [6fc8d47]
+- Updated dependencies [a832a20]
+- Updated dependencies [e4d1324]
+- Updated dependencies [7ef5314]
+- Updated dependencies [48a72bd]
+- Updated dependencies [93329fc]
+- Updated dependencies [aca2448]
+- Updated dependencies [aa4e3d0]
+- Updated dependencies [b34a7d7]
+- Updated dependencies [bc0e810]
+- Updated dependencies [84950b2]
+- Updated dependencies [16476ff]
+- Updated dependencies [ea777c2]
+- Updated dependencies [e0fb738]
+- Updated dependencies [10e91ff]
+- Updated dependencies [3e84fbe]
+  - @nielspeter/eess-binding@1.1.0
+
 ## 1.0.5
 
 ### Patch Changes

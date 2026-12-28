@@ -40,7 +40,7 @@ else. In the making: what a function takes may still change.
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = ["eess>=1.0.5,<2", "eess-gherkin>=1.0.1", "eess-md>=1.0.5"]
+dependencies = ["eess>=1.0.6,<2", "eess-gherkin>=1.0.1", "eess-md>=1.0.6"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Programming Language :: Python :: 3 :: Only",
