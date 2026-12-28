@@ -349,3 +349,60 @@ impl Handler {
         self.name.as_deref() == Some(name) || takes_away(&self.body, name)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The statements of `source`, a module's own.
+    fn body(source: &str) -> Body {
+        let parsed = crate::module(source, crate::PyVersion::Py314).unwrap();
+        of(&parsed.syntax().body, &LineIndex::from_source_text(source))
+    }
+
+    /// The module's names that the one definition of `source` may take away.
+    fn taken(source: &str) -> Vec<String> {
+        let body = body(source);
+        let [statement] = &*body else {
+            panic!("{body:?}")
+        };
+        let Kind::Def { takes_away, .. } = &statement.kind else {
+            panic!("{statement:?}")
+        };
+        takes_away.clone()
+    }
+
+    /// Under a function or a class, a `del` or an `except … as` takes a name of the module away only where that scope says
+    /// the name is `global`: else the name is the scope's own. A scope under it says so for itself.
+    #[test]
+    fn a_definition_takes_away_only_the_names_its_scope_says_are_global() {
+        let deletes = "def f():\n    global a\n    del a, b\n";
+        assert_eq!(taken(deletes), ["a"]);
+        assert_eq!(taken("def f():\n    del a\n"), [""; 0]);
+        let catches = "def f():\n    global a\n    try:\n        pass\n    except E as a:\n        pass\n    except E as b:\n        pass\n";
+        assert_eq!(taken(catches), ["a"]);
+        let its_own = "def f():\n    try:\n        pass\n    except E as a:\n        pass\n";
+        assert_eq!(taken(its_own), [""; 0]);
+        // A class says it as a function does, and what is under a scope says it for itself.
+        assert_eq!(taken("class C:\n    global a\n    del a\n"), ["a"]);
+        let inner = "def f():\n    global a\n    def g():\n        del a\n        global b\n        del b\n";
+        assert_eq!(taken(inner), ["b"]);
+    }
+
+    /// A class is a definition by its name, and its body is no statement of the module's: what it binds is the class's,
+    /// and what it deletes is its own but where it says `global`.
+    #[test]
+    fn a_classs_body_is_not_the_modules() {
+        let body = body("class C:\n    x = 1\n    del y\n");
+        let [statement] = &*body else {
+            panic!("{body:?}")
+        };
+        let class = Kind::Def {
+            name: "C".to_owned(),
+            takes_away: Vec::new(),
+        };
+        assert_eq!(statement.kind, class);
+        assert!(!statement.takes_away("y"));
+        assert_eq!((statement.first, statement.last), (1, 3));
+    }
+}

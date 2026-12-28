@@ -260,10 +260,12 @@ type EveryWay = (PathBuf, String, bindings::Asked);
 ///   made from the project's files and the read alone, whichever rule asks first.
 /// - `places`, `read`, `others_read`, `always`, `every_way` and `ours` are kept by everything their answer reads (a path, a path
 ///   and a name, with a line and the module's imports of itself, a first name), each made whole by a function of the project, the read and the run's resolver.
-/// - `readings` is kept by the file and the whole import. It is worked out by modules that hold nothing of a rule
-///   ([`Modules::of_no_rule`]): the one thing of [`Modules`] that is a rule's, what it says the standard library's modules
-///   hold, is empty there, so no reading can have read it. The run's folder and the other runs are what the runs were made
-///   from, and the words are the host's, for which alone runs are kept.
+/// - `readings` is kept by the file and the whole import. Two things here are a rule's. What the rule says the standard
+///   library's modules hold is a field of [`Modules`], and a reading is worked out by modules where it is empty
+///   ([`Modules::of_no_rule`]), so no reading can have read it. `by_name` (below) is reached through the memo, which those
+///   modules share: no reading asks it, which the test of the kept readings holds (`by_name` is unset after them), and
+///   nothing in the type. The run's folder and the other runs are what the runs were made from, and the words are the
+///   host's, for which alone runs are kept.
 /// - `settled` is kept by the names a rule asks for, those it declares missing and the first part asked of: the
 ///   rule's question is its key, so another rule's is another entry.
 /// - `names` holds the nodes of the project's names and what each is under each order, whatever a rule asks for;
@@ -969,7 +971,8 @@ impl<'p> Modules<'p> {
         })
     }
 
-    /// These modules with nothing of a rule in them: what the run keeps for every rule is worked out by these.
+    /// These modules with nothing of what a rule says the standard library's modules hold: what the run keeps for every rule
+    /// is worked out by these. They share the memo, and with it the rule's `by_name`, which no reading asks ([`Memo`]).
     fn of_no_rule(&self) -> Modules<'p> {
         Modules {
             project: self.project,
@@ -2178,6 +2181,9 @@ mod tests {
             // What is kept is weighed with the run, which the read's bound counts.
             assert!(modules.weight() >= weighed + KEPT_READING);
             let again = modules.readings(file, &facts.imports[1]);
+            // Nor has working one out asked for the functions that import by name, which are the rule's own and are
+            // reached through the memo these modules share.
+            assert!(modules.memo.by_name.get().is_none());
             assert!(Arc::ptr_eq(&first, &again), "the reading kept is handed on");
             // Another import of the file is another reading.
             let other = modules.readings(file, &facts.imports[0]);
