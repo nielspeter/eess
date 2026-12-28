@@ -647,6 +647,26 @@ def test_an_empty_list_is_a_row_that_is_as_it_should_be_and_a_list_or_a_tuple_of
     assert [each.message for each in graded(1, 2, lambda row: ("one", "two") if row.row_index == 1 else []).violations()] == ["one", "two"]
 
 
+def test_a_row_function_that_raises_at_one_row_among_many_refuses_the_rule_whole() -> None:
+    asked: list[tuple[str, int]] = []
+
+    def row(one: MdRow) -> list[str]:
+        asked.append((one.doc.rel_path, one.row_index))
+        if asked[-1] == ("notes/002.md", 1):
+            raise ValueError("no grade here")
+        return faults(one)
+
+    rule = graded(3, 2, row)
+    for judge in (rule.check, rule.warn, rule.violations):
+        asked.clear()
+        # Not a finding of the rows that were judged, nor a pass of the rest: the rule is refused, by the function's name.
+        with pytest.raises(ArchConfigError, match=r"the function \(`row`\) raised ValueError: no grade here .*so the rule judged nothing") as refused:
+            judge()
+        assert refused.value.reason == "author-function-raised"
+        # The four rows up to it were asked, and none after it.
+        assert asked == [("notes/001.md", 0), ("notes/001.md", 1), ("notes/002.md", 0), ("notes/002.md", 1)]
+
+
 # ---- an anchor rule's `ids` and a field's `split` that answer no list of texts (bug 1122) -------------------------------------------
 
 
