@@ -198,12 +198,17 @@ modules(p)
   .check()
 ```
 
-A glob that is written like a folder that exists, and does not match it, fails its rule and
-names the folder and what to write: in a selector (`resideInFolder`) as a glob that can never
-match, and in an import condition (`notImportFrom`, `notImportFromWithOptions`,
-`onlyImportFrom`, `onlyHaveTypeImportsFrom`, `dependOn`, `onlyBeImportedVia`) as a condition
-that cannot fail. A glob over a folder that is not there is left alone: "nothing imports
-`src/legacy/**`" stays sayable after the folder is deleted.
+A glob that is written like a folder that exists, and does not match it, fails its rule, and the
+finding names the folder and what to write. This holds for a selector that matches nothing
+(`resideInFolder`), for an import condition (`notImportFrom`, `notImportFromWithOptions`,
+`onlyImportFrom`, `onlyHaveTypeImportsFrom`, `dependOn`, `onlyBeImportedVia`) and for the import
+predicates (`importFrom`, `notImportFrom`). A glob over a folder that is not there is left alone:
+"nothing imports `src/legacy/**`" stays sayable after the folder is deleted. If you mean the
+pattern although a folder of that very name exists, write one glob for each path it stands for:
+`'src/a/**', 'src/b/**'` for `'src/{a,b}/**'`.
+
+What is compared is the path of a file, not the name an import is written with. A glob over an
+alias, `'@/app/(staff)/**'`, is not checked: escape the name there too, or write the path.
 
 Two names need no escaping, because the pattern happens to match them: `[slug]` and `@slot`.
 `'src/app/[slug]/**'` is also a character class, so it matches `src/app/s/…` too; escape it
