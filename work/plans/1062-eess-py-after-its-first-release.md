@@ -39,6 +39,9 @@ time and the memory of eess-py's rules go, on pydantic, on Django and on the lar
 corpus (6,564 Python files: 11.4 s of user time and a peak of 1,733 MB for one rule of `functions`).
 Every figure is the share a thing has today, the most its cure removes, not a prototype's result.
 
+**Split 2026-12-28:** the three rows are built by [plan 1067](./1067-eess-py-does-its-work-once.md), one pull
+request each; their state is kept there.
+
 | task        | what                                                                                                                                                                                                                                                             | why it waited                           | needs first                                                                               | proves                                                                                                                                                                  |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 121, first  | each text is parsed again for the names asked of it: [bug 0896](../bugs/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md) (5,114 parses beyond the facts' 2,922 on Django, at most 3.2 s of the 6.0 s that the first rule about imports judges for) | performance, and no verdict moves by it | nothing: the branch of the `*` imports, which holds `bindings.rs` and `modules.rs`, is in | the bug's verification, measured against the spike's figures                                                                                                            |
@@ -216,7 +219,7 @@ for each branch that decides something; what Python does is decided by running P
 
 ## Progress
 
-- [ ] A. Task 121: its two bugs and the facts' vectors, each measured.
+- [ ] A. Task 121: its two bugs and the facts' vectors, each measured: [plan 1067](./1067-eess-py-does-its-work-once.md).
 - [ ] B. Task 107's pull requests 3 and 4, and the second half of task 100.
 - [ ] C. Tasks 104, 109, 59, 106 and 110, after the owner's word on `node`.
 - [ ] D. Tasks 99, 45 and 102.
