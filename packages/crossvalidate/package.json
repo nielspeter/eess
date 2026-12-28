@@ -63,12 +63,12 @@
     "markdown"
   ],
   "dependencies": {
-    "@nielspeter/eess": "^1.0.5"
+    "@nielspeter/eess": "^1.0.6"
   },
   "peerDependencies": {
-    "@nielspeter/eess-ts": ">=1.0.6",
+    "@nielspeter/eess-ts": ">=1.0.7",
     "@nielspeter/eess-mermaid": ">=1.0.2",
-    "@nielspeter/eess-md": ">=1.0.5",
+    "@nielspeter/eess-md": ">=1.0.6",
     "@nielspeter/eess-gherkin": ">=1.0.1"
   },
   "peerDependenciesMeta": {

@@ -1,5 +1,64 @@
 # @nielspeter/eess-binding
 
+## 1.1.0
+
+### Minor Changes
+
+- a7c9129: eess-binding gains eess-py's whole engine: the native Python dialect (plan 0686), which judges the
+  rules eess-py's builders write: `facts`, `resolve` and `rule` under the `eess-py` dialect, and the
+  kernel's new `derived` operation, which judges whether what a host derived from the disk itself still
+  holds from the stamps the host took, by the kernel's rule for a read (bugs 0797 and 0832). The
+  binding's earlier changesets on this branch declared none; this minor carries the binding's release
+  for all of it. eess-py pins the binding's version exactly, so it needs a binding that reads these. eess-py's roots and runs
+  are held to the disk as the engine's own read is, by the stamps of the paths they were derived from, and derived again
+  where one changed (bugs 0831 and 0832); the interpreter's environment is read again for each rule, but once in a run of
+  `eess check`.
+- 7ef5314: The native library carries eess-py, the Python dialect's engine (plan 0686, tasks 22 and 23): two
+  requests over the seam, `facts` (each file's facts, read as the environment's Python reads it) and
+  `resolve` (each import resolved as importlib's finders would, over the environment and roots the
+  host hands over, running nothing). The library grows by Ruff's parser, vendored: on linux-x64, built as published, from
+  18,488,264 to 20,164,680 bytes (+9.1 %; compressed, 7.7 MB to 8.5 MB). eess's own test of
+  the binding judges both.
+
+  A third request, `rule` (plan 0686, task 30; spike 0695), takes an eess-py rule as the family's
+  recorded rules arrive: the chain its builder writes, with the environment and roots beside it. It judges
+  `functions()` with `haveTypeHints` (and its three options) and `notHaveTypeHints`, and `modules()` with
+  `notImport` and `onlyImport` over `files()`, `modulesNamed()`, `stdlib()` and `thirdParty()`, both with
+  their filters, and `variables()` with its filters alone; a glob or a target that names nothing is a
+  finding that says why, what a rule cannot judge (a file that does not parse, an import that resolves to
+  nothing, or to another file under another order of the roots) is one that nothing suppresses, `select` hands back what a rule's filters hold of, and every other subject and step is refused by name until it is judged. Each definition's
+  facts name its decorators and the line it starts on. The kernel gains the reader of the steps
+  every builder shares, and a walk that reports the folders it does not enter; no other dialect's
+  answer changes.
+
+### Patch Changes
+
+- c396c01: A run lists two configuration findings that a reader can tell apart as two (bugs 0782 and 0621). `eess-ts check` and
+  `checkAll` list a misconfiguration that several rules report once, and took two for one by their file, their rule and their
+  subject alone: two failures of one code-block parser for two reasons, or two links on one line that eess-md cannot read, were
+  one finding, and it said that it was reported twice. Their line, their message and their `Fix:` are compared too. A run that
+  failed on such a finding may list more of them than before; no run that passed fails for it, and one that lists the same
+  finding from many rules lists it once, as it did. The same holds of `eess-mermaid check` and of `dedupeConfigFindings`, which a
+  script gate calls itself.
+- a14c0bc: A baseline for rules written in Python (plan 1063), in the engine. The `eess` run reads the baseline file
+  its `filters` name and says on its summary line how many findings it held back, and a run `eess-baseline`
+  writes one. Such a file says `"identity": "file-and-count"`: a finding is known by its rule, its file and its
+  text, as many times as the file holds it, because eess-py names an element by its text (`# type: ignore`) and
+  the rule and the text alone would be one identity for every such comment of a project. What a baseline says
+  of itself names the command of the host that wrote the rules.
+
+  For eess-ts one thing is new: `withBaseline()` of a file that `eess baseline` wrote throws, naming the file and
+  what to write, where it would have read it as its own and matched nothing or by accident. eess-ts's own
+  baseline files, their identity and every sentence it says are what they were.
+
+- 694104c: A pattern the engine cannot read is refused by its text and by the step it was given to, in every
+  dialect (bugs 0865 and 0866): `haveNameMatching(): pattern /(?P<x>Foo)/ is not read by the native engine:
+Invalid group modifier`, where eess-ts said only the last three words and eess-md that the pattern was
+  "neither text nor a pattern". A flag ECMAScript lacks, one written twice, and `u` with `v` are refused as
+  JavaScript's own `RegExp` refuses them, where they were passed over; a rule written in TypeScript cannot
+  hold one, so no rule's verdict changes. eess-py's `.excluding()` takes `pattern(text, flags)` (plan 0686,
+  task 112).
+
 ## 1.0.5
 
 ### Patch Changes

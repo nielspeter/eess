@@ -1,5 +1,35 @@
 # @nielspeter/eess-md
 
+## 1.0.6
+
+### Patch Changes
+
+- c396c01: A run lists two configuration findings that a reader can tell apart as two (bugs 0782 and 0621). `eess-ts check` and
+  `checkAll` list a misconfiguration that several rules report once, and took two for one by their file, their rule and their
+  subject alone: two failures of one code-block parser for two reasons, or two links on one line that eess-md cannot read, were
+  one finding, and it said that it was reported twice. Their line, their message and their `Fix:` are compared too. A run that
+  failed on such a finding may list more of them than before; no run that passed fails for it, and one that lists the same
+  finding from many rules lists it once, as it did. The same holds of `eess-mermaid check` and of `dedupeConfigFindings`, which a
+  script gate calls itself.
+- Updated dependencies [c396c01]
+- Updated dependencies
+- Updated dependencies [3a7b2d3]
+- Updated dependencies [328421c]
+- Updated dependencies [8603c8a]
+- Updated dependencies [52a6e80]
+- Updated dependencies [9c9d177]
+- Updated dependencies [0ca7493]
+- Updated dependencies [a3b6a91]
+- Updated dependencies [f42ef64]
+- Updated dependencies [bb82294]
+- Updated dependencies [14f8ea7]
+- Updated dependencies [18aaaa8]
+- Updated dependencies [88e0d3c]
+- Updated dependencies [5f5d69b]
+- Updated dependencies [7ef5314]
+- Updated dependencies [c7481d0]
+  - @nielspeter/eess@1.0.6
+
 ## 1.0.5
 
 ### Patch Changes

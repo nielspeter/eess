@@ -14,7 +14,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = ["eess>=1.0.5,<2"]
+dependencies = ["eess>=1.0.6,<2"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Programming Language :: Python :: 3 :: Only",
