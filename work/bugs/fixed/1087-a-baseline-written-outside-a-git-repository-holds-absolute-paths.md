@@ -131,8 +131,7 @@ What was decided, and why:
 - **A file is read as the file it names before it is tested, written and hashed** (`from_root`,
   `native/crates/eess-kernel-native/src/baseline.rs:113`): `tools/../app/m.py` under the root `tools` is `app/m.py`
   beside it and refused, and a path that still climbs (`../app/m.py`) is refused as one from the disk's root is. "Never
-  `..`" is the kernel's promise, and does not rest on what a host sends (eess-py's `project()` resolves its folder, so
-  no such file came from it, and no hash of a 1.0.0 baseline moves).
+  `..`" is the kernel's promise, and does not rest on what a host sends (eess-py's `project()` resolves its folder, so no such file came from it). A file spelled with `./`, a doubled `/` or a trailing one is one text with its plain spelling too. A file spelled plainly is hashed as it was: the kernel's test holds the hash and the subject that eess-py 1.0.0 as released wrote for one finding (`6230eaf552e90c06`, `cceb08ba8c7cecd7`, read from the file it wrote), and a change to the hash's text is red there.
 - **eess-ts's root and file do not move.** `discoverIdentityRoot` reads no file of Python's, and a baseline that knows
   a finding by its rule and text alone writes each file as it always did. Its recorded cases are unchanged.
 

@@ -113,20 +113,25 @@ def test_help_of_a_command_is_printed_by_the_command_itself(tmp_path: pathlib.Pa
         assert ran.returncode == 0 and ran.stderr == "" and ran.stdout == _cli.usage(command) + "\n", ran.stdout + ran.stderr
 
 
-def test_the_usage_says_every_option_the_parser_takes_and_no_other() -> None:
-    """The usage is true to the parser: each option a command reads (`OPTIONS`) has its line in that command's help and in the
-    whole usage, and stands in the command's first line; a line names no option the command does not read. An option added to
-    the parser without its line fails here."""
+def test_the_usage_says_every_option_the_parser_takes_and_no_other(capsys: pytest.CaptureFixture[str]) -> None:
+    """The usage is true to the parser. The help is written from the table the parser's options are read from (`COMMANDS`), so
+    this holds what that leaves open: each option of the table is one the command's parser takes (given with no value it is
+    told that it takes one, and is not unknown), and no other command's is; it has its one line in the command's help and in
+    the whole usage, and stands in the command's first line; and a command's help names no option of another's."""
     every = {option for options in _cli.OPTIONS.values() for option in options}
     for command, options in _cli.OPTIONS.items():
         own = _cli.usage(command)
         lines = own.splitlines()
         assert lines[0].startswith(f"Usage: eess {command} "), own
         for option in options:
+            assert _cli.main([command, "rules.py", option]) == 1
+            assert capsys.readouterr().err == f"Error: {option} takes a value. Use --help for usage.\n", (command, option)
             assert f"[{option} " in lines[0], (command, option, lines[0])
             assert sum(line.startswith(f"  {option} ") for line in lines) == 1, (command, option, own)
             assert sum(line.startswith(f"  {option} ") for line in _cli.USAGE.splitlines()) == 1, (command, option)
         for option in every - set(options):
+            assert _cli.main([command, "rules.py", option, "x"]) == 1
+            assert capsys.readouterr().err == f'Error: Unknown option "{option}". Use --help for usage.\n', (command, option)
             assert not any(line.startswith(f"  {option} ") for line in lines) and option not in lines[0], (command, option, own)
         assert "  -h, --help" in own, own
         # Each command is in the whole usage by its first line.

@@ -2758,6 +2758,31 @@ mod tests {
             counted.subject(&around[0], &format!("{bare}/tools")),
             counted.subject(&plain, &format!("{bare}/tools"))
         );
+        // What eess-py 1.0.0 as released wrote for this finding (`eess baseline` of a project with
+        // `lending/loans.py`, read from the file it wrote): a file spelled plainly is hashed and
+        // known as it was, wherever the project lies, so no baseline of 1.0.0's moves.
+        let released = |root: &str| {
+            Violation {
+            rule: "references that reside in 'lending/**' and do not reside in 'lending/desk.py' should not read 'os.environ', 'os.getenv'".to_string(),
+            element: "os.getenv".to_string(),
+            file: format!("{root}/lending/loans.py"),
+            line: 3,
+            message: "`os.getenv` is used here, which the rule forbids".to_string(),
+            ..Violation::default()
+        }
+        };
+        for root in ["/p", "/home/a/one", bare.as_str()] {
+            assert_eq!(
+                counted.hash(&released(root), root),
+                "6230eaf552e90c06",
+                "{root}"
+            );
+            assert_eq!(
+                counted.subject(&released(root), root),
+                "cceb08ba8c7cecd7",
+                "{root}"
+            );
+        }
         // A file named from nowhere that climbs is no file of the root's either.
         let relative = [finding("../app/m.py")];
         assert!(generate_baseline_as(&session, &relative, "tools/b.json", None, counted).is_err());

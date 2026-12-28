@@ -44,8 +44,9 @@ them. `eess-ts` reads `--help` and `-h` wherever they stand (`packages/ts/src/cl
 
 `--help` and `-h` are read wherever they stand on the line, before anything else is asked of it
 (`packages/core/python/src/eess/_cli.py:119`): after a command they print that command's help, else the whole usage,
-and exit 0. No rule file is loaded. An option that takes a value does not take `--help` for it
-(`eess baseline --output --help` prints the help), as `eess-ts` has it.
+and exit 0. No rule file is loaded. An option that takes a value does not take `--help` or `-h` for it:
+`eess baseline --output -h` and `eess check --baseline --help` print the help, where 1.0.0 took `-h` for the file's
+name and wrote a baseline called `-h`. `eess-ts` has it so, and a file of that name is still given as `--output=-h`.
 
 The usage is written from the table the parser reads (`COMMANDS`, `packages/core/python/src/eess/_cli.py:53`): each
 option has the value it takes and the line that says it there, and `OPTIONS` is that table's names. The whole usage

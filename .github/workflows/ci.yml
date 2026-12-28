@@ -457,9 +457,9 @@ jobs:
       # Dogfood: eess-py judges its own package by the repository's rule file in Python (plan 0686, task 62).
       - name: eess check arch_rules.py
         run: '"$RUNNER_TEMP/venv/bin/eess" check arch_rules.py'
-      # Bug 1091: GitHub's pages do not say what an annotation's `file` is read from, so it is shown here: a
-      # project two folders down, and the notice this writes must be listed with `native/ci/annotated/lending/loans.py`
-      # on the run's page. The step fails where the command names the file another way.
+      # Bug 1091: a project two folders down, whose annotation must name its file from the repository
+      # (`native/ci/annotated/lending/loans.py`). The step fails where the command names the file another way; what
+      # GitHub attached such an annotation to is in the bug's record.
       - name: An annotation of a run in a subfolder names its file from the repository
         run: '"$RUNNER_TEMP/venv/bin/python" native/ci/annotation.py'
       - name: The same eight on 3.15

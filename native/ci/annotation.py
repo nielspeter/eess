@@ -7,9 +7,8 @@ and does not say what its `file` is read from; its page of variables says `GITHU
 repository when using the" checkout action. So that `file` is read from the repository's folder is inferred, and this shows it
 where it can be seen: `eess check --format github` is run in `native/ci/annotated`, a project two folders down, whose one
 finding is at `lending/loans.py`, line 3. In a GitHub Actions run the annotation must name the file from the workspace
-(`native/ci/annotated/lending/loans.py`), and this fails where it does not. It is then written to the job's log as a notice
-and not as the error the run made of it, so that the job shows where it landed and no pull request carries an error: on the
-run's page it is listed with that file's name, and a pull request that changes the file shows it on line 3.
+(`native/ci/annotated/lending/loans.py`), and this fails where it does not. The annotation itself is not written to the job's
+log: the pull request that added this step wrote it once, as a notice, and what GitHub attached it to is in bug 1091's record.
 
 Outside such a run (`GITHUB_WORKSPACE` not set) the file is named from the working folder, as it always was, and that is held
 too. Run by the Python of an environment that holds eess-py. Standard library only."""
@@ -38,8 +37,6 @@ def main() -> int:
     if not lines[0].startswith(expected):
         print(f"annotation: the annotation was to begin `{expected}`, and is:\n{lines[0]}", file=sys.stderr)
         return 1
-    # Shown as a notice: the path is the command's own, and only the first word is another.
-    print(lines[0].replace("::error ", "::notice ", 1))
     where = f"the workspace {workspace}" if held else "the working folder (no workspace holds it)"
     print(f"✓ annotation: 1 annotation of 1 finding, its file named from {where}: {file}, line 3")
     return 0

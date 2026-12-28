@@ -1148,6 +1148,48 @@ mod tests {
             "{}",
             end(&new, 1, baseline, true).1
         );
+        // Every rule's findings taken, and one finding left that is no rule's (the baseline's of
+        // itself, which no filter takes): no rule is failing, and the run fails on that one.
+        let own = |list: Vec<Violation>| {
+            let said = Violation {
+                bypass_filters: true,
+                ..of("eess-ts: baseline", "/baseline.json")
+            };
+            let kept = list.into_iter().filter(|v| !v.file.starts_with("/known"));
+            Ok(std::iter::once(said).chain(kept).collect())
+        };
+        let mut session = Session::new("/r");
+        let mut check = plain(OutputFormat::Terminal);
+        let receipts = old.iter().cloned();
+        let receipts = receipts.map(|found| CollectResult::new(found, Evidence::examined(1)));
+        check.rule_file(&mut session, "rules.ts", receipts.collect());
+        let filters = RunFilters {
+            known: Some(&own as &KnownFilter),
+            changed: None,
+        };
+        let ending = Ending::Command(Summary {
+            tool: "eess-ts",
+            rules: 2,
+            files: 1,
+            failed_rules: check.failed_rules,
+            rule_spans: &check.rule_spans,
+            elapsed_ms: 5,
+            says_held_back: false,
+        });
+        let format = OutputFormat::Terminal;
+        let done = finish_run(
+            &mut session,
+            check.collected,
+            format,
+            &filters,
+            &ending,
+            None,
+        );
+        assert_eq!(done.errors, 1);
+        assert_eq!(
+            summary_line(&session.stderr),
+            "✗ eess-ts — 2 rules across 1 file · 0 of 2 rules failing · 1 violation (5ms)"
+        );
         // The diff's filter takes a rule's findings whole too, alone and after the baseline's.
         let unchanged = three(vec![of("c", "/old/c.py"), of("c", "/new.py")]);
         assert!(

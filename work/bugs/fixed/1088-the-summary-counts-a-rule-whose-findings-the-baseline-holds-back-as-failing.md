@@ -92,6 +92,13 @@ What the line reads for:
 | some held back, and one new    | `✗ eess — 3 rules across 1 file · 1 of 3 rules failing · 1 violation · 2 held back by the baseline` |
 | the last, by `eess-ts check`   | `✗ eess-ts — 3 rules across 1 file · 1 of 3 rules failing · 1 violation`                            |
 
+One line more, and what it means: `✗ eess-ts — 2 rules across 1 file · 0 of 2 rules failing · 1 violation`. The mark and
+the exit code are of the errors left, and the one left is no rule's: the run's own finding, which no filter takes (a
+baseline's of itself). It is met where a baseline or `--changed` takes every finding of every rule and such a finding
+stands beside them. The words are kept: "0 of 2 rules failing" is true of the rules, "1 violation" is true of the
+run, and the finding printed above the line says whose it is. A line that counted the run's own finding as a rule
+would say a rule fails that has nothing left. Pinned by the kernel's test below.
+
 Decided, and why:
 
 - **Counted again only where a filter ran.** With no baseline and no `--changed` the count is the one it was, by

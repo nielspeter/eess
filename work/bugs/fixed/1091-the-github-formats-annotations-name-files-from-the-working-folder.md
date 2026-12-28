@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-28, on the branch `fix-what-a-run-says`. Reproduced first on eess-py 1.0.0 as released (`eess` 1.0.6, from PyPI, Python 3.13), on the invented project below; the test through `python -m eess` red on that release, green on a wheel of the branch. What GitHub reads an annotation's file from is inferred, not documented (Fix), and this repository's own CI shows it on each run (Verification).
+- **State:** Fixed — 2026-12-28, on the branch `fix-what-a-run-says`. Reproduced first on eess-py 1.0.0 as released (`eess` 1.0.6, from PyPI, Python 3.13), on the invented project below; the test through `python -m eess` red on that release, green on a wheel of the branch. What GitHub reads an annotation's file from is inferred, not documented (Fix); what it attached this pull request's own annotation to is still owed (Verification).
 - **Severity:** Low. No verdict moves: the run exits 1 and the finding is in the log. The annotation, which is what the format is for, names a file the repository does not have, so nothing is shown on the pull request's diff.
 - **Origin:** inbound · the adoption of eess-py 1.0.0 in a second Python adopter's project, 2026-12-28, whose Python lies in a subfolder of its repository; verified here on an invented project
 - **Reported:** 2026-12-28 · **Fixed:** 2026-12-28
@@ -72,8 +72,7 @@ engine reads holds to the sources.
   `GITHUB_WORKSPACE` beside "relative" is about another thing (the file of workflow artifacts).
 
 So that `file` is a path from the repository's folder is inferred: an annotation is on "a particular file in your
-repository", and the adopter's, named from a subfolder, was shown on none. The inference is held where it can be
-seen, in this repository's own CI (Verification).
+repository", and the adopter's, named from a subfolder, was shown on none. What GitHub attached an annotation of this repository's own CI to settles it (Verification).
 
 Decided, and why:
 
@@ -92,8 +91,13 @@ Decided, and why:
 check`, and a terminal's `.warn()` in a host's own run.
 
 What an adopter with a project in a subfolder does: runs the command from the project's folder, as the README says;
-nothing else. One whose checkout is not at `GITHUB_WORKSPACE` (`actions/checkout` given a `path`) gets paths from the
-workspace, which begin with that `path`: not met, and said here.
+nothing else. Two limits, neither met, said here:
+
+- A checkout that is not at `GITHUB_WORKSPACE` (`actions/checkout` given a `path`) gets paths from the workspace,
+  which begin with that `path`.
+- On a Windows runner the workspace is a path of a drive (`D:\a\…`) and not one from `/`, so it is not taken, and the
+  annotation's path is from the working folder, as before. The engine has no library for Windows (the README's "Run
+  the job on Linux … or on macOS"), so no run of eess's there writes an annotation today.
 
 ## Verification
 
@@ -101,6 +105,6 @@ workspace, which begin with that `path`: not met, and said here.
 - [x] Run outside GitHub (`GITHUB_WORKSPACE` not set), the path is as today (the same test; the kernel's `an_annotation_names_its_file_from_the_repository_s_folder`; every recorded case, unchanged).
 - [x] `eess-ts check --format github` is run for the same and says the same: the seam's `a_github_annotation_names_its_file_from_the_workspace_for_either_command` runs both commands' ends before and after, and `packages/ts/tests/cli/what-a-run-says.test.ts` runs `eess-ts check` through `runCheck`: on the library of before the change the file was named `src/service.ts` whatever the workspace, and on the branch's it is named from the workspace that holds it. Each of its tests sets or unsets `GITHUB_WORKSPACE` itself.
 - [x] The README says, beside `--format github`, where the annotations' paths are read from (`packages/py/README.md:125`; `docs/cli.md` for eess-ts).
-- [x] Shown on GitHub: the step "An annotation of a run in a subfolder names its file from the repository" of the job that runs eess-py's tests (`native/ci/annotation.py`, over the project in `native/ci/annotated`) fails where the annotation does not begin `::error file=native/ci/annotated/lending/loans.py,line=3,`, and writes it as a notice, which the run's page lists with that file and a pull request that changes the file shows on its line 3. It was not seen on GitHub from this branch before the pull request: the first run of it is the proof.
+- [ ] validation-owed — Shown on GitHub: what GitHub attached the annotation to. The pull request that added the step "An annotation of a run in a subfolder names its file from the repository" (job `py-tests`, `native/ci/annotation.py`, over the project in `native/ci/annotated`) wrote the annotation once, as a notice, at 99f48644; what GitHub's own record of that run says it is attached to (the path and the line, with the run's address) is written here when it is read back. Until then the fix rests on the inference above. The step stays and fails where the annotation does not begin `::error file=native/ci/annotated/lending/loans.py,line=3,`; it no longer writes the notice.
 
 Deferred: none
