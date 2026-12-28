@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-// `api-contract.rules.ts` is run here as its reader runs it: `eess-ts check`, in the site's folder.
+// `api-contract.rules.ts` is run here as its reader runs it: `npx @nielspeter/eess-ts check`, in the
+// site's folder.
 // `fixtures/api-contract/` is an invented shop that keeps to its contract. Each red below is that
 // shop with one change, written out in its test and made in a copy.
 const rules = fileURLToPath(new URL('./api-contract.rules.ts', import.meta.url))
@@ -38,7 +39,7 @@ function check(cwd: string): Promise<{ exit: number; findings: Finding[]; stderr
   return new Promise((resolve, reject) => {
     const args = [cli, 'check', rules, '--format', 'json']
     execFile(process.execPath, args, { cwd }, (error, stdout, stderr) => {
-      if (stdout === '') return reject(new Error(`eess-ts check wrote no report: ${stderr}`))
+      if (stdout === '') return reject(new Error(`the check wrote no report: ${stderr}`))
       const { violations }: { violations: Finding[] } = JSON.parse(stdout)
       resolve({ exit: error === null ? 0 : Number(error.code), findings: violations, stderr })
     })
@@ -96,6 +97,57 @@ describe('a site held to its API contract', { timeout: 60_000 }, () => {
       expect(exit).toBe(1)
     },
   )
+
+  it.concurrent('red: each use of the client that is not `api.get(…)`', async () => {
+    // Every one asks for what the contract does not list, in a form the first rule does not see.
+    const uses = [
+      `import { api as shopApi } from './client'`,
+      `export { api as other } from './client'`,
+      `const { get } = api`,
+      `const client = api`,
+      `const { api: loaded } = await import('./client')`,
+      `export const call = (method: 'get', path: string) => api[method](path)`,
+      `export const quoted = () => api['get']('/returns')`,
+      `export const inside = () => lib.api.get('/returns')`,
+      `export class Orders { returns() { return this.api.get('/returns') } }`,
+      `export const sure = () => api!.get('/returns')`,
+      `export const wrapped = () => (api).get('/returns')`,
+      `export const each = ['/returns'].map(api.get)`,
+      `export const late = () => api.get.call(null, '/returns')`,
+      `export const handed = { api }`,
+    ]
+    // The same name, kept: the first rule reads these calls.
+    const fine = [
+      `/** @param api {@link api} */`,
+      `export const given = (api: Client) => api?.get('/orders')`,
+      `export const lazy = async () => { const { api } = await import('./client'); return api.get('/orders') }`,
+      `export { api } from './client'`,
+    ]
+    const { exit, findings } = await check(
+      shopWith({ 'src/uses.ts': [`import { api } from './client'`, ...uses, ...fine].join('\n') }),
+    )
+    expect(findings.map((f) => `${f.ruleId} | ${basename(f.file)}:${f.line}`)).toEqual(
+      uses.map((_, i) => `shop/the-client-is-called-by-its-name | uses.ts:${i + 2}`),
+    )
+    expect(exit).toBe(1)
+  })
+
+  // The guide names these as limits. If one turns red, take it out of the guide's list.
+  it.concurrent('green, though wrong: what neither rule sees', async () => {
+    const { exit, findings } = await check(
+      shopWith({
+        'src/unseen.ts': [
+          `import { api } from './client'`,
+          `import { serverApi, useClient } from './other'`,
+          `export const second = () => serverApi.get('/returns')`,
+          `export const made = () => useClient().get('/returns')`,
+          `export const word = (tab: string) => api.get(\`/orders/\${tab}\`)`,
+        ].join('\n'),
+      }),
+    )
+    expect(findings).toEqual([])
+    expect(exit).toBe(0)
+  })
 
   it.concurrent('red: an operation without a call', async () => {
     const contract = readFileSync(join(shop, 'openapi.json'), 'utf8')

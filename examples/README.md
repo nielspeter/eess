@@ -54,13 +54,14 @@ than `examples/tsconfig.json`'s typecheck, not the absence of one.
 
 ## A site held to its backend's API contract — executed
 
-A rule file to copy, with the test that runs it as you would: `eess-ts check`, in the site's folder.
+A rule file to copy, with the test that runs it as you would: `npx @nielspeter/eess-ts check`, in the
+site's folder.
 
-| File                                               | What it is                                                                                                                                                                                                                              |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [api-contract.rules.ts](./api-contract.rules.ts)   | The rule: the site calls only operations its `openapi.json` lists, and a path that cannot be read is a finding. A second rule, an option, says that every operation has a call                                                          |
-| [api-contract.test.ts](./api-contract.test.ts)     | Green on the shop as it is. Each red is the shop with one change: a path or a method that is not in the contract, a path that cannot be read, a contract that is missing, empty or without operations, a site in which no call is found |
-| [fixtures/api-contract/](./fixtures/api-contract/) | The invented shop: its contract, its client object and five calls                                                                                                                                                                       |
+| File                                               | What it is                                                                                                                                                                                                                                                                                                   |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [api-contract.rules.ts](./api-contract.rules.ts)   | The site calls only operations its `openapi.json` lists, and a path that cannot be read is a finding. A second rule finds each use of the client the first cannot see. A third, an option, says that every operation has a call                                                                              |
+| [api-contract.test.ts](./api-contract.test.ts)     | Green on the shop as it is. Each red is the shop with one change: a path or a method that is not in the contract, a path that cannot be read, the client used in fourteen other forms, a contract that is missing, empty or without operations, a site in which no call is found. And what no rule here sees |
+| [fixtures/api-contract/](./fixtures/api-contract/) | The invented shop: its contract, its client object and five calls                                                                                                                                                                                                                                            |
 
 The guide's section on it: [Hold a site to its backend's API contract](../docs/crossvalidate.md#hold-a-site-to-its-backends-api-contract).
 

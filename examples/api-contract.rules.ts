@@ -3,14 +3,23 @@
  * operations the backend offers. The backend's code is never read, so it can be in any language.
  *
  * Copy this file into the site's folder, name your own contract file, `tsconfig.json` and client
- * object, and run `npx eess-ts check api-contract.rules.ts` there. The guide's section "Hold a site
- * to its backend's API contract" (docs/crossvalidate.md) says what it catches and what it does not.
+ * object, and run it there: `npx @nielspeter/eess-ts check api-contract.rules.ts`. The guide's
+ * section "Hold a site to its backend's API contract" (docs/crossvalidate.md) says what it catches
+ * and what it does not.
  */
 import { readFileSync } from 'node:fs'
-import { calls, project, type ArchCall } from '@nielspeter/eess-ts'
+import {
+  calls,
+  createViolation,
+  defineCondition,
+  modules,
+  project,
+  type ArchCall,
+} from '@nielspeter/eess-ts'
 import { correspondence } from '@nielspeter/eess-crossvalidate/md-ts'
 
 const CONTRACT = 'openapi.json'
+const CLIENT = 'api'
 const METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace']
 
 // The path a call writes, with {} for each parameter and without its query. Undefined where the
@@ -27,8 +36,8 @@ function pathOf(call: ArchCall): string | undefined {
   return path?.includes('${') ? undefined : path
 }
 
-// Every call gets a name. One whose path cannot be read is named as that, which no operation
-// matches, so it is a finding. Never leave such a call out: nobody would hear of it.
+// A call whose path cannot be read is named as that, which no operation matches, so it is a
+// finding. Never leave such a call out: nobody would hear of it.
 function nameOf(call: ArchCall): string {
   const method = call.getMethodName()?.toUpperCase()
   const written = call.getArguments()[0]?.getText()
@@ -46,10 +55,27 @@ function operationsOf(file: string): { name: string; file: string }[] {
   )
 }
 
+// The calls are found by the client's name. True where that name is called, as in api.get(…), or
+// only given: by an import, a declaration or a parameter. Any other use can hide a call.
+type Node = ReturnType<ArchCall['getArguments']>[number]
+function keepsTheName(name: Node): boolean {
+  const parent = name.getParent()
+  const call = parent?.getParent()
+  const kinds = `${parent?.getKindName()} in ${call?.getKindName()}`
+  const leads = (node?: Node) => node?.getStart() === name.getStart()
+  if (kinds === 'PropertyAccessExpression in CallExpression') return leads(call)
+  if (/^(ImportClause|Parameter|VariableDeclaration) /.test(kinds)) return leads(parent)
+  if (/^(ImportSpecifier|ExportSpecifier|BindingElement) /.test(kinds)) {
+    return parent?.getText() === name.getText()
+  }
+  return kinds.startsWith('JSDoc')
+}
+
+const site = project('tsconfig.json')
 const sides = {
-  left: calls(project('tsconfig.json'))
+  left: calls(site)
     .that()
-    .onObject('api')
+    .onObject(CLIENT)
     .select({
       label: 'call of the site',
       identify: (call) => ({
@@ -79,6 +105,24 @@ export default [
       because:
         'a call the contract does not list fails when the site runs, and nothing says so before',
       suggestion: `Call an operation ${CONTRACT} lists. A path that cannot be read: write it whole in the call, as one text or as a template whose parameters stand between slashes.`,
+    }),
+
+  // What keeps the rule above honest: it sees no call that is not written api.get(…).
+  modules(site)
+    .should()
+    .satisfy(
+      defineCondition(`use ${CLIENT} only as ${CLIENT}.<method>(…)`, (files, context) =>
+        files
+          .flatMap((file) => file.getDescendants())
+          .filter((node) => node.getKindName() === 'Identifier' && node.getText() === CLIENT)
+          .filter((name) => !keepsTheName(name))
+          .map((name) => createViolation(name, `this use is not ${CLIENT}.<method>(…)`, context)),
+      ),
+    )
+    .rule({
+      id: 'shop/the-client-is-called-by-its-name',
+      because: 'a call made on the client in another form is held to no contract, in silence',
+      suggestion: `Import ${CLIENT} under its own name and call it where it is used: ${CLIENT}.get('/orders').`,
     }),
 
   // An option, for a site that is the only caller: every operation has a call.
