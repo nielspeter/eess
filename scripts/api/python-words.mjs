@@ -512,7 +512,7 @@ export const WORDS = new Map([
   ],
   [
     'HaveTableRowsOptions.row',
-    'What is wrong with a row, a text for each fault, and `[]` for a row that is as it should be.',
+    'What is wrong with a row: a list of texts, one for each fault, and `[]` for a row that is as it should be. Any other answer (`None`, `False`, a text) refuses the rule.',
   ],
   [
     'RowMatchOptions.columns',

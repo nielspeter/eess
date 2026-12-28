@@ -2,10 +2,10 @@
 
 ## Status
 
-- **State:** Draft. Reproduced on the released packages, in Python (eess-md 1.0.6, `eess` 1.0.6, `eess-binding` 1.1.0, from PyPI, Python 3.12) and in Node (`@nielspeter/eess-md` 1.0.6 from npm, Node 24), on an invented corpus. The cause is read from the code and not proven by a changed build.
+- **State:** Fixed — 2026-12-28, on `fix-eess-md-row-function`, with [bug 1112](./1112-a-row-function-that-answers-no-list-passes-every-row.md): a reading asks of every row whose answer it lacks, so a rule is read twice whatever the number of its rows. Before that: Draft, reproduced on the released packages, in Python (eess-md 1.0.6, `eess` 1.0.6, `eess-binding` 1.1.0, from PyPI, Python 3.12) and in Node (`@nielspeter/eess-md` 1.0.6 from npm, Node 24), on an invented corpus. The cause is read from the code and not proven by a changed build.
 - **Severity:** Medium. A false red, and a missing capability: it fails closed (a refusal, which fails the run), so nothing passes by it. The building block the guide names for "each row of this table" judges a corpus whose tables hold 16 rows between them and refuses one that holds 17, and the refusal names neither the cause nor what to write instead.
 - **Origin:** inbound · a second Python adopter's rule over the rows of a table in nine of its records, 2026-12-28, which was refused; reproduced here on an invented corpus
-- **Reported:** 2026-12-28
+- **Reported:** 2026-12-28 · **Fixed:** 2026-12-28
 
 ## Symptom
 
@@ -88,39 +88,55 @@ node repro.mjs
 
 ## Root cause
 
-By reading.
-
 - A rule that calls the caller's functions is read in rounds: each reading notes what it wants of the host, the host
-  answers, and the rule is read again until nothing new is wanted. A round is counted
-  (`native/crates/eess-md-native/src/judge.rs:276`), and past 16 the rule is declined with these words
-  (`native/crates/eess-md-native/src/judge.rs:278`). The loop's own comment says what the bound is for: "a cut feeds a
-  split: a few rounds", an argument that depends on an earlier answer.
-- `TableRows::problems` asks the host of one row (`f.want(&view)`,
-  `native/crates/eess-md-native/src/docs_rule.rs:326`). A row not yet answered marks the reading as pending, and the
-  arm above it answers nothing for every later row of that reading
-  (`native/crates/eess-md-native/src/docs_rule.rs:321`: "Not while this reading waits for another answer"). So each
-  reading learns one new row, and a corpus of 17 rows needs 17 rounds.
+  answers, and the rule is read again until nothing new is wanted. A round is counted, and past 16 the rule is
+  declined with these words (`judge_with`, `native/crates/eess-md-native/src/judge.rs`). The loop's own comment says
+  what the bound is for: "a cut feeds a split: a few rounds", an argument that depends on an earlier answer.
+- `TableRows::problems` (`native/crates/eess-md-native/src/docs_rule.rs`) asked the host of one row. A row not yet
+  answered marked the reading as pending, and the arm above it answered nothing for every later row of that reading
+  ("Not while this reading waits for another answer"). So each reading learned one new row, and a corpus of 17 rows
+  needed 17 rounds.
 
-A row's view depends on no answer, so nothing has to be learned a row at a time: the condition of a unique key asks
-for all its documents before the reading (`prefetch`, `native/crates/eess-md-native/src/docs_rule.rs:635`).
+A row's view depends on no answer, so nothing has to be learned a row at a time. Proven by the changed build: with
+the one line that reads each row apart taken out again, the host is called 16 times, of one row each, and the rule
+is refused.
 
-**The 16, against [ADR-016](../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md).** It is a bound
+**The 16, against [ADR-016](../../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md).** It is a bound
 on an instrument, and running out is never a pass here, which is that ADR's first demand. The rest of what it asks is
 not met: running out is said as a refusal under a reason that is another thing's, not as the finding of an instrument
-that ran out, and it does not name what consumed the budget (17 rows, one a round). It is also met by ordinary input,
+that ran out, and it does not name what consumed the budget (17 rows, one a round). It was also met by ordinary input,
 which a bound should not be.
 
 ## Fix
 
-Not built; the direction only. Every row of a reading is asked for at once, so the rounds a rule needs do not grow
-with its rows. Whatever bound stays says, when it is met, that a bound was met, how many rounds, and what was still
-wanted, under a reason of its own. Until then the guide says which door judges rows without the bound.
+Each row is read apart from the others, by the mechanism the family has for elements that do not depend on one
+another (`host::Apart`, which `partition` uses for a predicate's elements and `haveField` for a document's values):
+a row the host has not answered for does not keep the next from being asked of. One reading asks of every row of
+every document, the host answers them in one call, and the second reading judges. The rounds no longer grow with the
+rows: two readings and one call, for 1 row or 400 (held by a test that counts the calls and the rows of each).
+
+What the arm guarded is kept: where the reading already waited for another answer before the rows (an earlier
+condition of the same rule), no row is asked of until it has come, as before.
+
+The bound of 16 stays, and so do its words. After this fix the rows of a table cannot consume it, and no input that
+does is known; what it says when it is met is [bug 1121](../1121-a-rule-whose-readings-run-out-is-refused-as-a-rule-kind-not-ported.md),
+recorded and not built here: the sentence is every reader's, and a reason of its own is a decision about a closed
+list ([ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 5).
 
 ## Verification
 
-- [ ] Red test written first, through `docs(c).should().satisfy(haveTableRowsSatisfying(…))` in each host: 17 notes of one row are judged; red today, refused.
-- [ ] A sabotage row for the branch that asks every row at once.
-- [ ] A rule that does run out says so by a reason that names the bound and what was still wanted, not `rule-kind-not-ported`.
-- [ ] The recorded cases of `haveTableRowsSatisfying` do not move.
+- [x] Red test written first, through `docs(c).should().satisfy(haveTableRowsSatisfying(…))` in each host: 17 notes
+      of one row, one note of 17 rows, 9 of 2 and 40 of 10 are judged (`packages/md/tests/a-row-function.test.ts`,
+      `packages/md/python/tests/test_md_functions.py`); red on the engine as it was, refused.
+- [x] The count of calls, not a time: `every_row_is_asked_of_in_one_call_however_many_there_are`
+      (`native/crates/eess-md-native/src/host/tests_row_function.rs`) holds one call of the host, asking of every
+      row, for each of six corpora of 16 to 400 rows; the seam's test (`native/crates/eess-seam/tests/seam/row_function.rs`)
+      one call of 34.
+- [x] The branch that asks every row at once, broken in place once (each row no longer read apart): red, 16 calls
+      of one row each. eess-md's engine has no matrix of planted faults for its own branches.
+- [ ] deferred→[bug 1121](../1121-a-rule-whose-readings-run-out-is-refused-as-a-rule-kind-not-ported.md): a rule
+      that does run out says so by a reason that names the bound and what was still wanted, not
+      `rule-kind-not-ported`.
+- [x] The recorded cases of `haveTableRowsSatisfying` do not move.
 
-Deferred: none
+Deferred: [bug 1121](../1121-a-rule-whose-readings-run-out-is-refused-as-a-rule-kind-not-ported.md)

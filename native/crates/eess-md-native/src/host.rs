@@ -384,6 +384,34 @@ fn kind_of(v: &Value) -> &'static str {
     }
 }
 
+/// What a function of the caller's answered, as a refusal shows it to its author: by its kind, in
+/// the words of the language the function is written in, and what it says where that is short.
+pub(crate) fn shown(v: &Value, language: eess_kernel::words::Language) -> String {
+    use eess_kernel::words::Language::{Python, TypeScript};
+    let nothing = |v: &Value| v.is_null() || v.get(UNTAGGED).is_some();
+    match (v, language) {
+        (v, TypeScript) if v.get("$undefined").is_some() => "nothing (`undefined`)".into(),
+        (v, TypeScript) if nothing(v) => "`null`".into(),
+        (v, Python) if nothing(v) || v.get("$undefined").is_some() => "`None`".into(),
+        (Value::Bool(b), TypeScript) => format!("`{b}`"),
+        (Value::Bool(b), Python) => format!("`{}`", if *b { "True" } else { "False" }),
+        (Value::String(s), _) if s.chars().count() > 60 => {
+            let opening: String = s.chars().take(60).collect();
+            format!("a text that opens {}", Value::String(opening))
+        }
+        (Value::String(_), _) => format!("the text {v}"),
+        (Value::Number(n), _) => format!("the number {n}"),
+        (Value::Array(_), _) => "a list".into(),
+        (Value::Object(o), Python) if !o.keys().any(|k| k.starts_with('$')) => "a dict".into(),
+        _ => kind_of(v).into(),
+    }
+}
+
+/// Notes that the reading ends declined, by `why`: what a reader met that it does not judge.
+pub(crate) fn decline(why: String) {
+    note(Outcome::Decline(why));
+}
+
 /// A member of a cause as a template literal writes it (`${u.file}`): `null` here is `undefined`,
 /// `{"$null": true}` is `null`, and a number JSON cannot hold is its tag's text. One the host holds
 /// (`{"$member"}`, finding 5737) is no text here: the host writes it where a reader writes it
@@ -1513,6 +1541,8 @@ pub fn globs_of(v: &Value) -> Option<crate::corpus_rule::GlobTree> {
 mod tests;
 #[cfg(test)]
 mod tests_reads;
+#[cfg(test)]
+mod tests_row_function;
 #[cfg(test)]
 mod tests_stock_bugs;
 mod writes;

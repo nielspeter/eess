@@ -28,6 +28,7 @@ mod py;
 mod recorded_context;
 mod refused;
 mod routed;
+mod row_function;
 mod support;
 mod ts_view;
 mod two_handles;
