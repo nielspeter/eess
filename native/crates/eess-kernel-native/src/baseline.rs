@@ -2377,6 +2377,19 @@ mod tests {
         );
     }
 
+    /// eess-py's finding of a bare `# type: ignore` in `file` under `cwd`, at `line`: every such
+    /// comment is the one element with the one message, and only its file and line tell two apart.
+    fn bare_comment(cwd: &str, file: &str, line: u32) -> Violation {
+        Violation {
+            rule: "comments should have a reason".to_string(),
+            element: "# type: ignore".to_string(),
+            file: format!("{cwd}/{file}"),
+            line,
+            message: "`# type: ignore` gives no reason".to_string(),
+            ..Violation::default()
+        }
+    }
+
     /// A baseline known by the file too, and counted (plan 1063), written and read back: a finding
     /// of a text the file holds is known as many times as it holds it there, wherever its line; one
     /// more in that file is said with the count that grew, and that file's are kept, no other's;
@@ -2388,14 +2401,7 @@ mod tests {
             std::env::temp_dir().join(format!("eess-kernel-baseline-count-{}", std::process::id()));
         std::fs::create_dir_all(dir.join(".git")).unwrap();
         let cwd = std::fs::canonicalize(&dir).unwrap().display().to_string();
-        let comment = |file: &str, line: u32| Violation {
-            rule: "comments should have a reason".to_string(),
-            element: "# type: ignore".to_string(),
-            file: format!("{cwd}/{file}"),
-            line,
-            message: "`# type: ignore` gives no reason".to_string(),
-            ..Violation::default()
-        };
+        let comment = |file: &str, line: u32| bare_comment(&cwd, file, line);
         let mut session = Session::new(cwd.as_str());
         let accepted = [
             comment("app/m.py", 1),
@@ -2846,14 +2852,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join(".git")).unwrap();
         let cwd = std::fs::canonicalize(&dir).unwrap().display().to_string();
-        let comment = |file: &str, line: u32| Violation {
-            rule: "comments should have a reason".to_string(),
-            element: "# type: ignore".to_string(),
-            file: format!("{cwd}/{file}"),
-            line,
-            message: "`# type: ignore` gives no reason".to_string(),
-            ..Violation::default()
-        };
+        let comment = |file: &str, line: u32| bare_comment(&cwd, file, line);
         let session = Session::new(cwd.as_str());
         let of = |identity: Identity, m: u32, n: u32| {
             let found: Vec<Violation> = (1..=m)
