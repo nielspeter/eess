@@ -1042,7 +1042,11 @@ Baseline created: 2 entries accepted (no previous baseline).
 Written to: docs-baseline.json
 ```
 
-Commit the file. `--output` may be left out: the file is then `arch-baseline.json`. In the build, the run names it:
+Commit the file. `--output` may be left out: the file is then `arch-baseline.json`.
+
+The file holds no path of your machine. Each finding's file is written from the baseline's root, which the file records: the repository the baseline lies in (the nearest folder at or above it that holds a `.git`), or, where no repository holds it, the nearest folder that holds the project's `pyproject.toml`, `setup.py` or `setup.cfg`. So the baseline goes with the project to another folder or another machine, and making a repository of the project's folder moves no entry. Where neither is found the root is the baseline's own folder, and a baseline whose root does not hold a file the rules found is refused by the name `baseline-root-holds-not-every-file`, with the root it took, and nothing is written: write it into the folder that holds the files, or one above it.
+
+In the build, the run names it:
 
 ```sh
 eess check legacy_rules.py --baseline docs-baseline.json

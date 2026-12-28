@@ -1260,6 +1260,24 @@ fn a_python_run_writes_a_baseline_and_fails_only_on_what_is_new() {
         broken["stdout"].is_null() && broken.to_string().contains("baseline-not-read"),
         "{broken}"
     );
+    // A baseline whose root does not hold a finding's file is refused by name, and nothing is written (bug 1087): a
+    // folder no repository and no project's file is above, and the baseline in a folder beside the file's.
+    let bare = scratch("py-baseline-bare");
+    std::fs::create_dir_all(bare.join("tools")).unwrap();
+    let outside = json!({ "rule": rule, "element": "# type: ignore", "line": 1,
+        "file": format!("{}/app/m.py", bare.display()), "message": "`# type: ignore` gives no reason" });
+    let asked = json!({ "run": "eess-baseline", "format": "terminal", "started": 0, "host": python_host(),
+        "ruleFiles": files(vec![outside], 9), "output": "tools/base.json" });
+    let refused = judged(&request("eess", "run", Some(&bare), asked));
+    assert!(
+        refused["stdout"].is_null()
+            && refused.to_string().contains(
+                "baseline-root-holds-not-every-file: a baseline knows a finding by its file"
+            ),
+        "{refused}"
+    );
+    assert!(!bare.join("tools/base.json").exists(), "nothing is written");
+    let _ = std::fs::remove_dir_all(&bare);
     // eess-ts's command names the file and hands its own baseline, called back: named alone, nothing is filtered here.
     let ts = said(&request(
         "eess",

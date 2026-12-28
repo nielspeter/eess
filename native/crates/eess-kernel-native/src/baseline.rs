@@ -40,23 +40,53 @@ fn declares_workspaces(manifest: &std::path::Path) -> bool {
         .is_some_and(|v| v.get("workspaces").is_some())
 }
 
+/// What a Python project is known by where no repository holds it: the files its packaging reads.
+/// They count as a package's, as `package.json` does, for a baseline `eess baseline` writes
+/// ([`dialect::Identity::FileAndCount`], bug 1087); eess-ts's root never reads them.
+const PYTHON_PROJECTS: [&str; 3] = ["pyproject.toml", "setup.py", "setup.cfg"];
+
+/// An identity root, and the file or folder it was found by; none where nothing was found in the
+/// folder the walk started in or above it, and the root is that folder.
+struct Root {
+    dir: String,
+    by: Option<&'static str>,
+}
+
 /// `discoverIdentityRoot(startDir)`: the repository, the workspace, or the nearest package.
 pub fn discover_identity_root(start_dir: &str) -> String {
-    let resolved = start_dir.to_string();
-    let mut nearest_package: Option<String> = None;
-    let mut current = resolved.clone();
+    discover(start_dir, &[]).dir
+}
+
+/// [`discover_identity_root`], a folder that holds one of `projects` a package as one that holds a
+/// `package.json` is: the nearest of them is the root where no repository or workspace is above.
+fn discover(start_dir: &str, projects: &[&'static str]) -> Root {
+    let mut nearest_package: Option<Root> = None;
+    let mut current = start_dir.to_string();
     loop {
-        if exists(&current, ".git") || WORKSPACE_MARKERS.iter().any(|m| exists(&current, m)) {
-            return current;
+        if exists(&current, ".git") {
+            let by = Some(".git");
+            return Root { dir: current, by };
+        }
+        if let Some(marker) = WORKSPACE_MARKERS.iter().find(|m| exists(&current, m)) {
+            let by = Some(*marker);
+            return Root { dir: current, by };
         }
         let manifest = std::path::Path::new(&current).join("package.json");
         if manifest.exists() {
-            if nearest_package.is_none() {
-                nearest_package = Some(current.clone());
-            }
+            let by = Some("package.json");
             if declares_workspaces(&manifest) {
-                return current;
+                return Root { dir: current, by };
             }
+            if nearest_package.is_none() {
+                let dir = current.clone();
+                nearest_package = Some(Root { dir, by });
+            }
+        }
+        if nearest_package.is_none()
+            && let Some(project) = projects.iter().find(|m| exists(&current, m))
+        {
+            let (dir, by) = (current.clone(), Some(*project));
+            nearest_package = Some(Root { dir, by });
         }
         let parent = paths::dirname(&current).to_string();
         if parent == current {
@@ -64,7 +94,16 @@ pub fn discover_identity_root(start_dir: &str) -> String {
         }
         current = parent;
     }
-    nearest_package.unwrap_or(resolved)
+    let dir = start_dir.to_string();
+    nearest_package.unwrap_or(Root { dir, by: None })
+}
+
+/// Whether a path as a baseline writes it ([`to_portable_path`]) is one of this machine's: from the
+/// disk's root or a drive's, and so not from the identity root.
+fn of_this_machine(portable: &str) -> bool {
+    let drive = portable.as_bytes().get(1) == Some(&b':')
+        && portable.starts_with(|c: char| c.is_ascii_alphabetic());
+    portable.starts_with('/') || drive
 }
 
 /// `toPortablePath(filePath, root)`
@@ -873,6 +912,9 @@ pub mod dialect {
     /// rule and the text alone is one for every such comment of a project.
     pub const FILE_AND_COUNT: &str = "file-and-count";
 
+    /// The name `eess baseline` refuses by where its root does not hold a finding's file.
+    pub const OUTSIDE: &str = "baseline-root-holds-not-every-file";
+
     /// What a baseline's entries are known by.
     #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
     pub enum Identity {
@@ -890,6 +932,43 @@ pub mod dialect {
                 Self::Subject => None,
                 Self::FileAndCount => Some(FILE_AND_COUNT),
             }
+        }
+
+        /// The identity root of a baseline written in `dir` with none given: eess-ts's
+        /// ([`discover_identity_root`]), and for a baseline that knows a finding by its file one
+        /// that a Python project's own file marks too (bug 1087).
+        pub(super) fn root_above(self, dir: &str) -> Root {
+            match self {
+                Self::Subject => discover(dir, &[]),
+                Self::FileAndCount => discover(dir, &PYTHON_PROJECTS),
+            }
+        }
+
+        /// The first finding a baseline of this identity cannot hold under `root`, as what refuses
+        /// it says: one whose file does not lie under the root, where the file is in the identity.
+        /// It would be written as this machine has it, and match nowhere else (bug 1087).
+        fn outside(self, violations: &[Violation], root: &Root) -> Option<String> {
+            if self == Self::Subject {
+                return None;
+            }
+            let file = violations
+                .iter()
+                .filter(|v| !v.bypass_filters)
+                .map(|v| to_portable_path(&v.file, &root.dir))
+                .find(|file| of_this_machine(file))?;
+            let dir = &root.dir;
+            let taken = match root.by {
+                Some(by) => format!(
+                    "the root is {dir}, the nearest folder at or above the baseline's that holds a `{by}`"
+                ),
+                None => format!(
+                    "the root is the baseline's own folder, {dir}: neither it nor a folder above it holds a `.git` or a `{}`",
+                    PYTHON_PROJECTS.join("`, `")
+                ),
+            };
+            Some(format!(
+                "{OUTSIDE}: a baseline knows a finding by its file, written from the baseline's root, and {file} does not lie under it ({taken}). It would be written as this machine has it and match in no other folder, so nothing was written. Write the baseline into the folder that holds every file the rules read, or one above it: `eess baseline <your-rule-files> --output <that folder>/arch-baseline.json`."
+            ))
         }
 
         /// A finding's hash: [`hash_violation`], with its file from `root` where the identity
@@ -1595,12 +1674,16 @@ pub mod dialect {
     #[derive(Debug)]
     pub enum GenerateError {
         Fs(FsError),
+        /// A finding's file does not lie under the baseline's root, in a baseline that knows a
+        /// finding by its file: the refusal's words, its name first ([`OUTSIDE`], bug 1087).
+        Outside(String),
     }
 
     impl std::fmt::Display for GenerateError {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
             match self {
                 Self::Fs(error) => error.fmt(f),
+                Self::Outside(said) => f.write_str(said),
             }
         }
     }
@@ -1625,7 +1708,9 @@ pub mod dialect {
     }
 
     /// [`generate_baseline`] of a baseline whose entries are known by `identity`: the file says
-    /// which, where it is not eess-ts's own, whose file is as it always was.
+    /// which, where it is not eess-ts's own, whose file is as it always was. One that knows a
+    /// finding by its file holds no path of this machine: a finding whose file its root does not
+    /// hold is refused before anything is written ([`GenerateError::Outside`]).
     pub fn generate_baseline_as(
         session: &Session,
         violations: &[Violation],
@@ -1636,9 +1721,16 @@ pub mod dialect {
         let resolved = paths::resolve(&session.cwd, output_path);
         let dir = paths::dirname(&resolved).to_string();
         let root = match option_root {
-            Some(root) => paths::resolve(&session.cwd, root),
-            None => discover_identity_root(&dir),
+            Some(root) => {
+                let (dir, by) = (paths::resolve(&session.cwd, root), None);
+                Root { dir, by }
+            }
+            None => identity.root_above(&dir),
         };
+        if let Some(said) = identity.outside(violations, &root) {
+            return Err(GenerateError::Outside(said));
+        }
+        let root = root.dir;
         let mut written: Vec<String> = Vec::new();
         let entries: Vec<Value> = violations
             .iter()
@@ -2482,6 +2574,154 @@ mod tests {
                 .len(),
             1
         );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Bug 1087: a baseline that knows a finding by its file is rooted where a Python project's own
+    /// file lies, when no repository or workspace is above it, so a baseline kept in a subfolder
+    /// writes every file from the project; a repository above still wins, as it did, and so does a
+    /// nearer `package.json`. Where the root does not hold a finding's file, nothing is written and
+    /// the refusal names the root, why it was taken and what to do. eess-ts's root reads no Python
+    /// file, and its baseline is written as it always was.
+    #[test]
+    fn a_counted_baseline_is_rooted_at_a_python_project_and_holds_no_path_of_this_machine() {
+        use dialect::{GenerateError, Identity, OUTSIDE, generate_baseline_as};
+        let dir =
+            std::env::temp_dir().join(format!("eess-kernel-baseline-1087-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let top = std::fs::canonicalize(&dir).unwrap().display().to_string();
+        let counted = Identity::FileAndCount;
+        let finding = |file: &str| Violation {
+            rule: "comments should have a reason".to_string(),
+            element: "# type: ignore".to_string(),
+            file: file.to_string(),
+            line: 1,
+            message: "`# type: ignore` gives no reason".to_string(),
+            ..Violation::default()
+        };
+        let read = |file: &str| -> Value {
+            serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap()
+        };
+        for marker in PYTHON_PROJECTS {
+            let project = format!("{top}/{}", marker.replace('.', "-"));
+            let tools = format!("{project}/tools");
+            std::fs::create_dir_all(&tools).unwrap();
+            std::fs::write(format!("{project}/{marker}"), "").unwrap();
+            let root = counted.root_above(&tools);
+            assert_eq!(
+                (root.dir.as_str(), root.by),
+                (project.as_str(), Some(marker))
+            );
+            // eess-ts's root is the folder it started in: it reads no file of Python's.
+            let theirs = Identity::Subject.root_above(&tools);
+            assert_eq!((theirs.dir.as_str(), theirs.by), (tools.as_str(), None));
+            assert_eq!(discover_identity_root(&tools), tools);
+
+            let session = Session::new(project.as_str());
+            let found = [finding(&format!("{project}/app/m.py"))];
+            let delta =
+                generate_baseline_as(&session, &found, "tools/b.json", None, counted).unwrap();
+            assert_eq!(delta.after, 1);
+            let written = read(&format!("{tools}/b.json"));
+            assert_eq!(written["root"], "..");
+            assert_eq!(written["violations"][0]["file"], "app/m.py");
+            // Beside the project's file, and with a repository made of the folder: the same entry.
+            generate_baseline_as(&session, &found, "b.json", None, counted).unwrap();
+            assert_eq!(
+                read(&format!("{project}/b.json"))["violations"],
+                written["violations"]
+            );
+            std::fs::create_dir_all(format!("{project}/.git")).unwrap();
+            let again =
+                generate_baseline_as(&session, &found, "tools/b.json", None, counted).unwrap();
+            assert_eq!((again.added, again.removed), (0, 0));
+            assert_eq!(counted.root_above(&tools).by, Some(".git"));
+        }
+
+        // A repository or a workspace above a project is the root, as it was; so is a nearer
+        // `package.json`, and one that declares workspaces above a project.
+        let held = format!("{top}/held");
+        let inner = format!("{held}/service/tools");
+        std::fs::create_dir_all(&inner).unwrap();
+        std::fs::write(format!("{held}/service/pyproject.toml"), "").unwrap();
+        let by = |dir: &str| {
+            let root = counted.root_above(dir);
+            (root.dir.replace(&held, ""), root.by)
+        };
+        assert_eq!(by(&inner), ("/service".to_string(), Some("pyproject.toml")));
+        std::fs::write(format!("{inner}/package.json"), "{}").unwrap();
+        assert_eq!(
+            by(&inner),
+            ("/service/tools".to_string(), Some("package.json"))
+        );
+        std::fs::write(format!("{held}/package.json"), r#"{"workspaces": []}"#).unwrap();
+        assert_eq!(by(&inner), (String::new(), Some("package.json")));
+        std::fs::write(format!("{held}/service/nx.json"), "{}").unwrap();
+        assert_eq!(by(&inner), ("/service".to_string(), Some("nx.json")));
+        std::fs::create_dir_all(format!("{inner}/.git")).unwrap();
+        assert_eq!(by(&inner), ("/service/tools".to_string(), Some(".git")));
+
+        // Nothing above the baseline but folders: its own folder is the root, and a finding outside
+        // it is refused, the file that was there left as it was.
+        let bare = format!("{top}/bare");
+        std::fs::create_dir_all(format!("{bare}/tools")).unwrap();
+        std::fs::write(format!("{bare}/tools/b.json"), "kept").unwrap();
+        let session = Session::new(bare.as_str());
+        let found = [
+            finding(&format!("{bare}/tools/in.py")),
+            finding(&format!("{bare}/app/m.py")),
+        ];
+        let refused = generate_baseline_as(&session, &found, "tools/b.json", None, counted);
+        let Err(GenerateError::Outside(said)) = refused else {
+            panic!("written: {}", refused.is_ok());
+        };
+        assert_eq!(
+            said,
+            format!(
+                "{OUTSIDE}: a baseline knows a finding by its file, written from the baseline's root, and {bare}/app/m.py does not lie under it (the root is the baseline's own folder, {bare}/tools: neither it nor a folder above it holds a `.git` or a `pyproject.toml`, `setup.py`, `setup.cfg`). It would be written as this machine has it and match in no other folder, so nothing was written. Write the baseline into the folder that holds every file the rules read, or one above it: `eess baseline <your-rule-files> --output <that folder>/arch-baseline.json`."
+            )
+        );
+        assert_eq!(GenerateError::Outside(said.clone()).to_string(), said);
+        assert_eq!(
+            std::fs::read_to_string(format!("{bare}/tools/b.json")).unwrap(),
+            "kept"
+        );
+        // A root that was found says what it was found by.
+        std::fs::create_dir_all(format!("{bare}/tools/.git")).unwrap();
+        let refused = generate_baseline_as(&session, &found, "tools/b.json", None, counted);
+        assert!(
+            matches!(&refused, Err(GenerateError::Outside(said)) if said.contains(&format!(
+                "(the root is {bare}/tools, the nearest folder at or above the baseline's that holds a `.git`)"
+            ))),
+            "{:?}",
+            refused.err()
+        );
+        // What no baseline holds (a cause) is no file of it, and one finding with no file is none of this machine's.
+        let cause = Violation {
+            bypass_filters: true,
+            ..finding(&format!("{bare}/app/m.py"))
+        };
+        let nowhere = [cause, finding(""), finding("rules.py")];
+        assert!(generate_baseline_as(&session, &nowhere, "tools/b.json", None, counted).is_ok());
+        // eess-ts's baseline knows no finding by its file, and is written as it always was.
+        std::fs::remove_dir_all(format!("{bare}/tools/.git")).unwrap();
+        dialect::generate_baseline(&session, &found, "tools/b.json", None).unwrap();
+        assert_eq!(
+            read(&format!("{bare}/tools/b.json"))["violations"][1]["file"],
+            format!("{bare}/app/m.py")
+        );
+        // A path from a drive is this machine's, as one from the disk's root is.
+        for (path, machine) in [
+            ("/p/a.py", true),
+            ("C:/p/a.py", true),
+            ("app/a.py", false),
+            ("a:b.py", true),
+            ("", false),
+            ("1:/a.py", false),
+        ] {
+            assert_eq!(of_this_machine(path), machine, "{path}");
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 

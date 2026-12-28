@@ -433,6 +433,8 @@ fn baseline_of(
         match eess_kernel::cli::baseline_found_as(session, tool, found, output, identity) {
             Ok(code) => json!({ "code": code, "writes": session.writes_in_order() }),
             Err(eess_kernel::baseline::dialect::GenerateError::Fs(e)) => fs_error(session, &e),
+            // Refused by its name, and nothing written (bug 1087).
+            Err(refused) => return Err(refused.to_string()),
         },
     )
 }

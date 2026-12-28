@@ -144,6 +144,68 @@ def test_a_baseline_goes_with_the_project_to_another_folder(app: pathlib.Path, t
     assert code == 0 and "3 held back by the baseline" in said, said
 
 
+def unheld(folder: pathlib.Path, marker: str | None = "pyproject.toml") -> pathlib.Path:
+    """A project no repository holds (an unpacked archive, a copy made for a trial), its rules and its baseline kept in `tools/`."""
+    rules = RULES.replace("project()", "project(str(pathlib.Path(__file__).resolve().parents[1]))").replace("from eess_py", "import pathlib\n\nfrom eess_py")
+    for name, text in {"tools/rules.py": rules, "app/m.py": BARE + BARE, "lib/o.py": BARE}.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(text, encoding="utf-8")
+    if marker is not None:
+        (folder / marker).write_text("", encoding="utf-8")
+    return folder
+
+
+def entries(file: pathlib.Path) -> list[tuple[str, str]]:
+    return [(entry["file"], entry["hash"]) for entry in json.loads(file.read_text(encoding="utf-8"))["violations"]]
+
+
+@pytest.mark.parametrize("marker", ["pyproject.toml", "setup.cfg"])
+def test_a_baseline_in_a_subfolder_of_a_project_no_repository_holds_names_no_folder_of_this_machine(
+        tmp_path: pathlib.Path, tmp_path_factory: pytest.TempPathFactory, marker: str) -> None:
+    """Bug 1087: the baseline's root is the folder of the project's own file where no repository is above it, so every finding's
+    file is written from the project, the project copied elsewhere still matches, and `git init` moves no entry. A `setup.py` marks
+    the root too, which the kernel's own test shows: eess-py judges no project whose layout a `setup.py` alone may state."""
+    here = unheld(tmp_path / "one", marker)
+    ran = eess(here, "baseline", "tools/rules.py", "--output", "tools/base.json")
+    assert ran.returncode == 0 and "Baseline created: 3 entries accepted" in ran.stdout, ran.stdout + ran.stderr
+    text = (here / "tools" / "base.json").read_text(encoding="utf-8")
+    assert str(tmp_path) not in text and json.loads(text)["root"] == "..", text
+    assert [file for file, _ in entries(here / "tools" / "base.json")] == ["app/m.py", "app/m.py", "lib/o.py"], text
+    # Written beside the project's file, it holds the same entries.
+    assert eess(here, "baseline", "tools/rules.py", "--output", "beside.json").returncode == 0
+    assert entries(here / "beside.json") == entries(here / "tools" / "base.json")
+    # The project copied to another folder: every entry matches.
+    elsewhere = tmp_path_factory.mktemp("moved") / "copy"
+    shutil.copytree(here, elsewhere)
+    ran = eess(elsewhere, "check", "--format", "terminal", "tools/rules.py", "--baseline", "tools/base.json")
+    assert ran.returncode == 0 and "3 held back by the baseline" in ran.stderr, ran.stdout + ran.stderr
+    # A repository made of the folder, and nothing else: no entry moves.
+    (here / ".git").mkdir()
+    ran = eess(here, "baseline", "tools/rules.py", "--output", "tools/base.json")
+    assert ran.returncode == 0 and "Baseline updated: 3 → 3 entries (+0, −0)." in ran.stdout, ran.stdout + ran.stderr
+
+
+def test_a_baseline_whose_root_does_not_hold_a_finding_s_file_is_refused_and_not_written(tmp_path: pathlib.Path) -> None:
+    """Bug 1087: no path of this machine is ever written. Where neither a repository nor a project's file is found above the
+    baseline, its own folder is its root; a finding outside it is refused by name, with the root taken and what to do."""
+    here = unheld(tmp_path / "one", None)
+    ran = eess(here, "baseline", "tools/rules.py", "--output", "tools/base.json")
+    said = ran.stdout + ran.stderr
+    assert ran.returncode == 1 and "baseline-root-holds-not-every-file" in said, said
+    assert not (here / "tools" / "base.json").exists(), said
+    assert f"{here}/app/m.py" in said and f"{here}/tools" in said and "pyproject.toml" in said, said
+    assert "--output" in said and "Written to" not in said, said
+    # Written where the message says, the folder that holds the files: relative, and read back.
+    ran = eess(here, "baseline", "tools/rules.py", "--output", "base.json")
+    assert ran.returncode == 0 and [file for file, _ in entries(here / "base.json")] == ["app/m.py", "app/m.py", "lib/o.py"], ran.stdout + ran.stderr
+    ran = eess(here, "check", "--format", "terminal", "tools/rules.py", "--baseline", "base.json")
+    assert ran.returncode == 0 and "3 held back by the baseline" in ran.stderr, ran.stdout + ran.stderr
+    # A baseline that was there is left as it was.
+    (here / "tools" / "base.json").write_text("kept", encoding="utf-8")
+    assert eess(here, "baseline", "tools/rules.py", "--output", "tools/base.json").returncode == 1
+    assert (here / "tools" / "base.json").read_text(encoding="utf-8") == "kept"
+
+
 def test_a_rule_that_examined_nothing_is_in_no_baseline_and_fails_both(app: pathlib.Path) -> None:
     project(app, {}, RULES.replace("comments(p).that()", 'comments(p).that().reside_in("nowhere/**").and_()'))
     code, said = written(app)
