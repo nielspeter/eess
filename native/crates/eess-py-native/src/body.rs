@@ -259,7 +259,7 @@ impl<'a> StatementVisitor<'a> for SaysGlobal<'a> {
         match statement {
             Stmt::Global(global) => self
                 .names
-                .extend(global.names.iter().map(|name| name.as_str())),
+                .extend(global.names.iter().map(ast::Identifier::as_str)),
             // Another scope says it for itself.
             Stmt::FunctionDef(_) | Stmt::ClassDef(_) => {}
             _ => walk_stmt(self, statement),
@@ -299,7 +299,7 @@ impl<'a> StatementVisitor<'a> for TakenAway<'a> {
 
     fn visit_except_handler(&mut self, handler: &'a ExceptHandler) {
         let ExceptHandler::ExceptHandler(caught) = handler;
-        let name = caught.name.as_ref().map(|name| name.as_str());
+        let name = caught.name.as_ref().map(ast::Identifier::as_str);
         if let Some(name) = name.filter(|name| self.is_the_modules(name)) {
             self.found.insert(name.to_owned());
         }
