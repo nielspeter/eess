@@ -369,11 +369,12 @@ impl<'r, 'p> Cycles<'r, 'p> {
     /// Reads what `import` depends on into `link`, under each order of the roots.
     fn depend(&mut self, link: &mut Link, import: &Import) {
         let at = link.at.clone();
-        let (readings, every) = self.modules.readings(&at.absolute, import);
+        let kept = self.modules.readings(&at.absolute, import);
+        let (readings, every) = (&kept.0, kept.1);
         // One reason under every order is the reason. Where the orders have reasons of their own (bug 0927), or one has none (bug 0790),
         // which root comes first decides, as the import rules say it.
         let mut reasons = BTreeSet::new();
-        for named in &readings {
+        for named in readings {
             let (ways, any, why) = self.ways(named, link);
             link.ways.extend(ways);
             link.any |= any;
@@ -383,7 +384,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
             Some(format!(
                 "what `{}` imports is not known: {}",
                 link.written,
-                imports::turns_on_the_roots(self.modules, &readings)
+                imports::turns_on_the_roots(self.modules, readings)
             ))
         } else {
             reasons.pop_first().flatten()
@@ -404,7 +405,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
             doubt = Some(format!(
                 "what `{}` imports is not known: {}",
                 link.written,
-                imports::turns_on_the_roots(self.modules, &readings)
+                imports::turns_on_the_roots(self.modules, readings)
             ));
         }
         let doubt = doubt.filter(|_| link.any || link.ways.len() > 1);
