@@ -80,7 +80,13 @@ The designs were measured so:
 - **the folder not entered** (designs c and d): `data/` renamed to `dist`, one of the seven names, and back;
 - **git's listing** (design a): the installed host's load request changed to send `fileIndex`, made from
   `git -C <root> ls-files -z --cached --others --exclude-standard`, less what is not a regular file on disk, in the
-  walk's order; the engine untouched (the door of point 2 above);
+  walk's order; the engine untouched (the door of point 2 above). It was measured with a patch to the host's
+  source: in Python to `eess_md/_runtime.py` as installed in a scratch environment, in Node to the installed
+  `dist/native-documents.js`. That was a mistake of method, corrected 2026-12-28: uv installs by hard link from its
+  cache, so the edit reached the cache's copy of the published wheel and every environment made from it, until it was
+  restored. To repeat the measurement, make the same change of one request in `packages/md/python/src/eess_md/_runtime.py`
+  and `packages/md/src/native-documents.ts` in a worktree and build a wheel and the package from it, into an
+  environment made with `--link-mode=copy --no-cache`; never edit an installed file;
 - **asking the disk for each target** (design b): not built. Its floor is the row of the folder not entered: 331 calls
   of `stat` and a listing of the roots' folders are below what a run's start costs.
 
