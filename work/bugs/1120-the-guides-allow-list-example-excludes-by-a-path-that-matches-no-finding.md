@@ -4,7 +4,7 @@
 
 - **State:** Draft. Reproduced on `@nielspeter/eess-ts` 1.0.7 as released (from npm, TypeScript 5.9.3, Node 24), on an invented project; the pages read as they stand on `eess-py-next`.
 - **Severity:** Low. Documentation: the example as written cannot work. No false pass: the finding it means to excuse stays, the rule is red, and a notice says the exclusion matched nothing.
-- **Origin:** inbound · found by this repository's own agent while it answered a second Python adopter's question on holding a Next.js App Router site with eess-ts, 2026-12-28; reproduced here on an invented project
+- **Origin:** self-found · found by this repository's own agent while it answered a second Python adopter's question on holding a Next.js App Router site with eess-ts, 2026-12-28; reproduced here on an invented project
 - **Reported:** 2026-12-28
 
 ## Symptom
@@ -43,7 +43,7 @@ three that says what is meant.
 In a new, empty folder:
 
 ```bash
-mkdir -p 'src/app/(staff)/rota' 'src/app/(shop)/home' src/lib/api/gen src/components
+mkdir -p 'src/app/(staff)/rota' 'src/app/(shop)/home' src/core/http/generated src/components
 printf '{ "name": "web", "private": true, "version": "0.1.0" }\n' > package.json
 cat > tsconfig.json <<'EOF'
 {
@@ -60,14 +60,14 @@ printf 'export default function StaffLayout({ children }: { children: unknown })
 printf 'export default function Rota() { return null }\n' > 'src/app/(staff)/rota/page.tsx'
 printf 'export default function ShopLayout({ children }: { children: unknown }) { return children }\n' > 'src/app/(shop)/layout.tsx'
 printf 'import StaffLayout from "@/app/(staff)/layout"\nexport default function Home() { return StaffLayout({ children: null }) }\n' > 'src/app/(shop)/home/page.tsx'
-printf 'export const address = process.env.API_URL\n' > src/lib/api/server.ts
-printf 'export type Order = { id: string }\nexport const orderSchema = { parse: (x: unknown) => x as Order }\n' > src/lib/api/gen/client.ts
-printf '"use client"\nimport { orderSchema, type Order } from "@/lib/api/gen/client"\nexport function OrderForm(): Order { return orderSchema.parse({}) }\n' > src/components/OrderForm.tsx
+printf 'export const address = process.env.API_URL\n' > src/core/http/backend.ts
+printf 'export type Order = { id: string }\nexport const orderSchema = { parse: (x: unknown) => x as Order }\n' > src/core/http/generated/client.ts
+printf '"use client"\nimport { orderSchema, type Order } from "@/core/http/generated/client"\nexport function OrderForm(): Order { return orderSchema.parse({}) }\n' > src/components/OrderForm.tsx
 npm install --silent --no-audit --no-fund @nielspeter/eess-ts@1.0.7 typescript@5
 cat > excl.rules.mts <<'EOF'
 import { modules, project } from '@nielspeter/eess-ts'
 const p = project('tsconfig.json')
-const rule = (text: string | RegExp, id: string) => modules(p).that().resideInFolder('src/components/**').should().onlyHaveTypeImportsFrom('src/lib/api/gen/**').excluding(text).expectAllExcluded().rule({ id, because: 'the generated client is types to the browser' })
+const rule = (text: string | RegExp, id: string) => modules(p).that().resideInFolder('src/components/**').should().onlyHaveTypeImportsFrom('src/core/http/generated/**').excluding(text).expectAllExcluded().rule({ id, because: 'the generated client is types to the browser' })
 export default [rule('src/components/OrderForm.tsx', 'by-relative-path'), rule('OrderForm.tsx', 'by-base-name'), rule(/\/src\/components\/OrderForm\.tsx$/, 'by-pattern')]
 EOF
 npx eess-ts check excl.rules.mts; echo "exit $?"     # 1 of 3 rules failing: by-relative-path, with its "Unused exclusion"

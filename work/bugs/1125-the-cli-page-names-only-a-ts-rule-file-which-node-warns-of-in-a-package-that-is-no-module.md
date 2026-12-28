@@ -4,16 +4,16 @@
 
 - **State:** Draft. Reproduced on `@nielspeter/eess-ts` 1.0.7 (from npm, Node 24.22), on an invented project; `docs/cli.md` read as it stands on `eess-py-next`.
 - **Severity:** Low. Documentation. The rule file is loaded and judged, and the verdict is right. Every run begins with a warning of Node's that tells the author to change their package, which an application should not do for a rule file.
-- **Origin:** inbound · found by this repository's own agent while it answered a second Python adopter's question on holding a Next.js App Router site with eess-ts, 2026-12-28; reproduced here on an invented project
+- **Origin:** self-found · found by this repository's own agent while it answered a second Python adopter's question on holding a Next.js App Router site with eess-ts, 2026-12-28; reproduced here on an invented project
 - **Reported:** 2026-12-28
 
 ## Symptom
 
-`docs/cli.md` writes every command with `arch.rules.ts` (`docs/cli.md:15` and seven more). In a package whose
+`docs/cli.md` writes every command with `arch.rules.ts` (fifteen lines of the page hold the name, thirteen of them a command, the first at `docs/cli.md:15`). In a package whose
 `package.json` has no `"type"`, which is how a Next.js application is made:
 
 ```
-(node:…) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///…/lib.rules.ts is not specified and it doesn't parse as CommonJS.
+(node:…) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///…/core.rules.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /…/package.json.
 
@@ -23,19 +23,19 @@ To eliminate this warning, add "type": "module" to /…/package.json.
 And where it says `"type": "commonjs"`, as `npm init` writes today:
 
 ```
-(node:…) Warning: Failed to load the ES module: /…/lib.rules.ts. Make sure to set "type": "module" in the nearest package.json file or use the .mjs extension.
+(node:…) Warning: Failed to load the ES module: /…/core.rules.ts. Make sure to set "type": "module" in the nearest package.json file or use the .mjs extension.
 
 ✓ eess-ts — 1 rule across 1 file · 0 failing
 ```
 
-The same file named `lib.rules.mts` runs with neither. No page says so.
+The same file named `core.rules.mts` runs with neither. No page says so.
 
 ## Reproduction
 
 In a new, empty folder:
 
 ```bash
-mkdir -p 'src/app/(staff)/rota' 'src/app/(shop)/home' src/lib/api/gen src/components
+mkdir -p 'src/app/(staff)/rota' 'src/app/(shop)/home' src/core/http/generated src/components
 printf '{ "name": "web", "private": true, "version": "0.1.0" }\n' > package.json
 cat > tsconfig.json <<'EOF'
 {
@@ -52,17 +52,17 @@ printf 'export default function StaffLayout({ children }: { children: unknown })
 printf 'export default function Rota() { return null }\n' > 'src/app/(staff)/rota/page.tsx'
 printf 'export default function ShopLayout({ children }: { children: unknown }) { return children }\n' > 'src/app/(shop)/layout.tsx'
 printf 'import StaffLayout from "@/app/(staff)/layout"\nexport default function Home() { return StaffLayout({ children: null }) }\n' > 'src/app/(shop)/home/page.tsx'
-printf 'export const address = process.env.API_URL\n' > src/lib/api/server.ts
-printf 'export type Order = { id: string }\nexport const orderSchema = { parse: (x: unknown) => x as Order }\n' > src/lib/api/gen/client.ts
-printf '"use client"\nimport { orderSchema, type Order } from "@/lib/api/gen/client"\nexport function OrderForm(): Order { return orderSchema.parse({}) }\n' > src/components/OrderForm.tsx
+printf 'export const address = process.env.API_URL\n' > src/core/http/backend.ts
+printf 'export type Order = { id: string }\nexport const orderSchema = { parse: (x: unknown) => x as Order }\n' > src/core/http/generated/client.ts
+printf '"use client"\nimport { orderSchema, type Order } from "@/core/http/generated/client"\nexport function OrderForm(): Order { return orderSchema.parse({}) }\n' > src/components/OrderForm.tsx
 npm install --silent --no-audit --no-fund @nielspeter/eess-ts@1.0.7 typescript@5
-cat > lib.rules.ts <<'EOF'
+cat > core.rules.ts <<'EOF'
 import { modules, project } from '@nielspeter/eess-ts'
 const p = project('tsconfig.json')
-export default [modules(p).that().resideInFolder('src/lib/**').should().notImportFrom('src/components/**').rule({ id: 'lib/below', because: 'x' })]
+export default [modules(p).that().resideInFolder('src/core/**').should().notImportFrom('src/components/**').rule({ id: 'core/below', because: 'x' })]
 EOF
-npx eess-ts check lib.rules.ts        # Node's warning, then the summary
-cp lib.rules.ts lib.rules.mts && npx eess-ts check lib.rules.mts        # the summary alone
+npx eess-ts check core.rules.ts        # Node's warning, then the summary
+cp core.rules.ts core.rules.mts && npx eess-ts check core.rules.mts        # the summary alone
 ```
 
 ## Root cause

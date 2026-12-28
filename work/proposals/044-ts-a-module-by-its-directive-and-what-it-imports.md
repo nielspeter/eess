@@ -49,7 +49,7 @@ const areBrowserCode = definePredicate<SourceFile>('are browser code', (file) =>
   browserCode(file).has(file.getFilePath()),
 )
 
-modules(p).that().satisfy(areBrowserCode).should().notImportFrom('src/lib/api/server.ts')
+modules(p).that().satisfy(areBrowserCode).should().notImportFrom('src/core/http/backend.ts')
 ```
 
 The native view answers each call it makes (`getStatements`, `getImportDeclarations`,
@@ -75,7 +75,7 @@ Shapes to argue with; none is designed.
 
 - **A.** `modules(p).that().haveDirective('use client')`.
 - **B.** A predicate over what is reached: `modules(p).that().areImportedBy(haveDirective('use client'), { transitively: true })`;
-  or 037's condition, written the other way round: the client modules `should().notReach('src/lib/api/server.ts')`.
+  or 037's condition, written the other way round: the client modules `should().notReach('src/core/http/backend.ts')`.
 
 ## Alternatives considered
 
