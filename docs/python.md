@@ -79,6 +79,98 @@ In the environment your code runs in: eess-py looks up each import where that in
 - What a build generates has to be there before the rules run.
 - Where a script or a coding agent edits and runs again within a second, set `PYTHONDONTWRITEBYTECODE=1`. Python can miss an edit that fast in a module it imports: a helper of the rule file, or the rule file itself under pytest.
 
+## Which folders an import is looked up in
+
+`from catalog import titles` means what the folders on Python's path make of it, and no source file says which folders those are: how the project is installed and how its tests are run decide it. eess-py derives them from the project's own configuration, and `eess check` names each under its summary, with why it is one. They are the project's roots. It reads:
+
+- what installing the project puts on the path: the build backend in `pyproject.toml` and its layout (uv_build, hatchling, setuptools with its `setup.cfg`, flit, pdm, poetry, maturin), for the project, each member of a uv workspace and each editable path under `[tool.uv.sources]`. Where nothing installs the project, its folder is a root, as it is for `python -m` run there;
+- what pytest puts on the path: its `pythonpath`, and, in its `prepend` import mode (the default) or `append`, the first folder up without an `__init__.py` from each test file and `conftest.py` that a bare `pytest` would collect. Which files those are is read as pytest reads it, from `testpaths`, `python_files`, `norecursedirs` and the `--ignore`, `--ignore-glob` and `--import-mode` of `addopts`, in `pytest.toml`, `pytest.ini`, `pyproject.toml`, `tox.ini` or `setup.cfg`;
+- the folders you name in `script_dirs`.
+
+It does not read `PYTHONPATH`, what is typed after `pytest` on a command line, or what a `conftest.py` does to `sys.path`.
+
+So a folder that nobody named can be a root. Here the tests are run as `pytest tests`, which no file says, and a script in another folder has a name that pytest collects:
+
+```python
+# catalog/__init__.py
+```
+
+```python
+# catalog/titles.py
+def of(book):
+    return book.title()
+```
+
+```python
+# jobs/catalog.py
+print("rebuilt")
+```
+
+```python
+# jobs/load_test.py
+print("fast")
+```
+
+```python
+# tests/test_titles.py
+from catalog import titles
+
+
+def test_title():
+    assert titles.of("emma") == "Emma"
+```
+
+```python
+# rules.py
+from eess_py import modules, modules_named, project
+
+RULES = [
+    modules(project(".")).that().reside_in("tests/**").should().not_import(modules_named("sqlite3"))
+    .rule(id="tests/no-database", because="the tests use no database"),
+]
+```
+
+```sh
+eess check rules.py
+```
+
+```
+Architecture Violation [1 of 1]
+
+  Rule: tests/no-database — modules that reside in 'tests/**' should not import modules named 'sqlite3'
+
+  what `from catalog import titles` imports is not known: it is `catalog/titles.py` or `jobs/catalog.py` (which binds no `titles`), by which root comes first: `.` (the project folder: nothing installs the project, so it runs from here (`python -m`)) or `jobs` (pytest's prepend rule, run from `.`: the first folder up from `jobs/load_test.py` without `__init__.py`)
+  tests/test_titles.py:2 — test_titles
+…
+  Fix: Give the modules names of their own, or for `jobs` to be no root, name the folders pytest collects from in `testpaths` (`[tool.pytest.ini_options]` in `pyproject.toml`), or give `jobs/load_test.py` a name pytest does not collect. No waiver applies to this.
+
+✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (111ms)
+…
+  the project's modules are imported from 3 folders (its roots): `.` (the project folder: nothing installs the project, so it runs from here (`python -m`)), `jobs` (pytest's prepend rule, run from `.`: the first folder up from `jobs/load_test.py` without `__init__.py`), `tests` (pytest's prepend rule, run from `.`: the first folder up from `tests/test_titles.py` without `__init__.py`)
+…
+```
+
+A bare `pytest` would collect `jobs/load_test.py`, and to import it puts `jobs` first on the path, where `catalog` is the script. The finding names the two roots and what makes `jobs` none. No option of a rule file takes a root away: say in the project's own configuration what pytest collects, and pytest and eess-py both read it.
+
+```toml
+# pyproject.toml
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+```
+
+```sh
+eess check rules.py
+```
+
+```
+✓ eess — 1 rule across 1 file · 0 failing (93ms)
+…
+  the project's modules are imported from 2 folders (its roots): `.` (the project folder: nothing installs the project, so it runs from here (`python -m`)), `tests` (pytest's prepend rule, run from `.`: the first folder up from `tests/test_titles.py` without `__init__.py`)
+…
+```
+
+A folder that `script_dirs` names is taken out there, and one on pytest's `pythonpath` in that line of its configuration; the finding says which. What installing the project gives is its layout, and there the remedy is a name of its own for one of the two modules.
+
 ## Declaring a package missing
 
 `.expect_missing("MySQLdb")` says that no environment that runs these rules holds `MySQLdb`. It does two things. A target or a step of the rule may name it (`modules_named("MySQLdb")`) without the rule failing as one that names nothing. And an import of it, or of a module under it, in the modules the rule selects is judged by its name instead of being "not known":

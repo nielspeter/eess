@@ -91,10 +91,18 @@ program. After its summary it says what the verdict rests on, as "What a green r
 `os.chdir()` after it changes nothing of what a rule judges. The report writes each path from the folder you stand in by
 then.
 
-An import is looked up as Python looks it up: in the folders the project's own configuration gives, and in what the
-environment has installed. Where the program runs with another folder on its path, as a script does with its own, name
-that folder: `project(".", script_dirs=["deploy"])`. `project(".", ignore=["app/generated/**"])` leaves files out, and
-then no rule sees them.
+An import is looked up as Python looks it up: in the project's roots, and in what the environment has installed. The
+roots are the folders that installing the project puts on the path (its build backend's layout in `pyproject.toml`; the
+project's own folder where nothing installs it), those pytest puts there (its `pythonpath`, and the folder of each test
+file and `conftest.py` that a bare `pytest` would collect, read from `testpaths` and the rest of pytest's configuration
+as pytest reads it), and those you name: where the program runs with another folder on its path, as a script does with
+its own, `project(".", script_dirs=["deploy"])`. `eess check` names each root under its summary, with why it is one. A
+folder you did not expect there is taken out where it came from (`testpaths`, `pythonpath`, `script_dirs`), and the
+finding that turns on it says which; nothing in a rule file takes a root away.
+[Which folders an import is looked up in](https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in)
+has an example.
+
+`project(".", ignore=["app/generated/**"])` leaves files out, and then no rule sees them.
 
 ## 4. Or run it in pytest
 
@@ -244,6 +252,8 @@ A rule can pass because the code is right, or because the rule saw little of it.
   project's source, more than 100000 entries, not counted)";
 - the environment the rules were judged in, and which of the modules the files import it does not hold. An import of a package
   that is not installed cannot always be judged, so run the rules where all of them are;
+- the folders the project's own modules are imported from, its roots, each with why it is one: a folder you did not
+  name may be among them, by how the project is installed or by what a bare `pytest` would collect;
 - the rule that looked at least, with how much it looked at: a filter that is too narrow shows here;
 - which of the names the rules ask for no source confirms. A misspelling of one would pass, so read them once;
 - of how many variables a rule asks no hint.
@@ -252,6 +262,7 @@ A rule can pass because the code is right, or because the rule saw little of it.
 ✓ eess — 2 rules across 1 file · 0 failing (31ms)
   read 489 Python files under `/work/shop`; left out `.nox` (a hidden folder, 12 Python files)
   imports resolved as Python 3.13 does, with the packages in `.venv/lib/python3.13/site-packages`: every module the files import is found (214)
+  the project's modules are imported from 2 folders (its roots): `src` (`pyproject.toml`'s build backend, hatchling, finds `shop` under `src`), `tests` (pytest's prepend rule, run from `.`: the first folder up from `tests/conftest.py` without `__init__.py`)
   the rule that looked at least: `one-config`, 10 of the 489 Python files read
   not checked, so that a misspelling would pass: whether `datetime.datetime` has a `utcnow`
 ```
