@@ -1022,6 +1022,8 @@ OF_EVERY_MODULE = set(dir(types.ModuleType)) | {
     "__builtins__", "__dict__", "__annotations__", "__annotate__"}
 # What the import system may load a module's file by, beside the interpreter's extension suffixes.
 SOURCES = (".pyi", ".pyc", ".py")
+#: Why a root of a case is one, as the cases' runner says it of each (`crates/eess-py-native/tests/rule_cases.rs`).
+ROOT_REASON = "the case's"
 
 
 # Runs in the interpreter being recorded: whether a source serves names by a module-level `__getattr__` (`null`), and else each
@@ -2261,12 +2263,43 @@ class Project:
         return row["line"], f"what `{written}` imports is not known: {self.turns_on_the_roots(every)}", True
 
     def turns_on_the_roots(self, every: list) -> str:
+        """Which files it may be, and the roots they lie under, each with why it is one (bug 1080). What makes a folder no root
+        is the host's to say of what it derived (bug 1081), and a case's roots are given, so nothing is said to take one away."""
         files = sorted({self.lies(named) for named in every})
         which = (f"what {files[0]} gives by that name turns on which root comes first" if len(files) == 1
                  else f"it is {' or '.join(files)}, by which root comes first" if len(files) <= 4
                  else f"it is {', '.join(files[:3])} or one of {len(files) - 3} others, by which root comes first")
-        return (f"{which}; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of "
-                "the roots, or set project(root=…) to a folder that holds one")
+        roots = sorted({root for named in every for root in [self.root_under(named)] if root is not None})
+        # One root says nothing of an order.
+        named = ": " + " or ".join(f"`{root}` ({ROOT_REASON})" for root in roots) if len(roots) > 1 else ""
+        return f"{which}{named}; give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one"
+
+    def root_under(self, named: dict):
+        """The root under which one reading of an import finds the file that `lies` names, as a finding names it: from the working
+        directory. None where it names no file of the project, or none that a root holds by its module's name."""
+        thing, module = named["others"][0] if named["others"] else named["module"], named["module"]
+        ran = named["runs"][-1] if "unplaced" in thing and named.get("runs") else {}
+        found = next((each for each in (thing, module, ran) if "places" in each), None)
+        if not found or not found["places"] or not found["places"][0]["paths"]:
+            return None
+        file = pathlib.Path(os.path.normpath(self.root / found["places"][0]["paths"][0]))
+        # The longest root first, as a file is named by it.
+        for root in sorted(dict.fromkeys(self.roots), key=lambda root: -len(root.parts)):
+            if file.is_relative_to(root) and found["module"] in self.module_names_under(file, root):
+                return root.relative_to(self.cwd).as_posix() if root.is_relative_to(self.cwd) else str(root)
+        return None
+
+    def module_names_under(self, file: pathlib.Path, root: pathlib.Path) -> set:
+        """The name a file has under one root, by each suffix a module's file may have."""
+        parts = list(file.relative_to(root).parts)
+        names = set()
+        for suffix in [*self.environment["extension_suffixes"], *SOURCES]:
+            if parts and parts[-1].endswith(suffix):
+                stem = parts[-1].removesuffix(suffix)
+                under = parts[:-1] if stem == "__init__" else [*parts[:-1], stem]
+                if under and all(part.isidentifier() for part in under):
+                    names.add(".".join(under))
+        return names
 
     def lies(self, named: dict) -> str:
         """Which file an import is under one order of the roots; where Python finds nothing, the one it ran last, and what that lacks."""
