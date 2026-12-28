@@ -1,6 +1,8 @@
 # Proposal 036 — rs: eess-rs, a dialect that judges Rust
 
-**State:** Draft — filed 2026-12-28, not reviewed. Surveyed (the family's code and the tools that exist for Rust), and
+**State:** Draft — filed 2026-12-28; reviewed the same day by the product, architect and enforcement lenses, and **no
+ruling yet**: two recommend Split and sequence and one Ship with changes, so the ruling is the owner's (the Review
+section at the end). Surveyed (the family's code and the tools that exist for Rust), and
 measured in three records: [spike 1067](../spikes/1067-what-eess-rs-is-to-be-and-what-building-it-costs.md) (what it is and
 costs), [spike 1095](../spikes/1095-what-an-import-is-in-rust-and-what-cannot-be-had-without-the-compiler.md) (what an import
 is in Rust) and [spike 1096](../spikes/1096-what-plays-the-oracle-for-eess-rs.md) (what plays the oracle). Nothing is built.
@@ -124,7 +126,10 @@ Three things in the list were measured and not only read:
   paths outside `use` are two and a half to five and a half times as many as `use` leaves.
 - **A reader with Cargo's data and the syntax resolves plain code almost wholly**: 98.4% of 42,104 paths exact on
   `native/crates`, 96.1% on ripgrep, and where it was exact and rust-analyzer's index answered they agreed 48,921 times
-  to none.
+  to none. (Corrected 2026-12-28 by the review: the first draft gave this figure without the caveat its own source
+  carries. [Spike 1096](../spikes/1096-what-plays-the-oracle-for-eess-rs.md), "Risk": the agreement was measured against a
+  throwaway resolver corrected five times against the same index, "not an independent proof of either", and whether
+  rust-analyzer's answers equal rustc's was not measured.)
 - **It does not on code written through `cfg` and macros**: 50.6% exact on tokio and 39.9% on rustix. With one more
   rule (a macro call where an item stands is read as the items its brackets spell) tokio is 69.1% exact, 25.3% a set
   and 2.7% declined. A set was honest: the index's answer was in it 11,820 times of 11,823.
@@ -356,7 +361,10 @@ its oracle.
 
 - A dependency of the kernel on a dialect, added to a fixture's manifest: `notDependOn` reds and names the edge, its
   kind and the manifest's line. The same as a dev-dependency reds, and says `dev`; with `kinds` narrowed to normal it
-  passes and says what it left out.
+  passes and says what it left out. (Corrected 2026-12-28 by the review: "the manifest's line" contradicts clause 1
+  of the decision record sketched above, "reads no manifest", and `cargo metadata` reports no line. A finding's line
+  and a waiver written in `Cargo.toml` need the manifest read for its positions, by someone, and step 1's 24 tasks do
+  not count that. Who reads it is settled after the ruling.)
 - An optional dependency that no default feature turns on is an edge (Cargo's resolved graph does not hold it).
 - A rule that names a crate the workspace does not have is a finding, not a pass: the case cargo-deny passes.
 - A selection that matches no crate reds as every dialect's does; `expectEmpty` says it is meant.
@@ -400,6 +408,9 @@ For the owner. Each is money, taste, a risk to accept, or an order of work.
 6. **A recorder that runs rust-analyzer**, a binary fetched from its releases and pinned, and with it the build scripts
    and macros of what it indexes: on our fixtures, and on public crates if a wide comparison is wanted as eess-py had.
 7. **The entry's name**: `workspace()` (Cargo's word, proposed here) or `project()` (eess-py's and eess-ts's).
+   (Corrected 2026-12-28 by the review: this question left out that eess-ts already exports `workspace(tsConfigPaths)`
+   from `packages/ts/src/core/project.ts`, with another meaning: several projects made one. All three lenses then
+   answer `project()`.)
 8. **Where it stands in the queue**: beside or behind [plan 1062](../plans/1062-eess-py-after-its-first-release.md), and
    before the Rust host, as [spike 1067](../spikes/1067-what-eess-rs-is-to-be-and-what-building-it-costs.md) recommended.
 
@@ -416,3 +427,185 @@ Out: Rust as a host language ([ADR-027](../../adr/027-every-host-language-writes
 [spike 1067](../spikes/1067-what-eess-rs-is-to-be-and-what-building-it-costs.md) lists). Anything clippy, rustc, rustfmt,
 cargo-deny or the ratchets hold well. Types, traits and their implementations, and a method call's target. Running the
 project's code. A crossvalidate binding between Rust and another dialect. The plan and the decision record themselves.
+
+## Review — 2026-12-28
+
+Reviewed by the product, architect and enforcement lenses, each apart, on the proposal as filed. **No ruling is
+recorded here.** Product and the architect recommend Split and sequence; enforcement recommends Ship with changes.
+The findings agree and the labels differ, so the ruling is the owner's, and it is being put to them. Until it is given
+this proposal stays a Draft with nothing dispatched, and no design change is made to the text above: only the three
+corrections below, each marked where it stands.
+
+### Where the three agree
+
+- **Step 1, crates, is ready and falsifiable.** Every acceptance criterion is a red fixture through the public door,
+  the declared graph is chosen over the resolved one, and a name that names nothing is a finding. It can be planned
+  now, as a plan of its own.
+- **The rest is split.** One plan of 117 tasks cannot close with a pull request. Step 2 is a second plan; step 3
+  waits for its decision record; step 4 is the family's generator and not this dialect's.
+- **Tokens inside a macro call's brackets must be read by a rule that forbids something.** As filed, a rule that
+  asserts absence passes over the brackets and says so beside its pass. `native/crates/eess-md-native/tests/rule_ids.rs`
+  reads every source line as text, so it sees a rule id inside `format!(…)`; `strings()` as filed would not, and the
+  replacement would be weaker than the test it replaces. A token tree is lexed exactly, so its strings and comments
+  are known as written.
+- **Test code is three-valued**, by [ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md): test,
+  not test, or undecided. `areNotTestCode` removes subjects from a selection, and the proposal gives it two values.
+- **What a rule does with a set is bound in the proposal, not left to the decision record**: a condition that forbids
+  fires on any candidate; a condition that allows or requires passes only when every candidate satisfies it; a set
+  in a filter's place is undecided; and an open set (one that may lack its true member) is a cause for a rule that
+  would pass on it.
+- **The entry is `project()`**, because eess-ts already exports `workspace()` with another meaning.
+- **The 48,921 agreements carry [spike 1096](../spikes/1096-what-plays-the-oracle-for-eess-rs.md)'s own caveat.**
+- **Step 1 reads `cargo metadata --no-deps --offline`** and needs neither the lock nor the network. But a finding's
+  line and a waiver in `Cargo.toml` need the manifest read for position, which step 1 did not count.
+- **The non-vacuity matrix cannot run a Python rule file today**, and that work is not counted in step 1.
+
+### Product
+
+Recommends Split and sequence: five shippable things of very different certainty (crate rules; a file's facts;
+modules and paths; TypeScript builders; two one-line changes that are not eess-rs at all).
+
+- **Who it is for.** The honest audience is a repository that already holds something with eess and also has Rust:
+  this one, and projects with a Rust core under TypeScript or Python. The proposal says so in one sentence of its
+  survey; it should be its stated audience. A team that writes Rust only is not served by the first release: it needs
+  Python or Node to write a rule until the Rust host exists, and for module rules the proposal itself sends it to
+  another tool. Say it on the README's first screen.
+- **What it gives for crates that the others do not** is small and real: the layering as an allow-list, a name that
+  names nothing as a finding, and declared edges with dev and optional ones. A diagram of crates held against Cargo's
+  graph is the natural consumer after step 1, to be named as a follow-up and not built here.
+- **The survey omits the competitors for step 2**: syntax-pattern tools that read Rust (ast-grep and Semgrep, named
+  from the reviewer's knowledge and not checked that day). Step 2 must be argued against them as step 1 is argued
+  against cargo-deny.
+- **Steps 1 and 2 are previews, not a first release.** A package named eess-rs with no `modules().should().notImport()`
+  reads as a missing feature. Step 1 as a public release is "crate dependency rules for a Cargo workspace, preview".
+- **Four of step 2's seven subjects have no consumer by the proposal's own table**: `macroCalls()`, `unsafeBlocks()`
+  with `haveASafetyComment`, `functions()` and `comments()` serve rules the proposal leaves with clippy, rustc, the
+  ratchet and review. Step 2 holds rules 18, 21 and 24: thirty tasks for three rules. Cut it to what has a consumer.
+- **The sketch does not write the rules the steps claim.** Rule 18 is a presence rule over modules or files, and
+  `attributes()` has only `haveAReason` and `notExist`, with `modules()` after the release. Rule 5 has no condition in
+  the table, and Cargo's data reports the resolved value, not the inheritance (the reviewer could not run Cargo to
+  check). The crates' criteria cover rules 1 to 3 only. Each claimed rule needs the rule written and its red fixture.
+- **The binding.** Step 2 brings 19 new crate names into the one library every dialect's user installs: state its size
+  before and after, and whether the feature is in the default build.
+- **Names.** `project()`. `bePrivate` is wrong in Rust, where private means visibility: `notBePublished`. One word for
+  "has this name" across subjects (`haveNameMatching` is already in two packages; `areNamed` is new). Check
+  `strings().that().match(…)` against eess-ts's `matching`. `unsafeBlocks()` is too narrow a name for what it selects.
+- **The eight questions**: 1 yes to the order, as previews; 2 the cargo-deny lines now, the row saying its limits,
+  taken out when step 1 ships; 3 turn the two lints on now; 4 `NOT_YET`, the generator built once for eess-py and
+  eess-rs; 5 accept the crates at step 2 and not before; 6 the recorder on our own fixtures, public crates decided
+  with step 3; 7 `project()`; 8 step 1 beside [plan 1062](../plans/1062-eess-py-after-its-first-release.md), steps 2 and
+  3 behind eess-py's release, all before the Rust host.
+
+### Architect
+
+Recommends Split and sequence, with a disposition for each ask: step 1 accepted, reshaped, a plan of its own; step 2
+accepted, reshaped, a plan after it; step 3 held; step 4 accepted, reshaped, as a family plan; the two clippy lints
+rejected here, as correctly not this proposal's. Step 3 would be unheld by the decision record accepted with its
+clauses 3 and 7 decided, after a two-hour spike that judges real rules over sets on tokio and rustix, and by a
+decision on whether a cycle's identity moves to the kernel.
+
+- **cargo-deny holds rules 1 to 3 today**, by the proposal's own measurement: turn
+  [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s row `gated` now with the
+  `[bans]` entries, as a record of its own, and let step 1 replace it. What step 1 then adds is what the proposal
+  measured cargo-deny lacks, which is reason enough for it.
+- **`notDependOn`, `onlyDependOn` and `beFreeOfCycles` are the family's words already** (eess-ts's, eess-mermaid's,
+  eess-py's), not only Cargo's: say they are reused and mean the same relation.
+- **[ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) fits with no amendment**, on two conditions the
+  gate sets: the home of a `NOT_YET` row must be an open plan the gate can read, so step 4 is a plan before step 1
+  ships; and every other missing pair is named the same way when the Rust host exists.
+- **The host's read of Cargo must stay thin**: the host runs Cargo and passes its bytes; every reading of them, and
+  every refusal that depends on their content, is the engine's. The decision record's clause 1 should say "the host
+  does not read what it sends", or three hosts drift.
+- **"The engine reads no manifest" contradicts the first acceptance criterion** (corrected in place, above). Step 1 is
+  not "no parser": someone reads `Cargo.toml` as text, for position and waivers at least, through a lexer the dialect
+  lends ([ADR-012](../../adr/012-the-kernel-borrows-a-lexer-it-cannot-own.md)). No TOML reader is in `native/Cargo.lock`.
+  It is a clause, a possible new crate, and tasks step 1 does not count.
+- **Step 1 needs neither the lock nor the network.** Measured by the reviewer:
+  `cargo metadata --no-deps --offline` in `native/`, 0.09 s, gives the ten members with each declared dependency's
+  name, kind, `optional`, target and path, and `publish`, `edition`, `license`, `rust_version`; `resolve` is null. So
+  the third refusal of step 1 need not exist, and the optional-dependency criterion is met by construction.
+- **Critical for step 2: the macro brackets.** Token-level subjects (`strings()`, `comments()`) read them; item-level
+  subjects (`attributes()`, `unsafeBlocks()`, `functions()`, nested `macroCalls()`) do not, and the decision record
+  says whether that is a note or a cause. Add the criterion that a rule id inside `format!` reds.
+- **The set arrives in step 2, not step 3**: the module tree is built there for test code, and a `mod` with several
+  files, a file mounted into several crates and a file no tree reaches make "is this test code" a question with more
+  than one answer or none. So the decision record is not short for step 2.
+- **A set needs no new kernel kind.** Each use of it projects onto what the kernel has (forbid: any; allow: all; a
+  cycle: the union of candidates, a false finding at worst; a filter: undecided). What must still be decided, and
+  measured first: a set is a sound basis for a pass only if it is complete. The index's answer was outside the set 3
+  times of 11,823; a bare name beside a glob of an unread crate is open by construction.
+- **The decision record is needed before step 1, not before step 3**: its clauses 1 and 2 accepted first, clauses 3
+  to 9 marked proposed, as [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) carries its own.
+- **Kernel or dialect.** Nothing of steps 1 and 2 belongs in the kernel. A new refusal reason is a row in the
+  kernel's closed list: name the rows in the plan. For step 3, `beFreeOfCycles` would be judged a third time (it is
+  in eess-ts's engine and in eess-py's, neither through a kernel module the reviewer found): decide before step 3's
+  plan whether cycle detection and its identity move to the kernel.
+- **No build script, no procedural macro, no indexer and no network in a judging run**, in any host: that belongs to
+  the recorder alone, on pinned fixtures. A wide comparison over public crates should not be planned here.
+- **Order and size.** The order is right; keep `ra_ap_syntax` out of step 1's lock. Step 1 at 24 tasks is believable:
+  say what they buy (plumbing every later step stands on), and add what the manifest read uncounted. Step 3 at 41 is
+  the number not to trust; put none on it in a plan until its spike is done. Steps 1 and 2 at about 58, about 78 at
+  the rate, is the figure to plan against.
+- **The dogfood rule file is Python**, outside `npm run validate` and `check:fast`: say where the row is `gated`, that
+  the job runs on a change to any manifest under `native/`, and give it its non-vacuity row there.
+
+### Enforcement
+
+Recommends Ship with changes: step 1 is falsifiable as written; step 2 and the path step each leave one fail-open
+reading available to a plan, and the oracle's three laws are satisfied by an engine that answers wrongly in the
+false-pass direction. Four changes close them, and none changes the proposal's shape.
+
+- **Critical 1: a pass over unread macro brackets.** By
+  [ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md) rule 4 a cause is a finding where the
+  verdict depends on it, and for `notExist` over a file with a macro call it depends on the brackets. With 17,858
+  macro calls in `native/crates` the note is on every run and read by no one. Making every macro call a cause would
+  red every absence rule. The fail-closed reading is by polarity: a condition that asserts absence reads the tokens
+  in the brackets (a string, `unsafe`, `name!`, a comment) and a match is a finding marked as found in a macro call's
+  tokens; a condition that asserts presence does not count them. The same polarity settles `cfg_attr`: an `allow`
+  inside it is an `allow` for a rule that forbids one, and a `deny` inside it is not the attribute for a rule that
+  requires one.
+- **Critical 2: test code has no undecided value, and the selection's source is not named.** The forms that are not
+  exact all occur here: a compound `cfg` (`any(test, feature = "x")`, `not(test)`, `cfg_attr(test, …)`); a file
+  mounted into a library and a test target at once; a file no module tree reaches; a `mod tests` inside a macro call.
+  The proposal must also say whether `strings()` and its siblings select from the files on disk or from the files the
+  module trees reach, and carry [spike 1095](../spikes/1095-what-an-import-is-in-rust-and-what-cannot-be-had-without-the-compiler.md)'s
+  form 22 into the first release's list. The only fixture for test code is a green one.
+- **What is passed over.** A method call's target hides violations of rules the proposal gives to the path step:
+  rule 23 is green on a helper's `.spawn()` where no path names `std::process`. When
+  [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)'s two rows go `gated` on these rules, the
+  mechanism checks "no path into `std::process` is written" and "no literal spells the file's name", which are
+  narrower than the clauses, and the rows must say so.
+- **Sets.** The proposal carries one half as a criterion and hands the rest to the decision record, which leaves
+  `onlyImport`, `beFreeOfCycles`, `notCall` and any selector unbound. Bind it. The three sets the index's answer was
+  not in were not read one by one, and each is a false pass under this very rule until explained.
+- **The oracle's laws have no denominator.** An engine that declines everything, or answers every path with every
+  module, satisfies all three. An engine that answers "exact" where the truth is a set passes the first law whenever
+  the recording machine's configuration picks the candidate it kept, and the index cannot see it: it has one
+  configuration. So each recorded case pins, for every place, which class the engine gave and a set's exact members;
+  at least one fixture with a `cfg` pair is recorded under both configurations or carries a decided answer; and the
+  recorder records twice and refuses on a difference.
+- **Tier honesty is not stated.** One paragraph is owed: crates are exact (Cargo's own answer, a second evaluator); a
+  file's facts are confirmed by a second parser and blind to what a macro makes; paths are confirmed by a second
+  implementation of name resolution on one configuration, and unconfirmed for other `cfg` branches, primitive types'
+  names and everything passed over.
+- **Dogfood.** Step 1's sabotage row is the right shape and has no runner: `scripts/check-nonvacuity.mjs` runs no
+  Python rule file. The new gate also needs its line in `CLAUDE.md`'s table. Step 2 names no row for rules 18, 21 and
+  24; rule 21's must hold an id inside a macro call's brackets, and the two tests written by hand are deleted only in
+  the pull request where the eess-rs rule is shown red on the sabotage each reds on.
+- **Minor.** `notDependOn`: say direct, not transitive, and that rule 3 is written over every member not named. Say
+  which string forms `strings()` reads (byte, raw, C strings, `concat!`). A refusal fails the run (it says "no
+  verdict"). The reviewer also notes that the brief it was given listed rules for the first release that the proposal
+  leaves with clippy.
+
+### Corrections to this record
+
+Marked in place, each because all three lenses or a measurement show the text was simply wrong:
+
+- **The 48,921 agreements** were quoted under "What the two spikes found" without the caveat their source states.
+- **"Names the manifest's line"** in the crates' acceptance criteria stands against "reads no manifest" in the sketched
+  decision record, and Cargo's data holds no line.
+- **Open question 7** did not say that eess-ts already exports a `workspace()`.
+
+Everything else the reviews ask for is a design change, and waits for the ruling: the split into plans, the macro
+brackets read by polarity, three-valued test code, the set's rule, `project()` and the other names, the uncounted work
+of step 1, step 2 cut to its consumers, the tier paragraph, and the decision record before step 1.
