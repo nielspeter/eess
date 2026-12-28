@@ -4,8 +4,9 @@
 
 - **State:** Fixed — 2026-12-28, on `fix-eess-md-anchor-ids-answer`: an anchor rule's `ids` that answers anything but
   a list of texts, and a field's `split` that answers no list, refuse the rule by name (`value-not-data`), in the
-  engine, so in both hosts. Before that: Draft, measured through the released package (`@nielspeter/eess-md` 1.0.6
-  from npm, Node 24) and through stock eess 8595143, both run, on an invented corpus.
+  engine, so in both hosts. Before that: Draft. `ids` and `split` were each measured through the released packages
+  (`@nielspeter/eess-md` 1.0.6 from npm, Node 24; `eess-md` 1.0.6 from PyPI, Python 3.12) and through stock eess
+  8595143, all run, on an invented corpus.
 - **Severity:** High — **false green**, in released code. A caller's anchor rule whose `ids` answers `false`, `true`,
   `null`, `undefined`, a text, a number, an object or a `Set` gave a `links(c).should().resolve({ anchorRule })` that
   judged the fragments by GitHub's ids instead, in silence; a fragment that GitHub's rule makes and the caller's does
@@ -50,6 +51,10 @@ pattern whole; its part `bad` does not.
 
 With a pattern the unsplit value does not satisfy (`/^(a|b)$/`) the same answers are a finding of `'a, bad'` in 1.0.6:
 wrong, and not a pass.
+
+Python's `eess-md` 1.0.6 passes the same way: `ids` answering `False`, `True`, `None`, `'x'`, `'xy'` or a dict, and
+`split` answering `False`, `True`, `None`, a text or a dict, are each **no finding, examined 1**. A number is refused
+there by the host, before the engine reads it.
 
 ## Reproduction
 
@@ -131,7 +136,9 @@ pass; a field's `value`, a `normalize` and a key take what they are given as a v
 
 - [x] Red test written first, through `links(c).should().resolve({ anchorRule })` and `docs(c).should().haveField(…)`
       in each host: `packages/md/tests/an-answer-of-another-kind.test.ts` and
-      `packages/md/python/tests/test_md_functions.py`; red on the engine as it was.
+      `packages/md/python/tests/test_md_functions.py`. Red on the engine as it was: 20 of the vitest file's 23 (on the
+      released `@nielspeter/eess-binding` 1.1.0) and 13 of the Python file's 63 (on a wheel of this tree with both old
+      arms put back), each a row that wants a refusal; the rows that say what stays were green. Green on the fix.
 - [x] The engine's own tests (`native/crates/eess-md-native/src/host/tests_answers_of_another_kind.rs`) and the seam's
       (`native/crates/eess-seam/tests/seam/answers_of_another_kind.rs`), in TypeScript's words and in Python's.
 - [x] Each refusal broken in place once (the stand-in for good again): `ids`, 3 of the engine's tests red; `split`, 1.
