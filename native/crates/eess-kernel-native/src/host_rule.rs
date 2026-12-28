@@ -36,7 +36,7 @@
 //! the `i`-th to the one before the `j`-th, finding 6184) or one the kernel made (`{"violation"}`,
 //! with its keys).
 //!
-//! A host that keeps a rule as the steps it was written with (Python's, plan 1067) has no fields to
+//! A host that keeps a rule as the steps it was written with (Python's, plan 1075) has no fields to
 //! read those facts from. Its request ([`answer_read`]) holds a correspondence's steps after its
 //! head (`"steps"`, in the plan) and asks for the rule's context (`"context": true`), the two
 //! together: the kernel reads the steps once ([`written`]) for what the plan otherwise says as

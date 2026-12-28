@@ -618,7 +618,7 @@ fn excluded_by_comment(function: &str, args: &[Value]) -> Result<Value, String> 
 /// `{"op":"rule","plan","context"?,"host"?}`: the kernel rule judged, each function the caller wrote
 /// called back on the host (`eess-kernel-host-call`); the line is `eess-kernel-rule-said`, or, for a
 /// correspondence whose plan holds its `steps` and whose request asks for its context,
-/// `eess-context-said`, as every dialect's engine answers one (plan 1067). With no host, a rule that
+/// `eess-context-said`, as every dialect's engine answers one (plan 1075). With no host, a rule that
 /// needs one is refused by its reason in the line, as any other the kernel cannot judge.
 fn rule(request: &Map<String, Value>, host: Option<&mut HostFn<'_>>) -> Value {
     match host {

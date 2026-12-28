@@ -2,7 +2,7 @@
 '@nielspeter/eess-binding': patch
 ---
 
-The kernel's `rule` operation answers a correspondence with its context (plan 1067), in the engine: for
+The kernel's `rule` operation answers a correspondence with its context (plan 1075), in the engine: for
 a host that keeps a rule as the steps it was written with. Such a request holds the rule's steps and
 asks for its context together, and is answered as every dialect's engine answers one: the receipt
 before the filters, and the rule as the kernel's `terminal` takes it, its exclusions among it. A

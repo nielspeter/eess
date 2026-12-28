@@ -124,7 +124,7 @@ fn a_correspondences_keys_identities_and_relations_that_are_not_what_was_asked_a
     );
 }
 
-/// A correspondence as a host that keeps a rule as its steps asks it (plan 1067): its request, the
+/// A correspondence as a host that keeps a rule as its steps asks it (plan 1075): its request, the
 /// plan's steps `steps` and whatever else `more` holds.
 fn asked(steps: Value, more: Value) -> serde_json::Map<String, Value> {
     let mut plan = correspondence();

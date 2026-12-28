@@ -888,7 +888,7 @@ fn a_kernel_rule_calls_the_callers_functions_back_and_names_their_findings() {
     );
 }
 
-/// Judges the kernel's `rule` asked with its context (`"context": true`, plan 1067), `host` answering
+/// Judges the kernel's `rule` asked with its context (`"context": true`, plan 1075), `host` answering
 /// its calls: the request, each host call and the line (`eess-context-said`) held to the schema.
 fn context_said(
     engine: &Engine,
@@ -917,7 +917,7 @@ fn context_said(
     line
 }
 
-/// A correspondence of a host that keeps a rule as its steps (plan 1067): asked with its context,
+/// A correspondence of a host that keeps a rule as its steps (plan 1075): asked with its context,
 /// the kernel reads the steps and answers the receipt and the rule as its `terminal` takes them,
 /// which is every dialect's answer. Handed on unread, the terminal fails by the finding under the
 /// rule's id and reason, and passes where the rule's `excluding()` waives it: no exclusion is lost
