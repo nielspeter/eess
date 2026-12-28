@@ -29,7 +29,7 @@ of a method call, as unstable text. rustdoc's JSON states items and public re-ex
   Rust 1.100.0, four jobs, at a load of 5 to 8.
 - **`cargo metadata`** asked plainly, with `--all-features`, with `--no-deps`, with `--offline`.
 - **rust-analyzer** 0.3.3170, the standalone binary of its latest release, `rust-analyzer scip <workspace>` with four
-  threads, each with a build folder of its own outside the tree. The index was read by 60 lines of Python (the wire
+  threads, each with a build folder of its own outside the tree. The index was read by 84 lines of Python (the wire
   format of its five fields that matter), and compared occurrence by occurrence with the throwaway resolver of
   [spike 1095](./1095-what-an-import-is-in-rust-and-what-cannot-be-had-without-the-compiler.md). ripgrep was indexed twice.
 - **The compiler**: `-Zunpretty=expanded`, `hir`, `hir-tree`, `thir-tree` and `mir`, and rustdoc's
@@ -80,8 +80,8 @@ and 0.85 GB, 0.8 MB; tokio 30.5 s and 2.3 GB, 23.0 MB.
   rustix, none in `native`. A rule about what a crate may depend on means the first.
 - It gives each target's kind and root file, the edition, the features and what each turns on, and for a dependency
   the path of its manifest, which is where its source lies.
-- **It may want the network.** Asked of tokio and of rustix it downloaded packages the lock names for other
-  platforms; with `--offline` it refused ripgrep's `--all-features` by name ("failed to download `arbitrary v1.5.0`"),
+- **It may want the network.** Asked of tokio and of rustix it downloaded 32 and 38 packages that their locks name
+  and the machine did not hold; with `--offline` it refused ripgrep's `--all-features` by name ("failed to download `arbitrary v1.5.0`"),
   and the probe's own until `--filter-platform` left Windows out. It runs no build script
   ([spike 1067](./1067-what-eess-rs-is-to-be-and-what-building-it-costs.md)).
 
@@ -100,7 +100,7 @@ and 0.85 GB, 0.8 MB; tokio 30.5 s and 2.3 GB, 23.0 MB.
   files, 710 of tokio's 824 and 67 of rustix's 461. A name under a `cfg` that is off on the recording machine has no
   occurrence. Its `--config-path` takes Cargo settings (features, a target); indexing once for each configuration was
   not tried.
-- **It runs code.** Its log for `native` names 32 build scripts run and 18 procedural macros built (`serde_derive`,
+- **It runs code.** Its log for `native` names 32 build scripts run and 16 procedural macros built (`serde_derive`,
   `pyo3-macros`, `oxc_ast_macros` and the rest): a recorder runs them on the recording machine. eess never does.
 - **It promises nothing.** Its own help says: "Subcommands and their flags do not provide any stability guarantees
   and may be removed or changed without notice." The index's format is SCIP's, which is another project's; the binary
@@ -114,9 +114,8 @@ it was written with and the id it resolves to. A private `use` and anything in a
 
 **MIR.** Each call with its target written out in full, a method's through its trait and type
 (`<std::string::String as Clone>::clone`), and with `-Zmir-include-spans=yes` the file, line and column it came from. It
-is the one output here that states a method call's target as the compiler decided it. It is a text for people, changes
-between compilers, and holds the code after expansion and inlining of nothing: a call the source writes once is there
-once.
+is the one output here that states a method call's target as the compiler decided it. It is a text for people, and it
+changes between compilers.
 
 ## What plays the oracle
 
@@ -147,7 +146,7 @@ once.
 (`native/conformance/record/py`): it runs `cargo metadata` and the pinned rust-analyzer over each fixture, reads the
 index, and writes the recorded sets as JSON; and the reference evaluator that turns those facts into each rule's expected
 answer is Python too, so that a rule's answer exists twice in two languages, as eess-py's does. The reasons: it adds no
-crate to the workspace (a Rust recorder would bring a protobuf reader for one tool), the 60 lines that read the index
+crate to the workspace (a Rust recorder would bring a protobuf reader for one tool), the 84 lines that read the index
 were enough here, and CI already has Python where eess-py's cases are recorded. What it costs: the reader of the index
 is the recorder's own, and wants a test against a fixture's index that is checked in.
 
