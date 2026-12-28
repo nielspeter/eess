@@ -93,6 +93,108 @@
     ],
     "examined": 3
    }
+  },
+  "text-corpus-waivers#29ce9133c923": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. Stock's test holds a waiver over a line with no pointer, above a broken pointer it does not cover, in one document read from the disk and given as a text: both answer the pointer's finding as stock did, and the waiver's.",
+   "answer": {
+    "threw": null,
+    "findings": [
+     {
+      "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+      "ruleId": "demo/pointers",
+      "severity": null,
+      "element": "docs/a.md → src/missing.ts:1",
+      "file": "/tmp/eess-md-tree-BQNTEA/docs/a.md",
+      "line": 6,
+      "kind": "violation",
+      "message": "broken code pointer: \"src/missing.ts:1\" — no such file in the repo",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    3 | <!-- eess-exclude demo/pointers: covers a line with nothing on it -->\n    4 | Plain text.\n    5 | \n  > 6 | See `src/missing.ts:1`.\n    7 | ",
+      "measured": null,
+      "measuredUnit": null,
+      "relatedFiles": null,
+      "identity": null,
+      "fix": null
+     },
+     {
+      "rule": "demo/pointers",
+      "ruleId": "demo/pointers",
+      "severity": "error",
+      "element": "demo/pointers@/tmp/eess-md-tree-BQNTEA/docs/a.md:3",
+      "file": "/tmp/eess-md-tree-BQNTEA/docs/a.md",
+      "line": 3,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'demo/pointers' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'demo/pointers' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'demo/pointers' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "measuredUnit": null,
+      "relatedFiles": null,
+      "identity": null,
+      "fix": null
+     }
+    ],
+    "examined": 1,
+    "declaredEmpty": false,
+    "sourceEmpty": false,
+    "deadGlob": null
+   }
+  },
+  "text-corpus-waivers#fbc9397811c4": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. Stock's test holds a waiver over a line with no pointer, above a broken pointer it does not cover, in one document read from the disk and given as a text: both answer the pointer's finding as stock did, and the waiver's.",
+   "answer": {
+    "threw": null,
+    "findings": [
+     {
+      "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+      "ruleId": "demo/pointers",
+      "severity": null,
+      "element": "docs/a.md → src/missing.ts:1",
+      "file": "/__eess_text_corpus__/eff9c0f8afec166d/docs/a.md",
+      "line": 6,
+      "kind": "violation",
+      "message": "broken code pointer: \"src/missing.ts:1\" — no such file in the repo",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    3 | <!-- eess-exclude demo/pointers: covers a line with nothing on it -->\n    4 | Plain text.\n    5 | \n  > 6 | See `src/missing.ts:1`.\n    7 | ",
+      "measured": null,
+      "measuredUnit": null,
+      "relatedFiles": null,
+      "identity": null,
+      "fix": null
+     },
+     {
+      "rule": "demo/pointers",
+      "ruleId": "demo/pointers",
+      "severity": "error",
+      "element": "demo/pointers@/__eess_text_corpus__/eff9c0f8afec166d/docs/a.md:3",
+      "file": "/__eess_text_corpus__/eff9c0f8afec166d/docs/a.md",
+      "line": 3,
+      "kind": "configuration",
+      "message": "This waiver waives nothing: 'demo/pointers' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'demo/pointers' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+      "because": null,
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'demo/pointers' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "measuredUnit": null,
+      "relatedFiles": null,
+      "identity": null,
+      "fix": null
+     }
+    ],
+    "examined": 1,
+    "declaredEmpty": false,
+    "sourceEmpty": false,
+    "deadGlob": null
+   }
   }
  },
  "corpora": {
