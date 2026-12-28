@@ -72,8 +72,8 @@ class Root:
     can say otherwise and doing it stops no test from being collected (a file pytest would collect that is no test, pytest's
     `pythonpath`, `script_dirs`); none for what installing the project gives, for a folder a `conftest.py` puts on the path,
     or for one `testpaths` names. A finding that turns on which root comes first says it (bug 1081), for no option of a rule
-    file takes a root away. A folder that is a root for two reasons has both, and what undoes each. One the walk leaves out
-    by its marker (a hidden one) is read only while it is a root, so its remedy done, no rule judges its files (bug 1127)."""
+    file takes a root away. A folder that is a root for two reasons has both, and what undoes each. The engine
+    says no remedy of a folder it reads only because it is named, a hidden one: done, its files would be unread (bug 1127)."""
 
     path: str
     reason: str

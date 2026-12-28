@@ -56,9 +56,9 @@ carry, beside its reason, a `remedy` (`eess-py-root`, `native/conformance/eess-p
 so that the folder is no root, in the host's words. The host says one only where it derived the root from what the
 author can say otherwise and doing it stops no test from being collected (`packages/py/src/eess_py/_roots.py`); the
 review of the pull request found the first writing of this offered more, and would have told an author to give the tests
-other names. A hidden folder is the one case where a remedy stops files from being read: it is read only while it is a
-root, and [bug 1127](../1127-the-fix-that-takes-a-hidden-folder-out-of-the-roots-stops-it-from-being-judged.md) holds it.
-What is said:
+other names. Of a folder that the walk reads only because it is named, a hidden one, the engine says no remedy, for doing
+it would leave the folder's files unread
+([bug 1127](./1127-the-fix-that-takes-a-hidden-folder-out-of-the-roots-stops-it-from-being-judged.md)). What is said:
 
 - a root pytest's prepend (or append) rule gives, for a file that is no `conftest.py`, where `testpaths` is not set:
   "where `jobs/load_test.py` is no test, name the folders pytest does collect from in `testpaths`", with the file pytest

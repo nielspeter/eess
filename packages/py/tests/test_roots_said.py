@@ -190,6 +190,50 @@ def test_a_folder_on_pytests_pythonpath_is_taken_out_there(library_project: path
     assert check(library_project).returncode == 0
 
 
+def names_a_folder(project: pathlib.Path, folder: str, where: str) -> None:
+    """`folder`, with a script in it that breaks the rule and has the name of the project's package, named in `script_dirs` or on
+    pytest's `pythonpath`; the rule is of every module."""
+    (project / folder).mkdir(parents=True, exist_ok=True)
+    (project / folder / "catalog.py").write_text("import sqlite3\n", encoding="utf-8")
+    dirs = f', script_dirs=["{folder}"]' if where == "script_dirs" else ""
+    path = f'pythonpath = ["{folder}"]\n' if where == "pythonpath" else ""
+    (project / "rules.py").write_text(textwrap.dedent(f"""
+        from eess_py import modules, modules_named, project
+
+        RULES = [modules(project("."{dirs})).should().not_import(modules_named("sqlite3")).rule(id="no-database", because="nothing here uses one")]
+    """), encoding="utf-8")
+    manifest = '[project]\nname = "library"\nversion = "0.1.0"\nrequires-python = ">=3.12"\n'
+    (project / "pyproject.toml").write_text(f'{manifest}\n[tool.pytest.ini_options]\ntestpaths = ["tests"]\n{path}', encoding="utf-8")
+
+
+@pytest.mark.parametrize("where", ["script_dirs", "pythonpath"])
+@pytest.mark.parametrize("folder", [".ci", ".github/scripts"])
+def test_a_folder_that_is_read_only_as_it_is_named_is_never_said_to_be_taken_out(library_project: pathlib.Path, folder: str, where: str) -> None:
+    """The walk leaves a hidden folder out, and reads one that is named (bug 1127): done as the finding once said, the name taken
+    away, its files were no longer read, and the import in it that breaks the rule was a green."""
+    names_a_folder(library_project, folder, where)
+    ran = check(library_project)
+    assert ran.returncode == 1 and "2 violations" in ran.stderr, ran.stderr
+    assert f"`{folder}` (" in roots_said(ran.stderr), ran.stderr
+    assert fix_of(ran.stderr) == "  Fix: Give the modules names of their own. No waiver applies to this."
+    # And that, done, clears the finding and leaves the one of what is wrong in the folder.
+    (library_project / folder / "catalog.py").rename(library_project / folder / "rebuild.py")
+    ran = check(library_project)
+    assert ran.returncode == 1 and "1 violation " in ran.stderr and f"  {folder}/rebuild.py:1 " in ran.stderr, ran.stderr
+
+
+@pytest.mark.parametrize("where", ["script_dirs", "pythonpath"])
+def test_a_folder_the_walk_reads_whether_it_is_named_or_not_keeps_its_remedy(library_project: pathlib.Path, where: str) -> None:
+    """Done, it clears the finding, and what is wrong in the folder is still found."""
+    names_a_folder(library_project, "jobs", where)
+    ran = check(library_project)
+    assert ran.returncode == 1 and "2 violations" in ran.stderr, ran.stderr
+    assert f"or for `jobs` to be no root, take it out of `{where}`" in fix_of(ran.stderr), ran.stderr
+    names_a_folder(library_project, "jobs", "nowhere")
+    ran = check(library_project)
+    assert ran.returncode == 1 and "1 violation " in ran.stderr and "  jobs/catalog.py:1 " in ran.stderr, ran.stderr
+
+
 def test_no_remedy_is_said_of_what_installing_the_project_gives_nor_of_testpaths_that_would_not_be_read(tmp_path: pathlib.Path) -> None:
     """A root the installation gives is the project's own layout. `testpaths` is read only where pytest runs from its rootdir:
     of a run whose configuration lies above its folder, only the files' names are said."""

@@ -1070,10 +1070,12 @@ pub(crate) fn turns_on_the_roots(modules: &Modules<'_>, readings: &[Named]) -> S
         .iter()
         .filter_map(|(shown, root)| {
             let remedy = in_a_cause(root.remedy.as_deref()?);
-            Some(format!("for `{shown}` to be no root, {remedy}"))
+            // What would leave the folder's files unread is no remedy: what is wrong in them would be a green (bug 1127).
+            let unread = (modules.project).read_as_named(modules.resolver.reading(), root);
+            (!unread).then(|| format!("for `{shown}` to be no root, {remedy}"))
         })
         .collect();
-    // Where the host says of neither root what makes it none, nothing does that would not stop something from being judged.
+    // Where nothing is said of either root, nothing takes one away that would not stop something from being judged.
     let or_else: String = remedies
         .iter()
         .map(|remedy| format!(", or {remedy}"))

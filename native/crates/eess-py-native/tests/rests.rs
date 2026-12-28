@@ -1665,6 +1665,54 @@ fn an_import_that_turns_on_the_roots_names_them_and_what_makes_one_no_root() {
     assert_eq!(refused.unwrap_err(), "a root whose `remedy` is not a text");
 }
 
+/// What would leave a folder's files unread is no remedy (bug 1127): the walk reads a root whatever its marker, so to take away
+/// the name that alone has it read would silence what is wrong there. Asked of the walk's own rule with the name gone: by the
+/// folder's marker, by the marker of one over it, and where another root further down has the walk only pass through. How a folder
+/// is called decides nothing (a hidden one that is a package is read without a name), and the project's own is always read.
+#[test]
+fn what_would_leave_a_folder_unread_is_no_remedy() {
+    let to_do = |folder: &str, beside: &[(&str, &str)], further: &[&str]| {
+        let at = format!("{folder}/catalog.py");
+        let mut files = vec![
+            ("catalog/__init__.py", ""),
+            ("catalog/titles.py", ""),
+            ("app.py", "from catalog import titles\n"),
+            (at.as_str(), ""),
+        ];
+        files.extend(beside);
+        let dir = project("unread-root", &files);
+        let target = json!([{ "chain": [{ "name": "modulesNamed", "args": ["os"] }] }]);
+        let steps = that(json!([["resideIn", ["app.py"]]]), "notImport", target);
+        let mut request = the_request(&dir, "modules", json!({ "root": "." }), steps);
+        let mut roots = vec![
+            json!({ "path": ".", "reason": "the project's", "remedy": "move it" }),
+            json!({ "path": folder, "reason": "named", "remedy": "take the name away" }),
+        ];
+        roots.extend((further.iter()).map(|root| json!({ "path": root, "reason": "another" })));
+        request["roots"] = json!(roots);
+        let answer =
+            rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+        let found = answer.said["findings"].as_array().unwrap();
+        assert_eq!(found.len(), 1, "{}", answer.said);
+        let said = found[0]["suggestion"].as_str().unwrap();
+        said.split(". ").next().unwrap().to_owned()
+    };
+    let none = "Give the modules names of their own, or for `.` to be no root, move it";
+    let taken_out =
+        |folder: &str| format!("{none}, or for `{folder}` to be no root, take the name away");
+    assert_eq!(to_do("jobs", &[], &[]), taken_out("jobs"));
+    let package = [(".jobs/__init__.py", "")];
+    assert_eq!(to_do(".jobs", &package, &[]), taken_out(".jobs"));
+    assert_eq!(to_do(".ci", &[], &[]), none);
+    assert_eq!(to_do("node_modules", &[], &[]), none);
+    assert_eq!(to_do(".github/scripts", &[], &[]), none);
+    let venv = [("pyvenv.cfg", "")];
+    assert_eq!(to_do("jobs", &venv, &[]), taken_out("jobs"));
+    let tools = [(".ci/tools/t.py", "")];
+    assert_eq!(to_do(".ci", &tools, &[".ci/tools"]), none);
+}
+
 /// The root that is named is the one the import finds the file under, by the module's name there: a root further down that
 /// holds the file too gives it another name, and is not what the import turns on.
 #[test]

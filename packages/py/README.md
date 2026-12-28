@@ -138,7 +138,8 @@ file and `conftest.py` that a bare `pytest` would collect, read from `testpaths`
 as pytest reads it), and those you name: where the program runs with another folder on its path, as a script does with
 its own, `project(".", script_dirs=["deploy"])`. `eess check` names each root under its summary, with why it is one. A
 folder you did not expect there is taken out where it came from (`testpaths`, `pythonpath`, `script_dirs`), and the
-finding that turns on it says which, where that silences no test; nothing in a rule file takes a root away.
+finding that turns on it says which, where that silences no test and leaves no file unread; nothing in a rule file takes
+a root away.
 [Which folders an import is looked up in](https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in)
 has an example.
 
