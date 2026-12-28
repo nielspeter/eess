@@ -153,7 +153,7 @@ what makes leaving it safe. It changes the request's schema, so it would be a pl
 - **The same without a forged record, where a platform lets it be made:** a file written again with another text of the
   same length and its times set back (`set_times`). It needs a stamp that holds no time of change: Windows, where
   `Stamp::of` records none. On Linux and macOS a file's time of change cannot be set, so there the test above is the
-  proof and this one says by name that it does not run. CI has no Windows job today (read 2026-12-28: no workflow names one), so no platform of CI's runs it: piece 1 adds a Windows job for the kernel's tests where it is shown running, or this condition of the review cannot be met and goes back to the reviewer before Ready.
+  proof and this one says by name that it does not run. CI has no Windows job (read 2026-12-28: no workflow names one), and none is added for this (decided 2026-12-28). So this condition of the review cannot be met as it is written: when the plan is taken up it goes back to the reviewer, to be stated again for the platforms CI runs, before Ready.
 - **The read made in the window is kept:** `tests/one_read_held.rs`'s project, three rules right after the files are
   written: one read, 3 parses for 3 files, where today there are three reads.
 - **The comparing ends, in its order:** a count of the comparisons a check makes; none at the first check made two

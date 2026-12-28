@@ -86,7 +86,9 @@ design: a read is checked against the disk and held in the process, and no recor
 Within one run of `eess check` every project is judged on the run's one engine handle (`Project.engine`,
 `packages/py/src/eess_py/_runtime.py`): the handle is kept for the run as each environment already is (`kept_in_run`), so
 two rule files that each call `project(".")`, or that import one `p` from a helper the command forgets between them, are
-answered from one read. One line, and nothing in `_cli.py`.
+answered from one read. The run's handle is asked of the run each time and never kept on the project, so a project
+that outlives the run holds nothing of it, and one judged before the run is judged on the run's handle within it. Nothing
+in `_cli.py`.
 
 - **What makes two `project()` calls the same is decided where it already was: by the handle.** It keeps a read by
   everything the read is made with (the folder, `root`, `script_dirs`, `ignore`, the roots and Python's version: `HeldKey`)
@@ -107,17 +109,21 @@ answered from one read. One line, and nothing in `_cli.py`.
   ([bug 1085](../1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md),
   [spike 1074](../../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md)).
 
-Not this bug, and not measured: the Python hosts of the other dialects (`eess_md`, `eess_gherkin`, `eess_mermaid`,
-`eess_crossvalidate`) make a handle for each corpus object the same way.
+Not this bug: the Python hosts of the other dialects make a handle for each corpus object the same way
+([bug 1103](../1103-each-corpus-object-of-the-other-dialects-python-hosts-makes-a-handle-of-its-own.md), read from the code,
+not measured); and a helper imported for the first time writes its bytecode into the project, which is a change to it, so
+that run reads once more ([bug 1104](../1104-a-helpers-bytecode-written-during-a-run-makes-the-next-rule-file-read-again.md)).
 
 ## Verification
 
 - [x] Red test written first: one run of `eess check` over three rule files of one project (two that call `project()`
-      alike, one that imports `p` from a helper) is judged on one handle
-      (`test_one_eess_check_judges_the_rule_files_of_one_project_on_one_handle`, `packages/py/tests/test_held_reads.py`).
-      Red before: three handles. The Python host is not shown the handle's count of reads, so the test counts the
-      handles; that one handle reads once for the rules of one project is the engine's own test
-      (`native/crates/eess-py-native/tests/reads_once.rs`).
+      alike, one that imports `p` from a helper) reads the project once
+      (`test_one_eess_check_judges_the_rule_files_of_one_project_on_one_handle`, `packages/py/tests/test_held_reads.py`),
+      counted where the engine reads a project (`eess_binding._native.python_projects_read`, the count
+      `project::loads` keeps for a process; a door for eess-py's tests, as `threads_started` is, and no part of what
+      `eess_binding` offers). Red before: three reads, on three handles. Four projects that are read otherwise are four
+      reads in one run. Two more tests hold the handle to the run: a project judged before a run is judged on the
+      run's handle within it, and one that outlives a run keeps nothing of it.
 - [x] The measurement above again: two rule files cost what one does. The reproduction as written, eess-py 1.0.0 from
       PyPI and a wheel of the branch in turn, twice, Python 3.13, files at rest, on a machine at a load of 11 to 14 on 12
       cores (so the times are to be read against each other in a row):
