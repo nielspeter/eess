@@ -23,6 +23,11 @@ export const python = {
   lacks: { undefined: true, flags: 'dgy', sources: true },
   unwritable: [
     ['a predicate that says more than what it tests, which only TypeScript writes', saysMore],
+    [
+      // `select()` is offered (plan 1075), and makes a side of a `correspondence()`: the records, which are no rule's plan.
+      'a selection, which Python hands back as its elements and writes no plan of',
+      selects,
+    ],
     ["a call Python's builders leave out, each with why (`python-layout.mjs`)", leftOut],
     ["steps in an order that Python's stages do not have", stray],
   ],
@@ -79,8 +84,14 @@ function leftOut(v) {
   )
 }
 
+function selects(v) {
+  return isChain(v) && v.chain.some((s) => s.name === 'select')
+}
+
 function stray(v) {
-  return isChain(v) && !leftOut(v) && walked(v.chain).some(({ callable }) => !callable)
+  return (
+    isChain(v) && !selects(v) && !leftOut(v) && walked(v.chain).some(({ callable }) => !callable)
+  )
 }
 
 /** `definePredicate(description, test)` makes no more than these; `undecided` and `globs` are TypeScript's. */

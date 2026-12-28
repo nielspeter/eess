@@ -18,7 +18,9 @@ holds(
         left: {
           // Python's own.
           'a predicate that says more than what it tests, which only TypeScript writes': 18,
-          "a call Python's builders leave out, each with why (`python-layout.mjs`)": 49,
+          // A recorded `select()`: offered since plan 1075, and a side of a correspondence, not a rule.
+          'a selection, which Python hands back as its elements and writes no plan of': 8,
+          "a call Python's builders leave out, each with why (`python-layout.mjs`)": 41,
           "steps in an order that Python's stages do not have": 8,
           // No author writes these, in any language.
           "a list of the test's own class, which a plan writes as an empty one": 1,
