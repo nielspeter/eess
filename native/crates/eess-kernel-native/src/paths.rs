@@ -1,7 +1,19 @@
 //! `node:path` (posix), the three functions the kernel calls.
 
+thread_local! {
+    /// How many paths this thread has resolved ([`resolve`]): the measure of a walk that resolves
+    /// its root once for a folder and not once for a file (bug 1107).
+    static RESOLVED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// How many paths this thread has resolved.
+pub fn resolutions() -> usize {
+    RESOLVED.with(std::cell::Cell::get)
+}
+
 /// `path.resolve(cwd, path)`: absolute and normalised, no trailing separator.
 pub fn resolve(cwd: &str, path: &str) -> String {
+    RESOLVED.with(|n| n.set(n.get() + 1));
     let joined = if path.starts_with('/') {
         path.to_string()
     } else {

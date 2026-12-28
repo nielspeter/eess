@@ -192,12 +192,22 @@ pub fn select(
             continue;
         }
         let m = Matcher::new(std::slice::from_ref(glob)).map_err(Refused::Unreadable)?;
+        // A root that loads a document is not dead, and that is asked first, of the paths that
+        // end as a document does: the glob is then tried on those alone, and on every path of the
+        // index only for a root that loads nothing (bug 1107: a pass of each root over a million
+        // paths was the load's largest part after the walk).
+        if paths
+            .iter()
+            .any(|rel| rel.ends_with(".md") && m.is_match(rel) && !ignored(rel))
+        {
+            continue;
+        }
         let hits: Vec<&String> = paths.iter().filter(|rel| m.is_match(rel)).collect();
         if hits.is_empty() {
             dead.push(format!("'{glob}' matches no file"));
         } else if hits.iter().all(|rel| ignored(rel)) {
             dead.push(format!("'{glob}' matches only ignored files"));
-        } else if !hits.iter().any(|rel| rel.ends_with(".md") && !ignored(rel)) {
+        } else {
             dead.push(format!("'{glob}' matches files but no Markdown document"));
         }
     }

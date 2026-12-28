@@ -732,8 +732,17 @@ fn content_key(
             json!(all)
         }
     };
-    let content = json!([root, documents, file_index, roots, ignore, texts]);
-    let digest = Sha256::digest(content.to_string().as_bytes());
+    // Written into the hash as it is serialised: the same bytes as the text of
+    // `json!([root, documents, file_index, roots, ignore, texts])`, without a copy of every path of
+    // the index and then a text of them all (bug 1107: a quarter of a second and some 100 MB for a
+    // million files).
+    let content = (root, &documents, file_index, roots, ignore, &texts);
+    let mut hash = Sha256::new();
+    let digest = match serde_json::to_writer(&mut hash, &content) {
+        Ok(()) => hash.finalize(),
+        // Nothing here fails to serialise and a hash refuses no bytes; were it ever to, the text.
+        Err(_) => Sha256::digest(json!(content).to_string().as_bytes()),
+    };
     digest.iter().map(|b| format!("{b:02x}")).collect()
 }
 
@@ -1026,6 +1035,57 @@ pub fn release(request: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Bug 1107: a corpus's key is the SHA-256 of the text of
+    /// `[root, documents, fileIndex, roots, ignore, texts]`, as it was when that text was made of a
+    /// copy of the index: the same key for the same content, whatever its paths hold.
+    #[test]
+    fn a_corpus_key_is_the_hash_of_the_same_text_as_before() {
+        let s = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<String>>();
+        let listed = vec![
+            ("docs/a.md".to_string(), false),
+            ("docs/\"q\"\\ é\u{1}\u{2028}\u{7f}/b.md".to_string(), true),
+        ];
+        let hashes = s(&["h1", "h2"]);
+        let index = s(&[
+            "docs/a.md",
+            "docs/\"q\"\\ é\u{1}\u{2028}\u{7f}/b.md",
+            "x/\u{fffd}.txt",
+            "€/🙂",
+        ]);
+        let (roots, ignore) = (s(&["docs/**", "!x/**"]), s(&["**/\"drafts\"/**"]));
+        let text_corpus: HashMap<String, String> = [("docs/a.md", "# A\n"), ("z.txt", "\t\"")]
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect();
+        for (root, texts) in [("/r\\o\"ot", None), ("", Some(text_corpus))] {
+            let documents: Vec<Value> = listed
+                .iter()
+                .zip(&hashes)
+                .map(|((rel, frozen), hash)| json!([rel, frozen, hash]))
+                .collect();
+            let said: Value = match &texts {
+                None => Value::Null,
+                Some(map) => {
+                    let mut all: Vec<(&String, String)> = map
+                        .iter()
+                        .map(|(k, v)| (k, crate::cmd::documents::text_hash(v)))
+                        .collect();
+                    all.sort();
+                    json!(all)
+                }
+            };
+            let text = json!([root, documents, index, roots, ignore, said]).to_string();
+            let before: String = Sha256::digest(text.as_bytes())
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect();
+            assert_eq!(
+                content_key(root, &listed, &hashes, &index, &roots, &ignore, &texts),
+                before
+            );
+        }
+    }
 
     /// A folder of the disk with a document, and one a build wrote.
     fn folder_with_built_files() -> String {
