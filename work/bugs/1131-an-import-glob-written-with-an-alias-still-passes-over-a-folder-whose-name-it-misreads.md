@@ -4,7 +4,7 @@
 
 - **State:** Draft. Reproduced on `@nielspeter/eess-ts` 1.0.7 as released (from npm, TypeScript 5.9.3, Node 24) and on the branch that fixes [bug 1118](./fixed/1118-a-conditions-glob-with-an-unescaped-parenthesis-passes-over-the-import-it-forbids.md), which does not reach it. No red test written.
 - **Severity:** High — **false green**, in released code, and the same one as [bug 1118](./fixed/1118-a-conditions-glob-with-an-unescaped-parenthesis-passes-over-the-import-it-forbids.md): the rule examines the module, finds nothing, and the module imports a file of the folder. `@/…` is how a new Next.js project writes its own imports, so an author who copies the import's text into the rule writes this glob.
-- **Origin:** review · reading bug 1118's fix before its pull request, 2026-12-28
+- **Origin:** review · reading the fix of [bug 1118](./fixed/1118-a-conditions-glob-with-an-unescaped-parenthesis-passes-over-the-import-it-forbids.md) before its pull request, 2026-12-28
 - **Reported:** 2026-12-28
 
 ## Symptom
@@ -12,7 +12,7 @@
 `tsconfig.json` maps `"@/*"` to `"./src/*"`, and `src/app/(shop)/home/page.tsx` holds
 `import StaffLayout from "@/app/(staff)/layout"`. Rules over that one file:
 
-| the condition                                   | 1.0.7                   | with bug 1118's fix        |
+| the condition                                   | 1.0.7                   | with that fix              |
 | ----------------------------------------------- | ----------------------- | -------------------------- |
 | `notImportFrom('src/app/(staff)/**')`           | examined 1, found 0     | the misread glob's finding |
 | `notImportFrom('@/app/(staff)/**')`             | **examined 1, found 0** | **examined 1, found 0**    |
@@ -27,7 +27,7 @@ Reproduction shows it, with these globs in place of its list.
 
 An import's target is matched by the specifier as it is written too, unless that is a path
 (`Context::target`, `native/crates/eess-ts-native/src/eval.rs:1949`): that is why the escaped alias finds the import.
-Bug 1118's check (`Ground::misread`, `native/crates/eess-ts-native/src/vacuity.rs`) asks what exists of the project's
+[Bug 1118](./fixed/1118-a-conditions-glob-with-an-unescaped-parenthesis-passes-over-the-import-it-forbids.md)'s check (`Ground::misread`, `native/crates/eess-ts-native/src/vacuity.rs`) asks what exists of the project's
 files and of the disk, and no file is called `@/app/(staff)/layout`.
 
 The last two rows have another reason: a level is read as text whole or as a pattern whole
