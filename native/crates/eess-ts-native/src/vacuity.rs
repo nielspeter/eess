@@ -1799,6 +1799,20 @@ mod tests {
         tsconfig
     }
 
+    /// [`named_like_a_group`] in a temporary folder named for the test, which removes it.
+    fn in_a_folder_of_its_own(test: &str) -> (std::path::PathBuf, String) {
+        let name = format!("eess-ts-1118-{test}-{}", std::process::id());
+        let dir = std::env::temp_dir().join(name);
+        let tsconfig = named_like_a_group(&dir.join("repo"));
+        (dir, tsconfig)
+    }
+
+    /// One finding, which says `said`.
+    fn one_that_says(found: &[Violation], said: &str) {
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].message.contains(said), "{}", found[0].message);
+    }
+
     /// `modules(p).that().resideInFile('src/home.ts').should().<condition>`.
     fn of_home(
         tsconfig: &str,
@@ -1819,8 +1833,7 @@ mod tests {
     /// so, once for the glob, with the folder and the two ways to write it.
     #[test]
     fn a_condition_s_glob_that_misreads_a_folder_s_name_fails_the_rule() {
-        let dir = std::env::temp_dir().join(format!("eess-ts-1118-a-{}", std::process::id()));
-        let tsconfig = named_like_a_group(&dir.join("repo"));
+        let (dir, tsconfig) = in_a_folder_of_its_own("a");
         let glob = "src/(staff)/**";
         for condition in [
             json!({ "name": "notImportFrom", "args": [glob] }),
@@ -1889,8 +1902,7 @@ mod tests {
     /// misread is never walked for.
     #[test]
     fn a_folder_on_disk_alone_is_asked_of_the_walk_and_a_walk_that_gave_up_is_said() {
-        let dir = std::env::temp_dir().join(format!("eess-ts-1118-b-{}", std::process::id()));
-        let tsconfig = named_like_a_group(&dir.join("repo"));
+        let (dir, tsconfig) = in_a_folder_of_its_own("b");
         let not_import = |glob: &str, budget| {
             of_home(
                 &tsconfig,
@@ -1899,14 +1911,7 @@ mod tests {
             )
         };
         let found = not_import("**/apps/(old)/**", None);
-        assert_eq!(found.len(), 1, "{found:?}");
-        assert!(
-            found[0]
-                .message
-                .contains(r#"does not name "apps/(old)", which exists"#),
-            "{}",
-            found[0].message
-        );
+        one_that_says(&found, r#"does not name "apps/(old)", which exists"#);
         let gave_up = not_import("**/apps/(old)/**", Some(1));
         assert_eq!(walk_findings(&gave_up).len(), 1, "{gave_up:?}");
         assert!(
@@ -1932,8 +1937,7 @@ mod tests {
     /// So is a name escaped in part.
     #[test]
     fn a_negated_glob_and_a_name_escaped_in_part_are_misread_too() {
-        let dir = std::env::temp_dir().join(format!("eess-ts-1118-d-{}", std::process::id()));
-        let tsconfig = named_like_a_group(&dir.join("repo"));
+        let (dir, tsconfig) = in_a_folder_of_its_own("d");
         let only = |glob: &str| {
             of_home(
                 &tsconfig,
@@ -1942,26 +1946,16 @@ mod tests {
             )
         };
         let found = only("!src/(staff)/**");
-        assert_eq!(found.len(), 1, "{found:?}");
-        assert!(
-            found[0]
-                .message
-                .contains(r#"write "!src/\\(staff\\)/**" or"#),
-            "{}",
-            found[0].message
-        );
+        one_that_says(&found, r#"write "!src/\\(staff\\)/**" or"#);
         let escaped = only("!src/\\(staff\\)/**");
-        assert!(escaped[0].message.contains("which does not match any of"));
+        one_that_says(&escaped, "which does not match any of");
         assert!(only("!src/(gone)/**").is_empty());
         let in_part = of_home(
             &tsconfig,
             json!({ "name": "notImportFrom", "args": ["src/(staff\\)/**"] }),
             None,
         );
-        assert!(
-            in_part[0].message.contains(r#"write "src/\\(staff\\)/**""#),
-            "{in_part:?}"
-        );
+        one_that_says(&in_part, r#"write "src/\\(staff\\)/**""#);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -1969,8 +1963,7 @@ mod tests {
     /// module imports that folder", passed while one did; `notImportFrom` selected every module.
     #[test]
     fn a_predicate_s_glob_that_misreads_a_folder_s_name_fails_the_rule() {
-        let dir = std::env::temp_dir().join(format!("eess-ts-1118-e-{}", std::process::id()));
-        let tsconfig = named_like_a_group(&dir.join("repo"));
+        let (dir, tsconfig) = in_a_folder_of_its_own("e");
         let absent = json!({ "name": "satisfy", "args": [{ "chain": [{ "name": "notExist", "from": "@nielspeter/eess-ts", "args": [] }] }] });
         let of = |predicate: serde_json::Value, condition: &serde_json::Value| {
             let steps = json!([{ "name": "that", "args": [] }, predicate, { "name": "should", "args": [] }, condition]);
@@ -1990,13 +1983,9 @@ mod tests {
             ),
         ] {
             let found = of(predicate.clone(), &condition);
-            assert_eq!(found.len(), 1, "{predicate}: {found:?}");
-            assert!(
-                found[0]
-                    .message
-                    .contains("A glob of this rule's import predicate misses the path"),
-                "{predicate}: {}",
-                found[0].message
+            one_that_says(
+                &found,
+                "A glob of this rule's import predicate misses the path",
             );
         }
         assert_eq!(of(import("src/\\(staff\\)/**"), &absent).len(), 1);
@@ -2012,9 +2001,8 @@ mod tests {
         let mut query = rule_over(&project, &json!(steps), "test/1118");
         crate::eval::for_query(&mut query);
         let queried = judged(&project, query, None);
-        for found in unasserted.iter().chain(&queried) {
-            assert!(!found.message.contains("misses the path"), "{found:?}");
-        }
+        let mut said = unasserted.iter().chain(&queried).map(|v| &v.message);
+        assert!(!said.any(|message| message.contains("misses the path")));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -2041,8 +2029,7 @@ mod tests {
                 { "name": "notImportFrom", "args": ["src/(staff)/**"] },
             ]);
             let found = modules_of(&project, steps, "test/1118", None);
-            assert_eq!(found.len(), 1, "{found:?}");
-            assert!(found[0].message.contains("misses the path"), "{found:?}");
+            one_that_says(&found, "misses the path");
         }
         let from_the_repository = of_home(
             &tsconfig,
@@ -2057,8 +2044,7 @@ mod tests {
     /// match the level with `*` (eess bug 1119), for a rule that asserts and one of absence.
     #[test]
     fn a_dead_selector_that_misreads_a_folder_s_name_says_how_to_write_it() {
-        let dir = std::env::temp_dir().join(format!("eess-ts-1118-c-{}", std::process::id()));
-        let tsconfig = named_like_a_group(&dir.join("repo"));
+        let (dir, tsconfig) = in_a_folder_of_its_own("c");
         let asserting = modules_rule(
             &tsconfig,
             json!([
