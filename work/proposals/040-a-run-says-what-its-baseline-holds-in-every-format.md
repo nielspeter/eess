@@ -1,7 +1,7 @@
 # Proposal 040 — a run says what its baseline holds, in every format
 
 **State:** Draft — filed 2026-12-28, not reviewed. Surveyed in the kernel's command and in the documents; each ask measured on eess-py 1.0.0 on an invented project; no design spiked.
-**Priority:** Medium — a baseline is how a rule is adopted over code that already breaks it. Today nothing tells its owner that it can shrink, and the one number that says what a green rests on is in the terminal's report alone, which is not what CI prints. No false green by eess's own words: each limit is documented.
+**Priority:** Medium — a baseline is how a rule is adopted over code that already breaks it. Today nothing tells its owner that it can shrink, and the one number that says what a green rests on is in the terminal's report alone, which is not what CI prints. No false green by eess's own words: A and B are documented limits ([plan 1063](../plans/completed/1063-a-baseline-for-rules-written-in-python.md), "Limits"), C is by decision and D is as the file was made.
 **Origin:** inbound · the adoption of eess-py 1.0.0 in a second Python adopter's project, 2026-12-28 (14 rules, two of them over a baseline of 11 findings, in CI and under pytest: its figures); each ask verified here on an invented project.
 **Affects:** the kernel's command and baseline (`native/crates/eess-kernel-native/src/cli.rs`, `native/crates/eess-kernel-native/src/baseline.rs`), so `eess check --baseline` and `eess-ts check --baseline`; the JSON report's `summary`; the github format's log.
 
@@ -18,7 +18,7 @@ is not a thing left unfixed but a thing with a date. eess gives that owner no si
   were judged, nor how many rule files, nor what the baseline held back.
 - **D.** `generatedAt` changes at every `eess baseline`, so the committed file has a diff when nothing changed.
 
-A and B are documented as limits (`docs/python.md`, "A rule over what already breaks it": a mended finding "stays in
+A and B are documented as limits ([plan 1063](../plans/completed/1063-a-baseline-for-rules-written-in-python.md), "Limits": "A mended finding is not said by `check`, in this host as in eess-ts"; `docs/python.md`, "A rule over what already breaks it": a mended finding "stays in
 the file until the baseline is written again, and no run says so"; "The count is on the summary line, which the
 terminal's report has"). C is by decision for stdout, and is said nowhere of the log as a whole. None is a defect. The
 adopter wrote a test of its own that compares the file's count with a number in the test, and runs the rules a second
