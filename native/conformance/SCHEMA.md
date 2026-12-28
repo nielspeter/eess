@@ -701,6 +701,12 @@ answers a request that got no answer before (a host function that asked the hand
 waited for itself for ever), and no answer the library gave changed. `forked-process` (plan 0686, task 82) joined it
 the same way: it answers in a process forked from one whose library threads or judging thread it does not have, where a
 request could wait for ever.
+The kernel's `rule` (`{"dialect": "eess", "op": "rule"}`) gained `context`, `host` and `plan.steps` without one
+([plan 1075](../../work/plans/1075-eess-crossvalidates-own-rule-in-python.md)): three shapes of its request that no
+host ever sent were answered before, their members read by nobody, and are refused now, each by name (`context: true`
+of a plan with no steps, `steps` with no context asked, and a `host` of no known language). No answer a host was given
+changed. The schema says "steps and context together" as far as it can (`eess-rule`'s two shapes); a plan of steps that
+also says a fact of its own, which the schema cannot say for every fact, is the kernel's to refuse.
 Replayed by `native/crates/eess-seam/tests/seam/plan_schema.rs`: every request the seam
 judges there validates as `request`, every answer it gives as `answer`, a request it turns away for
 its shape does not validate, and the schema's closed lists are the seam's own.
