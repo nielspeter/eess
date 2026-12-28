@@ -9,7 +9,7 @@ build-backend = "hatchling.build"
 [project]
 name = "eess-crossvalidate"
 version = "1.0.6"
-description = "Two dialects held to each other, written in Python and judged by eess's native engine (in the making)."
+description = "Two dialects held to each other, written in Python and judged by eess's native engine (Beta)."
 readme = { content-type = "text/markdown", text = """
 Two dialects of [eess](https://github.com/nielspeter/eess) held to each other, written in Python and judged by its native engine: a story in
 Markdown that cites a scenario is held to a feature file that has it. What drifts fails with the file, the line and what to do.
@@ -35,7 +35,9 @@ rule file that `eess check` reads, beside the rules that file holds.
 
 It brings `eess-md` and `eess-gherkin`, the dialects it binds, and [`eess`](https://github.com/nielspeter/eess) with its native engine: no Node is needed. It
 runs on CPython 3.12 to 3.15, on Linux (x64 or arm64, glibc 2.28 or later) and macOS (arm64), and refuses to judge anywhere
-else. In the making: what a function takes may still change.
+else.
+
+**Beta.** A fix can turn a run that was wrongly green red in any release; each such change is named in the changelog. Anything else that changes what a function takes or finds is a major version.
 """ }
 requires-python = ">=3.12"
 license = "MIT"

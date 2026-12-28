@@ -9,7 +9,7 @@ build-backend = "hatchling.build"
 [project]
 name = "eess-mermaid"
 version = "1.0.2"
-description = "Rules about Mermaid class diagrams, written in Python and judged by eess's native engine (in the making)."
+description = "Rules about Mermaid class diagrams, written in Python and judged by eess's native engine (Beta)."
 readme = { content-type = "text/markdown", text = """
 Rules about Mermaid class diagrams, written in Python and judged by [eess](https://github.com/nielspeter/eess)'s native engine: which role a class
 declares, what it extends and what it depends on. A broken rule fails with the diagram, the line and what to do.
@@ -31,7 +31,9 @@ eess check diagram_rules.py
 
 It brings [`eess`](https://github.com/nielspeter/eess), whose command `eess check` judges the rules of every dialect, and with it `eess-binding`, the native
 engine: no Node is needed. It runs on CPython 3.12 to 3.15, on Linux (x64 or arm64, glibc 2.28 or later) and macOS (arm64), and
-refuses to judge anywhere else. In the making: what a rule says may still change.
+refuses to judge anywhere else.
+
+**Beta.** A fix can turn a run that was wrongly green red in any release; each such change is named in the changelog. Anything else that changes what a rule says is a major version.
 """ }
 requires-python = ">=3.12"
 license = "MIT"

@@ -269,7 +269,8 @@ doSomething()
 ```
 
 Requires a `.rule({ id })` -- exclusion comments reference the rule by ID.
-Requires a reason -- undocumented exclusions are flagged as warnings.
+Requires a reason -- a comment with no reason waives nothing for the build: the rule it names fails
+on the comment itself ("This exclusion states no reason"), in every dialect, and nothing waives that.
 
 **Where a directive is read at all.** Only in files whose comments the kernel is given: JavaScript
 and TypeScript (including Vue and Svelte) and Markdown, which it lexes itself, and Python, whose
@@ -317,12 +318,16 @@ Both are stderr diagnostics, not findings: the violation the directive failed to
 cover is already firing, so the build is red and the author is looking at it —
 the diagnostic explains why their waiver did nothing. Directives are only read in
 files that already produced a violation, so a sanction sitting in a clean file is
-not reported (and costs nothing).
+not reported today.
 
-**Take a waiver out with the fix.** A waiver left over a line that has no finding any more is not
-reported today, in any dialect, and it waives the next finding of that rule on that line
-([bug 0836](../work/bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md),
-[spike 1092](../work/spikes/1092-what-a-waiver-left-over-a-clean-line-excuses-and-what-saying-so-costs.md)).
+**Take a waiver out with the fix.** Not reported is not free. A waiver left over a line that has no
+finding any more is told to nobody, in any dialect, and it waives the next finding of that rule on
+that line: a defect,
+[bug 0836](../work/bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)
+([spike 1092](../work/spikes/1092-what-a-waiver-left-over-a-clean-line-excuses-and-what-saying-so-costs.md)
+measured it and brings a design). Until it is mended, the way to catch one is the run's own list,
+"N findings suppressed by inline … eess-exclude comments", which names each finding a comment waived:
+a line there that nobody decided to waive is a stale comment that took something new.
 
 ### Exclusions vs Baseline
 

@@ -1,6 +1,6 @@
 # Python dialect: `eess-py`
 
-Rules about Python code, written in Python, on PyPI as `eess-py`. In the making: what a rule says may still change.
+Rules about Python code, written in Python, on PyPI as `eess-py`. **Beta.** A fix can turn a run that was wrongly green red in any release; each such change is named in the changelog. Anything else that changes what a rule says is a major version.
 
 Start with the [README](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md): it takes you from nothing to a rule that fails, in `eess check` and in pytest. This page is what comes next: a set of rules to start from, and what each finds and does not see. What no step says, a function of your own does ([A rule of your own](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#a-rule-of-your-own)).
 
@@ -65,6 +65,10 @@ Write your own folders and names in it, and take out the rules you do not want. 
 
 A glob is read as eess-ts and eess-md read theirs, which is not always as `fnmatch` does: `[^_]*` is "a name that does not begin with an underscore", and `[!_]*` is not, for there `!` is one of the characters the name may begin with.
 
+```sh
+uv run eess check tools/eess/arch_rules.py
+```
+
 `reside_in` and `do_not_reside_in` take one glob each: a second one is Python's own `TypeError`. Several places are one glob with braces, which saves a chain of `.and_().do_not_reside_in(…)`: `do_not_reside_in("app/{db,migrations}.py")` is both files, and `reside_in("{app,jobs}/**")` both folders.
 
 A rule's words are `.rule()`'s, each given by name: `id`, `because` (the report's `Why:`), `suggestion` (its `Fix:`) and `docs`, where the rule is written down, a link or a path in your repository. `docs` is the report's `Docs:` line, it is in GitHub's annotation and in the JSON, and it is what makes a failure point at the sentence of your own documents that the rule rests on:
@@ -76,10 +80,6 @@ modules(p).that().reside_in(app).and_().do_not_reside_in("app/db.py")
 ```
 
 `imperative` is taken too, the line an agent is told, and no command of Python's reads it yet ([bug 1099](../work/bugs/1099-a-rules-imperative-is-taken-in-python-and-read-by-no-command-of-pythons.md)).
-
-```sh
-uv run eess check tools/eess/arch_rules.py
-```
 
 ## Where the rules run
 
