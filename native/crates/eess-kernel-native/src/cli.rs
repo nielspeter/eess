@@ -1150,14 +1150,7 @@ mod tests {
         );
         // Every rule's findings taken, and one finding left that is no rule's (the baseline's of
         // itself, which no filter takes): no rule is failing, and the run fails on that one.
-        let own = |list: Vec<Violation>| {
-            let said = Violation {
-                bypass_filters: true,
-                ..of("eess-ts: baseline", "/baseline.json")
-            };
-            let kept = list.into_iter().filter(|v| !v.file.starts_with("/known"));
-            Ok(std::iter::once(said).chain(kept).collect())
-        };
+        let own = |list| Ok(knowing(of("eess-ts: baseline", "/baseline.json"), list));
         let mut session = Session::new("/r");
         let mut check = plain(OutputFormat::Terminal);
         let receipts = old.iter().cloned();
@@ -1217,6 +1210,17 @@ mod tests {
     /// A check with no baseline and no diff, in `format`.
     fn plain(format: OutputFormat) -> Check {
         Check::unfiltered("eess-ts", format)
+    }
+
+    /// What a baseline that knows every file under `/known` leaves of `list`, behind `said`, the
+    /// one finding it makes of itself, which no filter takes.
+    fn knowing(said: Violation, list: Vec<Violation>) -> Vec<Violation> {
+        let said = Violation {
+            bypass_filters: true,
+            ..said
+        };
+        let kept = list.into_iter().filter(|v| !v.file.starts_with("/known"));
+        std::iter::once(said).chain(kept).collect()
     }
 
     /// The summary line a terminal check ends with.
@@ -1500,14 +1504,7 @@ mod tests {
         let end = |says_held_back: bool, with_baseline: bool| {
             let mut session = Session::new("/r");
             // A baseline that knows `/known-*`, and says one finding of its own.
-            let known = |list: Vec<Violation>| {
-                let said = Violation {
-                    bypass_filters: true,
-                    ..error("/baseline.json")
-                };
-                let kept = list.into_iter().filter(|v| !v.file.starts_with("/known"));
-                Ok(std::iter::once(said).chain(kept).collect())
-            };
+            let known = |list| Ok(knowing(error("/baseline.json"), list));
             let filters = RunFilters {
                 known: with_baseline.then_some(&known as &KnownFilter),
                 changed: None,
