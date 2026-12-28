@@ -171,7 +171,6 @@ fn receipt(v: &Value) -> Result<CollectResult, String> {
             Ok(CollectResult {
                 violations: violations(&m["violations"])?,
                 evidence,
-                stale_waivers: Vec::new(),
             })
         }
         Value::Array(_) => Ok(CollectResult::bare(violations(v)?)),

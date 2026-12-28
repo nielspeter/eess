@@ -78,12 +78,6 @@ pub struct Session {
     stdout_writes: Vec<String>,
     stderr_writes: Vec<String>,
     suppressions: Vec<Suppression>,
-    /// Each waiver that waived nothing which a terminal or a receipt of this run said (ADR-028):
-    /// the run's report holds each once ([`Session::take_stale_waivers`]).
-    stale_waivers: Vec<crate::violation::Violation>,
-    /// A command's run reports what its terminals find: a terminal under it writes nothing of a
-    /// waiver that waived nothing, and leaves it here for the run (ADR-028 clause 4).
-    pub under_run: bool,
     /// What the run's verdict rests on, each once ([`crate::notes`]).
     notes: Vec<Note>,
     coverage: Vec<EdgeCoverage>,
@@ -121,8 +115,6 @@ impl Session {
             stdout_writes: Vec::new(),
             stderr_writes: Vec::new(),
             suppressions: Vec::new(),
-            stale_waivers: Vec::new(),
-            under_run: false,
             notes: Vec::new(),
             coverage: Vec::new(),
             diff_noticed: false,
@@ -314,7 +306,6 @@ impl Session {
         self.stdout_writes.extend(other.stdout_writes);
         self.stderr_writes.extend(other.stderr_writes);
         self.suppressions.extend(other.suppressions);
-        self.stale_waivers.extend(other.stale_waivers);
         other.notes.into_iter().for_each(|note| self.note(note));
         for c in other.coverage {
             self.record_edge_coverage(&c.rule, c.subjects, c.edges, c.reason);
@@ -383,24 +374,6 @@ impl Session {
             return String::new();
         }
         crate::paths::relative(&self.cwd, &self.cwd, file)
-    }
-
-    /// Records waivers that waived nothing, for the run's report or the terminal's answer.
-    pub fn record_stale_waivers(
-        &mut self,
-        stale: impl IntoIterator<Item = crate::violation::Violation>,
-    ) {
-        self.stale_waivers.extend(stale);
-    }
-
-    /// The waivers that waived nothing recorded so far, each comment of each rule once.
-    pub fn stale_waivers(&self) -> Vec<crate::violation::Violation> {
-        crate::collect_result::joined_stale(self.stale_waivers.iter().cloned())
-    }
-
-    /// [`Session::stale_waivers`], taken: the run that reports them reports each once.
-    pub fn take_stale_waivers(&mut self) -> Vec<crate::violation::Violation> {
-        crate::collect_result::joined_stale(std::mem::take(&mut self.stale_waivers).into_iter())
     }
 
     pub fn comment_suppressions(&self) -> &[Suppression] {

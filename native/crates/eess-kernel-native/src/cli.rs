@@ -177,11 +177,7 @@ impl Check {
         self.rule_count += builders.len();
         for builder in builders {
             let found = match builder {
-                Ok(mut receipt) => {
-                    // What the receipt carries beside its findings is the run's to report, once (ADR-028).
-                    session.record_stale_waivers(std::mem::take(&mut receipt.stale_waivers));
-                    gated(session, receipt, file)
-                }
+                Ok(receipt) => gated(session, receipt, file),
                 Err(thrown) => {
                     self.failed_rules += 1;
                     self.collected.extend(thrown);
@@ -341,10 +337,6 @@ pub fn finish_run(
             session.write_stderr(notice);
         }
     }
-    // The waivers that waived nothing which the run's terminals and receipts recorded, each once:
-    // after the baseline and the diff, neither of which is handed one, so neither holds one back
-    // (ADR-028 clause 3). Warnings: the errors below do not count them.
-    left.extend(session.take_stale_waivers());
     let json = format == OutputFormat::Json;
     // The notice is the JSON document's `summary.reason`; on the terminal a reason would print as
     // every finding's "Why:", so there it stays on stderr alone.
@@ -1565,114 +1557,6 @@ mod tests {
             "\n✓ eess — 2 rules across 1 file · 0 failing · 0 held back by the baseline (5ms)\n"
         );
         assert_eq!(summary.line(0, 0), summary.line_holding(0, 0, None));
-    }
-
-    /// ADR-028: what the run's terminals and receipts recorded of waivers that waive nothing is reported by the run,
-    /// each once, as a warning: after the baseline and the diff, neither of which holds one back, and counted by no
-    /// error, so the exit code is the one the findings earn.
-    #[test]
-    fn a_run_reports_what_its_terminals_left_of_stale_waivers_once_whatever_its_filters() {
-        let stale = || {
-            let comment = crate::exclusion_comments::ExclusionComment {
-                rule_id: "r".into(),
-                reason: "left over".into(),
-                file: "/r/clean.ts".into(),
-                line: 3,
-                is_block: false,
-                end_line: None,
-            };
-            crate::filters::stale_waiver_violation(&comment, &crate::words::TYPESCRIPT)
-        };
-        // A baseline that holds back whatever it is handed, and a diff that keeps a configuration finding alone: each
-        // would remove the stale waiver if it were handed it, so the test fails where the run adds it before them.
-        let known = |_: Vec<Violation>| Ok(Vec::new());
-        let changed = |list: Vec<Violation>| -> Vec<Violation> {
-            list.into_iter().filter(|v| v.bypass_filters).collect()
-        };
-        for format in [
-            OutputFormat::Terminal,
-            OutputFormat::Json,
-            OutputFormat::Github,
-        ] {
-            let mut session = Session::new("/r");
-            // Said twice (a terminal of the rule file, and the rule's own receipt): reported once.
-            session.record_stale_waivers([stale(), stale()]);
-            let filters = RunFilters {
-                known: Some(&known),
-                changed: Some(RunChanged {
-                    filter: &changed,
-                    size: Some(1),
-                    base: Some("main"),
-                }),
-            };
-            let summary = Summary {
-                tool: "eess",
-                rules: 1,
-                files: 1,
-                failed_rules: 0,
-                elapsed_ms: 1,
-                says_held_back: false,
-            };
-            let ending = Ending::Command(summary);
-            let done = finish_run(
-                &mut session,
-                vec![v("/r/known.ts")],
-                format,
-                &filters,
-                &ending,
-                None,
-            );
-            assert_eq!((done.errors, done.left.len()), (0, 1), "{format:?}");
-            assert!(!done.left[0].is_error());
-            let said = format!("{}{}", session.stdout, session.stderr);
-            assert_eq!(
-                said.matches("This waiver waives nothing").count(),
-                1,
-                "{format:?}: {said}"
-            );
-            assert!(session.take_stale_waivers().is_empty());
-        }
-    }
-
-    /// What a rule's receipt carries beside its findings is recorded for the run as the rule file is taken in, and the
-    /// run reports it as a warning: the rule did not fail, and the command exits zero. Named for the terminals whose
-    /// receipts these are.
-    #[test]
-    fn a_run_takes_the_stale_waivers_of_its_terminals_receipts_and_exits_zero() {
-        let comment = crate::exclusion_comments::ExclusionComment {
-            rule_id: "r".into(),
-            reason: "left over".into(),
-            file: "/r/clean.ts".into(),
-            line: 3,
-            is_block: false,
-            end_line: None,
-        };
-        let stale = crate::filters::stale_waiver_violation(&comment, &crate::words::TYPESCRIPT);
-        let receipt = CollectResult {
-            stale_waivers: vec![stale],
-            ..CollectResult::new(Vec::new(), Evidence::examined(1))
-        };
-        let mut session = Session::new("/r");
-        let mut check = Check {
-            tool: "eess".to_string(),
-            format: OutputFormat::Terminal,
-            baseline: None,
-            diff: None,
-            collected: Vec::new(),
-            files: 0,
-            rule_count: 0,
-            failed_rules: 0,
-        };
-        check.rule_file(&mut session, "rules.py", vec![receipt]);
-        assert_eq!(check.failed_rules, 0);
-        assert_eq!(check.finish(&mut session, 5), 0);
-        let said = session.stderr.clone();
-        assert_eq!(
-            said.matches("This waiver waives nothing").count(),
-            1,
-            "{said}"
-        );
-        assert!(said.contains("0 failing · 1 warning"), "{said}");
     }
 
     /// `checkAll` under a caller that aggregates (bug 0203): the errors ride the throw, so only the

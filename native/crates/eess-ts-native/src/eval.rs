@@ -2580,6 +2580,17 @@ impl WaiverSource for ProjectWaivers<'_> {
             None => self.others.waivers(file),
         }
     }
+
+    /// The project's own files that hold a waiver, each by the path a finding names it by (ADR-028
+    /// clause 2), whether or not a rule selects them: not a dependency's sources under
+    /// `node_modules`, which an adopter cannot edit.
+    fn read_files(&mut self) -> eess_kernel::filters::ReadFiles {
+        let own = self.project.files.iter().filter(|f| {
+            !f.facts.waivers.exclusions.is_empty()
+                && !f.path.split('/').any(|part| part == "node_modules")
+        });
+        eess_kernel::filters::ReadFiles::Named(own.map(|f| f.path.clone()).collect())
+    }
 }
 
 /// `emptyProjectAdvice(project)`: what a project that loaded no source file is told, by the path

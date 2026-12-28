@@ -8,9 +8,6 @@
 
 **Extended by:** [ADR-021](./021-a-predicate-that-cannot-judge-a-subject-says-so.md) · [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
 
-**Amended by:** [ADR-028](./028-a-waiver-comment-that-waives-nothing-is-a-finding.md) (Proposed 2026-12-28, by the coordinator under the owner's delegation; in force only when
-it is Accepted): §5, for one finding, until a major release. The amendment section below says what narrows.
-
 Drafted the same day from the review of
 [proposal 009](../work/proposals/009-core-a-verdict-cannot-be-assembled-by-hand.md),
 whose Problem section every review lens accepted and whose mechanism none did,
@@ -394,18 +391,6 @@ returns `[]` today, carrying neither a finding nor a declaration.
 
 Recorded here rather than edited away, per this repo's own rule about
 corrections.
-
-### Amendment proposed 2026-12-28 — one finding is printed above a zero exit, until a major release ([ADR-028](./028-a-waiver-comment-that-waives-nothing-is-a-finding.md))
-
-[ADR-028](./028-a-waiver-comment-that-waives-nothing-is-a-finding.md), Proposed, narrows §5 by one finding and for a time. §5 says an unsuppressable finding throws under
-`warn` and under a bare `reportViolations`, because "A printed unsuppressable finding above a zero exit is the lie by
-another name". The finding for a waiver comment that waives nothing is unsuppressable (nothing an author writes
-removes it but removing the comment) and, until the first major release of `@nielspeter/eess-binding` after the one
-that ships it, it is not an error: it rides the receipt as a property beside `examined`, is never an element of the
-array, and an emitter writes it as a warning above the exit the rest of the receipt earns. Why: as an error it turns
-passing builds red in a release that is not a major one. From that major release §5 holds for it as for any other.
-Nothing else in §5 narrows, and no other finding takes this form. [ADR-008](./008-caller-owns-reporting.md) is not
-touched: `.violations()` and `report: 'return'` hand the receipt back and write nothing.
 
 ## Alternatives rejected
 

@@ -38,7 +38,7 @@ import eess_binding
 
 from eess._engine import asked, reporter, reset
 from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, line_of, said_of
-from eess._runtime import HOST, Terminals, left_to_run, one_run, rules_of
+from eess._runtime import HOST, Terminals, one_run, rules_of
 
 __all__ = ["main"]
 
@@ -172,7 +172,6 @@ def check(files: Sequence[str], format: str = "auto", baseline: str | None = Non
         # One run of the tool: each environment is read once for all its rules (`one_run`; bug 0832).
         with one_run():
             rule_files = [_rule_file(file, waived, notes) for file in files]
-            _left_over(rule_files)
         said = _ended(rule_files, waived, notes, format, started, baseline)
     except (ArchConfigError, EngineFault) as error:
         name = error.fault if isinstance(error, EngineFault) else error.reason
@@ -275,25 +274,9 @@ def _rule_file(file: str, waived: list[dict[str, Any]], notes: list[dict[str, An
         # What the kernel's terminal wrote of the rule (an exclusion's notice, for one) is written here too.
         _written(said)
         waived.extend(s for s in said.get("suppressions", []) if isinstance(s, dict))
-        # Each waiver that waived nothing rides the receipt, beside its findings, and the run reports it (ADR-028).
-        builders.append({"receipt": {"violations": said["result"]["violations"], "evidence": said["result"]["evidence"],
-                                     "staleWaivers": said.get("staleWaivers") or []}})
+        builders.append({"receipt": {"violations": said["result"]["violations"], "evidence": said["result"]["evidence"]}})
         notes.extend(said.get("notes", []))
-    # What a terminal the file itself called (a `.check()` as it loaded) left to the run goes with its last receipt:
-    # the kernel reports each comment of each rule once. A file with no receipt leaves it for `_left_over`.
-    last = next((b["receipt"] for b in reversed(builders) if "receipt" in b), None)
-    if last is not None:
-        last["staleWaivers"] = [*last["staleWaivers"], *left_to_run()]
     return {"file": file, "builders": builders}
-
-
-def _left_over(rule_files: list[dict[str, Any]]) -> None:
-    """What the terminals of rule files that have no receipt left to the run (a file whose every rule was refused, after
-    a `.check()` of its own): carried with the last receipt any file has. Where no file has one there is no rule to report
-    it by, and every file of the run is a finding of its own, so the run is red already."""
-    receipts = [b["receipt"] for one in rule_files for b in one.get("builders", []) if "receipt" in b]
-    if receipts:
-        receipts[-1]["staleWaivers"] = [*receipts[-1]["staleWaivers"], *left_to_run()]
 
 
 def _found(error: BaseException, file: str) -> dict[str, Any] | None:

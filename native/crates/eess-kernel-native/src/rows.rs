@@ -358,13 +358,15 @@ pub fn apply_filters_rows(
             }),
         )
     });
+    let mut stale: Vec<Violation> = Vec::new();
     match &ctx.id {
         Some(rule_id) if !read.comments.is_empty() => {
-            let Some(kept) = waive_rows(session, result, columns, ctx, rule_id, &read, writer)
+            let Some((kept, made)) =
+                waive_rows(session, result, columns, ctx, rule_id, &read, writer)
             else {
                 return RowsFiltered::ended();
             };
-            result = kept;
+            (result, stale) = (kept, made);
             receipt_kept = false;
         }
         Some(_) => {}
@@ -374,13 +376,9 @@ pub fn apply_filters_rows(
         return RowsFiltered::ended();
     }
     if let Some(ids) = &ids {
-        let made = undocumented_findings(
-            session,
-            ids,
-            read.undocumented,
-            (flavor, writer),
-            &ctx.words,
-        );
+        // One with no reason that waived nothing is said once, as the waiver that waives nothing.
+        let undocumented = crate::filters::with_reason_or_spent(read.undocumented, &stale);
+        let made = undocumented_findings(session, ids, undocumented, (flavor, writer), &ctx.words);
         result.extend(made.into_iter().map(Row::made));
     }
     if session.has_raised() {
@@ -399,6 +397,8 @@ pub fn apply_filters_rows(
     if session.has_raised() {
         return RowsFiltered::ended();
     }
+    // Each waiver of the rule that waived nothing, a finding after the rest (ADR-028).
+    result.extend(stale.into_iter().map(Row::made));
     RowsFiltered {
         kept: result,
         receipt_kept,
@@ -415,7 +415,7 @@ fn waive_rows(
     rule_id: &str,
     read: &crate::filters::Read,
     writer: Option<&dyn MemberWriter>,
-) -> Option<Vec<Row>> {
+) -> Option<(Vec<Row>, Vec<Violation>)> {
     let flavor = Flavor::KERNEL;
     let comments = &read.comments;
     let mut spent = vec![false; comments.len()];
@@ -455,14 +455,15 @@ fn waive_rows(
             kept.push(r);
         }
     }
-    stale_said(
+    let stamped = flavor.undocumented_is_stamped_error;
+    let stale = stale_said(
         session,
         rule_id,
         comments,
         (&spent, &reached),
-        (writer, None),
-    )
-    .then_some(kept)
+        (writer, stamped),
+    )?;
+    Some((kept, stale))
 }
 
 /// What `executeCheck` threw over the rows: the list its report gated, its first `filtered` being

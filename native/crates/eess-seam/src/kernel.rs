@@ -826,7 +826,6 @@ fn asked_receipt<'t>(
         CollectResult {
             violations,
             evidence,
-            stale_waivers: Vec::new(),
         },
         columns,
     ))
@@ -1648,7 +1647,6 @@ fn terminal(
             Ok(CollectResult {
                 violations: filtered.kept,
                 evidence,
-                stale_waivers: filtered.stale,
             })
         }
         Some("check") => execute_check(session, receipt, &ctx, &mut waivers, &options)

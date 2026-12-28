@@ -640,7 +640,6 @@ impl Rule {
         Ok(CollectResult {
             violations: found,
             evidence,
-            stale_waivers: Vec::new(),
         })
     }
 }

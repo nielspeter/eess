@@ -245,10 +245,7 @@ fn rule(
     };
     let from = eess_py_native::judge::report_from(request, cwd)?;
     let at = (terminal, &*project, &*answered.notes);
-    // A terminal of a command's run (`"underRun"`) leaves a waiver that waived nothing to the run's report (ADR-028).
-    let under_run = request.get("underRun") == Some(&serde_json::Value::Bool(true));
-    let run = (from, under_run);
-    let mut said = eess_py_native::judge::terminal_answer_in(&rule, collected, at, format, run)
+    let mut said = eess_py_native::judge::terminal_answer(&rule, collected, at, format, from)
         .map_err(Refused::from)?;
     // What the walk did not walk and what the caller declared, as the receipt carries them, and what the
     // verdict rests on, for the host to hand on with its run (tasks 97 and 42).

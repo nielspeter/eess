@@ -2222,22 +2222,9 @@ pub fn report_from<'r>(
 pub fn terminal_answer(
     rule: &PyRule,
     collected: CollectResult,
-    at: (&str, &Project, &[Note]),
-    format: eess_kernel::report::OutputFormat,
-    from: &str,
-) -> Result<Value, String> {
-    terminal_answer_in(rule, collected, at, format, (from, false))
-}
-
-/// [`terminal_answer`], and whether the terminal is one of a command's run (`under_run`, a request's `"underRun"`):
-/// there it writes nothing of a waiver that waived nothing, which the run reports once (ADR-028 clause 4). Its answer
-/// names each in `staleWaivers` either way.
-pub fn terminal_answer_in(
-    rule: &PyRule,
-    collected: CollectResult,
     (terminal, project, notes): (&str, &Project, &[Note]),
     format: eess_kernel::report::OutputFormat,
-    (from, under_run): (&str, bool),
+    from: &str,
 ) -> Result<Value, String> {
     use eess_kernel::filters::{Flavor, apply_filters};
     use eess_kernel::session::Session;
@@ -2255,8 +2242,6 @@ pub fn terminal_answer_in(
     // What the verdict rests on: in a JSON report, and beside any other that shows a finding (task 42).
     notes.iter().for_each(|note| session.note(note.clone()));
     let mut waivers = crate::waivers::HeldWaivers::of(project);
-    // Under a command's run a terminal writes nothing of a waiver that waived nothing: the run reports it (ADR-028).
-    session.under_run = under_run;
     let ended = match terminal {
         "violations" => {
             let evidence = receipt.evidence;
@@ -2267,8 +2252,6 @@ pub fn terminal_answer_in(
                 &mut waivers,
                 Flavor::KERNEL,
             );
-            // Handed back beside the findings, and written by nobody here: the caller owns what is said.
-            session.record_stale_waivers(filtered.stale);
             Ok((filtered.kept, Some(evidence)))
         }
         "check" => terminal::execute_check(&mut session, receipt, &ctx, &mut waivers, &options)
@@ -2306,9 +2289,6 @@ pub fn terminal_answer_in(
         "terminal": terminal,
         "writes": writes,
         "suppressions": session.comment_suppressions(),
-        // Each waiver that waived nothing (ADR-028): beside the findings and never among them, whatever the terminal
-        // and whether it passed or threw, so no filter that made a new list of the findings loses one.
-        "staleWaivers": listed(&session.stale_waivers()),
         "result": ended.as_ref().ok().map(|(found, evidence)| json!({ "violations": listed(found), "evidence": evidence })),
         "threw": ended.as_ref().err().map(|error| json!({ "violations": listed(&error.violations), "reason": error.reason, "evidence": error.evidence })),
     }))
@@ -4465,11 +4445,6 @@ mod tests {
 
     /// What `violations` answers in `cwd` of the rule `app/no-lib`: modules of `app/**` import nothing of `lib/**`.
     fn no_lib_violations(cwd: &str) -> Value {
-        no_lib_answer(cwd, "violations", false)
-    }
-
-    /// What `terminal` answers in `cwd` of the rule `app/no-lib`, alone or as one of a command's run (`under_run`).
-    fn no_lib_answer(cwd: &str, terminal: &str, under_run: bool) -> Value {
         let files = json!({ "chain": [step("files", json!(["lib/**"]))] });
         let mut steps = app_should_not_import(files);
         steps.push(step("rule", json!([{ "id": "app/no-lib" }])));
@@ -4480,8 +4455,7 @@ mod tests {
         let answered = rule_request(request.as_object().unwrap(), false, cwd).unwrap();
         let (rule, collected, project) = answered.judged.unwrap();
         let format = eess_kernel::report::OutputFormat::Terminal;
-        let at = (terminal, &*project, &[][..]);
-        terminal_answer_in(&rule, collected, at, format, (cwd, under_run)).unwrap()
+        terminal_answer(&rule, collected, ("violations", &project, &[]), format, cwd).unwrap()
     }
 
     /// The steps of `modules` that reside in `app/**` and should not import `target`.
@@ -4494,12 +4468,11 @@ mod tests {
         ]
     }
 
-    /// ADR-028 clauses 1, 2 and 4: a waiver of the rule that waives nothing is named beside the findings (`staleWaivers`)
-    /// in every file of the project that holds one, a file the rule's selection does not choose among them, each a
-    /// warning and no element of `violations`; a comment that waives a finding is none. `check` under a run answers the
-    /// same and writes nothing of it; alone it writes each as a warning and throws nothing.
+    /// ADR-028 clauses 1 to 3: a waiver of the rule that waives nothing is a finding of it in every file of the project
+    /// that holds one, a file the rule's selection does not choose among them: an error among the findings, which
+    /// `check` throws for. A comment that waives a finding is none.
     #[test]
-    fn a_waiver_that_waives_nothing_is_named_beside_the_findings_in_every_file_of_the_project() {
+    fn a_waiver_that_waives_nothing_fails_the_rule_in_every_file_of_the_project() {
         let dir =
             std::env::temp_dir().join(format!("eess-py-waivers-stale-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -4522,54 +4495,40 @@ mod tests {
         ] {
             std::fs::write(dir.join(file), text).unwrap();
         }
-        let cwd = dir.to_string_lossy().into_owned();
-        let said = no_lib_violations(&cwd);
-        let places = |said: &Value| -> Vec<(String, u64)> {
-            let stale = said["staleWaivers"].as_array().unwrap().iter();
-            stale
-                .map(|v| (from_dir(&dir, v), v["line"].as_u64().unwrap()))
-                .collect()
-        };
+        let said = no_lib_violations(&dir.to_string_lossy());
+        let _ = std::fs::remove_dir_all(&dir);
+        let found = said["result"]["violations"].as_array().unwrap();
+        let places: Vec<(String, u64)> = found
+            .iter()
+            .map(|v| (from_dir(&dir, v), v["line"].as_u64().unwrap()))
+            .collect();
         let every = [
             ("app/a.py".to_owned(), 1),
             ("app/c.py".to_owned(), 1),
             ("tools/d.py".to_owned(), 1),
         ];
-        assert_eq!(places(&said), every, "{said}");
-        assert_eq!(said["result"]["violations"], json!([]), "{said}");
-        for stale in said["staleWaivers"].as_array().unwrap() {
+        assert_eq!(places, every, "{said}");
+        for stale in found {
             assert_eq!(
-                (&stale["severity"], &stale["ruleId"]),
-                (&json!("warn"), &json!("app/no-lib")),
+                (&stale["bypassFilters"], &stale["ruleId"]),
+                (&json!(true), &json!("app/no-lib")),
                 "{stale}"
             );
-            assert!(stale.get("bypassFilters").is_none(), "{stale}");
+            assert!(
+                stale["message"]
+                    .as_str()
+                    .unwrap()
+                    .starts_with("This waiver waives nothing"),
+                "{stale}"
+            );
             assert!(
                 stale["suggestion"]
                     .as_str()
                     .unwrap()
-                    .contains("# eess-exclude"),
+                    .starts_with("Remove the comment"),
                 "{stale}"
             );
         }
-        assert_eq!(said["writes"], json!([]), "{said}");
-        // The emitting terminal: alone it writes them, under a run it writes nothing; it names them either way.
-        let checked = |under_run: bool| no_lib_answer(&cwd, "check", under_run);
-        let (alone, under) = (checked(false), checked(true));
-        let _ = std::fs::remove_dir_all(&dir);
-        for said in [&alone, &under] {
-            assert_eq!(places(said), every, "{said}");
-            assert_eq!(said["threw"], Value::Null, "{said}");
-        }
-        assert_eq!(
-            alone["writes"]
-                .to_string()
-                .matches("This waiver waives nothing")
-                .count(),
-            3,
-            "{alone}"
-        );
-        assert_eq!(under["writes"], json!([]), "{under}");
     }
 
     /// A file's waivers are its own (the enforcement review of #398, its 1): `a.py`'s waiver leaves `b.py`'s finding, and

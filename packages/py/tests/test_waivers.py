@@ -138,10 +138,10 @@ def test_a_waiver_with_no_reason_is_the_finding_of_the_rule_it_names_alone(app: 
     assert "Add a reason" not in (found.suggestion or ""), found
 
 
-def test_a_waiver_that_waives_nothing_beside_a_finding_is_the_finding_and_no_longer_a_notice(app: pathlib.Path) -> None:
+def test_a_waiver_that_waives_nothing_beside_a_finding_is_a_finding_and_no_longer_a_notice(app: pathlib.Path) -> None:
     """Until ADR-028 this was the kernel's notice on stderr ("Exclusion comment for … suppressed nothing"), said only
-    where the rule had a finding in the file. It is the same finding as in a clean file now, on the receipt, and the
-    notice is not said beside it: one message for one comment."""
+    where the rule had a finding in the file. It is a finding of the rule now, an error like the import's, and the
+    notice is said nowhere."""
     module(app, f"""
         # eess-exclude {ID}: os was imported here once
         X = 1
@@ -150,11 +150,10 @@ def test_a_waiver_that_waives_nothing_beside_a_finding_is_the_finding_and_no_lon
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         found = no_stdlib().violations()
-    assert [f.line for f in found] == [3] and [f.line for f in found.stale_waivers] == [1]
-    # `check()` raises for the import, and its report holds the warning, which every write of the terminal's is in.
+    assert [(f.line, STALE in f.message) for f in found] == [(3, False), (1, True)]
     with pytest.raises(ArchRuleError, match=r"(?s)waives nothing.*app/a\.py:1") as failed:
         no_stdlib().check()
-    assert "suppressed nothing" not in str(failed.value) and [f.line for f in failed.value.violations] == [3]
+    assert "suppressed nothing" not in str(failed.value) and [f.line for f in failed.value.violations] == [3, 1]
 
 
 def test_a_rule_with_no_id_says_no_waiver_can_apply_to_it(app: pathlib.Path) -> None:
@@ -271,7 +270,7 @@ def test_eess_check_counts_what_comments_waived(app: pathlib.Path) -> None:
 
 
 # A waiver that waives nothing (ADR-028, plan 1094): a finding of the rule it names wherever the rule's project read
-# the file, a warning on the receipt until the major, written by the doors that emit.
+# the file, an error at every door, which nothing removes but removing the comment.
 
 RULE_FILE = f'''
     from eess_py import modules, project, stdlib
@@ -289,35 +288,30 @@ def left_over(app: pathlib.Path, name: str = "a.py") -> None:
 
 
 def stale_of(rule: Rule) -> list[tuple[str, int]]:
-    """Each stale waiver on the receipt of `rule.violations()`, by its file under the project and its line; nothing
-    may be written at that door."""
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")
-        found = rule.violations()
-    return [(os.path.relpath(f.file), f.line) for f in found.stale_waivers]
+    """Each waiver that waives nothing among what `rule.violations()` finds, by its file under the project and its line."""
+    return [(os.path.relpath(f.file), f.line) for f in rule.violations() if STALE in f.message]
 
 
-def test_a_waiver_over_nothing_in_a_clean_file_rides_the_receipt_and_is_no_element_of_it(app: pathlib.Path) -> None:
+def test_a_waiver_over_nothing_in_a_clean_file_is_a_finding_of_its_rule(app: pathlib.Path) -> None:
     left_over(app)
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")  # `.violations()` writes nothing: its caller owns what is said (ADR-008)
-        found = no_stdlib().violations()
-    assert list(found) == [] and len(found) == 0 and found.examined == 1, found
-    [stale] = found.stale_waivers
-    assert (os.path.relpath(stale.file), stale.line, stale.rule_id, stale.severity) == ("app/a.py", 1, ID, "warn"), stale
-    assert "bypassFilters" not in stale.data, stale.data
+    found = no_stdlib().violations()
+    assert found.examined == 1, found
+    [stale] = found
+    assert (os.path.relpath(stale.file), stale.line, stale.rule_id) == ("app/a.py", 1, ID), stale
+    assert stale.data.get("bypassFilters") is True and stale.severity != "warn", stale.data
     # The three ways a waiver comes to waive nothing, for the kernel cannot tell them apart.
     for way in ("is gone", "no longer on the line above it", "does not judge this file"):
         assert way in stale.message, stale.message
-    assert stale.suggestion is not None and "Remove the comment" in stale.suggestion, stale.suggestion
+    assert stale.suggestion is not None and stale.suggestion.startswith("Remove the comment"), stale.suggestion
+    assert stale.suggestion.endswith(" No waiver applies to this."), stale.suggestion
 
 
-def test_check_and_warn_write_it_as_a_warning_and_pass(app: pathlib.Path) -> None:
+def test_check_fails_for_it_and_warn_cannot_soften_it(app: pathlib.Path) -> None:
     left_over(app)
     said = rf"(?s){STALE}.*app/a\.py:1"
-    with pytest.warns(ArchWarning, match=said):
+    with pytest.raises(ArchRuleError, match=said):
         no_stdlib().check()
-    with pytest.warns(ArchWarning, match=said):
+    with pytest.raises(ArchRuleError, match=said):
         no_stdlib().warn()
 
 
@@ -331,12 +325,12 @@ def test_every_file_of_the_project_is_read_and_not_only_what_the_rule_selects(ap
     assert stale_of(no_stdlib()) == [("app/a.py", 1), ("app/c.py", 1), ("tools/b.py", 1)]
 
 
-def test_a_violation_then_under_it_is_waived_as_today_and_the_comment_is_no_longer_stale(app: pathlib.Path) -> None:
+def test_a_comment_that_waives_a_finding_is_no_finding(app: pathlib.Path) -> None:
     module(app, f"""
-        # eess-exclude {ID}: os was imported here once
+        # eess-exclude {ID}: os is the one module of the standard library the app may use
         import os
     """)
-    assert stale_of(no_stdlib()) == [] and lines_found(no_stdlib()) == []
+    assert list(no_stdlib().violations()) == [] and lines_found(no_stdlib()) == []
 
 
 def test_a_block_waiver_over_nothing_is_one_finding_at_its_start(app: pathlib.Path) -> None:
@@ -346,20 +340,20 @@ def test_a_block_waiver_over_nothing_is_one_finding_at_its_start(app: pathlib.Pa
         Y = 2
         # eess-exclude-end
     """)
-    assert stale_of(no_stdlib()) == [("app/a.py", 2)]
+    assert stale_of(no_stdlib()) == [("app/a.py", 2)] and len(no_stdlib().violations()) == 1
     module(app, f"""
         X = 1
         # eess-exclude-start {ID}: os was imported in here once
         import os
         # eess-exclude-end
     """)
-    assert stale_of(no_stdlib()) == [] and lines_found(no_stdlib()) == []
+    assert list(no_stdlib().violations()) == []
 
 
 @pytest.mark.parametrize("way", ["the finding is gone", "the comment is a line away", "the rule does not judge the file"])
 def test_removing_the_comment_clears_it_whichever_way_it_came_to_waive_nothing(app: pathlib.Path, way: str) -> None:
     comment = f"# eess-exclude {ID}: os was imported here once\n"
-    folder, rest, found = {
+    folder, rest, others = {
         "the finding is gone": ("app", "X = 1\n", []),
         "the comment is a line away": ("app", "X = 1\nimport os\n", [3]),
         "the rule does not judge the file": ("tools", "import os\n", []),
@@ -369,18 +363,30 @@ def test_removing_the_comment_clears_it_whichever_way_it_came_to_waive_nothing(a
     (app / folder / "a.py").write_text(comment + rest, encoding="utf-8")
     rule = no_stdlib()
     assert stale_of(rule) == [(f"{folder}/a.py", 1)]
-    assert [f.line for f in rule.violations()] == found
+    assert [f.line for f in rule.violations() if STALE not in f.message] == others
     (app / folder / "a.py").write_text(rest, encoding="utf-8")
     rule.project.clear()
-    assert stale_of(rule) == []
+    # The comment gone, what is left is what the rule found beside it, one line up.
+    assert stale_of(rule) == [] and [f.line for f in rule.violations()] == [line - 1 for line in others]
 
 
-def test_a_waiver_with_no_reason_over_nothing_in_a_clean_file_is_the_warning_and_a_violation_under_it_todays_error(app: pathlib.Path) -> None:
+def test_a_waiver_with_no_reason_that_waives_nothing_is_said_once_and_one_over_a_finding_says_to_give_a_reason(app: pathlib.Path) -> None:
+    """One error for one comment: a waiver with no reason that waives nothing is the waiver that waives nothing, in a
+    clean file and beside a finding alike. "It is silently suppressing a real finding" was said of it and was false."""
     module(app, f"""
         # eess-exclude {ID}
         X = 1
     """)
-    assert stale_of(no_stdlib()) == [("app/a.py", 1)] and lines_found(no_stdlib()) == []
+    [only] = no_stdlib().violations()
+    assert STALE in only.message and only.line == 1
+    module(app, f"""
+        # eess-exclude {ID}
+        X = 1
+        import os
+    """)
+    found = no_stdlib().violations()
+    assert [(f.line, STALE in f.message) for f in found] == [(3, False), (1, True)]
+    assert all("states no reason" not in f.message for f in found)
     module(app, f"""
         # eess-exclude {ID}
         import os
@@ -390,20 +396,18 @@ def test_a_waiver_with_no_reason_over_nothing_in_a_clean_file_is_the_warning_and
 
 
 def test_nothing_the_author_writes_removes_it_but_removing_the_comment(app: pathlib.Path) -> None:
-    """An exclusion that is there and removes a finding, a waiver over the comment's own line: the finding stays on
-    the receipt of `.violations()` and in what `.check()` writes, where a terminal that dropped the evidence with a
-    filtered list would lose it."""
+    """An exclusion that is there and removes a finding, one that names the comment's own file, a waiver over the
+    comment's own line: the finding stays, at `.violations()` and at `.check()`."""
     left_over(app)
     module(app, "import os\n", name="b.py")
     excluding = no_stdlib().excluding(pattern(r"b\.py$")).expect_all_excluded()
-    assert list(excluding.violations()) == [] and stale_of(excluding) == [("app/a.py", 1)]
-    with pytest.warns(ArchWarning, match=rf"(?s){STALE}.*app/a\.py:1"):
+    assert stale_of(excluding) == [("app/a.py", 1)] and len(excluding.violations()) == 1
+    with pytest.raises(ArchRuleError, match=rf"(?s){STALE}.*app/a\.py:1"):
         excluding.check()
-    # An exclusion that names the stale finding itself removes nothing of it.
-    by_name = no_stdlib().excluding(pattern(r"a\.py"), pattern(r"b\.py$")).expect_all_excluded()
+    by_name = no_stdlib().excluding(pattern(r"a\.py"), pattern(r"b\.py$"), pattern(STALE)).expect_all_excluded()
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")  # the notice of an exclusion that matched nothing is not this test's
-        assert [(os.path.relpath(f.file), f.line) for f in by_name.violations().stale_waivers] == [("app/a.py", 1)]
+        assert stale_of(by_name) == [("app/a.py", 1)]
     # A waiver written above the comment waives nothing either, and is a second one.
     module(app, f"""
         # eess-exclude {ID}: the comment under this one is meant
@@ -414,57 +418,52 @@ def test_nothing_the_author_writes_removes_it_but_removing_the_comment(app: path
 
 
 @pytest.mark.parametrize("format", ["terminal", "json", "github"])
-def test_eess_check_reports_it_as_a_warning_and_exits_zero(app: pathlib.Path, format: str) -> None:
+def test_eess_check_fails_for_it_in_every_format(app: pathlib.Path, format: str) -> None:
     (app / "arch_rules.py").write_text(textwrap.dedent(RULE_FILE), encoding="utf-8")
     left_over(app)
     ran = eess(app, "check", "--format", format, "arch_rules.py")
     out = ran.stdout + ran.stderr
-    assert ran.returncode == 0, out
+    assert ran.returncode == 1, out
     if format == "json":
         report = json.loads(ran.stdout)
         [found] = report["violations"]
-        assert (found["severity"], found["ruleId"], found["line"]) == ("warn", ID, 1), found
-        assert (report["summary"]["warnings"], report["summary"]["errors"]) == (1, 0), report["summary"]
+        assert (found["severity"], found["ruleId"], found["line"]) == ("error", ID, 1), found
+        assert (report["summary"]["warnings"], report["summary"]["errors"]) == (0, 1), report["summary"]
     elif format == "github":
-        assert "::warning " in ran.stdout and "app/a.py" in ran.stdout and "line=1" in ran.stdout, out
-        assert "::error" not in ran.stdout, out
+        assert "::error " in ran.stdout and "app/a.py" in ran.stdout and "line=1" in ran.stdout, out
     else:
-        assert STALE in out and "app/a.py:1" in out and "0 failing · 1 warning" in out, out
-
-
-@pytest.mark.parametrize("format", ["terminal", "json", "github"])
-def test_a_rule_files_own_check_under_a_run_writes_nothing_and_the_run_reports_it_once(app: pathlib.Path, format: str) -> None:
-    (app / "arch_rules.py").write_text(textwrap.dedent(RULE_FILE) + "RULES[0].check()\n", encoding="utf-8")
-    left_over(app)
-    ran = eess(app, "check", "--format", format, "arch_rules.py")
-    out = ran.stdout + ran.stderr
-    assert ran.returncode == 0 and out.count(STALE) == 1, out
-    assert "ArchWarning" not in out, out
+        assert STALE in out and "app/a.py:1" in out and "1 of 1 rule failing" in out, out
 
 
 def test_eess_baseline_writes_no_entry_for_it_and_a_baseline_does_not_hold_it_back(app: pathlib.Path) -> None:
     (app / "arch_rules.py").write_text(textwrap.dedent(RULE_FILE), encoding="utf-8")
     left_over(app)
     module(app, "import os\n", name="b.py")
-    ran = eess(app, "baseline", "arch_rules.py", "--output", "known.json")
-    assert ran.returncode == 0, ran.stdout + ran.stderr
+    eess(app, "baseline", "arch_rules.py", "--output", "known.json")
     known = json.loads((app / "known.json").read_text(encoding="utf-8"))
     assert [(entry["file"], entry["line"]) for entry in known["violations"]] == [("app/b.py", 1)], known
-    # The baseline is there and holds a finding back; the stale waiver is still said, and the run still passes.
+    # The baseline is there and holds the import back; the waiver that waives nothing still fails the run.
+    ran = eess(app, "check", "--format", "json", "--baseline", "known.json", "arch_rules.py")
+    assert ran.returncode == 1, ran.stdout + ran.stderr
+    report = json.loads(ran.stdout)
+    assert [(v["line"], os.path.basename(v["file"]), STALE in v["message"]) for v in report["violations"]] == [(1, "a.py", True)], report
+    # With the comment removed the same baseline passes the run.
+    module(app, "X = 1\n")
     ran = eess(app, "check", "--format", "json", "--baseline", "known.json", "arch_rules.py")
     assert ran.returncode == 0, ran.stdout + ran.stderr
-    report = json.loads(ran.stdout)
-    assert [(v["severity"], v["line"], os.path.basename(v["file"])) for v in report["violations"]] == [("warn", 1, "a.py")], report
 
 
-def test_pytest_shows_it_beside_a_passing_test_at_its_default_options(app: pathlib.Path) -> None:
-    """The door an adopter of eess-py is told to use (`rules_test()`): pytest captures what a passing test writes and
-    shows none of it, so the finding is said as a warning, which pytest lists and counts."""
+def test_pytest_fails_the_rules_test_and_names_the_comment(app: pathlib.Path) -> None:
+    """The door an adopter of eess-py is told to use (`rules_test()`): the test of the rule fails, and what pytest
+    prints at its default options names the comment's file and line and says what to do."""
     (app / "arch_rules.py").write_text(textwrap.dedent(RULE_FILE), encoding="utf-8")
     (app / "test_arch.py").write_text("from arch_rules import RULES\nfrom eess_py import rules_test\n\ntest_architecture = rules_test(RULES)\n", encoding="utf-8")
     left_over(app)
-    ran = subprocess.run([sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "test_arch.py"], cwd=app, capture_output=True, text=True,
-                         env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "NO_COLOR": "1"})
-    assert ran.returncode == 0, ran.stdout + ran.stderr
-    summary = ran.stdout.partition("warnings summary")[2]
-    assert STALE in summary and "app/a.py:1" in summary and "1 passed, 1 warning" in ran.stdout, ran.stdout
+    run = [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "test_arch.py"]
+    env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "NO_COLOR": "1"}
+    ran = subprocess.run(run, cwd=app, capture_output=True, text=True, env=env)
+    assert ran.returncode == 1 and "1 failed" in ran.stdout, ran.stdout + ran.stderr
+    assert STALE in ran.stdout and "app/a.py:1" in ran.stdout and "Remove the comment" in ran.stdout, ran.stdout
+    module(app, "X = 1\n")
+    ran = subprocess.run(run, cwd=app, capture_output=True, text=True, env=env)
+    assert ran.returncode == 0 and "1 passed" in ran.stdout, ran.stdout + ran.stderr

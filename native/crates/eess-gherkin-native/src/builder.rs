@@ -383,7 +383,6 @@ impl ScenarioRule {
         CollectResult {
             violations: kept,
             evidence: receipt.evidence,
-            stale_waivers: Vec::new(),
         }
     }
 
