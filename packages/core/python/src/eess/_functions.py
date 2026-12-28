@@ -151,12 +151,13 @@ def seen_in_part[R](record: type[R]) -> type[R]:
 #: What a function answered of an element it read an unknown field of: nothing.
 _UNREAD: Any = object()
 
+#: What an answer is sent as, where it is none that can be sent.
+_UNSENT: Any = object()
+
 
 class _NoAnswer(BaseException):
     """Raised through a combination by one of its predicates that read an unknown field of the element (`_UNREAD`): the combination has
     no answer of that element either. No `Exception`, as `Unread` is none."""
-#: What an answer is sent as, where it is none that can be sent.
-_UNSENT: Any = object()
 
 
 def _as_sent(sent: object) -> object:

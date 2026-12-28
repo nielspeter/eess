@@ -20,8 +20,8 @@ by block. Every fenced block is one of three things, and anything else is refuse
 
 More is held. A rule file that `eess check` judged alone fails the same rules by `.check()`, the other door, and none
 where it passed. Every
-Python file is run by a command, or imported by one that is, or is code that a rule judges, which what a command said names at
-a line. Each function that refuses by name when it is called
+Python file is run by a command, or imported by one that is, or is code that a rule judges: one that imports nothing of eess's,
+which what a command said names at a line. Each function that refuses by name when it is called
 (`mermaid_parser()`, and those of eess-crossvalidate that bind a TypeScript project) is named under `REFUSES`, and each
 one named there refuses. Each call the prose names in Python's spelling (`have_tag()`) is a name the installed
 packages have, each one the page says is not offered is a name they do not have, and there is no `eess_ts`. Standard
@@ -56,6 +56,8 @@ NAMED = re.compile(r"(?:# |%% |<!-- )(\S+\.(?:py|feature|mmd|md))(?: -->)?")
 TIME = re.compile(r"\(\d+(?:\.\d+)?m?s\)|\bin \d+\.\d+s\b")
 #: A line of a `sh` block that installs: what a reader types once, and nothing a run could show.
 INSTALLS = ("pip install ", "uv add ", "python native/crates/eess-seam-python/wheels.py ")
+#: A file that writes rules, or runs them: it imports a package of eess's.
+WRITES_RULES = re.compile(r"^[ \t]*(?:from|import)[ \t]+eess(?:_\w+)?\b", re.M)
 #: Where the page cuts what a command said.
 CUT = "…"
 #: The fewest commands the page runs: three dialects' first rules, each failing and passing, eess-crossvalidate's
@@ -337,19 +339,22 @@ def main() -> None:
                 die(f"line {block.line}: a block that is no file (its first line names none), no `sh` command and not what a command that ran said, so nothing runs it")
         if len(commands) < FEWEST:
             die(f"only {len(commands)} commands are run of the page, and it shows at least {FEWEST}: the blocks are not read as they are written")
-        # A Python file is run by a command, or imported by one that is, however many files stand between them; or it is code
-        # that a rule judges, and what a command said names it at a line (`app/stock.py:2`), which the run was held to.
+        # A Python file is run by a command, or imported by one that is, however many files stand between them.
         used = {word for given in commands for word in given if word in files}
-        used |= {name for name in files if name.endswith(".py") and any(re.search(rf"(?<![\w/.]){re.escape(name)}:\d+", shown) for shown in said)}
         while True:
             more = {name for name in files if name not in used and name.endswith(".py")
                     and any(re.search(rf"^(?:from|import) {re.escape(pathlib.PurePath(name).stem)}\b", files[by], re.M) for by in used)}
             if not more:
                 break
             used |= more
+        # Or it is code that a rule judges: it writes no rule (it imports nothing of eess's), and what a command said names it at
+        # a line (`app/stock.py:2`), which the run was held to. Counted after the files that run, so what only judged code
+        # imports is still run by nothing.
+        used |= {name for name in files if name.endswith(".py") and not WRITES_RULES.search(files[name])
+                 and any(re.search(rf"(?<![\w/.]){re.escape(name)}:\d+", shown) for shown in said)}
         unrun = [name for name in files if name.endswith(".py") and name not in used]
         if unrun:
-            die(f"{unrun} are run by no command, imported by no file that is, and named at no line in what a command said")
+            die(f"{unrun} are run by no command and imported by no file that is, and are no code that a rule judged: one that imports nothing of eess's and is named at a line in what a command said")
         refused, called, absent = installed(folder, page)
     print(f"✓ docs/python.md — {len(commands)} commands run over {len(files)} files, each saying what the page shows of it; "
           f"{both} runs of one rule file judged alike by `.check()`; {refused} functions that refuse by name, each "
