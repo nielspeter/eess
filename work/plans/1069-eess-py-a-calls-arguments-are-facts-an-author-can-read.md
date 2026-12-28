@@ -27,6 +27,13 @@ neither could be written (the dated evidence for task 104 in
 demand this plan has: the spike's rule and those two sentences. Nothing else the trial and the adoption
 recorded is about a call's arguments.
 
+**More of the same demand, 2026-12-28.** The trial of the released package on the first Python adopter (29 rules from its
+decision records) met it twice more: a sentence about what a call is given, and one about what a decorator is called with,
+which is an argument of a decorator that is called. Neither could be written. The first is this plan's;
+the second is this plan's fact read from a function's side, which needs the function to hold its decorators
+([proposal 042](../proposals/042-py-five-things-a-rule-cannot-yet-say.md),
+its ask B).
+
 ## What exists (surveyed 2026-12-28)
 
 - **The sibling's words.** eess-ts has four conditions on `calls()` about arguments

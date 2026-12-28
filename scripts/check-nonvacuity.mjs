@@ -4504,15 +4504,17 @@ function gateCorpusProposalMissingFromBoard() {
   )
 }
 
+// The ghost's number is far from the live sequence on purpose: it was 042, and
+// the row stopped firing the day a real proposal 042 was filed.
 function gateCorpusBoardRowUnresolved() {
   return gateBoardRewrite(
     'corpus/proposal-board-row-unresolved',
     (t) =>
       spliceBoardRow(
         t,
-        '| [042 — ghost](./__nonvacuity_probe_042-ghost__.md) | Low | 🔵 Reviewed | Reject | self-found | — |',
+        '| [996 — ghost](./__nonvacuity_probe_996-ghost__.md) | Low | 🔵 Reviewed | Reject | self-found | — |',
       ),
-    '042',
+    '996',
   )
 }
 
