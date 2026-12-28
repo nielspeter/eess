@@ -195,6 +195,155 @@
      "file.toString"
     ]
    }
+  },
+  "eess-md.json#held-waiver-block-line-counted-check": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. The finding's line is the caller's own object, whose text is the length of the log it writes to, and a write to stderr is in that log: with the notice gone, the number it gives is one lower. The calls on it are the same, in the same order.",
+   "answer": {
+    "threw": {
+     "name": "ArchRuleError",
+     "message": "Architecture violations (2 found)"
+    },
+    "log": [
+     "evaluate 2",
+     "line.valueOf",
+     "line.toString",
+     "line.toString",
+     [
+      "stderr",
+      "Architecture Violation [1 of 2]\n\n  Rule: r\n\n  m\n  __eess_text_corpus__/ecc8744ee09c7439/docs/a.md:line 4 — e\n\nArchitecture Violation [2 of 2]\n\n  Rule: r\n\n  This waiver waives nothing: 'r' has no finding between it and its end. Either the finding it was written for is gone, or the comments are no longer around it, or 'r' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.\n  __eess_text_corpus__/ecc8744ee09c7439/docs/a.md:1 — r@/__eess_text_corpus__/ecc8744ee09c7439/docs/a.md:1\n  Fix: Remove the comment; or, if what it is to waive lies outside it, move its start or its end. If another rule shares the id 'r' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
+     ]
+    ]
+   }
+  },
+  "eess-md.json#held-waiver-block-line-numbered-out-check": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. The finding's line is the caller's own object, called as it was.",
+   "answer": {
+    "threw": {
+     "name": "ArchRuleError",
+     "message": "Architecture violations (2 found)"
+    },
+    "log": [
+     "evaluate 2",
+     "line.valueOf",
+     "line.valueOf",
+     "line.toString",
+     [
+      "stderr",
+      "Architecture Violation [1 of 2]\n\n  Rule: r\n\n  m\n  __eess_text_corpus__/ecc8744ee09c7439/docs/a.md:9 — e\n\nArchitecture Violation [2 of 2]\n\n  Rule: r\n\n  This waiver waives nothing: 'r' has no finding between it and its end. Either the finding it was written for is gone, or the comments are no longer around it, or 'r' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.\n  __eess_text_corpus__/ecc8744ee09c7439/docs/a.md:1 — r@/__eess_text_corpus__/ecc8744ee09c7439/docs/a.md:1\n  Fix: Remove the comment; or, if what it is to waive lies outside it, move its start or its end. If another rule shares the id 'r' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
+     ]
+    ]
+   }
+  },
+  "eess-md.json#held-waiver-single-line-counted-check": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. The finding's line is the caller's own object, whose text is the length of the log it writes to, and a write to stderr is in that log: with the notice gone, the number it gives is one lower. The calls on it are the same, in the same order.",
+   "answer": {
+    "threw": {
+     "name": "ArchRuleError",
+     "message": "Architecture violations (2 found)"
+    },
+    "log": [
+     "evaluate 2",
+     "line.toString",
+     [
+      "stderr",
+      "Architecture Violation [1 of 2]\n\n  Rule: r\n\n  m\n  __eess_text_corpus__/029242c86075336b/docs/a.md:line 2 — e\n\nArchitecture Violation [2 of 2]\n\n  Rule: r\n\n  This waiver waives nothing: 'r' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'r' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.\n  __eess_text_corpus__/029242c86075336b/docs/a.md:1 — r@/__eess_text_corpus__/029242c86075336b/docs/a.md:1\n  Fix: Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'r' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
+     ]
+    ]
+   }
+  },
+  "eess-md.json#held-file-disk-buffer-cause-id-check": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. The finding's file is the caller's own object, and writing it throws, as in stock, before any finding is reported: what is gone is the notice.",
+   "answer": {
+    "threw": {
+     "name": "TypeError",
+     "message": "The \"to\" argument must be of type string. Received an instance of Buffer"
+    },
+    "log": []
+   }
+  },
+  "eess-md.json#held-file-disk-buffer-cause-id-warn-github": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. The finding's file is the caller's own object, and writing it throws, as in stock, before any finding is reported: what is gone is the notice.",
+   "answer": {
+    "threw": {
+     "name": "TypeError",
+     "message": "The \"to\" argument must be of type string. Received an instance of Buffer"
+    },
+    "log": []
+   }
+  },
+  "eess-md.json#held-file-disk-url-cause-id-check": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. The finding's file is the caller's own object, and writing it throws, as in stock, before any finding is reported: what is gone is the notice.",
+   "answer": {
+    "threw": {
+     "name": "TypeError",
+     "message": "The \"to\" argument must be of type string. Received an instance of URL"
+    },
+    "log": [
+     "file.toString",
+     "file.toString",
+     "file.toString",
+     "file.toString",
+     "file.toString",
+     "file.toString",
+     "file.toString"
+    ]
+   }
+  },
+  "eess-md.json#held-file-disk-url-cause-id-warn-github": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. The finding's file is the caller's own object, and writing it throws, as in stock, before any finding is reported: what is gone is the notice.",
+   "answer": {
+    "threw": {
+     "name": "TypeError",
+     "message": "The \"to\" argument must be of type string. Received an instance of URL"
+    },
+    "log": [
+     "file.toString",
+     "file.toString",
+     "file.toString",
+     "file.toString",
+     "file.toString",
+     "file.toString",
+     "file.toString"
+    ]
+   }
+  },
+  "eess-md.json#held-file-disk-buffer-condition-other-line-check": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. The finding's file is the caller's own object, and writing it throws, as in stock, before any finding is reported: what is gone is the notice.",
+   "answer": {
+    "threw": {
+     "name": "TypeError",
+     "message": "The \"to\" argument must be of type string. Received an instance of Buffer"
+    },
+    "log": [
+     "evaluate 2"
+    ]
+   }
+  },
+  "eess-md.json#held-file-disk-url-condition-other-line-check": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. The finding's file is the caller's own object, and writing it throws, as in stock, before any finding is reported: what is gone is the notice.",
+   "answer": {
+    "threw": {
+     "name": "TypeError",
+     "message": "The \"to\" argument must be of type string. Received an instance of URL"
+    },
+    "log": [
+     "evaluate 2",
+     "file.toString",
+     "file.toString",
+     "file.toString",
+     "file.toString",
+     "file.toString"
+    ]
+   }
   }
  },
  "replay/ts-host-cases.mjs": {

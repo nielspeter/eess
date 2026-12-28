@@ -280,8 +280,9 @@ changeset of decision 10.
 | The kernel's pool and `applyFilters`                 | 7     | none                                    | stock's own scenarios of the notice; two of them [bug 0837](../bugs/fixed/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md)'s |
 | eess-md's rule cases (`eess-md`)                     | 2     | none                                    | an unused waiver, on disk and as a text                                                                                                                                        |
 | eess-crossvalidate's bindings (`crossval`)           | 1     | finding 6075                            | its stale-waiver document, and the preset of two rules of one id (decision 11)                                                                                                 |
+| eess-md through its Node host (`host`)               | 9     | none                                    | a finding whose line or file is the caller's own object; in six only the notice is gone, for writing the file throws as in stock                                               |
 
-99 in all, each decided under [bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md). Each was read, and then proven by a script over every one of them: the new
+108 in all, each decided under [bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md). Each was read, and then proven by a script over every one of them: the new
 findings taken out of the new answer, with the counts, the numbering and the exit code that follow from them put
 back, what is left equals the answer pinned or recorded before. For the bindings, kept as hashes, each of the 725
 variants gives stock's own hash again. The first count of this plan's build was 95 and
