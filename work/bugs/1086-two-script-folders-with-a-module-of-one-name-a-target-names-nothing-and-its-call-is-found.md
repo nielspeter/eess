@@ -69,7 +69,7 @@ printf 'import scale\n\nprint(scale.weight())\n' > trials/first/run.py
 printf 'def mass():\n    return 2\n' > trials/second/scale.py
 printf 'import scale\n\nprint(scale.mass())\n' > trials/second/run.py
 printf 'import scale\n\n\ndef test_scale():\n    assert scale.mass() == 2\n' > tests/test_scale.py
-cat > rules.py <<'EOF2'
+cat > rules.py <<'EOF'
 from eess_py import calls, project
 
 p = project(".", script_dirs=["trials/first", "trials/second"])
