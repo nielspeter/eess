@@ -35,15 +35,12 @@ function shopWith(files: Record<string, string | undefined>): string {
 }
 
 function check(cwd: string): Promise<{ exit: number; findings: Finding[]; stderr: string }> {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const args = [cli, 'check', rules, '--format', 'json']
     execFile(process.execPath, args, { cwd }, (error, stdout, stderr) => {
-      const report: { violations: Finding[] } = JSON.parse(stdout)
-      resolve({
-        exit: error === null ? 0 : Number(error.code),
-        findings: report.violations,
-        stderr,
-      })
+      if (stdout === '') return reject(new Error(`eess-ts check wrote no report: ${stderr}`))
+      const { violations }: { violations: Finding[] } = JSON.parse(stdout)
+      resolve({ exit: error === null ? 0 : Number(error.code), findings: violations, stderr })
     })
   })
 }
