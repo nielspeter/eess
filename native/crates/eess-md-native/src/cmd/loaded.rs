@@ -705,6 +705,22 @@ fn shared_texts(
     Arc::new(texts)
 }
 
+/// A text corpus's texts as its key holds them: each path with its text's hash, by path; `null` for
+/// a corpus on disk.
+fn text_hashes(texts: &Option<HashMap<String, String>>) -> Value {
+    match texts {
+        None => Value::Null,
+        Some(map) => {
+            let mut all: Vec<(&String, String)> = map
+                .iter()
+                .map(|(k, v)| (k, crate::cmd::documents::text_hash(v)))
+                .collect();
+            all.sort();
+            json!(all)
+        }
+    }
+}
+
 /// The content a corpus is: its root, its documents with their frozen flags and texts (by hash), its
 /// index, its globs, and a text corpus's other texts. A SHA-256, in hex.
 fn content_key(
@@ -721,17 +737,7 @@ fn content_key(
         .zip(hashes)
         .map(|((rel, frozen), hash)| json!([rel, frozen, hash]))
         .collect();
-    let texts: Value = match texts {
-        None => Value::Null,
-        Some(map) => {
-            let mut all: Vec<(&String, String)> = map
-                .iter()
-                .map(|(k, v)| (k, crate::cmd::documents::text_hash(v)))
-                .collect();
-            all.sort();
-            json!(all)
-        }
-    };
+    let texts = text_hashes(texts);
     // Written into the hash as it is serialised: the same bytes as the text of
     // `json!([root, documents, file_index, roots, ignore, texts])`, without a copy of every path of
     // the index and then a text of them all (bug 1107: a quarter of a second and some 100 MB for a
@@ -1064,17 +1070,7 @@ mod tests {
                 .zip(&hashes)
                 .map(|((rel, frozen), hash)| json!([rel, frozen, hash]))
                 .collect();
-            let said: Value = match &texts {
-                None => Value::Null,
-                Some(map) => {
-                    let mut all: Vec<(&String, String)> = map
-                        .iter()
-                        .map(|(k, v)| (k, crate::cmd::documents::text_hash(v)))
-                        .collect();
-                    all.sort();
-                    json!(all)
-                }
-            };
+            let said = text_hashes(&texts);
             let text = json!([root, documents, index, roots, ignore, said]).to_string();
             let before: String = Sha256::digest(text.as_bytes())
                 .iter()
