@@ -1,13 +1,13 @@
 import path from 'node:path'
 import { describe, it, expect } from 'vitest'
-import { modules, project } from '../../src/index.js'
+import { dependOn, modules, project, workspace } from '../../src/index.js'
 import type { ArchViolation } from '@nielspeter/eess'
 import { notExist } from '../../src/conditions/structural.js'
 
 /**
  * Bug 1118: a glob written with a folder's real name, where the glob language reads part of that
- * name as syntax, matches another path than the folder the author sees. In a condition that was
- * a pass over the import the rule forbids.
+ * name as syntax, matches another path than the folder the author sees. In a condition, and in an
+ * import predicate under a rule of absence, that was a pass over the import the rule forbids.
  *
  * The fixture holds the folders a Next.js App Router project has: route groups `(staff)` and
  * `(shop)`, the dynamic routes `[slug]`, `[...rest]` and `[[...opt]]`, an intercepting route
@@ -36,6 +36,7 @@ describe("a glob that reads a folder's real name as syntax (bug 1118)", () => {
     const message = misread(found, 'src/app/(staff)/**', 'src/app/(staff)')
     expect(message).toContain('"src/app/\\\\(staff\\\\)/**"')
     expect(message).toContain('"src/app/[(]staff[)]/**"')
+    expect(message).toContain('does not name "src/app/(staff)", which exists (2 paths')
   })
 
   it('the two ways it names find the import', () => {
@@ -125,11 +126,65 @@ describe("a glob that reads a folder's real name as syntax (bug 1118)", () => {
     }
   })
 
+  it('fails a condition that allows everything but the folder', () => {
+    const glob = '!src/app/(staff)/**'
+    for (const rule of [home().onlyImportFrom(glob), home().satisfy(dependOn(glob))]) {
+      const message = misread(rule.violations(), glob, 'src/app/(staff)')
+      expect(message).toContain('"!src/app/\\\\(staff\\\\)/**"')
+    }
+    const found = home().onlyImportFrom('!src/app/\\(staff\\)/**').violations()
+    expect(found).toHaveLength(1)
+    expect(found[0]?.message).toContain('which does not match any of')
+    expect(home().onlyImportFrom('!src/app/(gone)/**').violations()).toHaveLength(0)
+  })
+
+  it.each(['src/app/(staff\\)/**', 'src/\\app/(staff)/**'])(
+    'fails %s, which escapes a part of the path',
+    (glob) => {
+      misread(home().notImportFrom(glob).violations(), glob, 'src/app/(staff)')
+    },
+  )
+
+  it('fails an import predicate, under a rule of absence and under one that asserts', () => {
+    const glob = 'src/app/(staff)/**'
+    const that = () => modules(p).that()
+    const absent = (written: string) =>
+      that().importFrom(written).should().satisfy(notExist()).violations()
+    misread(absent(glob), glob, 'src/app/(staff)')
+    misread(
+      that().notImportFrom(glob).should().notImportFrom('src/legacy/**').violations(),
+      glob,
+      'src/app/(staff)',
+    )
+    // Written so, the modules that import the folder are found; none imports one that is gone.
+    expect(absent('src/app/\\(staff\\)/**').length).toBeGreaterThan(0)
+    expect(absent('src/app/(gone)/**')).toHaveLength(0)
+  })
+
+  it('reads the path from the folder of the project it is in, in a workspace', () => {
+    const fixtures = path.resolve(import.meta.dirname, '../fixtures')
+    const both = workspace([
+      path.join(fixtures, 'poc/tsconfig.json'),
+      path.join(fixtures, 'folder-names/tsconfig.json'),
+    ])
+    const found = modules(both)
+      .that()
+      .resideInFile('**/app/\\(shop\\)/home/page.ts')
+      .should()
+      .notImportFrom('src/app/(staff)/**')
+      .violations()
+    misread(found, 'src/app/(staff)/**', 'src/app/(staff)')
+  })
+
   it('leaves a group that is meant as one alone', () => {
     // `(core|probe)` names the folders `core` and `probe`: nothing is called "(core|probe)".
     const found = probe().notImportFrom('src/(core|probe)/**').violations()
     expect(found).toHaveLength(1)
     expect(found[0]?.message).toContain('which matches forbidden')
+    // Where a folder of that name is there as well, the finding says how to write the pattern.
+    const both = probe().notImportFrom('src/app/{a,b}/**').violations()
+    expect(both[0]?.message).toContain('write one glob for each path it stands for')
+    expect(probe().notImportFrom('src/app/a/**', 'src/app/b/**').violations()).toHaveLength(0)
   })
 
   it("names the escaped form in a selector's dead-glob finding, not a wildcard", () => {
@@ -152,6 +207,7 @@ describe("a glob that reads a folder's real name as syntax (bug 1118)", () => {
       .map((file) => path.basename(file.getFilePath()))
     expect(selected.sort()).toEqual(['layout.ts', 'page.ts'])
   })
+
   it('fails a rule of absence whose selector is written like a folder that holds modules', () => {
     const absent = (glob: string) =>
       modules(p).that().resideInFolder(glob).should().satisfy(notExist()).violations()

@@ -5,7 +5,8 @@
 //! It is told by a property and by no list of characters: the glob, with a level of it read as
 //! the text it is, names a path that exists, and the glob as written does not match that path. A
 //! glob whose literal reading names nothing that exists is left alone, so a rule of absence over a
-//! folder that is gone still passes (ADR-018 clause 3).
+//! folder that is gone still passes (ADR-018 clause 3). Of a negated glob (`!src/app/(staff)/**`)
+//! it is asked of the pattern behind its `!`: what the glob means to leave out, and does not.
 use std::collections::HashSet;
 
 use eess_kernel::glob::{Glob, negation};
@@ -15,11 +16,12 @@ enum Level {
     /// `**`: any number of levels.
     Globstar,
     Part {
+        /// The name the level is read as when it is read as text ([`unescaped`]).
         text: String,
         /// The level as a glob of one name; `None` where it compiles to none.
         glob: Option<Glob>,
-        /// Whether a path's level may be this text itself where the glob does not match it: a
-        /// level that a name can be (it holds no `\`) and that does not match its own text.
+        /// Whether a path's level may be this text where the glob does not match it: the level
+        /// does not match its own text.
         literal: bool,
     },
 }
@@ -31,9 +33,31 @@ fn level_matches(glob: Option<&Glob>, name: &str) -> bool {
     glob.is_some_and(|glob| glob.is_match(&format!("{name}/-")))
 }
 
+/// The name a level is written for: without the `\` before an escaped character, and with a class
+/// of one character (`[(]`) as that character. Both are ways to escape one ([`Reading::escaped`]).
+fn unescaped(level: &str) -> String {
+    let mut text = String::new();
+    let mut rest = level;
+    while let Some(c) = rest.chars().next() {
+        let after = &rest[c.len_utf8()..];
+        let mut next = after.chars();
+        let (kept, left) = match (c, next.next(), next.next()) {
+            ('\\', Some(one), _) => (one, &after[one.len_utf8()..]),
+            ('[', Some(one), Some(']')) => (one, &after[one.len_utf8() + 1..]),
+            _ => (c, after),
+        };
+        text.push(kept);
+        rest = left;
+    }
+    text
+}
+
 /// A glob as its levels, or `None` where no level of it can be misread: every level matches its
-/// own text, or the glob is negated (a `!` says what is left out, and names no path).
+/// own text.
 pub struct Reading {
+    /// The `!`s the glob starts with, as written: what is read is the pattern behind them.
+    negation: String,
+    pattern: String,
     levels: Vec<Level>,
     written: Vec<String>,
 }
@@ -43,31 +67,32 @@ type Read = Vec<(usize, usize)>;
 
 impl Reading {
     pub fn of(glob: &str) -> Option<Reading> {
-        let (positive, negated) = negation(glob);
-        if negated || positive.is_empty() {
-            return None;
-        }
-        let written: Vec<String> = positive.split('/').map(str::to_string).collect();
+        let (pattern, _) = negation(glob);
+        let written: Vec<String> = pattern.split('/').map(str::to_string).collect();
         let levels: Vec<Level> = written
             .iter()
-            .map(|text| {
-                if text == "**" {
+            .map(|level| {
+                if level == "**" {
                     return Level::Globstar;
                 }
-                let glob = Glob::new(&format!("{text}/**"), true).ok();
-                let literal =
-                    !text.is_empty() && !text.contains('\\') && !level_matches(glob.as_ref(), text);
+                let glob = Glob::new(&format!("{level}/**"), true).ok();
+                let text = unescaped(level);
                 Level::Part {
-                    text: text.clone(),
+                    literal: !text.is_empty() && !level_matches(glob.as_ref(), &text),
+                    text,
                     glob,
-                    literal,
                 }
             })
             .collect();
         levels
             .iter()
             .any(|level| matches!(level, Level::Part { literal: true, .. }))
-            .then_some(Reading { levels, written })
+            .then(|| Reading {
+                negation: glob[..glob.len() - pattern.len()].to_string(),
+                pattern: pattern.to_string(),
+                levels,
+                written,
+            })
     }
 
     /// Whether `path` could be one this reading names: it holds a level that is the text of a
@@ -138,27 +163,26 @@ impl Reading {
         found
     }
 
-    /// The glob with each level of `read` written so that it is read as its text, in the two
+    /// The pattern with each level of `read` written so that it is read as its text, in the two
     /// ways a glob has: a `\` before each character, and each character in a class of its own.
     pub fn escaped(&self, read: &Read) -> [String; 2] {
         let with = |escape: fn(char) -> String| {
-            self.written
+            self.levels
                 .iter()
+                .zip(&self.written)
                 .enumerate()
-                .map(|(at, text)| {
-                    if read.iter().any(|(level, _)| *level == at) {
-                        text.chars()
-                            .map(|c| {
-                                if is_plain(c) {
-                                    c.to_string()
-                                } else {
-                                    escape(c)
-                                }
-                            })
-                            .collect()
-                    } else {
-                        text.clone()
-                    }
+                .map(|(at, (level, written))| match level {
+                    Level::Part { text, .. } if read.iter().any(|(level, _)| *level == at) => text
+                        .chars()
+                        .map(|c| {
+                            if is_plain(c) {
+                                c.to_string()
+                            } else {
+                                escape(c)
+                            }
+                        })
+                        .collect(),
+                    _ => written.clone(),
                 })
                 .collect::<Vec<String>>()
                 .join("/")
@@ -198,47 +222,39 @@ pub struct Misread {
     pub there: String,
     /// How many paths that exist the glob names when read as text, and misses as written.
     pub missed: usize,
-    /// The glob written so that it matches them: the ways that were matched against the first
-    /// of them and held, at most two.
-    pub write: Vec<String>,
+    /// The glob written so that it names them, matched against the first of them.
+    pub write: String,
+    /// The other way to write it, where that one matched too.
+    pub or: Option<String>,
 }
 
 impl Misread {
     /// The cause, as a clause with no stop: what was written, how it is read, what is there.
     pub fn cause(&self) -> String {
+        let paths = if self.missed == 1 {
+            "1 path of that name is".to_string()
+        } else {
+            format!("{} paths of that name are", self.missed)
+        };
         format!(
-            "{} is read as pattern syntax and not as the characters of a name, so {} does not match {}, which exists ({} there that this glob misses)",
+            "{} is read as pattern syntax and not as the characters of a name, so {} does not name {}, which exists ({paths} missed)",
             quoted(&self.level),
             quoted(&self.glob),
             quoted(&self.there),
-            if self.missed == 1 {
-                "1 path".to_string()
-            } else {
-                format!("{} paths", self.missed)
-            }
         )
     }
 
     /// What to write instead, as a sentence.
     pub fn remedy(&self) -> String {
-        match self.write.as_slice() {
-            [] => format!(
-                "To name {}, escape the characters of {} that a glob reads as syntax.",
-                quoted(&self.there),
-                quoted(&self.level)
-            ),
-            [one] => format!(
-                "To name {}, write {} (as it is written in a rule file's string).",
-                quoted(&self.there),
-                quoted(one)
-            ),
-            [one, other, ..] => format!(
-                "To name {}, write {} or {} (each as it is written in a rule file's string).",
-                quoted(&self.there),
-                quoted(one),
-                quoted(other)
-            ),
-        }
+        let (or, each) = match &self.or {
+            Some(or) => (format!(" or {}", quoted(or)), "each "),
+            None => (String::new(), ""),
+        };
+        format!(
+            "To name {}, write {}{or} ({each}as it is written in a rule file's string).",
+            quoted(&self.there),
+            quoted(&self.write),
+        )
     }
 }
 
@@ -248,43 +264,51 @@ fn quoted(text: &str) -> String {
 }
 
 /// What `glob` misreads among `paths`, each with the names it is read by (the first is the one a
-/// finding names it by): the paths `reading` names by reading a level as text and `as_written`
-/// does not match. `None` where there is none.
-pub fn among<'p>(
+/// finding names it by): the paths that `reading` names by reading a level as text, that the
+/// pattern as written does not match, and that it matches once that level is escaped. The last is
+/// the literal reading as the engine makes it: a name no glob of this spelling is read by (a
+/// project-relative one from the repository's root) names no path here, and no way to write the
+/// glob is offered that was not matched. `None` where there is none.
+///
+/// `matcher` compiles a pattern, with no `!` before it, as the engine reads it at the glob's site.
+pub fn among<'p, M: Fn(&str) -> bool>(
     glob: &str,
     reading: &Reading,
     paths: impl Iterator<Item = (&'p str, Vec<&'p str>)>,
-    as_written: &dyn Fn(&str, &str) -> bool,
+    matcher: impl Fn(&str) -> M,
 ) -> Option<Misread> {
-    let mut first: Option<(&str, String, Read)> = None;
-    let mut missed = 0;
+    let as_written = matcher(&reading.pattern);
+    let mut found: Option<(Misread, M)> = None;
     for (path, names) in paths {
-        if !reading.may_name(path) || as_written(glob, path) {
+        if !reading.may_name(path) || as_written(path) {
             continue;
         }
-        let Some((name, read)) = names
-            .iter()
-            .find_map(|name| reading.read(name).map(|read| (*name, read)))
-        else {
+        if let Some((misread, as_text)) = &mut found {
+            misread.missed += usize::from(as_text(path));
             continue;
-        };
-        missed += 1;
-        if first.is_none() {
-            first = Some((path, name.to_string(), read));
         }
+        found = names.iter().find_map(|name| {
+            let read = reading.read(name)?;
+            let mut ways = reading
+                .escaped(&read)
+                .into_iter()
+                .map(|way| (format!("{}{way}", reading.negation), matcher(&way)))
+                .filter(|(_, matches)| matches(path));
+            let (write, as_text) = ways.next()?;
+            Some((
+                Misread {
+                    glob: glob.to_string(),
+                    level: reading.level(&read).to_string(),
+                    there: there(name, &read),
+                    missed: 1,
+                    write,
+                    or: ways.next().map(|(way, _)| way),
+                },
+                as_text,
+            ))
+        });
     }
-    let (path, name, read) = first?;
-    Some(Misread {
-        glob: glob.to_string(),
-        level: reading.level(&read).to_string(),
-        there: there(&name, &read),
-        missed,
-        write: reading
-            .escaped(&read)
-            .into_iter()
-            .filter(|remedy| remedy != glob && as_written(remedy, path))
-            .collect(),
-    })
+    found.map(|(misread, _)| misread)
 }
 
 #[cfg(test)]
@@ -293,6 +317,10 @@ mod tests {
 
     fn read(glob: &str, name: &str) -> Option<Read> {
         Reading::of(glob).and_then(|reading| reading.read(name))
+    }
+
+    fn listed<'p>(paths: &'p [&'p str]) -> impl Iterator<Item = (&'p str, Vec<&'p str>)> {
+        paths.iter().map(|path| (*path, vec![*path]))
     }
 
     #[test]
@@ -309,10 +337,64 @@ mod tests {
     }
 
     #[test]
-    fn a_negated_glob_and_an_escaped_level_name_no_path() {
-        assert!(Reading::of("!src/app/(staff)/**").is_none());
-        assert!(Reading::of("src/app/\\(staff\\)/**").is_none());
-        assert!(Reading::of("").is_none());
+    fn a_glob_that_escapes_a_name_is_never_misread() {
+        for glob in [
+            "src/app/\\(staff\\)/**",
+            "src/app/[(]staff[)]/**",
+            // Its text is `(staff)`, and it matches that: an unmatched `)` is itself.
+            "src/app/\\(staff)/**",
+            "",
+            "!",
+        ] {
+            assert!(Reading::of(glob).is_none(), "{glob}");
+        }
+    }
+
+    #[test]
+    fn a_name_escaped_in_part_is_read_without_its_escapes() {
+        for (glob, name) in [
+            ("src/app/(staff\\)/**", "src/app/(staff)/page.ts"),
+            ("src/app/\\[[...opt]]/**", "src/app/[[...opt]]/page.ts"),
+            (
+                "src/app/\\(shop\\)/(.)photo/**",
+                "src/app/(shop)/(.)photo/a.ts",
+            ),
+        ] {
+            assert!(read(glob, name).is_some(), "{glob}");
+        }
+        let written = Reading::of("src/app/(staff\\)/**").map(|r| r.escaped(&vec![(2, 2)]));
+        assert_eq!(
+            written.as_ref().map(|ways| ways[0].as_str()),
+            Some("src/app/\\(staff\\)/**")
+        );
+        assert_eq!(unescaped("[(]é\\)[ab]\\"), "(é)[ab]\\");
+    }
+
+    #[test]
+    fn a_level_no_regex_can_be_made_of_is_read_as_its_text() {
+        // A range out of order: picomatch answers no path for it.
+        assert!(read("src/app/[z-a]/**", "src/app/[z-a]/page.ts").is_some());
+    }
+
+    #[test]
+    fn a_negated_glob_is_read_by_the_pattern_it_leaves_out() {
+        assert_eq!(
+            read("!src/app/(staff)/**", "src/app/(staff)/page.ts"),
+            Some(vec![(2, 2)])
+        );
+        assert!(Reading::of("!src/app/staff/**").is_none());
+        let paths = ["src/app/(staff)/page.ts"];
+        let glob = "!src/app/(staff)/**";
+        let found = Reading::of(glob).and_then(|reading| {
+            among(glob, &reading, listed(&paths), |glob| {
+                let glob = Glob::new(glob, true);
+                move |path: &str| glob.as_ref().is_ok_and(|glob| glob.is_match(path))
+            })
+        });
+        assert_eq!(
+            found.as_ref().map(|m| (m.write.as_str(), m.or.as_deref())),
+            Some(("!src/app/\\(staff\\)/**", Some("!src/app/[(]staff[)]/**")))
+        );
     }
 
     #[test]
@@ -377,48 +459,59 @@ mod tests {
 
     #[test]
     fn only_a_remedy_that_matches_is_offered() {
-        let paths = ["src/app/(staff)/layout.ts", "src/app/(staff)/rota/page.ts"];
+        let paths = [
+            "src/app/(staff)/layout.ts",
+            "src/app/(staff)/rota/page.ts",
+            "src/app/(shop)/page.ts",
+        ];
         let glob = "src/app/(staff)/**";
         let Some(reading) = Reading::of(glob) else {
             panic!("a reading was expected");
         };
-        let listed = || paths.iter().map(|path| (*path, vec![*path]));
-        // Matching as the engine's glob does: the first remedy alone holds here.
-        let as_written = |glob: &str, path: &str| {
-            Glob::new(glob, true).is_ok_and(|g| g.is_match(path)) && !glob.contains('[')
+        // Matching as the engine's glob does, but for the ways to write it that hold `refused`.
+        let among = |refused: &'static str| {
+            among(glob, &reading, listed(&paths), |glob| {
+                let refused = glob.contains(refused);
+                let glob = Glob::new(glob, true);
+                move |path: &str| !refused && glob.as_ref().is_ok_and(|glob| glob.is_match(path))
+            })
         };
-        let found = among(glob, &reading, listed(), &as_written);
-        let found = found.as_ref();
-        assert_eq!(found.map(|m| m.missed), Some(2));
-        assert_eq!(found.map(|m| m.there.as_str()), Some("src/app/(staff)"));
-        assert_eq!(
-            found.map(|m| m.write.clone()),
-            Some(vec!["src/app/\\(staff\\)/**".to_string()])
-        );
-        assert!(found.is_some_and(|m| m.cause().contains("\"(staff)\" is read as pattern syntax")));
-        assert!(found.is_some_and(|m| {
-            m.remedy()
-                .contains("write \"src/app/\\\\(staff\\\\)/**\" (")
+        let both = among("no such text");
+        let both = both.as_ref();
+        assert_eq!(both.map(|m| m.missed), Some(2));
+        assert_eq!(both.map(|m| m.there.as_str()), Some("src/app/(staff)"));
+        assert!(both.is_some_and(|m| {
+            m.cause().contains("\"(staff)\" is read as pattern syntax")
+                && m.cause().contains("(2 paths of that name are missed)")
         }));
-        // Where the glob as written matches every path, nothing is misread.
-        assert!(among(glob, &reading, listed(), &|_, _| true).is_none());
-        // Each count of remedies has its sentence.
-        let said = |write: Vec<String>, missed| {
-            let said = Misread {
-                glob: glob.to_string(),
-                level: "(staff)".to_string(),
-                there: "src/app/(staff)".to_string(),
-                missed,
-                write,
-            };
-            (said.cause(), said.remedy())
-        };
-        assert!(said(Vec::new(), 1).1.contains("escape the characters"));
-        assert!(said(Vec::new(), 1).0.contains("(1 path there"));
-        assert!(
-            said(vec!["a".into(), "b".into()], 2)
-                .1
-                .contains("\"a\" or \"b\"")
+        assert_eq!(
+            both.map(Misread::remedy).as_deref(),
+            Some(
+                r#"To name "src/app/(staff)", write "src/app/\\(staff\\)/**" or "src/app/[(]staff[)]/**" (each as it is written in a rule file's string)."#
+            )
         );
+        let one = among("[");
+        assert_eq!(
+            one.as_ref().map(Misread::remedy).as_deref(),
+            Some(
+                r#"To name "src/app/(staff)", write "src/app/\\(staff\\)/**" (as it is written in a rule file's string)."#
+            )
+        );
+        // Where no way to write the name is matched, the engine reads no such name by this glob.
+        assert!(among("staff").is_none());
+    }
+
+    #[test]
+    fn a_path_the_glob_matches_as_written_is_not_missed() {
+        let glob = "**/(a|b)/**";
+        let found = Reading::of(glob).and_then(|reading| {
+            let paths = ["a/(a|b)/one.ts", "(a|b)/two.ts"];
+            among(glob, &reading, listed(&paths), |glob| {
+                let glob = Glob::new(glob, true);
+                move |path: &str| glob.as_ref().is_ok_and(|glob| glob.is_match(path))
+            })
+        });
+        // `a/…` is matched by the group: one path is missed, not two.
+        assert_eq!(found.map(|m| m.cause().contains("1 path of")), Some(true));
     }
 }

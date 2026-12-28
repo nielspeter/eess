@@ -692,6 +692,9 @@ pub struct Ground {
     files: Vec<String>,
     dirs: Vec<String>,
     root: String,
+    /// Every project's folder: a workspace's rule reads a path from the folder of the project the
+    /// file is in, so `root` alone does not name it.
+    roots: Vec<String>,
     repo_root: Option<String>,
     disk: OnceLock<Disk>,
     /// The entries the disk walk reads before it gives up (`buildDiskSet`'s budget).
@@ -720,6 +723,7 @@ impl Ground {
             files,
             dirs,
             root,
+            roots: project.roots.clone(),
             repo_root,
             disk: OnceLock::new(),
             budget: ENTRY_BUDGET,
@@ -780,12 +784,11 @@ impl Ground {
         let Some(reading) = Reading::of(glob) else {
             return Ok(None);
         };
-        let as_written = |glob: &str, path: &str| self.matches_as_written(glob, kind, path);
         let among = |paths: &[String]| {
             let listed = paths
                 .iter()
                 .map(|path| (path.as_str(), Vec::from_iter(self.names(path))));
-            crate::misread::among(glob, &reading, listed, &as_written)
+            crate::misread::among(glob, &reading, listed, |glob| self.matcher(glob, kind))
         };
         let folders = kind == Kind::ParentDir;
         if let Some(found) = among(if folders { &self.dirs } else { &self.files }) {
@@ -800,15 +803,13 @@ impl Ground {
                     "The filesystem walk that would say whether the glob \"{glob}\" names a path that exists gave up after {} directory entries, so it is not known whether this rule can fail: a level of that glob is read as pattern syntax, and a folder of that literal name would never be matched. Largest first, what the walk read under {}: {list}. {UNSUPPRESSABLE}",
                     exhaustion.budget, exhaustion.root
                 ),
-                suggestion: "Stop the walk reaching generated output: delete or relocate the directories above that hold build, cache or framework output. Or write the level so that it is read as text, with a \"\\\\\" before each character a glob reads as syntax: such a glob is not asked of the disk.".to_string(),
+                suggestion: "Stop the walk reaching generated output: delete or relocate the directories above that hold build, cache or framework output. Or write the glob so that the disk is not asked: where the level is a folder's name, with a \"\\\\\" before each character a glob reads as syntax; where it is a pattern, as one glob for each path it stands for (\"src/a/**\" and \"src/b/**\" for \"src/{a,b}/**\").".to_string(),
                 because: format!(
                     "A glob written with a folder's real name can be read as another pattern, and then matches nothing the author sees. Whether that happened is decided by what is on disk; above the walk's budget it cannot be, so {named} is not passing: it is unexamined."
                 ),
             });
         }
-        if !disk.determined {
-            return Ok(None);
-        }
+        // Empty where there is no disk to ask: a project held in memory.
         Ok(among(if folders {
             &disk.dirs
         } else {
@@ -816,43 +817,60 @@ impl Ground {
         }))
     }
     /// What a dead site's glob misreads, where it matched nothing: said in its dead-glob finding.
-    /// Where the walk of the disk gave up it is not known, and the finding keeps its own words.
+    /// Where the walk of the disk gave up it is not known: the finding keeps its own words, and a
+    /// rule of absence is the walk's own finding ([`Ground::walk_exhausted`]).
     fn misread_at(&self, site: &Site, fault: Fault) -> Option<Misread> {
         if fault != Fault::NoMatch {
             return None;
         }
         self.misread(&site.glob, site.kind, "").ok().flatten()
     }
-    /// A path's names, the one a finding names it by first: from the tsconfig's folder, from the
-    /// repository's root, and as it is.
-    fn names<'p>(&self, path: &'p str) -> impl Iterator<Item = &'p str> {
-        let named = |root: &str| {
+    /// A path's name from each project's folder it is under, and from the repository's root.
+    fn names_from_roots<'p>(&self, path: &'p str) -> (Vec<&'p str>, Option<&'p str>) {
+        let named = |root: &String| {
             Some(root)
                 .filter(|r| !r.is_empty())
                 .and_then(|r| name_under(r, path))
         };
-        let repo = self.repo_root.as_deref().and_then(named);
-        named(&self.root).into_iter().chain(repo).chain([path])
+        (
+            self.roots.iter().filter_map(named).collect(),
+            self.repo_root.as_ref().and_then(named),
+        )
     }
-    /// Whether `glob`, as the engine reads it at a site of `kind`, matches `path`: an import
+    /// A path's names, the one a finding names it by first: from its project's folder, from the
+    /// repository's root, and as it is.
+    fn names<'p>(&self, path: &'p str) -> impl Iterator<Item = &'p str> + use<'p> {
+        let (from_roots, from_repo) = self.names_from_roots(path);
+        from_roots.into_iter().chain(from_repo).chain([path])
+    }
+    /// Whether `glob` matches a path, as the engine reads it at a site of `kind`: an import
     /// target's by the names of a resolved file, a selector's by the names the dead-glob check
-    /// reads. A glob this reader cannot compile is said to match: nothing is claimed of it.
-    fn matches_as_written(&self, glob: &str, kind: Kind, path: &str) -> bool {
-        if kind != Kind::Other {
-            return PathGlob::new(glob).is_ok_and(|matcher| self.holds(&matcher, path));
+    /// reads, from any project's folder. A glob this reader cannot compile matches none.
+    fn matcher<'g>(&'g self, glob: &str, kind: Kind) -> impl Fn(&str) -> bool + use<'g> {
+        let compiled = if kind == Kind::Other {
+            PathGlob::import(glob)
+        } else {
+            PathGlob::new(glob)
+        };
+        move |path| {
+            let Ok(matcher) = &compiled else {
+                return false;
+            };
+            let (from_roots, from_repo) = self.names_from_roots(path);
+            let holds = |from_root: Option<&str>| {
+                if kind == Kind::Other {
+                    let names = Some((path, from_root, from_repo));
+                    matcher.target(names, None).is_some()
+                } else {
+                    matcher.holds_any(path, from_root, from_repo)
+                }
+            };
+            if from_roots.is_empty() {
+                holds(None)
+            } else {
+                from_roots.into_iter().any(|name| holds(Some(name)))
+            }
         }
-        let Ok(matcher) = PathGlob::import(glob) else {
-            return true;
-        };
-        let named = |root: &str| {
-            Some(root)
-                .filter(|r| !r.is_empty())
-                .and_then(|r| name_under(r, path))
-        };
-        let repo = self.repo_root.as_deref().and_then(named);
-        matcher
-            .target(Some((path, named(&self.root), repo)), None)
-            .is_some()
     }
     /// Whether a glob matches one of the project's paths under any of the names it is read by.
     /// A glob this reader cannot compile never gets here: reading the rule (`eval::path_glob`,
@@ -1363,13 +1381,40 @@ mod tests {
         budget: Option<i64>,
     ) -> Vec<Violation> {
         let project = json!({ "chain": [{ "name": "project", "from": "@nielspeter/eess-ts", "args": [tsconfig] }] });
+        modules_of(&project, steps, id, budget)
+    }
+
+    /// `modules(<project>)` and `steps`, as rule `id`.
+    fn modules_of(
+        project: &serde_json::Value,
+        steps: serde_json::Value,
+        id: &str,
+        budget: Option<i64>,
+    ) -> Vec<Violation> {
+        judged(project, rule_over(project, &steps, id), budget)
+    }
+
+    /// `modules(<project>)` and `steps`, as the engine reads it.
+    fn rule_over(
+        project: &serde_json::Value,
+        steps: &serde_json::Value,
+        id: &str,
+    ) -> crate::eval::Rule {
         let mut chain =
             vec![json!({ "name": "modules", "from": "@nielspeter/eess-ts", "args": [project] })];
         chain.extend(steps.as_array().unwrap().iter().cloned());
         let plan = json!({ "chain": chain });
         let mut registry = crate::eval::Registry::new(0);
-        let rule = crate::eval::rule_of(id, &plan, &HashMap::new(), &mut registry).unwrap();
-        let loaded = crate::loading::load(&project, &crate::reader::Matchers::none(), "/").unwrap();
+        crate::eval::rule_of(id, &plan, &HashMap::new(), &mut registry).unwrap()
+    }
+
+    /// What `rule`, over `project`, finds.
+    fn judged(
+        project: &serde_json::Value,
+        rule: crate::eval::Rule,
+        budget: Option<i64>,
+    ) -> Vec<Violation> {
+        let loaded = crate::loading::load(project, &crate::reader::Matchers::none(), "/").unwrap();
         let world = crate::rest::World::new(&loaded);
         let world = match budget {
             Some(budget) => world.with_walk_budget(budget),
@@ -1790,15 +1835,31 @@ mod tests {
             let message = &found[0].message;
             assert_eq!(found[0].element, glob, "{condition}");
             for said in [
-                "This rule's condition cannot fail",
+                "A glob of this rule's import condition misses the path it is written like",
                 r#""(staff)" is read as pattern syntax"#,
-                r#"does not match "src/(staff)", which exists (1 path there"#,
+                r#"does not name "src/(staff)", which exists (1 path of that name is missed)"#,
                 r#"write "src/\\(staff\\)/**" or "src/[(]staff[)]/**""#,
+                "If the pattern is what you mean",
                 super::UNSUPPRESSABLE,
             ] {
                 assert!(message.contains(said), "{condition}: {message}");
             }
         }
+        // Once for the text, where two conditions hold it.
+        let twice = modules_rule(
+            &tsconfig,
+            json!([
+                { "name": "that", "args": [] },
+                { "name": "resideInFile", "args": ["src/home.ts"] },
+                { "name": "should", "args": [] },
+                { "name": "notImportFrom", "args": [glob] },
+                { "name": "andShould", "args": [] },
+                { "name": "onlyBeImportedVia", "args": [glob] },
+            ]),
+            "test/1118",
+            None,
+        );
+        assert_eq!(twice.len(), 1, "{twice:?}");
         // Written as the finding says, the import is found; and a folder that is not there, or
         // one the glob matches as a glob, is no finding of the glob.
         for (glob, findings) in [
@@ -1842,7 +1903,7 @@ mod tests {
         assert!(
             found[0]
                 .message
-                .contains(r#"does not match "apps/(old)", which exists"#),
+                .contains(r#"does not name "apps/(old)", which exists"#),
             "{}",
             found[0].message
         );
@@ -1854,12 +1915,137 @@ mod tests {
                 .contains("it is not known whether this rule can fail")
         );
         assert!(gave_up[0].message.contains(super::UNSUPPRESSABLE));
+        // A selector's rule of absence too: what it misreads is not known, so it is not passed.
+        let absent = ratchet_of(&tsconfig, "**/apps/(old)/**", "test/1118", Some(1));
+        assert_eq!(walk_findings(&absent).len(), 1, "{absent:?}");
         // Decided by the project's own paths, the walk is not asked.
         let in_project = not_import("src/(staff)/**", Some(1));
         assert!(walk_findings(&in_project).is_empty(), "{in_project:?}");
         assert_eq!(in_project.len(), 1);
         // No level to misread: no walk, and the rule of absence passes.
         assert!(not_import("**/apps/old/**", Some(1)).is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// `onlyImportFrom('!src/(staff)/**')`, everything but that folder, left nothing out and passed
+    /// over the import: the pattern behind the `!` is read, and the way to write it keeps the `!`.
+    /// So is a name escaped in part.
+    #[test]
+    fn a_negated_glob_and_a_name_escaped_in_part_are_misread_too() {
+        let dir = std::env::temp_dir().join(format!("eess-ts-1118-d-{}", std::process::id()));
+        let tsconfig = named_like_a_group(&dir.join("repo"));
+        let only = |glob: &str| {
+            of_home(
+                &tsconfig,
+                json!({ "name": "onlyImportFrom", "args": [glob] }),
+                None,
+            )
+        };
+        let found = only("!src/(staff)/**");
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(
+            found[0]
+                .message
+                .contains(r#"write "!src/\\(staff\\)/**" or"#),
+            "{}",
+            found[0].message
+        );
+        let escaped = only("!src/\\(staff\\)/**");
+        assert!(escaped[0].message.contains("which does not match any of"));
+        assert!(only("!src/(gone)/**").is_empty());
+        let in_part = of_home(
+            &tsconfig,
+            json!({ "name": "notImportFrom", "args": ["src/(staff\\)/**"] }),
+            None,
+        );
+        assert!(
+            in_part[0].message.contains(r#"write "src/\\(staff\\)/**""#),
+            "{in_part:?}"
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// `that().importFrom('src/(staff)/**')` selected no module, so a rule of absence over it, "no
+    /// module imports that folder", passed while one did; `notImportFrom` selected every module.
+    #[test]
+    fn a_predicate_s_glob_that_misreads_a_folder_s_name_fails_the_rule() {
+        let dir = std::env::temp_dir().join(format!("eess-ts-1118-e-{}", std::process::id()));
+        let tsconfig = named_like_a_group(&dir.join("repo"));
+        let absent = json!({ "name": "satisfy", "args": [{ "chain": [{ "name": "notExist", "from": "@nielspeter/eess-ts", "args": [] }] }] });
+        let of = |predicate: serde_json::Value, condition: &serde_json::Value| {
+            let steps = json!([{ "name": "that", "args": [] }, predicate, { "name": "should", "args": [] }, condition]);
+            modules_rule(&tsconfig, steps, "test/1118", None)
+        };
+        let import = |glob: &str| json!({ "name": "importFrom", "args": [glob] });
+        let negated = json!({ "name": "satisfy", "args": [{ "chain": [{ "name": "not", "from": "@nielspeter/eess-ts", "args": [{ "chain": [{ "name": "importFrom", "from": "@nielspeter/eess-ts", "args": ["src/(staff)/**"] }] }] }] }] });
+        for (predicate, condition) in [
+            (import("src/(staff)/**"), absent.clone()),
+            (
+                json!({ "name": "notImportFrom", "args": ["src/(staff)/**"] }),
+                json!({ "name": "notImportFrom", "args": ["src/legacy/**"] }),
+            ),
+            (
+                negated,
+                json!({ "name": "notImportFrom", "args": ["src/legacy/**"] }),
+            ),
+        ] {
+            let found = of(predicate.clone(), &condition);
+            assert_eq!(found.len(), 1, "{predicate}: {found:?}");
+            assert!(
+                found[0]
+                    .message
+                    .contains("A glob of this rule's import predicate misses the path"),
+                "{predicate}: {}",
+                found[0].message
+            );
+        }
+        assert_eq!(of(import("src/\\(staff\\)/**"), &absent).len(), 1);
+        assert!(of(import("src/(gone)/**"), &absent).is_empty());
+        // A rule that asserts nothing is told that first, and a query of the selection
+        // (`subjects()`) is answered with it: neither is this finding.
+        let project = json!({ "chain": [{ "name": "project", "from": "@nielspeter/eess-ts", "args": [tsconfig] }] });
+        let that = json!([{ "name": "that", "args": [] }, import("src/(staff)/**"), { "name": "should", "args": [] }]);
+        let unasserted = modules_of(&project, that.clone(), "test/1118", None);
+        assert_eq!(unasserted.len(), 1, "{unasserted:?}");
+        let mut steps = that.as_array().unwrap().clone();
+        steps.push(json!({ "name": "notImportFrom", "args": ["src/legacy/**"] }));
+        let mut query = rule_over(&project, &json!(steps), "test/1118");
+        crate::eval::for_query(&mut query);
+        let queried = judged(&project, query, None);
+        for found in unasserted.iter().chain(&queried) {
+            assert!(!found.message.contains("misses the path"), "{found:?}");
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// In a workspace a path is named from the folder of the project it is in, whichever comes
+    /// first; and a name the engine reads no glob of this spelling by (from the repository's root,
+    /// for a project-relative one) is no path the glob is written like.
+    #[test]
+    fn a_glob_is_misread_by_the_names_the_engine_reads_it_by() {
+        let dir = std::env::temp_dir().join(format!("eess-ts-1118-f-{}", std::process::id()));
+        let repo = dir.join("repo");
+        let tsconfig = named_like_a_group(&repo);
+        std::fs::write(repo.join("apps/tsconfig.json"), r#"{"include":["legacy"]}"#).unwrap();
+        let other = tsconfig.replace("apps/api/tsconfig.json", "apps/tsconfig.json");
+        for order in [[&other, &tsconfig], [&tsconfig, &other]] {
+            let project = json!({ "chain": [{ "name": "workspace", "from": "@nielspeter/eess-ts", "args": [order] }] });
+            let steps = json!([
+                { "name": "that", "args": [] },
+                { "name": "resideInFile", "args": ["**/src/home.ts"] },
+                { "name": "should", "args": [] },
+                { "name": "notImportFrom", "args": ["src/(staff)/**"] },
+            ]);
+            let found = modules_of(&project, steps, "test/1118", None);
+            assert_eq!(found.len(), 1, "{found:?}");
+            assert!(found[0].message.contains("misses the path"), "{found:?}");
+        }
+        let from_the_repository = of_home(
+            &tsconfig,
+            json!({ "name": "notImportFrom", "args": ["apps/api/src/(staff)/**"] }),
+            None,
+        );
+        assert!(from_the_repository.is_empty(), "{from_the_repository:?}");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

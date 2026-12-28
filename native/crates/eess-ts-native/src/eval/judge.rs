@@ -513,57 +513,91 @@ fn walk_gave_up(rule: &Rule, gave_up: crate::vacuity::WalkExhausted) -> Finding 
     }
 }
 
-/// The globs of the rule's import conditions, each once, with what it is read against: an
-/// import's target, or the file that imports.
-fn condition_globs(rule: &Rule) -> Vec<(&str, crate::vacuity::Kind)> {
-    use crate::vacuity::Kind;
-    let mut seen = std::collections::HashSet::new();
-    rule.conds
-        .iter()
-        .flat_map(|cond| {
-            let (globs, kind): (&[String], Kind) = match cond {
-                Cond::NotImportFrom { globs, .. }
-                | Cond::OnlyImportFrom { globs, .. }
-                | Cond::DependOn { globs, .. }
-                | Cond::Rest(crate::eval_rest::RestCond::TypeImportsOnly { globs, .. }) => {
-                    (globs, Kind::Other)
-                }
-                Cond::OnlyBeImportedVia { globs, .. } => (globs, Kind::FilePath),
-                _ => (&[], Kind::Other),
-            };
-            globs.iter().map(move |glob| (glob.as_str(), kind))
-        })
-        .filter(|(glob, _)| seen.insert(*glob))
-        .collect()
+/// Where a rule holds a glob of what a module imports.
+#[derive(Clone, Copy)]
+enum ImportSite {
+    Predicate,
+    Condition,
 }
 
-/// One finding for each glob of the rule's import conditions that reads the name of a path that
-/// is there as syntax (eess bug 1118), or the walk's own finding where the disk could not say.
-fn misread_targets(rule: &Rule, ground: &crate::vacuity::Ground) -> Vec<Finding> {
+/// The globs of the import predicates in `preds`, under any `not`, `and` or `or`.
+fn predicate_globs<'r>(preds: &'r [Pred], out: &mut Vec<&'r str>) {
+    for pred in preds {
+        match pred {
+            Pred::Imports { written, .. } => out.extend(written.iter().map(String::as_str)),
+            Pred::Not(inner) => predicate_globs(std::slice::from_ref(inner), out),
+            Pred::And(list) | Pred::Or(list) => predicate_globs(list, out),
+            _ => {}
+        }
+    }
+}
+
+/// The globs of what a module imports, or is imported by, that the rule's predicates and
+/// conditions hold, each with what it is read against: an import's target, or the importing file.
+fn import_globs(rule: &Rule) -> Vec<(&str, crate::vacuity::Kind, ImportSite)> {
+    use crate::vacuity::Kind;
+    let mut selecting = Vec::new();
+    predicate_globs(&rule.preds, &mut selecting);
+    let selecting = selecting
+        .into_iter()
+        .map(|glob| (glob, Kind::Other, ImportSite::Predicate));
+    let asserting = rule.conds.iter().flat_map(|cond| {
+        let (globs, kind): (&[String], Kind) = match cond {
+            Cond::NotImportFrom { globs, .. }
+            | Cond::OnlyImportFrom { globs, .. }
+            | Cond::DependOn { globs, .. }
+            | Cond::Rest(crate::eval_rest::RestCond::TypeImportsOnly { globs, .. }) => {
+                (globs, Kind::Other)
+            }
+            Cond::OnlyBeImportedVia { globs, .. } => (globs, Kind::FilePath),
+            _ => (&[], Kind::Other),
+        };
+        globs
+            .iter()
+            .map(move |glob| (glob.as_str(), kind, ImportSite::Condition))
+    });
+    selecting.chain(asserting).collect()
+}
+
+/// One finding for each glob of the rule's import predicates and conditions that reads the name of
+/// a path that is there as syntax (eess bug 1118), or the walk's own finding where the disk could
+/// not say.
+fn misread_imports(rule: &Rule, ground: &crate::vacuity::Ground) -> Vec<Finding> {
     let named = if rule.id != NO_ID {
         &rule.id
     } else {
         &rule.sentence
     };
+    let mut said = std::collections::HashSet::new();
     let mut found = Vec::new();
-    for (glob, kind) in condition_globs(rule) {
-        match ground.misread(glob, kind, named) {
-            Ok(None) => {}
-            Ok(Some(misread)) => {
-                let remedy = misread.remedy();
-                found.push(vacuity(
-                    rule,
-                    &rule.id,
-                    glob,
-                    format!(
-                        "This rule's condition cannot fail for the path its glob is written like: {}. {remedy} {UNSUPPRESSABLE}",
-                        misread.cause()
-                    ),
-                    remedy,
-                ));
-            }
+    for (glob, kind, site) in import_globs(rule) {
+        let misread = match ground.misread(glob, kind, named) {
+            Ok(Some(misread)) => misread,
+            Ok(None) => continue,
             Err(gave_up) => return vec![walk_gave_up(rule, gave_up)],
+        };
+        // Once for a text, however many of the rule's steps hold it.
+        if !said.insert(glob) {
+            continue;
         }
+        let place = match site {
+            ImportSite::Predicate => "predicate",
+            ImportSite::Condition => "condition",
+        };
+        let remedy = format!(
+            "{} If the pattern is what you mean, write one glob for each path it stands for (\"src/a/**\" and \"src/b/**\" for \"src/(a|b)/**\").",
+            misread.remedy()
+        );
+        found.push(vacuity(
+            rule,
+            &rule.id,
+            glob,
+            format!(
+                "A glob of this rule's import {place} misses the path it is written like: {}. {remedy} {UNSUPPRESSABLE}",
+                misread.cause()
+            ),
+            remedy,
+        ));
     }
     found
 }
@@ -632,10 +666,10 @@ fn judge_selected(
             return dead(rule, found);
         }
     }
-    // A condition's glob that reads the name of a folder that is there as syntax matches nothing
-    // the author sees: the rule cannot fail for it, and says so (eess bug 1118).
-    if !rule.queried {
-        let found = misread_targets(rule, world.ground());
+    // A glob of what a module imports that reads the name of a folder that is there as syntax
+    // passes over it, and says so (eess bug 1118).
+    if !rule.conds.is_empty() && !rule.queried {
+        let found = misread_imports(rule, world.ground());
         if !found.is_empty() {
             return found;
         }

@@ -253,6 +253,7 @@ pub(crate) enum Pred {
     /// `resolvers(p, glob)`: the glob read against the path relative to the tsconfig's folder.
     Discovered(Glob),
     Imports {
+        written: Vec<String>,
         globs: Vec<Target>,
         ignore_type: bool,
         negate: bool,
@@ -838,6 +839,7 @@ fn pred_of(head: &str, step: &Value) -> Result<(Pred, String), String> {
             Ok((
                 Pred::Imports {
                     globs: targets(&globs)?,
+                    written: globs.clone(),
                     ignore_type,
                     negate: false,
                 },
@@ -849,6 +851,7 @@ fn pred_of(head: &str, step: &Value) -> Result<(Pred, String), String> {
             Ok((
                 Pred::Imports {
                     globs: targets(&globs)?,
+                    written: globs.clone(),
                     ignore_type,
                     negate: true,
                 },
@@ -2019,6 +2022,7 @@ impl Context<'_> {
                 globs,
                 ignore_type,
                 negate,
+                ..
             } => {
                 let any = file
                     .edges
