@@ -314,7 +314,7 @@ class Made:
 
     def request(self, plan: dict, environment: dict, roots: list) -> dict:
         return {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(self.base), "plan": plan,
-                "environment": {**environment, "sys_path": self.sys_path}, "roots": [{"path": r, "reason": "random"} for r in roots]}
+                "environment": {**environment, "sys_path": self.sys_path}, "roots": [{"path": r, "reason": rules.ROOT_REASON} for r in roots]}
 
 
 def names_of(conditions: list) -> set:
@@ -438,7 +438,7 @@ def runs_of(made: Made, plan: dict, environment: dict) -> list:
         return []
     shared = [root for root in made.roots if root not in tests]
     runs = [{"folder": made.project, "reason": "random", "roots": []}] + [
-        {"folder": root, "reason": "random", "roots": [{"path": root, "reason": "random"}]} for root in tests]
+        {"folder": root, "reason": "random", "roots": [{"path": root, "reason": rules.ROOT_REASON}]} for root in tests]
     whole = {**made.request(plan, environment, shared), "runs": runs}
     restricted, alone = [], []
     for at, run in enumerate(runs):
@@ -648,7 +648,7 @@ def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle:
         rule, _ = rules.read_rule(plan)
         receipts.append(rules.judge(rule, base, ["runs"], reads, facts, resolved))
         asked.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(base), "plan": plan, "environment": environment,
-                      "roots": [{"path": "runs", "reason": "random"}]})
+                      "roots": [{"path": "runs", "reason": rules.ROOT_REASON}]})
     return asked, receipts, ran
 
 
@@ -674,7 +674,7 @@ def elements(base: pathlib.Path, seed: str, python: str, environment: dict, orac
         rule, _ = rules.read_rule(plan)
         receipts.append(rules.judge(rule, base, runs["roots"], reads, facts, resolved))
         asked.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(base), "plan": plan, "environment": environment,
-                      "roots": [{"path": root, "reason": "random"} for root in runs["roots"]]})
+                      "roots": [{"path": root, "reason": rules.ROOT_REASON} for root in runs["roots"]]})
     # A comment is made with a reason or without one.
     found = {(finding["file"], finding["element"]) for finding in receipts[-1]["findings"]}
     made = {(f"runs/{name.replace('.', '/')}.py", text) for name, comments in runs["comments"].items() for text, says in comments if not says}

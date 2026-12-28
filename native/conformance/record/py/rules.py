@@ -1022,7 +1022,8 @@ OF_EVERY_MODULE = set(dir(types.ModuleType)) | {
     "__builtins__", "__dict__", "__annotations__", "__annotate__"}
 # What the import system may load a module's file by, beside the interpreter's extension suffixes.
 SOURCES = (".pyi", ".pyc", ".py")
-#: Why a root of a case is one, as the cases' runner says it of each (`crates/eess-py-native/tests/rule_cases.rs`).
+#: Why a root is one, as whoever asks the engine of what this evaluates says it of each, for an import that turns on two roots
+#: names them with it: the cases' runner (`crates/eess-py-native/tests/rule_cases.rs`), and the random and the wide comparison.
 ROOT_REASON = "the case's"
 
 

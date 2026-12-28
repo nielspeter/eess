@@ -1555,10 +1555,10 @@ fn a_file_that_does_not_parse_is_not_among_those_a_filter_was_asked_of() {
 }
 
 /// The project a second Python adopter met (bugs 1080 and 1081): a script folder that a bare pytest would collect from, so
-/// that it is a root, beside a package of the name of one of its scripts.
-fn a_folder_pytest_collects_from() -> (PathBuf, Value) {
+/// that it is a root, beside a package of the name of one of its scripts. `name`: the test's own, for tests run side by side.
+fn a_folder_pytest_collects_from(name: &str) -> (PathBuf, Value) {
     let dir = project(
-        "derived-root",
+        name,
         &[
             ("catalog/__init__.py", ""),
             (
@@ -1587,7 +1587,7 @@ fn a_folder_pytest_collects_from() -> (PathBuf, Value) {
 /// nobody named may be one, and a green rests on them as a red does (ADR-026 clause 2; bug 1080).
 #[test]
 fn a_run_says_its_roots_and_why_each_is_one() {
-    let (dir, mut request) = a_folder_pytest_collects_from();
+    let (dir, mut request) = a_folder_pytest_collects_from("roots-said");
     let said = |request: &Value| {
         let answer =
             rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap();
@@ -1631,7 +1631,7 @@ fn a_run_says_its_roots_and_why_each_is_one() {
 /// file takes a root away, and nothing here says one does (bug 1081). A `; ` in the host's words parts nothing of the cause.
 #[test]
 fn an_import_that_turns_on_the_roots_names_them_and_what_makes_one_no_root() {
-    let (dir, mut request) = a_folder_pytest_collects_from();
+    let (dir, mut request) = a_folder_pytest_collects_from("roots-named");
     let found = |request: &Value| {
         let answer =
             rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap();
@@ -1660,4 +1660,38 @@ fn an_import_that_turns_on_the_roots_names_them_and_what_makes_one_no_root() {
     let to_do = "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. ";
     assert!(given[1].starts_with(to_do), "{given:?}");
     assert_eq!(refused.unwrap_err(), "a root whose `remedy` is not a text");
+}
+
+/// The root that is named is the one the import finds the file under, by the module's name there: a root further down that
+/// holds the file too gives it another name, and is not what the import turns on.
+#[test]
+fn the_root_named_is_the_one_the_file_has_the_imports_name_under() {
+    let dir = project(
+        "root-by-name",
+        &[
+            ("app.py", "from pack.inner.k import one\n"),
+            ("pack/__init__.py", ""),
+            ("pack/inner/__init__.py", ""),
+            ("pack/inner/k.py", "one = 1\n"),
+            ("other/pack/__init__.py", ""),
+            ("other/pack/inner/__init__.py", ""),
+            ("other/pack/inner/k.py", ""),
+        ],
+    );
+    let target = json!([{ "chain": [{ "name": "modulesNamed", "args": ["os"] }] }]);
+    let steps = that(json!([["resideIn", ["app.py"]]]), "notImport", target);
+    let mut request = the_request(&dir, "modules", json!({ "root": "." }), steps);
+    request["roots"] = json!([
+        { "path": ".", "reason": "the project's" },
+        { "path": "pack/inner", "reason": "a folder of tests" },
+        { "path": "other", "reason": "another" },
+    ]);
+    let answer = rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    let found = answer.said["findings"].as_array().unwrap();
+    assert_eq!(found.len(), 1, "{}", answer.said);
+    assert_eq!(
+        found[0]["message"],
+        "what `from pack.inner.k import one` imports is not known: it is `other/pack/inner/k.py` (which binds no `one`) or `pack/inner/k.py`, by which root comes first: `.` (the project's) or `other` (another)"
+    );
 }
