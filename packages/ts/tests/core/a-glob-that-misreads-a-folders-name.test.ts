@@ -1,0 +1,155 @@
+import path from 'node:path'
+import { describe, it, expect } from 'vitest'
+import { modules, project } from '../../src/index.js'
+import type { ArchViolation } from '@nielspeter/eess'
+
+/**
+ * Bug 1118: a glob written with a folder's real name, where the glob language reads part of that
+ * name as syntax, matches another path than the folder the author sees. In a condition that was
+ * a pass over the import the rule forbids.
+ *
+ * The fixture holds the folders a Next.js App Router project has: route groups `(staff)` and
+ * `(shop)`, the dynamic routes `[slug]`, `[...rest]` and `[[...opt]]`, an intercepting route
+ * `(.)photo`, a slot `@slot`, and a folder `{a,b}`. `src/app/(shop)/home/page.ts` imports
+ * `(staff)/layout.ts`; `src/probe/all.ts` imports a file of each of the others.
+ */
+const p = project(path.resolve(import.meta.dirname, '../fixtures/folder-names/tsconfig.json'))
+
+const home = () => modules(p).that().resideInFile('src/app/\\(shop\\)/home/page.ts').should()
+const probe = () => modules(p).that().resideInFile('src/probe/all.ts').should()
+
+/** The one finding a misread glob is: of the rule itself, and not softened. */
+function misread(found: ArchViolation[], glob: string, folder: string): string {
+  expect(found).toHaveLength(1)
+  const message = found[0]?.message ?? ''
+  expect(found[0]?.element).toBe(glob)
+  expect(message).toContain(JSON.stringify(glob))
+  expect(message).toContain(JSON.stringify(folder))
+  expect(message).toContain('cannot be suppressed')
+  return message
+}
+
+describe("a glob that reads a folder's real name as syntax (bug 1118)", () => {
+  it('fails notImportFrom over a route group, and names the folder and both ways to write it', () => {
+    const found = home().notImportFrom('src/app/(staff)/**').violations()
+    const message = misread(found, 'src/app/(staff)/**', 'src/app/(staff)')
+    expect(message).toContain('"src/app/\\\\(staff\\\\)/**"')
+    expect(message).toContain('"src/app/[(]staff[)]/**"')
+  })
+
+  it('the two ways it names find the import', () => {
+    for (const glob of ['src/app/\\(staff\\)/**', 'src/app/[(]staff[)]/**']) {
+      const found = home().notImportFrom(glob).violations()
+      expect(found).toHaveLength(1)
+      expect(found[0]?.message).toContain('which matches forbidden')
+    }
+  })
+
+  it('fails the glob that is not anchored at the root too', () => {
+    misread(home().notImportFrom('**/(staff)/**').violations(), '**/(staff)/**', 'src/app/(staff)')
+  })
+
+  it('fails notImportFromWithOptions and onlyHaveTypeImportsFrom', () => {
+    const glob = 'src/app/(staff)/**'
+    misread(
+      home()
+        .notImportFromWithOptions([glob], { ignoreTypeImports: true })
+        .violations(),
+      glob,
+      'src/app/(staff)',
+    )
+    misread(home().onlyHaveTypeImportsFrom(glob).violations(), glob, 'src/app/(staff)')
+  })
+
+  it('says why onlyImportFrom was red', () => {
+    misread(
+      home().onlyImportFrom('src/app/(shop)/**', 'src/app/(staff)/**').violations(),
+      'src/app/(shop)/**',
+      'src/app/(shop)',
+    )
+  })
+
+  it.each([
+    ['src/app/[...rest]/**', 'src/app/[...rest]'],
+    ['src/app/[[...opt]]/**', 'src/app/[[...opt]]'],
+    ['src/app/{a,b}/**', 'src/app/{a,b}'],
+    ['src/app/(.)photo/**', 'src/app/(.)photo'],
+  ])('fails %s, a folder name the glob language reads otherwise', (glob, folder) => {
+    const message = misread(probe().notImportFrom(glob).violations(), glob, folder)
+    // The way to write it that the finding gives is one that finds the import.
+    const written = /write ("(?:[^"\\]|\\.)*")/.exec(message)?.[1]
+    expect(written).toBeDefined()
+    const remedy: unknown = JSON.parse(written ?? '""')
+    expect(typeof remedy).toBe('string')
+    const again = probe()
+      .notImportFrom(typeof remedy === 'string' ? remedy : '')
+      .violations()
+    expect(again).toHaveLength(1)
+    expect(again[0]?.message).toContain('which matches forbidden')
+  })
+
+  it.each(['src/app/[slug]/**', 'src/app/@slot/**'])(
+    'leaves %s alone: the glob as written matches the folder',
+    (glob) => {
+      const found = probe().notImportFrom(glob).violations()
+      expect(found).toHaveLength(1)
+      expect(found[0]?.message).toContain('which matches forbidden')
+    },
+  )
+
+  it('is not softened by warn(), an exclusion or a severity', () => {
+    const rule = home()
+      .notImportFrom('src/app/(staff)/**')
+      .excluding(/.*/)
+      .expectAllExcluded()
+    expect(rule.violations()).toHaveLength(1)
+    expect(() => {
+      home().notImportFrom('src/app/(staff)/**').warn()
+    }).toThrow(/src\/app\/\(staff\)/)
+  })
+
+  it('is one finding for a rule and a text, however many conditions hold the text', () => {
+    const found = home()
+      .notImportFrom('src/app/(staff)/**')
+      .andShould()
+      .onlyHaveTypeImportsFrom('src/app/(staff)/**')
+      .violations()
+    expect(found).toHaveLength(1)
+  })
+
+  it('passes a rule of absence over a folder that is not there', () => {
+    for (const glob of ['src/app/(gone)/**', 'src/legacy/**', '**/(gone)/**']) {
+      const found = home().notImportFrom(glob).violations()
+      expect(found).toHaveLength(0)
+      expect(found.examined).toBe(1)
+    }
+  })
+
+  it('leaves a group that is meant as one alone', () => {
+    // `(core|probe)` names the folders `core` and `probe`: nothing is called "(core|probe)".
+    const found = probe().notImportFrom('src/(core|probe)/**').violations()
+    expect(found).toHaveLength(1)
+    expect(found[0]?.message).toContain('which matches forbidden')
+  })
+
+  it("names the escaped form in a selector's dead-glob finding, not a wildcard", () => {
+    const found = modules(p)
+      .that()
+      .resideInFolder('src/app/(staff)/**')
+      .should()
+      .notImportFrom('src/legacy/**')
+      .violations()
+    expect(found).toHaveLength(1)
+    const message = found[0]?.message ?? ''
+    expect(message).toContain('can never match anything in this project')
+    expect(message).toContain('"src/app/\\\\(staff\\\\)/**"')
+    expect(message).not.toContain('match that level with')
+    // And what it names selects every file of the folder.
+    const selected = modules(p)
+      .that()
+      .resideInFolder('src/app/\\(staff\\)/**')
+      .subjects()
+      .map((file) => path.basename(file.getFilePath()))
+    expect(selected.sort()).toEqual(['layout.ts', 'page.ts'])
+  })
+})
