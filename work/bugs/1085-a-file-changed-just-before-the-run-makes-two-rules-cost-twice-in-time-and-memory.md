@@ -61,16 +61,46 @@ ran the reproduction above as written and counted the engine's work.
 
 ## Fix
 
-Not built: the time is a decision about what a run may trust.
-[Spike 1074](../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md) brings four options back
-(leave it; let the read that does not hold go before the next is made, which gives the peak back and decides nothing; settle
-a young stamp by what the file holds, as git does; one read for one run, which is a risk to accept) and recommends the
-second now and the third as a design.
+**The peak is fixed; the time is not, by decision, and stays open here.**
+
+- **The peak, built 2026-12-28 on `fix-eess-py-read-once-a-run`.** The handle lets the read that does not hold go before it
+  makes the next (`Held::project`), so two reads of one project are never held at once. The kernel's `BoundedMap` gains
+  the way to let one entry go under its key (`let_go`); a key kept again after arrives again at the next trim, as a
+  replaced entry does. **Nothing of trust changes:** the read that is let go is one the handle had already refused to
+  hand out, and it is only ended sooner; every rule still reads the project again inside the window, and what it is judged
+  on is what it was. Each read of a process is counted where it is made and where it ends
+  (`eess_py_native::disk::most_held_at_once`), for the test.
+- **eess-ts and eess-md do not gain by the same line, and need none of their own as far as the code says.** eess-ts keeps
+  a shared project by a weak reference (`loading.rs`, `shared_read`): the registry holds no read alive, so the one that no
+  longer holds ends when its last rule lets it go. eess-md's parses are kept by their text and its corpus by its ticket;
+  neither is refused by the window. Not measured: what eess-ts's process holds in the window.
+- **The time, decided 2026-12-28 from
+  [spike 1074](../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md)'s options:** the rule
+  stays, for a green may never rest on a stamp that cannot be trusted
+  ([ADR-009](../../adr/009-agent-first-failure-surfaces.md), [ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md),
+  and [bug 0831](./fixed/0831-eess-py-derives-its-roots-again-for-each-rule-just-after-an-install.md) chose so on
+  purpose). One read for one run, whatever its stamps, is refused. The cure is to settle a young stamp by what the path
+  holds, as git does, which is a design to be reviewed before it is built:
+  [plan 1102](../plans/1102-a-young-stamp-is-settled-by-what-the-path-holds.md). Until then the pages say what the first
+  run after a change costs.
 
 ## Verification
 
 - [x] The cause is read and written here ([spike 1074](../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md)).
-- [ ] Red test written first: a run of two rules right after one file changed reads the project once (the handle's count of reads); red today if the cause is as supposed.
-- [ ] The table above again: the peak after a change is the peak at rest.
+- [x] Red test written first, for the peak: three rules right after the files are written never hold two reads of the
+      project at once (`native/crates/eess-py-native/tests/one_read_held.rs`). Red before the fix: two held at once.
+      It also holds what stays: three rules, three reads. The kernel's `let_go` has its own test in `bounded.rs`.
+- [x] The table above again, for the peak: the peak after a change is the peak at rest. The reproduction as written,
+      eess-py 1.0.0 from PyPI and a wheel of the branch in turn, twice, Python 3.13, at a load of 8 on 12 cores:
+
+      | run of `one.py`           | released, wall | peak     | the branch, wall | peak   |
+      | ------------------------- | -------------- | -------- | ---------------- | ------ |
+      | files at rest             | 2.8 to 3.5 s   | 894 MB   | 2.9 s            | 895 MB |
+      | right after `touch pkg/m1.py` | 5.2 to 5.7 s | 1,743 MB | 6.1 to 6.3 s     | 895 MB |
+      | the run after it          | 3.0 to 3.5 s   | 894 MB   | 3.0 to 3.9 s     | 895 MB |
+
+- [ ] The time: a run of two rules right after one file changed reads the project once. Not so today, by the rule above:
+      it reads once for each rule. Open until [plan 1102](../plans/1102-a-young-stamp-is-settled-by-what-the-path-holds.md)
+      is decided and built.
 
 Deferred: none
