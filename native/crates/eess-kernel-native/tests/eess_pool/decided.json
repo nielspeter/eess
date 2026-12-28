@@ -399,6 +399,357 @@
     "suppressions": []
    }
   },
+  "44": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. The file's comment at line 7 is one: line 8 has no finding.",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       "demo rule"
+      ],
+      [
+       "ruleId",
+       "demo/rule"
+      ],
+      [
+       "element",
+       "tests/eess_pool/files/waived.ts:6"
+      ],
+      [
+       "file",
+       "tests/eess_pool/files/waived.ts"
+      ],
+      [
+       "line",
+       6
+      ],
+      [
+       "message",
+       "tests/eess_pool/files/waived.ts:6 is wrong"
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "suggestion",
+       null
+      ],
+      [
+       "docs",
+       null
+      ],
+      [
+       "codeFrame",
+       null
+      ]
+     ],
+     [
+      [
+       "rule",
+       "demo rule"
+      ],
+      [
+       "ruleId",
+       "demo/rule"
+      ],
+      [
+       "element",
+       "tests/eess_pool/files/plain.ts:1"
+      ],
+      [
+       "file",
+       "tests/eess_pool/files/plain.ts"
+      ],
+      [
+       "line",
+       1
+      ],
+      [
+       "message",
+       "tests/eess_pool/files/plain.ts:1 is wrong"
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "suggestion",
+       null
+      ],
+      [
+       "docs",
+       null
+      ],
+      [
+       "codeFrame",
+       null
+      ]
+     ],
+     [
+      [
+       "rule",
+       "demo/rule"
+      ],
+      [
+       "ruleId",
+       "demo/rule"
+      ],
+      [
+       "element",
+       "demo/rule@tests/eess_pool/files/waived.ts:3"
+      ],
+      [
+       "file",
+       "tests/eess_pool/files/waived.ts"
+      ],
+      [
+       "line",
+       3
+      ],
+      [
+       "message",
+       "This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding."
+      ],
+      [
+       "suggestion",
+       "Add a reason: // eess-exclude demo/rule: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+      ],
+      [
+       "severity",
+       "error"
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ],
+     [
+      [
+       "rule",
+       "demo/rule"
+      ],
+      [
+       "ruleId",
+       "demo/rule"
+      ],
+      [
+       "element",
+       "demo/rule@tests/eess_pool/files/waived.ts:7"
+      ],
+      [
+       "file",
+       "tests/eess_pool/files/waived.ts"
+      ],
+      [
+       "line",
+       7
+      ],
+      [
+       "message",
+       "This waiver waives nothing: 'demo/rule' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'demo/rule' does not judge this file. A waiver left where nothing is waived excuses the next violation written there."
+      ],
+      [
+       "suggestion",
+       "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'demo/rule' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+      ],
+      [
+       "severity",
+       "error"
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ]
+    ],
+    "stderr": [],
+    "suppressions": [
+     [
+      "demo/rule",
+      "tests/eess_pool/files/waived.ts"
+     ],
+     [
+      "demo/rule",
+      "tests/eess_pool/files/waived.ts"
+     ]
+    ],
+    "same": false
+   }
+  },
+  "45": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. The file's comment at line 7 is one: line 8 has no finding.",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       "demo rule"
+      ],
+      [
+       "ruleId",
+       "demo/rule"
+      ],
+      [
+       "element",
+       "tests/eess_pool/files/waived.ts:6"
+      ],
+      [
+       "file",
+       "tests/eess_pool/files/waived.ts"
+      ],
+      [
+       "line",
+       6
+      ],
+      [
+       "message",
+       "tests/eess_pool/files/waived.ts:6 is wrong"
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "suggestion",
+       null
+      ],
+      [
+       "docs",
+       null
+      ],
+      [
+       "codeFrame",
+       null
+      ]
+     ],
+     [
+      [
+       "rule",
+       "demo rule"
+      ],
+      [
+       "ruleId",
+       "demo/rule"
+      ],
+      [
+       "element",
+       "tests/eess_pool/files/plain.ts:1"
+      ],
+      [
+       "file",
+       "tests/eess_pool/files/plain.ts"
+      ],
+      [
+       "line",
+       1
+      ],
+      [
+       "message",
+       "tests/eess_pool/files/plain.ts:1 is wrong"
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "suggestion",
+       null
+      ],
+      [
+       "docs",
+       null
+      ],
+      [
+       "codeFrame",
+       null
+      ]
+     ],
+     [
+      [
+       "rule",
+       "demo/rule"
+      ],
+      [
+       "ruleId",
+       "demo/rule"
+      ],
+      [
+       "element",
+       "demo/rule@tests/eess_pool/files/waived.ts:3"
+      ],
+      [
+       "file",
+       "tests/eess_pool/files/waived.ts"
+      ],
+      [
+       "line",
+       3
+      ],
+      [
+       "message",
+       "This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding."
+      ],
+      [
+       "suggestion",
+       "Add a reason: // eess-exclude demo/rule: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ],
+     [
+      [
+       "rule",
+       "demo/rule"
+      ],
+      [
+       "ruleId",
+       "demo/rule"
+      ],
+      [
+       "element",
+       "demo/rule@tests/eess_pool/files/waived.ts:7"
+      ],
+      [
+       "file",
+       "tests/eess_pool/files/waived.ts"
+      ],
+      [
+       "line",
+       7
+      ],
+      [
+       "message",
+       "This waiver waives nothing: 'demo/rule' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'demo/rule' does not judge this file. A waiver left where nothing is waived excuses the next violation written there."
+      ],
+      [
+       "suggestion",
+       "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'demo/rule' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ]
+    ],
+    "stderr": [],
+    "suppressions": [
+     [
+      "demo/rule",
+      "tests/eess_pool/files/waived.ts"
+     ],
+     [
+      "demo/rule",
+      "tests/eess_pool/files/waived.ts"
+     ]
+    ]
+   }
+  },
   "46": {
    "record": "bug 0815",
    "cause": "bug 0815, fixed in this repository: a waiver with no reason naming demo/rule was made a finding of the rule other/rule, under other/rule's id, and its Fix told the author to rewrite it as // eess-exclude other/rule: <why>, a waiver of this rule; it is the finding of the rule it names only",
@@ -509,6 +860,285 @@
     "suppressions": [
      [
       "other/rule",
+      "tests/eess_pool/files/waived.ts"
+     ]
+    ]
+   }
+  },
+  "56": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. The file's comments at lines 3 and 7 are two: no finding is left on line 4 or 8. The one at line 3 gives no reason, and stock made it a finding that it \"is silently suppressing a real finding\", which was false of it (bug 0837): one comment is one finding, that it waives nothing.",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       "demo rule"
+      ],
+      [
+       "ruleId",
+       "demo/rule"
+      ],
+      [
+       "element",
+       "the rule"
+      ],
+      [
+       "file",
+       ""
+      ],
+      [
+       "line",
+       1
+      ],
+      [
+       "message",
+       "the rule is wrong"
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "suggestion",
+       null
+      ],
+      [
+       "docs",
+       null
+      ],
+      [
+       "codeFrame",
+       null
+      ],
+      [
+       "severity",
+       "error"
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ],
+     [
+      [
+       "rule",
+       "demo/rule"
+      ],
+      [
+       "ruleId",
+       "demo/rule"
+      ],
+      [
+       "element",
+       "demo/rule@tests/eess_pool/files/waived.ts:3"
+      ],
+      [
+       "file",
+       "tests/eess_pool/files/waived.ts"
+      ],
+      [
+       "line",
+       3
+      ],
+      [
+       "message",
+       "This waiver waives nothing: 'demo/rule' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'demo/rule' does not judge this file. A waiver left where nothing is waived excuses the next violation written there."
+      ],
+      [
+       "suggestion",
+       "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'demo/rule' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+      ],
+      [
+       "severity",
+       "error"
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ],
+     [
+      [
+       "rule",
+       "demo/rule"
+      ],
+      [
+       "ruleId",
+       "demo/rule"
+      ],
+      [
+       "element",
+       "demo/rule@tests/eess_pool/files/waived.ts:7"
+      ],
+      [
+       "file",
+       "tests/eess_pool/files/waived.ts"
+      ],
+      [
+       "line",
+       7
+      ],
+      [
+       "message",
+       "This waiver waives nothing: 'demo/rule' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'demo/rule' does not judge this file. A waiver left where nothing is waived excuses the next violation written there."
+      ],
+      [
+       "suggestion",
+       "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'demo/rule' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+      ],
+      [
+       "severity",
+       "error"
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ]
+    ],
+    "stderr": [
+     "[eess] Unused exclusion 'nothing' in rule 'demo/rule'. It matched zero violations — it may be stale after a rename.\n"
+    ],
+    "suppressions": [
+     [
+      "demo/rule",
+      "tests/eess_pool/files/waived.ts"
+     ]
+    ],
+    "same": false
+   }
+  },
+  "57": {
+   "record": "bug 0836",
+   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. The file's comments at lines 3 and 7 are two: no finding is left on line 4 or 8. The one at line 3 gives no reason, and stock made it a finding that it \"is silently suppressing a real finding\", which was false of it (bug 0837): one comment is one finding, that it waives nothing.",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       "demo rule"
+      ],
+      [
+       "ruleId",
+       "demo/rule"
+      ],
+      [
+       "element",
+       "the rule"
+      ],
+      [
+       "file",
+       ""
+      ],
+      [
+       "line",
+       1
+      ],
+      [
+       "message",
+       "the rule is wrong"
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "suggestion",
+       null
+      ],
+      [
+       "docs",
+       null
+      ],
+      [
+       "codeFrame",
+       null
+      ],
+      [
+       "severity",
+       "error"
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ],
+     [
+      [
+       "rule",
+       "demo/rule"
+      ],
+      [
+       "ruleId",
+       "demo/rule"
+      ],
+      [
+       "element",
+       "demo/rule@tests/eess_pool/files/waived.ts:3"
+      ],
+      [
+       "file",
+       "tests/eess_pool/files/waived.ts"
+      ],
+      [
+       "line",
+       3
+      ],
+      [
+       "message",
+       "This waiver waives nothing: 'demo/rule' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'demo/rule' does not judge this file. A waiver left where nothing is waived excuses the next violation written there."
+      ],
+      [
+       "suggestion",
+       "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'demo/rule' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ],
+     [
+      [
+       "rule",
+       "demo/rule"
+      ],
+      [
+       "ruleId",
+       "demo/rule"
+      ],
+      [
+       "element",
+       "demo/rule@tests/eess_pool/files/waived.ts:7"
+      ],
+      [
+       "file",
+       "tests/eess_pool/files/waived.ts"
+      ],
+      [
+       "line",
+       7
+      ],
+      [
+       "message",
+       "This waiver waives nothing: 'demo/rule' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'demo/rule' does not judge this file. A waiver left where nothing is waived excuses the next violation written there."
+      ],
+      [
+       "suggestion",
+       "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'demo/rule' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ]
+    ],
+    "stderr": [
+     "[eess] Unused exclusion 'nothing' in rule 'demo/rule'. It matched zero violations — it may be stale after a rename.\n"
+    ],
+    "suppressions": [
+     [
+      "demo/rule",
       "tests/eess_pool/files/waived.ts"
      ]
     ]
