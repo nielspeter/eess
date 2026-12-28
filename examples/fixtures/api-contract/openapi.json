@@ -1,0 +1,23 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "The shop's service", "version": "1.4.0" },
+  "paths": {
+    "/orders": {
+      "get": { "responses": { "200": { "description": "The orders, a page at a time" } } },
+      "post": { "responses": { "201": { "description": "The new order" } } }
+    },
+    "/orders/{order_id}": {
+      "parameters": [{ "name": "order_id", "in": "path", "required": true }],
+      "get": { "responses": { "200": { "description": "One order" } } }
+    },
+    "/orders/{order_id}/notes": {
+      "post": { "responses": { "201": { "description": "The note, added" } } }
+    },
+    "/stock/levels": {
+      "get": { "responses": { "200": { "description": "What is on the shelves" } } }
+    },
+    "/health": {
+      "get": { "responses": { "204": { "description": "The service is up" } } }
+    }
+  }
+}
