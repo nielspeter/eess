@@ -25,6 +25,12 @@ adr/003-fluent-builder-dsl.md (Enforcement row 4)   ← "row 4", and the line is
 An author following the diagnostic lands on the table header and counts rows by
 hand. The row's real source line is known and discarded.
 
+**Seen again, 2026-12-28, on the released packages** (eess-md 1.0.6 from PyPI and `@nielspeter/eess-md` 1.0.6 from npm; an
+invented corpus, a table whose header stands at line 5 and whose rows at lines 7 and 8). A `row` function of
+`haveTableRowsSatisfying` that reports the row at line 8 gives a finding at line 5, in Python and in Node; the same row
+judged through `rows(…).should().satisfy(…)` is reported at line 8. An adopter with nine records met it as nine findings
+that each name the table and not the row.
+
 ## Reproduction
 
 Run `npm run check:corpus` against an ADR whose enforcement table has a bad
