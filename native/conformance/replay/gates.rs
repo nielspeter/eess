@@ -13,7 +13,10 @@
 //! GATE_BIN (another native binary, e.g. to prove a red), GATE_JOBS (cases at a time; default half
 //! the cores, and each gate RAYON_NUM_THREADS = cores / jobs unless set), GATE_ONLY (labels holding
 //! this text), GATE_KEEP=1 (keep every copy), GATE_SHOW (how many differences to print, default 8).
-#![allow(dead_code)]
+#![expect(
+    dead_code,
+    reason = "one module shared by two test crates through #[path]: each asserts on Outcome's runs, failures and summary, and none reads its other counts"
+)]
 
 use std::collections::BTreeMap;
 use std::fs;

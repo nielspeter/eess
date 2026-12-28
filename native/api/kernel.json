@@ -48,6 +48,7 @@
      "name": "beComplete",
      "doc": "Every element on the named side(s) has a counterpart on the other. An\nabsence assertion — \"no element lacks a counterpart\" — so it's marked\ncardinality-exempt (see `assertsCardinality()`).",
      "role": "step",
+     "kind": "condition",
      "params": [
       {
        "name": "opts",
@@ -81,6 +82,7 @@
      "name": "preserveRelations",
      "doc": "Related endpoints on one side have matching relations on the other. Also\nan absence assertion — \"no matched pair disagrees\" — cardinality-exempt\nfor the same reason `beComplete()` is.",
      "role": "step",
+     "kind": "condition",
      "params": [
       {
        "name": "spec",
@@ -2585,7 +2587,7 @@
     },
     {
      "name": "matchBy",
-     "doc": "General fallback: arbitrary predicate (O(n×m)). Use only when no key exists.",
+     "doc": "General fallback: arbitrary predicate (O(n×m)). Use only when no key exists. Its answer is\nread by its truth, except that no answer (`undefined`, `null`) refuses the rule by name: a\nfunction that ends without a `return` has not said \"no match\".",
      "type": {
       "ts": "((left: L, right: R) => boolean) | undefined",
       "function": {

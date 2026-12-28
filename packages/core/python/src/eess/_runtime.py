@@ -23,15 +23,18 @@ from collections.abc import Callable, Hashable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import cached_property
-from typing import Any, Final, Literal, NoReturn, Self
+from typing import TYPE_CHECKING, Any, Final, Literal, NoReturn, Self
 
 import eess_binding
 
 from eess import _written
 from eess._engine import finished, judged, kernel, reported
 from eess._functions import Answering, Asked, Element, Reader
-from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, refusing
+from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, Refused, refusing
 from eess._steps import SPELLING
+
+if TYPE_CHECKING:
+    from eess._builder import SelectionDict
 
 __all__ = ["HOST", "OURS", "ArchWarning", "Chain", "Dialect", "Format", "Function", "InPlan", "Made", "Pattern", "Referred", "Step", "Terminals",
            "Writing", "given", "host", "kept_in_run", "one_run", "pattern", "rules_of", "rules_test", "some", "steps_of"]
@@ -240,6 +243,17 @@ class Dialect(ABC):
         """What writes a plan for the engine: its own, where a plan names what its request holds."""
         return Writing()
 
+    def selecting(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any] | None:
+        """The request that asks its engine which elements the filters of `plan` admit (`select()`), judging nothing; none where
+        the dialect's engine selects for no rule."""
+        return None
+
+    def selected(self, said: Mapping[str, Any], plan: Mapping[str, Any], writing: Writing) -> tuple[list[Element], bool]:
+        """What the engine answered `selecting()`'s request: the elements admitted, each as the record a function of the author's is
+        handed, and whether what they were selected from loaded nothing at all. An answer that names an element the dialect cannot
+        read is a fault, never a selection that is short of it."""
+        raise NotImplementedError(f"{type(self).__name__} reads no selection that its engine answers")
+
     def refused(self, plan: Mapping[str, Any], writing: Writing) -> str | None:
         """What the engine refuses of the last step of `plan` as it is written; nothing where it takes it, or says it only of
         the whole rule, when it is judged."""
@@ -431,6 +445,27 @@ class Chain:
         __tracebackhide__ = True
         made = kind(self._dialect, (*self._steps, (name, tuple(_value(a, self._dialect) for a in args))))
         return self._dialect.taken(made) if asked else made
+
+    def _selected[T](self, given: Mapping[str, Any]) -> SelectionDict[T]:
+        """The elements the chain's filters admit, as one side of a `correspondence()` (`select()`, which a dialect's generated
+        builder offers among its filters): asked of the dialect's engine as this is called, with each filter of the author's asked
+        back as a rule's is, and handed back as the records, with the label and the function `given`. Nothing is judged. A chain
+        whose engine does not select, and a filter that cannot judge an element, refuse by name: a side is never short in silence."""
+        __tracebackhide__ = True
+        label, identify = given["label"], given["identify"]
+        writing = self._dialect.writing()
+        plan = {"chain": self._chain(writing)}
+        # The function that names an element is the correspondence's to ask, and none of this request's.
+        identify = identify.call if isinstance(identify, Function) else identify
+        request = self._dialect.selecting(plan, writing)
+        if request is None:
+            raise Refused("select()", "rule-kind-not-ported", "this dialect's engine selects no elements for a correspondence")
+        said = _judged_with(self._dialect, request, plan, writing, lambda: "select()")
+        elements, nothing_loaded = self._dialect.selected(said, plan, writing)
+        selection: Any = {"elements": [one.record for one in elements], "label": label, "identify": identify}
+        if nothing_loaded:
+            selection["source_empty"] = True
+        return selection  # type: ignore[no-any-return]
 
     def __bool__(self) -> NoReturn:
         """Refused: any object is true in Python, so `assert modules(p)…should()…` would pass whatever the rule finds."""

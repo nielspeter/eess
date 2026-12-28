@@ -34,6 +34,10 @@ export const NAMED = new Map([
     'not_exist',
     'a step of each dialect whose rules may ask for an absence, which the kernel has not',
   ],
+  [
+    'select',
+    "a step among the filters of each dialect's rules whose engine selects for a correspondence, which the kernel has not",
+  ],
   ['pathlib', "Python's own"],
   ['Path', "`pathlib`'s"],
   ['is_dir', "`pathlib.Path`'s"],
@@ -142,7 +146,84 @@ export const WORDS = new Map([
     'TerminalBuilder.expectAllExcluded',
     'Declares that every finding is waived. Without it, a rule whose exclusions leave none of its findings fails, for one that waives everything passes whatever the code does. A finding no exclusion matches still fails the rule.',
   ],
+  [
+    'correspondence',
+    'Two selections held to each other: each element of one side has its counterpart on the other, by the key of each (what `identify` names it, where no key is given). Nothing is found until a check is asked: `be_complete()`, `preserve_relations()`. A function of yours here answers of every element it is asked about; what it raises, `CannotJudge` too, and an answer of another kind end the rule with an error that names the function, however the rule was to end: no element is passed over for it. What `identify` answers is what a finding says of an element, and eess holds nothing to compare it with.',
+  ],
+  ['Correspondence', 'A correspondence with no check yet: it asserts nothing until one is asked.'],
+  ['CorrespondenceConditions', 'The checks of a correspondence.'],
+  ['CorrespondenceRule', 'A correspondence with a check: a rule.'],
+  [
+    'CorrespondenceBuilder.should',
+    'Begins the checks. It changes nothing: a check may follow the call itself.',
+  ],
+  ['CorrespondenceBuilder.andShould', 'Another check, which must hold too.'],
+  [
+    'CorrespondenceBuilder.beComplete',
+    'No element lacks a counterpart on the other side. Two sides that hold nothing satisfy it, for none lacks one.',
+  ],
+  [
+    'CorrespondenceBuilder.beComplete.direction',
+    'Which side is held to the other: `"left-to-right"` asks only that each element of the left side has its counterpart, `"right-to-left"` the other way, and `"both"`, the default, both.',
+  ],
+  [
+    'CorrespondenceBuilder.preserveRelations',
+    'What an element of the left side is related to, its counterpart is related to as well: each name `left` answers of an element is among those `right` answers of its counterpart. Elements with no counterpart are not compared.',
+  ],
+  [
+    'RelationSpec.left',
+    'What an element of the left side is related to: a function of yours, answering a list of texts.',
+  ],
+  ['RelationSpec.right', 'What an element of the right side is related to: a list of texts.'],
+  [
+    'RelationSpec.direction',
+    '`"right-to-left"` compares nothing, for only what the left side is related to is looked for; the other two compare alike.',
+  ],
+  [
+    'CorrespondenceOptions.keyBy',
+    'The key two elements correspond by: a function of yours, asked of each element of each side and answering a text, or a dict of one for each side. Left out, the key is the name `identify` answers.',
+  ],
+  [
+    'CorrespondenceOptions.matchBy',
+    'Whether two elements correspond, where no key says it: a function of yours, asked of each pair and answering `True` or `False`. An element that several match is reported.',
+  ],
+  [
+    'CorrespondenceOptions.suggest',
+    'What to do about an element with no counterpart, said with its finding.',
+  ],
+  [
+    'CorrespondenceOptions.left',
+    "One side: a selection (`SelectionDict`), which a dialect's `select()` makes of what its rule's filters admit, or which you write of a list of your own.",
+  ],
+  ['CorrespondenceOptions.right', 'The other side.'],
+  [
+    'CorrespondenceKeyBy',
+    'A key for each side, where the two are told apart: a dict of two functions of yours.',
+  ],
+  ['CorrespondenceKeyBy.left', 'The key of an element of the left side: a text.'],
+  ['CorrespondenceKeyBy.right', 'The key of an element of the right side: a text.'],
+  [
+    'CorrespondenceSuggest',
+    'What to do about an element with no counterpart, said with its finding: a dict of a function of yours for a side, or for each.',
+  ],
+  [
+    'CorrespondenceSuggest.left',
+    'What to do about an element of the left side: a function of yours, handed what `identify` answered of it and the right side, and answering a text.',
+  ],
+  [
+    'CorrespondenceSuggest.right',
+    'What to do about an element of the right side: handed what `identify` answered of it and the left side.',
+  ],
   ['RuleBuilder.that', 'Begins the filters: which elements are judged.'],
+  [
+    'RuleBuilder.select',
+    'The elements the filters admit, as one side of a `correspondence()`: read as this is called, each a record of what its file writes. It judges nothing, and what a filter cannot judge of an element refuses it by name, for an element left out in silence would be a side that is short.',
+  ],
+  ['RuleBuilder.select.label', 'What a finding calls one of them: `"ADR row"`.'],
+  [
+    'RuleBuilder.select.identify',
+    'How a finding names an element, and what it corresponds by where the correspondence has no `key_by`: a function of yours, handed each record and answering a dict of its `"name"` and, where it has them, its `"file"` and `"line"`.',
+  ],
   ['RuleBuilder.and', 'Another filter: an element is judged where every one holds.'],
   ['RuleBuilder.should', 'Begins the conditions: what must hold of each element judged.'],
   ['RuleBuilder.andShould', 'Another condition, which must hold too.'],
@@ -656,7 +737,10 @@ export const WORDS = new Map([
     'VocabularyFromHeadings.depth',
     'The level of the headings that count. Without it, every level does.',
   ],
-  ['Selection', 'Elements of your own, with a name for the lot, which a mention can name one of.'],
+  [
+    'Selection',
+    'Elements with a name for the lot: one side of a `correspondence()`, or what a mention of eess-md can name one of. A list of your own is one, written as this dict.',
+  ],
   ['Selection.elements', 'The elements: whatever your functions read.'],
   ['Selection.label', 'What a finding calls them.'],
   ['Selection.identify', 'How a finding names one of them.'],

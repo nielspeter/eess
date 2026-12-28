@@ -237,3 +237,14 @@ def reads(link: MdLink, section: MdSectionElement, row: MdRow, mention: MdMentio
 
 in_docs: Predicate[MdLink] = define_predicate("are in docs", lambda link: link.doc.rel_path.startswith("docs/"))
 assert_type(links(c).that().satisfy(in_docs).should().satisfy(define_condition("be deep", each(lambda link: bool(link.section_path), "is not"))), LinksRule)
+
+# A side of a `correspondence()`: what the filters admit, each the dialect's own record (plan 1075).
+from eess_md import ElementInfo, SelectionDict  # noqa: E402
+
+
+def as_a_side(one: MdLink) -> ElementInfo:
+    return {"name": one.url}
+
+
+assert_type(links(c).select(label="element", identify=as_a_side), SelectionDict[MdLink])
+assert_type(links(c).that().select(label="element", identify=lambda one: {"name": one.url, "file": "a", "line": 1}), SelectionDict[MdLink])

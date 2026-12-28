@@ -20,6 +20,12 @@ from eess import ArchWarning as ArchWarning
 from eess import CannotJudge as CannotJudge
 from eess import Condition as Condition
 from eess import ConditionContext as ConditionContext
+from eess import Correspondence as Correspondence
+from eess import CorrespondenceConditions as CorrespondenceConditions
+from eess import CorrespondenceKeyBy as CorrespondenceKeyBy
+from eess import CorrespondenceRule as CorrespondenceRule
+from eess import CorrespondenceSuggest as CorrespondenceSuggest
+from eess import ElementInfo as ElementInfo
 from eess import EngineFault as EngineFault
 from eess import Finding as Finding
 from eess import Pattern as Pattern
@@ -27,8 +33,10 @@ from eess import Predicate as Predicate
 from eess import Receipt as Receipt
 from eess import Refused as Refused
 from eess import Rule as Rule
+from eess import SelectionDict as SelectionDict
 from eess import SilentExclusion as SilentExclusion
 from eess import and_ as and_
+from eess import correspondence as correspondence
 from eess import define_condition as define_condition
 from eess import define_predicate as define_predicate
 from eess import each as each
@@ -49,6 +57,12 @@ __all__ = [
     "CannotJudge",
     "Condition",
     "ConditionContext",
+    "Correspondence",
+    "CorrespondenceConditions",
+    "CorrespondenceKeyBy",
+    "CorrespondenceRule",
+    "CorrespondenceSuggest",
+    "ElementInfo",
     "EngineFault",
     "FeatureSet",
     "Finding",
@@ -62,8 +76,10 @@ __all__ = [
     "ScenariosConditions",
     "ScenariosFilters",
     "ScenariosRule",
+    "SelectionDict",
     "SilentExclusion",
     "and_",
+    "correspondence",
     "define_condition",
     "define_predicate",
     "each",

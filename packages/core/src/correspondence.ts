@@ -70,7 +70,11 @@ export interface CorrespondenceOptions<L, R> {
   readonly right: Selection<R>
   /** Fast path: extract a join key per element (O(n+m)). Defaults to `identify().name`. */
   readonly keyBy?: KeyBy<L, R>
-  /** General fallback: arbitrary predicate (O(n×m)). Use only when no key exists. */
+  /**
+   * General fallback: arbitrary predicate (O(n×m)). Use only when no key exists. Its answer is
+   * read by its truth, except that no answer (`undefined`, `null`) refuses the rule by name: a
+   * function that ends without a `return` has not said "no match".
+   */
   readonly matchBy?: (left: L, right: R) => boolean
   /** Optional per-side fix suggestions for the two-sided message. */
   readonly suggest?: {
