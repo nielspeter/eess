@@ -92,6 +92,7 @@ pub const ENV_READ: &[&str] = &[
     "EESS_TS_NATIVE_WATCH_RUN",
     "FORCE_COLOR",
     "GITHUB_ACTIONS",
+    "GITHUB_WORKSPACE",
     "NO_COLOR",
 ];
 /// [`ENV_READ`] of the non-vacuity rows' library: the same, and the two variables that name the
@@ -108,6 +109,7 @@ pub const ENV_READ: &[&str] = &[
     "EESS_TS_NATIVE_WATCH_RUN",
     "FORCE_COLOR",
     "GITHUB_ACTIONS",
+    "GITHUB_WORKSPACE",
     "NO_COLOR",
 ];
 
@@ -378,6 +380,16 @@ pub fn held_bytes() -> u64 {
 /// forked from this one has none of them, and must ask the library nothing (bug 0887).
 pub fn threads_started() -> bool {
     eess_kernel::pool::started()
+}
+
+/// How many Python projects this process has read ([`eess_py_native::project::loads`]): for a host's test that one
+/// run of its command reads a project once, whichever of its handles read it (bug 1083). No request asks it.
+pub fn python_projects_read() -> u64 {
+    #[cfg(feature = "py")]
+    let read = eess_py_native::project::loads();
+    #[cfg(not(feature = "py"))]
+    let read = 0;
+    read
 }
 
 /// What an engine keeps between requests on one handle: loaded projects, held corpora.

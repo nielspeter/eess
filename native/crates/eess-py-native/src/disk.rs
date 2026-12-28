@@ -39,6 +39,22 @@ pub enum Asked {
 
 type Kept<K, V> = Mutex<HashMap<K, V>>;
 
+/// How many reads this process holds now, and the most it has held at once: the measure of a handle that lets a read
+/// it will not hand out again go before it makes the next (bug 1085).
+static LIVE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+static MOST: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// The most reads this process has held at once.
+pub fn most_held_at_once() -> usize {
+    MOST.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+impl Drop for Reading {
+    fn drop(&mut self) {
+        LIVE.fetch_sub(1, std::sync::atomic::Ordering::Relaxed);
+    }
+}
+
 /// One project's read: the kernel's [`kernel::Reading`], and each answer it gave.
 pub struct Reading {
     core: kernel::Reading,
@@ -49,6 +65,8 @@ pub struct Reading {
     facts: Kept<(PathBuf, PyVersion), Option<Arc<Facts>>>,
     folders: Kept<PathBuf, Option<Arc<crate::resolve::Listing>>>,
     own_paths: Kept<(PathBuf, PyVersion), Arc<crate::own_path::PathUse>>,
+    /// The own statements of each module asked what it binds, whose facts the read does not hold.
+    bodies: Kept<(PathBuf, PyVersion), Option<crate::body::Body>>,
     /// How many times each path reached the disk, by what was asked of it.
     asked: Kept<(PathBuf, Asked), u32>,
 }
@@ -78,6 +96,8 @@ impl Reading {
             reason = "eess-py's read itself: a held read is kept by this fingerprint (plan 0795)"
         )]
         let core = kernel::Reading::new();
+        let live = LIVE.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+        MOST.fetch_max(live, std::sync::atomic::Ordering::Relaxed);
         Reading {
             core,
             kinds: Mutex::default(),
@@ -87,6 +107,7 @@ impl Reading {
             facts: Mutex::default(),
             folders: Mutex::default(),
             own_paths: Mutex::default(),
+            bodies: Mutex::default(),
             asked: Mutex::default(),
         }
     }
@@ -231,6 +252,23 @@ impl Reading {
         keep(&self.facts, &(path.to_path_buf(), version), make)
     }
 
+    /// The own statements of the module whose text is at `path`, as Python `version` reads it ([`crate::body`]): those its
+    /// facts hold, where the read has them; else read from its text, once, as a text that cannot be read is read, as none.
+    /// `None` where the text does not parse. They are the text's, whichever of the two they come from.
+    pub(crate) fn body(&self, path: &Path, version: PyVersion) -> Option<crate::body::Body> {
+        let key = (path.to_path_buf(), version);
+        let facts = self.facts.lock().unwrap_or_else(PoisonError::into_inner);
+        let held = facts.get(&key).cloned().flatten();
+        drop(facts);
+        if let Some(facts) = held {
+            return Some(facts.body.clone());
+        }
+        keep(&self.bodies, &key, || {
+            let source = self.text(path, version).unwrap_or_default();
+            crate::own_statements(&source, version)
+        })
+    }
+
     /// The resolver's listing of `folder` ([`crate::resolve::Listing`]), made once by `make`.
     pub(crate) fn folder(
         &self,
@@ -324,6 +362,38 @@ mod tests {
         let by_stat = std::fs::metadata(dir.join("PKG")).is_ok_and(|m| m.is_dir());
         assert_eq!((first, then), (by_stat, by_stat));
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// A module's own statements are its text's where the read holds no facts of it (bug 0896): read from the text, as
+    /// the facts' are; a text that cannot be read is read as an empty one, and one that does not parse has none.
+    #[test]
+    fn a_text_with_no_facts_is_read_for_its_own_statements() {
+        let dir = std::env::temp_dir().join(format!("eess-py-body-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let text = "import a\nif a:\n    b = 1\n";
+        std::fs::write(dir.join("m.py"), text).unwrap();
+        std::fs::write(dir.join("broken.py"), "def (:\n").unwrap();
+        let read = Reading::new();
+        let version = PyVersion::Py312;
+        let facts = crate::facts(text, version).unwrap();
+        assert_eq!(facts.body.len(), 2, "{:?}", facts.body);
+        assert_eq!(read.body(&dir.join("m.py"), version), Some(facts.body));
+        assert_eq!(read.body(&dir.join("broken.py"), version), None);
+        let absent = read.body(&dir.join("absent.py"), version);
+        assert_eq!(absent.as_deref(), Some(&[][..]));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Where the read holds a text's facts, its own statements are theirs, and nothing is read for them.
+    #[test]
+    fn a_text_with_facts_gives_the_statements_kept_with_them() {
+        let read = Reading::new();
+        let (path, version) = (Path::new("/nowhere/m.py"), PyVersion::Py312);
+        let facts = Arc::new(crate::facts("x = 1\n", version).unwrap());
+        read.facts(path, version, || Some(facts.clone()));
+        assert_eq!(read.body(path, version), Some(facts.body.clone()));
+        assert!(read.asked().is_empty(), "{:?}", read.asked());
     }
 
     /// An entry of a folder the read listed is answered from the listing, a link asked again; a folder

@@ -78,4 +78,20 @@ mod tests {
         );
         assert!(here.env.contains_key("PATH"));
     }
+
+    /// The run's environment gives the workspace to its session; one that is empty gives none.
+    #[test]
+    fn a_session_reads_the_workspace_of_its_run() {
+        let mut run = Invocation::at("/repo/service");
+        assert_eq!(crate::Session::for_invocation(&run).workspace, None);
+        run.env
+            .insert("GITHUB_WORKSPACE".to_string(), String::new());
+        assert_eq!(crate::Session::for_invocation(&run).workspace, None);
+        run.env
+            .insert("GITHUB_WORKSPACE".to_string(), "/repo".to_string());
+        assert_eq!(
+            crate::Session::for_invocation(&run).workspace.as_deref(),
+            Some("/repo")
+        );
+    }
 }

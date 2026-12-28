@@ -22,7 +22,7 @@ from typing import Any, NamedTuple, final
 
 from eess._refusals import ArchConfigError, EngineFault, Finding, refusing, said_of
 
-__all__ = ["Answering", "Asked", "CannotJudge", "Element", "Reader", "Unread", "called", "seen_in_part"]
+__all__ = ["Answering", "Asked", "CannotJudge", "Combination", "Element", "Membership", "Reader", "Unread", "called", "seen_in_part"]
 
 __tracebackhide__ = refusing
 
@@ -57,6 +57,24 @@ class Asked(NamedTuple):
     role: str
     kind: str = "predicate"
     each: str | None = None
+
+
+#: What a predicate says of one element: that it is one of the rule's, that it is not, or each cause it cannot judge it for, as
+#: the engine is sent it (ADR-021).
+Membership = bool | list[dict[str, Any]]
+
+
+class Combination:
+    """Predicates of the author's that `and_()`, `or_()` and `not_()` combined, written into a plan as one predicate, for an engine
+    that reads no combination (`eess._combined`). It is no function of the author's, and is never called as one: `said` asks each
+    of its own, as a predicate alone is asked, and says what the combination says of the element."""
+
+    def said(self, element: object, ask: Callable[[Asked], Membership]) -> Membership:
+        """What the combination says of `element`, each of its predicates answering by `ask`."""
+        raise NotImplementedError
+
+    def __call__(self, element: object) -> bool:
+        raise EngineFault("host-call-not-known", "a combination of predicates was called as a function of its author's, which it is not")
 
 
 def called(function: object) -> str:
@@ -132,8 +150,14 @@ def seen_in_part[R](record: type[R]) -> type[R]:
 
 #: What a function answered of an element it read an unknown field of: nothing.
 _UNREAD: Any = object()
+
 #: What an answer is sent as, where it is none that can be sent.
 _UNSENT: Any = object()
+
+
+class _NoAnswer(BaseException):
+    """Raised through a combination by one of its predicates that read an unknown field of the element (`_UNREAD`): the combination has
+    no answer of that element either. No `Exception`, as `Unread` is none."""
 
 
 def _as_sent(sent: object) -> object:
@@ -154,12 +178,15 @@ class Reader(NamedTuple):
     say which one the function was asked about; `causes`, whether the engine makes a finding of a "cannot judge" answered to this
     `test` (where it does not, the rule is refused by name instead); `takes`, what the answer of the plain function of that number
     lacks, in words, where it is data and yet none its place takes, for an engine that would read such an answer as none at all
-    (nothing, where it takes it)."""
+    (nothing, where it takes it); `asks`, the answer to a call that is none of the three, for an engine whose calls name what they
+    ask and no function (the kernel's own rule: `identify`, `key`): it is handed the call, and what asks the plain function of a
+    number of some lists of arguments (`Answering.applied`), so that each such function is called, held and refused as any other."""
 
     element: Callable[[Any], Element]
     argument: Callable[[Any], object] = _as_sent
     causes: Callable[[Mapping[str, Any]], bool] = _always
     takes: Callable[[int, object], str | None] = _any_data
+    asks: Callable[[Mapping[str, Any], Callable[[int, Sequence[Sequence[object]]], list[Any]]], dict[str, Any]] | None = None
 
 
 #: What `ConditionContext` calls each member of the context an engine sends.
@@ -188,12 +215,23 @@ class Answering:
             # no word for an answer that is not known.
             call = {**call, "call": "apply", "args": call["each"], "whole": True}
         answer = {"test": self._test, "evaluate": self._evaluate, "apply": self._apply}.get(call.get("call"))
+        if answer is None and self._reader.asks is not None and isinstance(call, dict):
+            return json.dumps(self._reader.asks(call, self.applied), allow_nan=False)
         if answer is None:
             raise EngineFault("host-call-not-known", f"the engine called for {json.dumps(call.get('call'))}, which this version of eess does not answer")
         number = call.get("fn")
         if type(number) is not int or not 0 <= number < len(self._functions):
             raise EngineFault("host-call-not-known", f"the engine named the function {json.dumps(number)}, and the rule holds {len(self._functions)}")
         return json.dumps(answer(self._functions[number], call), allow_nan=False)
+
+    def applied(self, number: int, args: Sequence[Sequence[object]]) -> list[Any]:
+        """What the plain function of that number answered of each list of arguments, as it is sent: for a dialect whose engine's
+        calls name no function (`Reader.asks`). Each is an argument as the function is handed it, or an `Element` of one, which a
+        refusal then names. It has no word for an answer that is not known."""
+        if type(number) is not int or not 0 <= number < len(self._functions):
+            raise EngineFault("host-call-not-known", f"a call names the function {json.dumps(number)}, and the rule holds {len(self._functions)}")
+        values: list[Any] = self._apply(self._functions[number], {"call": "apply", "fn": number, "args": [[*each] for each in args], "whole": True})["values"]
+        return values
 
     def _test(self, asked: Asked, call: Mapping[str, Any]) -> dict[str, Any]:
         """A predicate, or a condition of one element, asked of each element: its answer, or why it cannot judge it."""
@@ -266,12 +304,21 @@ class Answering:
                                 "Leave such elements out with a filter before the condition, or read only what is known of one: where it stands, and its text where it has one.")
         return answer
 
-    def _said(self, asked: Asked, element: Element, causes: bool) -> bool | list[dict[str, Any]] | None:
+    def _said(self, asked: Asked, element: Element, causes: bool) -> Membership | None:
         """What the function says of one element: its answer, why it cannot judge it, or nothing, where it read a field that
-        nobody knows of an element the engine could not read whole."""
+        nobody knows of an element the engine could not read whole. A combination says what its predicates do, each asked as one
+        alone is: whatever refuses the rule of one refuses it here, by that one's name."""
+        try:
+            if isinstance(asked.function, Combination):
+                return asked.function.said(element.record, lambda one: self._answered(one, element, causes))
+            return self._answered(asked, element, causes)
+        except _NoAnswer:
+            return None
+
+    def _answered(self, asked: Asked, element: Element, causes: bool) -> Membership:
         answer = self._called(asked, element, lambda: asked.function(element.record), causes, [element.record])
         if answer is _UNREAD:
-            return None
+            raise _NoAnswer
         if isinstance(answer, CannotJudge):
             return [_cause(element, answer)]
         if answer is True or answer is False:

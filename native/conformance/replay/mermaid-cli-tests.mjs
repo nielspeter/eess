@@ -41,7 +41,7 @@ const blank = new RegExp(doc.blank.pattern, doc.blank.flags)
 const scratch = scratchArg === undefined ? mkdtempSync(join(tmpdir(), 'mermaid-cli-')) : resolve(scratchArg)
 // The variables a report reads from the caller's terminal are the recorder's: none (`cleanEnv`).
 const env = { ...process.env }
-for (const k of ['CI', 'GITHUB_ACTIONS', 'FORCE_COLOR', 'NO_COLOR', 'TERM']) delete env[k]
+for (const k of ['CI', 'GITHUB_ACTIONS', 'GITHUB_WORKSPACE', 'FORCE_COLOR', 'NO_COLOR', 'TERM']) delete env[k]
 
 // The package's version on each side: stock's at the recorded commit, and the tree's own.
 const versionOf = (text) => {

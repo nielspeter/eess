@@ -105,6 +105,11 @@ repository's git, and a link to a file git does not track resolving locally is
 what git tracks would also close it for a worktree nested in the checkout; 0446 has not chosen. Removing a path from the index through
 `ignore` would not fix that for anyone who did not think to ignore it.
 
+**Added 2026-12-28: what the walk costs is [bug 1107](./1107-a-corpus-walks-every-folder-but-seven-whatever-its-roots-and-ignore-say.md).**
+This record holds what the option says of itself; that one holds the cost of the mechanism it describes, measured on the
+released packages (about a second and 50 MB for 200,000 files in a folder `ignore` names), and lists among its
+directions the author's word for a folder the walk does not enter, which is the proposal the Fix below leaves open.
+
 ## Fix
 
 The obvious candidate: correct `CorpusOptions.ignore`'s comment to say what it does, as

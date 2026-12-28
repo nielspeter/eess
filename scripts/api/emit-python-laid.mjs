@@ -11,6 +11,9 @@ import { elementClasses } from './python-elements.mjs'
 import { layOut } from './python-layout.mjs'
 import { pythonDoc } from './python-words.mjs'
 
+/** A class as an annotation names it: with the types of what it is of, where it has them (`Correspondence[L, R]`). */
+const of = ({ name, generics }) => (generics?.length ? `${name}[${generics.join(', ')}]` : name)
+
 /** The kernel's functions that make no call of a plan, so that they are the runtime's, written by hand. */
 const BY_HAND = ['defineCondition', 'definePredicate']
 /** The words of an option that Python says otherwise, each with TypeScript's: an exception is raised. */
@@ -38,6 +41,8 @@ export class Laid {
   /** The type parameters of the callable being written that stand in what it gives alone: any element, `object`. */
   #any = new Set()
 
+  /** The kernel's dicts that its own builder writes, each by its name to the shape it is of; none in the kernel's. */
+  #kernels
   /** Every name an author has: what the package and `eess` export, a step, an option, an argument, a word of one. */
   #known
 
@@ -53,6 +58,15 @@ export class Laid {
       ...[laid, layOut(kernel, kernel).api].flatMap((of) => namesOf(of, snake)),
     ])
     this.#api = laid
+    // A dict of the kernel's own description that its builder writes (`SelectionDict`) is `eess`'s in every dialect.
+    this.#kernels =
+      api.dialect === kernel.dialect
+        ? new Map()
+        : new Map(
+            layOut(kernel, kernel)
+              .api.dicts.filter((d) => typeof d.of === 'string')
+              .map((d) => [d.name, d.of]),
+          )
     this.leftOut = leftOut
     this.#snake = snake
     this.#used = used
@@ -251,19 +265,27 @@ export class Laid {
     `${of}${[quoted(name), ...args, ...(asked ? ['asked=True'] : [])].join(', ')})`
 
   #method(m) {
+    if (m.returns.selection)
+      // The runtime's: it asks the dialect's engine what the filters admit, and hands the records back.
+      return this.#callable(m, {
+        indent: '    ',
+        self: true,
+        returns: `SelectionDict[${this.#type(m.returns.selection)}]`,
+        body: (args) => `self._selected(${args.join(', ')})`,
+      })
     const returns = m.returns.self ? 'Self' : m.returns.class.name
     return this.#callable(m, {
       indent: '    ',
       self: true,
-      returns,
+      returns: m.returns.self ? returns : of(m.returns.class),
       body: (args) => this.#step(m.returns.self ? 'self._step(' : `self._to(${returns}, `, m, args),
     })
   }
 
   #class(c) {
-    const base = c.extends?.map((b) => b.name).join(', ') ?? c.runtime ?? 'Chain'
+    const base = c.extends?.map(of).join(', ') ?? c.runtime ?? 'Chain'
     const doc = this.#docstring(this.#doc(c.at, c.doc), '    ')
-    return `class ${c.name}(${base}):\n${doc}${c.methods.map((m) => `\n${this.#method(m)}`).join('')}`
+    return `class ${of(c)}(${base}):\n${doc}${c.methods.map((m) => `\n${this.#method(m)}`).join('')}`
   }
 
   #function(f) {
@@ -285,7 +307,7 @@ export class Laid {
           throw new Error(`emit-python: ${f.name}() starts a rule from ${f.plan.from}`)
         const { name } = f.returns.class
         return this.#callable(f, {
-          returns: name,
+          returns: of(f.returns.class),
           body: (args) => this.#step(`${name}._start(_HOOK, `, f, args),
         })
       }
@@ -411,7 +433,7 @@ export class Laid {
     const types = callables.flatMap((c) =>
       [...c.params, ...(c.options?.fields ?? [])].map((p) => p.type),
     )
-    const dicts = this.#dictsOf(types)
+    const dicts = this.#dictsOf(types).filter((d) => this.#kernels.get(d.name) !== d.of)
     const unions = this.#api.unions.filter((u) => dicts.some((d) => u.dicts.includes(d.name)))
     const elements = root ? this.#elements() : []
     const text = [
@@ -497,15 +519,19 @@ ${body}`
       ],
       this.#isKernel
         ? [
-            from('eess._runtime', own(['Pattern', 'Terminals'])),
+            from('eess._runtime', own(['Chain', 'Pattern', 'Terminals'])),
             from('eess._runtime', as(['Made', 'UNSET'])),
+            from('eess._kernel', [['HOOK', '_HOOK']]),
             from('eess._values', own(['Predicate', 'SilentExclusion'])),
             from('eess._values', as(RUNTIME)),
           ]
         : [
             from(
               'eess',
-              own(['Condition', 'Finding', 'Pattern', 'Predicate', 'Receipt', 'Refused', 'Rule']),
+              own([
+                ...['Condition', 'Finding', 'Pattern', 'Predicate', 'Receipt', 'Refused', 'Rule'],
+                ...this.#kernels.keys(),
+              ]),
             ),
             from('eess.internal', own(['Chain', 'seen_in_part'])),
             from('eess.internal', as(['Made', 'UNSET', ...RUNTIME])),

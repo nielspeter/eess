@@ -269,11 +269,26 @@ doSomething()
 ```
 
 Requires a `.rule({ id })` -- exclusion comments reference the rule by ID.
-Requires a reason -- undocumented exclusions are flagged as warnings.
+Requires a reason -- a comment with no reason waives nothing for the build: the rule it names fails
+on the comment itself ("This exclusion states no reason"), in every dialect, and nothing waives that.
 
-**Where a directive is read at all.** Only in files the kernel can lex: JavaScript and TypeScript
-(including Vue and Svelte) and Markdown. In any other file, such as `.feature`, `.yml`, `.mmd` or
-`.py`, no directive is read, so a finding there cannot be waived and stays red. An `eess-exclude`
+**Where a directive is read at all.** Only in files whose comments the kernel is given: JavaScript
+and TypeScript (including Vue and Svelte) and Markdown, which it lexes itself, and Python, whose
+comments eess-py lends it ([ADR-012](../adr/012-the-kernel-borrows-a-lexer-it-cannot-own.md)). In a
+`.py` file a directive is a `#` comment, alone on the line above the finding, and
+`# eess-exclude-start <id>: <reason>` to `# eess-exclude-end` waives the lines between:
+
+```python
+# eess-exclude db/one-driver: the importer still reads the old file
+import sqlite3
+```
+
+At the end of a line of code it waives the line below, not its own. A waiver with no reason turns
+nothing green: the rule fails on the waiver itself ("This exclusion states no reason"), and nothing
+waives that. The run lists each finding a comment waived.
+
+In any other file, such as `.feature`, `.yml` or `.mmd`, no directive is read, so a finding there
+cannot be waived and stays red. An `eess-exclude`
 written in such a file is ignored without a message today; that gap is [bug 0421](../work/bugs/0421-a-waiver-in-a-file-the-kernel-cannot-lex-is-ignored-in-silence.md).
 
 **A directive that cannot apply says so.** Two ways one goes inert, both of them
@@ -303,7 +318,16 @@ Both are stderr diagnostics, not findings: the violation the directive failed to
 cover is already firing, so the build is red and the author is looking at it —
 the diagnostic explains why their waiver did nothing. Directives are only read in
 files that already produced a violation, so a sanction sitting in a clean file is
-not reported (and costs nothing).
+not reported today.
+
+**Take a waiver out with the fix.** Not reported is not free. A waiver left over a line that has no
+finding any more is told to nobody, in any dialect, and it waives the next finding of that rule on
+that line: a defect,
+[bug 0836](../work/bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)
+([spike 1092](../work/spikes/1092-what-a-waiver-left-over-a-clean-line-excuses-and-what-saying-so-costs.md)
+measured it and brings a design). Until it is mended, the way to catch one is the run's own list,
+"N findings suppressed by inline … eess-exclude comments", which names each finding a comment waived:
+a line there that nobody decided to waive is a stale comment that took something new.
 
 ### Exclusions vs Baseline
 

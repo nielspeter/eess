@@ -1,6 +1,6 @@
 # Python dialect: `eess-py`
 
-Rules about Python code, written in Python, on PyPI as `eess-py`. In the making: what a rule says may still change.
+Rules about Python code, written in Python, on PyPI as `eess-py`. **Beta.** A fix can turn a run that was wrongly green red in any release; each such change is named in the changelog. Anything else that changes what a rule says is a major version.
 
 Start with the [README](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md): it takes you from nothing to a rule that fails, in `eess check` and in pytest. This page is what comes next: a set of rules to start from, and what each finds and does not see. What no step says, a function of your own does ([A rule of your own](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#a-rule-of-your-own)).
 
@@ -69,6 +69,18 @@ A glob is read as eess-ts and eess-md read theirs, which is not always as `fnmat
 uv run eess check tools/eess/arch_rules.py
 ```
 
+`reside_in` and `do_not_reside_in` take one glob each: a second one is Python's own `TypeError`. Several places are one glob with braces, which saves a chain of `.and_().do_not_reside_in(…)`: `do_not_reside_in("app/{db,migrations}.py")` is both files, and `reside_in("{app,jobs}/**")` both folders.
+
+A rule's words are `.rule()`'s, each given by name: `id`, `because` (the report's `Why:`), `suggestion` (its `Fix:`) and `docs`, where the rule is written down, a link or a path in your repository. `docs` is the report's `Docs:` line, it is in GitHub's annotation and in the JSON, and it is what makes a failure point at the sentence of your own documents that the rule rests on:
+
+```python
+modules(p).that().reside_in(app).and_().do_not_reside_in("app/db.py")
+.should().not_import(modules_named("sqlite3"))
+.rule(id="one-driver", because="one module owns the database", docs="docs/architecture.md#the-database")
+```
+
+`imperative` is taken too, the line an agent is told, and no command of Python's reads it yet ([bug 1099](../work/bugs/1099-a-rules-imperative-is-taken-in-python-and-read-by-no-command-of-pythons.md)).
+
 ## Where the rules run
 
 In the environment your code runs in: eess-py looks up each import where that interpreter would. Install every package the project imports, the optional ones too, for a rule cannot tell what an uninstalled package is. `eess check` says under its summary which environment that was, which imports it holds nothing for, and which folders it left out.
@@ -78,6 +90,7 @@ In the environment your code runs in: eess-py looks up each import where that in
 - `PYTHONPATH` is not read, nor a path that a `conftest.py` adds. Name such a folder: `project(".", script_dirs=["scripts"])`.
 - What a build generates has to be there before the rules run.
 - Where a script or a coding agent edits and runs again within a second, set `PYTHONDONTWRITEBYTECODE=1`. Python can miss an edit that fast in a module it imports: a helper of the rule file, or the rule file itself under pytest.
+- The first run within two seconds of a change takes up to about two seconds longer: it reads the project again for each rule. A file's time is not trusted until it is two seconds old, so that a second change within the clock's grain is never missed. Such a run ends within about two seconds of the change plus one read of the project, and the run after it reads once.
 
 ## Declaring a package missing
 
@@ -522,6 +535,8 @@ Each package brings `eess`, whose command `eess check` judges the rules of every
 pip install eess-md eess-gherkin eess-mermaid eess-crossvalidate
 ```
 
+That is for an environment that is your own. In a project that uv keeps from a lock, write `uv add --dev` for `pip install` (or `uv add --group test`, where CI installs that group): what `uv pip install` puts there, the next `uv sync` takes out again, as the [README's first section](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#1-install-it) says.
+
 A build that is newer than the last release is installed from its wheels. Every build makes the wheels of all seven packages together, so the folder that the [README's first section](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#1-install-it) fetches, `vendor/eess`, holds these four beside `eess-py`. Follow it to the line that adds a dependency, and name the dialects you want there. You do not need `eess-py` for them:
 
 ```sh
@@ -602,7 +617,8 @@ RULES = [
     .rule(id="docs/links", because="a reader follows them", suggestion="correct the path, or write the page it names"),
 
     docs(c).should().have_title()
-    .rule(id="docs/titles", because="the site's menu lists a page by its title", suggestion="begin the page with a `# ` heading"),
+    .rule(id="docs/titles", because="the site's menu lists a page by its title", suggestion="begin the page with a `# ` heading",
+          docs="https://example.org/handbook#pages"),
 ]
 ```
 
@@ -639,11 +655,12 @@ Architecture Violation [2 of 2]
     4 |
   Why: the site's menu lists a page by its title
   Fix: begin the page with a `# ` heading
+  Docs: https://example.org/handbook#pages
 
 ✗ eess — 2 rules across 1 file · 2 of 2 rules failing · 2 violations (67ms)
 ```
 
-A finding says the rule, what is wrong, and the file and the line. `Why:` is the rule's `because`, and `Fix:` its `suggestion`. The command exits 1. In the summary a file is a rule file: two rules of one rule file, over two pages.
+A finding says the rule, what is wrong, and the file and the line. `Why:` is the rule's `because`, `Fix:` its `suggestion`, and `Docs:` its `docs`: where the rule is written down, a link or a path. The command exits 1. In the summary a file is a rule file: two rules of one rule file, over two pages.
 
 Mend both pages:
 
@@ -803,7 +820,7 @@ eess check diagram_rules.py
 
 ### Two dialects against each other: `eess_crossvalidate`
 
-`eess_crossvalidate` judges two dialects against each other where it is called: `scenario_citations_resolve(corpus(…), features(…))` and `table_er_agree(corpus(…), table=…, entity=…)`. It makes no rule to hold in `RULES`, and `eess check` reads the `RULES` of a file. So the call goes in the rule file whose rules it belongs with, above them. Here that is `spec_rules.py`, and one more page cites a scenario:
+`eess_crossvalidate` judges two dialects against each other. Two of its functions judge where they are called: `scenario_citations_resolve(corpus(…), features(…))` and `table_er_agree(corpus(…), table=…, entity=…)`. They make no rule to hold in `RULES`, and `eess check` reads the `RULES` of a file. So the call goes in the rule file whose rules it belongs with, above them. Here that is `spec_rules.py`, and one more page cites a scenario:
 
 ```markdown
 <!-- docs/checkout.md -->
@@ -959,6 +976,42 @@ A function of yours that one takes is asked as it judges: `entity=` of each docu
 
 `report="return"` hands the findings back and raises nothing, and `report="warn"` warns of them. What is handed back is yours to act on: `eess check` does not see it.
 
+`correspondence()` is a rule, and goes in `RULES` like any other: two selections held to each other, each element named by a function of yours. A selection is a dict of its `elements`, its `label` and `identify`; a list of your own is one, and `files()` makes one of the files a glob names, whose texts it does not read. Here a list of the pages a reader is sent to is held to the pages there are:
+
+```python
+# index_rules.py
+from eess_crossvalidate import correspondence, files
+
+LISTED = ["docs/order.md", "docs/refund.md"]
+
+listed = {"elements": LISTED, "label": "listed page", "identify": lambda path: {"name": path, "file": "index_rules.py", "line": 4}}
+pages = files(glob="docs/*.md", label="page", identify=lambda file: {"name": file.path, "file": file.path, "line": 1})
+RULES = [
+    correspondence(left=listed, right=pages)
+    .should()
+    .be_complete(direction="left-to-right")
+    .rule(id="docs/listed-pages-are-there", because="a page the list names is one a reader opens"),
+]
+```
+
+```sh
+eess check index_rules.py
+```
+
+```
+Architecture Violation [1 of 1]
+
+  Rule: docs/listed-pages-are-there — correspondence
+
+  listed page "docs/refund.md" has no matching page
+  index_rules.py:4 — docs/refund.md
+  Why: a page the list names is one a reader opens
+
+✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (17ms)
+```
+
+Two elements correspond where `identify` names them alike, or by `key_by=` or `match_by=` where you give one (a `match_by` answers `True` or `False` and nothing else here; TypeScript reads its `matchBy` by its truth, and refuses one that answers nothing); `be_complete()` asks that none lacks its counterpart, and `preserve_relations(left=…, right=…)` that what an element is related to, its counterpart is too. A correspondence with no check is no rule, and has no `check()`. Its functions are held as the two above are: whatever one raises, `CannotJudge` too, and an answer of another kind refuse the rule by name, and no element is passed over for it. What `identify` answers is what a finding says of an element: eess holds nothing to compare it with, so a file or a line it names wrongly is shown as it was named. The files are selected as `files()` is called, which is as the rule file is read. A side may also be what a rule of eess-md, eess-gherkin or eess-mermaid selects: `links(c).that().are_internal().select(label="linked record", identify=…)` hands back the elements the filters admit, each the record a function of yours is handed elsewhere, read as `select()` is called. It judges nothing, and a filter that cannot judge an element refuses it by name: a side is never short in silence.
+
 ### Several files, pytest, and `.check()`
 
 `eess check` takes several rule files, of any dialects, and ends them as one run with one summary:
@@ -1082,8 +1135,10 @@ Architecture Violation [1 of 1]
 What a baseline is, and is not:
 
 - **A finding is known by its rule, its file and what it says**, as many times as the baseline holds it, and not by its line: code that moves within a file stays known. Many findings say the same (every bare `# type: ignore` of eess-py's `have_a_reason()` does), so one more of them in a file is new: the run then shows that file's findings of the text, and says how the count grew, for it cannot tell which of them is the new one. One mended and another added, of the same text in the same file, is the count the baseline holds, and passes.
-- **A file that is moved or renamed** has new findings where it is now, and the run fails on them. Write the baseline again; it says what it took in and what it dropped (`Baseline updated: 4 → 4 entries (+2, −2)`). When nothing of a baseline matches, the run says so and names the likely causes.
+- **The file's paths are written from the baseline's root**, whichever folder the command is run in and whichever folder the rule file names: the root of the git repository the baseline lies in, or, where no repository holds it, the nearest folder at or above the baseline that holds the project's `pyproject.toml`, `setup.py` or `setup.cfg`. `root` in the file is the way from the baseline to that root. So the build may run the command from another folder of the repository than you did, where the rule file's `project()` names the same folder from there, and the baseline goes with the project to another folder or another machine. It never holds a path as your machine has it: where its root does not hold a file the rules found, the baseline is refused by the name `baseline-root-holds-not-every-file`, with the root it took, and nothing is written. Write it into the folder that holds the files, or one above it.
+- **A file that is moved or renamed** has new findings where it is now, and the run fails on them. Write the baseline again; it says what it took in and what it dropped (`Baseline updated: 4 → 4 entries (+3, −3)`, for a file of three findings that was renamed). When nothing of a baseline matches, the run says so and names the likely causes.
 - **A finding that was mended** stays in the file until the baseline is written again, and no run says so: read the `−` of the next `eess baseline`, and write it again as the count falls, or the mended finding may come back unseen.
+- **Read the `+` before you commit a baseline written again.** The pair after the arrow counts entries, as the numbers around the arrow do: `(+0, −2)` is two findings mended and none taken in, and a `+` that is not 0 is that many findings the file now accepts that it did not before, which the line says in words too. One more finding of a text a file already held is a `+1`. The count is by rule, file and text, as the baseline knows a finding: a finding added where another of the same text in the same file was mended is no `+` and no `−`, so `(+0, −2)` is also what three mended and one added of one text in one file print. That is the same limit as above: a run passes on it too.
 - **What cannot be judged is in no baseline.** A finding that says something is not known, a rule that examined nothing, a rule file that did not load: `eess baseline` leaves each out, lists it, and exits 1, and `eess check --baseline` fails on it as it does without one.
 - **A rule whose words change** (a filter added, a step taken out) is another rule to the baseline: the run says which, and that its findings are reported as new.
 - **A comment that waives a finding** still waives it: the baseline is asked about what the waivers left.
@@ -1091,7 +1146,76 @@ What a baseline is, and is not:
 - **The count is on the summary line**, which the terminal's report has: `--format json` and GitHub's annotations show the findings left and no count.
 - **`.check()` takes no baseline yet**, so neither does a rule under pytest: keep a rule that is being adopted in a rule file of its own, run by `eess check --baseline`, until it holds. `diffAware()` is not offered.
 
-To leave out a few findings by name instead, a rule takes `.excluding()`: an element as a finding names it, after the `—` on the line of its file (`.excluding("docs/legacy.md → old-notes.md")`), or a `pattern()`. It cannot hide a rule: an exclusion that matches nothing is reported, and one that takes every finding of its rule fails the rule. In Markdown a comment on the line above a finding leaves that one out, and the run lists what comments left out: `<!-- eess-exclude docs/links: the page comes with the next release -->`. A feature file and a diagram have no such comment. A rule that is not to fail anything yet is run by `.warn()`, in a test.
+To leave out a few findings by name instead, a rule takes `.excluding()`: an element as a finding names it, after the `—` on the line of its file (`.excluding("docs/legacy.md → old-notes.md")`), or a `pattern()`. It cannot hide a rule: an exclusion that matches nothing is reported, and one that takes every finding of its rule fails the rule. In Markdown and in Python a comment on the line above a finding leaves that one out, and the run lists what comments left out: `<!-- eess-exclude docs/links: the page comes with the next release -->`, and in a `.py` file `# eess-exclude app/plain-queries: the price list is replaced in March` ([Waiving a finding](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#waiving-a-finding)). A feature file and a diagram have no such comment. A rule that is not to fail anything yet is run by `.warn()`, in a test.
+
+### Predicates of your own, combined
+
+A predicate of your own is a function of one element (`define_predicate()`), and `and_()`, `or_()` and `not_()` make one predicate of several, as the three of those names do in TypeScript. Each dialect has them. Here they are eess-py's, over the functions of a module:
+
+```python
+# app/stock.py
+def get_price(item: str, cached: bool = True) -> float: ...
+def get_stock(item: str) -> int: ...
+def is_listed(item: str): ...
+def _get_raw(item: str, cached: bool): ...
+def reserve(item: str, urgent: bool) -> None: ...
+```
+
+```python
+# query_rules.py
+from eess_py import Function, and_, define_predicate, functions, not_, or_, project
+
+
+def asks(function: Function) -> bool:
+    return function.name.lstrip("_").startswith(("get_", "is_"))
+
+
+def is_private(function: Function) -> bool:
+    return function.name.startswith("_")
+
+
+def takes_a_flag_by_place(function: Function) -> bool:
+    return any(param.annotation == "bool" and param.kind == "positional-or-keyword" for param in function.params)
+
+
+def says_no_return(function: Function) -> bool:
+    return function.returns is None
+
+
+QUERY = define_predicate("ask", asks)
+PRIVATE = define_predicate("are private", is_private)
+BY_PLACE = define_predicate("take a flag by place", takes_a_flag_by_place)
+UNTYPED = define_predicate("say nothing of what they return", says_no_return)
+
+RULES = [
+    functions(project()).that().reside_in("app/**")
+    .and_().satisfy(and_(QUERY, not_(PRIVATE), or_(BY_PLACE, UNTYPED)))
+    .should().not_exist()
+    .rule(id="app/plain-queries", because="a query is read at its call, which shows no flag and no type"),
+]
+```
+
+```sh
+eess check query_rules.py
+```
+
+```
+Architecture Violation [1 of 2]
+
+  Rule: app/plain-queries — functions that reside in 'app/**' and ask and not (are private) and take a flag by place or say nothing of what they return should not exist
+
+  `get_price` should not exist
+  app/stock.py:2 — get_price
+…
+  `is_listed` should not exist
+  app/stock.py:4 — is_listed
+…
+✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 2 violations (77ms)
+```
+
+The rule's sentence joins the words of each predicate, `not_()`'s in brackets, and the two findings are `get_price`, for its flag, and `is_listed`, for its return. The functions are asked in the order written, each once of a function of the project, and none after the one that decided: `takes_a_flag_by_place` is never asked of `reserve`, which `asks` said no of, nor `says_no_return` of `get_price`.
+
+A function that cannot judge what it is given raises `CannotJudge("why")`, and a combination then has three answers. A "no" decides `and_()` and a "yes" decides `or_()`, whatever another function could not judge; where none decides, the function is a finding with each "why", which nothing waives. `not_()` of what cannot be judged cannot be judged either. Whatever else one of the functions raises, and an answer that is neither `True` nor `False`, refuses the rule by that function's name, as it does of a predicate alone.
 
 ## What a Python host refuses
 
@@ -1157,7 +1281,6 @@ No other engine answers in its place.
 **Not offered.** The name is not in the package, so Python raises its own `ImportError` or `AttributeError`, and `eess check` reports a rule file that could not be evaluated. The names below are TypeScript's, as its guides write them:
 
 - **eess-ts.** There is no `eess_ts`: rules about TypeScript code are written in TypeScript.
-- **`correspondence()`**, eess-crossvalidate's **`files()`** and a rule's **`select()`**: not in Python yet.
 - **Questions about a corpus or a finding**, which no rule is written with: eess-md's `resolveLink()`, `resolveFieldValue()`, `collectMentions()`, `collectTaskItems()`, `findState()`, `ledgerStats()` and `matchTableRows()`, and eess-crossvalidate's functions that count, such as `tableErStats()`. A function of your own is handed each element as a record, and `.violations()` says what a rule found.
 - **`.severity()`**: `.check()` and `.warn()` are the two.
 - **`diffAware()` and `withBaseline()`**: a baseline is the command line's, `eess baseline` and `eess check --baseline`; see [A rule over what already breaks it](#a-rule-over-what-already-breaks-it).

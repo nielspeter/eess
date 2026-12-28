@@ -608,6 +608,8 @@ fn generate_baseline(args: &[Value], cwd: &str) -> Result<Called, String> {
             Ok(Called::Value(Value::Object(delta), session.stderr))
         }
         Err(dialect::GenerateError::Fs(fs)) => Ok(Called::Threw(fs.thrown())),
+        // Only a baseline that knows a finding by its file refuses one (bug 1087): eess-ts's does not.
+        Err(refused) => Err(refused.to_string()),
     }
 }
 

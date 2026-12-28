@@ -5,7 +5,7 @@ use crate::collect_result::{CollectResult, Evidence, WhyNothing};
 use crate::diff_aware::DiffFilter;
 use crate::filters::{DiskWaivers, Exclusion, Flavor, RuleContext, WaiverSource, apply_filters};
 use crate::format::{FormatOptions, format_shown};
-use crate::format_github::format_shown_github;
+use crate::format_github::format_shown_github_of;
 use crate::format_json::{Beside, format_shown_json};
 use crate::report::{OutputFormat, RuleError, report_violations_with};
 use crate::rows::Shown;
@@ -491,7 +491,7 @@ pub fn write_warnings_shown(
             });
         }
         OutputFormat::Github => {
-            let made = format_shown_github(filtered, "warning", &session.cwd.clone(), writer);
+            let made = format_shown_github_of(session, filtered, "warning", writer);
             session.write_made(made, |s, text| s.write_stdout_owned(text + "\n"));
         }
         OutputFormat::Terminal => {

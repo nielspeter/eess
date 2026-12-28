@@ -745,8 +745,8 @@ function refuseUnasked(p, { classes, functions }) {
 }
 
 /**
- * A step's kind: a shared step's, `setup` (`SETUP`), the engine's (`ENGINES`), or what its body adds; none
- * where none of these says it.
+ * A step's kind: a shared step's, `setup` (`SETUP`), the engine's (`ENGINES`), or what its body adds (a
+ * predicate, a condition, or a check of a correspondence, which is a condition); none where none of these says it.
  */
 function kindOf(p, cls, name, body) {
   if (Object.hasOwn(SHARED_KINDS, name)) return SHARED_KINDS[name]
@@ -761,6 +761,15 @@ function kindOf(p, cls, name, body) {
       .filter((e) => Object.hasOwn(ADDS, e.name.text))
       .map((e) => ADDS[e.name.text]),
   )
+  // A correspondence's check: its body adds it to the builder's own list, and the kernel reads it as one
+  // (`check_of` in `eess-kernel-native/src/host_rule.rs`).
+  const checks = callsUnder(body)
+    .map((c) => c.expression)
+    .filter((e) => ts.isPropertyAccessExpression(e) && e.name.text === 'push')
+    .map((e) => e.expression)
+    .filter((e) => ts.isPropertyAccessExpression(e) && e.name.text === '_checks')
+    .some((e) => e.expression.kind === ts.SyntaxKind.ThisKeyword)
+  if (checks) adds.add('condition')
   return adds.size > 1 ? 'dual' : [...adds][0]
 }
 

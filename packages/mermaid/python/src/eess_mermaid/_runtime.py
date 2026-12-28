@@ -89,6 +89,19 @@ class Mermaid(Dialect):
         """The request a rule is judged by. `context` asks for the receipt and the rule as the kernel's terminal takes them."""
         return _request("rule", writing.here, plan=dict(plan), context=True, host=self.host)
 
+    def selecting(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any] | None:
+        """What `select()` asks: the classes the rule's filters admit, by their places in the diagram."""
+        return _request("rule", writing.here, plan=dict(plan), select=True, host=self.host)
+
+    def selected(self, said: Mapping[str, Any], plan: Mapping[str, Any], writing: Writing) -> tuple[list[Element], bool]:
+        places = said.get("elements")
+        if not isinstance(places, list) or type(said.get("sourceEmpty")) is not bool:
+            raise EngineFault("no-selection", f"`select()` was asked, and the answer says not both what was admitted and whether the diagram draws anything: {str(said)[:200]}")
+        reader = self.reader(plan, writing)
+        if reader is None:
+            raise EngineFault("no-selection", "the dialect reads no element that its engine names")
+        return [reader.element(place) for place in places], said["sourceEmpty"]
+
     def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
         described = asked(self.engine.judge, _request("rule", writing.here, plan=dict(plan), describe=True), "(no id)").get("described")
         return described.get("rule") if isinstance(described, Mapping) else None
