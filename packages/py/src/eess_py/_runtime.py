@@ -41,6 +41,13 @@ HOST = internal.host(SPELLING)
 OURS = (*internal.OURS, os.path.join(os.path.dirname(__file__), ""))
 
 
+def _in_a_run() -> bool:
+    """Whether a run of `eess check` is open (`one_run()`): what a run keeps is the same thing asked twice, and outside a
+    run nothing is kept (`kept_in_run`)."""
+    key = ("eess-py", "in a run")
+    return kept_in_run(key, object) is kept_in_run(key, object)
+
+
 class DeclarationContradicted(UserWarning):
     """A rule judged as the caller declared its project's tests run (`project(runs=…)`), which the
     project's configuration contradicts: said beside a green, in the kernel's words, so a pass says
@@ -81,7 +88,8 @@ class Project(Dialect, InPlan):
     does not carry). Its rules share one engine handle, whose read of the project is checked against the
     disk for each rule; so are the paths its roots were derived from, which are derived again where one changed
     (bugs 0797 and 0832). The interpreter's environment is read again for each rule, but once in a run of `eess check`.
-    `clear()` forgets them all.
+    `clear()` forgets them all. Within one run of `eess check` the handle is the run's, shared by every project of it, so
+    two rule files that name the same project read it once (bug 1083).
 
     Its folder is the one the process stood in when it was made, as a TypeScript project's is and a corpus's: a rule judged
     after an `os.chdir()`, of any thread's, is judged on its own project (bug 0965). Its report shows each path from the folder
@@ -267,13 +275,24 @@ class Project(Dialect, InPlan):
 
     @property
     def engine(self) -> eess_binding.Engine:
-        """The engine handle its rules are judged on: it reads the project once for all of them."""
+        """The engine handle its rules are judged on: it reads the project once for all of them. Within one `eess check`
+        run it is the run's one handle (`one_run()`), so the rule files of one project are answered from one read, though
+        each calls `project()` for itself (bug 1083): the handle keeps a read by what it was read with (the folder,
+        `script_dirs`, `ignore`, the roots, the runs and the environment), and checks it against the disk for each rule, so
+        two projects that are read otherwise share nothing. The run's handle is asked of the run each time and never kept
+        on the project, so nothing of the run is held when it ends, and a project that was judged before the run is judged
+        on the run's handle within it. Outside a run a project keeps a handle of its own."""
+        if _in_a_run():
+            return kept_in_run(("eess-py", "engine"), eess_binding.Engine)
         if self._engine is None:
             self._engine = eess_binding.Engine()
         return self._engine
 
     def clear(self) -> None:
-        """Forgets what was read: the project the handle keeps and the roots."""
+        """Forgets what was read: the project the handle keeps and the roots. Within one `eess check` run the handle is the
+        run's, so every project of the run reads again."""
+        if _in_a_run():
+            self.engine.clear()
         if self._engine is not None:
             self._engine.clear()
         self._roots = None

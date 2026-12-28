@@ -36,6 +36,13 @@ fn threads_started() -> bool {
     eess_seam::threads_started()
 }
 
+/// How many Python projects this process has read, on whichever handle: for eess-py's own tests of what one run
+/// reads (bug 1083). Not part of what `eess_binding` offers.
+#[pyfunction]
+fn python_projects_read() -> u64 {
+    eess_seam::python_projects_read()
+}
+
 /// A handle: projects and corpora stay loaded between its requests until `clear()` or collection.
 /// Any Python thread may use it, and other Python threads run while it judges (finding 4154); a
 /// call made while another judges waits for it, except where that one is inside a function of its
@@ -361,6 +368,7 @@ fn eess_binding(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(judge, m)?)?;
     m.add_function(wrap_pyfunction!(version, m)?)?;
     m.add_function(wrap_pyfunction!(threads_started, m)?)?;
+    m.add_function(wrap_pyfunction!(python_projects_read, m)?)?;
     m.add_class::<Engine>()?;
     m.add_class::<Predicates>()?;
     Ok(())
