@@ -29,6 +29,10 @@ A rule file of one rule, run right after `touch pkg/m1.py`: 7.2 s and 893 MB. So
 In the first session, on a quiet machine, the first run after the files were written took 5.2 s and 1,743 MB, and the
 later ones 2.8 s and 2.1 s with 893 MB.
 
+**Seen in use, 2026-12-28.** The adoption of eess-py 1.0.0 in a second Python adopter's project met it on every first run
+after an edit or a checkout: 3.1 to 3.9 s and 175 MB, against 1.1 s and 139 MB for the run after it (its figures, 14
+rules over about 200 files; not measured here).
+
 ## Reproduction
 
 The commands of [bug 1083](./1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md), then:

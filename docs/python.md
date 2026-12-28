@@ -1129,6 +1129,75 @@ What a baseline is, and is not:
 
 To leave out a few findings by name instead, a rule takes `.excluding()`: an element as a finding names it, after the `—` on the line of its file (`.excluding("docs/legacy.md → old-notes.md")`), or a `pattern()`. It cannot hide a rule: an exclusion that matches nothing is reported, and one that takes every finding of its rule fails the rule. In Markdown a comment on the line above a finding leaves that one out, and the run lists what comments left out: `<!-- eess-exclude docs/links: the page comes with the next release -->`. A feature file and a diagram have no such comment. A rule that is not to fail anything yet is run by `.warn()`, in a test.
 
+### Predicates of your own, combined
+
+A predicate of your own is a function of one element (`define_predicate()`), and `and_()`, `or_()` and `not_()` make one predicate of several, as the three of those names do in TypeScript. Each dialect has them. Here they are eess-py's, over the functions of a module:
+
+```python
+# app/stock.py
+def get_price(item: str, cached: bool = True) -> float: ...
+def get_stock(item: str) -> int: ...
+def is_listed(item: str): ...
+def _get_raw(item: str, cached: bool): ...
+def reserve(item: str, urgent: bool) -> None: ...
+```
+
+```python
+# query_rules.py
+from eess_py import Function, and_, define_predicate, functions, not_, or_, project
+
+
+def asks(function: Function) -> bool:
+    return function.name.lstrip("_").startswith(("get_", "is_"))
+
+
+def is_private(function: Function) -> bool:
+    return function.name.startswith("_")
+
+
+def takes_a_flag_by_place(function: Function) -> bool:
+    return any(param.annotation == "bool" and param.kind == "positional-or-keyword" for param in function.params)
+
+
+def says_no_return(function: Function) -> bool:
+    return function.returns is None
+
+
+QUERY = define_predicate("ask", asks)
+PRIVATE = define_predicate("are private", is_private)
+BY_PLACE = define_predicate("take a flag by place", takes_a_flag_by_place)
+UNTYPED = define_predicate("say nothing of what they return", says_no_return)
+
+RULES = [
+    functions(project()).that().reside_in("app/**")
+    .and_().satisfy(and_(QUERY, not_(PRIVATE), or_(BY_PLACE, UNTYPED)))
+    .should().not_exist()
+    .rule(id="app/plain-queries", because="a query is read at its call, which shows no flag and no type"),
+]
+```
+
+```sh
+eess check query_rules.py
+```
+
+```
+Architecture Violation [1 of 2]
+
+  Rule: app/plain-queries — functions that reside in 'app/**' and ask and not (are private) and take a flag by place or say nothing of what they return should not exist
+
+  `get_price` should not exist
+  app/stock.py:2 — get_price
+…
+  `is_listed` should not exist
+  app/stock.py:4 — is_listed
+…
+✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 2 violations (77ms)
+```
+
+The rule's sentence joins the words of each predicate, `not_()`'s in brackets, and the two findings are `get_price`, for its flag, and `is_listed`, for its return. The functions are asked in the order written, each once of a function of the project, and none after the one that decided: `takes_a_flag_by_place` is never asked of `reserve`, which `asks` said no of, nor `says_no_return` of `get_price`.
+
+A function that cannot judge what it is given raises `CannotJudge("why")`, and a combination then has three answers. A "no" decides `and_()` and a "yes" decides `or_()`, whatever another function could not judge; where none decides, the function is a finding with each "why", which nothing waives. `not_()` of what cannot be judged cannot be judged either. Whatever else one of the functions raises, and an answer that is neither `True` nor `False`, refuses the rule by that function's name, as it does of a predicate alone.
+
 ## What a Python host refuses
 
 What only Node can answer is refused by name, and the refusal fails the run: no other engine answers in its place, and no Node is started for it ([ADR-027](https://github.com/NielsPeter/eess/blob/main/adr/027-every-host-language-writes-every-dialect.md), clause 5). What Python does not have at all is not offered, so Python itself says that the name is not there.
