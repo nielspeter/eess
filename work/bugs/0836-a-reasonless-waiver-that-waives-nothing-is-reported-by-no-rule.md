@@ -31,6 +31,21 @@ A waiver with a reason in the same places is just as silent: the stale notice is
 rule a waiver names, and only for a file that rule reads because it has a finding there. So this is
 the stale notice's reach, for both kinds of waiver.
 
+**Seen again, 2026-12-28, in eess-py** (the adoption of eess-py 1.0.0 in a second Python adopter's project; measured here on
+the released package with an invented project). A waiver with a reason, `# eess-exclude lending/one-desk: nothing here
+any more`, above a line the rule finds nothing on:
+
+- in a file where the rule has no finding: nothing is said, exit 0;
+- in a file where the rule has a finding on another line, the stale notice:
+
+  ```
+  [eess] Exclusion comment for 'lending/one-desk' at lending/loans.py:5 suppressed nothing. It may be stale, or out of reach: …
+  ```
+
+So the reach is as said above, for a Python host too. The adopter's document tells its readers to delete the comment
+with the fix, and nothing checks that they did: the comment waits for the next finding on that line and waives it with
+a reason written for another.
+
 ## Reproduction
 
 Not yet a test. Through the built `eess-ts check`: one rule `demo/a` over `src/a.ts`, whose line 1 is
