@@ -1050,6 +1050,10 @@
         {
           "type": "object",
           "required": ["cwd", "plan"],
+          "oneOf": [
+            { "description": "A plan of facts, asked without its context.", "properties": { "context": { "const": false }, "plan": { "required": ["describe"] } } },
+            { "description": "A plan of steps, asked with it.", "required": ["context"], "properties": { "context": { "const": true }, "plan": { "required": ["steps"] } } }
+          ],
           "properties": {
             "dialect": { "const": "eess" },
             "op": { "const": "rule" },
@@ -1058,9 +1062,9 @@
             "plan": {
               "type": "object",
               "required": ["kind", "class", "hooks"],
-              "anyOf": [{ "required": ["describe"] }, { "required": ["steps"] }],
+              "oneOf": [{ "required": ["describe"] }, { "required": ["steps"] }],
               "properties": {
-                "steps": { "description": "A correspondence's steps after its head, as its chain writes them (plan 1075): `should`, `andShould`, `beComplete`, `preserveRelations`, and those every terminal has (`because`, `rule`, `excluding`, `expectEmpty`, `expectNonEmpty`, `expectAllExcluded`). They say what `reason`, `id`, `suggestion`, `docs`, `expectEmpty` and `checks` say in a plan without them, so a plan holds none of those beside them; a check's `fn` is its place among the checks; `describe`, where it is left out, is `TerminalBuilder.describeRule()`'s (the id, or `unnamed`).", "$ref": "#/$defs/plan-chain" },
+                "steps": { "description": "A correspondence's steps after its head, as its chain writes them (plan 1075): `should`, `andShould`, `beComplete`, `preserveRelations`, and those every terminal has (`because`, `rule`, `excluding`, `expectEmpty`, `expectNonEmpty`, `expectAllExcluded`). They say what `describe`, `reason`, `id`, `suggestion`, `docs`, `expectEmpty` and `checks` say in a plan without them, so a plan holds none of those beside them; a check's `fn` is its place among the checks, and the rule is described as `TerminalBuilder.describeRule()` does (by its id, or `unnamed`).", "$ref": "#/$defs/plan-chain" },
                 "kind": { "enum": ["rule", "collected", "correspondence"] },
                 "class": { "type": "string" },
                 "describe": { "type": "object", "required": ["rule"], "properties": { "rule": { "type": "string" }, "id": { "type": "string" } } },

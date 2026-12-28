@@ -40,7 +40,7 @@
 //! read those facts from. Its request ([`answer_read`]) holds a correspondence's steps after its
 //! head (`"steps"`, in the plan) and asks for the rule's context (`"context": true`), the two
 //! together: the kernel reads the steps once ([`written`]) for what the plan otherwise says as
-//! facts and for what the rule is filtered by, and answers as every dialect's engine answers a
+//! facts (its `describe` too) and for what the rule is filtered by, and answers as every dialect's engine answers a
 //! request with `context` ([`terminal_answer`]): the receipt before the filters and the rule the
 //! kernel's `terminal` filters it by, which the host hands on unread. Its `host` says whose words a
 //! finding of the kernel's own is said in.
@@ -1208,8 +1208,11 @@ pub fn judge_read(plan: &Value, host: &mut HostText<'_>) -> Value {
     judge_in(plan, &TYPESCRIPT, host)
 }
 
-/// The members of a plan that its `steps` say, which a plan with steps therefore has none of.
-const SAID_BY_STEPS: [&str; 6] = [
+/// The members of a plan that its `steps` say, which a plan with steps therefore has none of: its
+/// sentence and id (`describe`) among them, for the kernel's own findings are named by those and the
+/// context by the steps'.
+const SAID_BY_STEPS: [&str; 7] = [
+    "describe",
     "reason",
     "id",
     "suggestion",
@@ -1355,14 +1358,12 @@ fn written(plan: &Value, context: bool) -> Result<Option<(Value, Filters)>, Stop
         read.expect_empty
             .map(|empty| ("expectEmpty".to_owned(), empty.into())),
     );
-    if !plan.contains_key("describe") {
-        // `TerminalBuilder.describeRule()`: `metadata.id ?? 'unnamed'`, and the id beside it.
-        let mut described = json!({ "rule": read.id.as_deref().unwrap_or("unnamed") });
-        if let Some(id) = &read.id {
-            described["id"] = json!(id);
-        }
-        plan.insert("describe".into(), described);
+    // `TerminalBuilder.describeRule()`: `metadata.id ?? 'unnamed'`, and the id beside it.
+    let mut described = json!({ "rule": read.id.as_deref().unwrap_or("unnamed") });
+    if let Some(id) = &read.id {
+        described["id"] = json!(id);
     }
+    plan.insert("describe".into(), described);
     let filters = Filters {
         exclusions: read.exclusions,
         expect_all_excluded: read.expect_all_excluded,

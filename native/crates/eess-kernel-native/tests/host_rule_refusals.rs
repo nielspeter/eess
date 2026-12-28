@@ -425,6 +425,9 @@ fn steps_and_the_context_they_are_answered_with_go_together() {
         ("docs", json!("https://d")),
         ("expectEmpty", json!(true)),
         ("checks", json!([])),
+        // Its sentence and its id among them: the kernel's own findings are named by these, and the
+        // context by the steps', so two that differ would be one rule under two names.
+        ("describe", json!({ "rule": "x", "id": "x" })),
     ] {
         let twice = asked(complete(), json!({ format!("plan.{fact}"): value }));
         not_answered(&twice, &format!("says `{fact}` beside the `steps`"));

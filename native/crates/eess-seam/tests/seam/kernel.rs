@@ -1049,6 +1049,27 @@ fn a_kernel_rule_asked_with_its_context_answers_the_rule_its_steps_say() {
         &mut corr,
     );
     assert_eq!(empty["rule"]["describe"], "unnamed", "{empty}");
+    // The schema says the two go together: steps asked without their context, the context of a plan
+    // of facts, and a plan of steps that describes itself as well are no request of it.
+    let mut alone = asked((json!([]), json!([])), json!([]));
+    alone.as_object_mut().unwrap().remove("context");
+    let mut of_facts = asked((json!([]), json!([])), json!([]));
+    of_facts["plan"].as_object_mut().unwrap().remove("steps");
+    of_facts["plan"]["describe"] = json!({ "rule": "c/x" });
+    let mut twice = asked((json!([]), json!([])), json!([]));
+    twice["plan"]["describe"] = json!({ "rule": "c/x" });
+    for (body, why) in [
+        (alone, "asked without its context"),
+        (of_facts, "holds no `steps`"),
+        (twice, "says `describe` beside the `steps`"),
+    ] {
+        let r = request("eess", "rule", Some(&dir), body);
+        assert!(schema.check("request", &r).is_err(), "in the schema: {r}");
+        let answer: Value = serde_json::from_str(&engine.judge(&r.to_string())).unwrap();
+        let line: Value = serde_json::from_str(answer["stdout"].as_str().unwrap()).unwrap();
+        assert_eq!(line["judged"], false, "{line}");
+        assert!(line["reason"].as_str().unwrap().contains(why), "{line}");
+    }
     let said = empty["receipt"]["violations"][0]["message"]
         .as_str()
         .unwrap();
