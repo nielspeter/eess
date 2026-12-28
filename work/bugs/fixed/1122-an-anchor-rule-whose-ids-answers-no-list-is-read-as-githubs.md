@@ -141,8 +141,10 @@ pass; a field's `value`, a `normalize` and a key take what they are given as a v
       arms put back), each a row that wants a refusal; the rows that say what stays were green. Green on the fix.
 - [x] The engine's own tests (`native/crates/eess-md-native/src/host/tests_answers_of_another_kind.rs`) and the seam's
       (`native/crates/eess-seam/tests/seam/answers_of_another_kind.rs`), in TypeScript's words and in Python's.
-- [x] Each refusal broken in place once (the stand-in for good again): `ids`, 3 of the engine's tests red; `split`, 1.
+- [x] Each refusal broken in place once (the stand-in for good again): of the engine's 6 tests, 3 red for `ids` and 1 for
+      `split`; of the seam's 2, both.
 - [x] `aliases` measured against stock: no pass, left as it is. `split` measured: the same false pass, mended here.
-- [x] The recorded cases of eess-md and the seam do not move.
+- [x] The recorded cases of eess-md and the seam do not move, in the engine's replays with stock and in both hosts'; no
+      recorded case is declined by the new refusals.
 
 Deferred: none
