@@ -90,3 +90,47 @@ def test_the_command_is_eess_s() -> None:
     assert script.value == "eess._cli:main" and script.dist is not None and script.dist.name == "eess"
     ran = subprocess.run([str(pathlib.Path(sys.executable).parent / "eess"), "--version"], capture_output=True, text=True)
     assert ran.returncode == 0 and ran.stdout.startswith(f"eess {importlib.metadata.version('eess')}, eess-binding "), ran.stdout
+
+
+@pytest.mark.parametrize("args", [
+    ["--help"], ["-h"], ["check", "--help"], ["check", "-h"], ["baseline", "--help"], ["baseline", "-h"],
+    ["check", "rules.py", "--help"], ["check", "--baseline", "b.json", "-h", "rules.py"], ["baseline", "--output", "--help"],
+    ["nothing", "--help"],
+])
+def test_help_is_printed_wherever_it_is_asked_and_is_no_error(args: list[str], capsys: pytest.CaptureFixture[str]) -> None:
+    """Bug 1089: `--help` and `-h` after a command were refused as unknown options, by a message that says to use `--help`. They
+    are read wherever they stand, as `eess-ts` reads them, before anything else is asked of the line: no rule file is loaded."""
+    assert _cli.main(args) == 0
+    said = capsys.readouterr()
+    assert said.err == "" and said.out.startswith("Usage: eess "), said
+    command = args[0] if args[0] in _cli.OPTIONS else None
+    assert said.out == (_cli.USAGE if command is None else _cli.usage(command)) + "\n", said.out
+
+
+def test_help_of_a_command_is_printed_by_the_command_itself(tmp_path: pathlib.Path) -> None:
+    for command in _cli.OPTIONS:
+        ran = subprocess.run([sys.executable, "-m", "eess", command, "--help"], cwd=tmp_path, capture_output=True, text=True)
+        assert ran.returncode == 0 and ran.stderr == "" and ran.stdout == _cli.usage(command) + "\n", ran.stdout + ran.stderr
+
+
+def test_the_usage_says_every_option_the_parser_takes_and_no_other() -> None:
+    """The usage is true to the parser: each option a command reads (`OPTIONS`) has its line in that command's help and in the
+    whole usage, and stands in the command's first line; a line names no option the command does not read. An option added to
+    the parser without its line fails here."""
+    every = {option for options in _cli.OPTIONS.values() for option in options}
+    for command, options in _cli.OPTIONS.items():
+        own = _cli.usage(command)
+        lines = own.splitlines()
+        assert lines[0].startswith(f"Usage: eess {command} "), own
+        for option in options:
+            assert f"[{option} " in lines[0], (command, option, lines[0])
+            assert sum(line.startswith(f"  {option} ") for line in lines) == 1, (command, option, own)
+            assert sum(line.startswith(f"  {option} ") for line in _cli.USAGE.splitlines()) == 1, (command, option)
+        for option in every - set(options):
+            assert not any(line.startswith(f"  {option} ") for line in lines) and option not in lines[0], (command, option, own)
+        assert "  -h, --help" in own, own
+        # Each command is in the whole usage by its first line.
+        assert lines[0].removeprefix("Usage: ") in _cli.USAGE, lines[0]
+    assert "|".join(_cli.FORMATS) in _cli.usage("check")
+    # A refusal that says to use `--help` is answered by it.
+    assert _cli.main(["check", "--nothing"]) == 1 and _cli.main(["check", "--help"]) == 0
