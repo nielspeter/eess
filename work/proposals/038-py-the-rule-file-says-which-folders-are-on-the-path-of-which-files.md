@@ -67,10 +67,8 @@ rule, about one script that is no longer used, was dropped.
 What is already so, seen in the same session: a script in a folder named in `script_dirs` is judged with its own folder
 first. With `script_dirs=["trials/first", "trials/second"]`, each holding a `scale.py` and a `run.py` that imports it,
 a call in `trials/second/run.py` was found as a call of `trials/second/scale.py`'s function. So "each script folder is
-the path of its own files" holds for the scripts themselves. The other half was not looked into: the same run judged a
-test file's `import scale` as that folder's module too, where pytest would find none, and said of the rule's target
-that it names nothing by the first folder's module. Those two readings are recorded here as seen, on one invented
-project, and are no finding of this proposal.
+the path of its own files" holds for the scripts themselves. What the same run said of a test file and of the rule's target is
+[bug 1086](../bugs/1086-two-script-folders-with-a-module-of-one-name-a-target-names-nothing-and-its-call-is-found.md), recorded as seen.
 
 **Ask 3.** A test that appends `trials` to `sys.path` and imports `tidy` from it:
 
