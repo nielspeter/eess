@@ -129,44 +129,51 @@ have left picomatch's language, which the engine ports line for line.
 
 **The rule.** A glob is misread where, with a level of it read as the text it is and every other level as the glob
 it is, it names a path that exists, and the glob as written does not match that path. A level can be read as text
-only where it does not match its own text (so `[slug]`, `@slot` and every ordinary level are never asked) and holds
-no `\`. What exists is asked of the project's files first, then of the disk under the repository root, through the
-walk the dead-glob finding already reads.
+only where it does not match its own text (so `[slug]`, `@slot`, every ordinary level and every escaped one are never
+asked). What exists is asked of the project's files first, then of the disk under the repository root, through the
+walk the dead-glob finding already reads. A path has the names the engine reads the glob by: from the folder of any
+project of a workspace, and from the repository's root for a `**/` glob.
 
 - **In an import condition** (`notImportFrom`, `notImportFromWithOptions`, `onlyHaveTypeImportsFrom`,
   `onlyImportFrom` and its options form, `dependOn`, `onlyBeImportedVia`): one finding of the rule itself for each
   such glob, before anything is judged, unsuppressable. It says what was written, how it is read, the folder that is
-  there, and what to write. Each way of writing it that is offered was matched against the path first: for
-  `{a,b}` the class form does not match, and only the `\` form is given.
-- **`onlyImportFrom`** was red already, with "does not match any of […]" and no word of why. It now gives this
-  finding in place of those.
+  there, what to write, and what to write where the pattern is meant. Each way of writing the name that is offered
+  was matched against the path first: for `{a,b}` the class form does not match, and only the `\` form is given.
+- **In an import predicate** (`importFrom`, `notImportFrom`, under a `not`, `and` or `or` too): the same finding.
+  `that().importFrom('src/app/(staff)/**').should().satisfy(notExist())` passed on 1.0.7 while three modules imported
+  the folder, and `that().notImportFrom(…)` selected them.
+- **A negated glob** is asked by the pattern behind its `!`: `onlyImportFrom('!src/app/(staff)/**')`, "anything but
+  that folder", left nothing out and passed on 1.0.7. **A name escaped in part** (`(staff\\)`) is read by the name.
+- **`onlyImportFrom`** was red already for a glob with no `!`, with "does not match any of […]" and no word of why. It
+  now gives this finding in place of those.
 - **In a selector** the dead-glob finding carries the same sentence where it said to "match that level with `*`"
   ([bug 1119](../1119-the-dead-glob-findings-remedy-for-a-parenthesis-leaves-a-folders-own-files-out.md)). And a
-  rule of absence, `resideInFolder('src/app/(staff)/**').should().satisfy(notExist())`, which passed while the
-  folder held modules, is now the dead-glob finding too: met while building, and the same property.
+  rule of absence, `resideInFolder('src/app/(staff)/**').should().satisfy(notExist())`, passed on 1.0.7 ("examined 0,
+  found 0") while the folder held two modules, which the escaped form finds. It is now the dead-glob finding too, by
+  the same question asked of the same function; the finding is the one such a rule already gets where the disk
+  contradicts it.
 - **Where the walk of the disk gave up** and the project's own paths do not settle it, the rule is neither passed
   nor blamed by guess: it is the disk walk's own finding
   ([ADR-016](../../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md)). A glob with no level
-  that can be misread, which is every glob written with `\`, is never asked of the disk.
+  that can be misread, which is every escaped one, is never asked of the disk.
 - A folder that is not there is left alone: a rule of absence over code that is gone still passes
   ([ADR-018](../../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md) clause 3).
 
-**Not covered, and why.** A negated glob (`'!src/app/(staff)/**'`) names what is left out, and is not asked. The
-predicates `importFrom` and `notImportFrom` in a selector are not asked either: a misread `importFrom` selects
-nothing, which is already a finding, without these words. A condition that is `resideInFolder` fails the safe way.
-Rules over slices and layers were not looked at.
+**Not covered.** A glob over an import's alias (`'@/app/(staff)/**'`) and a level that is a pattern over such names
+(`'{(staff),(admin)}'`) still pass, and are
+[bug 1131](../1131-an-import-glob-written-with-an-alias-still-passes-over-a-folder-whose-name-it-misreads.md). A
+condition that is `resideInFolder` fails the safe way. Rules over slices and layers were not looked at.
 
-No recorded case moved and no decided answer was written: the engine's 29 test targets, its replays against stock
-8595143 among them, are green with the fix.
+No recorded case moved and no decided answer was written: @@REPLAY@@
 
 ## Verification
 
-- [x] Red test written first, through `rule.violations()`: `packages/ts/tests/core/a-glob-that-misreads-a-folders-name.test.ts`; 11 of its first 16 cases red on the engine at the branch's base, all 17 green with the fix.
-- [x] The same for `notImportFromWithOptions`, `onlyHaveTypeImportsFrom`, `onlyImportFrom`, `dependOn` and `onlyBeImportedVia`: the engine's `a_condition_s_glob_that_misreads_a_folder_s_name_fails_the_rule`, each condition.
+- [x] Red test written first, through `rule.violations()`: `packages/ts/tests/core/a-glob-that-misreads-a-folders-name.test.ts`; @@RED@@
+- [x] The same for `notImportFromWithOptions`, `onlyHaveTypeImportsFrom`, `onlyImportFrom`, `dependOn` and `onlyBeImportedVia`: the engine's `a_condition_s_glob_that_misreads_a_folder_s_name_fails_the_rule`, each condition; the predicates: `a_predicate_s_glob_that_misreads_a_folder_s_name_fails_the_rule`.
 - [x] A rule of absence over a folder that is not there, with no such literal name on the disk, still passes; a group that is meant as one is left alone.
 - [x] Each escaped form the finding gives finds the import, in the same tests.
 - [x] A walk of the disk that gave up is the walk's finding, never a pass and never this finding: `a_folder_on_disk_alone_is_asked_of_the_walk_and_a_walk_that_gave_up_is_said`.
-- [x] The branches that decide are held by tests: the engine of eess-ts has no sabotage matrix, so each of ten branches was broken in place and the engine's tests run; ten of ten red.
+- [x] The branches that decide are held by tests: the engine of eess-ts has no sabotage matrix, so @@ROWS@@
 - [x] The reproduction above, run on a build of the branch, fails `notImportFrom`, `notImportFromWithOptions` and `onlyHaveTypeImportsFrom` with the finding, and `eess-ts check` over one such rule exits 1.
 
 Deferred: none
