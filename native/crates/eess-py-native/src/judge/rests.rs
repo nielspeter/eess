@@ -83,12 +83,18 @@ pub(super) fn roots(project: &Project, runs: &[&[Root]]) -> Note {
             added.push(root);
         }
     }
-    let each = |roots: &[&Root]| {
-        let each = roots.iter().map(|root| {
-            let shown = project::root_shown(project, root);
-            format!("`{shown}` ({})", root.reason)
-        });
-        listed(&each.collect::<Vec<_>>(), ", ")
+    // A note is read beside every run: it names eight of what every run has and three of what the runs add, which are alike,
+    // each with its reason in short. The finding that turns on a root says its reason whole.
+    let said = |root: &&Root| {
+        let shown = project::root_shown(project, root);
+        format!("`{shown}` ({})", in_short(&root.reason))
+    };
+    let each = |roots: &[&Root]| listed(&roots.iter().map(said).collect::<Vec<_>>(), ", ");
+    let first_of = |roots: &[&Root]| {
+        let more = roots.len().saturating_sub(OTHERS);
+        let mut first: Vec<String> = roots.iter().take(OTHERS).map(said).collect();
+        first.extend((more > 0).then(|| format!("and {more} more")));
+        first.join(", ")
     };
     let folders = |count: usize| if count == 1 { "folder" } else { "folders" };
     let own = match shared.len() {
@@ -109,13 +115,21 @@ pub(super) fn roots(project: &Project, runs: &[&[Root]]) -> Note {
         count => format!(
             "; each run of pytest adds its own for the files it collects, {count} {}: {}",
             folders(count),
-            each(&added)
+            first_of(&added)
         ),
     };
     Note {
         project: Some(named(&normal(&project.root_path))),
         ..Note::says(format!("{own}{added}"))
     }
+}
+
+/// A root's reason as a note says it: the host writes what it is, then `: ` and how that is so, and a note says the first. A
+/// `: ` in a name the reason quotes, between backticks, parts nothing.
+fn in_short(reason: &str) -> &str {
+    let mut places = reason.match_indices(": ").map(|(at, _)| at);
+    let outside = |at: &usize| reason[..*at].matches('`').count().is_multiple_of(2);
+    places.find(outside).map_or(reason, |at| &reason[..at])
 }
 
 /// How a module is held: by none of the runs, by one, or it is not known. What the environment's own finders might serve, though

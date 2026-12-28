@@ -1614,11 +1614,11 @@ fn a_run_says_its_roots_and_why_each_is_one() {
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(
         one_run,
-        "the project's modules are imported from 3 folders (its roots): `.` (the project folder: nothing installs it), `jobs` (pytest's prepend rule: the first folder up from `jobs/load_test.py`), `tests` (pytest's prepend rule: the first folder up from `tests/test_titles.py`)"
+        "the project's modules are imported from 3 folders (its roots): `.` (the project folder), `jobs` (pytest's prepend rule), `tests` (pytest's prepend rule)"
     );
     assert_eq!(
         three_runs,
-        "the project's modules are imported from 1 folder (its roots): `.` (the project folder: nothing installs it); each run of pytest adds its own for the files it collects, 2 folders: `tests` (its tests), `jobs` (its tests)"
+        "the project's modules are imported from 1 folder (its roots): `.` (the project folder); each run of pytest adds its own for the files it collects, 2 folders: `tests` (its tests), `jobs` (its tests)"
     );
     assert_eq!(
         none,
@@ -1657,8 +1657,11 @@ fn an_import_that_turns_on_the_roots_names_them_and_what_makes_one_no_root() {
     let to_do = "Give the modules names of their own, or for `jobs` to be no root, say what pytest collects in `testpaths`, or rename `jobs/load_test.py`. ";
     assert!(derived[1].starts_with(to_do), "{derived:?}");
     assert_eq!(given[0], derived[0]);
-    let to_do = "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. ";
-    assert!(given[1].starts_with(to_do), "{given:?}");
+    // To judge one folder alone would judge another project: it is said no more.
+    assert!(
+        given[1].starts_with("Give the modules names of their own. "),
+        "{given:?}"
+    );
     assert_eq!(refused.unwrap_err(), "a root whose `remedy` is not a text");
 }
 
@@ -1693,5 +1696,60 @@ fn the_root_named_is_the_one_the_file_has_the_imports_name_under() {
     assert_eq!(
         found[0]["message"],
         "what `from pack.inner.k import one` imports is not known: it is `other/pack/inner/k.py` (which binds no `one`) or `pack/inner/k.py`, by which root comes first: `.` (the project's) or `other` (another)"
+    );
+}
+
+/// A note is read beside every run, so the roots are bounded as its neighbours are: eight of what every run has and three of
+/// what the runs add, the rest counted, each with its reason up to the first `: ` that no quoted name holds. A workspace of
+/// twenty members is one line a reader can take in (the review of #504).
+#[test]
+fn the_note_of_the_roots_is_bounded_and_says_each_reason_in_short() {
+    let members: Vec<String> = (10..30).map(|n| format!("m{n}")).collect();
+    let files: Vec<(String, &str)> = members
+        .iter()
+        .flat_map(|m| {
+            [
+                (format!("{m}/src/a{m}.py"), ""),
+                (format!("{m}/tests/test_{m}.py"), ""),
+            ]
+        })
+        .collect();
+    let files: Vec<(&str, &str)> = files
+        .iter()
+        .map(|(file, text)| (file.as_str(), *text))
+        .collect();
+    let dir = project("roots-bounded", &files);
+    let mut request = the_request(
+        &dir,
+        "modules",
+        json!({ "root": "." }),
+        should("beFreeOfCycles", json!([])),
+    );
+    let installed = |m: &String| json!({ "path": format!("{m}/src"), "reason": format!("`{m}/pyproject.toml`'s build backend, named `a: b`: it installs `src`") });
+    request["roots"] = json!(members.iter().map(installed).collect::<Vec<_>>());
+    request["runs"] = json!(members.iter().map(|m| json!({ "folder": m, "reason": "its own", "roots": [
+        { "path": format!("{m}/tests"), "reason": format!("pytest's prepend rule, for `{m}/tests/test_{m}.py`: the first folder up from it") },
+    ] })).collect::<Vec<_>>());
+    let answer = rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(answer.said["judged"], true, "{}", answer.said);
+    let notes = notes(&answer);
+    let said = notes
+        .iter()
+        .find(|note| note.starts_with("the project's modules"))
+        .unwrap();
+    let shared: Vec<String> = (10..18)
+        .map(|n| format!("`m{n}/src` (`m{n}/pyproject.toml`'s build backend, named `a: b`)"))
+        .collect();
+    let added: Vec<String> = (10..13)
+        .map(|n| format!("`m{n}/tests` (pytest's prepend rule, for `m{n}/tests/test_m{n}.py`)"))
+        .collect();
+    assert_eq!(
+        *said,
+        format!(
+            "the project's modules are imported from 20 folders (its roots): {}, and 12 more; each run of pytest adds its own for the files it collects, 20 folders: {}, and 17 more",
+            shared.join(", "),
+            added.join(", ")
+        )
     );
 }

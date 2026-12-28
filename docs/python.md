@@ -152,18 +152,18 @@ Architecture Violation [1 of 1]
 
   Rule: tests/no-database — modules that reside in 'tests/**' should not import modules named 'sqlite3'
 
-  what `from catalog import titles` imports is not known: it is `catalog/titles.py` or `jobs/catalog.py` (which binds no `titles`), by which root comes first: `.` (the project folder: nothing installs the project, so it runs from here (`python -m`)) or `jobs` (pytest's prepend rule, run from `.`: the first folder up from `jobs/load_test.py` without `__init__.py`)
+  what `from catalog import titles` imports is not known: it is `catalog/titles.py` or `jobs/catalog.py` (which binds no `titles`), by which root comes first: `.` (the project folder: nothing installs the project, so it runs from here (`python -m`)) or `jobs` (pytest's prepend rule, run from `.`, for `jobs/load_test.py`: the first folder up from it without `__init__.py`)
   tests/test_titles.py:2 — test_titles
 …
-  Fix: Give the modules names of their own, or for `jobs` to be no root, name the folders pytest collects from in `testpaths` (`[tool.pytest.ini_options]` in `pyproject.toml`), or give `jobs/load_test.py` a name pytest does not collect. No waiver applies to this.
+  Fix: Give the modules names of their own, or for `jobs` to be no root, where `jobs/load_test.py` is no test, name the folders pytest does collect from in `testpaths` (`[tool.pytest.ini_options]` in `pyproject.toml`), or give it a name pytest does not collect. No waiver applies to this.
 
 ✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (111ms)
 …
-  the project's modules are imported from 3 folders (its roots): `.` (the project folder: nothing installs the project, so it runs from here (`python -m`)), `jobs` (pytest's prepend rule, run from `.`: the first folder up from `jobs/load_test.py` without `__init__.py`), `tests` (pytest's prepend rule, run from `.`: the first folder up from `tests/test_titles.py` without `__init__.py`)
+  the project's modules are imported from 3 folders (its roots): `.` (the project folder), `jobs` (pytest's prepend rule, run from `.`, for `jobs/load_test.py`), `tests` (pytest's prepend rule, run from `.`, for `tests/test_titles.py`)
 …
 ```
 
-A bare `pytest` would collect `jobs/load_test.py`, and to import it puts `jobs` first on the path, where `catalog` is the script. The finding names the two roots and what makes `jobs` none. No option of a rule file takes a root away: say in the project's own configuration what pytest collects, and pytest and eess-py both read it.
+A bare `pytest` would collect `jobs/load_test.py`, and to import it puts `jobs` first on the path, where `catalog` is the script. The finding names the two roots and what makes `jobs` none, where its file is no test. No option of a rule file takes a root away: say in the project's own configuration what pytest collects, and pytest and eess-py both read it.
 
 ```toml
 # pyproject.toml
@@ -178,11 +178,11 @@ eess check rules.py
 ```
 ✓ eess — 1 rule across 1 file · 0 failing (93ms)
 …
-  the project's modules are imported from 2 folders (its roots): `.` (the project folder: nothing installs the project, so it runs from here (`python -m`)), `tests` (pytest's prepend rule, run from `.`: the first folder up from `tests/test_titles.py` without `__init__.py`)
+  the project's modules are imported from 2 folders (its roots): `.` (the project folder), `tests` (pytest's prepend rule, run from `.`, for `tests/test_titles.py`)
 …
 ```
 
-A folder that `script_dirs` names is taken out there, and one on pytest's `pythonpath` in that line of its configuration; the finding says which. What installing the project gives is its layout, and there the remedy is a name of its own for one of the two modules.
+A folder that `script_dirs` names is taken out there, and one on pytest's `pythonpath` in that line of its configuration; the finding says which, and says both where a folder is a root for two reasons. It says nothing of the kind where doing it would stop pytest from collecting your tests: of a folder that `testpaths` names, or one that a `conftest.py` puts on the path. There, and for what installing the project gives, the remedy is a name of its own for one of the two modules.
 
 ## Declaring a package missing
 

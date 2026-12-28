@@ -16,7 +16,9 @@ import pytest
 
 from eess_py import _roots
 
-PREPEND = "pytest's prepend rule, run from `.`: the first folder up from `{}` without `__init__.py`"
+PREPEND = "pytest's prepend rule, run from `.`, for `{}`: the first folder up from it without `__init__.py`"
+#: What a run's note says of such a root: its reason up to the first `: `.
+SHORT = "pytest's prepend rule, run from `.`, for `{}`"
 NOTHING_INSTALLS = "the project folder: nothing installs the project, so it runs from here (`python -m`)"
 RULES = '''
     from eess_py import calls, modules, modules_named, project
@@ -74,9 +76,10 @@ def fix_of(report: str) -> str:
 def test_a_run_names_the_root_a_bare_pytest_gives_and_why(library_project: pathlib.Path) -> None:
     ran = check(library_project)
     assert ran.returncode == 1, ran.stderr
-    jobs, tests = PREPEND.format("jobs/load_test.py"), PREPEND.format("tests/test_titles.py")
+    jobs = PREPEND.format("jobs/load_test.py")
     assert roots_said(ran.stderr) == (
-        f"  the project's modules are imported from 3 folders (its roots): `.` ({NOTHING_INSTALLS}), `jobs` ({jobs}), `tests` ({tests})"
+        "  the project's modules are imported from 3 folders (its roots): `.` (the project folder), "
+        f"`jobs` ({SHORT.format('jobs/load_test.py')}), `tests` ({SHORT.format('tests/test_titles.py')})"
     )
     # The finding that turns on which of them comes first names the two it is about, each with why it is a root.
     message = (
@@ -84,11 +87,12 @@ def test_a_run_names_the_root_a_bare_pytest_gives_and_why(library_project: pathl
         f"`titles`), by which root comes first: `.` ({NOTHING_INSTALLS}) or `jobs` ({jobs})"
     )
     assert message in ran.stderr.splitlines(), ran.stderr
-    # What it says to do is what makes `jobs` no root; nothing of a rule file leaves a root out, and it names no such thing.
+    # What it says to do is what makes `jobs` no root, where its file is no test; nothing of a rule file leaves a root out, and
+    # it names no such thing.
     assert fix_of(ran.stderr) == (
-        "  Fix: Give the modules names of their own, or for `jobs` to be no root, name the folders pytest collects from in `testpaths` "
-        "(`[tool.pytest.ini_options]` in `pyproject.toml`), or give `jobs/load_test.py` a name pytest does not collect. "
-        "No waiver applies to this."
+        "  Fix: Give the modules names of their own, or for `jobs` to be no root, where `jobs/load_test.py` is no test, name the "
+        "folders pytest does collect from in `testpaths` (`[tool.pytest.ini_options]` in `pyproject.toml`), or give it a name "
+        "pytest does not collect. No waiver applies to this."
     )
     assert "out of the roots" not in ran.stderr and "project(root=" not in ran.stderr, ran.stderr
 
@@ -100,7 +104,7 @@ def test_a_report_for_a_program_holds_the_roots_too(library_project: pathlib.Pat
     assert said == {"text": roots_said(check(library_project).stderr).strip(), "warns": False}
     [finding] = [found for found in document["violations"] if found["ruleId"] == "tests/no-database"]
     assert f"`jobs` ({PREPEND.format('jobs/load_test.py')})" in finding["message"], finding
-    assert "for `jobs` to be no root, name the folders pytest collects from in `testpaths`" in finding["suggestion"], finding
+    assert "for `jobs` to be no root, where `jobs/load_test.py` is no test, name the folders pytest does collect from in `testpaths`" in finding["suggestion"], finding
 
 
 def test_a_green_says_its_roots_as_a_red_does(library_project: pathlib.Path) -> None:
@@ -138,7 +142,7 @@ def test_a_configuration_pytest_has_is_the_one_named(library_project: pathlib.Pa
     """Where pytest reads a configuration, `testpaths` is said of that file: one written elsewhere would not be read."""
     (library_project / "pytest.ini").write_text("[pytest]\naddopts = -q\n", encoding="utf-8")
     ran = check(library_project)
-    assert "name the folders pytest collects from in `testpaths` (`pytest.ini`), or give" in fix_of(ran.stderr), ran.stderr
+    assert "name the folders pytest does collect from in `testpaths` (`pytest.ini`), or give" in fix_of(ran.stderr), ran.stderr
     (library_project / "pytest.ini").write_text("[pytest]\naddopts = -q\ntestpaths = tests\n", encoding="utf-8")
     assert check(library_project).returncode == 0
 
@@ -147,8 +151,9 @@ def test_several_files_that_make_a_folder_a_root_are_counted(library_project: pa
     """Giving one of them another name would leave the folder a root: all of them are what makes it one."""
     (library_project / "jobs/test_more.py").write_text("", encoding="utf-8")
     ran = check(library_project)
-    files = "give the 2 files pytest collects for it (`jobs/load_test.py` and 1 more) names it does not collect"
-    assert fix_of(ran.stderr).endswith(f", or {files}. No waiver applies to this."), ran.stderr
+    files = "where the 2 files pytest would collect for it (`jobs/load_test.py` and 1 more) are no tests, name the folders"
+    assert f"for `jobs` to be no root, {files} " in fix_of(ran.stderr), ran.stderr
+    assert fix_of(ran.stderr).endswith(", or give them names pytest does not collect. No waiver applies to this."), ran.stderr
     (library_project / "jobs/load_test.py").rename(library_project / "jobs/load.py")
     assert check(library_project).returncode == 1
     (library_project / "jobs/test_more.py").rename(library_project / "jobs/more.py")
@@ -162,9 +167,10 @@ def test_a_folder_the_caller_named_is_taken_out_where_it_was_named(library_proje
     rules.write_text(rules.read_text(encoding="utf-8").replace('project(".")', 'project(".", script_dirs=["jobs"])'), encoding="utf-8")
     ran = check(library_project)
     assert ran.returncode == 1, ran.stderr
-    assert "`jobs` (given: a folder scripts are run from (`script_dirs`))" in roots_said(ran.stderr), ran.stderr
+    assert "`jobs` (named in `script_dirs`)" in roots_said(ran.stderr), ran.stderr
     assert fix_of(ran.stderr) == (
-        "  Fix: Give the modules names of their own, or for `jobs` to be no root, take it out of `script_dirs`. No waiver applies to this."
+        "  Fix: Give the modules names of their own, or for `jobs` to be no root, take it out of `script_dirs`, where no script is run "
+        "from it. No waiver applies to this."
     )
     rules.write_text(rules.read_text(encoding="utf-8").replace(', script_dirs=["jobs"]', ""), encoding="utf-8")
     assert check(library_project).returncode == 0
@@ -177,8 +183,8 @@ def test_a_folder_on_pytests_pythonpath_is_taken_out_there(library_project: path
     assert ran.returncode == 1, ran.stderr
     assert "`jobs` (pytest's `pythonpath` in `pytest.ini`)" in roots_said(ran.stderr), ran.stderr
     assert fix_of(ran.stderr) == (
-        "  Fix: Give the modules names of their own, or for `jobs` to be no root, take it out of `pythonpath` in `pytest.ini`. "
-        "No waiver applies to this."
+        "  Fix: Give the modules names of their own, or for `jobs` to be no root, take it out of `pythonpath` in `pytest.ini`, where "
+        "no test imports from it. No waiver applies to this."
     )
     ini.write_text("[pytest]\ntestpaths = tests\n", encoding="utf-8")
     assert check(library_project).returncode == 0
@@ -204,7 +210,77 @@ def test_no_remedy_is_said_of_what_installing_the_project_gives_nor_of_testpaths
     assert [(root.path, root.remedy) for root in derived.shared] == [("one/src", None), ("two/src", None)]
     added = {root.path: root.remedy for run in derived.runs for root in run.roots}
     assert added == {
-        "one/tests": "give `one/tests/test_one.py` a name pytest does not collect",
-        "two/tests": "give `two/tests/test_two.py` a name pytest does not collect",
+        "one/tests": "where `one/tests/test_one.py` is no test, give it a name pytest does not collect",
+        "two/tests": "where `two/tests/test_two.py` is no test, give it a name pytest does not collect",
     }
     assert all("remedy" not in root.request() for root in derived.shared)
+
+
+def test_a_folder_that_is_a_root_twice_says_what_undoes_each(library_project: pathlib.Path) -> None:
+    """`jobs` is named in `script_dirs`, and pytest would collect a file in it too: taken out of `script_dirs` alone it is
+    still a root, so the finding says both, and only both done clear it (the review of #504)."""
+    rules = library_project / "rules.py"
+    rules.write_text(rules.read_text(encoding="utf-8").replace('project(".")', 'project(".", script_dirs=["jobs"])'), encoding="utf-8")
+    ran = check(library_project)
+    assert ran.returncode == 1, ran.stderr
+    reasons = f"`jobs` (named in `script_dirs`: a folder scripts are run from, and {PREPEND.format('jobs/load_test.py')})"
+    assert reasons in ran.stderr, ran.stderr
+    assert fix_of(ran.stderr) == (
+        "  Fix: Give the modules names of their own, or for `jobs` to be no root, take it out of `script_dirs`, where no script is run "
+        "from it, and also where `jobs/load_test.py` is no test, name the folders pytest does collect from in `testpaths` "
+        "(`[tool.pytest.ini_options]` in `pyproject.toml`), or give it a name pytest does not collect. No waiver applies to this."
+    )
+    rules.write_text(rules.read_text(encoding="utf-8").replace(', script_dirs=["jobs"]', ""), encoding="utf-8")
+    assert check(library_project).returncode == 1
+    renames_the_file(library_project)
+    assert check(library_project).returncode == 0
+
+
+def shop(folder: pathlib.Path, files: dict[str, str]) -> pathlib.Path:
+    """A project in a `src` layout that hatchling installs, with `files` beside it."""
+    manifest = '[project]\nname = "shop"\nversion = "0"\n[build-system]\nrequires = ["hatchling"]\nbuild-backend = "hatchling.build"\n'
+    for name, text in {"pyproject.toml": manifest, "src/shop/__init__.py": "", **files}.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(text, encoding="utf-8")
+    return folder
+
+
+def test_nothing_is_said_to_do_that_would_silence_the_tests(tmp_path: pathlib.Path) -> None:
+    """A usual project (the review of #504): a `src` layout, a `conftest.py` in the project folder, `tests` with a `conftest.py`
+    and two tests, and `testpaths` already naming `tests`. Nothing eess-py could say makes `.` or `tests` no root without
+    stopping pytest from collecting what the project says it collects: no `testpaths` (it is set, and a `conftest.py` above
+    where collecting starts is loaded anyway), no other name for a `conftest.py`, none for the tests. So the finding of an
+    import that turns on `tests` says the two roots and to give the modules names of their own, and no more."""
+    project = shop(tmp_path, {
+        "conftest.py": "",
+        "tests/conftest.py": "",
+        "tests/test_one.py": "from helpers import make\n",
+        "tests/test_two.py": "def test_two():\n    assert len(\"x\") == 1\n",
+        "tests/helpers.py": "def make():\n    return 1\n",
+        "src/helpers/__init__.py": "",
+        "rules.py": textwrap.dedent(RULES),
+    })
+    with (project / "pyproject.toml").open("a", encoding="utf-8") as manifest:
+        manifest.write('[tool.pytest.ini_options]\ntestpaths = ["tests"]\n')
+    derived = _roots.roots(project)
+    assert [(root.path, root.remedy) for root in derived.together()] == [("src", None), (".", None), ("tests", None)]
+    ran = check(project)
+    assert ran.returncode == 1, ran.stderr
+    assert "by which root comes first: `src` (" in ran.stderr and "or `tests` (pytest's prepend rule, run from `.`, for `tests/conftest.py`: " in ran.stderr, ran.stderr
+    assert fix_of(ran.stderr) == "  Fix: Give the modules names of their own. No waiver applies to this."
+    assert "collect" not in fix_of(ran.stderr) and "testpaths" not in fix_of(ran.stderr)
+    # And that one thing, done, clears it.
+    (project / "tests/helpers.py").rename(project / "tests/making.py")
+    (project / "tests/test_one.py").write_text("from making import make\n", encoding="utf-8")
+    assert check(project).returncode == 0
+
+
+def test_a_conftest_is_never_said_to_be_given_another_name(tmp_path: pathlib.Path) -> None:
+    """A `src` layout with a `conftest.py` in the project folder and nothing else of pytest's: the folder is a root by it, and
+    nothing is said to undo that, with `testpaths` unset too. A test file beside a `conftest.py` is a test: nothing either."""
+    project = shop(tmp_path, {"conftest.py": ""})
+    assert [(root.path, root.remedy) for root in _roots.roots(project).together()] == [("src", None), (".", None)]
+    (project / "checks").mkdir()
+    (project / "checks/conftest.py").write_text("", encoding="utf-8")
+    (project / "checks/test_it.py").write_text("", encoding="utf-8")
+    assert {root.path: root.remedy for root in _roots.roots(project).together()} == {"src": None, ".": None, "checks": None}

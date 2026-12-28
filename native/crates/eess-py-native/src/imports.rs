@@ -1073,13 +1073,12 @@ pub(crate) fn turns_on_the_roots(modules: &Modules<'_>, readings: &[Named]) -> S
             Some(format!("for `{shown}` to be no root, {remedy}"))
         })
         .collect();
-    let to_do = if remedies.is_empty() {
-        "judge the files of one root at a time: set project(root=…) to a folder that holds one"
-            .to_owned()
-    } else {
-        remedies.join(", or ")
-    };
-    format!("{which}{named}; give the modules names of their own, or {to_do}")
+    // Where the host says of neither root what makes it none, nothing does that would not stop something from being judged.
+    let or_else: String = remedies
+        .iter()
+        .map(|remedy| format!(", or {remedy}"))
+        .collect();
+    format!("{which}{named}; give the modules names of their own{or_else}")
 }
 
 /// A host's words as a cause holds them: what parts a cause into why and what to do parts nothing within them.
