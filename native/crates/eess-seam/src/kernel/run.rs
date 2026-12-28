@@ -128,6 +128,7 @@ fn command_of(
         rules: collected.rules,
         files: collected.files,
         failed_rules: collected.failed_rules,
+        rule_spans: &collected.rule_spans,
         elapsed_ms,
         says_held_back: loaded.is_some(),
     };

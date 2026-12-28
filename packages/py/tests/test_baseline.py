@@ -144,6 +144,38 @@ def test_a_baseline_goes_with_the_project_to_another_folder(app: pathlib.Path, t
     assert code == 0 and "3 held back by the baseline" in said, said
 
 
+THREE = '''from eess_py import calls, modules, modules_named, project, references
+
+p = project()
+RULES = [
+    references(p).that().reside_in("lending/**").and_().do_not_reside_in("lending/desk.py")
+    .should().not_read("os.environ", "os.getenv").rule(id="lending/one-desk"),
+    calls(p).that().reside_in("lending/**").should().not_call("print").rule(id="lending/no-print"),
+    modules(p).that().reside_in("lending/**").should().not_import(modules_named("sqlite3")).rule(id="lending/one-driver"),
+]
+'''
+
+
+def test_the_summary_counts_as_failing_only_a_rule_with_a_finding_left(tmp_path: pathlib.Path) -> None:
+    """Bug 1088: three rules, two with an old finding each. What the line reads for: nothing held back; some held back and none
+    new; some held back and one new, of the third rule, where it said "3 of 3 rules failing · 1 violation"."""
+    here = project(tmp_path, {
+        "lending/__init__.py": "",
+        "lending/desk.py": 'import os\n\nHOME = os.environ["HOME"]\n',
+        "lending/loans.py": 'import os\n\nBRANCH = os.getenv("BRANCH")\nprint(BRANCH)\n',
+        "lending/shelf.py": "SHELF = None\n",
+    }, THREE)
+    code, said = check(here)
+    assert code == 1 and "✗ eess — 3 rules across 1 file · 2 of 3 rules failing · 2 violations (" in said, said
+    assert written(here)[0] == 0
+    code, said = check(here, "--baseline", "base.json")
+    assert code == 0 and "✓ eess — 3 rules across 1 file · 0 failing · 2 held back by the baseline (" in said, said
+    (here / "lending" / "shelf.py").write_text("import sqlite3\n", encoding="utf-8")
+    code, said = check(here, "--baseline", "base.json")
+    assert code == 1 and "lending/one-driver" in said, said
+    assert "✗ eess — 3 rules across 1 file · 1 of 3 rules failing · 1 violation · 2 held back by the baseline (" in said, said
+
+
 def unheld(folder: pathlib.Path, marker: str | None = "pyproject.toml") -> pathlib.Path:
     """A project no repository holds (an unpacked archive, a copy made for a trial), its rules and its baseline kept in `tools/`."""
     rules = RULES.replace("project()", "project(str(pathlib.Path(__file__).resolve().parents[1]))").replace("from eess_py", "import pathlib\n\nfrom eess_py")

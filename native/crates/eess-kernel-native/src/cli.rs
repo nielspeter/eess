@@ -17,6 +17,7 @@ use crate::rule_file::Command;
 pub use crate::rule_file::attribute_to_rule_file;
 use crate::session::{Session, suppression_notice};
 use crate::violation::{MemberWriter, Thrown, Violation};
+use std::collections::HashSet;
 
 /// `finishPreset(receipt, { report: 'return' })`: the evidence gate, what a run that reports itself
 /// (ADR-008) does with a receipt before it filters (`checkAll`'s merged one).
@@ -42,6 +43,9 @@ pub struct Collected {
     pub rules: usize,
     /// The rules that failed, a rule file that failed to load or contributed none counted as one.
     pub failed_rules: usize,
+    /// Where in `violations` each rule's own findings lie, of each rule that has any: what a
+    /// filter may take whole ([`Summary::rule_spans`]).
+    pub rule_spans: Vec<std::ops::Range<usize>>,
 }
 
 /// A `check` run's loop over the rule files as it found them (`runCheckInner`): each builder's
@@ -57,6 +61,7 @@ pub fn collect(session: &mut Session, tool: &str, files: Vec<(String, RuleFile)>
         files: 0,
         rule_count: 0,
         failed_rules: 0,
+        rule_spans: Vec::new(),
     };
     for (file, found) in files {
         check.found(session, &file, found);
@@ -66,6 +71,7 @@ pub fn collect(session: &mut Session, tool: &str, files: Vec<(String, RuleFile)>
         files: check.files,
         rules: check.rule_count,
         failed_rules: check.failed_rules,
+        rule_spans: check.rule_spans,
     }
 }
 
@@ -112,6 +118,7 @@ pub struct Check {
     files: usize,
     rule_count: usize,
     failed_rules: usize,
+    rule_spans: Vec<std::ops::Range<usize>>,
 }
 
 impl Check {
@@ -139,6 +146,7 @@ impl Check {
             files: 0,
             rule_count: 0,
             failed_rules: 0,
+            rule_spans: Vec::new(),
         })
     }
 
@@ -179,6 +187,8 @@ impl Check {
             };
             if !found.is_empty() {
                 self.failed_rules += 1;
+                let at = self.collected.len();
+                self.rule_spans.push(at..at + found.len());
             }
             self.collected.extend(found);
         }
@@ -207,6 +217,7 @@ impl Check {
             rules: self.rule_count,
             files: self.files,
             failed_rules: self.failed_rules,
+            rule_spans: &self.rule_spans,
             elapsed_ms,
             says_held_back: false,
         });
@@ -248,6 +259,10 @@ pub struct Summary<'a> {
     pub rules: usize,
     pub files: usize,
     pub failed_rules: usize,
+    /// Where in the run's findings each failed rule's own lie ([`Collected::rule_spans`]): a rule
+    /// whose every finding the run's filters took is not failing, and is not counted as one (bug
+    /// 1088). With none given the count is `failed_rules` as it stands.
+    pub rule_spans: &'a [std::ops::Range<usize>],
     pub elapsed_ms: u128,
     /// Whether the line says how many findings the run's baseline held back (plan 1063): `eess
     /// check`'s does, of a run that was given one; eess-ts's line is stock's and says none.
@@ -287,7 +302,24 @@ pub fn finish_run(
     ending: &Ending,
     writer: Option<&dyn MemberWriter>,
 ) -> Finished {
+    // Each failed rule's findings as they can be told from another's once the filters have run,
+    // which hand findings back and not which rule each was of (bug 1088).
+    let filtered = filters.known.is_some() || filters.changed.is_some();
+    let of_rules: Vec<Vec<String>> = match ending {
+        Ending::Command(summary) if filtered => summary
+            .rule_spans
+            .iter()
+            .map(|span| collected.get(span.clone()).unwrap_or_default())
+            .map(|found| found.iter().map(told_by).collect())
+            .collect(),
+        _ => Vec::new(),
+    };
     let mut left = dedupe_config_findings(collected);
+    let before: HashSet<String> = if of_rules.is_empty() {
+        HashSet::new()
+    } else {
+        left.iter().map(told_by).collect()
+    };
     // What a baseline may hold back is what the filters may take: before it and after it, counted.
     let filterable = |list: &[Violation]| list.iter().filter(|v| !v.bypass_filters).count();
     let mut held_back = None;
@@ -369,10 +401,28 @@ pub fn finish_run(
     if let (Ending::Command(summary), OutputFormat::Terminal) = (ending, format) {
         let warns = finished.left.len() - errors;
         let held_back = held_back.filter(|_| summary.says_held_back);
-        session.write_stderr(&summary.line_holding(errors, warns, held_back));
+        // A rule the filters took every finding of is not failing: it had one before them, and
+        // has none after.
+        let after: HashSet<String> = finished.left.iter().map(told_by).collect();
+        let taken = of_rules
+            .iter()
+            .filter(|found| found.iter().any(|f| before.contains(f)))
+            .filter(|found| !found.iter().any(|f| after.contains(f)))
+            .count();
+        let failing = summary.failed_rules.saturating_sub(taken);
+        session.write_stderr(&summary.said(errors, warns, held_back, failing));
     }
     session.say_notes(format);
     finished
+}
+
+/// What a finding is told from another by, once a filter has handed it back: its rule, its
+/// element, its place and what it says.
+fn told_by(v: &Violation) -> String {
+    format!(
+        "{}\0{}\0{}\0{}\0{}",
+        v.rule, v.element, v.file, v.line, v.message
+    )
 }
 
 impl Summary<'_> {
@@ -387,6 +437,17 @@ impl Summary<'_> {
     /// where the run had one and says so (`· 328 held back by the baseline`): a green that rests
     /// on a baseline names the number it rests on.
     pub fn line_holding(&self, errors: usize, warns: usize, held_back: Option<usize>) -> String {
+        self.said(errors, warns, held_back, self.failed_rules)
+    }
+
+    /// [`Summary::line_holding`], of a run in which `failing` rules have a finding left.
+    fn said(
+        &self,
+        errors: usize,
+        warns: usize,
+        held_back: Option<usize>,
+        failing: usize,
+    ) -> String {
         let (rules, files, tool) = (self.rules, self.files, self.tool);
         let s = |n: usize| if n == 1 { "" } else { "s" };
         let scope = format!("{rules} rule{} across {files} file{}", s(rules), s(files));
@@ -404,8 +465,7 @@ impl Summary<'_> {
             format!("\n✓ {tool} — {scope} · 0 failing{warn_note} ({time})\n")
         } else {
             format!(
-                "\n✗ {tool} — {scope} · {} of {rules} rule{} failing · {errors} violation{}{warn_note} ({time})\n",
-                self.failed_rules,
+                "\n✗ {tool} — {scope} · {failing} of {rules} rule{} failing · {errors} violation{}{warn_note} ({time})\n",
                 s(rules),
                 s(errors)
             )
@@ -768,6 +828,7 @@ mod tests {
             files: 0,
             rule_count: 0,
             failed_rules: 0,
+            rule_spans: Vec::new(),
         };
         let receipt =
             CollectResult::new(found.iter().map(|f| v(f)).collect(), Evidence::examined(1));
@@ -847,6 +908,7 @@ mod tests {
             files: 0,
             rule_count: 0,
             failed_rules: 0,
+            rule_spans: Vec::new(),
         };
         let receipt = CollectResult::new(vec![v("/a.ts")], Evidence::examined(1));
         check.rule_file(&mut session, "rules.ts", vec![receipt]);
@@ -949,6 +1011,150 @@ mod tests {
         assert_eq!(elements, ["New"]);
     }
 
+    /// Bug 1088: the failing rules are counted after the run's filters, as the violations beside
+    /// them are. Three rules, two with an old finding each: with no baseline two of three fail;
+    /// with the two held back none does; with one new finding of the third, one of three fails,
+    /// where the line said three. A rule with one finding held back and one left still fails, a
+    /// rule file that failed is still counted, and the diff's filter counts likewise. eess-ts's
+    /// line, which says nothing of what was held back, counts the same.
+    #[test]
+    fn a_rule_whose_every_finding_a_filter_took_is_not_counted_as_failing() {
+        let of = |rule: &str, file: &str| Violation {
+            rule: rule.to_string(),
+            severity: Some(crate::violation::Severity::Error),
+            ..v(file)
+        };
+        // What the baseline knows lies under `/known`; what the diff did not change under `/old`.
+        let known = |list: Vec<Violation>| {
+            let kept = list.into_iter().filter(|v| !v.file.starts_with("/known"));
+            Ok(kept.collect())
+        };
+        let changed = |list: Vec<Violation>| -> Vec<Violation> {
+            let kept = list.into_iter().filter(|v| !v.file.starts_with("/old"));
+            kept.collect()
+        };
+        let end = |rules: &[Vec<Violation>], failed_files: usize, by: (bool, bool), eess: bool| {
+            let mut session = Session::new("/r");
+            let mut check = Check {
+                tool: if eess { "eess" } else { "eess-ts" }.to_string(),
+                ..plain(OutputFormat::Terminal)
+            };
+            let receipts = rules.iter().cloned();
+            let receipts = receipts.map(|found| CollectResult::new(found, Evidence::examined(1)));
+            check.rule_file(&mut session, "rules.py", receipts.collect());
+            let filters = RunFilters {
+                known: by.0.then_some(&known as &KnownFilter),
+                changed: by.1.then_some(RunChanged {
+                    filter: &changed,
+                    size: Some(1),
+                    base: Some("main"),
+                }),
+            };
+            let ending = Ending::Command(Summary {
+                tool: &check.tool,
+                rules: check.rule_count,
+                files: check.files,
+                failed_rules: check.failed_rules + failed_files,
+                rule_spans: &check.rule_spans,
+                elapsed_ms: 5,
+                says_held_back: eess,
+            });
+            let format = OutputFormat::Terminal;
+            let done = finish_run(
+                &mut session,
+                check.collected,
+                format,
+                &filters,
+                &ending,
+                None,
+            );
+            (done.errors, summary_line(&session.stderr).to_string())
+        };
+        let old = [vec![of("a", "/known/a.py")], vec![of("b", "/known/b.py")]];
+        let three = |third: Vec<Violation>| [old[0].clone(), old[1].clone(), third];
+        let none = (false, false);
+        let baseline = (true, false);
+        // Nothing held back.
+        assert_eq!(
+            end(&three(Vec::new()), 0, none, true),
+            (
+                2,
+                "✗ eess — 3 rules across 1 file · 2 of 3 rules failing · 2 violations (5ms)"
+                    .to_string()
+            )
+        );
+        // Some held back, and none new.
+        assert_eq!(
+            end(&three(Vec::new()), 0, baseline, true),
+            (
+                0,
+                "✓ eess — 3 rules across 1 file · 0 failing · 2 held back by the baseline (5ms)"
+                    .to_string()
+            )
+        );
+        // Some held back, and one new.
+        let new = three(vec![of("c", "/new.py")]);
+        assert_eq!(
+            end(&new, 0, baseline, true),
+            (1, "✗ eess — 3 rules across 1 file · 1 of 3 rules failing · 1 violation · 2 held back by the baseline (5ms)".to_string())
+        );
+        assert_eq!(
+            end(&new, 0, baseline, false),
+            (
+                1,
+                "✗ eess-ts — 3 rules across 1 file · 1 of 3 rules failing · 1 violation (5ms)"
+                    .to_string()
+            )
+        );
+        assert_eq!(
+            end(&new, 0, none, false),
+            (
+                3,
+                "✗ eess-ts — 3 rules across 1 file · 3 of 3 rules failing · 3 violations (5ms)"
+                    .to_string()
+            )
+        );
+        // One of a rule's two held back: it has one left, and fails.
+        let half = [
+            vec![of("a", "/known/a.py"), of("a", "/new.py")],
+            old[1].clone(),
+        ];
+        assert_eq!(
+            end(&half, 0, baseline, true).1,
+            "✗ eess — 2 rules across 1 file · 1 of 2 rules failing · 1 violation · 2 held back by the baseline (5ms)"
+        );
+        // A rule file that failed is counted beside them, whatever the filters took.
+        assert!(
+            end(&new, 1, baseline, true)
+                .1
+                .contains("· 2 of 3 rules failing · 1 violation ·"),
+            "{}",
+            end(&new, 1, baseline, true).1
+        );
+        // The diff's filter takes a rule's findings whole too, alone and after the baseline's.
+        let unchanged = three(vec![of("c", "/old/c.py"), of("c", "/new.py")]);
+        assert!(
+            end(&unchanged, 0, (false, true), false)
+                .1
+                .contains("· 3 of 3 rules failing · 3 violations")
+        );
+        let both = [
+            old[0].clone(),
+            vec![of("b", "/old/b.py")],
+            vec![of("c", "/new.py")],
+        ];
+        assert!(
+            end(&both, 0, (true, true), false)
+                .1
+                .contains("· 1 of 3 rules failing · 1 violation")
+        );
+        assert!(
+            end(&both, 0, (false, true), false)
+                .1
+                .contains("· 2 of 3 rules failing · 2 violations")
+        );
+    }
+
     /// A check with no baseline and no diff, in `format`.
     fn plain(format: OutputFormat) -> Check {
         Check {
@@ -960,6 +1166,7 @@ mod tests {
             files: 0,
             rule_count: 0,
             failed_rules: 0,
+            rule_spans: Vec::new(),
         }
     }
 
@@ -1261,6 +1468,7 @@ mod tests {
                 rules: 1,
                 files: 1,
                 failed_rules: 1,
+                rule_spans: &[],
                 elapsed_ms: 5,
                 says_held_back,
             });
@@ -1290,6 +1498,7 @@ mod tests {
             rules: 2,
             files: 1,
             failed_rules: 0,
+            rule_spans: &[],
             elapsed_ms: 5,
             says_held_back: true,
         };
