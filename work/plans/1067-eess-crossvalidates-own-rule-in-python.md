@@ -102,6 +102,25 @@ The row of an ADR's Enforcement table for "no document is passed over for it".
 
 ## Progress
 
-- [ ] Piece 1 — the seam
+- [x] Piece 1 — the seam (2026-12-28). `host_rule::answer_read` takes the request where `judge_read`
+      took its plan: a correspondence's `steps` are read once, by `read_rule_steps`, into the facts and
+      the checks that a plan of TypeScript's says, and the request is answered with the receipt before
+      the filters and the rule they filter by (`terminal_answer`), in the words of its `host`.
+      **Red first**, through the seam's `judge_with`: asked with its steps and its context, the kernel
+      read neither, so a correspondence with a `beComplete()` asserted nothing and was answered
+      "examined zero units" under no id, telling its author to write `.expectEmpty()`. **Handed on
+      unread**, the kernel's `terminal` fails by the finding under the rule's id and reason, and passes
+      where the rule's `excluding()` waives it. **Refused by name:** the context of a plan with no
+      steps, steps with no context asked, steps of a `rule` or a `collected`, steps with `select` or
+      `collect`, steps beside a fact they say, a step that is none of a correspondence's (`that()`,
+      `and()`, any other), and a check given what nothing reads. **`should()` is a correspondence's
+      marker**, so it is taken out before the shared reader, whose `should()` is a rule builder's and
+      takes the reason back from `rule()`. **Measured:** twenty-six branches broken in place once,
+      each red in the kernel's `tests/host_rule_refusals.rs`; one has no row, for no correspondence
+      reaches it (a finding the host answered by its count alone, which only a `rule` or a
+      `collected` gives). A request of TypeScript's has no steps, no context and no host: the kernel's
+      recorded cases and the seam's replay of them against stock, the seam's own test of a host rule,
+      and the TypeScript suites of the kernel (380 tests) and of eess-crossvalidate (359) on a library
+      built of this tree were run after the change and are green, none of them edited.
 - [ ] Piece 2 — the kernel's rule in Python
 - [ ] Piece 3 — a side that is a rule's selection
