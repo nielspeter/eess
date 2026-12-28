@@ -4,7 +4,9 @@
 
 - **State:** Fixed — 2026-12-28, on `fix-eess-md-anchor-ids-answer`: an anchor rule's `ids` that answers anything but
   a list of texts, and a field's `split` that answers no list, refuse the rule by name (`value-not-data`), in the
-  engine, so in both hosts. Before that: Draft. `ids` and `split` were each measured through the released packages
+  engine, so in both hosts, wherever a link or a field condition reads them. `mentions({ resolve })` does not
+  read what `ids` answers and is [bug 1136](../1136-mentions-reads-a-link-under-githubs-ids-whatever-the-callers-anchor-rule-answers.md).
+  Before that: Draft. `ids` and `split` were each measured through the released packages
   (`@nielspeter/eess-md` 1.0.6 from npm, Node 24; `eess-md` 1.0.6 from PyPI, Python 3.12) and through stock eess
   8595143, all run, on an invented corpus.
 - **Severity:** High — **false green**, in released code. A caller's anchor rule whose `ids` answers `false`, `true`,
@@ -103,34 +105,51 @@ eess-native declined rule "…" (value-not-data): `split` of the field Tags answ
 
 ### What was decided, answer by answer
 
-| the answer                                                  | stock 8595143           | 1.0.6                  | now                     |
-| ----------------------------------------------------------- | ----------------------- | ---------------------- | ----------------------- |
-| `ids`: a list of texts, one for each heading                | judged by them          | the same               | the same                |
-| `ids`: a list of texts of another length                    | `ArchConfigError`       | the same               | the same                |
-| `ids`: `false`, `true`, a number, an object, a `Set`, `'x'` | `ArchConfigError`       | **GitHub's ids**       | refused                 |
-| `ids`: `null`, `undefined`                                  | `TypeError`             | **GitHub's ids**       | refused                 |
-| `ids`: a text of as many letters as headings                | **its letters, as ids** | **GitHub's ids**       | **refused**, on purpose |
-| `ids`: a list that holds a member that is no text           | `TypeError`             | the member written out | refused                 |
-| `split`: a list of texts; `[]`                              | the values; no value    | the same               | the same                |
-| `split`: no list                                            | `TypeError`             | **the value unsplit**  | refused                 |
-| `split`: a list that holds a member that is no text         | the member written out  | the same               | the same: left          |
+| the answer                                                  | stock 8595143                                                  | 1.0.6                  | now                     |
+| ----------------------------------------------------------- | -------------------------------------------------------------- | ---------------------- | ----------------------- |
+| `ids`: a list of texts, one for each heading                | judged by them                                                 | the same               | the same                |
+| `ids`: a list of texts of another length                    | `ArchConfigError`                                              | the same               | the same                |
+| `ids`: `false`, `true`, a number, an object, a `Set`, `'x'` | `ArchConfigError`                                              | **GitHub's ids**       | refused                 |
+| `ids`: `null`, `undefined`                                  | `TypeError`                                                    | **GitHub's ids**       | refused                 |
+| `ids`: a text of as many letters as headings                | **its letters, as ids**                                        | **GitHub's ids**       | **refused**, on purpose |
+| `ids`: a list that holds a member that is no text           | `TypeError`; judged where every link hits an id that is a text | the member written out | **refused**, on purpose |
+| `split`: a list of texts; `[]`                              | the values; no value                                           | the same               | the same                |
+| `split`: no list                                            | `TypeError`                                                    | **the value unsplit**  | refused                 |
+| `split`: a list that holds a member that is no text         | the member written out                                         | the same               | the same: left          |
 
 Where stock made its own configuration error of an `ids` that is no list ("gave undefined ids"), the refusal now says
-what was answered; both fail the run. One row differs from stock on purpose and can turn a rule that stock judged
-into a refusal: an `ids` that answers a text of exactly as many letters as the document has headings, which stock
-read as that many one-letter ids; the type is a list of texts, as
-[bug 1077](./1077-a-relation-of-another-kind-passes-in-typescript.md) decided for a relation. In every release since
-1.0.0 it was read as GitHub's ids. A member of `split`'s list that is no text is left as stock and 1.0.6 both read
-it: a finding of the value written out, never a pass. No recorded case holds an `ids` or a `split` that answers
+what was answered; both fail the run. Two rows differ from stock on purpose and can turn a rule that stock judged
+into a refusal; the type is a list of texts, as
+[bug 1077](./1077-a-relation-of-another-kind-passes-in-typescript.md) decided for a relation:
+
+- An `ids` that answers a text of exactly as many letters as the document has headings, which stock read as that many
+  one-letter ids. In every release since 1.0.0 it was read as GitHub's ids.
+- An `ids` whose list holds a member that is no text, such as `['a', null]` from a renderer that gives a heading no id.
+  Stock threw where a link's fragment was none of the ids (looking for the nearest one), and was green where every
+  link hit an id that is a text; 1.0.6 is green there too. For a heading that has no id the answer is `''`, which
+  stock, 1.0.6 and this engine read alike.
+
+A member of `split`'s list that is no text is left as stock and 1.0.6 both read it: the value written out, and judged
+as that text. It is a finding where the rule does not take that text, and passes where it does (`['a', null]` under
+`/^[a-z]+$/` reads the text `null`); it is left for being stock's answer. No recorded case holds an `ids` or a `split` that answers
 another kind, so no recorded answer moves and no `decided.json` is written: this table is the decision.
 
 Python's host refuses a number, and a list that holds one, before the engine is answered
 (`author-function-answered-no-data`), as it does for every function.
 
-This closes the list of places where eess-md reads a caller's answer that
-[bug 1112](./1112-a-row-function-that-answers-no-list-passes-every-row.md)'s ledger asked to be read: `row`, `ids`
-and `split` refuse; `aliases` and `keepsHtmlAnchor` read another kind as none and false, which is a finding and no
-pass, measured; a field's `value`, a `normalize` and a key take what they are given as a value. That stock kept an
+The places where eess-md reads a caller's answer that
+[bug 1112](./1112-a-row-function-that-answers-no-list-passes-every-row.md)'s ledger asked to be read, each where a link,
+row or field condition reads it: `row`, `ids` and `split` refuse; `aliases` that answers no list, and
+`keepsHtmlAnchor`, read another kind as none and false, which is a finding and no pass, measured; a field's `value`, a
+`normalize` and a key take what they are given as a value. That does not close the class. Two false passes are open,
+found by the review of this fix:
+
+- `mentions(c, { pattern, resolve: { anchorRule } })` reads no answer of `ids` at all, an honest one neither:
+  [bug 1136](../1136-mentions-reads-a-link-under-githubs-ids-whatever-the-callers-anchor-rule-answers.md).
+- `aliases` that answers a list writes out a member that is no text, so `[1]` makes a link to `#1` resolve, where stock
+  threw: [bug 1137](../1137-an-anchor-rules-aliases-that-answers-a-list-of-no-texts-is-written-out-and-a-link-passes.md).
+
+That stock kept an
 anchor where `keepsHtmlAnchor` answers a truthy value, and 1.0.6 does not, is a false red, recorded and not built here:
 [bug 1130](../1130-an-anchor-rules-keeps-html-anchor-that-answers-a-truthy-value-is-read-as-no.md).
 
@@ -145,7 +164,10 @@ anchor where `keepsHtmlAnchor` answers a truthy value, and 1.0.6 does not, is a 
       (`native/crates/eess-seam/tests/seam/answers_of_another_kind.rs`), in TypeScript's words and in Python's.
 - [x] Each refusal broken in place once (the stand-in for good again): of the engine's 6 tests, 3 red for `ids` and 1 for
       `split`; of the seam's 2, both.
-- [x] `aliases` measured against stock: no pass, left as it is. `split` measured: the same false pass, mended here.
+- [x] `aliases` measured against stock: no pass where it answers no list, left as it is; a list of no texts is a pass,
+      recorded:
+      [bug 1137](../1137-an-anchor-rules-aliases-that-answers-a-list-of-no-texts-is-written-out-and-a-link-passes.md).
+      `split` measured: the same false pass, mended here.
 - [x] The recorded cases of eess-md and the seam do not move, in the engine's replays with stock and in both hosts'; no
       recorded case is declined by the new refusals.
 

@@ -4,7 +4,7 @@
 
 - **State:** Draft, reproduced on the released packages (`@nielspeter/eess-md` 1.0.6 from npm, Node 24; `eess-md` 1.0.6
   from PyPI, Python 3.12) and compared with stock eess 8595143, all run, on an invented corpus.
-- **Severity:** Low. A false red: the answer is read as `false`, so a link to an anchor the author's rule keeps is a
+- **Severity:** Medium. A false red: the answer is read as `false`, so a link to an anchor the author's rule keeps is a
   finding. It fails closed, and nothing passes by it. The reach is a function in JavaScript or Python that answers
   something other than true or false; TypeScript's types refuse it.
 - **Origin:** self-found · the fix of [bug 1122](./fixed/1122-an-anchor-rule-whose-ids-answers-no-list-is-read-as-githubs.md),
