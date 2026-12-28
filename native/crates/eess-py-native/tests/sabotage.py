@@ -588,6 +588,7 @@ ROWS = [
     ('once: a name asked of a module parses its text again', DISK, '        if let Some(facts) = held {\n            return Some(facts.body.clone());', '        if let Some(facts) = held.filter(|_| false) {\n            return Some(facts.body.clone());'),
     ('once: a text with no facts has no statements', DISK, 'crate::own_statements(&source, version)', 'crate::own_statements(&source, version).filter(|_| false)'),
     ('once: a text that cannot be read has no statements', DISK, 'let source = self.text(path, version).unwrap_or_default();\n            crate::own_statements', 'let source = self.text(path, version)?;\n            crate::own_statements'),
+    ('once: the facts keep what their lists were given', FACTS, '    facts.shrink();\n', ''),
     ('kept: each rule works out again what an import names', MODULES, '        if let Some(kept) = known {\n            self.resolver.turned_on();', '        if let Some(kept) = known.filter(|_| false) {\n            self.resolver.turned_on();'),
     ("kept: a reading is another file's of the same import", MODULES, '        let key = (file.to_path_buf(), import.clone());\n        let known', '        let key = (PathBuf::new(), import.clone());\n        let known'),
     ("kept: a reading is worked out with the rule's own names", MODULES, '            named_stdlib_modules: &OF_NO_RULE,', '            named_stdlib_modules: self.named_stdlib_modules,'),

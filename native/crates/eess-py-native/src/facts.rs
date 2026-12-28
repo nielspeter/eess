@@ -553,7 +553,30 @@ pub(crate) fn read(
         .facts
         .handlers
         .sort_by_key(|handler| (handler.line, handler.col));
-    collector.facts
+    let mut facts = collector.facts;
+    facts.shrink();
+    facts
+}
+
+impl Facts {
+    /// Gives back what its lists were given beyond what they hold: a list grows by doubling as it is read, and the facts of
+    /// a text are held for as long as its read is.
+    fn shrink(&mut self) {
+        self.imports.shrink_to_fit();
+        self.defs.shrink_to_fit();
+        self.type_aliases.shrink_to_fit();
+        self.variables.shrink_to_fit();
+        self.calls.shrink_to_fit();
+        self.references.shrink_to_fit();
+        self.handlers.shrink_to_fit();
+        self.all.shrink_to_fit();
+        self.lazy_modules.shrink_to_fit();
+        self.aliases.shrink_to_fit();
+        self.held.shrink_to_fit();
+        self.imported.shrink_to_fit();
+        self.values.shrink_to_fit();
+        self.comments.shrink_to_fit();
+    }
 }
 
 /// Says of each variable whether its scope annotates its name, and whether it is the first there of its name.
@@ -1852,6 +1875,30 @@ mod tests {
 
     fn read(source: &str) -> Facts {
         facts(source, PyVersion::Py314).unwrap()
+    }
+
+    /// The facts of a text hold no more than their records: a list that grew by doubling as the text was read gives back
+    /// what it was given beyond them, for the facts are held as long as their read is (plan 1070).
+    #[test]
+    fn the_lists_of_a_texts_facts_hold_no_more_than_their_records() {
+        let source: String = (0..37)
+            .map(|at| format!("import m{at}\nx{at}: int = f{at}(m{at}.a)  # type: ignore\n"))
+            .collect();
+        let facts = read(&source);
+        let spare = [
+            facts.imports.capacity() - facts.imports.len(),
+            facts.variables.capacity() - facts.variables.len(),
+            facts.calls.capacity() - facts.calls.len(),
+            facts.references.capacity() - facts.references.len(),
+            facts.comments.capacity() - facts.comments.len(),
+            facts.imported.capacity() - facts.imported.len(),
+        ];
+        assert_eq!(facts.calls.len(), 37);
+        assert_eq!(facts.imports.len(), 37);
+        assert_eq!(
+            spare, [0; 6],
+            "what each list was given beyond what it holds"
+        );
     }
 
     #[test]
