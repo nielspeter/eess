@@ -138,7 +138,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm ci --omit=optional
-      - run: npx eess-ts check arch.rules.ts
+      - run: npx @nielspeter/eess-ts check arch.rules.ts
 ```
 
 After:
@@ -151,7 +151,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm ci
-      - run: npx eess-ts check arch.rules.ts
+      - run: npx @nielspeter/eess-ts check arch.rules.ts
 ```
 
 #### Fewer dependencies
