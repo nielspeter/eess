@@ -9,6 +9,7 @@
 //! TypeScript switches to its ordinary scanner (a dotted name, a bracketed parameter name), the
 //! switch is followed for what it changes. What this port does not read is declined by name.
 use super::{Emitter, Frame};
+use crate::reader::reserved_word;
 
 /// A JSDoc token (`scanJsDocToken`), or comment text (`scanJSDocCommentTextToken`).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -267,10 +268,68 @@ impl<'s> Parser<'s> {
             if let Some(cut) = word.find('-') {
                 self.pos = self.ts + cut as u32;
             }
+        } else if self.text() == "." {
+            // It reads `...` as one token, and a dot before a digit as a number: neither is the dot
+            // between two names (bug 1132).
+            self.pos += match &self.src.as_bytes()[self.pos as usize..self.end as usize] {
+                [b'.', b'.', ..] => 2,
+                [b'0'..=b'9', ..] => 1,
+                _ => 0,
+            };
         }
         self.newline_before = newline;
         self.full = full;
         Ok(tok)
+    }
+
+    /// The identifier TypeScript makes after a dot where the ordinary scanner's token, the current
+    /// one, is no name (`createMissingNode`; `button-label.` at a sentence's end, bug 1132): no text
+    /// and no width, right after the dot, before the spaces the scanner passed. The token is not
+    /// consumed.
+    fn missing_name(&self) -> (u32, u32) {
+        (self.full, self.full)
+    }
+
+    /// `parseIdentifierName` after a dot: the name from the dot on, its leading spaces its trivia, and
+    /// the ordinary scanner's next token read; or a missing one.
+    fn name_after_dot(&mut self) -> Parsed<(u32, u32)> {
+        if self.tok != T::Ident {
+            return Ok(self.missing_name());
+        }
+        let name = (self.full, self.pos);
+        self.next_ordinary()?;
+        Ok(name)
+    }
+
+    /// `parseJSDocIdentifierName` after a dot: the name where it starts, and the JSDoc scanner's
+    /// next token read; or a missing one.
+    fn jsdoc_name_after_dot(&mut self) -> Parsed<(u32, u32)> {
+        if self.next_ordinary()? != T::Ident {
+            return Ok(self.missing_name());
+        }
+        let name = (self.ts, self.pos);
+        self.next();
+        Ok(name)
+    }
+
+    /// `parseRightSideOfDot` without the reserved words: [`Self::name_after_dot`], but that a
+    /// reserved word is no name there, nor a name on the line after the dot with another after it
+    /// on that line.
+    fn right_side_of_dot(&mut self) -> Parsed<(u32, u32)> {
+        if self.tok == T::Ident
+            && (reserved_word(self.text()) || (self.newline_before && self.name_follows()?))
+        {
+            return Ok(self.missing_name());
+        }
+        self.name_after_dot()
+    }
+
+    /// `nextTokenIsIdentifierOrKeywordOnSameLine`, looked ahead.
+    fn name_follows(&mut self) -> Parsed<bool> {
+        let saved = self.save();
+        let follows = self.next_ordinary()? == T::Ident && !self.newline_before;
+        self.restore(saved);
+        Ok(follows)
     }
 
     fn save(&self) -> (u32, T, u32, u32, bool) {
@@ -455,20 +514,15 @@ impl<'s> Parser<'s> {
         if self.tok == T::Ident {
             let mut name = Node::Ident(self.ts, self.pos);
             let name_start = self.ts;
-            // `parseIdentifierName`, then the ordinary scanner.
+            // `parseIdentifierName`, then the ordinary scanner, whose token after the name is where
+            // the JSDoc tokens to the link's end go on.
+            self.next_ordinary()?;
             loop {
-                let saved = self.save();
-                self.next_ordinary()?;
                 if self.text() == "." {
-                    if self.next_ordinary()? != T::Ident {
-                        return Err(
-                            "a dotted name in a JSDoc link with no name after the dot".to_string()
-                        );
-                    }
-                    name = Node::Qualified(Box::new(name), name_start, self.ts, self.pos);
-                    continue;
-                }
-                if self.text() == "#" {
+                    self.next_ordinary()?;
+                    let (s, e) = self.name_after_dot()?;
+                    name = Node::Qualified(Box::new(name), name_start, s, e);
+                } else if self.text() == "#" {
                     let left = name;
                     let hash = self.ts;
                     if self.next() != T::Ident || self.ts != hash + 1 {
@@ -480,12 +534,10 @@ impl<'s> Parser<'s> {
                         self.pos,
                         vec![left, Node::Ident(self.ts, self.pos)],
                     );
-                    continue;
+                    self.next_ordinary()?;
+                } else {
+                    break;
                 }
-                self.restore(saved);
-                // The ordinary token after the name, then JSDoc tokens to the link's end.
-                self.next_ordinary()?;
-                break;
             }
             children.push(name);
         }
@@ -632,6 +684,9 @@ impl<'s> Parser<'s> {
         let name = self.bracket_name()?;
         let indent_text = self.skip_ws_or_asterisk();
         if name_first && !self.link_ahead() {
+            if self.tok == T::LBrace && self.full < self.ts {
+                return Err("a JSDoc type after a parameter name that ends in a dot".to_string());
+            }
             ty = self.try_type()?;
         }
         let comment = self.trailing(start, margin, &indent_text)?;
@@ -871,8 +926,8 @@ impl<'s> Parser<'s> {
     /// `parseJSDocEntityName`.
     ///
     /// A name that is not there (`parseJSDocIdentifierName` before a token that is no name) is a
-    /// missing identifier, with no width, where that token starts: read here before a dot only
-    /// (a rest parameter written `...name`: three dots, each a dot of a qualified name).
+    /// missing identifier, with no width: read here before a dot (a rest parameter written
+    /// `...name`: three dots, each a dot of a qualified name) and after one (`label.`, bug 1132).
     fn entity_name(&mut self) -> Parsed<Node> {
         let dot = |me: &Self| me.text() == "." && me.tok == T::Other;
         if self.tok != T::Ident && !dot(self) {
@@ -888,22 +943,9 @@ impl<'s> Parser<'s> {
             Node::Ident(self.ts, self.ts)
         };
         while dot(self) {
-            // The ordinary scanner reads `...` as one token, which no name follows here.
-            if self.src[self.pos as usize..].starts_with("...") {
-                return Err("a JSDoc name with a spread after a dot".to_string());
-            }
-            match self.next_ordinary()? {
-                T::Ident => {
-                    let (s, e) = (self.ts, self.pos);
-                    self.next();
-                    self.empty_brackets()?;
-                    name = Node::Qualified(Box::new(name), start, s, e);
-                }
-                _ if dot(self) => {
-                    name = Node::Qualified(Box::new(name), start, self.ts, self.ts);
-                }
-                _ => return Err("a dotted JSDoc name with no name after the dot".to_string()),
-            }
+            let (s, e) = self.jsdoc_name_after_dot()?;
+            self.empty_brackets()?;
+            name = Node::Qualified(Box::new(name), start, s, e);
         }
         Ok(name)
     }
@@ -967,27 +1009,29 @@ impl<'s> Parser<'s> {
         // The first name is the JSDoc scanner's, hyphens and all (`@see route-permissions.ts`);
         // a name after a dot is the ordinary scanner's, which ends at a hyphen.
         let mut name = Node::Ident(self.ts, self.pos);
-        loop {
-            let saved = self.save();
+        let mut dot_alone = None;
+        self.next_ordinary()?;
+        while self.text() == "." {
+            let dot = Node::Doc("DotToken", self.ts, self.pos, Vec::new());
             self.next_ordinary()?;
-            if self.text() == "." {
-                if self.next_ordinary()? != T::Ident {
-                    return Err("a dotted JSDoc @see name with no name after the dot".to_string());
-                }
-                name = Node::Qualified(Box::new(name), start, self.ts, self.pos);
-                continue;
+            if self.text() == "<" {
+                // `Array.<string>`: the name ends before the dot (`parseEntityName`), which is a
+                // token of the reference.
+                dot_alone = Some(dot);
+                break;
             }
             if self.text() == "#" {
                 return Err("a JSDoc @see name of a member inside a body".to_string());
             }
-            self.restore(saved);
-            break;
+            let (s, e) = self.right_side_of_dot()?;
+            name = Node::Qualified(Box::new(name), start, s, e);
         }
-        // The reference ends where the next token's trivia starts (`getNodePos()`), right after
-        // the name.
-        let end = self.pos;
-        self.next_ordinary()?;
-        Ok(Node::Doc("JSDocNameReference", start, end, vec![name]))
+        if self.text() == "#" {
+            return Err("a JSDoc @see name of a member inside a body".to_string());
+        }
+        // The reference ends where the next token's trivia starts (`getNodePos()`).
+        let children = std::iter::once(name).chain(dot_alone).collect();
+        Ok(Node::Doc("JSDocNameReference", start, self.full, children))
     }
 
     /// `parseExpressionWithTypeArgumentsForAugments`.
@@ -1001,23 +1045,11 @@ impl<'s> Parser<'s> {
         }
         let start = self.ts;
         let mut names = vec![(self.ts, self.pos)];
-        let mut end = self.pos;
-        loop {
-            let saved = self.save();
-            self.next_ordinary()?;
-            if self.text() == "." {
-                if self.next_ordinary()? != T::Ident {
-                    return Err("a dotted JSDoc class name with no name after the dot".to_string());
-                }
-                names.push((self.ts, self.pos));
-                end = self.pos;
-                continue;
-            }
-            self.restore(saved);
-            break;
+        self.next();
+        while self.text() == "." {
+            names.push(self.jsdoc_name_after_dot()?);
         }
-        self.pos = end;
-        self.next_ordinary()?;
+        let mut end = self.full;
         let mut args = None;
         if self.text() == "<" {
             let open = self.ts;
@@ -1054,7 +1086,7 @@ impl<'s> Parser<'s> {
         let mut parts: Vec<Node> = Vec::new();
         let mut state = State::BeginningOfLine;
         let mut margin: Option<i64> = None;
-        let mut text_from = self.ts;
+        let mut text_from = self.full;
         let push =
             |text: &str, comments: &mut Vec<String>, indent: &mut i64, margin: &mut Option<i64>| {
                 if margin.is_none_or(|m| m == 0) {
@@ -1097,9 +1129,9 @@ impl<'s> Parser<'s> {
                 }
                 T::LBrace => {
                     state = State::SavingComments;
-                    let brace = self.ts;
+                    let before = self.full;
                     if let Some(link) = self.link()? {
-                        parts.push(Node::Doc("JSDocText", text_from, brace, Vec::new()));
+                        parts.push(Node::Doc("JSDocText", text_from, before, Vec::new()));
                         parts.push(link);
                         comments.clear();
                         text_from = self.pos;
@@ -1262,6 +1294,9 @@ impl Emitter<'_, '_> {
                     self.open("PropertyAccessExpression", *start);
                 }
                 for (i, (s, e)) in names.iter().enumerate() {
+                    // A name here starts where it stands, whatever spaces come before it
+                    // (`parseJSDocIdentifierName`), unlike a type's.
+                    self.full_starts.push((*s, *s));
                     self.leaf("Identifier", *s, *e);
                     if i > 0 {
                         self.close(*e);

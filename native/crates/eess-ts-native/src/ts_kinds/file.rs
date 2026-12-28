@@ -684,8 +684,11 @@ impl Tree {
                 // The type parser's full start (finding 4413): back over spaces and a line's
                 // leading `*`, never before the `{`. A token stops after a `*` the walk gives as
                 // a token; a node starts before it (the `*` is its first child); an identifier
-                // right after such a `*` starts where it stands.
-                let pos = if kind == "Identifier" && e.doc_asterisk_ends_at(e.pos_before(start)) {
+                // right after such a `*` starts where it stands, and so does a name of the class.
+                let pos = if kind == "Identifier"
+                    && (e.doc_asterisk_ends_at(e.pos_before(start))
+                        || e.full_starts.contains(&(start, start)))
+                {
                     start
                 } else if is_token(kind) {
                     e.pos_before_doc(start, &|at| asterisks.contains(&at))
