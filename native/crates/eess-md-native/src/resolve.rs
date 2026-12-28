@@ -417,7 +417,8 @@ impl Rule {
                         github_ids(headings)
                     }
                     // An answer of another kind is never GitHub's ids for good (bug 1122): the
-                    // reading ends declined, as each reading makes the anchors anew.
+                    // reading ends declined. That holds where each reading makes the anchors anew,
+                    // as the link conditions do; a mention's kept view does not (bug 1136).
                     Err(answered) => {
                         crate::host::decline(format!(
                             "value-not-data: `ids` of the {name} anchor rule (`{step}`) answered {answered} for the {n} headings of {rel}. It answers a list of texts, one id for each heading, in order. An answer of another kind is not read as GitHub's ids, since the links would be judged by a rule their author did not write: correct the function.",
