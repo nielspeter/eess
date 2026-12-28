@@ -99,6 +99,15 @@ whose id no rule in the run holds, or whose rule reads no finding in its file, i
 
 ## Fix
 
+**Measured across the dialects, with the designs, 2026-12-28:**
+[spike 1092](../spikes/1092-what-a-waiver-left-over-a-clean-line-excuses-and-what-saying-so-costs.md). It holds in
+eess-py, eess-ts and eess-md alike, for the line and the block waiver; the cause is that a rule reads a file's waivers
+only where it has a finding in that file, which
+[bug 0255](./fixed/0255-an-exclusion-comment-that-cannot-apply-is-inert.md) chose for cost. The spike recommends that a
+rule read its waivers in every file it read and that one that waives nothing be a finding, and names what the owner
+decides first (it turns green runs red). That covers the second and third boxes below. A waiver of an id no rule in the
+run holds (the first box) is not the rule's to say under that design either, and stays as written here.
+
 Not decided. It needs a place that sees every rule of the run (the run's summary, as the
 comment-suppression list already is), which no single rule's filters are. Whether a waiver of an id
 the run does not hold is a finding, a notice, or out of scope where rules are split across rule files
