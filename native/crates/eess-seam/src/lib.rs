@@ -92,6 +92,7 @@ pub const ENV_READ: &[&str] = &[
     "EESS_TS_NATIVE_WATCH_RUN",
     "FORCE_COLOR",
     "GITHUB_ACTIONS",
+    "GITHUB_WORKSPACE",
     "NO_COLOR",
 ];
 /// [`ENV_READ`] of the non-vacuity rows' library: the same, and the two variables that name the
@@ -108,6 +109,7 @@ pub const ENV_READ: &[&str] = &[
     "EESS_TS_NATIVE_WATCH_RUN",
     "FORCE_COLOR",
     "GITHUB_ACTIONS",
+    "GITHUB_WORKSPACE",
     "NO_COLOR",
 ];
 

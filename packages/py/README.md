@@ -84,7 +84,8 @@ Architecture Violation [1 of 1]
 ```
 
 It exits 1 where a rule fails, and 0 where none does. `--format github` writes annotations, and `--format json` a report for a
-program. After its summary it says what the verdict rests on, as "What a green rests on" says below.
+program. In a GitHub Actions run an annotation names its file from the repository's folder (`GITHUB_WORKSPACE`), so a project
+in a subfolder of its repository is run from its own root and its findings are still shown on the pull request's files. After its summary it says what the verdict rests on, as "What a green rests on" says below.
 
 `project(".")` is the folder you run from, so run from the root. To run from anywhere, as an editor may, write
 `project(str(Path(__file__).parents[2]))` in the rule file. It is that folder as it is when `project()` is called: an

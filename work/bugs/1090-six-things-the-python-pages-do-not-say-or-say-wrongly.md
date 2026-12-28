@@ -41,7 +41,7 @@
    (measured: it passes, and goes red on a planted import). No page shows a brace.
 
 Not among them, for it is a behaviour and no sentence: where GitHub's annotations land for a project in a subfolder of
-its repository is [bug 1091](./1091-the-github-formats-annotations-name-files-from-the-working-folder.md).
+its repository is [bug 1091](./fixed/1091-the-github-formats-annotations-name-files-from-the-working-folder.md).
 
 ## Reproduction
 

@@ -116,4 +116,4 @@ Shapes to argue with; none is designed.
 What a run says of its baseline and of its own counts. Not: what a finding is known by
 ([bug 1064](../bugs/1064-a-baseline-knows-two-findings-of-one-text-in-one-element-as-one.md)), a baseline's paths
 ([bug 1087](../bugs/fixed/1087-a-baseline-written-outside-a-git-repository-holds-absolute-paths.md)), or the count of failing
-rules ([bug 1088](../bugs/1088-the-summary-counts-a-rule-whose-findings-the-baseline-holds-back-as-failing.md)).
+rules ([bug 1088](../bugs/fixed/1088-the-summary-counts-a-rule-whose-findings-the-baseline-holds-back-as-failing.md)).
