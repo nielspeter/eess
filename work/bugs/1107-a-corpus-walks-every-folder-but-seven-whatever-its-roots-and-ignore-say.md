@@ -122,9 +122,62 @@ default and a break, as a proposal with a decision record. More built-in names i
 adopter's folder had an ordinary name. It also found that a link into `node_modules` is reported as any broken link
 is, with no word that the folder is never entered, so the third line below asks for words that do not exist yet.
 
+**The walk's own work for each path, cut 2026-12-28** (this record stays open for the walk's bound). Timers in the
+load and a count in the kernel's walk, on a tree of the adopter's shape with 1,000,000 files in the folder git
+ignores, named where the time went, in processor time for a million paths:
+
+| part of a load                                       | before  | what it was                                                                                                                   |
+| ---------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| listing the folders (the disk, and the sort)         | 0.6 s   | the walk's real work, unchanged                                                                                               |
+| making each file's path relative to the root         | 2.9 s   | the working folder, the root and the file resolved again for every file (`native/crates/eess-kernel-native/src/file_walk.rs`) |
+| each root tried against every path                   | 0.8 s   | to tell a dead root from a live one (`native/crates/eess-md-native/src/corpus_load.rs`, `select`)                             |
+| the corpus's key                                     | 0.3 s   | a copy of the whole list, then its text, then the hash of that                                                                |
+| the answer to the host, and the host's own set of it | about 2 | the list as JSON, read by the host, and in Node made a `Set` for `fileIndex`                                                  |
+| the rules (links, pointers)                          | about 1 | a second set of every path for the resolver, an index by last name for pointers                                               |
+
+The first three are mended, with no answer moved: a folder's place from the root is resolved once for the folder and
+each file's path is that and its name (a folder that is not under the root is still asked as before, so every path is
+the one it was); a root is first asked whether it loads a document, of the paths that end in `.md`, and tried against
+every path only when it loads none; the key is hashed as it is written, the same bytes. Measured on that tree, in
+processor time, since the machine was busy and the clock said more: Node 6.8 to 7.0 s before and 2.3 to 2.8 s after (both the
+pull-request build); Python 6.0 to 6.8 s with the released 1.0.6 and 2.9 s after. The kernel's walk is eess-py's and
+eess-crossvalidate's too. The memory did not move (445 MB in Node and 276 MB in Python for the million):
+[bug 1110](./1110-a-corpus-holds-the-list-of-its-files-four-times-over.md) says what holds it. A cold disk is as slow as it was: only not entering the folder spares that.
+
+**For an adopter today**, with the released package: a text corpus of what git sees, in the rule file. Run as written
+on the tree above with eess-md 1.0.6: 0 findings in 1.1 s on a busy machine and 35 MB, where `corpus()` took 10 s and
+more.
+
+```python
+import pathlib
+import subprocess
+
+from eess_md import corpus_from_text, links, pointers
+
+here = pathlib.Path(__file__).parent
+seen = subprocess.run(
+    ["git", "-C", str(here), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+    capture_output=True, check=True,
+).stdout.decode().split("\0")
+texts = {
+    p: (here / p).read_text(errors="replace")
+    for p in seen
+    if p and (here / p).is_file() and not (here / p).is_symlink()
+}
+c = corpus_from_text(texts, roots=["docs/**", "*.md"])
+RULES = [
+    links(c).that().are_internal().should().resolve().rule(id="links", because="a link leads somewhere"),
+    pointers(c).should().resolve().rule(id="pointers", because="a pointer names a line"),
+]
+```
+
+A link to a file git ignores is then broken, and a finding's location is printed under the text corpus's own root
+([spike 1109](../spikes/1109-what-bounds-eess-mds-walk-without-making-a-green-a-lie.md)).
+
 ## Verification
 
 - [ ] The direction is chosen and written here.
+- [x] The walk's own work for each path is measured and cut with no answer moved: `a_walk_resolves_its_root_for_each_folder_and_not_for_each_file` (red first: 320 paths resolved for 160 files), `a_corpus_key_is_the_hash_of_the_same_text_as_before`.
 - [ ] Red test written first: the table's third row costs what its first does, within the noise of two runs.
 - [ ] A link into a folder that is newly left out says so by name, as a link into `node_modules` does.
 
