@@ -594,6 +594,7 @@ ROWS = [
     ('kept: a reading handed on keeps the questions turned on', MODULES, '            self.resolver.turned_on();\n            return kept;', '            return kept;'),
     ('kept: a reading that asked no order is kept', MODULES, '        if let_go {\n            let kept = readings.clone();', '        if true {\n            let kept = readings.clone();'),
     ('kept: no reading is kept', MODULES, '            self.resolver.turned_on();\n            let_go = true;\n', '            self.resolver.turned_on();\n'),
+    ('kept: the readings kept weigh nothing', MODULES, '            + KEPT_READING * named\n', ''),
     ('itself: a module running the import binds for certain what it binds above on some ways', BINDINGS, '            && !self.binds_on_every_way(path, name, asked)', '            && until.is_none()\n            && !self.binds_on_every_way(path, name, asked)'),
     ('itself: an import of the module\'s own name binds it', BINDINGS, 'own.takes != self.name && self.has_by(line, &own.takes)', '(own.takes == self.name || self.has_by(line, &own.takes))'),
     ('itself: an import of the module\'s own name binds nothing where what it raises is caught', BINDINGS, '        self.caught || own.all(', '        false || own.all('),

@@ -328,6 +328,11 @@ pub fn readings_worked_out() -> u64 {
     READ.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// About what one reading of an import weighs as it is kept, in bytes: each holds the modules it names whole, with their
+/// names and places. Measured (bug 0897): 78 MB for 29,899 imports on Django, 18 MB for 8,172 on pydantic, 235 MB for
+/// 124,570 on the largest project of the corpus, so 1.9 to 2.6 KB each.
+const KEPT_READING: usize = 2048;
+
 /// What no rule says of the standard library's modules: what a reading that is kept for every rule is worked out with.
 static OF_NO_RULE: BTreeMap<String, Option<BTreeSet<String>>> = BTreeMap::new();
 
@@ -353,10 +358,10 @@ impl Memo {
             + self.ours.borrow().len();
         let readings = self.readings.borrow();
         let named: usize = readings.values().map(|kept| kept.0.len()).sum();
-        let more = more + readings.len() + named;
         drop(readings);
         let kept = self.kept.len() + self.seen.len();
         crate::resolve::KEPT_ANSWER * (places + more + kept + self.names.len())
+            + KEPT_READING * named
     }
 
     /// What a run whose resolver is `resolver` keeps of `project`'s modules, nothing asked yet.
@@ -2167,9 +2172,11 @@ mod tests {
             };
             assert!(!ruled.named_stdlib_modules.is_empty());
             assert!(ruled.of_no_rule().named_stdlib_modules.is_empty());
-            let before = readings_worked_out();
+            let (before, weighed) = (readings_worked_out(), modules.weight());
             let first = ruled.readings(file, &facts.imports[1]);
             assert_eq!(first.0.len(), 1, "{first:?}");
+            // What is kept is weighed with the run, which the read's bound counts.
+            assert!(modules.weight() >= weighed + KEPT_READING);
             let again = modules.readings(file, &facts.imports[1]);
             assert!(Arc::ptr_eq(&first, &again), "the reading kept is handed on");
             // Another import of the file is another reading.
