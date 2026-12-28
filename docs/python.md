@@ -90,6 +90,7 @@ In the environment your code runs in: eess-py looks up each import where that in
 - `PYTHONPATH` is not read, nor a path that a `conftest.py` adds. Name such a folder: `project(".", script_dirs=["scripts"])`.
 - What a build generates has to be there before the rules run.
 - Where a script or a coding agent edits and runs again within a second, set `PYTHONDONTWRITEBYTECODE=1`. Python can miss an edit that fast in a module it imports: a helper of the rule file, or the rule file itself under pytest.
+- The first run within two seconds of a change takes up to about two seconds longer: it reads the project again for each rule. A file's time is not trusted until it is two seconds old, so that a second change within the clock's grain is never missed. Such a run ends within about two seconds of the change plus one read of the project, and the run after it reads once.
 
 ## Which folders an import is looked up in
 

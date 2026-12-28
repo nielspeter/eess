@@ -5,14 +5,14 @@ Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/scopes/
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
 `src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/body.rs`, `src/own_path.rs`, `src/defined.rs`, `src/classes.rs`, `src/handlers.rs`, `src/variables.rs`,
 `src/comments.rs`, `src/waivers.rs`, `src/targets.rs`, `src/words.rs`, `src/disk.rs`, `src/text.rs`, `src/escapes.rs`, `src/characters.rs` or `src/lib.rs`, or of the kernel's walk, rule reader, terminal,
-filters, causes (`undecided.rs`), a run's fold of what is told again (`dedupe.rs`, bug 0782), patterns (`jsre.rs`), exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) where eess-py is the
+filters, causes (`undecided.rs`), a run's fold of what is told again (`dedupe.rs`, bug 0782), patterns (`jsre.rs`), exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) and its bounded map's entry let go (`bounded.rs`) where eess-py is the
 first to use them, by one text
 replacement, and the crate's unit tests, its parse, facts, resolution and rule cases
 (`tests/parse_cases.rs`, `tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`, of what a finding says,
 `tests/words.rs`, and of a kept handle,
-`tests/reads_once.rs`, and of a text parsed once and an import read once, `tests/parses_once.rs` and `tests/readings_once.rs`), the
+`tests/reads_once.rs`, and of a text parsed once and an import read once, `tests/parses_once.rs` and `tests/readings_once.rs`, and of one read held at a time, `tests/one_read_held.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
-or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters`, `undecided`, `dedupe` and `jsre` tests must go red under it, or, for a
+or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters`, `undecided`, `dedupe`, `jsre` and `bounded` tests must go red under it, or, for a
 row that breaks the seam's relay or its handles (task 84) or a library's pool (task 82), the seam's unit tests, its `tests/threads.rs` and the kernel's `tests/pool_started.rs`, or, for one
 that breaks how eess-md's engine names a corpus (task 82), that crate's tests of its commands and the seam's `named_corpora`: a row that
 stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
@@ -112,6 +112,7 @@ READER = "crates/eess-kernel-native/src/recorded_rule.rs"
 PATTERNS = "crates/eess-kernel-native/src/jsre.rs"
 DERIVED = "crates/eess-kernel-native/src/derived.rs"
 DOOR = "crates/eess-kernel-native/src/door.rs"
+BOUNDED = "crates/eess-kernel-native/src/bounded.rs"
 SEAM = "crates/eess-seam"
 MD = "crates/eess-md-native/src"
 GHERKIN = "crates/eess-gherkin-native/src/plan.rs"
@@ -588,6 +589,8 @@ ROWS = [
     ('once: a name asked of a module parses its text again', DISK, '        if let Some(facts) = held {\n            return Some(facts.body.clone());', '        if let Some(facts) = held.filter(|_| false) {\n            return Some(facts.body.clone());'),
     ('once: a text with no facts has no statements', DISK, 'crate::own_statements(&source, version)', 'crate::own_statements(&source, version).filter(|_| false)'),
     ('once: a text that cannot be read has no statements', DISK, 'let source = self.text(path, version).unwrap_or_default();\n            crate::own_statements', 'let source = self.text(path, version)?;\n            crate::own_statements'),
+    ('once: a read that does not hold is held while the next is made', JUDGE, '        self.kept.let_go(&key);\n', ''),
+    ('once: a key let go and kept again is the earliest still', BOUNDED, '        if kept {\n            self.replaced.insert(key.to_owned());\n        }\n        kept\n', '        kept\n'),
     ('once: the facts keep what their lists were given', FACTS, '    collector.facts.shrunk()\n}', '    collector.facts\n}'),
     ('kept: each rule works out again what an import names', MODULES, '        if let Some(kept) = known {\n            self.resolver.turned_on();', '        if let Some(kept) = known.filter(|_| false) {\n            self.resolver.turned_on();'),
     ("kept: a reading is another file's of the same import", MODULES, '        let key = (file.to_path_buf(), import.clone());\n        let known', '        let key = (PathBuf::new(), import.clone());\n        let known'),
@@ -2160,7 +2163,7 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
         )
     crate = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-py-native", "--lib", "--test", "parse_cases", "--test", "facts_cases",
-         "--test", "resolve_cases", "--test", "resolve_limits", "--test", "rule_cases", "--test", "words", "--test", "rests", "--test", "reads_once", "--test", "parses_once", "--test", "readings_once", "--test", "author"],
+         "--test", "resolve_cases", "--test", "resolve_limits", "--test", "rule_cases", "--test", "words", "--test", "rests", "--test", "reads_once", "--test", "parses_once", "--test", "readings_once", "--test", "one_read_held", "--test", "author"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
     if crate.returncode != 0:
@@ -2175,7 +2178,7 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
     # Not the one that reads this repository's records, which the copy has none of: it would be red whatever the row breaks.
     kernel = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal",
-         "exclusion_comments", "derived::", "filters::", "undecided::", "notes::", "dedupe::", "jsre::", "--skip", "both_copies_filter_as_eess_does"],
+         "exclusion_comments", "derived::", "filters::", "undecided::", "notes::", "dedupe::", "jsre::", "bounded::", "--skip", "both_copies_filter_as_eess_does"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
     if kernel.returncode != 0:

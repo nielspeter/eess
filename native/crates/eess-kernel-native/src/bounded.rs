@@ -87,7 +87,9 @@ impl Arrivals {
 
 /// A map a link or a handle keeps between its requests, bounded by weight (bug 0718): an entry is
 /// read, kept where its key is absent, or replaced, and none leaves but by [`BoundedMap::trim`], the
-/// earliest-arrived going first, as [`Arrivals::trim`] trims. A replaced entry arrives again, so the
+/// earliest-arrived going first, as [`Arrivals::trim`] trims, or let go by its owner under its own key
+/// ([`BoundedMap::let_go`], bug 1085: an entry its owner will not hand out again, before it makes the
+/// one that takes its place). A replaced entry arrives again, so the
 /// request that brought it in does not lose it, and the next trim walks the whole map: the map did
 /// not only grow, and the replacement may weigh more. A trim after keeps alone walks only where an
 /// entry arrived or the last walk left the map over its bound (bug 0699): where no walk can remove
@@ -105,7 +107,7 @@ impl Arrivals {
 /// ```
 ///
 /// Its fields are private, it hands out no `&mut` to an entry, and its only `&mut self` methods are
-/// `keep`, `replace` and `trim`. These, written from the lines above, do not compile (a
+/// `keep`, `replace`, `grew`, `let_go` and `trim`. These, written from the lines above, do not compile (a
 /// `compile_fail` passes on any error, so each names one door: a `remove`, the map's field, a
 /// `get_mut`, and the skipping trim of [`Arrivals`], which is the map's alone):
 ///
@@ -202,6 +204,19 @@ impl<V> BoundedMap<V> {
         }
     }
 
+    /// Lets the entry kept under `key` go, and answers whether one was kept: for an entry its owner
+    /// will not hand out again (a read that no longer holds), let go before the one that takes its
+    /// place is made, so that the two are never held at once (bug 1085). A key kept again after
+    /// arrives again at the next trim, as a replaced entry does, so the request that brings it in
+    /// does not lose it.
+    pub fn let_go(&mut self, key: &str) -> bool {
+        let kept = self.map.remove(key).is_some();
+        if kept {
+            self.replaced.insert(key.to_owned());
+        }
+        kept
+    }
+
     /// Trims the map to `cap` of weight, the entries that arrived first going first and never one
     /// that arrived, or was replaced or grew, since the last trim. Answers how many it removed.
     pub fn trim(&mut self, cap: usize) -> usize {
@@ -257,6 +272,29 @@ mod tests {
     }
 
     use super::*;
+
+    /// Bug 1085: an entry let go is gone at once, and its key kept again arrives again: the trim after
+    /// the request that brought it back never removes it, though the key was the earliest before.
+    #[test]
+    fn an_entry_let_go_is_gone_and_its_key_kept_again_arrives_again() {
+        let mut m: BoundedMap<usize> = BoundedMap::new(|w| *w);
+        m.keep("a".to_string(), || 1);
+        m.keep("b".to_string(), || 1);
+        assert_eq!(m.trim(10), 0);
+        assert!(m.let_go("a"), "one was kept");
+        assert!(!m.let_go("a") && !m.let_go("absent"), "none is kept now");
+        assert!(m.get("a").is_none() && m.len() == 1);
+        m.keep("a".to_string(), || 1);
+        assert_eq!(m.trim(1), 1, "over the bound: the earliest goes");
+        assert!(
+            m.get("a").is_some() && m.get("b").is_none(),
+            "the key kept again is the one that just arrived"
+        );
+        // Let go and not kept again: the map is as one that never held it.
+        assert!(m.let_go("a"));
+        assert_eq!(m.trim(0), 0);
+        assert!(m.is_empty());
+    }
 
     fn map(keys: &[&str]) -> HashMap<String, usize> {
         keys.iter().map(|k| (k.to_string(), 1)).collect()

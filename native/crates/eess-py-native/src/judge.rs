@@ -1879,6 +1879,9 @@ impl Held {
             self.kept.grew(&key);
             return Ok(read);
         }
+        // A read that does not hold is never handed out again: let go before the next is made, so that two reads of one
+        // project are never held at once (bug 1085). Nothing is trusted by it that was not: it only ends what is kept.
+        self.kept.let_go(&key);
         #[expect(
             clippy::disallowed_methods,
             reason = "the handle's own read: kept by its fingerprint in this map (plan 0795)"
