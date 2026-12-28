@@ -98,12 +98,23 @@ fn discover(start_dir: &str, projects: &[&'static str]) -> Root {
     nearest_package.unwrap_or(Root { dir, by: None })
 }
 
-/// Whether a path as a baseline writes it ([`to_portable_path`]) is one of this machine's: from the
-/// disk's root or a drive's, and so not from the identity root.
+/// Whether a path as a baseline writes it ([`from_root`]) is one of this machine's: from the
+/// disk's root or a drive's, or one that climbs out of where it starts (`..`), and so not from
+/// the identity root.
 fn of_this_machine(portable: &str) -> bool {
     let drive = portable.as_bytes().get(1) == Some(&b':')
         && portable.starts_with(|c: char| c.is_ascii_alphabetic());
-    portable.starts_with('/') || drive
+    portable.starts_with('/') || drive || portable == ".." || portable.starts_with("../")
+}
+
+/// A finding's file from `root`, as a baseline that knows a finding by its file holds it
+/// ([`to_portable_path`]): the folders it names read first (`a/../b` is `b`, `./a` is `a`), so that
+/// a file is one text however it was spelled, and one that leaves the root is seen to (bug 1087).
+fn from_root(file: &str, root: &str) -> String {
+    if file.is_empty() {
+        return String::new();
+    }
+    to_portable_path(&paths::normalize(&file.replace('\\', "/")), root)
 }
 
 /// `toPortablePath(filePath, root)`
@@ -954,7 +965,7 @@ pub mod dialect {
             let file = violations
                 .iter()
                 .filter(|v| !v.bypass_filters)
-                .map(|v| to_portable_path(&v.file, &root.dir))
+                .map(|v| from_root(&v.file, &root.dir))
                 .find(|file| of_this_machine(file))?;
             let dir = &root.dir;
             let taken = match root.by {
@@ -971,6 +982,16 @@ pub mod dialect {
             ))
         }
 
+        /// A finding's file as the baseline's entry names it: eess-ts's as it always was
+        /// ([`to_portable_path`]), and the one the identity holds where it holds one
+        /// ([`from_root`]).
+        fn file(self, v: &Violation, root: &str) -> String {
+            match self {
+                Self::Subject => to_portable_path(&v.file, root),
+                Self::FileAndCount => from_root(&v.file, root),
+            }
+        }
+
         /// A finding's hash: [`hash_violation`], with its file from `root` where the identity
         /// holds it.
         pub(super) fn hash(self, v: &Violation, root: &str) -> String {
@@ -979,7 +1000,7 @@ pub mod dialect {
                 Self::FileAndCount => sha16(&format!(
                     "{}::{}::{}",
                     normalize_identity_text(&v.rule, root),
-                    to_portable_path(&v.file, root),
+                    from_root(&v.file, root),
                     portable_subject(v, Some(root))
                 )),
             }
@@ -991,7 +1012,7 @@ pub mod dialect {
                 Self::Subject => hash_subject(v, Some(root)),
                 Self::FileAndCount => sha16(&format!(
                     "{}::{}",
-                    to_portable_path(&v.file, root),
+                    from_root(&v.file, root),
                     portable_subject(v, Some(root))
                 )),
             }
@@ -1453,7 +1474,7 @@ pub mod dialect {
         /// A file's findings of one text that the run finds more of than the baseline holds.
         fn grown_finding(&self, v: &Violation, was: usize, now: usize) -> Said {
             let place = self.place();
-            let file = to_portable_path(&v.file, &self.root.to_string_lossy());
+            let file = from_root(&v.file, &self.root.to_string_lossy());
             let new = now - was;
             let mut said = self.finding(
                 JsString::Text(format!(
@@ -1740,8 +1761,9 @@ pub mod dialect {
                 if !written.contains(&hash) {
                     written.push(hash.clone());
                 }
+                let file = identity.file(v, &root);
                 with_measurement(
-                    json!({ "rule": v.rule, "file": to_portable_path(&v.file, &root), "line": v.line, "hash": hash, "subject": identity.subject(v, &root) }),
+                    json!({ "rule": v.rule, "file": file, "line": v.line, "hash": hash, "subject": identity.subject(v, &root) }),
                     v,
                 )
             })
@@ -2650,6 +2672,9 @@ mod tests {
             (root.dir.replace(&held, ""), root.by)
         };
         assert_eq!(by(&inner), ("/service".to_string(), Some("pyproject.toml")));
+        // A plain `package.json` further up does not outrank the project's own, nearer file.
+        std::fs::write(format!("{held}/package.json"), "{}").unwrap();
+        assert_eq!(by(&inner), ("/service".to_string(), Some("pyproject.toml")));
         std::fs::write(format!("{inner}/package.json"), "{}").unwrap();
         assert_eq!(
             by(&inner),
@@ -2711,8 +2736,37 @@ mod tests {
             read(&format!("{bare}/tools/b.json"))["violations"][1]["file"],
             format!("{bare}/app/m.py")
         );
+        // A file spelled through another folder is the file it names: one that leaves the root
+        // that way is refused, and one that stays is written and known as itself.
+        let climbing = [finding(&format!("{bare}/tools/../app/m.py"))];
+        let refused = generate_baseline_as(&session, &climbing, "tools/b.json", None, counted);
+        assert!(
+            matches!(&refused, Err(GenerateError::Outside(said)) if said.contains(&format!("and {bare}/app/m.py does not lie under it"))),
+            "{:?}",
+            refused.err()
+        );
+        let around = [finding(&format!("{bare}/tools/x/.././in.py"))];
+        generate_baseline_as(&session, &around, "tools/b.json", None, counted).unwrap();
+        let written = read(&format!("{bare}/tools/b.json"));
+        assert_eq!(written["violations"][0]["file"], "in.py");
+        let plain = finding(&format!("{bare}/tools/in.py"));
+        assert_eq!(
+            written["violations"][0]["hash"],
+            counted.hash(&plain, &format!("{bare}/tools"))
+        );
+        assert_eq!(
+            counted.subject(&around[0], &format!("{bare}/tools")),
+            counted.subject(&plain, &format!("{bare}/tools"))
+        );
+        // A file named from nowhere that climbs is no file of the root's either.
+        let relative = [finding("../app/m.py")];
+        assert!(generate_baseline_as(&session, &relative, "tools/b.json", None, counted).is_err());
         // A path from a drive is this machine's, as one from the disk's root is.
         for (path, machine) in [
+            ("..", true),
+            ("../a.py", true),
+            ("..a.py", false),
+            ("a/../b.py", false),
             ("/p/a.py", true),
             ("C:/p/a.py", true),
             ("app/a.py", false),

@@ -85,15 +85,15 @@ The environment is made beside the folder and not in it, so that the copy holds 
 The pointers are to the code as fixed; the sentences say what it did before.
 
 A baseline's paths and hashes are written from an identity root, and the root is looked for upward from the folder
-the baseline file lies in (`generate_baseline_as`, `native/crates/eess-kernel-native/src/baseline.rs:1714`; the root at
-`native/crates/eess-kernel-native/src/baseline.rs:1728`). The walk (`discover`, `native/crates/eess-kernel-native/src/baseline.rs:62`) stops at the first
+the baseline file lies in (`generate_baseline_as`, `native/crates/eess-kernel-native/src/baseline.rs:1735`; the root at
+`native/crates/eess-kernel-native/src/baseline.rs:1749`). The walk (`discover`, `native/crates/eess-kernel-native/src/baseline.rs:62`) stops at the first
 folder with a `.git`, one of five workspace markers of Node's package managers (`WORKSPACE_MARKERS`,
 `native/crates/eess-kernel-native/src/baseline.rs:24`) or a `package.json` that declares workspaces, and else answers the nearest
 `package.json`'s folder. Where it found none of them it answered the folder it started in
 (`native/crates/eess-kernel-native/src/baseline.rs:97`): here `tools/`.
 
 A finding's file is then written from that root by taking the root off its front
-(`to_portable_path`, `native/crates/eess-kernel-native/src/baseline.rs:110`). A file that does not lie under the root
+(`to_portable_path`, `native/crates/eess-kernel-native/src/baseline.rs:121`). A file that does not lie under the root
 keeps its whole path, and the hash is made of it.
 
 A Python project has none of Node's markers. Without git its root was the baseline's own folder, whatever that is, and
@@ -107,12 +107,12 @@ Both directions the record named, for the baseline `eess baseline` writes (`"ide
 whose hash holds the file) and for no other:
 
 - **A Python project's own file marks the root** (`PYTHON_PROJECTS`, `native/crates/eess-kernel-native/src/baseline.rs:46`;
-  `Identity::root_above`, `native/crates/eess-kernel-native/src/baseline.rs:940`): `pyproject.toml`, `setup.py` or `setup.cfg` counts
+  `Identity::root_above`, `native/crates/eess-kernel-native/src/baseline.rs:951`): `pyproject.toml`, `setup.py` or `setup.cfg` counts
   as a package's file, as `package.json` does in the same walk. The order is the family's: a repository or a workspace
   above the baseline is the root, as it was; where none is, the nearest folder that holds a package's file; where none
   is either, the baseline's own folder. The root is still looked for from the baseline's folder and still recorded in
   the file, from that folder.
-- **No path of this machine is written** (`Identity::outside`, `native/crates/eess-kernel-native/src/baseline.rs:950`): a finding
+- **No path of this machine is written** (`Identity::outside`, `native/crates/eess-kernel-native/src/baseline.rs:961`): a finding
   whose file the root does not hold refuses the whole baseline by the name `baseline-root-holds-not-every-file`, before
   anything is written and with a file that was there left as it was. The message names the file, the root taken and
   what it was found by (or that nothing was found), and says to write the baseline into the folder that holds the
@@ -128,13 +128,22 @@ What was decided, and why:
 - **Refused, not written with `..`.** A path that climbs out of the root is relative, but which folder it climbs from
   is the baseline's own, an accident of where the file was put; and a file on another drive has no such path. The
   refusal says what to do and costs one `--output`.
+- **A file is read as the file it names before it is tested, written and hashed** (`from_root`,
+  `native/crates/eess-kernel-native/src/baseline.rs:113`): `tools/../app/m.py` under the root `tools` is `app/m.py`
+  beside it and refused, and a path that still climbs (`../app/m.py`) is refused as one from the disk's root is. "Never
+  `..`" is the kernel's promise, and does not rest on what a host sends (eess-py's `project()` resolves its folder, so
+  no such file came from it, and no hash of a 1.0.0 baseline moves).
 - **eess-ts's root and file do not move.** `discoverIdentityRoot` reads no file of Python's, and a baseline that knows
   a finding by its rule and text alone writes each file as it always did. Its recorded cases are unchanged.
 
 What moves for a baseline `eess baseline` wrote with 1.0.0:
 
-- **Nothing where a repository or a workspace is above the baseline**, which every committed baseline has: the walk
-  stops there before a package's file is asked.
+- **Nothing where a repository or a workspace is above the baseline and holds every file found**, which a committed
+  baseline has unless its rules read a folder outside the repository: the walk stops there before a package's file is
+  asked.
+- **Refused under any root**, where it was written with this machine's paths and exited 0: a baseline whose root,
+  found by a `.git`, a workspace's file or a package's, does not hold a file the rules found (a `project()` naming a
+  folder outside the repository; a baseline under a nested `.git` or `nx.json`).
 - **Nothing on `eess check`**, anywhere: a file's recorded `root` is read before any walk, so a baseline written by
   1.0.0 matches as it did (one with this machine's paths in it still matches on this machine only).
 - **On the next `eess baseline`, outside any repository:** a baseline beside the project's `pyproject.toml` is written
@@ -149,7 +158,7 @@ what the record met, moves nothing.
 
 ## Verification
 
-- [x] Red test written first: `eess baseline` in a folder with no repository above it, with `--output` in a subfolder, writes no absolute path; red on eess-py 1.0.0 as released (`packages/py/tests/test_baseline.py`, `test_a_baseline_in_a_subfolder_of_a_project_no_repository_holds_names_no_folder_of_this_machine`, for each of the three files, and `test_a_baseline_whose_root_does_not_hold_a_finding_s_file_is_refused_and_not_written`: 4 failed), green on a wheel of the branch.
+- [x] Red test written first: `eess baseline` in a folder with no repository above it, with `--output` in a subfolder, writes no absolute path; red on eess-py 1.0.0 as released (`packages/py/tests/test_baseline.py`, `test_a_baseline_in_a_subfolder_of_a_project_no_repository_holds_names_no_folder_of_this_machine`, for a project marked by `pyproject.toml` and one by `setup.cfg`, and `test_a_baseline_whose_root_does_not_hold_a_finding_s_file_is_refused_and_not_written`: 3 failed), green on a wheel of the branch. A `setup.py` marks the root too, which the kernel's test shows: eess-py judges no project whose layout a `setup.py` alone may state.
 - [x] That baseline matches every entry in a copy of the folder elsewhere (the first of those tests; the reproduction above: `0 failing · 1 held back by the baseline` in the copy).
 - [x] `git init` alone moves no entry (the same test: `Baseline updated: 3 → 3 entries (+0, −0).`; the kernel's `a_counted_baseline_is_rooted_at_a_python_project_and_holds_no_path_of_this_machine`).
 - [x] A baseline written inside a repository today still matches: the walk is unchanged where a `.git` is above the baseline (the kernel's test above, and `test_a_baseline_goes_with_the_project_to_another_folder`, unchanged and green); eess-ts's recorded baseline cases and its pool are unchanged and green.
