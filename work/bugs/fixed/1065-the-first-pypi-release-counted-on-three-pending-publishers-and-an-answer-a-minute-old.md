@@ -84,6 +84,12 @@ is, but it is the index's oldest interface, most of it switched off (`package_re
 the XMLRPC package_releases method"); the simple page is the standard one, and a minute's wait in seven runs is its whole
 cost.
 
+**Rode along, and is no part of this bug:** `native/crates/eess-py-native/tests/sabotage.py` declares no base to hold
+no rows any more (`HOLDS_NONE` is empty). eess-py merged into `main` on 2026-12-27, so `--check` said on every pull
+request into `main`, this one among them, that `origin/main` "is declared to hold no rows (HOLDS_NONE) and holds 1827:
+the declaration is stale, delete it", as the comment above the name said to do then. The check's self-check asks its
+four questions about a declared base of a name of its own.
+
 ## Verification
 
 - [x] Red first: the new tests against the helper as it was, seven of twelve failing, among them
