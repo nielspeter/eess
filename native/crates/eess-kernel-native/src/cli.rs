@@ -52,17 +52,7 @@ pub struct Collected {
 /// receipt gated and located at its rule file, a rule file that contributed no rules a finding,
 /// and the rules counted, as [`Check::found`] collects them.
 pub fn collect(session: &mut Session, tool: &str, files: Vec<(String, RuleFile)>) -> Collected {
-    let mut check = Check {
-        tool: tool.to_string(),
-        format: OutputFormat::Terminal,
-        baseline: None,
-        diff: None,
-        collected: Vec::new(),
-        files: 0,
-        rule_count: 0,
-        failed_rules: 0,
-        rule_spans: Vec::new(),
-    };
+    let mut check = Check::unfiltered(tool, OutputFormat::Terminal);
     for (file, found) in files {
         check.found(session, &file, found);
     }
@@ -138,16 +128,25 @@ impl Check {
             .transpose()?;
         let diff = changed.map(|base| diff_aware(session, base));
         Ok(Self {
-            tool: tool.to_string(),
-            format,
             baseline,
             diff,
+            ..Self::unfiltered(tool, format)
+        })
+    }
+
+    /// A check with no baseline and no diff, nothing found yet.
+    fn unfiltered(tool: &str, format: OutputFormat) -> Self {
+        Self {
+            tool: tool.to_string(),
+            format,
+            baseline: None,
+            diff: None,
             collected: Vec::new(),
             files: 0,
             rule_count: 0,
             failed_rules: 0,
             rule_spans: Vec::new(),
-        })
+        }
     }
 
     /// One rule file's builders, each already run to its receipt.
@@ -302,24 +301,9 @@ pub fn finish_run(
     ending: &Ending,
     writer: Option<&dyn MemberWriter>,
 ) -> Finished {
-    // Each failed rule's findings as they can be told from another's once the filters have run,
-    // which hand findings back and not which rule each was of (bug 1088).
-    let filtered = filters.known.is_some() || filters.changed.is_some();
-    let of_rules: Vec<Vec<String>> = match ending {
-        Ending::Command(summary) if filtered => summary
-            .rule_spans
-            .iter()
-            .map(|span| collected.get(span.clone()).unwrap_or_default())
-            .map(|found| found.iter().map(told_by).collect())
-            .collect(),
-        _ => Vec::new(),
-    };
+    let mut failed = FailedRules::of(ending, filters, &collected);
     let mut left = dedupe_config_findings(collected);
-    let before: HashSet<String> = if of_rules.is_empty() {
-        HashSet::new()
-    } else {
-        left.iter().map(told_by).collect()
-    };
+    failed.before(&left);
     // What a baseline may hold back is what the filters may take: before it and after it, counted.
     let filterable = |list: &[Violation]| list.iter().filter(|v| !v.bypass_filters).count();
     let mut held_back = None;
@@ -401,19 +385,62 @@ pub fn finish_run(
     if let (Ending::Command(summary), OutputFormat::Terminal) = (ending, format) {
         let warns = finished.left.len() - errors;
         let held_back = held_back.filter(|_| summary.says_held_back);
-        // A rule the filters took every finding of is not failing: it had one before them, and
-        // has none after.
-        let after: HashSet<String> = finished.left.iter().map(told_by).collect();
-        let taken = of_rules
-            .iter()
-            .filter(|found| found.iter().any(|f| before.contains(f)))
-            .filter(|found| !found.iter().any(|f| after.contains(f)))
-            .count();
-        let failing = summary.failed_rules.saturating_sub(taken);
+        let failing = summary
+            .failed_rules
+            .saturating_sub(failed.taken(&finished.left));
         session.write_stderr(&summary.said(errors, warns, held_back, failing));
     }
     session.say_notes(format);
     finished
+}
+
+/// Each failed rule's findings as they can be told from another's once the run's filters have run,
+/// which hand findings back and not which rule each was of (bug 1088): none where no filter runs,
+/// or the run is no command's.
+struct FailedRules {
+    of_rules: Vec<Vec<String>>,
+    /// What the run's findings said before the filters, each once.
+    before: HashSet<String>,
+}
+
+impl FailedRules {
+    fn of(ending: &Ending, filters: &RunFilters, collected: &[Violation]) -> Self {
+        let filtered = filters.known.is_some() || filters.changed.is_some();
+        let of_rules = match ending {
+            Ending::Command(summary) if filtered => summary
+                .rule_spans
+                .iter()
+                .map(|span| collected.get(span.clone()).unwrap_or_default())
+                .map(|found| found.iter().map(told_by).collect())
+                .collect(),
+            _ => Vec::new(),
+        };
+        Self {
+            of_rules,
+            before: HashSet::new(),
+        }
+    }
+
+    /// The run's findings as the filters are about to be handed them.
+    fn before(&mut self, left: &[Violation]) {
+        if !self.of_rules.is_empty() {
+            self.before = left.iter().map(told_by).collect();
+        }
+    }
+
+    /// How many rules the filters took every finding of: each had one before them, and has none
+    /// among what is `left` after. Such a rule is not failing.
+    fn taken(&self, left: &[Violation]) -> usize {
+        if self.of_rules.is_empty() {
+            return 0;
+        }
+        let after: HashSet<String> = left.iter().map(told_by).collect();
+        self.of_rules
+            .iter()
+            .filter(|found| found.iter().any(|f| self.before.contains(f)))
+            .filter(|found| !found.iter().any(|f| after.contains(f)))
+            .count()
+    }
 }
 
 /// What a finding is told from another by, once a filter has handed it back: its rule, its
@@ -899,17 +926,7 @@ mod tests {
     #[test]
     fn a_check_without_changed_says_nothing_of_a_diff() {
         let mut session = Session::new("/r");
-        let mut check = Check {
-            tool: "eess-ts".to_string(),
-            format: OutputFormat::Terminal,
-            baseline: None,
-            diff: None,
-            collected: Vec::new(),
-            files: 0,
-            rule_count: 0,
-            failed_rules: 0,
-            rule_spans: Vec::new(),
-        };
+        let mut check = plain(OutputFormat::Terminal);
         let receipt = CollectResult::new(vec![v("/a.ts")], Evidence::examined(1));
         check.rule_file(&mut session, "rules.ts", vec![receipt]);
         let code = check.finish(&mut session, 5);
@@ -1157,17 +1174,7 @@ mod tests {
 
     /// A check with no baseline and no diff, in `format`.
     fn plain(format: OutputFormat) -> Check {
-        Check {
-            tool: "eess-ts".to_string(),
-            format,
-            baseline: None,
-            diff: None,
-            collected: Vec::new(),
-            files: 0,
-            rule_count: 0,
-            failed_rules: 0,
-            rule_spans: Vec::new(),
-        }
+        Check::unfiltered("eess-ts", format)
     }
 
     /// The summary line a terminal check ends with.

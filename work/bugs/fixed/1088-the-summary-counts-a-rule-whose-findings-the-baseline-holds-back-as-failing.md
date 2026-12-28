@@ -63,25 +63,25 @@ The pointers are to the code as fixed; the sentences say what it did before.
 
 The failing rules were counted before the baseline is asked. Each rule's receipt is gated as its rule file is read, and
 a rule with any finding adds one to `failed_rules` (`Check::found`,
-`native/crates/eess-kernel-native/src/cli.rs:191`). The baseline takes its findings out afterwards, over the whole run
-(`Check::finish`, `native/crates/eess-kernel-native/src/cli.rs:198`; `filter_new` at
-`native/crates/eess-kernel-native/src/cli.rs:200`), and the count was not made again. A green run hid it, for the line
+`native/crates/eess-kernel-native/src/cli.rs:190`). The baseline takes its findings out afterwards, over the whole run
+(`Check::finish`, `native/crates/eess-kernel-native/src/cli.rs:197`; `filter_new` at
+`native/crates/eess-kernel-native/src/cli.rs:199`), and the count was not made again. A green run hid it, for the line
 of a run with no errors left writes "0 failing" and does not read the count.
 
 The same held for the diff's filter of `eess-ts check`, which is applied in the same place.
 
 ## Fix
 
-The run's end counts again where a filter ran (`finish_run`, `native/crates/eess-kernel-native/src/cli.rs:307`): a rule that
+The run's end counts again where a filter ran (`finish_run`, `native/crates/eess-kernel-native/src/cli.rs:304`): a rule that
 had a finding before the filters and has none after them is not failing, and is taken off the count
-(`native/crates/eess-kernel-native/src/cli.rs:412`). The line's three numbers are then of one list, the findings left:
+(`native/crates/eess-kernel-native/src/cli.rs:388`). The line's three numbers are then of one list, the findings left:
 its mark and the exit code from the errors among them, the violations their count, and the failing rules the rules
 that still have one.
 
 A filter hands findings back and not which rule each was of (eess-ts's own baseline is called back in TypeScript), so
 a rule's findings are found again by what they say: the rule, the element, the file, the line and the message
-(`told_by`, `native/crates/eess-kernel-native/src/cli.rs:421`). Each rule's place among the run's findings is kept as they
-are collected (`native/crates/eess-kernel-native/src/cli.rs:191`).
+(`told_by`, `native/crates/eess-kernel-native/src/cli.rs:448`). Each rule's place among the run's findings is kept as they
+are collected (`native/crates/eess-kernel-native/src/cli.rs:190`).
 
 What the line reads for:
 
