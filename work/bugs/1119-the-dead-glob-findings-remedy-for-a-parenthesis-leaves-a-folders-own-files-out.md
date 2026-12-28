@@ -83,6 +83,21 @@ directly in each folder the `*` names. It is the cause here, and a record of its
 Not built. The finding says to escape the character, and shows both ways of writing it, in the host's string syntax.
 It does not offer `*`. `docs/core-concepts.md`'s table of how a path is named gains the row.
 
+## What a neighbouring fix changed here (2026-12-28)
+
+[Bug 1118](./fixed/1118-a-conditions-glob-with-an-unescaped-parenthesis-passes-over-the-import-it-forbids.md)'s
+fix changes this finding in the one case the Symptom shows: where a folder of the name the glob is written like is
+there, the finding names that folder and the escaped forms (`"src/app/\\(staff\\)/**"` or
+`"src/app/[(]staff[)]/**"`, each matched against the folder before it is offered) and no longer says "match that
+level with `*`". Its test is `names the escaped form in a selector's dead-glob finding, not a wildcard`
+(`packages/ts/tests/core/a-glob-that-misreads-a-folders-name.test.ts`), red before that fix, and the same test
+selects every file of the folder with the escaped form. `docs/core-concepts.md` has "A folder whose name holds glob
+characters".
+
+What stays here: the sentence for a path that is not on disk at all (`on_disk_advice`, the `Absent` words) still
+ends "in which case match that level with `*` instead". It is in 498 recorded lines of 41 case files, so rewording
+it is a set of decided answers of its own. The docs part does not speak of a leading `!`.
+
 ## Verification
 
 - [ ] Red test written first: the finding of a selector whose glob holds a literal parenthesis names the escaped form and does not say "match that level with `*`"; red today.
