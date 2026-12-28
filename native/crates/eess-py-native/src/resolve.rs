@@ -68,6 +68,9 @@ pub struct Environment {
 pub struct Root {
     pub path: PathBuf,
     pub reason: String,
+    /// What makes the folder no root, in the host's words, where the host knows of something that does (bug 1081): the
+    /// engine reads no configuration, so it cannot say what a root was derived from but in the words it is given.
+    pub remedy: Option<String>,
 }
 
 /// What a module name is found as.
@@ -337,6 +340,7 @@ impl Resolver {
         roots.push(Root {
             path: folder.to_path_buf(),
             reason: String::new(),
+            remedy: None,
         });
         let reading = Arc::clone(&self.reading);
         let with = Resolver {
@@ -354,6 +358,21 @@ impl Resolver {
         let relative = file.strip_prefix(&root.path).ok()?;
         let package = relative.file_stem().is_some_and(|stem| stem == "__init__");
         Some((module_at(relative, false, &[".py", ".pyi"])?, package))
+    }
+
+    /// The roots, as they are given.
+    pub(crate) fn roots(&self) -> &[Root] {
+        &self.roots
+    }
+
+    /// The root under which `file` is the module `name`: the one that an import of that name finds the file in.
+    pub(crate) fn root_of_module(&self, file: &Path, name: &str) -> Option<&Root> {
+        let suffixes: Vec<&str> = self.suffixes().chain([".pyi"]).collect();
+        let mut over = self.entries_over(file, false);
+        let (at, _) = over.find(|(at, inside)| {
+            *at < self.roots.len() && module_at(inside, false, &suffixes).as_deref() == Some(name)
+        })?;
+        self.roots.get(at)
     }
 
     /// The longest root that holds `file`, by its index.

@@ -67,14 +67,19 @@ class RootsNotRead(ArchConfigError, ValueError):
 @dataclass(frozen=True)
 class Root:
     """A folder on the path, relative to the project folder as `/`-separated parts (`.` for the folder
-    itself), and why it is there."""
+    itself), and why it is there. `remedy`: what the project's author does so that it is not, where something
+    here derives it from what the author can say otherwise (what pytest collects, its `pythonpath`,
+    `script_dirs`); none for what installing the project gives. A finding that turns on which root comes
+    first says it (bug 1081), for no option of a rule file takes a root away."""
 
     path: str
     reason: str
+    remedy: str | None = None
 
     def request(self) -> dict[str, str]:
         """As a request carries it (`eess-py-root` of `eess-plan-1.schema.json`)."""
-        return {"path": self.path, "reason": self.reason}
+        said = {"path": self.path, "reason": self.reason}
+        return said if self.remedy is None else {**said, "remedy": self.remedy}
 
 
 @dataclass(frozen=True)
@@ -152,7 +157,7 @@ def roots(
     for given in script_dirs:
         if not _is_dir(folder / given):
             raise RootsNotRead(f"`script_dirs` names {given!r}, which is no folder of {folder}")
-        shared.append(Root(_rel(folder, folder / given), "given: a folder scripts are run from (`script_dirs`)"))
+        shared.append(Root(_rel(folder, folder / given), "given: a folder scripts are run from (`script_dirs`)", "take it out of `script_dirs`"))
     if _workspace(folder) is None and not _builds(folder):
         shared.insert(0, Root(".", "the project folder: nothing installs the project, so it runs from here (`python -m`)"))
     others = [m for m in members if m != "."]
@@ -853,16 +858,39 @@ def _run(project: Path, folder: str, members: Sequence[str], why: str, keep: boo
     config, collected = _gathered(project, folder, members)
     where = _rel(project, config.file) if config.file is not None else None
     roots = [
-        _root(project, config.folder / p, f"pytest's `pythonpath` in `{where}`")
+        _root(project, config.folder / p, f"pytest's `pythonpath` in `{where}`", f"take it out of `pythonpath` in `{where}`")
         for p in config.paths("pythonpath")
     ]
     mode = _mode(config)
     if mode in ("prepend", "append"):
+        # Each folder the rule puts on the path, with every file that puts it there: all of them are what makes it a root.
+        by: dict[Path, list[Path]] = {}
         for file in collected:
-            roots.append(_root(project, _basedir(file), f"pytest's {mode} rule, run from `{folder}`: the first folder up from `{_rel(project, file)}` without `__init__.py`"))
+            by.setdefault(_basedir(file), []).append(file)
+        for base, files in by.items():
+            reason = f"pytest's {mode} rule, run from `{folder}`: the first folder up from `{_rel(project, files[0])}` without `__init__.py`"
+            roots.append(_root(project, base, reason, _uncollected(project, project / folder, config, files)))
     if not collected and not keep:
         return None
     return Run(folder, why, mode, tuple(_unique(roots)))
+
+
+def _uncollected(project: Path, run: Path, config: _Config, files: Sequence[Path]) -> str:
+    """What makes a folder that pytest's prepend rule puts on the path no root: that pytest no longer collects the
+    `files` that put it there. `testpaths` says where a bare `pytest` collects, and is read only where the run's
+    folder is the rootdir (`_starts`), so it is named only where it would be read: in the configuration the run has,
+    or, where it has none, in one made in its folder."""
+    first = f"`{_rel(project, files[0])}`"
+    named = f"give {first} a name pytest does not collect" if len(files) == 1 else (
+        f"give the {len(files)} files pytest collects for it ({first} and {len(files) - 1} more) names it does not collect"
+    )
+    if config.file is None:
+        where = f"`[tool.pytest.ini_options]` in `{_rel(project, run / 'pyproject.toml')}`"
+    elif config.folder == run:
+        where = f"`{_rel(project, config.file)}`"
+    else:
+        return named
+    return f"name the folders pytest collects from in `testpaths` ({where}), or {named}"
 
 
 # ---- paths ---------------------------------------------------------------------------------------------------------
@@ -873,8 +901,8 @@ def _rel(project: Path, path: Path) -> str:
     return PurePosixPath(*Path(rel).parts).as_posix() if rel != "." else "."
 
 
-def _root(project: Path, path: Path, reason: str) -> Root:
-    return Root(_rel(project, Path(os.path.normpath(path))), reason)
+def _root(project: Path, path: Path, reason: str, remedy: str | None = None) -> Root:
+    return Root(_rel(project, Path(os.path.normpath(path))), reason, remedy)
 
 
 def _unique(roots: Iterable[Root]) -> list[Root]:

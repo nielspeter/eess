@@ -1704,9 +1704,11 @@ impl KeptRuns {
     ) -> Vec<Note> {
         let environment = || rests::environment(project, modules, environment, version, install);
         let environment = self.environment.get_or_init(environment);
+        let roots: Vec<&[Root]> = self.runs.iter().map(|run| run.resolver.roots()).collect();
         [rests::walked(project)]
             .into_iter()
             .chain(environment.clone())
+            .chain([rests::roots(project, &roots)])
             .collect()
     }
 
@@ -1907,6 +1909,7 @@ fn each_once<'r>(roots: impl Iterator<Item = &'r Root>) -> Vec<Root> {
             out.push(Root {
                 path,
                 reason: root.reason.clone(),
+                remedy: root.remedy.clone(),
             });
         }
     }
@@ -2360,6 +2363,7 @@ mod tests {
             let roots = [Root {
                 path: dir.join(root),
                 reason: "the test's".to_owned(),
+                remedy: None,
             }];
             let cwd = dir.join(root).to_string_lossy().into_owned();
             let said = answered(
@@ -2539,6 +2543,7 @@ mod tests {
         [Root {
             path: dir.to_path_buf(),
             reason: "the test's".to_owned(),
+            remedy: None,
         }]
     }
 
@@ -2676,6 +2681,7 @@ mod tests {
         let roots = [Root {
             path: dir.clone(),
             reason: "the test's".to_owned(),
+            remedy: None,
         }];
         let cwd = dir.to_string_lossy().into_owned();
         let answer = answered(
@@ -2846,6 +2852,7 @@ mod tests {
             roots.push(Root {
                 path: dir.join(root),
                 reason: "the test's".to_owned(),
+                remedy: None,
             });
         }
         std::fs::write(
@@ -3169,6 +3176,7 @@ mod tests {
         let roots = [Root {
             path: project.clone(),
             reason: "the test's".to_owned(),
+            remedy: None,
         }];
         let with = Environment {
             sys_path: vec![dir.join("site")],
@@ -3552,6 +3560,7 @@ mod tests {
             roots.push(Root {
                 path: root,
                 reason: "the test's".to_owned(),
+                remedy: None,
             });
         }
         std::fs::write(dir.join("r0/u.py"), "from m0 import f\n\nf('A')\n").unwrap();

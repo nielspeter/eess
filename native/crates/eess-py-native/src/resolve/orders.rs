@@ -253,6 +253,7 @@ mod tests {
         let roots = roots.map(|path| Root {
             path,
             reason: "given".to_owned(),
+            remedy: None,
         });
         let reading = std::sync::Arc::new(crate::disk::Reading::new());
         let version = crate::PyVersion::Py312;

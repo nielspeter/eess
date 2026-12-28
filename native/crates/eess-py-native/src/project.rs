@@ -761,6 +761,17 @@ pub(crate) fn from_cwd(root: &str, path: &str) -> String {
     format!("{}/{path}", root.trim_end_matches('/'))
 }
 
+/// A root as a run and a finding name it: its folder from the working directory, `.` for that folder itself.
+pub(crate) fn root_shown(project: &Project, root: &Root) -> String {
+    let path = normal(&root.path);
+    let from_here = path.strip_prefix(normal(&project.cwd)).unwrap_or(&path);
+    if from_here.as_os_str().is_empty() {
+        ".".to_owned()
+    } else {
+        named(from_here)
+    }
+}
+
 /// A path with its `.` parts gone and its `..` parts applied, as a root's path is compared.
 pub(crate) fn normal(path: &Path) -> std::path::PathBuf {
     let mut out = std::path::PathBuf::new();
@@ -1298,6 +1309,7 @@ mod tests {
         let root = |path: &str| Root {
             path: dir.join(path),
             reason: "the test's".to_owned(),
+            remedy: None,
         };
         let call = |script_dirs: &[&str]| ProjectCall {
             root: ".".to_owned(),
@@ -1373,6 +1385,7 @@ mod tests {
                 Root {
                     path: through.clone(),
                     reason: "the test's".to_owned(),
+                    remedy: None,
                 },
                 root("lib"),
             ],
