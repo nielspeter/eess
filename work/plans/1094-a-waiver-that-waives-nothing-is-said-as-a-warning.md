@@ -163,7 +163,7 @@ Each is [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-findin
 - **Task 5 — the decided answers**, by record.
 - **Task 6 — the fixtures and the tests that read the notice**, by decision 8.
 - **Task 7 — the sabotage rows.**
-- **Task 8 — the records**: [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) and this plan revised; the changeset; bug 0837 closed.
+- **Task 8 — the records**: [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) and this plan revised; the changeset; [bug 0837](../bugs/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md) closed.
 
 ## Pull request 2 — eess-md and eess-gherkin in clean files, the pages, the close
 
@@ -183,6 +183,52 @@ Its one open design is written below before it is built, and read first.
   error; remove it with the fix.
 - [Bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md): its second and third boxes done, its first (an id no rule holds) stays open. [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s rows from
   `pending` to `gated`. This plan to `completed/`.
+
+## Pull request 2's open design: how eess-md's and eess-gherkin's files reach the seam's terminal
+
+Written 2026-12-28 before any of it is built, to be read first. Read from the code; nothing here was run.
+
+**The door.** A rule of eess-md's is judged by its engine, which answers a receipt and the rule as the kernel reads
+it, and is then ended by the kernel's terminal through the seam. On the Python host `reported()`
+(`packages/core/python/src/eess/_engine.py`) sends the engine's answer on as it came: "whose receipt and whose rule go
+on as they came: read by one reader, the rule cannot lose an exclusion between two". On the Node host
+`terminalRequest` (`packages/core/src/native-seam.ts`) sends the receipt, the rule as the TypeScript builder holds it
+(`ruleData(ctx)`), and the realm's registry of texts. In the seam the source is `GivenWaivers`
+(`native/crates/eess-seam/src/kernel.rs`): the registered text of a file a finding names
+([ADR-024](../../adr/024-a-claimed-files-waivers-are-read-from-its-registered-text.md)), else the disk.
+
+**Who knows the corpus's files today.** The engine: eess-md's native corpus holds every document and its text, and
+its own source (`CorpusWaivers`, `native/crates/eess-md-native/src/builder.rs`) answers a file's waivers from it. On
+Node the corpus also registers its texts by root (`registerSourceText`, `packages/md/src/corpus.ts`), so the registry
+knows every claimed file, but not which rule runs over which root. The host's builders know their corpus too, in two
+languages.
+
+**Way 1: each host's builder says its files.** The TypeScript and the Python builder each put the corpus's paths in
+what they hand the terminal. Two implementations of one fact, in generated and hand-written host code, for each
+dialect that has a project; a third host ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)'s others) writes it again. A builder that forgets is the hole of
+[bug 1105](../bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md).
+
+**Way 2: the engine's answer names the files, and each host relays it.** The engine that judged the rule says, in the
+rule it already answers for the kernel (`RuleContext::said()`, which the seam reads back with `context_of`: "every
+member that is read there, so that none is lost between two engines"), which files of its corpus hold a directive.
+`GivenWaivers` answers `Named` with them, and `HandedNoProject` where the rule names none. On the Python host nothing
+is written: the rule goes on as it came. On the Node host the rule is the builder's own object, so one relay is
+needed there: the engine's answer for a builder of a registered dialect (`receiptOf` in `native-seam.ts`) hands the
+list to the terminal request of the same builder.
+
+**A third way, ruled out:** let `GivenWaivers` name every file the registry claims. It needs no host and no engine
+code, but it reads every registered root for a rule that runs over one, and a waiver of that rule's id in another
+corpus would be an error it does not deserve; and the Python host has no registry of that kind.
+
+**Choice: way 2.** It is the family's mechanism for this (the engine materialises the fact, as
+[ADR-013](../../adr/013-the-kernel-takes-the-fact-not-the-project.md) has it, and the rule's context is the one thing both engines already read); it is written once
+for each dialect, in Rust, where the corpus is; and the list is the engine's own, so it cannot disagree with what the
+rule was judged over. Its cost is the one relay on Node, and that the kernel's row filters (`apply_filters_rows`,
+which a receipt handed as columns goes through) must ask the source as `apply_filters_with` does.
+
+**To be confirmed by the first red test of each host, before anything is built on it:** that eess-md's `.check()` on
+Node and on Python both end in `GivenWaivers` (read, not run); what `receiptOf` holds of the engine's answer on Node
+when the terminal is asked; and that eess-gherkin's builders go the same way on both hosts.
 
 ## Breaking, by RELEASING.md's words
 
