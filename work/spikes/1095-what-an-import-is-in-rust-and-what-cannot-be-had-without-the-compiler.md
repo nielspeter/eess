@@ -1,7 +1,7 @@
 # [Spike 1095](./1095-what-an-import-is-in-rust-and-what-cannot-be-had-without-the-compiler.md): what an import is in Rust, and what cannot be had without the compiler
 
 Run 2026-12-28, time-boxed to two hours, together with [spike 1096](./1096-what-plays-the-oracle-for-eess-rs.md) (the two
-share one probe and used about an hour and a half between them), on `proposal-eess-rs`, cut from `spike-eess-rs` at
+share one probe and used about forty minutes between them), on `proposal-eess-rs`, cut from `spike-eess-rs` at
 a384a3016. No product code. It is the first of the two spikes
 [spike 1067](./1067-what-eess-rs-is-to-be-and-what-building-it-costs.md) asked for before a dialect that judges Rust is
 sized, and it is evidence for [proposal 036](../proposals/036-rs-eess-rs-a-dialect-that-judges-rust.md). The question: which
@@ -23,12 +23,12 @@ build takes, and the target of a method call.
 
 - **The corpora**, each as its default branch stood on 2026-12-28, cloned shallow outside the tree:
 
-  | corpus          | what it is                                                       | at      | files | size    | crates in the workspace | packages Cargo names |
-  | --------------- | ---------------------------------------------------------------- | ------- | ----- | ------- | ----------------------- | -------------------- |
-  | `native/crates` | this repository's engine, vendored crates left out               | here    | 506   | 11.6 MB | 10                      | 220                  |
-  | ripgrep         | a workspace of plain crates (BurntSushi/ripgrep)                 | 496a9db | 105   | 2.0 MB  | 10                      | 62                   |
+  | corpus          | what it is                                                        | at      | files | size    | crates in the workspace | packages Cargo names |
+  | --------------- | ----------------------------------------------------------------- | ------- | ----- | ------- | ----------------------- | -------------------- |
+  | `native/crates` | this repository's engine, vendored crates left out                | here    | 506   | 11.6 MB | 10                      | 220                  |
+  | ripgrep         | a workspace of plain crates (BurntSushi/ripgrep)                  | 496a9db | 105   | 2.0 MB  | 10                      | 62                   |
   | tokio           | modules and items inside its own `cfg_*!` macros (tokio-rs/tokio) | 96a844a | 824   | 6.3 MB  | 10                      | 205                  |
-  | rustix          | two backends chosen by `cfg` (bytecodealliance/rustix)           | 643f13e | 461   | 2.8 MB  | 1                       | 124                  |
+  | rustix          | two backends chosen by `cfg` (bytecodealliance/rustix)            | 643f13e | 461   | 2.8 MB  | 1                       | 124                  |
 
   The 506 files of `native/crates` are [spike 1067](./1067-what-eess-rs-is-to-be-and-what-building-it-costs.md)'s 497 and
   nine under `native/conformance/replay`, which the crates' tests mount with `#[path]`.
@@ -56,42 +56,42 @@ build takes, and the target of a method call.
 
 Counted in the members' own files.
 
-| form                                                                            | native  | ripgrep | tokio  | rustix |
-| ------------------------------------------------------------------------------- | ------- | ------- | ------ | ------ |
-| leaves of `use` trees                                                           | 5,955   | 1,075   | 7,272  | 4,788  |
-| of them a glob (`use a::*`)                                                     | 178     | 50      | 129    | 151    |
-| of them a re-export (`pub use`, `pub(crate) use`)                               | 82      | 107     | 317    | 970    |
-| of them renamed (`as`)                                                          | 39      | 21      | 60     | 252    |
-| of them inside a function's body                                                | 313     | 145     | 449    | 960    |
-| of them under a `cfg`                                                           | 484     | 208     | 2,136  | 2,188  |
-| `extern crate`                                                                  | 0       | 8       | 1      | 2      |
-| paths of two segments or more outside `use` (expressions, types, patterns)      | 33,458  | 4,347   | 18,604 | 12,147 |
-| of them under a `cfg`                                                           | 4,078   | 1,028   | 7,573  | 6,439  |
-| paths of one segment (a name in scope)                                          | 248,049 | 28,442  | 78,651 | 39,301 |
-| method calls                                                                    | 81,667  | 9,155   | 22,426 | 6,737  |
-| macro calls                                                                     | 17,858  | 3,810   | 10,105 | 3,947  |
-| of them called by a path (`serde_json::json!`)                                  | 451     | 119     | 415    | 168    |
-| of them where an item stands                                                    | 23      | 851     | 1,235  | 409    |
-| of those, with brackets that parse as items                                     | 21      | 0       | 401    | 0      |
-| paths of two segments or more spelt in a macro call's tokens                    | 2,644   | 606     | 3,539  | 2,649  |
-| share of the source inside a macro call's brackets                              | 12.0%   | 15.4%   | 16.1%  | 15.9%  |
-| `macro_rules!` definitions, and of them with a body that writes items           | 7, 1    | 38, 17  | 176, 37 | 38, 21 |
-| derives, and of them not the standard library's                                 | 2,129, 136 | 736, 10 | 692, 1 | 715, 0 |
-| attributes on items that are no built-in attribute (an attribute macro or its helper) | 65 | 11      | 1,243  | 11     |
-| `mod` declarations, and of them in a file of their own                          | 768, 525 | 126, 84 | 260, 143 | 518, 433 |
-| `mod` under a `cfg`                                                             | 262     | 44      | 141    | 347    |
-| `#[path]` on a `mod`                                                            | 153     | 0       | 0      | 0      |
-| `#[cfg_attr(…, path = …)]` on a `mod`, and `mod`s with several                  | 0, 0    | 0, 0    | 0, 0   | 7, 4   |
-| files mounted into more than one crate                                          | 18      | 0       | 7      | 31     |
-| `include_str!`, `include_bytes!` (data, not code); `include!`                   | 50; 0   | 7; 0    | 0; 0   | 0; 0   |
-| `unsafe` blocks; comments that say `SAFETY:`                                    | 1; 1    | 4; 4    | 792; 181 | 1,159; 213 |
-| build scripts: the members', the dependencies'                                  | 1, 32   | 1, 16   | 0, 33  | 1, 42  |
-| procedural-macro crates among the packages                                      | 18      | 3       | 12     | 4      |
-| dependencies the members declare                                                | 76      | 73      | 110    | 20     |
-| of them optional (behind a feature)                                             | 8       | 6       | 24     | 4      |
-| of them for one target only                                                     | 3       | 4       | 32     | 10     |
-| of them renamed                                                                 | 0       | 1       | 0      | 5      |
-| of them declared and absent from the graph Cargo resolved                       | 0       | 3       | 6      | 2      |
+| form                                                                                  | native     | ripgrep | tokio    | rustix     |
+| ------------------------------------------------------------------------------------- | ---------- | ------- | -------- | ---------- |
+| leaves of `use` trees                                                                 | 5,955      | 1,075   | 7,272    | 4,788      |
+| of them a glob (`use a::*`)                                                           | 178        | 50      | 129      | 151        |
+| of them a re-export (`pub use`, `pub(crate) use`)                                     | 82         | 107     | 317      | 970        |
+| of them renamed (`as`)                                                                | 39         | 21      | 60       | 252        |
+| of them inside a function's body                                                      | 313        | 145     | 449      | 960        |
+| of them under a `cfg`                                                                 | 484        | 208     | 2,136    | 2,188      |
+| `extern crate`                                                                        | 0          | 8       | 1        | 2          |
+| paths of two segments or more outside `use` (expressions, types, patterns)            | 33,458     | 4,347   | 18,604   | 12,147     |
+| of them under a `cfg`                                                                 | 4,078      | 1,028   | 7,573    | 6,439      |
+| paths of one segment (a name in scope)                                                | 248,049    | 28,442  | 78,651   | 39,301     |
+| method calls                                                                          | 81,667     | 9,155   | 22,426   | 6,737      |
+| macro calls                                                                           | 17,858     | 3,810   | 10,105   | 3,947      |
+| of them called by a path (`serde_json::json!`)                                        | 451        | 119     | 415      | 168        |
+| of them where an item stands                                                          | 23         | 851     | 1,235    | 409        |
+| of those, with brackets that parse as items                                           | 21         | 0       | 401      | 0          |
+| paths of two segments or more spelt in a macro call's tokens                          | 2,644      | 606     | 3,539    | 2,649      |
+| share of the source inside a macro call's brackets                                    | 12.0%      | 15.4%   | 16.1%    | 15.9%      |
+| `macro_rules!` definitions, and of them with a body that writes items                 | 7, 1       | 38, 17  | 176, 37  | 38, 21     |
+| derives, and of them not the standard library's                                       | 2,129, 136 | 736, 10 | 692, 1   | 715, 0     |
+| attributes on items that are no built-in attribute (an attribute macro or its helper) | 65         | 11      | 1,243    | 11         |
+| `mod` declarations, and of them in a file of their own                                | 768, 525   | 126, 84 | 260, 143 | 518, 433   |
+| `mod` under a `cfg`                                                                   | 262        | 44      | 141      | 347        |
+| `#[path]` on a `mod`                                                                  | 153        | 0       | 0        | 0          |
+| `#[cfg_attr(…, path = …)]` on a `mod`, and `mod`s with several                        | 0, 0       | 0, 0    | 0, 0     | 7, 4       |
+| files mounted into more than one crate                                                | 18         | 0       | 7        | 31         |
+| `include_str!`, `include_bytes!` (data, not code); `include!`                         | 50; 0      | 7; 0    | 0; 0     | 0; 0       |
+| `unsafe` blocks; comments that say `SAFETY:`                                          | 1; 1       | 4; 4    | 792; 181 | 1,159; 213 |
+| build scripts: the members', the dependencies'                                        | 1, 32      | 1, 16   | 0, 33    | 1, 42      |
+| procedural-macro crates among the packages                                            | 18         | 3       | 12       | 4          |
+| dependencies the members declare                                                      | 76         | 73      | 110      | 20         |
+| of them optional (behind a feature)                                                   | 8          | 6       | 24       | 4          |
+| of them for one target only                                                           | 3          | 4       | 32       | 10         |
+| of them renamed                                                                       | 0          | 1       | 0        | 5          |
+| of them declared and absent from the graph Cargo resolved                             | 0          | 3       | 6        | 2          |
 
 Three things in it decide the design. A path outside `use` is two and a half to five and a half times as common as a
 `use` leaf, so an import rule that reads `use` alone reads between a sixth and a third of the edges. `#[path]` is this
@@ -102,17 +102,17 @@ repository's own habit (153, the shared replay modules of the tests) and nobody 
 
 Each cell: exact / a set / declined / passed over. The first reading: the members' sources and the dependencies'.
 
-| form                          | native                 | ripgrep            | tokio                     | rustix                      |
-| ----------------------------- | ---------------------- | ------------------ | ------------------------- | --------------------------- |
-| `use`                         | 5,634 / 22 / 47 / 0    | 902 / 3 / 10 / 0   | 2,231 / 58 / 918 / 0      | 1,645 / 1,233 / 783 / 0     |
-| `pub use`                     | 81 / 0 / 0 / 0         | 107 / 0 / 0 / 0    | 99 / 1 / 34 / 0           | 155 / 473 / 174 / 0         |
-| `use`, a glob                 | 179 / 0 / 0 / 0        | 50 / 0 / 0 / 0     | 53 / 2 / 8 / 0            | 131 / 12 / 1 / 0            |
-| a path in code                | 32,476 / 107 / 146 / 312 | 4,013 / 8 / 13 / 188 | 4,857 / 213 / 3,710 / 268 | 5,005 / 2,590 / 3,632 / 515 |
-| the path of a macro call      | 439 / 12 / 0 / 0       | 118 / 0 / 0 / 0    | 94 / 9 / 190 / 0          | 87 / 81 / 0 / 0             |
-| a path in an attribute        | none                   | 0 / 0 / 1 / 0      | 2 / 0 / 1,116 / 0         | 0 / 0 / 6 / 0               |
-| a path in a macro call's tokens | 2,630 / 11 / 7 / 1   | 595 / 0 / 9 / 0    | 869 / 9 / 1,466 / 9       | 625 / 996 / 1,003 / 0       |
-| **all**                       | 41,439 / 152 / 200 / 313 | 5,785 / 11 / 33 / 188 | 8,205 / 292 / 7,442 / 277 | 7,648 / 5,385 / 5,599 / 515 |
-| **in shares**                 | 98.4 / 0.4 / 0.5 / 0.7 | 96.1 / 0.2 / 0.5 / 3.1 | 50.6 / 1.8 / 45.9 / 1.7 | 39.9 / 28.1 / 29.2 / 2.7    |
+| form                            | native                   | ripgrep                | tokio                     | rustix                      |
+| ------------------------------- | ------------------------ | ---------------------- | ------------------------- | --------------------------- |
+| `use`                           | 5,634 / 22 / 47 / 0      | 902 / 3 / 10 / 0       | 2,231 / 58 / 918 / 0      | 1,645 / 1,233 / 783 / 0     |
+| `pub use`                       | 81 / 0 / 0 / 0           | 107 / 0 / 0 / 0        | 99 / 1 / 34 / 0           | 155 / 473 / 174 / 0         |
+| `use`, a glob                   | 179 / 0 / 0 / 0          | 50 / 0 / 0 / 0         | 53 / 2 / 8 / 0            | 131 / 12 / 1 / 0            |
+| a path in code                  | 32,476 / 107 / 146 / 312 | 4,013 / 8 / 13 / 188   | 4,857 / 213 / 3,710 / 268 | 5,005 / 2,590 / 3,632 / 515 |
+| the path of a macro call        | 439 / 12 / 0 / 0         | 118 / 0 / 0 / 0        | 94 / 9 / 190 / 0          | 87 / 81 / 0 / 0             |
+| a path in an attribute          | none                     | 0 / 0 / 1 / 0          | 2 / 0 / 1,116 / 0         | 0 / 0 / 6 / 0               |
+| a path in a macro call's tokens | 2,630 / 11 / 7 / 1       | 595 / 0 / 9 / 0        | 869 / 9 / 1,466 / 9       | 625 / 996 / 1,003 / 0       |
+| **all**                         | 41,439 / 152 / 200 / 313 | 5,785 / 11 / 33 / 188  | 8,205 / 292 / 7,442 / 277 | 7,648 / 5,385 / 5,599 / 515 |
+| **in shares**                   | 98.4 / 0.4 / 0.5 / 0.7   | 96.1 / 0.2 / 0.5 / 3.1 | 50.6 / 1.8 / 45.9 / 1.7   | 39.9 / 28.1 / 29.2 / 2.7    |
 
 In tokio 402 of the 824 files are reached by no module tree, and 12,013 paths stand in them (they are in no row above):
 their `mod` declarations are inside `cfg_rt! { … }` and its like. The same in the other three: 1, 2 and 9 files.
@@ -130,22 +130,22 @@ their `mod` declarations are inside `cfg_rt! { … }` and its like. The same in 
 items with no error (`cfg_rt! { mod a; pub use b::C; }`, `thread_local! { static X: … }`; not `bitflags! { struct F: u32 { … } }`,
 which is no item).
 
-| all forms                              | native                   | ripgrep               | tokio                        | rustix    |
-| -------------------------------------- | ------------------------ | --------------------- | ---------------------------- | --------- |
-| macro calls read so, and not           | 21, 2                    | 0, 851                | 401, 877                     | 0, 409    |
-| files no module tree reaches           | 1                        | 2                     | 15                           | 9         |
-| exact / a set / declined / passed over | 41,453 / 152 / 184 / 313 | 5,785 / 11 / 33 / 188 | 20,346 / 7,431 / 802 / 847   | unchanged |
-| in shares                              | 98.5 / 0.4 / 0.4 / 0.7   | unchanged             | 69.1 / 25.3 / 2.7 / 2.9      | unchanged |
+| all forms                              | native                   | ripgrep               | tokio                      | rustix    |
+| -------------------------------------- | ------------------------ | --------------------- | -------------------------- | --------- |
+| macro calls read so, and not           | 21, 2                    | 0, 851                | 401, 877                   | 0, 409    |
+| files no module tree reaches           | 1                        | 2                     | 15                         | 9         |
+| exact / a set / declined / passed over | 41,453 / 152 / 184 / 313 | 5,785 / 11 / 33 / 188 | 20,346 / 7,431 / 802 / 847 | unchanged |
+| in shares                              | 98.5 / 0.4 / 0.4 / 0.7   | unchanged             | 69.1 / 25.3 / 2.7 / 2.9    | unchanged |
 
 tokio's sets are its `cfg` pairs: an item written once in `cfg_rt!` and once in `cfg_not_rt!`.
 
 **The third reading: the members' sources alone**, with the second reading's rule. A dependency is then a crate known by
 its name and nothing of its inside.
 
-| all forms                              | native                     | ripgrep              | tokio                      | rustix                        |
-| -------------------------------------- | -------------------------- | -------------------- | -------------------------- | ----------------------------- |
-| exact / a set / declined / passed over | 38,804 / 2,908 / 77 / 313  | 5,814 / 5 / 10 / 188 | 20,863 / 7,326 / 390 / 847 | 8,914 / 7,250 / 2,468 / 515   |
-| in shares                              | 92.2 / 6.9 / 0.2 / 0.7     | 96.6 / 0.1 / 0.2 / 3.1 | 70.9 / 24.9 / 1.3 / 2.9  | 46.6 / 37.9 / 12.9 / 2.7      |
+| all forms                              | native                    | ripgrep                | tokio                      | rustix                      |
+| -------------------------------------- | ------------------------- | ---------------------- | -------------------------- | --------------------------- |
+| exact / a set / declined / passed over | 38,804 / 2,908 / 77 / 313 | 5,814 / 5 / 10 / 188   | 20,863 / 7,326 / 390 / 847 | 8,914 / 7,250 / 2,468 / 515 |
+| in shares                              | 92.2 / 6.9 / 0.2 / 0.7    | 96.6 / 0.1 / 0.2 / 3.1 | 70.9 / 24.9 / 1.3 / 2.9    | 46.6 / 37.9 / 12.9 / 2.7    |
 
 The 2,908 sets of `native` are one thing: a module with a glob of a dependency (`use oxc_ast::ast::*`, 25 such globs)
 cannot say whether a bare name comes from that glob or from the prelude until the dependency is read. Fewer are declined
@@ -154,11 +154,11 @@ sources buy the sets of a dependency's glob and the second answer of a re-export
 
 **Why a path was declined**, first reading:
 
-| what the reader saw                                                             | native | ripgrep | tokio | rustix |
-| ------------------------------------------------------------------------------- | ------ | ------- | ----- | ------ |
+| what the reader saw                                                              | native | ripgrep | tokio | rustix |
+| -------------------------------------------------------------------------------- | ------ | ------- | ----- | ------ |
 | the name is in no source read, and its module calls a macro where an item stands | 159    | 27      | 7,026 | 599    |
-| the name is in no source read, and its module has a glob import                 | 7      | 4       | 352   | 4,258  |
-| the name is in no source read                                                   | 34     | 2       | 64    | 742    |
+| the name is in no source read, and its module has a glob import                  | 7      | 4       | 352   | 4,258  |
+| the name is in no source read                                                    | 34     | 2       | 64    | 742    |
 
 Read one by one, the kinds were: a crate that makes its public names by a macro (`serde::Serialize` and
 `serde::Deserialize`, 26 `use` leaves in `native`; `sha2::Digest`; `oxc_syntax`'s indices; `pyo3`'s exceptions); a type
@@ -171,21 +171,21 @@ file is another architecture's.
 Each segment of each path, at the place it stands, first reading. "The standard library" is the reader's exact answer by
 the crate's name alone: its source was not read.
 
-| the reader | the index                                                             | native | ripgrep | tokio  | rustix |
-| ---------- | --------------------------------------------------------------------- | ------ | ------- | ------ | ------ |
-| exact      | the same module and item                                              | 48,921 | 6,207   | 9,290  | 1,095  |
-| exact      | the same macro: written at the root it is exported to, defined in a module | 741 | 114     | 297    | 0      |
-| exact      | the same crate (the standard library)                                 | 24,879 | 3,564   | 11,768 | 569    |
-| exact      | the same crate, another module or item                                | 0      | 5       | 47     | 5      |
-| exact      | another crate, the reader's by its own resolution                     | 0      | 1       | 11     | 0      |
-| exact      | another crate, written through the standard library's or a crate's re-export | 21 | 32   | 5      | 3      |
-| exact      | says nothing                                                          | 1,209  | 160     | 2,675  | 427    |
-| a set      | its answer is in the set                                              | 151    | 10      | 377    | 1,789  |
-| a set      | its answer is not in the set                                          | 0      | 0       | 1      | 1      |
-| a set      | says nothing                                                          | 0      | 0       | 16     | 747    |
-| declined   | answers                                                               | 330    | 50      | 10,702 | 160    |
-| declined   | says nothing                                                          | 0      | 2       | 2,149  | 441    |
-| passed over (the member of a type, `Self`, a generic) | answers                    | 19,483 | 3,081   | 934    | 328    |
+| the reader                                            | the index                                                                    | native | ripgrep | tokio  | rustix |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------- | ------ | ------- | ------ | ------ |
+| exact                                                 | the same module and item                                                     | 48,921 | 6,207   | 9,290  | 1,095  |
+| exact                                                 | the same macro: written at the root it is exported to, defined in a module   | 741    | 114     | 297    | 0      |
+| exact                                                 | the same crate (the standard library)                                        | 24,879 | 3,564   | 11,768 | 569    |
+| exact                                                 | the same crate, another module or item                                       | 0      | 5       | 47     | 5      |
+| exact                                                 | another crate, the reader's by its own resolution                            | 0      | 1       | 11     | 0      |
+| exact                                                 | another crate, written through the standard library's or a crate's re-export | 21     | 32      | 5      | 3      |
+| exact                                                 | says nothing                                                                 | 1,209  | 160     | 2,675  | 427    |
+| a set                                                 | its answer is in the set                                                     | 151    | 10      | 377    | 1,789  |
+| a set                                                 | its answer is not in the set                                                 | 0      | 0       | 1      | 1      |
+| a set                                                 | says nothing                                                                 | 0      | 0       | 16     | 747    |
+| declined                                              | answers                                                                      | 330    | 50      | 10,702 | 160    |
+| declined                                              | says nothing                                                                 | 0      | 2       | 2,149  | 441    |
+| passed over (the member of a type, `Self`, a generic) | answers                                                                      | 19,483 | 3,081   | 934    | 328    |
 
 - **Where both are exact they agree**: 48,921 to 0 in `native`. The 5, 47 and 5 of the other corpora were not each read;
   those read were the probe's (a `super` inside an inline module, a name bound twice under two `cfg`s that the probe
