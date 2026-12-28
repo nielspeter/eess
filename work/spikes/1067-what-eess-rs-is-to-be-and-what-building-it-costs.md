@@ -14,8 +14,8 @@ today, written in the hosts there are, and this repository's own `native/` is it
 by nothing but review. A Rust host on its own gives a Rust project rules about its Markdown and its diagrams, which the
 Python host already gives without Node, and nothing about its Rust. The host is the smaller and the better known: a
 builder of 67 lines judged an eess-md rule in process, with a closure called back, in under an hour. It is about 44
-tasks as planned, and 55 to 70 at the rate eess-py grew by. The subject is about 82 tasks as planned, and 110 to 130 at
-that rate, and it starts with two spikes, for what an import is in Rust and what plays the oracle are both open. One name
+tasks as this spike sizes it (no plan has sized it), and about 59 at the rate eess-py's plan grew by, 1.35. The subject
+is about 82 tasks as sized here, and about 111 at that rate, and it starts with two spikes, for what an import is in Rust and what plays the oracle are both open. One name
 is taken twice: by the family's naming "eess-rs" is the dialect that judges Rust, and [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) calls the plan of the Rust
 host "the eess-rs plan".
 
@@ -30,13 +30,25 @@ Decided, for the host:
    "Why this, and not the alternatives": a typed API "makes each such host a second contract beside the plan"; "Rust's
    builders write the plan and judge it in process through `judge_with`, with closures as the host"). So a Rust builder
    crate depends on the crate `eess-seam` and speaks `eess-plan/1` to it. It names no engine crate.
-3. **A caller's function is a plain closure** ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 6: "In a Rust host a function is a plain closure"), and
-   there is no library to load: [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 14 names N-API and a CPython extension, and Rust links the seam as a crate.
-4. **It is published on crates.io** ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md), "Out of scope": "Rust comes after it, on crates.io, with hand-written
-   functions as closures"). `native/Cargo.toml` and `native/deny.toml` say the opposite today ("Shipped through npm and
-   PyPI, never crates.io"; `publish = false`), which is true of what is built and is what the plan changes.
-5. **Each host's plans are replayed from the recorded cases** ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 4), **what only Node answers is refused by
-   name** (clause 5), and **a host has one command and the kernel's report** (clause 6).
+3. **A caller's function is a plain closure** ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 6: "In a Rust host a function is a plain closure").
+4. **Each host's plans are replayed from the recorded cases** ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 4), and **what only Node answers is
+   refused by name** (clause 5).
+
+**What must be amended before a Rust host is planned.** Three things the design below rests on are not what the records
+say, and each is an ADR's to settle:
+
+1. **[ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 14** says "Each host language loads one native library", and names N-API for Node and a CPython
+   extension for Python. It says nothing of Rust. That a Rust host links the seam as a crate and loads nothing is this
+   spike's inference, from [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)'s "in process through `judge_with`".
+2. **[ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 16** has "one library per platform per host", published "only as checked", and gives that as the
+   reason Python has no source distribution. A crate is built from source wherever Cargo builds it, so the inference
+   above meets this clause.
+3. **[ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s "Out of scope" line** says "Rust comes after it, on crates.io, with hand-written functions as
+   closures": one clause of a line that says what that decision leaves out. `native/Cargo.toml` and `native/deny.toml`
+   say "Shipped through npm and PyPI, never crates.io", and every member has `publish = false`. The records disagree,
+   and this spike does not settle it.
+4. **[ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 6** gives a host "one command for every dialect, `eess check <rule files…>`: it loads rule files".
+   The sketch below has no command: it has a function that the adopter's own program calls.
 
 Not decided, for the host: how a Rust project runs a rule file ([proposal 034](../proposals/034-rs-a-rule-file-run-as-a-rust-script.md), a Draft that was never reviewed); which crates
 go to crates.io and under which names; where a crate that is built from source may build ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 16 publishes a
@@ -92,10 +104,21 @@ and 25 option shapes; eess-md 10, 45, 54 and 45, with 21 elements; eess-gherkin 
 and none; eess-crossvalidate 17 functions and 16 option shapes. Items with overloads, which Rust has none of: 3 in the kernel and
 19 in eess-ts. Names that are Rust's keywords once respelt: `type` (eess-crossvalidate), `type` and `fn` (eess-ts).
 
-**What the Python host cost.** Of the 120 rows of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), by this spike's reading: about 80 are the dialect (sections A
-to D, 52; section I, 6; and the dialect's share of E and F), about 31 the Python host (section H, 11; four of section G;
-the host's share of E and F), and 9 the generator, once for every host. [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) says "a new host language costs about 10
-to 14 tasks". Python's cost more than twice that.
+**The rows of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), sorted** (a reading, not a measurement: a row often holds both a host's work and the
+dialect's, and a row is not an hour). Its tables have 120 rows:
+
+| bucket                             | rows | their numbers                                                                                                                                                     | not built                                                                                                                                                 |
+| ---------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| the dialect                        | 82   | sections A to D (1 to 45, 92 to 96, 107, 121); of E: 48 to 52, 58, 60 to 62, 97, 104 to 106, 108 to 110; of F: 63, 65, 70 to 74; of G: 112; section I (98 to 103) | deferred to [plan 1062](../plans/1062-eess-py-after-its-first-release.md): 45, 74, 99, 102, 104, 106, 109, 110, 121, and part of 100 and 107; dropped: 96 |
+| the Python host                    | 27   | section H (81 to 91); of G: 114, 115, 116, 118; of E: 46, 47, 56, 57, 59, 117, 120; of F: 64, 66 to 69                                                            | deferred to [plan 1062](../plans/1062-eess-py-after-its-first-release.md): 59, and part of 120                                                            |
+| the generator, once for every host | 6    | 75 to 80: the six that section G's heading counts                                                                                                                 | none                                                                                                                                                      |
+| the engine's, for every host       | 2    | of G: 111, 119                                                                                                                                                    | none                                                                                                                                                      |
+| replaced by tasks 81 and 82        | 3    | 53, 54, 55                                                                                                                                                        | never built                                                                                                                                               |
+
+So 27 rows are the Python host's by this sorting, 26 of them built in whole or in part. [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) says, under
+"Consequences", "A new host language costs about 10 to 14 tasks". As far as these numbers carry it, Python's took
+about twice the higher figure in rows; what they took in hours no record says. If the owner takes this sorting, that
+line of [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) wants a dated correction, which is the owner's to make and is not made here.
 
 **The seam is already called from Rust.** `eess_seam::Engine` has `judge`, `judge_texts`, `judge_with` and
 `judge_texts_with`; the host is `dyn FnMut(String) -> Result<String, String>`, called on the calling thread. Two of the
@@ -173,6 +196,8 @@ path and cannot run from a packed crate.
 
 ## The host: a design
 
+A sketch, against the four amendments listed above: it stands only as far as they are made.
+
 **A crate `eess`, with a feature for each dialect, on `eess-seam`.** `eess = { version = "…", features = ["md"] }` in
 `[dev-dependencies]`, and rules in `tests/architecture.rs` (a sketch: no name in it is decided):
 
@@ -199,8 +224,9 @@ fn every_adr_has_an_enforcement_section() {
   dispatcher and answered as what the function threw, so that the handle is not taken for a faulted engine.
 - **`.check()` panics with the kernel's report**, which fails the test ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 6).
 - **A rule file is a program of the adopter's**: `fn main() { eess::main(rules()) }` in a test target without the
-  harness or in a `[[bin]]`, printing the kernel's report and exiting with its code. That is [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 6's one
-  command, where "loads rule files" means what a compiled language can mean by it. rust-script runs the same file
+  harness or in a `[[bin]]`, printing the kernel's report and exiting with its code. It is not [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 6's one command: a
+  compiled host has nothing that loads a rule file, and whether a function may stand for the command is that clause's to
+  say. rust-script runs the same file
   (measured above) and is documented, not depended on.
 - **Refused by name**: `mermaid_parser()` and a type read, as in Python ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 5).
 - **First set**: the kernel, eess-md, eess-gherkin, eess-mermaid and eess-crossvalidate, which is Python's first set
@@ -210,7 +236,8 @@ fn every_adr_has_an_enforcement_section() {
 
 ### Its size
 
-44 tasks as planned, in phases as [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) has them:
+44 tasks, as this spike sizes them: no plan has. The phases are as [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) has them, and a cell says what a phase
+holds, not each of its tasks:
 
 | phase                                | tasks | what                                                                                                                                                                                                                                                                                                                                                 |
 | ------------------------------------ | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -221,13 +248,17 @@ fn every_adr_has_an_enforcement_section() {
 | E. Proof                             | 7     | the replay of eess-md's recorded rules as one compiled program; the replay of the others; the recorded host calls through the builders; wrong chains as `compile_fail` doc tests; every field a view is sent; this repository's corpus rules in Rust with a planted violation of each dialect; the fixtures of the new gates                         |
 | F. CI, publishing, documents         | 10    | a job on an image with Rust alone; the targets and compiler versions claimed; the manifests; the vendored copies under eess's names; `cargo package` of each crate; versions and `check:release`; the publishing workflow; the notices; `docs/rust.md`; [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)'s rows and the done run |
 
-eess-py's 74 accepted tasks became 120 by its reviews, its audit and its trials. At that rate 44 become about 70; the
-host has fewer unknowns than a dialect, so 55 to 70 is the honest range.
+**The rate.** [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) was accepted with 74 tasks and closed with 117 by its own count ("The total"; its tables
+have 120 rows, the three replaced ones among them). 17 of the 117 are sections G and H, which the amendment that came
+with [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) added: a decision about scope, not growth. What its reviews, its audit and its trials added is the rest:
+(117 − 17) / 74 = 1.35. At that rate 44 become about 59. A decision about scope such as that amendment would add to it,
+and no rate foresees one.
 
 ### What it needs first
 
 1. [proposal 034](../proposals/034-rs-a-rule-file-run-as-a-rust-script.md) reviewed and ruled, by the proposals' own lane: it holds the one question of the host no record answers.
-2. A reading of [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 6 for a compiled host, or its amendment, as it was amended for task 82.
+2. The four amendments listed under "What must be amended before a Rust host is planned": [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clauses 14 and 16
+   and its "Out of scope" line, and [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 6, which was amended once before, for task 82.
 3. The owner's account on crates.io and the names.
 4. Nothing of [plan 1062](../plans/1062-eess-py-after-its-first-release.md): the generator's six tasks are built.
 
@@ -349,7 +380,7 @@ and the module rules that nothing holds, in the family's one report with the fam
 
 ### Its size
 
-82 tasks as planned:
+82 tasks, as this spike sizes them, a cell again saying what a phase holds and not each task:
 
 | phase                              | tasks | what                                                                                                                                                                                                                                                                                                                                        |
 | ---------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -361,7 +392,7 @@ and the module rules that nothing holds, in the family's one report with the fam
 | F. CI, publishing, documents       | 10    | the jobs; the wide comparison; the ratchets; `native/`'s own rules in CI; the documents; the done run                                                                                                                                                                                                                                       |
 | G. Aligned with the family         | 4     | the kernel's terminal, its rule-file findings, its dead-glob diagnosis, a cycle's identity: eess-py's audit found these late, so they are counted from the start                                                                                                                                                                            |
 
-At eess-py's rate (74 became 120) 82 become about 130; 110 to 130 is the honest range. Resolution is the least known
+At the rate derived above, (117 − 17) / 74 = 1.35, 82 become about 111. Resolution is the least known
 part, as the builder was for eess-py.
 
 ### What it needs first
@@ -404,13 +435,15 @@ part, as the builder was for eess-py.
 **The records make these** (each can be overruled, as any ADR can):
 
 - Rust's builders are generated, write the plan, and judge through the seam of strings ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clauses 2 and 4).
-- A closure is the caller's function; no library is loaded ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clauses 6 and 14).
-- crates.io ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md), "Out of scope").
+- A closure is the caller's function ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 6).
 - The replay holds Rust's plans to the recorded ones; type reads and `mermaidParser()` are refused ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clauses 4
   and 5).
 - A combination of a host and a dialect that is not built is named with its home ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 1, `check:api`).
 - Whatever a dialect cannot judge is a cause and never a pass ([ADR-009](../../adr/009-agent-first-failure-surfaces.md),
   [ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md)).
+
+**Not the records', and listed above as what must be amended first:** that a Rust host loads no library, that it is
+published on crates.io, and that a function stands for the one command.
 
 **The owner's:**
 
