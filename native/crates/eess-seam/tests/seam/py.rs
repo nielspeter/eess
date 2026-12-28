@@ -963,11 +963,11 @@ fn a_declaration_the_configuration_contradicts_is_said_beside_a_green() {
     assert_eq!(document["notes"].as_array().unwrap()[..3], texts[..3]);
     assert_eq!(
         texts.len(),
-        4,
-        "the declaration, the walk, the environment, the rule: {texts:?}"
+        5,
+        "the declaration, the walk, the environment, the roots, the rule: {texts:?}"
     );
-    assert_eq!(document["notes"].as_array().unwrap().len(), 4, "{json_run}");
-    let looked = json!({ "rule": judged["notes"][3]["looked"]["rule"], "ruleId": null, "examined": 2, "of": 2 });
+    assert_eq!(document["notes"].as_array().unwrap().len(), 5, "{json_run}");
+    let looked = json!({ "rule": judged["notes"][4]["looked"]["rule"], "ruleId": null, "examined": 2, "of": 2 });
     assert_eq!(document["rules"], json!([looked, looked]), "{json_run}");
     assert!(document["summary"].is_object(), "{json_run}");
     let annotation = format!("::warning title=eess::{note}\n");
