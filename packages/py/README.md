@@ -122,7 +122,7 @@ rests on, as "What a green rests on" says below.
 `--format github` writes annotations, and `--format json` a report for a program.
 
 In CI it is the same command, after the step that installs the project (`uv sync`, with `--group test` where eess-py is in
-that group). On GitHub Actions the report is annotations on the lines of the pull request, with no option given. Run the job on
+that group). On GitHub Actions the report is annotations on the lines of the pull request, with no option given. An annotation names its file from the repository's folder (`GITHUB_WORKSPACE`), so a project in a subfolder of its repository is checked from its own root and its findings are still shown on the pull request's files. Run the job on
 Linux (x64 or arm64, glibc 2.28 or later, as `ubuntu-latest` is) or on macOS on arm64: the engine has a wheel for those
 three, and on any other runner, Windows or an Alpine image among them, eess-py installs and then refuses to judge.
 

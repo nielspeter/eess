@@ -67,6 +67,10 @@ pub struct Session {
     pub cwd: String,
     /// Whether the terminal format writes colour (`ansi.ts`).
     pub color: bool,
+    /// The repository's folder, where the run's environment says it (`GITHUB_WORKSPACE`): what the
+    /// github format's annotations name their files from (bug 1091). None outside a GitHub
+    /// Actions run, and there a file is named from the working folder.
+    pub workspace: Option<String>,
     pub stdout: String,
     pub stderr: String,
     /// Each write, in order (one entry per `process.stdout.write` / `process.stderr.write` call):
@@ -111,6 +115,7 @@ impl Session {
         Self {
             cwd: cwd.into(),
             color: false,
+            workspace: None,
             stdout: String::new(),
             stderr: String::new(),
             stdout_writes: Vec::new(),
@@ -216,6 +221,10 @@ impl Session {
         let no_color = run.var("NO_COLOR").is_some_and(|v| !v.is_empty());
         let forced = run.var("FORCE_COLOR").is_some_and(|v| v != "0");
         session.color = !no_color && (forced || run.stdout_is_terminal);
+        session.workspace = run
+            .var("GITHUB_WORKSPACE")
+            .filter(|folder| !folder.is_empty())
+            .map(str::to_string);
         session
     }
 

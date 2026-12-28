@@ -25,7 +25,7 @@
    each entry's file is written from the repository's root, whichever folder the command runs in and whatever
    `project()` is given. That decides whether CI may run the command from another folder than the developer did, and is
    worth a sentence. Outside a repository it is otherwise, and wrong:
-   [bug 1087](../1087-a-baseline-written-outside-a-git-repository-holds-absolute-paths.md).
+   [bug 1087](./1087-a-baseline-written-outside-a-git-repository-holds-absolute-paths.md).
 4. **`uv add --dev eess-py` is the only form shown** (`packages/py/README.md:36`). A project whose CI installs named
    groups (`uv sync --group test`) wants `uv add --group test eess-py`; `dev` works because uv installs it by default,
    and is left out by `--no-dev` and `--no-default-groups`. One clause.
@@ -41,7 +41,7 @@
    (measured: it passes, and goes red on a planted import). No page shows a brace.
 
 Not among them, for it is a behaviour and no sentence: where GitHub's annotations land for a project in a subfolder of
-its repository is [bug 1091](../1091-the-github-formats-annotations-name-files-from-the-working-folder.md).
+its repository is [bug 1091](./1091-the-github-formats-annotations-name-files-from-the-working-folder.md).
 
 ## Reproduction
 

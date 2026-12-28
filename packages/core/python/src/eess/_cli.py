@@ -42,38 +42,86 @@ from eess._runtime import HOST, Terminals, left_to_run, one_run, rules_of
 
 __all__ = ["main"]
 
-USAGE = """Usage: eess check [--format terminal|json|github|auto] [--baseline <file>] <rules.py>...
-       eess baseline [--output <file>] <rules.py>...
-
-Judges the rules each file holds in `RULES` (a list of rules, or a function returning one), from the
-folder it is run in, which is where `project(".")` points. Exits 1 where a finding is left, 0 where none is.
-
-  --baseline <file>   check: pass on the findings the file holds, fail on a new one
-  --output <file>     baseline: where to write what the rules find now (default: arch-baseline.json)
-
-  eess check tools/arch_rules.py
-  eess baseline tools/arch_rules.py --output arch-baseline.json
-  eess check tools/arch_rules.py --baseline arch-baseline.json
-  eess --version"""
-
-#: A requirement of `eess` itself: what stands on it is a dialect.
-_ON_EESS = re.compile(r"eess(?![\w.-])")
-
 FORMATS = ("terminal", "json", "github", "auto")
 
 #: Where `eess baseline` writes with no `--output`: eess-ts's default.
 BASELINE = "arch-baseline.json"
 
-#: The options that take a value, by the command that reads each.
-OPTIONS = {"check": ("--format", "--baseline"), "baseline": ("--output",)}
+#: Each command's options that take a value, each with the value its command's line names, the name of that value and the
+#: line that says it: the parser reads its options from here (`OPTIONS`), and the help is written from here, so an option has
+#: its line.
+COMMANDS: dict[str, dict[str, tuple[str, str, str]]] = {
+    "check": {
+        "--format": ("|".join(FORMATS), "<format>", "how the findings are written (default: auto, which is github in a GitHub Actions run)"),
+        "--baseline": ("<file>", "<file>", "pass on the findings the file holds, fail on a new one"),
+    },
+    "baseline": {
+        "--output": ("<file>", "<file>", f"where to write what the rules find now (default: {BASELINE})"),
+    },
+}
 
+#: The options that take a value, by the command that reads each.
+OPTIONS = {command: tuple(options) for command, options in COMMANDS.items()}
+
+#: What each command does, under its first line.
+_DOES = {
+    "check": "Judges the rules each file holds in `RULES` (a list of rules, or a function returning one), from the\n"
+             "folder it is run in, which is where `project(\".\")` points. Exits 1 where a finding is left, 0 where none is.",
+    "baseline": "Writes what the rules of each file find now, for `eess check --baseline` to pass on. Exits 1 where a\n"
+                "finding is one no baseline accepts, or where nothing was written.",
+}
+
+_EXAMPLES = {
+    "check": ("eess check tools/arch_rules.py", f"eess check tools/arch_rules.py --baseline {BASELINE}"),
+    "baseline": (f"eess baseline tools/arch_rules.py --output {BASELINE}",),
+}
+
+_HELP = "  -h, --help          this text, wherever it stands on the line"
+
+
+def _first(command: str) -> str:
+    return " ".join([f"eess {command}", *(f"[{option} {value}]" for option, (value, _, _) in COMMANDS[command].items()), "<rules.py>..."])
+
+
+def _lines(command: str) -> list[str]:
+    return [f"  {f'{option} {value}':<19} {command}: {says}" for option, (_, value, says) in COMMANDS[command].items()]
+
+
+def usage(command: str) -> str:
+    """What `eess <command> --help` prints: the command's line, what it does, each option it reads, and an example."""
+    options = [line.replace(f" {command}: ", " ", 1) for line in _lines(command)]
+    return "\n".join([f"Usage: {_first(command)}", "", _DOES[command], "", *options, _HELP, "", *(f"  {example}" for example in _EXAMPLES[command])])
+
+
+#: What `eess --help` prints: every command.
+USAGE = "\n".join([
+    "\n".join(f"{'Usage:' if n == 0 else '      '} {_first(command)}" for n, command in enumerate(COMMANDS)),
+    "",
+    _DOES["check"],
+    "",
+    *(line for command in COMMANDS for line in _lines(command)),
+    _HELP,
+    "",
+    "  eess check tools/arch_rules.py",
+    f"  eess baseline tools/arch_rules.py --output {BASELINE}",
+    f"  eess check tools/arch_rules.py --baseline {BASELINE}",
+    "  eess <command> --help",
+    "  eess --version",
+])
+
+#: A requirement of `eess` itself: what stands on it is a dialect.
+_ON_EESS = re.compile(r"eess(?![\w.-])")
 
 def main(argv: Sequence[str] | None = None) -> int:
     """The command line: its exit code."""
     args = list(sys.argv[1:] if argv is None else argv)
-    if args in (["--help"], ["-h"]) or args == []:
+    # Help is read wherever it stands, as `eess-ts` reads it, and before anything else is asked of the line (bug 1089).
+    if "--help" in args or "-h" in args:
+        print(usage(args[0]) if args[0] in COMMANDS else USAGE)
+        return 0
+    if args == []:
         print(USAGE)
-        return 0 if args else 1
+        return 1
     if args == ["--version"]:
         print(_version())
         return 0

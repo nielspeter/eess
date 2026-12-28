@@ -127,6 +127,17 @@ Python files read"), and `--format json` gives each rule's id, what it examined 
 kernel in a note of the rule (`looked`, `eess-kernel-native`'s `notes.rs`), and the kernel says it for any dialect that gives
 one. eess-ts and the other dialects give none, so their output is what it was, and this bug stays open for them.
 
+**Added 2026-12-28: a Python host over eess-md, and where the number is.** A second Python adopter ran eess-md 1.0.6 through
+`eess check` over 91 documents and could not tell from the run whether a green would have looked at its links (about 151,
+by its own count) and pointers. Measured here on the released packages (`eess` 1.0.6, `eess-md` 1.0.6, from PyPI), two rules
+over an invented corpus: the terminal says `✓ eess — 2 rules across 1 file · 0 failing` and no line more, and
+`--format json` holds `summary`, `untestedAllowlists`, `commentSuppressed` and `violations`, with
+`"examined": null` in the summary and no `rules` and no `notes`. The number is made and not said: the same rule's
+`.violations().examined` answers 4, the links it judged. So each rule's receipt holds it, and the command, which ends
+the rules of a run together, writes a summary that has no place for one rule's count; the count reaches a report only
+through the note a dialect gives of its rule (`looked`), which eess-py gives and eess-md does not. For eess-py the
+summary's `examined` is `null` too, and the counts are in `rules`.
+
 ## Fix
 
 Not built. `CLAUDE.md` has been corrected in the meantime to describe what the
@@ -142,3 +153,4 @@ gates actually print, so nothing false ships while this is open.
 - [ ] `--format json` / `github` on stdout stays machine-clean; the summary is
       stderr, terminal-only.
 - [ ] `CLAUDE.md` restored to describing the real behaviour.
+- [ ] A run of eess-md's rules, through `eess check` and `eess-ts check`, says what each rule examined, on the terminal and in `--format json` (the 2026-12-28 entry above).

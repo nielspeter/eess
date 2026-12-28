@@ -123,7 +123,9 @@ impl State {
         let mut run = run.clone();
         run.stdout_is_terminal =
             request.get("stdoutIsTerminal").and_then(Value::as_bool) == Some(true);
-        let color = Session::for_invocation(&run).color;
+        // Its colour, and where its repository lies, as the run's environment says them.
+        let read = Session::for_invocation(&run);
+        let (color, workspace) = (read.color, read.workspace);
         // Only its writes are read, each answered as one (`writes`).
         let session = self.session.get_or_insert_with(|| {
             let mut session = Session::new(run.cwd.clone());
@@ -134,6 +136,7 @@ impl State {
         session.take_raised();
         session.cwd = run.cwd;
         session.color = color;
+        session.workspace = workspace;
         session.words = words;
         Ok(session)
     }

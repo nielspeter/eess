@@ -178,6 +178,6 @@ For standalone CI steps:
 - run: npx eess-ts check arch.rules.ts --format github
 ```
 
-The `--format github` flag emits violations as GitHub Actions annotations — they appear inline on PR diffs.
+The `--format github` flag emits violations as GitHub Actions annotations — they appear inline on PR diffs. Each annotation names its file from the repository's folder, which a GitHub Actions run gives as `GITHUB_WORKSPACE`, so a project in a subfolder of its repository can be checked from its own folder. Where that variable is not set, or does not hold the file, the path is from the folder the command runs in.
 
 Use `--format auto` (the default) to auto-detect the environment.
