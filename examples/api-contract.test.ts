@@ -115,13 +115,17 @@ describe('a site held to its API contract', { timeout: 60_000 }, () => {
       `export const each = ['/returns'].map(api.get)`,
       `export const late = () => api.get.call(null, '/returns')`,
       `export const handed = { api }`,
+      `export const passed = { api: api }`,
     ]
-    // The same name, kept: the first rule reads these calls.
+    // The same name, kept, so the first rule reads these calls. And uses that can hide none.
     const fine = [
       `/** @param api {@link api} */`,
       `export const given = (api: Client) => api?.get('/orders')`,
       `export const lazy = async () => { const { api } = await import('./client'); return api.get('/orders') }`,
       `export { api } from './client'`,
+      `export type Client = typeof api`,
+      `export interface Deps { api: Client }`,
+      `export const settings = { api: '/backend' }`,
     ]
     const { exit, findings } = await check(
       shopWith({ 'src/uses.ts': [`import { api } from './client'`, ...uses, ...fine].join('\n') }),

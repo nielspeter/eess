@@ -139,8 +139,11 @@ function operationsOf(file: string): { name: string; file: string }[] {
   )
 }
 
-// The calls are found by the client's name. True where that name is called, as in api.get(…), or
-// only given: by an import, a declaration or a parameter. Any other use can hide a call.
+// The calls are found by the client's name. True where that name is called, as in api.get(…), where
+// it is only given (by an import, a declaration, a parameter, a key), and in a type or a comment.
+// Any other use can hide a call.
+const GIVEN =
+  /^(ImportClause|Parameter|VariableDeclaration|PropertyAssignment|PropertySignature|EnumMember|JsxAttribute) /
 type Node = ReturnType<ArchCall['getArguments']>[number]
 function keepsTheName(name: Node): boolean {
   const parent = name.getParent()
@@ -148,11 +151,11 @@ function keepsTheName(name: Node): boolean {
   const kinds = `${parent?.getKindName()} in ${call?.getKindName()}`
   const leads = (node?: Node) => node?.getStart() === name.getStart()
   if (kinds === 'PropertyAccessExpression in CallExpression') return leads(call)
-  if (/^(ImportClause|Parameter|VariableDeclaration) /.test(kinds)) return leads(parent)
+  if (GIVEN.test(kinds)) return leads(parent)
   if (/^(ImportSpecifier|ExportSpecifier|BindingElement) /.test(kinds)) {
     return parent?.getText() === name.getText()
   }
-  return kinds.startsWith('JSDoc')
+  return /^(JSDoc|TypeQuery)/.test(kinds)
 }
 
 const site = project('tsconfig.json')
@@ -197,6 +200,7 @@ export default [
     .satisfy(
       defineCondition(`use ${CLIENT} only as ${CLIENT}.<method>(…)`, (files, context) =>
         files
+          .filter((file) => file.getFullText().includes(CLIENT))
           .flatMap((file) => file.getDescendants())
           .filter((node) => node.getKindName() === 'Identifier' && node.getText() === CLIENT)
           .filter((name) => !keepsTheName(name))
@@ -206,7 +210,7 @@ export default [
     .rule({
       id: 'shop/the-client-is-called-by-its-name',
       because: 'a call made on the client in another form is held to no contract, in silence',
-      suggestion: `Import ${CLIENT} under its own name and call it where it is used: ${CLIENT}.get('/orders').`,
+      suggestion: `Import ${CLIENT} under its own name and call it where it is used: ${CLIENT}.get('/orders'). Something else called ${CLIENT}: give it another name. A use that hides no call: write \`// eess-exclude shop/the-client-is-called-by-its-name: <reason>\` above it.`,
     }),
 
   // An option, for a site that is the only caller: every operation has a call.
@@ -238,7 +242,7 @@ Install `@nielspeter/eess-ts` beside this package, and run `npx @nielspeter/eess
 
 **A path that cannot be read is a finding, in every call the rule sees.** The rule reads what the call writes and runs nothing, so it cannot know what `base + '/levels'` comes to. A function that leaves such a call out keeps the rule green, and the call left out may be the one that is wrong. Keep `pathOf` small, too: it is your code, eess cannot check it, and one that turns too much into `{}` agrees with anything.
 
-**The second rule finds the calls the first cannot see.** The first knows the client by its name, in the form `api.get(…)`, and passes over every other form without a word. So the second makes each other use of that name a finding: `const { get } = api`, `const client = api`, `import { api as client }`, `api[method](path)`, `api['get'](…)`, `lib.api.get(…)`, `this.api.get(…)`, `api!.get(…)`, `list.map(api.get)`, the client handed on as an argument. It is also red for something else that is called `api`, such as a key in a settings object, and for a test that mocks the client. Give the key another name, and leave test files out with `.that().satisfy(not(resideInFile('src/**/*.test.ts')))`.
+**The second rule finds the calls the first cannot see.** The first knows the client by its name, in the form `api.get(…)`, and passes over every other form without a word. So the second makes a finding of each other use of that name that can hide a call: `const { get } = api`, `const client = api`, `import { api as client }`, `api[method](path)`, `api['get'](…)`, `lib.api.get(…)`, `this.api.get(…)`, `api!.get(…)`, `list.map(api.get)`, the client handed on as an argument. It is also red for uses that hide no call, such as `config.api.url`, a hook that returns `api`, or a test that mocks the client. Give what is not the client another name. Allow one use with a comment on the line above it, `// eess-exclude shop/the-client-is-called-by-its-name: <reason>`. Leave test files out with `.that().satisfy(not(resideInFile('src/**/*.{test,spec}.{ts,tsx}')))`.
 
 **Where the first rule is red though the call is right,** write the call so that it can be read:
 
