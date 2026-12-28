@@ -3,23 +3,75 @@
 
 from __future__ import annotations
 
-from typing import NotRequired, Self, TypedDict, overload
+from collections.abc import Callable, Sequence
+from typing import Literal, NotRequired, Self, TypedDict, overload
 
-from eess._runtime import Pattern, Terminals
+from eess._runtime import Chain, Pattern, Terminals
 from eess._runtime import Made as _Made, UNSET as _UNSET
+from eess._kernel import HOOK as _HOOK
 from eess._values import Predicate, SilentExclusion
-from eess._values import Shape as _Shape, TEXT as _TEXT, Takes as _Takes
+from eess._values import FLAG as _FLAG, OneOf as _OneOf, Shape as _Shape, TEXT as _TEXT, Takes as _Takes, referred as _referred
 
 __tracebackhide__ = True  # pytest shows the author's line, not a step's
 
 __all__ = [
     "ConditionContext",
+    "Correspondence",
+    "CorrespondenceConditions",
+    "CorrespondenceKeyBy",
+    "CorrespondenceRule",
+    "CorrespondenceSuggest",
+    "ElementInfo",
     "Rule",
+    "SelectionDict",
     "and_",
+    "correspondence",
     "not_",
     "or_",
     "silent",
 ]
+
+
+class ElementInfo(TypedDict):
+    """How a finding names an element. A dict whose keys are eess's.
+    - `name`: Its name.
+    - `file`: The file it is in.
+    - `line`: Its line there."""
+
+    name: str
+    file: NotRequired[str]
+    line: NotRequired[int]
+
+
+class SelectionDict[T](TypedDict):
+    """Elements with a name for the lot: one side of a `correspondence()`, or what a mention of eess-md can name one of. A list of your own is one, written as this dict. A dict whose keys are eess's.
+    - `elements`: The elements: whatever your functions read.
+    - `label`: What a finding calls them.
+    - `identify`: How a finding names one of them.
+    - `source_empty`: Whether what the elements were selected from loaded nothing at all."""
+
+    elements: Sequence[T]
+    label: str
+    identify: Callable[[T], ElementInfo]
+    source_empty: NotRequired[bool]
+
+
+class CorrespondenceKeyBy[L, R](TypedDict):
+    """A key for each side, where the two are told apart: a dict of two functions of yours. A dict whose keys are eess's.
+    - `left`: The key of an element of the left side: a text.
+    - `right`: The key of an element of the right side: a text."""
+
+    left: Callable[[L], str]
+    right: Callable[[R], str]
+
+
+class CorrespondenceSuggest[R, L](TypedDict):
+    """What to do about an element with no counterpart, said with its finding: a dict of a function of yours for a side, or for each. A dict whose keys are eess's.
+    - `left`: What to do about an element of the left side: a function of yours, handed what `identify` answered of it and the right side, and answering a text.
+    - `right`: What to do about an element of the right side: handed what `identify` answered of it and the left side."""
+
+    left: NotRequired[Callable[[ElementInfo, SelectionDict[R]], str]]
+    right: NotRequired[Callable[[ElementInfo, SelectionDict[L]], str]]
 
 
 class ConditionContext(TypedDict):
@@ -39,6 +91,23 @@ class ConditionContext(TypedDict):
     identify_by_argument: NotRequired[int]
 
 
+_SelectionDict = _Shape({
+    "elements": ("elements", _Takes(listed=_referred)),
+    "label": ("label", _TEXT),
+    "identify": ("identify", _Takes(called=True)),
+    "source_empty": ("sourceEmpty", _FLAG),
+}, needs=["elements", "label", "identify"])
+
+_CorrespondenceKeyBy = _Shape({
+    "left": ("left", _Takes(called=True)),
+    "right": ("right", _Takes(called=True)),
+}, needs=["left", "right"])
+
+_CorrespondenceSuggest = _Shape({
+    "left": ("left", _Takes(called=True)),
+    "right": ("right", _Takes(called=True)),
+})
+
 _RuleMetadata = _Shape({
     "id": ("id", _TEXT),
     "because": ("because", _TEXT),
@@ -46,6 +115,24 @@ _RuleMetadata = _Shape({
     "docs": ("docs", _TEXT),
     "imperative": ("imperative", _TEXT),
 })
+
+_Options1 = _Shape({
+    "direction": ("direction", _OneOf("both", "left-to-right", "right-to-left")),
+})
+
+_RelationSpec = _Shape({
+    "left": ("left", _Takes(called=True)),
+    "right": ("right", _Takes(called=True)),
+    "direction": ("direction", _OneOf("both", "left-to-right", "right-to-left")),
+}, needs=["left", "right"])
+
+_CorrespondenceOptions = _Shape({
+    "left": ("left", _SelectionDict),
+    "right": ("right", _SelectionDict),
+    "key_by": ("keyBy", _Takes(called=True, shape=_CorrespondenceKeyBy)),
+    "match_by": ("matchBy", _Takes(called=True)),
+    "suggest": ("suggest", _CorrespondenceSuggest),
+}, needs=["left", "right"])
 
 
 class Rule(Terminals):
@@ -96,9 +183,51 @@ class Rule(Terminals):
         return self._step("excluding", *[_Takes(value=(Pattern, SilentExclusion), text=True)("patterns", each) for each in patterns])
 
 
+class CorrespondenceConditions[L, R](Chain):
+    """The checks of a correspondence."""
+
+    def be_complete(self, *, direction: Literal["both", "left-to-right", "right-to-left"] = _UNSET) -> CorrespondenceRule[L, R]:
+        """No element lacks a counterpart on the other side. Two sides that hold nothing satisfy it, for none lacks one.
+        - `direction`: Which side is held to the other: `"left-to-right"` asks only that each element of the left side has its counterpart, `"right-to-left"` the other way, and `"both"`, the default, both."""
+        return self._to(CorrespondenceRule, "beComplete", *_Options1.given(direction=direction))
+
+    def preserve_relations(self, *, left: Callable[[L], list[str]], right: Callable[[R], list[str]], direction: Literal["both", "left-to-right", "right-to-left"] = _UNSET) -> CorrespondenceRule[L, R]:
+        """What an element of the left side is related to, its counterpart is related to as well: each name `left` answers of an element is among those `right` answers of its counterpart. Elements with no counterpart are not compared.
+        - `left`: What an element of the left side is related to: a function of yours, answering a list of texts.
+        - `right`: What an element of the right side is related to: a list of texts.
+        - `direction`: `"right-to-left"` compares nothing, for only what the left side is related to is looked for; the other two compare alike."""
+        return self._to(CorrespondenceRule, "preserveRelations", *_RelationSpec.given(left=left, right=right, direction=direction))
+
+
+class Correspondence[L, R](CorrespondenceConditions[L, R]):
+    """A correspondence with no check yet: it asserts nothing until one is asked."""
+
+    def should(self) -> CorrespondenceConditions[L, R]:
+        """Begins the checks. It changes nothing: a check may follow the call itself."""
+        return self._to(CorrespondenceConditions, "should")
+
+
+class CorrespondenceRule[L, R](Rule):
+    """A correspondence with a check: a rule."""
+
+    def and_should(self) -> CorrespondenceConditions[L, R]:
+        """Another check, which must hold too."""
+        return self._to(CorrespondenceConditions, "andShould")
+
+
 def and_[T](first: Predicate[T], /, *predicates: Predicate[T]) -> Predicate[T]:
     """A predicate that holds where every one of these does."""
     return Predicate(_Made("and", (_Takes(value=Predicate)("first", first), *[_Takes(value=Predicate)("predicates", each) for each in predicates],), "@nielspeter/eess"))
+
+
+def correspondence[L, R](*, left: SelectionDict[L], right: SelectionDict[R], key_by: Callable[[L | R], str] | CorrespondenceKeyBy[L, R] = _UNSET, match_by: Callable[[L, R], bool] = _UNSET, suggest: CorrespondenceSuggest[R, L] = _UNSET) -> Correspondence[L, R]:
+    """Two selections held to each other: each element of one side has its counterpart on the other, by the key of each (what `identify` names it, where no key is given). Nothing is found until a check is asked: `be_complete()`, `preserve_relations()`. A function of yours here answers of every element it is asked about; what it raises, `CannotJudge` too, and an answer of another kind end the rule with an error that names the function, however the rule was to end: no element is passed over for it. What `identify` answers is what a finding says of an element, and eess holds nothing to compare it with.
+    - `left`: One side: a selection (`SelectionDict`), which a dialect's `select()` makes of what its rule's filters admit, or which you write of a list of your own.
+    - `right`: The other side.
+    - `key_by`: The key two elements correspond by: a function of yours, asked of each element of each side and answering a text, or a dict of one for each side. Left out, the key is the name `identify` answers.
+    - `match_by`: Whether two elements correspond, where no key says it: a function of yours, asked of each pair and answering `True` or `False`. An element that several match is reported.
+    - `suggest`: What to do about an element with no counterpart, said with its finding."""
+    return Correspondence._start(_HOOK, "correspondence", *_CorrespondenceOptions.given(left=left, right=right, key_by=key_by, match_by=match_by, suggest=suggest))
 
 
 def not_[T](predicate: Predicate[T], /) -> Predicate[T]:

@@ -1,0 +1,356 @@
+{
+  "complete-both-ways": {
+    "examined": 6,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "003",
+        "file": "README.md",
+        "line": 5,
+        "message": "index row \"003\" has no matching ADR file",
+        "because": null,
+        "suggestion": null
+      },
+      {
+        "ruleId": null,
+        "element": "004",
+        "file": "adr/004-orphan.md",
+        "line": 1,
+        "message": "ADR file \"004\" has no matching index row",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "complete-left-to-right": {
+    "examined": 3,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "003",
+        "file": "README.md",
+        "line": 5,
+        "message": "index row \"003\" has no matching ADR file",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "complete-right-to-left": {
+    "examined": 3,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "004",
+        "file": "adr/004-orphan.md",
+        "line": 1,
+        "message": "ADR file \"004\" has no matching index row",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "keyed-by-one-function": {
+    "examined": 6,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "002",
+        "file": "README.md",
+        "line": 4,
+        "message": "index row \"002\" matches multiple ADR files — the correspondence is ambiguous",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "keyed-by-a-function-for-each-side": {
+    "examined": 6,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "003",
+        "file": "README.md",
+        "line": 5,
+        "message": "index row \"003\" has no matching ADR file",
+        "because": null,
+        "suggestion": null
+      },
+      {
+        "ruleId": null,
+        "element": "004",
+        "file": "adr/004-orphan.md",
+        "line": 1,
+        "message": "ADR file \"004\" has no matching index row",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "matched-by-a-function": {
+    "examined": 6,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "003",
+        "file": "README.md",
+        "line": 5,
+        "message": "index row \"003\" has no matching ADR file",
+        "because": null,
+        "suggestion": null
+      },
+      {
+        "ruleId": null,
+        "element": "004",
+        "file": "adr/004-orphan.md",
+        "line": 1,
+        "message": "ADR file \"004\" has no matching index row",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "with-what-to-do": {
+    "examined": 6,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "003",
+        "file": "README.md",
+        "line": 5,
+        "message": "index row \"003\" has no matching ADR file\n  write ADR file 003, beside the 3 there",
+        "because": null,
+        "suggestion": null
+      },
+      {
+        "ruleId": null,
+        "element": "004",
+        "file": "adr/004-orphan.md",
+        "line": 1,
+        "message": "ADR file \"004\" has no matching index row\n  add 004 to the index rows",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "relations-kept": {
+    "examined": 2,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "001",
+        "file": "README.md",
+        "line": 3,
+        "message": "index row \"001\" relates to \"003\" but its ADR file counterpart does not",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "complete-and-relations-kept": {
+    "examined": 5,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "003",
+        "file": "README.md",
+        "line": 5,
+        "message": "index row \"003\" has no matching ADR file",
+        "because": null,
+        "suggestion": null
+      },
+      {
+        "ruleId": null,
+        "element": "001",
+        "file": "README.md",
+        "line": 3,
+        "message": "index row \"001\" relates to \"003\" but its ADR file counterpart does not",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "named-and-explained": {
+    "examined": 6,
+    "findings": [
+      {
+        "ruleId": "adr/index-is-whole",
+        "element": "003",
+        "file": "README.md",
+        "line": 5,
+        "message": "index row \"003\" has no matching ADR file",
+        "because": "the index is how a record is found",
+        "suggestion": "add the row or the file"
+      },
+      {
+        "ruleId": "adr/index-is-whole",
+        "element": "004",
+        "file": "adr/004-orphan.md",
+        "line": 1,
+        "message": "ADR file \"004\" has no matching index row",
+        "because": "the index is how a record is found",
+        "suggestion": "add the row or the file"
+      }
+    ]
+  },
+  "one-waived": {
+    "examined": 6,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "004",
+        "file": "adr/004-orphan.md",
+        "line": 1,
+        "message": "ADR file \"004\" has no matching index row",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "two-sides-of-nothing": {
+    "examined": 0,
+    "findings": []
+  },
+  "declared-to-hold-something-and-holding-nothing": {
+    "examined": 0,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "unnamed",
+        "file": "",
+        "line": 0,
+        "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+        "because": null,
+        "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty()."
+      }
+    ]
+  },
+  "a-side-read-from-a-folder-of-nothing": {
+    "examined": 3,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "001",
+        "file": "README.md",
+        "line": 3,
+        "message": "index row \"001\" has no matching ADR file",
+        "because": null,
+        "suggestion": null
+      },
+      {
+        "ruleId": null,
+        "element": "002",
+        "file": "README.md",
+        "line": 4,
+        "message": "index row \"002\" has no matching ADR file",
+        "because": null,
+        "suggestion": null
+      },
+      {
+        "ruleId": null,
+        "element": "003",
+        "file": "README.md",
+        "line": 5,
+        "message": "index row \"003\" has no matching ADR file",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "the-links-of-a-page-and-the-files": {
+    "examined": 6,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "003",
+        "file": "docs/index.md",
+        "line": 5,
+        "message": "linked record \"003\" has no matching ADR file",
+        "because": null,
+        "suggestion": null
+      },
+      {
+        "ruleId": null,
+        "element": "004",
+        "file": "adr/004-orphan.md",
+        "line": 1,
+        "message": "ADR file \"004\" has no matching linked record",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "the-documents-of-a-corpus-and-the-files": {
+    "examined": 6,
+    "findings": []
+  },
+  "the-sections-of-a-page-and-the-scenarios": {
+    "examined": 7,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "Records",
+        "file": "docs/index.md",
+        "line": 1,
+        "message": "section \"Records\" has no matching scenario",
+        "because": null,
+        "suggestion": null
+      },
+      {
+        "ruleId": null,
+        "element": "An orphan",
+        "file": "docs/index.md",
+        "line": 15,
+        "message": "section \"An orphan\" has no matching scenario",
+        "because": null,
+        "suggestion": null
+      },
+      {
+        "ruleId": null,
+        "element": "The plan",
+        "file": "specs/records.feature",
+        "line": 10,
+        "message": "scenario \"The plan\" has no matching section",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "the-scenarios-with-a-tag-and-the-classes-of-a-diagram": {
+    "examined": 4,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "Engine",
+        "file": "records.mmd",
+        "line": 1,
+        "message": "class \"Engine\" has no matching decided scenario",
+        "because": null,
+        "suggestion": null
+      },
+      {
+        "ruleId": null,
+        "element": "Orphan",
+        "file": "records.mmd",
+        "line": 1,
+        "message": "class \"Orphan\" has no matching decided scenario",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "one-element-given-twice": {
+    "examined": 4,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "003",
+        "file": "README.md",
+        "line": 5,
+        "message": "index row \"003\" has no matching ADR file",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  }
+}

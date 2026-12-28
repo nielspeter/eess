@@ -253,7 +253,31 @@ def test_the_kernels_values_are_written_as_its_calls() -> None:
 
 # What no plan that a dialect replays has of the kernel's (`scripts/api/not-replayed.json`): each, by the name it has there, as a rule is
 # given it, and the step or the value its plan has.
-NOT_REPLAYED: dict[str, tuple[Callable[[Things], Things], dict[str, Any]]] = {
+def _side(label: str) -> eess.SelectionDict[str]:
+    return {"elements": [label], "label": label, "identify": lambda name: {"name": name}}
+
+
+def _corresponding() -> eess.Correspondence[str, str]:
+    return eess.correspondence(left=_side("l"), right=_side("r"))
+
+
+def _function(number: int) -> dict[str, Any]:
+    return {"host": number, "as": "function", "description": ""}
+
+
+NOT_REPLAYED: dict[str, tuple[Callable[[Things], Chain], dict[str, Any]]] = {
+    # The kernel's own rule: its two sides, each element named and none copied, and each function of the author's by its number.
+    "correspondence": (lambda rule: eess.correspondence(left=_side("l"), right=_side("r"), key_by=str, match_by=lambda l, r: l == r, suggest={"left": lambda info, other: "x"}), {
+        "name": "correspondence", "from": "@nielspeter/eess", "args": [{
+            "left": {"elements": [{"$host": 0}], "label": "l", "identify": _function(0)},
+            "right": {"elements": [{"$host": 1}], "label": "r", "identify": _function(1)},
+            "keyBy": _function(2), "matchBy": _function(3), "suggest": {"left": _function(4)}}]}),
+    "CorrespondenceBuilder.should": (lambda rule: _corresponding().should(), {"name": "should", "args": []}),
+    "CorrespondenceBuilder.andShould": (lambda rule: _corresponding().be_complete().and_should(), {"name": "andShould", "args": []}),
+    "CorrespondenceBuilder.beComplete": (lambda rule: _corresponding().be_complete(direction="left-to-right"), {
+        "name": "beComplete", "args": [{"direction": "left-to-right"}]}),
+    "CorrespondenceBuilder.preserveRelations": (lambda rule: _corresponding().preserve_relations(left=lambda l: [l], right=lambda r: [r], direction="both"), {
+        "name": "preserveRelations", "args": [{"left": _function(2), "right": _function(3), "direction": "both"}]}),
     "TerminalBuilder.because": (lambda rule: rule.because("why"), {"name": "because", "args": ["why"]}),
     "TerminalBuilder.expectNonEmpty": (lambda rule: rule.expect_non_empty(), {"name": "expectNonEmpty", "args": []}),
     "TerminalBuilder.expectAllExcluded": (lambda rule: rule.expect_all_excluded(), {"name": "expectAllExcluded", "args": []}),
@@ -271,7 +295,7 @@ NOT_REPLAYED: dict[str, tuple[Callable[[Things], Things], dict[str, Any]]] = {
 @pytest.mark.parametrize("name", NOT_REPLAYED)
 def test_what_no_replayed_plan_has_of_the_kernels_is_written_as_typescripts(name: str) -> None:
     write, step = NOT_REPLAYED[name]
-    assert write(things()).plan()["chain"][-1] == step
+    assert write(things())._chain()[-1] == step
 
 
 def test_each_that_no_plan_has_and_python_offers_is_written_here() -> None:
@@ -283,10 +307,20 @@ def test_each_that_no_plan_has_and_python_offers_is_written_here() -> None:
     def offered(name: str) -> bool:
         call, _, option = name.partition(" ")
         owner, _, method = call.rpartition(".")
-        made = getattr(eess.Rule if owner == "TerminalBuilder" else eess, snake(method), None) if owner in ("", "TerminalBuilder") else None
+        owners: dict[str, tuple[object, ...]] = {"": (eess,), "TerminalBuilder": (eess.Rule,), "CorrespondenceBuilder": (
+            eess.Correspondence, eess.CorrespondenceConditions, eess.CorrespondenceRule)}
+        made = next((found for of in owners.get(owner, ()) if (found := getattr(of, snake(method), None)) is not None), None)
         return made is not None and (not option or snake(option) in inspect.signature(made).parameters)
 
     assert {name for name in [*listed["calls"], *listed["options"]] if offered(name)} == set(NOT_REPLAYED)
+
+
+def test_a_dialect_whose_engine_selects_nothing_refuses_a_selection_by_name() -> None:
+    # `select()` is offered by a dialect's generated builder; the runtime's half of it refuses where the dialect has no engine to
+    # ask, and never hands back a side of nothing.
+    with pytest.raises(eess.Refused, match="selects no elements") as refused:
+        things()._selected({"label": "thing", "identify": len})
+    assert refused.value.reason == "rule-kind-not-ported"
 
 
 def test_what_is_no_predicate_is_refused_where_it_is_given() -> None:

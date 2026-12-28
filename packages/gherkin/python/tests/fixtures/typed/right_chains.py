@@ -59,3 +59,14 @@ assert_type(define_condition("be few", few), Condition[GherkinScenario])
 assert_type(scenarios(f).that().satisfy(define_predicate("are slow", slow)).should().satisfy(define_condition("be slow", each(slow, "is not"))), ScenariosRule)
 RULES: list[Rule] = [titles, scenarios(f).should().satisfy(define_condition("be few", few))]
 assert_type(rules_of(RULES), list[Rule])
+
+# A side of a `correspondence()`: what the filters admit, each the dialect's own record (plan 1075).
+from eess_gherkin import ElementInfo, SelectionDict  # noqa: E402
+
+
+def as_a_side(one: GherkinScenario) -> ElementInfo:
+    return {"name": one.title}
+
+
+assert_type(scenarios(f).select(label="element", identify=as_a_side), SelectionDict[GherkinScenario])
+assert_type(scenarios(f).that().select(label="element", identify=lambda one: {"name": one.title, "file": "a", "line": 1}), SelectionDict[GherkinScenario])

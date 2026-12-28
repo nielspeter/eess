@@ -23,3 +23,5 @@ classes(d).should().extend()  # E: Too few arguments for "extend" of "ClassesCon
 classes(d).that().satisfy(define_condition("have methods", each(drawn_with_methods, "has none")))  # E: Argument 1 to "satisfy" of "ClassesFilters" has incompatible type "Condition[DiagramClass]"; expected "Predicate[DiagramClass]"  [arg-type]
 classes(d).that().satisfy(define_predicate("have a node", lambda drawn: bool(drawn.node)))  # E: "DiagramClass" has no attribute "node"  [attr-defined]
 assert_type(classes(d).that(), ClassesRule)  # E: Expression is of type "ClassesFilters", not "ClassesRule"  [assert-type]
+classes(d).should().select(label="element", identify=lambda one: {"name": "x"})  # E: "ClassesConditions" has no attribute "select"  [attr-defined]
+classes(d).select(label="element")  # E: Missing named argument "identify" for "select" of "ClassesFilters"  [call-arg]
