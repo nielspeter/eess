@@ -28,7 +28,7 @@ use ruff_text_size::{Ranged, TextRange, TextSize};
 use serde::Serialize;
 
 /// `import a.b as c`, or `from .x import y as z`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ImportKind {
     Import,
@@ -36,7 +36,7 @@ pub enum ImportKind {
 }
 
 /// Where an import sits; each flag on its own.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize)]
 pub struct ImportContext {
     /// In the body of an `if` or `elif` whose test is `TYPE_CHECKING` or `<anything>.TYPE_CHECKING`
     /// (not of its `else`).
@@ -49,7 +49,7 @@ pub struct ImportContext {
 }
 
 /// One name an import statement binds: `import a, b` is two.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize)]
 pub struct Import {
     /// The line of the name, as CPython's `alias.lineno`: an import over several lines gives each
     /// name its own.

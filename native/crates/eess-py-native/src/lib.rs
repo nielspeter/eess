@@ -48,6 +48,7 @@ mod variables;
 pub mod waivers;
 pub mod words;
 
+pub use modules::readings_worked_out;
 pub use text::text;
 
 use crate::checks::Refused;
