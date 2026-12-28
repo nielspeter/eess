@@ -9,7 +9,7 @@
 
 ## Symptom
 
-A project of one package of 3,000 generated modules (40 functions each, 12 MB of source) and its `__init__.py`. The same
+A project of one package of 3,000 generated modules (40 functions each, 8.2 MB of source) and its `__init__.py`. The same
 two import rules, written three ways, each run of `eess check` timed with `/usr/bin/time`, on files at rest:
 
 | the rule files                                                                  | wall, two runs | peak memory |
@@ -17,6 +17,9 @@ two import rules, written three ways, each run of `eess check` timed with `/usr/
 | `one.py`: both rules, one `p = project(".")`                                    | 2.8 s, 2.1 s   | 893 MB      |
 | `first.py second.py`: a rule each, each with its own `p = project(".")`         | 4.9 s, 4.2 s   | 934 MB      |
 | `third.py fourth.py`: a rule each, each `from shared_project import p`, one `p` | 4.4 s, 4.0 s   | 934 MB      |
+
+Measured a second time with the commands below as written, on a machine busy with other work: 6.8 s and 7.0 s for
+`one.py`, 10.8 s and 12.8 s for the first pair, 13.7 s and 10.7 s for the second; the peaks were the same three figures.
 
 The second rule of one file costs next to nothing. The second rule file costs as much as the first. The third row is
 what an author would write to share the read, and it shares nothing.
@@ -26,7 +29,11 @@ its own, run by `eess check --baseline`, until it holds".
 
 ## Reproduction
 
+In a new, empty folder:
+
 ```bash
+uv venv -q --python 3.13 && uv pip install -q eess-py==1.0.0
+printf '[project]\nname = "big"\nversion = "0.1.0"\nrequires-python = ">=3.12"\n' > pyproject.toml
 mkdir pkg && python3 - <<'PY'
 import pathlib
 p = pathlib.Path("pkg"); (p / "__init__.py").write_text("")
@@ -35,13 +42,21 @@ for i in range(3000):
         f"def f{j}(x):\n    y = json.dumps(x)\n    return os.path.join(y, str({j}))\n" for j in range(40))
     (p / f"m{i}.py").write_text(body)
 PY
-printf '[project]\nname = "big"\nversion = "0.1.0"\nrequires-python = ">=3.12"\n' > pyproject.toml
+rule() { echo "modules(p).that().reside_in(\"pkg/**\").should().not_import(modules_named(\"$1\")).rule(id=\"no-$1\", because=\"x\")"; }
+head='from eess_py import modules, modules_named, project'
+printf '%s\np = project(".")\nRULES = [%s, %s]\n' "$head" "$(rule sqlite3)" "$(rule socket)" > one.py
+printf '%s\np = project(".")\nRULES = [%s]\n' "$head" "$(rule sqlite3)" > first.py
+printf '%s\np = project(".")\nRULES = [%s]\n' "$head" "$(rule socket)" > second.py
+printf 'from eess_py import project\np = project(".")\n' > shared_project.py
+printf '%s\nfrom shared_project import p\nRULES = [%s]\n' "$head" "$(rule sqlite3)" > third.py
+printf '%s\nfrom shared_project import p\nRULES = [%s]\n' "$head" "$(rule socket)" > fourth.py
+for files in "one.py" "first.py second.py" "third.py fourth.py"; do
+  /usr/bin/time -f "$files: %e s, %M KB" .venv/bin/eess check $files --format terminal 2>&1 | grep -E 'eess —| KB'
+done
 ```
 
-`one.py` holds `modules(p).that().reside_in("pkg/**").should().not_import(modules_named("sqlite3"))` and the same for
-`"socket"`, each with `.rule(id=…, because=…)`; `first.py` and `second.py` hold one each. `shared_project.py` holds
-`from eess_py import project` and `p = project(".")`. Then `/usr/bin/time eess check one.py`, and the same for the two
-pairs.
+The last three lines are the table's rows. Run the loop again a few seconds later for files at rest: the first run
+after the files are written costs more, which is [bug 1085](./1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md).
 
 ## Root cause
 
@@ -59,8 +74,9 @@ The read is kept by the engine's handle, and the handle belongs to the `Project`
 
 Each half is right for what it guards. Together they leave no way to share.
 
-Seen beside it and not looked into: the first run of `one.py`, within a second of the files being written, took 5.2 s
-and a peak of 1,743 MB, twice the later runs' on both counts. It is not in the table and not this bug.
+Seen beside it: the first run of `one.py`, within a second of the files being written, took 5.2 s and a peak of
+1,743 MB, twice the later runs' on both counts. It is not in the table and not this bug: it is
+[bug 1085](./1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md).
 
 Not this bug: that nothing is kept from one run of `eess check` to the next. A first and a second run cost the same by
 design: a read is checked against the disk and held in the process, and no record promises a cache on disk.
