@@ -1094,11 +1094,7 @@ Baseline created: 2 entries accepted (no previous baseline).
 Written to: docs-baseline.json
 ```
 
-Commit the file. `--output` may be left out: the file is then `arch-baseline.json`.
-
-The file holds no path of your machine. Each finding's file is written from the baseline's root, which the file records: the repository the baseline lies in (the nearest folder at or above it that holds a `.git`), or, where no repository holds it, the nearest folder that holds the project's `pyproject.toml`, `setup.py` or `setup.cfg`. So the baseline goes with the project to another folder or another machine, and making a repository of the project's folder moves no entry. Where neither is found the root is the baseline's own folder, and a baseline whose root does not hold a file the rules found is refused by the name `baseline-root-holds-not-every-file`, with the root it took, and nothing is written: write it into the folder that holds the files, or one above it.
-
-In the build, the run names it:
+Commit the file. `--output` may be left out: the file is then `arch-baseline.json`. In the build, the run names it:
 
 ```sh
 eess check legacy_rules.py --baseline docs-baseline.json
@@ -1138,7 +1134,7 @@ Architecture Violation [1 of 1]
 What a baseline is, and is not:
 
 - **A finding is known by its rule, its file and what it says**, as many times as the baseline holds it, and not by its line: code that moves within a file stays known. Many findings say the same (every bare `# type: ignore` of eess-py's `have_a_reason()` does), so one more of them in a file is new: the run then shows that file's findings of the text, and says how the count grew, for it cannot tell which of them is the new one. One mended and another added, of the same text in the same file, is the count the baseline holds, and passes.
-- **The file's paths are written from the root of the git repository**, whichever folder the command is run in and whichever folder the rule file names, and `root` in the file is the way from the baseline to that root. So the build may run the command from another folder of the repository than you did, where the rule file's `project()` names the same folder from there. Write the baseline inside a git repository: outside one it holds each path as that machine has it, and matches nothing on another ([bug 1087](../work/bugs/1087-a-baseline-written-outside-a-git-repository-holds-absolute-paths.md)).
+- **The file's paths are written from the baseline's root**, whichever folder the command is run in and whichever folder the rule file names: the root of the git repository the baseline lies in, or, where no repository holds it, the nearest folder at or above the baseline that holds the project's `pyproject.toml`, `setup.py` or `setup.cfg`. `root` in the file is the way from the baseline to that root. So the build may run the command from another folder of the repository than you did, where the rule file's `project()` names the same folder from there, and the baseline goes with the project to another folder or another machine. It never holds a path as your machine has it: where its root does not hold a file the rules found, the baseline is refused by the name `baseline-root-holds-not-every-file`, with the root it took, and nothing is written. Write it into the folder that holds the files, or one above it.
 - **A file that is moved or renamed** has new findings where it is now, and the run fails on them. Write the baseline again; it says what it took in and what it dropped (`Baseline updated: 4 → 4 entries (+2, −2)`). When nothing of a baseline matches, the run says so and names the likely causes.
 - **A finding that was mended** stays in the file until the baseline is written again, and no run says so: read the `−` of the next `eess baseline`, and write it again as the count falls, or the mended finding may come back unseen.
 - **What cannot be judged is in no baseline.** A finding that says something is not known, a rule that examined nothing, a rule file that did not load: `eess baseline` leaves each out, lists it, and exits 1, and `eess check --baseline` fails on it as it does without one.

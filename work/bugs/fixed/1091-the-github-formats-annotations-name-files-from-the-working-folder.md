@@ -11,7 +11,7 @@
 ## Symptom
 
 A repository whose Python project lies in a subfolder, `service/`. The README says to run "From the project's root"
-(`packages/py/README.md:67`), so the command is run in `service/`:
+(`packages/py/README.md:93`), so the command is run in `service/`:
 
 ```
 $ cd service && eess check rules.py --format github
@@ -100,7 +100,7 @@ workspace, which begin with that `path`: not met, and said here.
 - [x] Red test written first: with `GITHUB_WORKSPACE` set to the repository's root and the command run in a subfolder, the annotation's `file=` is the path from the root; red on eess-py 1.0.0 as released (`packages/py/tests/test_cli.py`, `test_a_github_annotation_names_its_file_from_the_repository_and_not_from_the_working_folder`), green on a wheel of the branch.
 - [x] Run outside GitHub (`GITHUB_WORKSPACE` not set), the path is as today (the same test; the kernel's `an_annotation_names_its_file_from_the_repository_s_folder`; every recorded case, unchanged).
 - [x] `eess-ts check --format github` is run for the same and says the same: the seam's `a_github_annotation_names_its_file_from_the_workspace_for_either_command` runs both commands' ends before and after, and `packages/ts/tests/cli/what-a-run-says.test.ts` runs `eess-ts check` through `runCheck`: on the library of before the change the file was named `src/service.ts` whatever the workspace, and on the branch's it is named from the workspace that holds it. Each of its tests sets or unsets `GITHUB_WORKSPACE` itself.
-- [x] The README says, beside `--format github`, where the annotations' paths are read from (`packages/py/README.md:86`; `docs/cli.md` for eess-ts).
+- [x] The README says, beside `--format github`, where the annotations' paths are read from (`packages/py/README.md:125`; `docs/cli.md` for eess-ts).
 - [x] Shown on GitHub: the step "An annotation of a run in a subfolder names its file from the repository" of the job that runs eess-py's tests (`native/ci/annotation.py`, over the project in `native/ci/annotated`) fails where the annotation does not begin `::error file=native/ci/annotated/lending/loans.py,line=3,`, and writes it as a notice, which the run's page lists with that file and a pull request that changes the file shows on its line 3. It was not seen on GitHub from this branch before the pull request: the first run of it is the proof.
 
 Deferred: none
