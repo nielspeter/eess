@@ -15,7 +15,8 @@ is refused where it is written. What eess raises is typed, and re-exported here.
 `correspondence()` is the kernel's own rule, and the one this package is named for: two selections held to each other, each
 identified by a function of yours, as `correspondence(left=rows, right=adrs).should().be_complete()`. A selection is a dict of
 its `elements`, its `label` and `identify` (`SelectionDict`): a list of your own is one, and `files(glob="adr/*.md", label="ADR
-file", identify=…)` makes one of the files a glob names. It is a rule like any other: it is judged by `check()`, or in `RULES`.
+file", identify=…)` makes one of the files a glob names, and the `select(label=…, identify=…)` of a rule of eess-md, eess-gherkin or
+eess-mermaid one of the elements its filters admit. It is a rule like any other: it is judged by `check()`, or in `RULES`.
 
 A function of yours that one takes is asked as it judges: `table_er_agree(entity=…)` of each document, an `MdDocument`, whole, and
 `scenario_citations_resolve(extract=…)` of each line of prose, once for each text. It answers what its place takes, the entity's

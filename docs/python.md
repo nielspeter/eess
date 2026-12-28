@@ -993,7 +993,7 @@ Architecture Violation [1 of 1]
 ✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (17ms)
 ```
 
-Two elements correspond where `identify` names them alike, or by `key_by=` or `match_by=` where you give one; `be_complete()` asks that none lacks its counterpart, and `preserve_relations(left=…, right=…)` that what an element is related to, its counterpart is too. A correspondence with no check is no rule, and has no `check()`. Its functions are held as the two above are: whatever one raises, `CannotJudge` too, and an answer of another kind refuse the rule by name, and no element is passed over for it. What `identify` answers is what a finding says of an element: eess holds nothing to compare it with, so a file or a line it names wrongly is shown as it was named. The files are selected as `files()` is called, which is as the rule file is read. A side that is what a rule of eess-md, eess-gherkin or eess-mermaid selects is not offered yet.
+Two elements correspond where `identify` names them alike, or by `key_by=` or `match_by=` where you give one; `be_complete()` asks that none lacks its counterpart, and `preserve_relations(left=…, right=…)` that what an element is related to, its counterpart is too. A correspondence with no check is no rule, and has no `check()`. Its functions are held as the two above are: whatever one raises, `CannotJudge` too, and an answer of another kind refuse the rule by name, and no element is passed over for it. What `identify` answers is what a finding says of an element: eess holds nothing to compare it with, so a file or a line it names wrongly is shown as it was named. The files are selected as `files()` is called, which is as the rule file is read. A side may also be what a rule of eess-md, eess-gherkin or eess-mermaid selects: `links(c).that().are_internal().select(label="linked record", identify=…)` hands back the elements the filters admit, each the record a function of yours is handed elsewhere, read as `select()` is called. It judges nothing, and a filter that cannot judge an element refuses it by name: a side is never short in silence.
 
 ### Several files, pytest, and `.check()`
 
@@ -1193,7 +1193,6 @@ No other engine answers in its place.
 **Not offered.** The name is not in the package, so Python raises its own `ImportError` or `AttributeError`, and `eess check` reports a rule file that could not be evaluated. The names below are TypeScript's, as its guides write them:
 
 - **eess-ts.** There is no `eess_ts`: rules about TypeScript code are written in TypeScript.
-- **A rule's `select()`**: not in Python yet, so a side of a `correspondence()` is `files()` or a list of your own.
 - **Questions about a corpus or a finding**, which no rule is written with: eess-md's `resolveLink()`, `resolveFieldValue()`, `collectMentions()`, `collectTaskItems()`, `findState()`, `ledgerStats()` and `matchTableRows()`, and eess-crossvalidate's functions that count, such as `tableErStats()`. A function of your own is handed each element as a record, and `.violations()` says what a rule found.
 - **`.severity()`**: `.check()` and `.warn()` are the two.
 - **`diffAware()` and `withBaseline()`**: a baseline is the command line's, `eess baseline` and `eess check --baseline`; see [A rule over what already breaks it](#a-rule-over-what-already-breaks-it).

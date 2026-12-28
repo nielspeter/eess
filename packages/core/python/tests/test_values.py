@@ -315,6 +315,14 @@ def test_each_that_no_plan_has_and_python_offers_is_written_here() -> None:
     assert {name for name in [*listed["calls"], *listed["options"]] if offered(name)} == set(NOT_REPLAYED)
 
 
+def test_a_dialect_whose_engine_selects_nothing_refuses_a_selection_by_name() -> None:
+    # `select()` is offered by a dialect's generated builder; the runtime's half of it refuses where the dialect has no engine to
+    # ask, and never hands back a side of nothing.
+    with pytest.raises(eess.Refused, match="selects no elements") as refused:
+        things()._selected({"label": "thing", "identify": len})
+    assert refused.value.reason == "rule-kind-not-ported"
+
+
 def test_what_is_no_predicate_is_refused_where_it_is_given() -> None:
     wrong: Any
     # A function by itself is what an author writes first: it has no sentence for the rule, so it is told how to give it one.

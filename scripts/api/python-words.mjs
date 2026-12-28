@@ -34,6 +34,10 @@ export const NAMED = new Map([
     'not_exist',
     'a step of each dialect whose rules may ask for an absence, which the kernel has not',
   ],
+  [
+    'select',
+    "a step among the filters of each dialect's rules whose engine selects for a correspondence, which the kernel has not",
+  ],
   ['pathlib', "Python's own"],
   ['Path', "`pathlib`'s"],
   ['is_dir', "`pathlib.Path`'s"],
@@ -189,7 +193,7 @@ export const WORDS = new Map([
   ],
   [
     'CorrespondenceOptions.left',
-    'One side: a selection (`SelectionDict`), of what a dialect of eess read or of what you list yourself.',
+    "One side: a selection (`SelectionDict`), which a dialect's `select()` makes of what its rule's filters admit, or which you write of a list of your own.",
   ],
   ['CorrespondenceOptions.right', 'The other side.'],
   [
@@ -211,6 +215,15 @@ export const WORDS = new Map([
     'What to do about an element of the right side: handed what `identify` answered of it and the left side.',
   ],
   ['RuleBuilder.that', 'Begins the filters: which elements are judged.'],
+  [
+    'RuleBuilder.select',
+    'The elements the filters admit, as one side of a `correspondence()`: read as this is called, each a record of what its file writes. It judges nothing, and what a filter cannot judge of an element refuses it by name, for an element left out in silence would be a side that is short.',
+  ],
+  ['RuleBuilder.select.label', 'What a finding calls one of them: `"ADR row"`.'],
+  [
+    'RuleBuilder.select.identify',
+    'How a finding names an element, and what it corresponds by where the correspondence has no `key_by`: a function of yours, handed each record and answering a dict of its `"name"` and, where it has them, its `"file"` and `"line"`.',
+  ],
   ['RuleBuilder.and', 'Another filter: an element is judged where every one holds.'],
   ['RuleBuilder.should', 'Begins the conditions: what must hold of each element judged.'],
   ['RuleBuilder.andShould', 'Another condition, which must hold too.'],

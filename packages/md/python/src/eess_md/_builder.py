@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, NotRequired, Self, TypedDict, overload
 
-from eess import Condition, Pattern, Predicate, Rule, SelectionDict
+from eess import Condition, Pattern, Predicate, Rule, SelectionDict, ElementInfo
 from eess.internal import Chain, seen_in_part
 from eess.internal import Made as _Made, UNSET as _UNSET, FLAG as _FLAG, MadeFunction as _MadeFunction, NUMBER as _NUMBER, OneOf as _OneOf, Shape as _Shape, TEXT as _TEXT, Takes as _Takes, referred as _referred, there as _there
 
@@ -1001,6 +1001,11 @@ _HaveFieldOptions = _Shape({
     "region": ("region", _Takes(text=_OneOf("header"), shape=_FieldRegion)),
 }, needs=["label", "forms"])
 
+_Options2 = _Shape({
+    "label": ("label", _TEXT),
+    "identify": ("identify", _Takes(called=True)),
+}, needs=["label", "identify"])
+
 _HaveTableOptions = _Shape({
     "section": ("section", _Takes(value=Pattern, text=True)),
     "columns": ("columns", _Takes(listed=_Takes(value=Pattern), filled=True)),
@@ -1027,14 +1032,34 @@ _LinkResolveOptions = _Shape({
     "anchor_rule": ("anchorRule", _Takes(value=AnchorRule, shape=_AnchorRuleDict)),
 })
 
+_Options7 = _Shape({
+    "label": ("label", _TEXT),
+    "identify": ("identify", _Takes(called=True)),
+}, needs=["label", "identify"])
+
+_Options8 = _Shape({
+    "label": ("label", _TEXT),
+    "identify": ("identify", _Takes(called=True)),
+}, needs=["label", "identify"])
+
 _BeLinkedOptions = _Shape({
     "fix": ("fix", _MentionFix),
 })
+
+_Options10 = _Shape({
+    "label": ("label", _TEXT),
+    "identify": ("identify", _Takes(called=True)),
+}, needs=["label", "identify"])
 
 _PointerResolveOptions = _Shape({
     "paths": ("paths", _OneOf("exact", "suffix")),
     "external_roots": ("externalRoots", _Takes(listed=_TEXT)),
 })
+
+_Options12 = _Shape({
+    "label": ("label", _TEXT),
+    "identify": ("identify", _Takes(called=True)),
+}, needs=["label", "identify"])
 
 _SubsectionOptions = _Shape({
     "depth": ("depth", _NUMBER),
@@ -1044,9 +1069,24 @@ _SectionCodeBlockOptions = _Shape({
     "lang": ("lang", _TEXT),
 })
 
+_Options15 = _Shape({
+    "label": ("label", _TEXT),
+    "identify": ("identify", _Takes(called=True)),
+}, needs=["label", "identify"])
+
 _SectionTableOptions = _Shape({
     "columns": ("columns", _Takes(listed=_Takes(value=Pattern), filled=True)),
 }, needs=["columns"])
+
+_Options17 = _Shape({
+    "label": ("label", _TEXT),
+    "identify": ("identify", _Takes(called=True)),
+}, needs=["label", "identify"])
+
+_Options18 = _Shape({
+    "label": ("label", _TEXT),
+    "identify": ("identify", _Takes(called=True)),
+}, needs=["label", "identify"])
 
 _TitleLinkOptions = _Shape({
     "link_prefix": ("linkPrefix", _Takes(value=Pattern)),
@@ -1237,6 +1277,12 @@ class DocsFilters(Chain):
         """Begins the conditions: what must hold of each element judged."""
         return self._to(DocsConditions, "should")
 
+    def select(self, *, label: str, identify: Callable[[MdDocument], ElementInfo]) -> SelectionDict[MdDocument]:
+        """The elements the filters admit, as one side of a `correspondence()`: read as this is called, each a record of what its file writes. It judges nothing, and what a filter cannot judge of an element refuses it by name, for an element left out in silence would be a side that is short.
+        - `label`: What a finding calls one of them: `"ADR row"`.
+        - `identify`: How a finding names an element, and what it corresponds by where the correspondence has no `key_by`: a function of yours, handed each record and answering a dict of its `"name"` and, where it has them, its `"file"` and `"line"`."""
+        return self._selected(*_Options2.given(label=label, identify=identify))
+
 
 class Docs(DocsFilters):
     """The rules of `docs`."""
@@ -1362,6 +1408,12 @@ class LinksFilters(Chain):
         """Begins the conditions: what must hold of each element judged."""
         return self._to(LinksConditions, "should")
 
+    def select(self, *, label: str, identify: Callable[[MdLink], ElementInfo]) -> SelectionDict[MdLink]:
+        """The elements the filters admit, as one side of a `correspondence()`: read as this is called, each a record of what its file writes. It judges nothing, and what a filter cannot judge of an element refuses it by name, for an element left out in silence would be a side that is short.
+        - `label`: What a finding calls one of them: `"ADR row"`.
+        - `identify`: How a finding names an element, and what it corresponds by where the correspondence has no `key_by`: a function of yours, handed each record and answering a dict of its `"name"` and, where it has them, its `"file"` and `"line"`."""
+        return self._selected(*_Options7.given(label=label, identify=identify))
+
 
 class Links(LinksFilters):
     """The rules of `links`."""
@@ -1440,6 +1492,12 @@ class MentionsFilters(Chain):
         """Begins the conditions: what must hold of each element judged."""
         return self._to(MentionsConditions, "should")
 
+    def select(self, *, label: str, identify: Callable[[MdMention], ElementInfo]) -> SelectionDict[MdMention]:
+        """The elements the filters admit, as one side of a `correspondence()`: read as this is called, each a record of what its file writes. It judges nothing, and what a filter cannot judge of an element refuses it by name, for an element left out in silence would be a side that is short.
+        - `label`: What a finding calls one of them: `"ADR row"`.
+        - `identify`: How a finding names an element, and what it corresponds by where the correspondence has no `key_by`: a function of yours, handed each record and answering a dict of its `"name"` and, where it has them, its `"file"` and `"line"`."""
+        return self._selected(*_Options8.given(label=label, identify=identify))
+
 
 class Mentions(MentionsFilters):
     """The rules of `mentions`."""
@@ -1509,6 +1567,12 @@ class PointersFilters(Chain):
         """Begins the conditions: what must hold of each element judged."""
         return self._to(PointersConditions, "should")
 
+    def select(self, *, label: str, identify: Callable[[MdPointer], ElementInfo]) -> SelectionDict[MdPointer]:
+        """The elements the filters admit, as one side of a `correspondence()`: read as this is called, each a record of what its file writes. It judges nothing, and what a filter cannot judge of an element refuses it by name, for an element left out in silence would be a side that is short.
+        - `label`: What a finding calls one of them: `"ADR row"`.
+        - `identify`: How a finding names an element, and what it corresponds by where the correspondence has no `key_by`: a function of yours, handed each record and answering a dict of its `"name"` and, where it has them, its `"file"` and `"line"`."""
+        return self._selected(*_Options10.given(label=label, identify=identify))
+
 
 class Pointers(PointersFilters):
     """The rules of `pointers`."""
@@ -1566,6 +1630,12 @@ class RowsFilters(Chain):
     def should(self) -> RowsConditions:
         """Begins the conditions: what must hold of each element judged."""
         return self._to(RowsConditions, "should")
+
+    def select(self, *, label: str, identify: Callable[[MdRow], ElementInfo]) -> SelectionDict[MdRow]:
+        """The elements the filters admit, as one side of a `correspondence()`: read as this is called, each a record of what its file writes. It judges nothing, and what a filter cannot judge of an element refuses it by name, for an element left out in silence would be a side that is short.
+        - `label`: What a finding calls one of them: `"ADR row"`.
+        - `identify`: How a finding names an element, and what it corresponds by where the correspondence has no `key_by`: a function of yours, handed each record and answering a dict of its `"name"` and, where it has them, its `"file"` and `"line"`."""
+        return self._selected(*_Options12.given(label=label, identify=identify))
 
 
 class Rows(RowsFilters):
@@ -1656,6 +1726,12 @@ class SectionsFilters(Chain):
     def should(self) -> SectionsConditions:
         """Begins the conditions: what must hold of each element judged."""
         return self._to(SectionsConditions, "should")
+
+    def select(self, *, label: str, identify: Callable[[MdSectionElement], ElementInfo]) -> SelectionDict[MdSectionElement]:
+        """The elements the filters admit, as one side of a `correspondence()`: read as this is called, each a record of what its file writes. It judges nothing, and what a filter cannot judge of an element refuses it by name, for an element left out in silence would be a side that is short.
+        - `label`: What a finding calls one of them: `"ADR row"`.
+        - `identify`: How a finding names an element, and what it corresponds by where the correspondence has no `key_by`: a function of yours, handed each record and answering a dict of its `"name"` and, where it has them, its `"file"` and `"line"`."""
+        return self._selected(*_Options15.given(label=label, identify=identify))
 
 
 class Sections(SectionsFilters):
@@ -1752,6 +1828,12 @@ class TaskItemsFilters(Chain):
         """Begins the conditions: what must hold of each element judged."""
         return self._to(TaskItemsConditions, "should")
 
+    def select(self, *, label: str, identify: Callable[[MdTaskItem], ElementInfo]) -> SelectionDict[MdTaskItem]:
+        """The elements the filters admit, as one side of a `correspondence()`: read as this is called, each a record of what its file writes. It judges nothing, and what a filter cannot judge of an element refuses it by name, for an element left out in silence would be a side that is short.
+        - `label`: What a finding calls one of them: `"ADR row"`.
+        - `identify`: How a finding names an element, and what it corresponds by where the correspondence has no `key_by`: a function of yours, handed each record and answering a dict of its `"name"` and, where it has them, its `"file"` and `"line"`."""
+        return self._selected(*_Options17.given(label=label, identify=identify))
+
 
 class TaskItems(TaskItemsFilters):
     """The rules of `task_items`."""
@@ -1811,6 +1893,12 @@ class TermsFilters(Chain):
     def should(self) -> TermsConditions:
         """Begins the conditions: what must hold of each element judged."""
         return self._to(TermsConditions, "should")
+
+    def select(self, *, label: str, identify: Callable[[MdTerm], ElementInfo]) -> SelectionDict[MdTerm]:
+        """The elements the filters admit, as one side of a `correspondence()`: read as this is called, each a record of what its file writes. It judges nothing, and what a filter cannot judge of an element refuses it by name, for an element left out in silence would be a side that is short.
+        - `label`: What a finding calls one of them: `"ADR row"`.
+        - `identify`: How a finding names an element, and what it corresponds by where the correspondence has no `key_by`: a function of yours, handed each record and answering a dict of its `"name"` and, where it has them, its `"file"` and `"line"`."""
+        return self._selected(*_Options18.given(label=label, identify=identify))
 
 
 class Terms(TermsFilters):

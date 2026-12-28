@@ -10,6 +10,9 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { correspondence, type CollectResult, type Selection } from '@nielspeter/eess'
+import { corpus, docs, links, sections } from '@nielspeter/eess-md'
+import { features, scenarios } from '@nielspeter/eess-gherkin'
+import { classes, diagram } from '@nielspeter/eess-mermaid'
 import { files, type FileEntry } from '../src/files.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), 'fixtures/a-correspondence')
@@ -42,6 +45,15 @@ const adrs = (glob = 'adr/*.md'): Selection<FileEntry> =>
 const needs = (file: FileEntry): string[] =>
   [...readFileSync(file.absPath, 'utf8').matchAll(/^Needs: (\d+)$/gm)].map((m) => m[1] ?? '')
 const isRow = (element: Row | FileEntry): element is Row => 'number' in element
+
+// A side that is what a rule of a dialect selects (`select()`): read as it is called, each element the dialect's own.
+const pages = () => corpus({ roots: ['docs/**'], cwd: root })
+const specs = () => features({ roots: ['specs/**'], cwd: root })
+/** The number of the record a link leads to: `../adr/001-toolchain.md`. */
+const linked = (url: string): string => /(\d+)-[^/]*$/.exec(url)?.[1] ?? url
+/** A title as a class is named after it: `The toolchain` is `Toolchain`. */
+const classOf = (title: string): string =>
+  title.replace(/^(The|An?) /, '').replace(/^./, (first) => first.toUpperCase())
 
 const RULES: Record<string, () => CollectResult> = {
   'complete-both-ways': () =>
@@ -141,6 +153,66 @@ const RULES: Record<string, () => CollectResult> = {
       .should()
       .beComplete()
       .violations(),
+  'the-links-of-a-page-and-the-files': () =>
+    correspondence({
+      left: links(pages()).select({
+        label: 'linked record',
+        identify: (link) => ({ name: linked(link.url), file: link.doc.relPath, line: link.line }),
+      }),
+      right: adrs(),
+    })
+      .should()
+      .beComplete()
+      .violations(),
+  'the-documents-of-a-corpus-and-the-files': () =>
+    correspondence({
+      left: docs(corpus({ roots: ['adr/**'], cwd: root })).select({
+        label: 'record',
+        identify: (doc) => ({ name: doc.relPath, file: doc.relPath, line: 1 }),
+      }),
+      right: adrs(),
+      keyBy: { left: (doc) => doc.relPath, right: (file) => file.path },
+    })
+      .should()
+      .beComplete()
+      .violations(),
+  'the-sections-of-a-page-and-the-scenarios': () =>
+    correspondence({
+      left: sections(pages()).select({
+        label: 'section',
+        identify: (section) => ({
+          name: section.name,
+          file: section.doc.relPath,
+          line: section.line,
+        }),
+      }),
+      right: scenarios(specs()).select({
+        label: 'scenario',
+        identify: (scenario) => ({
+          name: scenario.title,
+          file: 'specs/records.feature',
+          line: scenario.line,
+        }),
+      }),
+    })
+      .should()
+      .beComplete()
+      .violations(),
+  'the-scenarios-with-a-tag-and-the-classes-of-a-diagram': () =>
+    correspondence({
+      left: scenarios(specs())
+        .that()
+        .haveTag('decided')
+        .select({ label: 'decided scenario', identify: (scenario) => ({ name: scenario.title }) }),
+      right: classes(diagram(join(root, 'records.mmd'))).select({
+        label: 'class',
+        identify: (drawn) => ({ name: drawn.name, file: 'records.mmd', line: 1 }),
+      }),
+      keyBy: { left: (scenario) => classOf(scenario.title), right: (drawn) => drawn.name },
+    })
+      .should()
+      .beComplete()
+      .violations(),
   'one-element-given-twice': () =>
     correspondence({ left: rows([...ROWS, ...ROWS.slice(0, 1)]), right: adrs() })
       .should()
@@ -179,7 +251,7 @@ describe('a correspondence, in TypeScript and in Python', () => {
       const found: unknown = isRecord(said) ? said['findings'] : undefined
       return Array.isArray(found) && found.length > 0
     })
-    expect(finding.length).toBeGreaterThanOrEqual(12)
+    expect(finding.length).toBeGreaterThanOrEqual(15)
   })
 
   it.each(Object.keys(RULES))('%s finds what the file says', (name) => {

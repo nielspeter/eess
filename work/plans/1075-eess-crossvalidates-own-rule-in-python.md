@@ -92,11 +92,11 @@ The row of an ADR's Enforcement table for "no document is passed over for it".
 
 ## Test inventory
 
-| piece | test                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | red first, through the seam's `judge_with`: a correspondence asked with its context answers a line with no rule. Then the seam's test of the answer with its context, held to the schema; the kernel's tests of each refusal and of the steps read; the kernel's recorded cases and the seam's test of a host rule as TypeScript asks it, unchanged; each deciding branch broken in place once, and red |
-| 2     | red first, as task 117's: whatever a function of the five raises, and an answer of another kind, refuses the rule by name through `check()`, `warn()`, `violations()` and `eess check`; each call with its twin in TypeScript over the same files, held to one file of answers that TypeScript's run wrote                                                                                              |
-| 3     | each `select()` with its twin in TypeScript, as a side of one correspondence                                                                                                                                                                                                                                                                                                                            |
+| piece | test                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | red first, through the seam's `judge_with`: a correspondence asked with its context answers a line with no rule. Then the seam's test of the answer with its context, held to the schema; the kernel's tests of each refusal and of the steps read; the kernel's recorded cases and the seam's test of a host rule as TypeScript asks it, unchanged; each deciding branch broken in place once, and red                                             |
+| 2     | red first, as task 117's: whatever a function of the five raises, and an answer of another kind, refuses the rule by name through `check()`, `warn()` and `violations()`, at each of the ten places a function stands; through `eess check`, which ends on the same dispatcher, `identify` in three forms and `match_by` in one; each call with its twin in TypeScript over the same files, held to one file of answers that TypeScript's run wrote |
+| 3     | each `select()` with its twin in TypeScript, as a side of one correspondence                                                                                                                                                                                                                                                                                                                                                                        |
 
 ## Out of scope
 
@@ -144,8 +144,9 @@ The row of an ADR's Enforcement table for "no document is passed over for it".
       that is a text is dropped; a key, a suggestion and relations of another kind are refused, but as
       `rule-kind-not-ported`, which names nothing of the author's. **Red first:** `packages/crossvalidate/python/tests/test_correspondence.py`
       imported nothing before the change; each of the ten places a function stands is asked with six things raised,
-      `CannotJudge`, a coroutine and answers of another kind, through `check()`, `warn()` and `violations()`, and
-      through `eess check`; twenty branches of the Python half broken in place once, each red. **Python beside
+      `CannotJudge`, a coroutine and answers of another kind, through `check()`, `warn()` and `violations()`;
+      `eess check`, which ends on the same dispatcher, is asked of `identify` in three forms and of a `match_by`
+      that answers `"yes"`; twenty branches of the Python half broken in place once, each red. **Python beside
       TypeScript:** fifteen rules written in both over `packages/crossvalidate/tests/fixtures/a-correspondence`, held
       to one file of answers that TypeScript's run wrote, fourteen of which find something; CI runs Python's half
       when TypeScript's changes. **The kinds:** `beComplete()` and `preserveRelations()` are conditions in the

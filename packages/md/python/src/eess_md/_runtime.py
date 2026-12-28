@@ -178,6 +178,18 @@ class Markdown(Dialect):
         """The request a rule is judged by. `context` asks for the receipt and the rule as the kernel's terminal takes them."""
         return {**_judging("rule", plan, writing), "context": True}
 
+    def selecting(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any] | None:
+        """What `select()` asks: the elements the rule's filters admit, each as the engine sends one to a function."""
+        return _judging("select", plan, writing)
+
+    def selected(self, said: Mapping[str, Any], plan: Mapping[str, Any], writing: Writing) -> tuple[list[Element], bool]:
+        output = said.get("output")
+        sent = output.get("elements") if isinstance(output, Mapping) else None
+        if not isinstance(output, Mapping) or not isinstance(sent, list) or type(output.get("sourceEmpty")) is not bool:
+            raise EngineFault("no-selection", f"`select()` was asked, and the answer says not both what was admitted and whether the corpus holds anything: {str(said)[:200]}")
+        corpus = writing._corpora[0] if isinstance(writing, _Naming) and writing._corpora else None
+        return [_element(one, corpus) for one in sent], output["sourceEmpty"]
+
     def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
         output = asked(self.engine.judge, _judging("describe", {**plan, "as": "rule"}, writing), "(no id)").get("output")
         return output.get("rule") if isinstance(output, Mapping) else None

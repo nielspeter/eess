@@ -25,3 +25,5 @@ scenarios(f).that().have_tag()  # E: Too few arguments for "have_tag" of "Scenar
 scenarios(f).that().satisfy(define_condition("be tagged", each(tagged, "is not")))  # E: Argument 1 to "satisfy" of "ScenariosFilters" has incompatible type "Condition[GherkinScenario]"; expected "Predicate[GherkinScenario]"  [arg-type]
 scenarios(f).that().satisfy(define_predicate("have steps", lambda scenario: bool(scenario.steps)))  # E: "GherkinScenario" has no attribute "steps"  [attr-defined]
 assert_type(scenarios(f).that(), ScenariosRule)  # E: Expression is of type "ScenariosFilters", not "ScenariosRule"  [assert-type]
+scenarios(f).should().select(label="element", identify=lambda one: {"name": "x"})  # E: "ScenariosConditions" has no attribute "select"  [attr-defined]
+scenarios(f).select(label="element")  # E: Missing named argument "identify" for "select" of "ScenariosFilters"  [call-arg]

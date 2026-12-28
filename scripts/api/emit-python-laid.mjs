@@ -265,6 +265,14 @@ export class Laid {
     `${of}${[quoted(name), ...args, ...(asked ? ['asked=True'] : [])].join(', ')})`
 
   #method(m) {
+    if (m.returns.selection)
+      // The runtime's: it asks the dialect's engine what the filters admit, and hands the records back.
+      return this.#callable(m, {
+        indent: '    ',
+        self: true,
+        returns: `SelectionDict[${this.#type(m.returns.selection)}]`,
+        body: (args) => `self._selected(${args.join(', ')})`,
+      })
     const returns = m.returns.self ? 'Self' : m.returns.class.name
     return this.#callable(m, {
       indent: '    ',

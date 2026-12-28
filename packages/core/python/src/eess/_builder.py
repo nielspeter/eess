@@ -222,7 +222,7 @@ def and_[T](first: Predicate[T], /, *predicates: Predicate[T]) -> Predicate[T]:
 
 def correspondence[L, R](*, left: SelectionDict[L], right: SelectionDict[R], key_by: Callable[[L | R], str] | CorrespondenceKeyBy[L, R] = _UNSET, match_by: Callable[[L, R], bool] = _UNSET, suggest: CorrespondenceSuggest[R, L] = _UNSET) -> Correspondence[L, R]:
     """Two selections held to each other: each element of one side has its counterpart on the other, by the key of each (what `identify` names it, where no key is given). Nothing is found until a check is asked: `be_complete()`, `preserve_relations()`. A function of yours here answers of every element it is asked about; what it raises, `CannotJudge` too, and an answer of another kind end the rule with an error that names the function, however the rule was to end: no element is passed over for it. What `identify` answers is what a finding says of an element, and eess holds nothing to compare it with.
-    - `left`: One side: a selection (`SelectionDict`), of what a dialect of eess read or of what you list yourself.
+    - `left`: One side: a selection (`SelectionDict`), which a dialect's `select()` makes of what its rule's filters admit, or which you write of a list of your own.
     - `right`: The other side.
     - `key_by`: The key two elements correspond by: a function of yours, asked of each element of each side and answering a text, or a dict of one for each side. Left out, the key is the name `identify` answers.
     - `match_by`: Whether two elements correspond, where no key says it: a function of yours, asked of each pair and answering `True` or `False`. An element that several match is reported.

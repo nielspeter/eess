@@ -39,10 +39,6 @@ export const LEFT_OUT = new Map([
     "a selection of files for `correspondence()`, written by hand (`eess_crossvalidate._files`, plan 1075): it is no rule and no value a plan writes, for it reads the disk as it is called and hands back a dict of its author's own label and function",
   ],
   [
-    'RuleBuilder.select',
-    "the elements a rule selects, read by code of the author's. Decided to stay out until `correspondence()` is there, which alone takes a selection (plan 0686, task 120): a function of the author's is handed each element by `satisfy()`",
-  ],
-  [
     'TerminalBuilder.severity',
     'a terminal of a given severity: `check()` and `warn()` are the two',
   ],
@@ -82,7 +78,7 @@ export const staleIn = (leftOut) => {
 }
 /** The values an author writes by a function of eess's alone, whatever TypeScript's interface lets be written by hand. */
 const BY_FUNCTION = new Set(['Predicate', 'Condition', 'ArchViolation'])
-/** Those no function of Python's makes yet (`RuleBuilder.select`), so that an author writes them by hand alone. */
+/** Those an author may write by hand, as a dict: a rule's `select()` makes one, and a list of the author's own is one too. */
 const BY_HAND = new Set(['Selection'])
 
 /**
@@ -107,6 +103,17 @@ const FILLED = new Set(['columns'])
 
 /** The functions of a list of arguments that refuse none: Python's signature asks for the first by itself. */
 const AT_LEAST_ONE = new Set(['and', 'or'])
+
+/**
+ * The builders whose elements no engine selects for a correspondence, each with why: `select()` is not written on them, for a
+ * step that always refuses is no step.
+ */
+const NOT_SELECTED = new Map([
+  [
+    'CodeBlockRuleBuilder',
+    "its elements are a parser's verdicts of the blocks, made as the rule is written, and eess-md's engine selects none (`SELECTED_NATIVELY`, `packages/md/src/native-collect.ts`)",
+  ],
+])
 
 const capital = (s) => s[0].toUpperCase() + s.slice(1)
 
@@ -270,6 +277,7 @@ class Layout {
           ...placed(of(['filter', 'dual']), { self: true }, 'Predicate'),
           ...placed([phase('and')], { self: true }),
           ...placed([phase('should')], to('conditions')),
+          ...this.#select(c, element),
         ],
       },
       {
@@ -297,6 +305,30 @@ class Layout {
         doc: says('A rule'),
         extends: [{ name: 'Rule', dialect: 'kernel' }],
         methods: placed([phase('andShould')], to('conditions')),
+      },
+    ]
+  }
+
+  /**
+   * `select()`, the kernel's: what the rule's filters admit, as one side of a `correspondence()`. It stands with the filters, for
+   * it reads no condition, and its function is handed the builder's own element.
+   */
+  #select(c, element) {
+    const select = this.#kernel.classes
+      .find((k) => k.name === 'RuleBuilder')
+      .methods.find((m) => m.name === 'select')
+    if (!select || !element || NOT_SELECTED.has(c.name)) return []
+    // The kernel's builder is of any element; this one's is its own.
+    const params = JSON.parse(
+      JSON.stringify(select.params).replaceAll(
+        /"typeParam":"T"/g,
+        `"element":${JSON.stringify({ name: element })}`,
+      ),
+    )
+    return [
+      {
+        ...this.#callable(select.name, 'RuleBuilder.select', select.doc, params),
+        returns: { selection: { element: { name: element } } },
       },
     ]
   }
@@ -330,6 +362,8 @@ class Layout {
     for (let at = c; at; ) {
       for (const m of at.methods)
         if (m.role === 'step') all.push({ m, owner: at.name })
+        // Placed among the filters, by `#select`.
+        else if (`${at.name}.${m.name}` === 'RuleBuilder.select') continue
         else if (!this.#left(`${at.name}.${m.name}`, m.role))
           throw new Error(`python-layout: ${at.name}.${m.name} is a ${m.role} and has no place`)
       const [base] = at.extends ?? []

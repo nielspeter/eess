@@ -257,6 +257,88 @@
       }
     ]
   },
+  "the-links-of-a-page-and-the-files": {
+    "examined": 6,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "003",
+        "file": "docs/index.md",
+        "line": 5,
+        "message": "linked record \"003\" has no matching ADR file",
+        "because": null,
+        "suggestion": null
+      },
+      {
+        "ruleId": null,
+        "element": "004",
+        "file": "adr/004-orphan.md",
+        "line": 1,
+        "message": "ADR file \"004\" has no matching linked record",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "the-documents-of-a-corpus-and-the-files": {
+    "examined": 6,
+    "findings": []
+  },
+  "the-sections-of-a-page-and-the-scenarios": {
+    "examined": 7,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "Records",
+        "file": "docs/index.md",
+        "line": 1,
+        "message": "section \"Records\" has no matching scenario",
+        "because": null,
+        "suggestion": null
+      },
+      {
+        "ruleId": null,
+        "element": "An orphan",
+        "file": "docs/index.md",
+        "line": 15,
+        "message": "section \"An orphan\" has no matching scenario",
+        "because": null,
+        "suggestion": null
+      },
+      {
+        "ruleId": null,
+        "element": "The plan",
+        "file": "specs/records.feature",
+        "line": 10,
+        "message": "scenario \"The plan\" has no matching section",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  },
+  "the-scenarios-with-a-tag-and-the-classes-of-a-diagram": {
+    "examined": 4,
+    "findings": [
+      {
+        "ruleId": null,
+        "element": "Engine",
+        "file": "records.mmd",
+        "line": 1,
+        "message": "class \"Engine\" has no matching decided scenario",
+        "because": null,
+        "suggestion": null
+      },
+      {
+        "ruleId": null,
+        "element": "Orphan",
+        "file": "records.mmd",
+        "line": 1,
+        "message": "class \"Orphan\" has no matching decided scenario",
+        "because": null,
+        "suggestion": null
+      }
+    ]
+  },
   "one-element-given-twice": {
     "examined": 4,
     "findings": [

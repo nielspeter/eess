@@ -16,7 +16,12 @@ from collections.abc import Callable
 from typing import Any
 
 import eess_binding
+import eess_gherkin
+import eess_md
 import pytest
+from eess_gherkin import GherkinScenario, features, scenarios
+from eess_md import MdDocument, corpus, define_predicate, docs, links, sections
+from eess_mermaid import classes, diagram
 
 from eess_crossvalidate import (
     ArchConfigError,
@@ -87,7 +92,44 @@ def needed(row: Row) -> list[str]:
     return [*row.needs]
 
 
-RULES: dict[str, Callable[[], CorrespondenceRule[Row, FileEntry]]] = {
+# A side that is what a rule of a dialect selects (`select()`): read as it is called, each element the dialect's own record.
+
+
+def pages() -> eess_md.Corpus:
+    return corpus(roots=["docs/**"], cwd=str(ROOT))
+
+
+def specs() -> eess_gherkin.FeatureSet:
+    return features(roots=["specs/**"], cwd=str(ROOT))
+
+
+def linked(url: str) -> str:
+    """The number of the record a link leads to: `../adr/001-toolchain.md`."""
+    found = re.search(r"(\d+)-[^/]*$", url)
+    return found[1] if found else url
+
+
+def class_of(title: str) -> str:
+    """A title as a class is named after it: `The toolchain` is `Toolchain`."""
+    bare = re.sub(r"^(The|An?) ", "", title)
+    return bare[:1].upper() + bare[1:]
+
+
+RULES: dict[str, Callable[[], CorrespondenceRule[Any, Any]]] = {
+    "the-links-of-a-page-and-the-files": lambda: correspondence(
+        left=links(pages()).select(label="linked record", identify=lambda link: {"name": linked(link.url), "file": link.doc.rel_path, "line": link.line}),
+        right=adrs()).should().be_complete(),
+    "the-documents-of-a-corpus-and-the-files": lambda: correspondence(
+        left=docs(corpus(roots=["adr/**"], cwd=str(ROOT))).select(label="record", identify=lambda doc: {"name": doc.rel_path, "file": doc.rel_path, "line": 1}),
+        right=adrs(), key_by={"left": lambda doc: doc.rel_path, "right": lambda file: file.path}).should().be_complete(),
+    "the-sections-of-a-page-and-the-scenarios": lambda: correspondence(
+        left=sections(pages()).select(label="section", identify=lambda section: {"name": section.name, "file": section.doc.rel_path, "line": section.line}),
+        right=scenarios(specs()).select(label="scenario", identify=lambda scenario: {"name": scenario.title, "file": "specs/records.feature", "line": scenario.line}),
+    ).should().be_complete(),
+    "the-scenarios-with-a-tag-and-the-classes-of-a-diagram": lambda: correspondence(
+        left=scenarios(specs()).that().have_tag("decided").select(label="decided scenario", identify=lambda scenario: {"name": scenario.title}),
+        right=classes(diagram(str(ROOT / "records.mmd"))).select(label="class", identify=lambda drawn: {"name": drawn.name, "file": "records.mmd", "line": 1}),
+        key_by={"left": lambda scenario: class_of(scenario.title), "right": lambda drawn: drawn.name}).should().be_complete(),
     "complete-both-ways": lambda: correspondence(left=rows(), right=adrs()).should().be_complete(),
     "complete-left-to-right": lambda: correspondence(left=rows(), right=adrs()).should().be_complete(direction="left-to-right"),
     "complete-right-to-left": lambda: correspondence(left=rows(), right=adrs()).be_complete(direction="right-to-left"),
@@ -140,7 +182,7 @@ def answered(found: Receipt) -> dict[str, Any]:
 def test_every_rule_of_the_two_languages_has_its_answer_in_the_file_and_no_other() -> None:
     assert sorted(EXPECTED) == sorted(RULES)
     # The file is no list of passes: most of its rules find something, and what the two languages say otherwise is in it.
-    assert sum(1 for said in EXPECTED.values() if said["findings"]) >= 12
+    assert sum(1 for said in EXPECTED.values() if said["findings"]) >= 15
     assert any(".expectNonEmpty()" in one["message"] for said in EXPECTED.values() for one in said["findings"])
 
 
@@ -401,6 +443,86 @@ def test_what_is_no_function_or_no_selection_is_refused_as_it_is_written() -> No
             call()
 
 
+# ---- a side that a rule selects ----------------------------------------------------------------------------------------------------
+
+
+def test_select_hands_back_what_the_filters_admit_as_the_dialects_own_records() -> None:
+    def named(doc: MdDocument) -> ElementInfo:
+        return {"name": doc.rel_path}
+
+    whole = docs(pages()).select(label="page", identify=named)
+    assert [(type(one), one.rel_path) for one in whole["elements"]] == [(MdDocument, "docs/index.md")]
+    assert whole["label"] == "page" and whole["identify"] is named and "source_empty" not in whole
+    # A filter of eess's own and one of the author's are both asked, as a rule asks them; no condition is read, for there is none.
+    asked: list[str] = []
+
+    def has_a_plan(scenario: GherkinScenario) -> bool:
+        asked.append(scenario.title)
+        return "plan" in scenario.title
+
+    some = scenarios(specs()).that().satisfy(define_predicate("is about the plan", has_a_plan)).select(label="scenario", identify=lambda one: {"name": one.title})
+    assert [one.title for one in some["elements"]] == ["The plan"] and asked == ["The toolchain", "The engine", "The plan"]
+    assert [one.title for one in scenarios(specs()).that().have_tag("decided").select(label="scenario", identify=lambda one: {"name": one.title})["elements"]] == ["The toolchain"]
+    assert [one.name for one in classes(diagram(str(ROOT / "records.mmd"))).select(label="class", identify=lambda one: {"name": one.name})["elements"]] == [
+        "Toolchain", "Engine", "Orphan"]
+    # The selection is read as `select()` is called, and a chain selects again each time it is asked.
+    filters = sections(pages()).that()
+    assert [one.name for one in filters.select(label="section", identify=lambda one: {"name": one.name})["elements"]] == [
+        "Records", "The toolchain", "The engine", "An orphan"]
+
+
+def test_a_source_that_loaded_nothing_is_said_of_the_side_it_selects(tmp_path: pathlib.Path) -> None:
+    nothing = docs(corpus(roots=["docs/**"], cwd=str(tmp_path))).select(label="page", identify=lambda doc: {"name": doc.rel_path})
+    assert nothing["elements"] == [] and nothing.get("source_empty") is True
+    none = scenarios(features(roots=["specs/**"], cwd=str(tmp_path))).select(label="scenario", identify=lambda one: {"name": one.title})
+    assert none["elements"] == [] and none.get("source_empty") is True
+    found = correspondence(left=rows(), right=nothing).should().be_complete().violations()
+    assert [one.rule_id for one in found].count("emitter/source-empty") == 1 and found.examined == 3
+
+
+@pytest.mark.parametrize("error", [KeyError("title"), SystemExit(0), Skipped("not today")], ids=lambda error: type(error).__name__)
+def test_a_filter_of_the_authors_that_raises_refuses_the_selection_by_name(error: BaseException) -> None:
+    # A side must not be short in silence: what a filter raises, or answers that is neither True nor False, ends `select()`.
+    selects: list[Callable[[Callable[..., Any]], object]] = [
+        lambda function: docs(pages()).that().satisfy(define_predicate("is mine", function)).select(label="page", identify=lambda doc: {"name": doc.rel_path}),
+        lambda function: scenarios(specs()).that().satisfy(define_predicate("is mine", function)).select(label="scenario", identify=lambda one: {"name": one.title}),
+        lambda function: classes(diagram(str(ROOT / "records.mmd"))).that().satisfy(define_predicate("is mine", function)).select(label="class", identify=lambda one: {"name": one.name}),
+    ]
+    for select in selects:
+        with pytest.raises(ArchConfigError) as failed:
+            select(fails(error))
+        assert failed.value.reason == "author-function-raised" and 'the predicate "is mine"' in str(failed.value) and failed.value.subject == "select()", failed.value
+        with pytest.raises(ArchConfigError) as failed:
+            select(answers("yes"))
+        assert failed.value.reason == "author-function-answered-no-bool", failed.value
+
+
+def test_a_filter_that_cannot_judge_an_element_refuses_the_selection() -> None:
+    # Where a rule would report the element as its own finding, a selection has no finding to make: it is refused, never left out.
+    def cannot(one: object) -> bool:
+        raise CannotJudge("its title is computed")
+
+    selects: list[Callable[[], object]] = [
+        lambda: docs(pages()).that().satisfy(define_predicate("is mine", cannot)).select(label="page", identify=lambda doc: {"name": doc.rel_path}),
+        lambda: scenarios(specs()).that().satisfy(define_predicate("is mine", cannot)).select(label="scenario", identify=lambda one: {"name": one.title}),
+        lambda: classes(diagram(str(ROOT / "records.mmd"))).that().satisfy(define_predicate("is mine", cannot)).select(label="class", identify=lambda one: {"name": one.name}),
+    ]
+    for select in selects:
+        with pytest.raises(ArchConfigError, match="its title is computed"):
+            select()
+
+
+def test_what_select_is_not_given_is_refused_as_it_is_written() -> None:
+    chain: Any = docs(pages())
+    for given in ({"label": 3, "identify": len}, {"label": "page", "identify": "name"}, {"label": "page"}, {"identify": len}, {"label": None, "identify": len}):
+        with pytest.raises((TypeError, ValueError, ArchConfigError)):
+            chain.select(**given)
+    with pytest.raises(TypeError):
+        chain.select("page", len)
+    # A selection is of the filters: a chain that has gone on to its conditions has none.
+    assert not hasattr(chain.should(), "select") and not hasattr(chain.should().have_section("Records"), "select")
+
+
 # ---- as an author meets it ---------------------------------------------------------------------------------------------------------
 
 
@@ -467,3 +589,18 @@ def test_eess_check_judges_a_rule_file_and_fails_one_whose_function_judged_nothi
     (tmp_path / "rules.py").write_text(RULE_FILE.format(more=more, body=body), encoding="utf-8")
     done = subprocess.run([sys.executable, "-m", "eess", "check", "rules.py", "--format", "terminal"], cwd=tmp_path, capture_output=True, text=True, check=False)
     assert (done.returncode != 0) == bool(code) and says in done.stdout + done.stderr, done
+
+
+def test_eess_check_fails_a_rule_whose_match_answers_no_flag(tmp_path: pathlib.Path) -> None:
+    # The one answer the kernel would read in silence ([bug 1076] in this repository's records): `"yes"` is no match to it, so
+    # a rule of relations alone would compare nothing and pass. Through the command line too, it is refused by the function's name.
+    (tmp_path / "rules.py").write_text(
+        "from eess_crossvalidate import correspondence\n\n"
+        'side = {"elements": ["a"], "label": "letter", "identify": lambda one: {"name": one}}\n'
+        'RULES = [correspondence(left=side, right=side, match_by=lambda left, right: "yes")'
+        '.should().preserve_relations(left=lambda one: ["x"], right=lambda one: []).rule(id="letters/related")]\n', encoding="utf-8")
+    done = subprocess.run([sys.executable, "-m", "eess", "check", "rules.py", "--format", "terminal"], cwd=tmp_path, capture_output=True, text=True, check=False)
+    said = done.stdout + done.stderr
+    assert done.returncode != 0 and "the function given as `match_by` (the lambda at rules.py:4) answered 'yes' (str), which is no answer of `True` or `False`" in said, done
+    assert "letters/related" in said and "0 failing" not in said, done
+
