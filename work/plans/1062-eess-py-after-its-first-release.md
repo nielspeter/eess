@@ -39,7 +39,7 @@ time and the memory of eess-py's rules go, on pydantic, on Django and on the lar
 corpus (6,564 Python files: 11.4 s of user time and a peak of 1,733 MB for one rule of `functions`).
 Every figure is the share a thing has today, the most its cure removes, not a prototype's result.
 
-**Split 2026-12-28:** the three rows are built by [plan 1067](./1067-eess-py-does-its-work-once.md), one pull
+**Split 2026-12-28:** the three rows are built by [plan 1070](./1070-eess-py-does-its-work-once.md), one pull
 request each; their state is kept there.
 
 | task        | what                                                                                                                                                                                                                                                             | why it waited                           | needs first                                                                               | proves                                                                                                                                                                  |
@@ -219,7 +219,7 @@ for each branch that decides something; what Python does is decided by running P
 
 ## Progress
 
-- [ ] A. Task 121: its two bugs and the facts' vectors, each measured: [plan 1067](./1067-eess-py-does-its-work-once.md).
+- [ ] A. Task 121: its two bugs and the facts' vectors, each measured: [plan 1070](./1070-eess-py-does-its-work-once.md).
 - [ ] B. Task 107's pull requests 3 and 4, and the second half of task 100.
 - [ ] C. Tasks 104, 109, 59, 106 and 110, after the owner's word on `node`.
 - [ ] D. Tasks 99, 45 and 102.
