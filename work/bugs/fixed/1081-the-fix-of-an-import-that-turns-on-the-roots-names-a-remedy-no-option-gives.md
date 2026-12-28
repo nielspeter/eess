@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Draft. Reproduced on eess-py 1.0.0 as released (from PyPI, Python 3.13), on an invented project; the words read at the release's sources. No red test written.
+- **State:** Fixed — 2026-12-28, on `fix-eess-py-roots-are-said`, with [bug 1080](./1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md): the `Fix:` says what makes a folder no root where the host knows of something that does, in the host's words, and never that a root can be left out otherwise. Reproduced first on eess-py 1.0.0 as released (from PyPI, Python 3.13), on an invented project.
 - **Severity:** Low. Words only: the finding is right, red and unsuppressable. Its `Fix:` line sends the author to look for an option that is not there, and leaves out the one thing that cleared the finding.
 - **Origin:** inbound · the trial of eess-py 1.0.0 on a second Python adopter, 2026-12-28; verified here on an invented project
 - **Reported:** 2026-12-28
@@ -50,21 +50,43 @@ is not asked. The cycles say the same words through the same function
 
 ## Fix
 
-Not built; the direction only. The remedy is said by what made each of the two folders a root, which the engine holds:
+The engine reads no configuration ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)
+clause 2), so it cannot say what a root was derived from but in words it is given. A root of a request may therefore
+carry, beside its reason, a `remedy` (`eess-py-root`, `native/conformance/eess-plan-1.schema.json`): what the author does
+so that the folder is no root, in the host's words. The host says one where it derived the root from what the author can
+say otherwise (`packages/py/src/eess_py/_roots.py`), and none for what installing the project gives:
 
-- a root the caller named (`script_dirs`): take it out of `script_dirs`;
-- a root a run of pytest gives: the file it was derived from, and the project's own way to say what pytest collects
-  (`testpaths`, or the file's name);
-- a root the installation gives: names of their own.
+- a root pytest's prepend (or append) rule gives: "name the folders pytest collects from in `testpaths`", with the file
+  pytest would read it from (the configuration the run has; `[tool.pytest.ini_options]` in the run's `pyproject.toml`
+  where it has none), "or give `jobs/load_test.py` a name pytest does not collect". Where several files put the folder on
+  the path, they are counted, for another name for one of them would leave it a root. `testpaths` is not named where
+  pytest would not read it: of a run whose configuration lies above its folder;
+- a root on pytest's `pythonpath`: "take it out of `pythonpath` in `pytest.ini`" (the file it is in);
+- a root the caller named: "take it out of `script_dirs`".
 
-Whether a rule file may itself leave a derived root out, or say which root comes first for which files, is a new
-capability and not this bug: [proposal 038](../proposals/038-py-the-rule-file-says-which-folders-are-on-the-path-of-which-files.md).
-Until one exists the `Fix:` names no such way.
+`turns_on_the_roots` (`native/crates/eess-py-native/src/imports.rs`) says, for each of the roots the import turns on
+that has one, "for `jobs` to be no root, " and the remedy. Where neither root has one, it says what it said before
+without the half that nothing does: "give the modules names of their own, or judge the files of one root at a time: set
+project(root=…) to a folder that holds one". "Leave the other folders that hold one out of the roots" is said nowhere,
+and the tried remedy of that name in the recorded set `remedies` is taken out with the words.
+
+On the reproduction, with a wheel of this branch:
+
+```
+  Fix: Give the modules names of their own, or for `jobs` to be no root, name the folders pytest collects from in `testpaths` (`[tool.pytest.ini_options]` in `pyproject.toml`), or give `jobs/load_test.py` a name pytest does not collect. No waiver applies to this.
+```
+
+The same words about a folder that holds no Python are another path, in a file this fix stayed out of:
+[bug 1093](../1093-the-fix-of-an-import-of-a-folder-that-holds-no-python-says-to-leave-it-out-of-the-roots.md).
+Whether a rule file may itself leave a derived root out is
+[proposal 038](../../proposals/038-py-the-rule-file-says-which-folders-are-on-the-path-of-which-files.md).
 
 ## Verification
 
-- [ ] Red test written first: the `Fix:` of the finding above names nothing that no option of `project()` gives, and names the file `jobs` was derived from; red today.
-- [ ] The same for a root named in `script_dirs`, whose `Fix:` says to take it out of `script_dirs`.
-- [ ] The recorded cases whose words move are re-recorded by their oracle, none by hand.
+- [x] Red test written first, through `eess check`: `packages/py/tests/test_roots_said.py`. The `Fix:` of the finding above names `testpaths` and `jobs/load_test.py`, and neither "out of the roots" nor `project(root=`; red on eess-py 1.0.0 as released.
+- [x] Each thing a `Fix:` says to do is done there, and the finding is gone: `testpaths` in `pyproject.toml` and in a `pytest.ini` that pytest already reads, another name for the file (and for each of two), a name of its own for the module, the folder taken out of `pythonpath`, and out of `script_dirs`.
+- [x] The same for a root named in `script_dirs`, whose `Fix:` says to take it out of `script_dirs`: `test_a_folder_the_caller_named_is_taken_out_where_it_was_named`.
+- [x] The engine alone: `an_import_that_turns_on_the_roots_names_them_and_what_makes_one_no_root` in `native/crates/eess-py-native/tests/rests.rs` (a root with a remedy, one without, a `; ` in the host's words, a remedy that is no text), and the rows of the sabotage matrix named "roots said: …", each red.
+- [x] The recorded cases whose words move are re-recorded by their oracle, none by hand: the evaluator (`native/conformance/record/py/rules.py`) on CPython 3.12 to 3.15 over the seven sets that hold such a finding; `cycles`, `identity`, `remedies` and `workspace` moved, in a finding's `message` and `suggestion` alone.
 
 Deferred: none

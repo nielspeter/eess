@@ -2,8 +2,8 @@
 
 ## Status
 
-- **State:** Draft. Reproduced on eess-py 1.0.0 as released (`eess` 1.0.6, `eess-binding` 1.1.0, from PyPI, Python 3.13), on an invented project; the code read at the release's sources. No red test written.
-- **Severity:** Medium. No verdict is wrong: the findings are red and nothing suppresses them. An honesty gap between a stated claim and its mechanism: [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 2 says "Each root carries its reason, and a run that explains itself prints them", and no run prints a root or a reason. In the trial (its figure, not one verified here) 135 findings had this one cause, and their author could not learn it from the report.
+- **State:** Fixed — 2026-12-28, on `fix-eess-py-roots-are-said`, with [bug 1081](./1081-the-fix-of-an-import-that-turns-on-the-roots-names-a-remedy-no-option-gives.md): every run says its roots under its summary, each with its reason, and an import that turns on which root comes first names the two. Reproduced first on eess-py 1.0.0 as released (`eess` 1.0.6, `eess-binding` 1.1.0, from PyPI, Python 3.13), on an invented project.
+- **Severity:** Medium. No verdict is wrong: the findings are red and nothing suppresses them. An honesty gap between a stated claim and its mechanism: [ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 2 says "Each root carries its reason, and a run that explains itself prints them", and no run prints a root or a reason. In the trial (its figure, not one verified here) 135 findings had this one cause, and their author could not learn it from the report.
 - **Origin:** inbound · the trial of eess-py 1.0.0 on a second Python adopter, 2026-12-28, by an agent acting as its first outside user; every claim verified here on an invented project
 - **Reported:** 2026-12-28
 
@@ -99,31 +99,53 @@ The reasons are derived, sent, and then read by nothing that reports.
 - The finding that turns on the roots names the two files and not the roots they lie under
   (`turns_on_the_roots`, `native/crates/eess-py-native/src/imports.rs:1036`).
 
-[Plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) recorded the same of its tasks 50
+[Plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md) recorded the same of its tasks 50
 and 51 on 2026-12-18: a statement "is said only in the roots' reasons, which a green run does not print". A red run does
 not print them either.
 
 ## Fix
 
-Not built; the direction only.
+Built as the direction said, in the notes' own mechanism (`eess_kernel::notes`), so every format has it.
 
-- A run says its roots as it says its environment: a note under the summary that names each root that is not the
-  project's folder with its reason, in the notes' own mechanism (`eess_kernel::notes`), so that `--format json` holds it
-  too. How many roots a note lists before it counts the rest is the notes' existing question (a workspace of many
-  members has many).
-- A finding that turns on which root comes first names the roots, each with its reason, or points at that note.
-- The documents say what the roots are derived from: `packages/py/README.md` and `docs/python.md` name pytest's
-  collection and its prepend rule, and `testpaths` as the project's own way to say what pytest collects.
+- **A run says its roots.** A note after the environment's, beside every rule's verdict (`roots`,
+  `native/crates/eess-py-native/src/judge/rests.rs`): "the project's modules are imported from 3 folders (its roots):
+  `.` (…), `jobs` (…), `tests` (…)", each root from the working directory with the reason the host sent, word for word.
+  The project's own folder is named too, for its reason says that nothing installs the project. Where a request has
+  several runs of pytest, what every run has is said first and what each adds after it. A note names eight of what it
+  lists and counts the rest, as every note does (`listed`). `--format json` has it among `notes`.
+- **The finding names the roots it turns on** (`turns_on_the_roots`, `native/crates/eess-py-native/src/imports.rs`; the
+  cycles say the same through it): after "by which root comes first", the roots under which each reading finds its file,
+  each with its reason. The root of a file is the one under which it has the module's name
+  (`Resolver::root_of_module`, `native/crates/eess-py-native/src/resolve.rs`). One root alone is not named: it says
+  nothing of an order.
+- **The documents say what the roots are derived from**: "Which folders an import is looked up in" in `docs/python.md`,
+  with the project above, run by `native/ci/docs_python.py` in a folder of its own, and `packages/py/README.md`.
 
-What an author can do about a derived root from the rule file is not this bug: it is
-[proposal 038](../proposals/038-py-the-rule-file-says-which-folders-are-on-the-path-of-which-files.md). The `Fix:` line
+On the reproduction above, with a wheel of this branch:
+
+```
+  what `from catalog import titles` imports is not known: it is `catalog/titles.py` or `jobs/catalog.py` (which binds no `titles`), by which root comes first: `.` (the project folder: nothing installs the project, so it runs from here (`python -m`)) or `jobs` (pytest's prepend rule, run from `.`: the first folder up from `jobs/load_test.py` without `__init__.py`)
+…
+  the project's modules are imported from 3 folders (its roots): `.` (the project folder: nothing installs the project, so it runs from here (`python -m`)), `jobs` (pytest's prepend rule, run from `.`: the first folder up from `jobs/load_test.py` without `__init__.py`), `tests` (pytest's prepend rule, run from `.`: the first folder up from `tests/test_titles.py` without `__init__.py`)
+```
+
+The recorded cases send each root with the reason `the case's`, so the evaluator
+(`native/conformance/record/py/rules.py`) names the roots too, its own way, and the seven sets that hold such a finding
+were recorded again by it on CPython 3.12 to 3.15, none by hand: `cycles`, `identity`, `remedies` and `workspace` moved,
+in a finding's `message` and `suggestion` alone, and `calls`, `declared` and `handlers` came out as they were.
+
+Not built here: the finding of a call that turns on the roots
+([bug 1082](../1082-a-call-that-turns-on-the-roots-is-said-to-come-from-one-of-the-two-modules.md)) names no root yet.
+What an author can do about a derived root from the rule file is
+[proposal 038](../../proposals/038-py-the-rule-file-says-which-folders-are-on-the-path-of-which-files.md). The `Fix:` line
 of the finding is [bug 1081](./1081-the-fix-of-an-import-that-turns-on-the-roots-names-a-remedy-no-option-gives.md).
 
 ## Verification
 
-- [ ] Red test written first: `eess check` over the project above (or its recorded case) says the root `jobs` and its reason; red today, for no line of the output holds either.
-- [ ] `--format json` holds the same.
-- [ ] `packages/py/README.md` and `docs/python.md` say that pytest's collection gives roots and that `testpaths` bounds it.
-- [ ] [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)'s Enforcement row for clause 2 names what checks that a run prints the reasons.
+- [x] Red test written first, through `eess check`: `packages/py/tests/test_roots_said.py`, the project above. Run against eess-py 1.0.0 as released, 10 of its 11 tests are red (the eleventh gives a module a name of its own, which cleared the finding before too); all green on a wheel of this branch. The reproduction above, run as written against that wheel, says the root `jobs` and its reason twice: in the finding and under the summary.
+- [x] `--format json` holds the same: `test_a_report_for_a_program_holds_the_roots_too`.
+- [x] The engine alone: `a_run_says_its_roots_and_why_each_is_one` (one run, three, and no root) and `the_root_named_is_the_one_the_file_has_the_imports_name_under` in `native/crates/eess-py-native/tests/rests.rs`; the rows of the sabotage matrix named "roots said: …", each red.
+- [x] `packages/py/README.md` and `docs/python.md` say that pytest's collection gives roots and that `testpaths` bounds it; the page's example is run by `native/ci/docs_python.py`.
+- [x] [ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)'s Enforcement row for clause 2 names what checks that a run prints the reasons.
 
 Deferred: none
