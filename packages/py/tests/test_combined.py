@@ -1,4 +1,4 @@
-"""`and_()`, `or_()` and `not_()` over predicates the rule's author wrote (plan 1067), through the doors an author has. The kernel
+"""`and_()`, `or_()` and `not_()` over predicates the rule's author wrote (plan 1068), through the doors an author has. The kernel
 judges each combination (ADR-025 clause 17), in three values (ADR-021): a "no" decides `and_`, a "yes" decides `or_`, and what is left
 that cannot be judged is a cause of the element, which nothing waives. A function is asked as one alone is asked, in the order written,
 once of an element, and not at all after the one that decided."""

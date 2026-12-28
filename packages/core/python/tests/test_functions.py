@@ -469,7 +469,7 @@ def test_an_engine_with_no_word_for_a_value_that_is_not_known_is_never_handed_on
     assert refused.value.reason == "unread-element-read" and letters.answers == []
 
 
-# ---- a combination of predicates, for an engine that reads none (plan 1067) -----------------------------------------------------
+# ---- a combination of predicates, for an engine that reads none (plan 1068) -----------------------------------------------------
 
 
 class Combines(Letters):

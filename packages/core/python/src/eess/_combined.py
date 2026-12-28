@@ -1,5 +1,5 @@
 """Predicates of the author's own that `and_()`, `or_()` and `not_()` combined, for a dialect whose engine reads no combination
-(ADR-025 clause 17; plan 1067): the plan its engine is sent names the combination as one predicate, and the kernel judges it here,
+(ADR-025 clause 17; plan 1068): the plan its engine is sent names the combination as one predicate, and the kernel judges it here,
 called from Python (`eess_binding.Predicates`). The kernel compiles the tree and runs it: which predicate is asked, in which order,
 which answer decides, and what "cannot judge" makes of each combination (ADR-021) are its own, and none of that is written here.
 This holds what a host may: the tree as the kernel reads it, its leaves, the slots the kernel remembers in, and the refusal.

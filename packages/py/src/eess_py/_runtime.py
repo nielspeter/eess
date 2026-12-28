@@ -247,7 +247,7 @@ class Project(Dialect, InPlan):
 
     def writing(self) -> Writing:
         """A plan for eess-py's engine, which reads no combination of predicates: `and_()`, `or_()` and `not_()` over the author's own
-        are one predicate to it, which the kernel judges on this host (plan 1067)."""
+        are one predicate to it, which the kernel judges on this host (plan 1068)."""
         return Combining()
 
     def refused(self, plan: Mapping[str, Any], writing: Writing) -> str | None:
