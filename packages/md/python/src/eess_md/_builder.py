@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, NotRequired, Self, TypedDict, overload
 
-from eess import Condition, Pattern, Predicate, Rule
+from eess import Condition, Pattern, Predicate, Rule, SelectionDict
 from eess.internal import Chain, seen_in_part
 from eess.internal import Made as _Made, UNSET as _UNSET, FLAG as _FLAG, MadeFunction as _MadeFunction, NUMBER as _NUMBER, OneOf as _OneOf, Shape as _Shape, TEXT as _TEXT, Takes as _Takes, referred as _referred, there as _there
 
@@ -35,7 +35,6 @@ __all__ = [
     "DocsConditions",
     "DocsFilters",
     "DocsRule",
-    "ElementInfo",
     "FieldRegion",
     "FolderGroup",
     "FragmentVerdict",
@@ -82,7 +81,6 @@ __all__ = [
     "SectionsConditions",
     "SectionsFilters",
     "SectionsRule",
-    "SelectionDict",
     "TaskItems",
     "TaskItemsConditions",
     "TaskItemsFilters",
@@ -885,30 +883,6 @@ class FolderGroup(TypedDict):
 
     values: list[str] | tuple[str, ...]
     folders: Literal["rest"] | list[str] | tuple[str, ...]
-
-
-class ElementInfo(TypedDict):
-    """How a finding names an element. A dict whose keys are eess's.
-    - `name`: Its name.
-    - `file`: The file it is in.
-    - `line`: Its line there."""
-
-    name: str
-    file: NotRequired[str]
-    line: NotRequired[int]
-
-
-class SelectionDict[T](TypedDict):
-    """Elements of your own, with a name for the lot, which a mention can name one of. A dict whose keys are eess's.
-    - `elements`: The elements: whatever your functions read.
-    - `label`: What a finding calls them.
-    - `identify`: How a finding names one of them.
-    - `source_empty`: Whether what the elements were selected from loaded nothing at all."""
-
-    elements: Sequence[T]
-    label: str
-    identify: Callable[[T], ElementInfo]
-    source_empty: NotRequired[bool]
 
 
 class MentionFixKey[R](TypedDict):

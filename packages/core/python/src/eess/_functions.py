@@ -154,12 +154,15 @@ class Reader(NamedTuple):
     say which one the function was asked about; `causes`, whether the engine makes a finding of a "cannot judge" answered to this
     `test` (where it does not, the rule is refused by name instead); `takes`, what the answer of the plain function of that number
     lacks, in words, where it is data and yet none its place takes, for an engine that would read such an answer as none at all
-    (nothing, where it takes it)."""
+    (nothing, where it takes it); `asks`, the answer to a call that is none of the three, for an engine whose calls name what they
+    ask and no function (the kernel's own rule: `identify`, `key`): it is handed the call, and what asks the plain function of a
+    number of some lists of arguments (`Answering.applied`), so that each such function is called, held and refused as any other."""
 
     element: Callable[[Any], Element]
     argument: Callable[[Any], object] = _as_sent
     causes: Callable[[Mapping[str, Any]], bool] = _always
     takes: Callable[[int, object], str | None] = _any_data
+    asks: Callable[[Mapping[str, Any], Callable[[int, Sequence[Sequence[object]]], list[Any]]], dict[str, Any]] | None = None
 
 
 #: What `ConditionContext` calls each member of the context an engine sends.
@@ -188,12 +191,23 @@ class Answering:
             # no word for an answer that is not known.
             call = {**call, "call": "apply", "args": call["each"], "whole": True}
         answer = {"test": self._test, "evaluate": self._evaluate, "apply": self._apply}.get(call.get("call"))
+        if answer is None and self._reader.asks is not None and isinstance(call, dict):
+            return json.dumps(self._reader.asks(call, self.applied), allow_nan=False)
         if answer is None:
             raise EngineFault("host-call-not-known", f"the engine called for {json.dumps(call.get('call'))}, which this version of eess does not answer")
         number = call.get("fn")
         if type(number) is not int or not 0 <= number < len(self._functions):
             raise EngineFault("host-call-not-known", f"the engine named the function {json.dumps(number)}, and the rule holds {len(self._functions)}")
         return json.dumps(answer(self._functions[number], call), allow_nan=False)
+
+    def applied(self, number: int, args: Sequence[Sequence[object]]) -> list[Any]:
+        """What the plain function of that number answered of each list of arguments, as it is sent: for a dialect whose engine's
+        calls name no function (`Reader.asks`). Each is an argument as the function is handed it, or an `Element` of one, which a
+        refusal then names. It has no word for an answer that is not known."""
+        if type(number) is not int or not 0 <= number < len(self._functions):
+            raise EngineFault("host-call-not-known", f"a call names the function {json.dumps(number)}, and the rule holds {len(self._functions)}")
+        values: list[Any] = self._apply(self._functions[number], {"call": "apply", "fn": number, "args": [[*each] for each in args], "whole": True})["values"]
+        return values
 
     def _test(self, asked: Asked, call: Mapping[str, Any]) -> dict[str, Any]:
         """A predicate, or a condition of one element, asked of each element: its answer, or why it cannot judge it."""
