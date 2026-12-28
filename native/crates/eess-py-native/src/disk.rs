@@ -39,6 +39,22 @@ pub enum Asked {
 
 type Kept<K, V> = Mutex<HashMap<K, V>>;
 
+/// How many reads this process holds now, and the most it has held at once: the measure of a handle that lets a read
+/// it will not hand out again go before it makes the next (bug 1085).
+static LIVE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+static MOST: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// The most reads this process has held at once.
+pub fn most_held_at_once() -> usize {
+    MOST.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+impl Drop for Reading {
+    fn drop(&mut self) {
+        LIVE.fetch_sub(1, std::sync::atomic::Ordering::Relaxed);
+    }
+}
+
 /// One project's read: the kernel's [`kernel::Reading`], and each answer it gave.
 pub struct Reading {
     core: kernel::Reading,
@@ -80,6 +96,8 @@ impl Reading {
             reason = "eess-py's read itself: a held read is kept by this fingerprint (plan 0795)"
         )]
         let core = kernel::Reading::new();
+        let live = LIVE.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+        MOST.fetch_max(live, std::sync::atomic::Ordering::Relaxed);
         Reading {
             core,
             kinds: Mutex::default(),
