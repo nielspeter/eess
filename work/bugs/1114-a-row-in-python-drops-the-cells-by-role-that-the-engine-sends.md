@@ -46,14 +46,17 @@ engine already sent is not of that kind, and is not on its list. So it is record
 
 ## Fix
 
-Not built; the direction only. Python's row gives the cells by role as data, under a name the description gives it
-(a mapping, `row.by_role["grade"]`, or the like), read from what the engine already sends; the description says of a
-member that is one host's what the other hosts have in its place, and `check:api` asks that it does. The other member
-of eess-md's description with the same mark (`root`, of a code block) is read for the same question.
+Not built; the direction only. No new word: the member is `get(role)`, which the description already holds
+(`native/api/eess-md.json:6516`) and marks as TypeScript's alone. Python's row has its twin, by the generator's own
+naming, read from what the engine already sends. That closes a gap
+[ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 1 names, so it needs no proposal. The
+description says of a member that is one host's what the other hosts have in its place, and `check:api` asks that it
+does. The other member of eess-md's description with the same mark (`root`, of a code block) is read for the same
+question.
 
 ## Verification
 
-- [ ] Red test written first: a function of a rule over `rows()` in Python reads a cell by its role, with the table's columns in another order than `columns`; red today, `AttributeError`.
+- [ ] Red test written first: a function of a rule over `rows()` in Python reads a cell by its role through the row's `get`, with the table's columns in another order than `columns`; red today, `AttributeError`.
 - [ ] The same through `have_table_rows_satisfying()`.
 - [ ] A member the description marks as one host's names its counterpart, or the plan that owes it.
 
