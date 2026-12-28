@@ -23,7 +23,7 @@ it, once for each rule file, and holds every path in memory ([bug 1107](../bugs/
 
 From [spike 1109](../spikes/1109-what-bounds-eess-mds-walk-without-making-a-green-a-lie.md), on a generated tree of
 the adopter's shape (91 documents; 4,116,000 files in one folder that `.gitignore` names), released eess-md 1.0.6, on a
-disk that had read the names before:
+disk that had read the names before. Every row is the cost **before** the per-path fix named under the table:
 
 | what bounds the walk                               | Python         | Node           | paths in the index |
 | -------------------------------------------------- | -------------- | -------------- | ------------------ |
@@ -32,8 +32,13 @@ disk that had read the names before:
 | the index made of what git sees (a later proposal) | 0.09 s, 34 MB  | 0.07 s, 73 MB  | 94                 |
 
 The adopter's own figure was 54 s: the same walk on a disk that had not read the names, which nothing but not entering
-the folder spares. The walk's own work for each path is being cut under [bug 1107](../bugs/1107-a-corpus-walks-every-folder-but-seven-whatever-its-roots-and-ignore-say.md)
-and does not change this: the listing of a cold folder and the memory of four million paths stay.
+the folder spares.
+
+The walk's own work for each path is being cut under [bug 1107](../bugs/1107-a-corpus-walks-every-folder-but-seven-whatever-its-roots-and-ignore-say.md)
+(pull request 511), and that weakens this case without closing it. Measured there on 91 documents beside 1,000,000
+files, processor time in Node: 6.8 to 7.0 s before, 2.3 to 2.8 s after, with memory unchanged at 445 MB. The table's
+tree was not measured again after the fix. What this option would still save is the remaining third, the memory, and
+the listing of a cold folder.
 
 The survey:
 
@@ -70,8 +75,8 @@ corpus(roots=["docs/**", "*.md"], not_entered=["data", "backend/.venv"])
 - The walk does not enter it. Nothing under it is in `fileIndex`, is loaded as a document, gives a folder term, or is
   found by a pointer's bare name. The seven built-in names stay as they are, at any depth.
 - **A link or a pointer whose target lies under such a folder is broken, and the finding says so**: that the corpus was
-  told not to enter the folder, by name, and that the target is therefore not looked for. The same words for a target
-  under one of the seven names, which today reads as any broken link.
+  told not to enter the folder, by name, and that the target is therefore not looked for. Whether a target under one of
+  the seven names, which today reads as any broken link, gets the same words is an open question below.
 - **It is not `ignore` and changes nothing `ignore` does.** `ignore` still keeps its files in the index and its links
   resolving. A corpus may write both.
 - Refused, as a dead root is: an entry that names no folder on the disk; an entry that is not a path under the root (a
@@ -110,8 +115,8 @@ Each measured or read in the spike.
 
 ## Size
 
-About three tasks: the engine's load (paths and not names, the refusals, the finding's words, recorded cases, with a
-decided answer for the changed words of a link into one of the seven names); the option in the API description and
+About three tasks: the engine's load (paths and not names, the refusals, the finding's words, recorded cases; and, if
+the open question on the seven names is answered yes, a decided answer for their changed words); the option in the API description and
 both hosts; the pages (the guide's paragraph on `ignore`, the Python page, the two READMEs) and the close of
 [bug 1107](../bugs/1107-a-corpus-walks-every-folder-but-seven-whatever-its-roots-and-ignore-say.md)'s open lines. No
 decision record and no new crate.
@@ -121,8 +126,8 @@ decision record and no new crate.
 - A corpus that names a folder lists nothing under it: `fileIndex` holds no path of it, and the load's work does not
   grow with what the folder holds. Break class: the folder is listed and filtered after. The test counts listings, not
   seconds.
-- A link and a pointer into a named folder are findings that name the folder and say it was not entered; so are those
-  into one of the seven names. Break class: the old words, which say the file is not in the repository.
+- A link and a pointer into a named folder are findings that name the folder and say it was not entered (and those into
+  one of the seven names too, if that open question is answered yes). Break class: the old words, which say the file is not in the repository.
 - An entry that names no folder is refused; so is a glob, an absolute path, and a root under an entry. Break class: a
   misspelt entry is passed over in silence and the walk is as slow as before, with nothing said.
 - `data` leaves out `data/` and not `docs/data/`. Break class: matching by name at any depth, as the seven are.
