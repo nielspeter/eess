@@ -27,8 +27,9 @@ The form the builder's own docstring gives for "a call that must be there": sele
 2. **"units" and "corpus"** for a rule about calls. eess-py's own finding of a rule that examined nothing says it in
    the rule's terms ("none of the 60 calls in the 13 Python files read passes `reside_in(…)`"); this one does not say
    what was looked for or among how many.
-3. **Its remedy is the wrong one for this rule.** "Remove `.expect_non_empty()`" turns "must be there" into a rule
-   that asks nothing.
+3. Its remedy, "remove `.expect_non_empty()`", is the wrong one for this rule. That point is not this record's: it is
+   [bug 0474](./0474-the-kernels-expectnonempty-finding-ranks-and-advises-wrong.md), open since October, which holds it for a positive rule and has this run
+   as dated evidence.
 4. It stands at line 1 of the rule file, which is
    [proposal 039](../proposals/039-a-finding-of-a-rule-itself-is-placed-at-the-rules-line.md)'s and not this record's.
 
@@ -63,11 +64,15 @@ finding no suggestion of its own, and a finding of the rule itself does not take
 when the declaration guarded a selection against emptying by accident; since `call(…).should().expect_non_empty()` is
 how a rule says that something must exist, the same finding is also a rule's ordinary red.
 
+[bug 0474](./0474-the-kernels-expectnonempty-finding-ranks-and-advises-wrong.md) is of the same function: it records that the finding outranks a
+dead glob and that its remedy is wrong on two shapes of rule. What this record adds is two things that one does not
+hold: the rule's own `suggestion` is dropped, and "corpus" and "units" are said of a rule of Python's about calls.
+
 ## Fix
 
 Not built; the direction only. The finding carries the rule's own `suggestion` where it has one, and else says what
 to do. It says what the rule selects and how many there were to select from, in the dialect's words, as the dialect's
-own finding of an empty selection does. It does not offer removing the declaration as the first remedy.
+own finding of an empty selection does. What remedy it offers is [bug 0474](./0474-the-kernels-expectnonempty-finding-ranks-and-advises-wrong.md)'s to mend.
 
 ## Verification
 

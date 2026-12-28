@@ -15,8 +15,9 @@
 - The adopter named a second one, a rule's `select()` in eess-md's Python builders, which eess-md 1.0.6 does not have.
   It was not found on `main`'s Python page here, and is not claimed.
 
-Nothing on either page says which release a thing came with, nor that the page describes the branch. The release's own
-page (the tag) is right, and is not where a link from the package or a search lands.
+The README knows that the branch may be ahead of the release: `packages/py/README.md:25` speaks of "a build that is
+newer than the last release" and how to install one. Nothing on either page says of a thing it describes which release
+first has it. The release's own page (the tag) is right, and is not where a link from the package or a search lands.
 
 ## Reproduction
 
@@ -34,10 +35,14 @@ reader who holds the last release. The packages' pages on the registry link the 
 
 Not written. One of: the Python pages say, where a thing is newer than the last release, since which version it is
 there (as a changelog does), and a release strikes the notes it has caught up with; or the packages' links lead to the
-pages of their own tag. To be decided once, for every package.
+pages of their own tag.
+
+**It waits on one decision, for every package:** how a page on `main` says which release first has a thing. That is the
+releaser's, and is asked at the next release. This record cannot close before it is made.
 
 ## Verification
 
+- [ ] The decision is made at a release and written here.
 - [ ] A reader of the page that a released package links to is not shown what that release lacks, or is told since which version it is there.
 
 Deferred: none
