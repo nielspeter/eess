@@ -83,12 +83,13 @@ engine. CPU is the rule's own, between its request and its answer.
       | Django, the cycle rule after `functions`         | the same       |       | 5.8 to 6.0 s   | 2.0 to 2.4 s   |
       | pydantic, the import rule first (with the read)  | 1,135          | 488   | 1.8 to 2.1 s   | 1.0 s          |
       | pydantic, the cycle rule after `functions`       | the same       |       | 1.3 to 1.4 s   | 0.4 s          |
-      | the largest project, the import rule first       | 6,589          | 6,585 | 12.2 to 15.4 s | 11.9 s         |
+      | the largest project, the import rule first       | 6,589          | 6,585 | 12.2 to 15.4 s | 11.9 to 13.2 s |
 
       On Django the time in the parser fell from 3.3 to 3.7 s to 0.85 s, and the names' nodes, which held the parsing, from
       4.0 to 4.4 s to 2.1 s; making the statements kept took 0.012 s for its 2,921 files. The largest project gains nothing:
-      judged with a bare environment, it asked 29 parses beyond its facts' own, and its figures are the machine's noise (its
-      cycle rule took 7.4 to 10.7 s before and 10.5 to 15.2 s after, with the same work to do).
+      judged with a bare environment, it asked 29 parses beyond its facts' own. Its times are the machine's noise as far
+      as they tell: its import rule first took 12.2 to 15.4 s before and 11.9 to 13.2 s after, and its cycle rule, which
+      has the same work to do, 7.4 to 10.7 s before (six runs) and 8.4 to 15.2 s after (four).
 
       **Memory:** the statements kept are more to hold. The process's peak after the first rule about imports, before and
       after: Django 617 and 620 MB (26,509 statements, 4.3 MB by their records); pydantic 190 and 191 MB; the largest
