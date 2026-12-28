@@ -103,7 +103,7 @@ describe("a glob that reads a folder's real name as syntax (bug 1118)", () => {
 
   it('is not softened by warn(), an exclusion or a severity', () => {
     const rule = home().notImportFrom('src/app/(staff)/**').excluding(/.*/).expectAllExcluded()
-    expect(rule.violations()).toHaveLength(1)
+    misread(rule.violations(), 'src/app/(staff)/**', 'src/app/(staff)')
     expect(() => {
       home().notImportFrom('src/app/(staff)/**').warn()
     }).toThrow(/Architecture violation \(1 found\)/)
@@ -115,7 +115,7 @@ describe("a glob that reads a folder's real name as syntax (bug 1118)", () => {
       .andShould()
       .onlyHaveTypeImportsFrom('src/app/(staff)/**')
       .violations()
-    expect(found).toHaveLength(1)
+    misread(found, 'src/app/(staff)/**', 'src/app/(staff)')
   })
 
   it('passes a rule of absence over a folder that is not there', () => {
