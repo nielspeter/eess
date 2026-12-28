@@ -39,7 +39,7 @@ time and the memory of eess-py's rules go, on pydantic, on Django and on the lar
 corpus (6,564 Python files: 11.4 s of user time and a peak of 1,733 MB for one rule of `functions`).
 Every figure is the share a thing has today, the most its cure removes, not a prototype's result.
 
-**Split 2026-12-28:** the three rows are built by [plan 1070](./1070-eess-py-does-its-work-once.md), one pull
+**Split 2026-12-28:** the three rows are built by [plan 1070](./completed/1070-eess-py-does-its-work-once.md), one pull
 request each; their state is kept there.
 
 | task        | what                                                                                                                                                                                                                                                                   | why it waited                           | needs first                                                                               | proves                                                                                                                                                                  |
@@ -228,7 +228,7 @@ for each branch that decides something; what Python does is decided by running P
 
 ## Progress
 
-- [ ] A. Task 121: its two bugs and the facts' vectors, each measured: [plan 1070](./1070-eess-py-does-its-work-once.md).
+- [x] A. Task 121: its two bugs and the facts' vectors, each measured: done by [plan 1070](./completed/1070-eess-py-does-its-work-once.md), 2026-12-28.
 - [ ] B. Task 107's pull requests 3 and 4, and the second half of task 100.
 - [ ] C. Tasks 104a ([plan 1069](./1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)), 109 and 106. The owner's word on `node` is given
       (2026-12-28, [proposal 035](../proposals/035-py-whether-a-records-node-is-promised.md)): tasks 104b and 110 are Held, and

@@ -3,7 +3,7 @@
 ## Status
 
 - **State:** Fixed — 2026-12-28, on `eess-py-parse-once`, the first piece of
-  [plan 1070](../../plans/1070-eess-py-does-its-work-once.md). The design is
+  [plan 1070](../../plans/completed/1070-eess-py-does-its-work-once.md). The design is
   [spike 0895](../../spikes/0895-where-the-time-of-an-eess-py-import-rule-goes.md)'s.
 - **Severity:** Medium: a cost, never a verdict. 23% of the first import rule on Django (about 2.2 of 9.4 s of CPU), 21% on
   pydantic (0.5 of 2.3 s), 11% on fastapi (0.2 of 1.5 s), once for each handle.
