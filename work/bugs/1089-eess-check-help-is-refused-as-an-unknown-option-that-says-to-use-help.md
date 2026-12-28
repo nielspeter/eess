@@ -23,7 +23,14 @@ Error: Unknown option "-h". Use --help for usage.                               
 
 ## Reproduction
 
-The four commands above, with eess-py 1.0.0 installed. No files are needed.
+In a new, empty folder:
+
+```bash
+uv venv -q --python 3.13 && uv pip install -q eess-py==1.0.0
+for arguments in "--help" "check --help" "baseline --help" "check -h"; do
+  .venv/bin/eess $arguments; echo "exit $?"
+done
+```
 
 ## Root cause
 

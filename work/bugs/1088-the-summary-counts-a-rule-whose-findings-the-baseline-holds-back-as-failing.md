@@ -27,16 +27,17 @@ One rule has a finding that is left. The line says three, of the two rules it ca
 
 ## Reproduction
 
-In a new folder, with eess-py 1.0.0 installed in `.venv`:
+In a new, empty folder:
 
 ```bash
+uv venv -q --python 3.13 && uv pip install -q eess-py==1.0.0
 mkdir lending
 printf '[project]\nname = "library"\nversion = "0.1.0"\nrequires-python = ">=3.12"\n' > pyproject.toml
 : > lending/__init__.py
 printf 'import os\n\nHOME = os.environ["HOME"]\n' > lending/desk.py
 printf 'import os\n\nBRANCH = os.getenv("BRANCH")\nprint(BRANCH)\n' > lending/loans.py
 printf 'SHELF = None\n' > lending/shelf.py
-cat > rules.py <<'EOF2'
+cat > rules.py <<'EOF'
 from eess_py import calls, modules, modules_named, project, references
 
 p = project(".")
@@ -59,9 +60,9 @@ printf 'import sqlite3\n' > lending/shelf.py
 ## Root cause
 
 The failing rules are counted before the baseline is asked. Each rule's receipt is gated as its rule file is read, and
-a rule with any finding adds one to `failed_rules` (`Reporting::found`,
+a rule with any finding adds one to `failed_rules` (`Check::found`,
 `native/crates/eess-kernel-native/src/cli.rs:180`). The baseline takes its findings out afterwards, over the whole run
-(`Reporting::finish`, `native/crates/eess-kernel-native/src/cli.rs:188`; `filter_new` at
+(`Check::finish`, `native/crates/eess-kernel-native/src/cli.rs:188`; `filter_new` at
 `native/crates/eess-kernel-native/src/cli.rs:190`), and the count is not made again. A green run hides it, for the line
 of a run with no errors left writes "0 failing" and does not read the count.
 

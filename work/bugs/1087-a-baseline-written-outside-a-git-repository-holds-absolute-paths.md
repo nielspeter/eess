@@ -22,7 +22,7 @@ $ cat tools/baseline.json
       "subject": "1f4e51834f90e93a"
 ```
 
-The path is the machine's. The same files copied to another folder:
+The path is the machine's, and the hash is made of it: the same project in another folder gives another hash. The same files copied to another folder:
 
 ```
 $ eess check tools/rules.py --baseline tools/baseline.json
@@ -45,15 +45,17 @@ The adopter met it by mending one finding in a scratch copy to see what the base
 
 ## Reproduction
 
-In a new folder with no git repository above it, with eess-py 1.0.0 installed in `.venv`:
+In a new, empty folder with no git repository above it:
 
 ```bash
+uv venv -q --python 3.13 ../venv-1087 && uv pip install -q --python ../venv-1087/bin/python eess-py==1.0.0
+eess=$(realpath ../venv-1087/bin/eess)
 mkdir -p lending tools
 printf '[project]\nname = "library"\nversion = "0.1.0"\nrequires-python = ">=3.12"\n' > pyproject.toml
 : > lending/__init__.py
 printf 'import os\n\nHOME = os.environ["HOME"]\n' > lending/desk.py
 printf 'import os\n\nBRANCH = os.getenv("BRANCH")\n' > lending/loans.py
-cat > tools/rules.py <<'EOF2'
+cat > tools/rules.py <<'EOF'
 from pathlib import Path
 
 from eess_py import project, references
@@ -65,10 +67,18 @@ RULES = [
     .rule(id="lending/one-desk", because="settings are read in one place"),
 ]
 EOF
-.venv/bin/eess baseline tools/rules.py --output tools/baseline.json
-grep '"file"' tools/baseline.json            # an absolute path
-git init -q . && .venv/bin/eess baseline tools/rules.py --output tools/baseline.json    # (+1, −1). No entry survived
+$eess baseline tools/rules.py --output tools/baseline.json
+grep -E '"root"|"file"|"hash"' tools/baseline.json     # "root": ".", and an absolute path
+here=$PWD && cp -r "$here" "$here-moved" && cd "$here-moved"
+$eess check tools/rules.py --baseline tools/baseline.json --format terminal   # matched 0 of its 1 entry; exit 1
+cd "$here"
+$eess baseline tools/rules.py --output baseline-here.json
+grep -E '"root"|"file"|"hash"' baseline-here.json      # "root": ".", a relative path, another hash
+git init -q . && $eess baseline tools/rules.py --output tools/baseline.json    # (+1, −1). No entry survived
+grep -E '"root"|"file"|"hash"' tools/baseline.json     # "root": "..", the relative path
 ```
+
+The environment is made beside the folder and not in it, so that the copy holds the project alone.
 
 ## Root cause
 
