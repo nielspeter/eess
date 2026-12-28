@@ -65,6 +65,18 @@ Write your own folders and names in it, and take out the rules you do not want. 
 
 A glob is read as eess-ts and eess-md read theirs, which is not always as `fnmatch` does: `[^_]*` is "a name that does not begin with an underscore", and `[!_]*` is not, for there `!` is one of the characters the name may begin with.
 
+`reside_in` and `do_not_reside_in` take one glob each: a second one is Python's own `TypeError`. Several places are one glob with braces, which saves a chain of `.and_().do_not_reside_in(…)`: `do_not_reside_in("app/{db,migrations}.py")` is both files, and `reside_in("{app,jobs}/**")` both folders.
+
+A rule's words are `.rule()`'s, each given by name: `id`, `because` (the report's `Why:`), `suggestion` (its `Fix:`) and `docs`, where the rule is written down, a link or a path in your repository. `docs` is the report's `Docs:` line, it is in GitHub's annotation and in the JSON, and it is what makes a failure point at the sentence of your own documents that the rule rests on:
+
+```python
+modules(p).that().reside_in(app).and_().do_not_reside_in("app/db.py")
+.should().not_import(modules_named("sqlite3"))
+.rule(id="one-driver", because="one module owns the database", docs="docs/architecture.md#the-database")
+```
+
+`imperative` is taken too, the line an agent is told, and no command of Python's reads it yet ([bug 1099](../work/bugs/1099-a-rules-imperative-is-taken-in-python-and-read-by-no-command-of-pythons.md)).
+
 ```sh
 uv run eess check tools/eess/arch_rules.py
 ```
@@ -522,6 +534,8 @@ Each package brings `eess`, whose command `eess check` judges the rules of every
 pip install eess-md eess-gherkin eess-mermaid eess-crossvalidate
 ```
 
+That is for an environment that is your own. In a project that uv keeps from a lock, write `uv add --dev` for `pip install` (or `uv add --group test`, where CI installs that group): what `uv pip install` puts there, the next `uv sync` takes out again, as the [README's first section](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#1-install-it) says.
+
 A build that is newer than the last release is installed from its wheels. Every build makes the wheels of all seven packages together, so the folder that the [README's first section](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#1-install-it) fetches, `vendor/eess`, holds these four beside `eess-py`. Follow it to the line that adds a dependency, and name the dialects you want there. You do not need `eess-py` for them:
 
 ```sh
@@ -602,7 +616,8 @@ RULES = [
     .rule(id="docs/links", because="a reader follows them", suggestion="correct the path, or write the page it names"),
 
     docs(c).should().have_title()
-    .rule(id="docs/titles", because="the site's menu lists a page by its title", suggestion="begin the page with a `# ` heading"),
+    .rule(id="docs/titles", because="the site's menu lists a page by its title", suggestion="begin the page with a `# ` heading",
+          docs="https://example.org/handbook#pages"),
 ]
 ```
 
@@ -639,11 +654,12 @@ Architecture Violation [2 of 2]
     4 |
   Why: the site's menu lists a page by its title
   Fix: begin the page with a `# ` heading
+  Docs: https://example.org/handbook#pages
 
 ✗ eess — 2 rules across 1 file · 2 of 2 rules failing · 2 violations (67ms)
 ```
 
-A finding says the rule, what is wrong, and the file and the line. `Why:` is the rule's `because`, and `Fix:` its `suggestion`. The command exits 1. In the summary a file is a rule file: two rules of one rule file, over two pages.
+A finding says the rule, what is wrong, and the file and the line. `Why:` is the rule's `because`, `Fix:` its `suggestion`, and `Docs:` its `docs`: where the rule is written down, a link or a path. The command exits 1. In the summary a file is a rule file: two rules of one rule file, over two pages.
 
 Mend both pages:
 
@@ -1082,6 +1098,7 @@ Architecture Violation [1 of 1]
 What a baseline is, and is not:
 
 - **A finding is known by its rule, its file and what it says**, as many times as the baseline holds it, and not by its line: code that moves within a file stays known. Many findings say the same (every bare `# type: ignore` of eess-py's `have_a_reason()` does), so one more of them in a file is new: the run then shows that file's findings of the text, and says how the count grew, for it cannot tell which of them is the new one. One mended and another added, of the same text in the same file, is the count the baseline holds, and passes.
+- **The file's paths are written from the root of the git repository**, whichever folder the command is run in and whichever folder the rule file names, and `root` in the file is the way from the baseline to that root. So the build may run the command from another folder of the repository than you did, where the rule file's `project()` names the same folder from there. Write the baseline inside a git repository: outside one it holds each path as that machine has it, and matches nothing on another ([bug 1087](../work/bugs/1087-a-baseline-written-outside-a-git-repository-holds-absolute-paths.md)).
 - **A file that is moved or renamed** has new findings where it is now, and the run fails on them. Write the baseline again; it says what it took in and what it dropped (`Baseline updated: 4 → 4 entries (+2, −2)`). When nothing of a baseline matches, the run says so and names the likely causes.
 - **A finding that was mended** stays in the file until the baseline is written again, and no run says so: read the `−` of the next `eess baseline`, and write it again as the count falls, or the mended finding may come back unseen.
 - **What cannot be judged is in no baseline.** A finding that says something is not known, a rule that examined nothing, a rule file that did not load: `eess baseline` leaves each out, lists it, and exits 1, and `eess check --baseline` fails on it as it does without one.
@@ -1091,7 +1108,7 @@ What a baseline is, and is not:
 - **The count is on the summary line**, which the terminal's report has: `--format json` and GitHub's annotations show the findings left and no count.
 - **`.check()` takes no baseline yet**, so neither does a rule under pytest: keep a rule that is being adopted in a rule file of its own, run by `eess check --baseline`, until it holds. `diffAware()` is not offered.
 
-To leave out a few findings by name instead, a rule takes `.excluding()`: an element as a finding names it, after the `—` on the line of its file (`.excluding("docs/legacy.md → old-notes.md")`), or a `pattern()`. It cannot hide a rule: an exclusion that matches nothing is reported, and one that takes every finding of its rule fails the rule. In Markdown a comment on the line above a finding leaves that one out, and the run lists what comments left out: `<!-- eess-exclude docs/links: the page comes with the next release -->`. A feature file and a diagram have no such comment. A rule that is not to fail anything yet is run by `.warn()`, in a test.
+To leave out a few findings by name instead, a rule takes `.excluding()`: an element as a finding names it, after the `—` on the line of its file (`.excluding("docs/legacy.md → old-notes.md")`), or a `pattern()`. It cannot hide a rule: an exclusion that matches nothing is reported, and one that takes every finding of its rule fails the rule. In Markdown and in Python a comment on the line above a finding leaves that one out, and the run lists what comments left out: `<!-- eess-exclude docs/links: the page comes with the next release -->`, and in a `.py` file `# eess-exclude app/plain-queries: the price list is replaced in March` ([Waiving a finding](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#waiving-a-finding)). A feature file and a diagram have no such comment. A rule that is not to fail anything yet is run by `.warn()`, in a test.
 
 ### Predicates of your own, combined
 

@@ -8,9 +8,20 @@ macOS (arm64), and refuses to judge anywhere else.
 
 ## 1. Install it
 
-From its first release, `pip install eess-py` (or `uv add --dev eess-py`) is all of this section. A build that is newer
-than the last release, or any build before the first, is installed from its wheels, kept in your repository, where uv
-finds them. This fetches the newest build for every platform with GitHub's `gh`, so that one lock serves the whole team:
+eess-py is on PyPI. Which command installs it turns on who keeps the environment:
+
+- **uv keeps it from a lock** (the project has a `uv.lock`): `uv add --dev eess-py`. It writes eess-py into the `dev` group of
+  `pyproject.toml` and into the lock, so every `uv sync` and `uv run` has it. `uv pip install eess-py` does not last there: the
+  next `uv sync` makes the environment what the lock says and removes eess-py again, and the `eess` command with it, with
+  no word from eess.
+- **CI installs named groups** (`uv sync --group test`): add it to a group that CI installs, `uv add --group test eess-py`.
+  `dev` is the one group uv installs unasked, and `--no-dev` and `--no-default-groups` leave it out.
+- **The environment is your own** (a venv you made, an image): `pip install eess-py`. Where the project lists what its tests
+  need, in a requirements file or in a dependency group that `pip install --group test` reads (pip 25.1 or later), write
+  `eess-py` there, so that CI installs it too.
+
+That is all of this section, unless you want a build that is newer than the last release. Such a build is installed from
+its wheels, kept in your repository, where uv finds them. This fetches the newest build for every platform with GitHub's `gh`, so that one lock serves the whole team:
 
 ```sh
 branch=$(gh pr list --repo nielspeter/eess --base eess-py --state merged --limit 1 --json headRefName --jq '.[0].headRefName')
@@ -58,7 +69,8 @@ RULES = [
 ]
 ```
 
-Write your own folders and names. `RULES` is a list of rules, or a function that returns one, and it is all that is read.
+Write your own folders and names. `reside_in` and `do_not_reside_in` take one glob each; several places are one glob with
+braces, `do_not_reside_in("app/{db,migrations}.py")`. `RULES` is a list of rules, or a function that returns one, and it is all that is read.
 A rule that would judge nothing fails: one whose glob matches no file, one that names a package nothing installs (declare
 one you mean never to install with `.expect_missing("psycopg")`), and a file whose `RULES` is empty.
 
@@ -83,8 +95,12 @@ Architecture Violation [1 of 1]
   Fix: Remove the import, or move what needs it to a module the rule does not select.
 ```
 
-It exits 1 where a rule fails, and 0 where none does. `--format github` writes annotations, and `--format json` a report for a
+It exits 1 where a rule fails, and 0 where none does: take the import out of `app/api.py`, run again, and the run ends with
+`✓ eess — 1 rule across 1 file · 0 failing`. `--format github` writes annotations, and `--format json` a report for a
 program. After its summary it says what the verdict rests on, as "What a green rests on" says below.
+
+In CI it is the same command, after the step that installs the project (`uv sync`, with `--group test` where eess-py is in
+that group). On GitHub Actions the report is annotations on the lines of the pull request, with no option given.
 
 `project(".")` is the folder you run from, so run from the root. To run from anywhere, as an editor may, write
 `project(str(Path(__file__).parents[2]))` in the rule file. It is that folder as it is when `project()` is called: an
@@ -132,7 +148,20 @@ That is all you need. The rest is what else there is, and the
 | `.that()`   | which of them, by filters joined with `.and_()`                                           |
 | `.should()` | what they must do, by conditions                                                          |
 | a target    | `files("app/**")`, `modules_named("psycopg")`, `stdlib()`, `third_party()`                |
-| its words   | `.rule(id=…, because=…, suggestion=…)`, which each report repeats                         |
+| its words   | `.rule(id=…, because=…, suggestion=…, docs=…)`, which each report repeats                 |
+
+A rule's words are given by name, and at least one of them:
+
+| Word         | What it is                                                           | Where it is read                                                       |
+| ------------ | -------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `id`         | the rule's name, `db/one-driver`                                     | every report; a waiver and pytest name the rule by it                  |
+| `because`    | why the rule holds                                                   | the report's `Why:` line                                               |
+| `suggestion` | what to do instead                                                   | the report's `Fix:` line                                               |
+| `docs`       | where the rule is written down: a link, or a path in your repository | the report's `Docs:` line, GitHub's annotation, and `docs` in the JSON |
+| `imperative` | the line an agent is told, "Do not import sqlite3 outside app/db.py" | no command of Python's yet                                             |
+
+`imperative` is what eess-ts's `explain --format agent` prints for an agent's instructions. Python's `eess` has no such command
+([bug 1099](https://github.com/NielsPeter/eess/blob/main/work/bugs/1099-a-rules-imperative-is-taken-in-python-and-read-by-no-command-of-pythons.md)), so in Python the word is kept and shown nowhere.
 
 Your editor lists the filters and the conditions of each subject, for each step is typed: mypy `--strict` and pyright refuse
 a chain written in the wrong order, or a step given nothing where it takes a name.
@@ -244,7 +273,9 @@ A rule can pass because the code is right, or because the rule saw little of it.
   project's source, more than 100000 entries, not counted)";
 - the environment the rules were judged in, and which of the modules the files import it does not hold. An import of a package
   that is not installed cannot always be judged, so run the rules where all of them are;
-- the rule that looked at least, with how much it looked at: a filter that is too narrow shows here;
+- the rule that looked at least, with how much it looked at. It is said on every run and is no warning: a rule about one
+  module looks at 1 of the files read, and that is right. Read it against what the rule's globs should match: nothing, or
+  fewer files than that, is a filter that is too narrow;
 - which of the names the rules ask for no source confirms. A misspelling of one would pass, so read them once;
 - of how many variables a rule asks no hint.
 
@@ -265,6 +296,10 @@ annotation. A rule that fails or warns says them after its report. `.violations(
 
 - **On its line:** `# eess-exclude db/one-driver: why it is right here`, alone on the line above. At the end of a line of code it
   waives the line below, not its own. A decorated function is found at its first decorator: write it there, or above the `def`.
+  For several lines, `# eess-exclude-start db/one-driver: why` above them and `# eess-exclude-end` below. The run lists
+  each finding a comment waived. A waiver with no reason turns nothing green: the rule fails on the waiver itself, until
+  it says why. A waiver left over a line that has no finding any more is not reported today, and waives the next finding of
+  that rule on that line: take the comment out with the fix.
 - **In the rule:** `.excluding("app.legacy")` waives the findings whose element, file or message is exactly that text. A module
   is written by its dotted name. `.excluding(pattern(r"_pb2\.py$", "i"))` waives those that hold the pattern: an ECMAScript
   regular expression with its flags, as in every language a rule is written in, so not a compiled `re.Pattern`. What Python's
