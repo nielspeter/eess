@@ -69,6 +69,9 @@ fn a_run_right_after_a_change_never_holds_two_reads_of_the_project() {
         .map(|a| a["findings"].as_array().map_or(0, Vec::len))
         .collect();
     assert_eq!(found, [2, 1, 0], "the findings of the three rules");
+    // This count rests on the clock: the three rules must each begin within two seconds of the files being written. On a
+    // machine stalled for longer than that between the writes and a rule, the read is settled and kept, and fewer reads
+    // are made: a red here is then the clock's, not the fix's, which is the next assertion.
     assert_eq!(
         reads, 3,
         "a read of files changed less than two seconds before is made again for each rule"

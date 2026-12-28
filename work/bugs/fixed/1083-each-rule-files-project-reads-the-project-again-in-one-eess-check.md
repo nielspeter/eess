@@ -2,10 +2,10 @@
 
 ## Status
 
-- **State:** Draft. Measured on eess-py 1.0.0 as released (from PyPI, Python 3.13), on a generated project; the code read at the release's sources. No test written.
+- **State:** Fixed — 2026-12-28, on `fix-eess-py-read-once-a-run`. Measured on eess-py 1.0.0 as released (from PyPI, Python 3.13), on a generated project; the code read at the release's sources.
 - **Severity:** Medium: a cost, never a verdict. Two rule files cost twice one: 2.1 s for two rules in one file, 4.2 s for the same two rules in two files, on a generated project of 3,001 files. Nothing a rule file can write avoids it under `eess check`.
 - **Origin:** inbound · the trial of eess-py 1.0.0 on a second Python adopter, 2026-12-28 (its two rule files, one for the rules that hold and one for those behind a baseline, cost 2.5 s where one cost 1.24 s); measured here on a generated project
-- **Reported:** 2026-12-28
+- **Reported:** 2026-12-28 · **Fixed:** 2026-12-28
 
 ## Symptom
 
@@ -56,7 +56,7 @@ done
 ```
 
 The last three lines are the table's rows. Run the loop again a few seconds later for files at rest: the first run
-after the files are written costs more, which is [bug 1085](./1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md).
+after the files are written costs more, which is [bug 1085](../1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md).
 
 ## Root cause
 
@@ -76,24 +76,63 @@ Each half is right for what it guards. Together they leave no way to share.
 
 Seen beside it: the first run of `one.py`, within a second of the files being written, took 5.2 s and a peak of
 1,743 MB, twice the later runs' on both counts. It is not in the table and not this bug: it is
-[bug 1085](./1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md).
+[bug 1085](../1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md).
 
 Not this bug: that nothing is kept from one run of `eess check` to the next. A first and a second run cost the same by
 design: a read is checked against the disk and held in the process, and no record promises a cache on disk.
 
 ## Fix
 
-Not built; the direction only. The read is shared by what it was read with, not by which object asked: within one run
-of `eess check`, two `Project`s whose folder, `script_dirs`, `ignore` and `runs` are equal judge on one handle, as the
-environment is already read once for the run (`kept_in_run`, `packages/py/src/eess_py/_runtime.py:158`). Whether the
-same should hold outside a run, where a `Project` is the author's own object and `clear()` is theirs to call, is to be
-decided with it. It belongs with group A of
-[plan 1062](../plans/1062-eess-py-after-its-first-release.md), "the work done once".
+Within one run of `eess check` every project is judged on the run's one engine handle (`Project.engine`,
+`packages/py/src/eess_py/_runtime.py`): the handle is kept for the run as each environment already is (`kept_in_run`), so
+two rule files that each call `project(".")`, or that import one `p` from a helper the command forgets between them, are
+answered from one read. One line, and nothing in `_cli.py`.
+
+- **What makes two `project()` calls the same is decided where it already was: by the handle.** It keeps a read by
+  everything the read is made with (the folder, `root`, `script_dirs`, `ignore`, the roots and Python's version: `HeldKey`)
+  and the runs by the environment, the roots in their order, the runs and the host's words, and it checks each kept read
+  against the disk for each rule. Two projects that are read otherwise are two reads on the one handle.
+- **The family's way.** eess-ts keeps a shared project for the process by what it is read with (its tsconfigs), and
+  whoever asks with the same is handed it (`native/crates/eess-ts-native/src/loading.rs`); a Python host has no such
+  registry in the engine, and has the run (`one_run`), which this uses.
+- **Nothing is kept across processes, or after the run:** the run's kept things are let go when it ends, and a context
+  copied from it reads afresh, as the environment does.
+- **Outside a run a project keeps a handle of its own, as before** (`pytest`, a notebook): there a `Project` is the
+  author's object and `clear()` is theirs to call. Decided so: it changes nothing an author can see, and a handle shared
+  by every `Project` of a process would be a kept thing with no end.
+- **Within a run, `clear()` of one project forgets the read of every project of the run,** for the handle is the run's:
+  each reads again, which costs time and no answer. Said in its documentation.
+- **Inside two seconds of a change two rule files still read twice, and that is right:** a read made then is not handed
+  out again, whoever asks
+  ([bug 1085](../1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md),
+  [spike 1074](../../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md)).
+
+Not this bug, and not measured: the Python hosts of the other dialects (`eess_md`, `eess_gherkin`, `eess_mermaid`,
+`eess_crossvalidate`) make a handle for each corpus object the same way.
 
 ## Verification
 
-- [ ] Red test written first: one run of `eess check` over two rule files that each call `project(".")` alike reads the project once (the handle's count of reads); red today, it reads twice.
-- [ ] The measurement above again: two rule files cost what one does, within the noise of two runs.
-- [ ] Two `Project`s that differ in `script_dirs`, `ignore` or `runs` do not share a read.
+- [x] Red test written first: one run of `eess check` over three rule files of one project (two that call `project()`
+      alike, one that imports `p` from a helper) is judged on one handle
+      (`test_one_eess_check_judges_the_rule_files_of_one_project_on_one_handle`, `packages/py/tests/test_held_reads.py`).
+      Red before: three handles. The Python host is not shown the handle's count of reads, so the test counts the
+      handles; that one handle reads once for the rules of one project is the engine's own test
+      (`native/crates/eess-py-native/tests/reads_once.rs`).
+- [x] The measurement above again: two rule files cost what one does. The reproduction as written, eess-py 1.0.0 from
+      PyPI and a wheel of the branch in turn, twice, Python 3.13, files at rest, on a machine at a load of 11 to 14 on 12
+      cores (so the times are to be read against each other in a row):
+
+      | the rule files       | released, wall | peak   | the branch, wall | peak   |
+      | -------------------- | -------------- | ------ | ---------------- | ------ |
+      | `one.py`             | 4.0 to 4.5 s   | 895 MB | 4.3 to 6.1 s     | 894 MB |
+      | `first.py second.py` | 8.3 to 9.7 s   | 937 MB | 3.2 to 6.0 s     | 896 MB |
+      | `third.py fourth.py` | 7.6 to 9.9 s   | 937 MB | 3.3 to 6.6 s     | 896 MB |
+
+      Right after `touch pkg/m1.py` the two files took 11.5 s on the branch: twice, by the rule above.
+
+- [x] Two `Project`s that differ in `script_dirs`, `ignore` or the folder do not share a read: four rule files of four
+      such projects answer in one run, on one handle, as each answers run alone
+      (`test_two_projects_of_one_run_that_are_read_otherwise_share_no_read`). `runs` is in the runs' key, which the
+      engine's `reads_once.rs` holds.
 
 Deferred: none

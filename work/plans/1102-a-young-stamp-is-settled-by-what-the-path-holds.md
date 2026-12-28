@@ -126,7 +126,7 @@ the order of the cost, not the kernel's figure.
 
 | project                                                                                                                         | Python files | folders | read again and compared | stamped alone | one read of the project |
 | ------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------- | ----------------------- | ------------- | ----------------------- |
-| the reproduction of [bug 1083](../bugs/1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md)               | 3,007        | 2       | 54 ms (8.6 MB)          | 7 ms          | about 2 s               |
+| the reproduction of [bug 1083](../bugs/fixed/1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md)         | 3,007        | 2       | 54 ms (8.6 MB)          | 7 ms          | about 2 s               |
 | Django                                                                                                                          | 2,923        | 3,274   | 155 ms (19.4 MB)        | 19 ms         | about 1.6 s             |
 | the small project of [spike 1074](../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md) (14 rules) | 203          | 2       | 3 ms (0.6 MB)           | under 1 ms    | about 0.3 s             |
 

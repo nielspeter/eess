@@ -4,13 +4,13 @@
 
 - **State:** Draft. The cause is read ([spike 1074](../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md)); the fix waits for a decision between its options. Measured on eess-py 1.0.0 as released (from PyPI, Python 3.13), on a generated project, five times in two sessions.
 - **Severity:** Medium: a cost, never a verdict. A rule file of two rules run right after a file of the project changed took about twice the time and twice the peak memory of the same run a few seconds later (1,743 MB against 893 MB on 3,001 generated files). It is the run a coding agent makes after each edit, and the one CI makes after a checkout.
-- **Origin:** self-found · measuring [bug 1083](./1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md), 2026-12-28
+- **Origin:** self-found · measuring [bug 1083](./fixed/1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md), 2026-12-28
 - **Reported:** 2026-12-28
 
 ## Symptom
 
 The generated project and `one.py` (two import rules, one `project(".")`) of
-[bug 1083](./1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md). Each line is one run of
+[bug 1083](./fixed/1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md). Each line is one run of
 `/usr/bin/time .venv/bin/eess check one.py`, in the order made, on a machine busy with other work (so the times are to
 be read against each other, the peaks as they are):
 
@@ -35,7 +35,7 @@ rules over about 200 files; not measured here).
 
 ## Reproduction
 
-The commands of [bug 1083](./1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md), then:
+The commands of [bug 1083](./fixed/1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md), then:
 
 ```bash
 t() { /usr/bin/time -f "%e s, %M KB" .venv/bin/eess check one.py --format terminal 2>&1 | tail -1; }

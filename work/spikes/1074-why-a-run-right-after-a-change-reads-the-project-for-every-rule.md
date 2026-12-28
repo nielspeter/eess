@@ -33,7 +33,7 @@ is made. Nothing is fixed here: the first is a decision about trust, which is br
 ## Method
 
 - **The records' reproductions as written**, against eess-py 1.0.0 from PyPI on Python 3.13: the generated project of
-  3,001 files of [bug 1083](../bugs/1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md), and the
+  3,001 files of [bug 1083](../bugs/fixed/1083-each-rule-files-project-reads-the-project-again-in-one-eess-check.md), and the
   three runs of [bug 1085](../bugs/1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md).
 - **A small project** made the same way (200 modules, 14 import rules in one file, one `project(".")`), for the adopter's
   shape: many rules, each of them fast. Timed with `/usr/bin/time`, at a load of 6 to 8 on 12 cores.
