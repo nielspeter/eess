@@ -25,8 +25,8 @@ violations written for the agent to fix: what's wrong, **why** it matters, and
 
 ```bash
 npm install -D @nielspeter/eess-ts
-npx eess-ts init          # scaffolds arch.rules.ts (editable guardrails), config, npm scripts
-npx eess-ts check         # runs them — violations carry because / Fix / file:line
+npx @nielspeter/eess-ts init          # scaffolds arch.rules.ts (editable guardrails), config, npm scripts
+npx @nielspeter/eess-ts check         # runs them — violations carry because / Fix / file:line
 ```
 
 Then hand the rules to your agent — `explain --format agent` emits an
@@ -35,7 +35,7 @@ from the actual rules so the agent's instructions can never drift from what CI
 enforces:
 
 ```bash
-npx eess-ts explain arch.rules.ts --format agent >> AGENTS.md
+npx @nielspeter/eess-ts explain arch.rules.ts --format agent >> AGENTS.md
 ```
 
 When the agent violates a rule anyway, `eess-ts check --format json` gives it

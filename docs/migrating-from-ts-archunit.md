@@ -27,7 +27,7 @@ do change, and one of them is silent if you do not know about it.
 +import { recommended } from '@nielspeter/eess-ts/presets'
 ```
 
-Then work through the four changes below. Run `npx eess-ts check` after each.
+Then work through the four changes below. Run `npx @nielspeter/eess-ts check` after each.
 
 ## 1. Preset calls in a rule file need `report: 'builders'`
 
@@ -62,9 +62,9 @@ simply missing from it.
 **So verify by comparison, not by looking for zero:**
 
 ```bash
-npx eess-ts check          # before adding the option
+npx @nielspeter/eess-ts check          # before adding the option
 # ...add report: 'builders' to every preset call...
-npx eess-ts check          # after
+npx @nielspeter/eess-ts check          # after
 ```
 
 If the rule count **goes up**, those rules were not running before. There is no fixed
@@ -124,7 +124,7 @@ regenerating.
 
 | ts-archunit                     | eess-ts                              |
 | ------------------------------- | ------------------------------------ |
-| `npx ts-archunit check`         | `npx eess-ts check`                  |
+| `npx ts-archunit check`         | `npx @nielspeter/eess-ts check`      |
 | `ts-archunit.config.ts` / `.js` | `eess-ts.config.ts` / `.js`          |
 | `arch-baseline.json`            | `arch-baseline.json` — **unchanged** |
 
@@ -164,7 +164,7 @@ applies to you.
 ## Checking You Are Done
 
 ```bash
-npx eess-ts check
+npx @nielspeter/eess-ts check
 ```
 
 ```
