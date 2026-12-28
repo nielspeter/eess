@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, Any, Literal
 import eess
 import eess_binding
 from eess import Condition, Pattern, Predicate, Refused, internal
-from eess.internal import UNSET, CannotJudge, Chain, Dialect, Element, Format, InPlan, Made, Takes, Writing, each, given, kept_in_run, not_given
+from eess.internal import UNSET, CannotJudge, Chain, Combining, Dialect, Element, Format, InPlan, Made, Takes, Writing, each, given, kept_in_run, not_given
 from eess.internal import one_run, some, steps_of
 
 from eess_py import _environment, _roots
@@ -245,6 +245,11 @@ class Project(Dialect, InPlan):
         function = Function._of(dict(sent))
         return Element(function, function.file, function.line, function.qualname)
 
+    def writing(self) -> Writing:
+        """A plan for eess-py's engine, which reads no combination of predicates: `and_()`, `or_()` and `not_()` over the author's own
+        are one predicate to it, which the kernel judges on this host (plan 1068)."""
+        return Combining()
+
     def refused(self, plan: Mapping[str, Any], writing: Writing) -> str | None:
         """A condition over all the elements at once, which the engine refuses when the rule is judged (task 109): said as it is
         written, with the form to write."""
@@ -293,7 +298,8 @@ class Terminals(internal.Terminals):
     def request(self, environment: Mapping[str, Any] | None = None) -> dict[str, Any]:
         """The request the engine judges this rule by, `Project.request`'s, with the environment of the interpreter running
         this or the one given."""
-        return self._dialect.request(self.plan(), self._dialect.writing(), environment)
+        writing = self._dialect.writing()
+        return self._dialect.request({"chain": self._chain(writing)}, writing, environment)
 
     if TYPE_CHECKING:
         def violations(self) -> Receipt: ...

@@ -44,6 +44,7 @@ from eess_py import (
     VariablesConditions,
     VariablesFilters,
     VariablesRule,
+    and_,
     calls,
     comments,
     define_condition,
@@ -54,6 +55,8 @@ from eess_py import (
     functions,
     modules,
     modules_named,
+    not_,
+    or_,
     project,
     references,
     rules_of,
@@ -123,6 +126,8 @@ mine = define_predicate("are mine", is_mine)
 assert_type(mine, Predicate[Function])
 assert_type(functions(p).that().satisfy(mine).and_(), FunctionsFilters)
 assert_type(functions(p).that().satisfy(define_predicate("are short", lambda function: len(function.params) < 3)), FunctionsFilters)
+assert_type(and_(mine, not_(mine)), Predicate[Function])
+assert_type(functions(p).that().satisfy(or_(mine, not_(define_predicate("are short", lambda function: len(function.params) < 3)))), FunctionsFilters)
 assert_type(functions(p).should(), FunctionsConditions)
 assert_type(functions(p).should().satisfy(define_condition("be short", each(lambda function: len(function.params) < 3, "is long"))), FunctionsRule)
 assert_type(functions(p).should().not_have_type_hints(), FunctionsRule)
