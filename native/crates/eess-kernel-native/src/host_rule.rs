@@ -793,12 +793,64 @@ impl Asked {
 /// unmatched or (left) ambiguous. A set is by identity, as JavaScript's `Set` of objects is.
 type Matched = crate::matching::Paired;
 
-fn strings(values: Vec<Value>, what: &str) -> Result<Vec<String>, Stopped> {
+/// The reason a refusal opens with where a function of the caller's answered another kind than its
+/// place takes (ADR-025 clause 5's `value-not-data`, as a text that says why in one piece names its
+/// reason: `rule_file.rs`); a host declines the rule by it.
+const NOT_DATA: &str = "value-not-data";
+
+/// What a function of the caller's is to answer, by its place in a correspondence.
+const A_KEY: &str = "`keyBy` answers a text for each element, as `identify` answers its `name`";
+const A_MATCH: &str = "`matchBy` answers true or false of each pair";
+const RELATIONS: &str = "each function of `preserveRelations()` answers a list of texts for each element, an empty one for an element related to nothing";
+
+/// A function of the caller's answered `what`, which its place does not take (bugs 1076 and 1077,
+/// as bug 1040 for eess-crossvalidate's): refused by name, and never read as no key, no match or no
+/// relation, for the rule would then be judged by what no function said. `takes` says what it
+/// answers.
+fn not_taken(what: impl std::fmt::Display, takes: &str) -> Stopped {
+    refused(format!(
+        "{NOT_DATA}: {what}. In a correspondence, {takes}. An answer of another kind is not read as none, since the rule would be judged without what it was asked of: correct the function."
+    ))
+}
+
+/// A value a function answered, as a refusal shows it: by its kind, and what it says where that is short.
+fn shown(value: &Value) -> String {
+    match value {
+        Value::String(_) => format!("the text {value}"),
+        Value::Number(number) => format!("the number {number}"),
+        Value::Array(_) => "a list".to_owned(),
+        Value::Object(_) => "an object".to_owned(),
+        other => other.to_string(),
+    }
+}
+
+fn strings(values: Vec<Value>, what: &str, takes: &str) -> Result<Vec<String>, Stopped> {
     values
         .into_iter()
         .map(|v| match v {
             Value::String(s) => Ok(s),
-            other => Err(refused(format!("{what} that is not a string: {other}"))),
+            other => Err(not_taken(
+                format_args!("{what} that is not a string: {other}"),
+                takes,
+            )),
+        })
+        .collect()
+}
+
+/// Whether each pair matches, as the host answered it: `true` or `false`, and nothing else. A host
+/// that reads its caller's answer by its truth (TypeScript's) sends these; any other value is a
+/// function's answer of another kind, and read as "no match" it left a rule of relations alone with
+/// nothing to compare, which is a pass (bug 1076).
+fn matches(values: &[Value]) -> Result<Vec<bool>, Stopped> {
+    values
+        .iter()
+        .map(|v| {
+            v.as_bool().ok_or_else(|| {
+                not_taken(
+                    format_args!("a match that is neither true nor false: {}", shown(v)),
+                    A_MATCH,
+                )
+            })
         })
         .collect()
 }
@@ -818,7 +870,7 @@ fn match_sides(
             }
         }
         let values = asker.values(json!({ "call": "match", "pairs": asked }), nl * nr)?;
-        let matched: Vec<bool> = values.iter().map(|v| *v == Value::Bool(true)).collect();
+        let matched = matches(&values)?;
         return Ok(crate::matching::pair_by_predicate(
             &left.ids, &right.ids, &matched,
         ));
@@ -829,7 +881,7 @@ fn match_sides(
             json!({ "call": "key", "side": side.name, "elements": index_list(&all) }),
             all.len(),
         )?;
-        strings(values, "a key")
+        strings(values, "a key", A_KEY)
     };
     let left_keys = keys(asker, left)?;
     let right_keys = keys(asker, right)?;
@@ -1099,8 +1151,11 @@ fn relations(
     values
         .into_iter()
         .map(|v| match v {
-            Value::Array(items) => strings(items, "a relation"),
-            other => Err(refused(format!("relations that are not a list: {other}"))),
+            Value::Array(items) => strings(items, "a relation", RELATIONS),
+            other => Err(not_taken(
+                format_args!("relations that are not a list: {}", shown(&other)),
+                RELATIONS,
+            )),
         })
         .collect()
 }

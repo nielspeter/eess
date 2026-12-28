@@ -2587,7 +2587,7 @@
     },
     {
      "name": "matchBy",
-     "doc": "General fallback: arbitrary predicate (O(n×m)). Use only when no key exists.",
+     "doc": "General fallback: arbitrary predicate (O(n×m)). Use only when no key exists. Its answer is\nread by its truth, except that no answer (`undefined`, `null`) refuses the rule by name: a\nfunction that ends without a `return` has not said \"no match\".",
      "type": {
       "ts": "((left: L, right: R) => boolean) | undefined",
       "function": {

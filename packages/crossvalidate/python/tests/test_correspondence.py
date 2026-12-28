@@ -592,8 +592,9 @@ def test_eess_check_judges_a_rule_file_and_fails_one_whose_function_judged_nothi
 
 
 def test_eess_check_fails_a_rule_whose_match_answers_no_flag(tmp_path: pathlib.Path) -> None:
-    # The one answer the kernel would read in silence ([bug 1076] in this repository's records): `"yes"` is no match to it, so
-    # a rule of relations alone would compare nothing and pass. Through the command line too, it is refused by the function's name.
+    # The one answer the kernel read in silence until it refused it too (bug 1076 in this repository's records): `"yes"` was no
+    # match to it, so a rule of relations alone compared nothing and passed. Through the command line too, it is refused, and
+    # by the function's name, for this host's check comes first.
     (tmp_path / "rules.py").write_text(
         "from eess_crossvalidate import correspondence\n\n"
         'side = {"elements": ["a"], "label": "letter", "identify": lambda one: {"name": one}}\n'
