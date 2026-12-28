@@ -54,9 +54,11 @@ The engine reads no configuration ([ADR-026](../../../adr/026-eess-py-reads-its-
 clause 2), so it cannot say what a root was derived from but in words it is given. A root of a request may therefore
 carry, beside its reason, a `remedy` (`eess-py-root`, `native/conformance/eess-plan-1.schema.json`): what the author does
 so that the folder is no root, in the host's words. The host says one only where it derived the root from what the
-author can say otherwise and doing it stops nothing that is meant from being collected or read
-(`packages/py/src/eess_py/_roots.py`); the review of the pull request found the first writing of this offered more, and
-would have told an author to give the tests other names:
+author can say otherwise and doing it stops no test from being collected (`packages/py/src/eess_py/_roots.py`); the
+review of the pull request found the first writing of this offered more, and would have told an author to give the tests
+other names. A hidden folder is the one case where a remedy stops files from being read: it is read only while it is a
+root, and [bug 1127](../1127-the-fix-that-takes-a-hidden-folder-out-of-the-roots-stops-it-from-being-judged.md) holds it.
+What is said:
 
 - a root pytest's prepend (or append) rule gives, for a file that is no `conftest.py`, where `testpaths` is not set:
   "where `jobs/load_test.py` is no test, name the folders pytest does collect from in `testpaths`", with the file pytest

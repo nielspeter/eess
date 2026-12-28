@@ -182,7 +182,7 @@ eess check rules.py
 …
 ```
 
-A folder that `script_dirs` names is taken out there, and one on pytest's `pythonpath` in that line of its configuration; the finding says which, and says both where a folder is a root for two reasons. It says nothing of the kind where doing it would stop pytest from collecting your tests: of a folder that `testpaths` names, or one that a `conftest.py` puts on the path. There, and for what installing the project gives, the remedy is a name of its own for one of the two modules.
+A folder that `script_dirs` names is taken out there, and one on pytest's `pythonpath` in that line of its configuration; the finding says which, and says both where a folder is a root for two reasons. A hidden folder with no `__init__.py` is read only while one of the two names it: taken out, no rule judges its files, and `eess check` lists it under its summary as left out. The finding says nothing of the kind where doing it would stop pytest from collecting your tests: of a folder that `testpaths` names, or one that a `conftest.py` puts on the path. There, and for what installing the project gives, the remedy is a name of its own for one of the two modules.
 
 ## Declaring a package missing
 
