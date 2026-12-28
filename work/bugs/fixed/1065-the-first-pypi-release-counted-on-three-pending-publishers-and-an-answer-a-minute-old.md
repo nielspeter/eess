@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-28, on the branch `fix-pypi-first-release-rounds`: `native/ci/pypi_projects.py` makes one project in each run of the job, asks the index again for three minutes after its exchange, and names one project at each stop. Proven against the stand-in only; the next rehearsal on TestPyPI is the proof against an index, and is the owner's to start.
+- **State:** Fixed — 2026-12-28, on the branch `fix-pypi-first-release-rounds`: `native/ci/pypi_projects.py` makes one project in each run of the job, asks the index again for three minutes after its exchange, and names one project at each stop. Proven against the stand-in, and against TestPyPI by the rehearsal of 2026-12-28 (run 52202388421).
 - **Severity:** Medium: no false pass and nothing uploaded. The first release's Python half could not get past its first step as it was written and documented: the owner's instruction (three pending publishers) is refused by PyPI's form, and the job said of a project it had just made that it was not there. Found before the release, by the rehearsal that exists for it.
 - **Origin:** rehearsal · run 52176485816 of `publish-testpypi.yml` on `main`, job `publish-testpypi`, 2026-12-27 ([plan 0686](../../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), task 68)
 - **Reported:** 2026-12-27 · **Fixed:** 2026-12-28
@@ -102,6 +102,7 @@ four questions about a declared base of a name of its own.
       nothing.
 - [x] `test_a_run_with_no_publisher_added_waits_the_cache_out_and_names_the_same_project_again`: the state the first
       rehearsal left on TestPyPI (`eess` there and empty, nothing pending).
-- [ ] validation-owed — The next rehearsal on TestPyPI, a new run from `main` (a re-run of 52176485816 would run the old
-      helper): the owner's to start, with a pending publisher added before each round. It is the only proof against an
-      index; `RELEASING.md`, "One-time setup on pypi.org", has the rounds.
+- [x] The next rehearsal on TestPyPI: run 52202388421 on `main` at 1b63a4c5, 2026-12-28. The six projects the index
+      lacked were made one in each round, each stop naming the next as this record says, and the ten wheels were
+      uploaded with attestations; `eess-py==1.0.0` installed from test.pypi.org into a clean environment and judged a
+      rule. On its way it met [bug 1066](./1066-a-pending-publisher-without-its-environment-stops-the-upload-halfway.md): a publisher added with no environment.
