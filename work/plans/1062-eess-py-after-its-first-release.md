@@ -212,7 +212,8 @@ for each branch that decides something; what Python does is decided by running P
   `scripts/check-api.mjs`): when this plan closes, it fails until the plan that builds them is named.
 - **eess-py's TypeScript builders** (`@nielspeter/eess-py`), which [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 1 also
   asks for: the TypeScript emitter of task 79 writes them from eess-py's description; packaging them
-  for npm is a plan of its own after this one.
+  for npm is a plan of its own after this one. That plan is [plan 1101](./1101-typescript-builders-generated-from-a-description.md), a
+  Draft since 2026-12-28; this line stays the gate's home for them until that plan's first pull request moves it.
 
 ## Progress
 

@@ -43,7 +43,10 @@
   environment is read from the interpreter by the host; what it cannot show is declined; Accepted
   2026-12-12) · [ADR-027](./027-every-host-language-writes-every-dialect.md) (every host language
   writes every dialect, from builders generated from one description per dialect; it replaces the
-  "Host languages" line of "Out of scope"; Accepted 2026-12-12).
+  "Host languages" line of "Out of scope"; Accepted 2026-12-12) ·
+  [ADR-029](./029-eess-rs-reads-its-crates-from-cargos-own-data.md) (eess-rs's crates are read from
+  Cargo's own data, which the host passes on unread; a manifest is read for position and waivers
+  only; three reasons would join clause 5's list; Proposed 2026-12-28, not accepted).
 - **Supersedes:** [ADR-002](./002-ts-morph-ast-engine.md) and Rule 1 of
   [ADR-007](./007-isolate-ast-engine-boundary.md), each clause at the stage named under "What this
   replaces". Rule 2 of [ADR-007](./007-isolate-ast-engine-boundary.md) is kept, and met. The
