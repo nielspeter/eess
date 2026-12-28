@@ -2544,6 +2544,25 @@ mod tests {
         }
     }
 
+    /// The default that answers "not built" is of one pull request (plan 1094): while [`NamesNone::NotBuilt`] exists,
+    /// eess-binding is the version it was written in, so a release cut before the variant and the default are deleted
+    /// is red here. Deleted with them.
+    #[test]
+    fn no_release_is_cut_while_a_source_may_answer_that_it_is_not_built() {
+        let unbuilt = NamesNone::NotBuilt;
+        let manifest = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../packages/binding/package.json"
+        );
+        let text = std::fs::read_to_string(manifest).unwrap_or_else(|e| panic!("{manifest}: {e}"));
+        let package: Value =
+            serde_json::from_str(&text).unwrap_or_else(|e| panic!("{manifest}: {e}"));
+        assert_eq!(
+            package["version"], "1.1.0",
+            "eess-binding's version moved while a source of waivers may still answer {unbuilt:?}: delete the variant and the default of `read_files` first (plan 1094, its second pull request)"
+        );
+    }
+
     /// The version of the package that ships this kernel, read from its manifest: where the file or its version cannot
     /// be read the test fails, for a check that reads nothing holds nothing.
     #[test]

@@ -1316,7 +1316,7 @@ mod tests {
     /// each once, as a warning: after the baseline and the diff, neither of which holds one back, and counted by no
     /// error, so the exit code is the one the findings earn.
     #[test]
-    fn a_run_reports_each_stale_waiver_once_as_a_warning_whatever_its_filters() {
+    fn a_run_reports_what_its_terminals_left_of_stale_waivers_once_whatever_its_filters() {
         let stale = || {
             let comment = crate::exclusion_comments::ExclusionComment {
                 rule_id: "r".into(),
@@ -1328,12 +1328,9 @@ mod tests {
             };
             crate::filters::stale_waiver_violation(&comment, &crate::words::TYPESCRIPT)
         };
-        let known = |list: Vec<Violation>| {
-            Ok(list
-                .into_iter()
-                .filter(|v| v.file != "/r/known.ts")
-                .collect())
-        };
+        // A baseline that holds back whatever it is handed, and a diff that keeps a configuration finding alone: each
+        // would remove the stale waiver if it were handed it, so the test fails where the run adds it before them.
+        let known = |_: Vec<Violation>| Ok(Vec::new());
         let changed = |list: Vec<Violation>| -> Vec<Violation> {
             list.into_iter().filter(|v| v.bypass_filters).collect()
         };
@@ -1380,6 +1377,47 @@ mod tests {
             );
             assert!(session.take_stale_waivers().is_empty());
         }
+    }
+
+    /// What a rule's receipt carries beside its findings is recorded for the run as the rule file is taken in, and the
+    /// run reports it as a warning: the rule did not fail, and the command exits zero. Named for the terminals whose
+    /// receipts these are.
+    #[test]
+    fn a_run_takes_the_stale_waivers_of_its_terminals_receipts_and_exits_zero() {
+        let comment = crate::exclusion_comments::ExclusionComment {
+            rule_id: "r".into(),
+            reason: "left over".into(),
+            file: "/r/clean.ts".into(),
+            line: 3,
+            is_block: false,
+            end_line: None,
+        };
+        let stale = crate::filters::stale_waiver_violation(&comment, &crate::words::TYPESCRIPT);
+        let receipt = CollectResult {
+            stale_waivers: vec![stale],
+            ..CollectResult::new(Vec::new(), Evidence::examined(1))
+        };
+        let mut session = Session::new("/r");
+        let mut check = Check {
+            tool: "eess".to_string(),
+            format: OutputFormat::Terminal,
+            baseline: None,
+            diff: None,
+            collected: Vec::new(),
+            files: 0,
+            rule_count: 0,
+            failed_rules: 0,
+        };
+        check.rule_file(&mut session, "rules.py", vec![receipt]);
+        assert_eq!(check.failed_rules, 0);
+        assert_eq!(check.finish(&mut session, 5), 0);
+        let said = session.stderr.clone();
+        assert_eq!(
+            said.matches("This waiver waives nothing").count(),
+            1,
+            "{said}"
+        );
+        assert!(said.contains("0 failing · 1 warning"), "{said}");
     }
 
     /// `checkAll` under a caller that aggregates (bug 0203): the errors ride the throw, so only the

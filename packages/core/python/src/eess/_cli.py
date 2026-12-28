@@ -124,6 +124,7 @@ def check(files: Sequence[str], format: str = "auto", baseline: str | None = Non
         # One run of the tool: each environment is read once for all its rules (`one_run`; bug 0832).
         with one_run():
             rule_files = [_rule_file(file, waived, notes) for file in files]
+            _left_over(rule_files)
         said = _ended(rule_files, waived, notes, format, started, baseline)
     except (ArchConfigError, EngineFault) as error:
         name = error.fault if isinstance(error, EngineFault) else error.reason
@@ -231,11 +232,20 @@ def _rule_file(file: str, waived: list[dict[str, Any]], notes: list[dict[str, An
                                      "staleWaivers": said.get("staleWaivers") or []}})
         notes.extend(said.get("notes", []))
     # What a terminal the file itself called (a `.check()` as it loaded) left to the run goes with its last receipt:
-    # the kernel reports each comment of each rule once.
+    # the kernel reports each comment of each rule once. A file with no receipt leaves it for `_left_over`.
     last = next((b["receipt"] for b in reversed(builders) if "receipt" in b), None)
     if last is not None:
         last["staleWaivers"] = [*last["staleWaivers"], *left_to_run()]
     return {"file": file, "builders": builders}
+
+
+def _left_over(rule_files: list[dict[str, Any]]) -> None:
+    """What the terminals of rule files that have no receipt left to the run (a file whose every rule was refused, after
+    a `.check()` of its own): carried with the last receipt any file has. Where no file has one there is no rule to report
+    it by, and every file of the run is a finding of its own, so the run is red already."""
+    receipts = [b["receipt"] for one in rule_files for b in one.get("builders", []) if "receipt" in b]
+    if receipts:
+        receipts[-1]["staleWaivers"] = [*receipts[-1]["staleWaivers"], *left_to_run()]
 
 
 def _found(error: BaseException, file: str) -> dict[str, Any] | None:
