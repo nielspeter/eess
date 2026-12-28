@@ -13,9 +13,10 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import path from 'node:path'
-import { collectResult } from '@nielspeter/eess'
+import { ArchRuleError, collectResult } from '@nielspeter/eess'
 import type { ArchViolation } from '@nielspeter/eess'
 import { runCheck } from '../../src/cli/commands/check.js'
+import { checkAll } from '../../src/core/check-all.js'
 
 vi.mock('../../src/cli/load-rules.js', () => ({
   loadRuleFiles: vi.fn(),
@@ -132,5 +133,24 @@ describe("a GitHub annotation's file (bug 1091)", () => {
   it('is named from the working folder where the workspace does not hold the file', async () => {
     process.env['GITHUB_WORKSPACE'] = path.join(here, 'elsewhere')
     expect(await annotated()).toContain('::error file=src/service.ts,line=3,')
+  })
+
+  // `checkAll` is another door than the command, and ends in the same report. The recorded host
+  // case that showed its answer with a workspace set (`checkAll-end-of-a-run`) is replayed with
+  // the variable taken out, as stock's run had none: this holds the answer with it set.
+  it('is named from the workspace by checkAll too, in a test of your own', () => {
+    const stdout = captured(process.stdout)
+    const rule = { violations: () => collectResult([finding('a', 'Service')], { examined: 1 }) }
+    process.env['GITHUB_WORKSPACE'] = path.dirname(here)
+    expect(() => {
+      checkAll([rule], { format: 'github' })
+    }).toThrow(ArchRuleError)
+    expect(stdout.join('')).toContain(`::error file=${path.basename(here)}/src/service.ts,line=3,`)
+    stdout.length = 0
+    delete process.env['GITHUB_WORKSPACE']
+    expect(() => {
+      checkAll([rule], { format: 'github' })
+    }).toThrow(ArchRuleError)
+    expect(stdout.join('')).toContain('::error file=src/service.ts,line=3,')
   })
 })

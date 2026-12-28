@@ -20,6 +20,9 @@ import { decided } from './decided.mjs'
 // `GITHUB_WORKSPACE` where that holds the file (bug 1091), and CI's clone of stock stands inside its
 // workspace: with the variable left in, an answer in the github format would turn on where the
 // runner put the clone.
+// What a run with the variable set answers is held by the kernel's
+// `an_annotation_names_its_file_from_the_repository_s_folder` and the seam's
+// `a_github_annotation_names_its_file_from_the_workspace_for_either_command`.
 delete process.env.GITHUB_WORKSPACE
 
 const [pkgArg, eessArg] = process.argv.slice(2)

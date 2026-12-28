@@ -2881,6 +2881,16 @@ mod tests {
             "Baseline updated: 2 → 2 entries (+1, −1). The +1 are findings this file now accepts that it did not before."
         );
         assert_eq!(counted(1, 1), "Baseline updated: 2 → 2 entries (+0, −0).");
+        // The limit: the count is what the baseline knows, and not which lines. As many of a text
+        // in a file as before, each on another line, is nothing added and nothing mended, so a
+        // finding added where another of its text in that file was mended is no `+`.
+        let moved = [comment("app/m.py", 40), comment("app/n.py", 41)];
+        let delta =
+            generate_baseline_as(&session, &moved, "b.json", None, Identity::FileAndCount).unwrap();
+        assert_eq!(
+            format_baseline_delta(&delta),
+            "Baseline updated: 2 → 2 entries (+0, −0)."
+        );
         // Every entry gone and every one new: no entry survived.
         std::fs::write(
             dir.join("b.json"),

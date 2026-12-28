@@ -84,7 +84,11 @@ Decided, and why:
   hides a finding `check` would have reported: one more of a known identity was already known. Its recorded answers
   do not move.
 - **Which entry of a text is the new one is not said**, as `check` does not say it either: the count is what the
-  baseline knows.
+  baseline knows. So a finding added where another of the same text in the same file was mended is no `+` and no
+  `−` (three mended and one added of one text in one file print `(+0, −2)`), which is the limit a run has too
+  ([plan 1063](../../plans/completed/1063-a-baseline-for-rules-written-in-python.md), "One mended and one added, of
+  the same text in the same file, passes"). The page says so beside the sentence on reading the `+`, and the kernel's
+  test pins it.
 
 `docs/python.md` said to read the `−` of the next `eess baseline` for what was mended, which the code did not do for
 a text that stayed in the file; it is true now, and the page says beside it to read the `+` before committing, and
