@@ -28,6 +28,7 @@ fn receipt(value: &Value) -> Result<CollectResult, Fail> {
             .filter(|e| !e.is_null())
             .map(|e| serde_json::from_value(e.clone()).context("evidence"))
             .transpose()?,
+        stale_waivers: Vec::new(),
     })
 }
 

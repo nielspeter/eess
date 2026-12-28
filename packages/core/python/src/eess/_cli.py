@@ -38,7 +38,7 @@ import eess_binding
 
 from eess._engine import asked, reporter, reset
 from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, line_of, said_of
-from eess._runtime import HOST, Terminals, one_run, rules_of
+from eess._runtime import HOST, Terminals, left_to_run, one_run, rules_of
 
 __all__ = ["main"]
 
@@ -226,8 +226,15 @@ def _rule_file(file: str, waived: list[dict[str, Any]], notes: list[dict[str, An
         # What the kernel's terminal wrote of the rule (an exclusion's notice, for one) is written here too.
         _written(said)
         waived.extend(s for s in said.get("suppressions", []) if isinstance(s, dict))
-        builders.append({"receipt": {"violations": said["result"]["violations"], "evidence": said["result"]["evidence"]}})
+        # Each waiver that waived nothing rides the receipt, beside its findings, and the run reports it (ADR-028).
+        builders.append({"receipt": {"violations": said["result"]["violations"], "evidence": said["result"]["evidence"],
+                                     "staleWaivers": said.get("staleWaivers") or []}})
         notes.extend(said.get("notes", []))
+    # What a terminal the file itself called (a `.check()` as it loaded) left to the run goes with its last receipt:
+    # the kernel reports each comment of each rule once.
+    last = next((b["receipt"] for b in reversed(builders) if "receipt" in b), None)
+    if last is not None:
+        last["staleWaivers"] = [*last["staleWaivers"], *left_to_run()]
     return {"file": file, "builders": builders}
 
 

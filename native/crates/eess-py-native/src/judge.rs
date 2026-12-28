@@ -2219,9 +2219,22 @@ pub fn report_from<'r>(
 pub fn terminal_answer(
     rule: &PyRule,
     collected: CollectResult,
-    (terminal, project, notes): (&str, &Project, &[Note]),
+    at: (&str, &Project, &[Note]),
     format: eess_kernel::report::OutputFormat,
     from: &str,
+) -> Result<Value, String> {
+    terminal_answer_in(rule, collected, at, format, (from, false))
+}
+
+/// [`terminal_answer`], and whether the terminal is one of a command's run (`under_run`, a request's `"underRun"`):
+/// there it writes nothing of a waiver that waived nothing, which the run reports once (ADR-028 clause 4). Its answer
+/// names each in `staleWaivers` either way.
+pub fn terminal_answer_in(
+    rule: &PyRule,
+    collected: CollectResult,
+    (terminal, project, notes): (&str, &Project, &[Note]),
+    format: eess_kernel::report::OutputFormat,
+    (from, under_run): (&str, bool),
 ) -> Result<Value, String> {
     use eess_kernel::filters::{Flavor, apply_filters};
     use eess_kernel::session::Session;
@@ -2239,6 +2252,8 @@ pub fn terminal_answer(
     // What the verdict rests on: in a JSON report, and beside any other that shows a finding (task 42).
     notes.iter().for_each(|note| session.note(note.clone()));
     let mut waivers = crate::waivers::HeldWaivers::of(project);
+    // Under a command's run a terminal writes nothing of a waiver that waived nothing: the run reports it (ADR-028).
+    session.under_run = under_run;
     let ended = match terminal {
         "violations" => {
             let evidence = receipt.evidence;
@@ -2249,6 +2264,8 @@ pub fn terminal_answer(
                 &mut waivers,
                 Flavor::KERNEL,
             );
+            // Handed back beside the findings, and written by nobody here: the caller owns what is said.
+            session.record_stale_waivers(filtered.stale);
             Ok((filtered.kept, Some(evidence)))
         }
         "check" => terminal::execute_check(&mut session, receipt, &ctx, &mut waivers, &options)
@@ -2286,6 +2303,9 @@ pub fn terminal_answer(
         "terminal": terminal,
         "writes": writes,
         "suppressions": session.comment_suppressions(),
+        // Each waiver that waived nothing (ADR-028): beside the findings and never among them, whatever the terminal
+        // and whether it passed or threw, so no filter that made a new list of the findings loses one.
+        "staleWaivers": listed(&session.stale_waivers()),
         "result": ended.as_ref().ok().map(|(found, evidence)| json!({ "violations": listed(found), "evidence": evidence })),
         "threw": ended.as_ref().err().map(|error| json!({ "violations": listed(&error.violations), "reason": error.reason, "evidence": error.evidence })),
     }))

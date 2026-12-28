@@ -234,9 +234,12 @@ fn filtered(
         &mut DiskWaivers::default(),
         Flavor::KERNEL,
     );
+    // `.violations()` hands the waivers that waived nothing back on the receipt and writes nothing
+    // of them: its caller owns what is said (ADR-028 clause 4, ADR-008).
     let kept = CollectResult {
         violations: filtered.kept,
         evidence: e.evidence,
+        stale_waivers: filtered.stale,
     };
     (kept, filtered.receipt_kept)
 }
@@ -332,6 +335,10 @@ fn narrowed(
     if session.has_raised() {
         return (receipt.evidence, Vec::new(), false);
     }
+    // Before the baseline and the diff, neither of which is handed one: nothing the author writes
+    // removes a waiver that waived nothing (ADR-028 clause 3), and it is said whether or not a
+    // filter then makes a new list of the findings and the evidence is dropped with it.
+    say_stale(session, filtered.stale, options);
     let (mut kept, mut same) = (filtered.kept, filtered.receipt_kept);
     match &options.baseline {
         None => {}
@@ -379,6 +386,20 @@ fn narrowed(
     (receipt.evidence, kept, same)
 }
 
+/// What an emitting terminal (`.check()`, `.warn()`) does with the waivers that waived nothing
+/// (ADR-028 clause 4): each is recorded for the terminal's answer, and written as a warning in the
+/// caller's format, with no throw; under a command's run nothing is written, for the run reports
+/// what its terminals recorded, once.
+fn say_stale(session: &mut Session, stale: Vec<Violation>, options: &CheckOptions) {
+    if stale.is_empty() {
+        return;
+    }
+    if !session.under_run {
+        write_warnings_with(session, &stale, None, options.format, None, options.writer);
+    }
+    session.record_stale_waivers(stale);
+}
+
 /// Hands the host the writes made so far, before a filter the caller wrote is called back: stock
 /// makes them first (an unused exclusion's notice, finding 5850).
 fn hand_over_writes(session: &Session, options: &CheckOptions) {
@@ -410,6 +431,7 @@ pub fn execute_check(
             not_run: false,
             ..e
         }),
+        stale_waivers: Vec::new(),
     };
     // `reportViolations`: the receipt goes through the evidence gate again before it prints, and
     // throws by itself for an emitter's own finding. The gate keeps what it is given, in order, and
@@ -1624,6 +1646,11 @@ mod tests {
                     None,
                 ),
             ))
+        }
+
+        /// A test's source: it was handed findings and no project.
+        fn read_files(&mut self) -> crate::filters::ReadFiles {
+            crate::filters::ReadFiles::NamesNone(crate::filters::NamesNone::HandedNoProject)
         }
     }
 

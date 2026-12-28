@@ -823,6 +823,7 @@ fn asked_receipt<'t>(
         CollectResult {
             violations,
             evidence,
+            stale_waivers: Vec::new(),
         },
         columns,
     ))
@@ -1322,6 +1323,11 @@ impl WaiverSource for GivenWaivers<'_> {
             _ => self.disk.waivers(file),
         }
     }
+
+    /// Not built yet: plan 1094's second pull request names this source's files.
+    fn read_files(&mut self) -> eess_kernel::filters::ReadFiles {
+        eess_kernel::filters::ReadFiles::NamesNone(eess_kernel::filters::NamesNone::NotBuilt)
+    }
 }
 
 /// The check options a caller wrote, called back on the host (finding 5252). The first failure (no
@@ -1644,6 +1650,7 @@ fn terminal(
             Ok(CollectResult {
                 violations: filtered.kept,
                 evidence,
+                stale_waivers: filtered.stale,
             })
         }
         Some("check") => execute_check(session, receipt, &ctx, &mut waivers, &options)

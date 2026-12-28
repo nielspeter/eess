@@ -226,6 +226,34 @@ pub trait WaiverSource {
     fn parse(&mut self, text: &str, file: &str) -> Waivers {
         Waivers::Read(Arc::new(parse_exclusion_comments(text, file, None)))
     }
+    /// The files of the rule's project that may hold a directive, each by the path a finding names
+    /// it by, or why this source names none (ADR-028 clause 2). No default: a source that does not
+    /// answer does not compile, and a reason is never read as "no files".
+    fn read_files(&mut self) -> ReadFiles;
+}
+
+/// What a source of waivers answers of its project's files (ADR-028 clause 2).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ReadFiles {
+    /// The files of the project, its own and no dependency's: a waiver of the rule in any of them
+    /// that waives nothing is a finding. An empty list says the project holds no such file.
+    Named(Vec<String>),
+    /// The source names none, and why: the rule reads the waivers of its findings' files alone, as
+    /// before ADR-028.
+    NamesNone(NamesNone),
+}
+
+/// Why a source of waivers names no file of a project.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NamesNone {
+    /// The dialect reads no waiver comment, so none can be spent or stale (eess-mermaid).
+    ReadsNoComment,
+    /// The source was handed findings and no project (a rule built by hand on the kernel's
+    /// builders, a binding of eess-crossvalidate): bug 1105.
+    HandedNoProject,
+    /// Not built yet (plan 1094, its first pull request only): deleted in its second, so that a
+    /// source left on it does not compile.
+    NotBuilt,
 }
 
 /// Reads each file from the disk, once, with the kernel's own masks.
@@ -275,6 +303,11 @@ impl WaiverSource for DiskWaivers<'_> {
     fn parse(&mut self, text: &str, file: &str) -> Waivers {
         Waivers::Read(Arc::new(parse_exclusion_comments(text, file, self.mask)))
     }
+
+    /// The disk has no project: whoever reads waivers from it was handed findings alone.
+    fn read_files(&mut self) -> ReadFiles {
+        ReadFiles::NamesNone(NamesNone::HandedNoProject)
+    }
 }
 
 /// What `applyFilters` leaves, and what the comments waived (the caller may want to count them).
@@ -285,6 +318,11 @@ pub struct Filtered {
     /// evidence on it) unless an `.excluding()` ran or a rule with an id found exclusion comments:
     /// only those two reassign `result`. Read with [`Flavor::KERNEL`].
     pub receipt_kept: bool,
+    /// Each waiver of the rule that waived nothing, where its source names its project's files
+    /// (ADR-028): made after the exclusions and the waivers, so none of them removes one, and
+    /// never an element of `kept`. Empty where the source names none: there the stale notice is
+    /// said, as before.
+    pub stale: Vec<Violation>,
 }
 
 impl Filtered {
@@ -295,6 +333,7 @@ impl Filtered {
             kept: Vec::new(),
             waived_by_comment: Vec::new(),
             receipt_kept: false,
+            stale: Vec::new(),
         }
     }
 }
@@ -342,22 +381,47 @@ pub fn apply_filters_with(
         return Filtered::ended();
     }
     let mut receipt_kept = ctx.exclusions.is_empty();
+    // The files of the rule's project (ADR-028 clause 2), asked of a rule with an id alone: no
+    // comment applies to one without. `None`: the source names none, and nothing is read that was
+    // not read before.
+    let named = match &ctx.id {
+        Some(_) => match source.read_files() {
+            ReadFiles::Named(files) => Some(files),
+            ReadFiles::NamesNone(_) => None,
+        },
+        None => None,
+    };
     if result.is_empty() {
+        // A rule with no finding left read no waiver (bug 0255): it reads those of its project now.
+        let stale = match (&ctx.id, &named) {
+            (Some(rule_id), Some(files)) => {
+                let read = HashSet::new();
+                stale_elsewhere(session, rule_id, (files, &read), ctx, source, flavor)
+            }
+            _ => Vec::new(),
+        };
         return Filtered {
             kept: result,
             waived_by_comment: Vec::new(),
             receipt_kept,
+            stale,
         };
     }
     if !flavor.stamp_first {
         stamp_after(&mut result, ctx);
     }
+    // The files the findings name, whose waivers the scan below reads: not read a second time.
+    let of_findings: HashSet<String> = match &named {
+        Some(_) => result.iter().map(|v| v.file.clone()).collect(),
+        None => HashSet::new(),
+    };
     let read = read_waivers(session, &result, ctx, source, (flavor, writer));
     // The scan threw (finding 5850): `applyFilters` ends there, and the terminal with it.
     if session.has_raised() {
         return Filtered::ended();
     }
     let mut waived = Vec::new();
+    let mut stale = Vec::new();
     let ids = ctx.id.as_deref().map(|rule_id| {
         waivable_ids(
             rule_id,
@@ -369,8 +433,14 @@ pub fn apply_filters_with(
     });
     match &ctx.id {
         Some(rule_id) if !read.comments.is_empty() => {
-            (result, waived) =
-                waive_by_comment(session, result, rule_id, &read.comments, (flavor, writer));
+            let made = named.as_ref().map(|_| &mut stale);
+            (result, waived) = waive_by_comment(
+                session,
+                result,
+                rule_id,
+                (&read.comments, made),
+                (flavor, writer),
+            );
             receipt_kept = false;
             if session.has_raised() {
                 return Filtered::ended();
@@ -413,11 +483,61 @@ pub fn apply_filters_with(
     if session.has_raised() {
         return Filtered::ended();
     }
+    if let (Some(rule_id), Some(files)) = (&ctx.id, &named) {
+        stale.extend(stale_elsewhere(
+            session,
+            rule_id,
+            (files, &of_findings),
+            ctx,
+            source,
+            flavor,
+        ));
+        stale.sort_by(|a, b| (&a.file, a.line).cmp(&(&b.file, b.line)));
+    }
     Filtered {
         kept: result,
         waived_by_comment: waived,
         receipt_kept,
+        stale,
     }
+}
+
+/// The rule's waivers in the files of its project that no finding of it names (`files`, but for
+/// those `read` already): the rule has no finding there, so each waives nothing and is a finding
+/// (ADR-028 clauses 1 and 2). A file is looked up as a finding's is (ADR-024: a claimed path is
+/// never read from the disk); where that lookup refuses, or the file cannot be read, nothing is
+/// added and nothing is said (clause 2: not ADR-024's error, which is for a violating file). A
+/// waiver with no reason is the same finding here, and no error (clause 5).
+fn stale_elsewhere(
+    session: &Session,
+    rule_id: &str,
+    (files, read): (&[String], &HashSet<String>),
+    ctx: &RuleContext,
+    source: &mut dyn WaiverSource,
+    flavor: Flavor,
+) -> Vec<Violation> {
+    let mut seen: HashSet<&str> = HashSet::new();
+    let mut out = Vec::new();
+    for file in files {
+        if file.is_empty() || read.contains(file) || !seen.insert(file) {
+            continue;
+        }
+        let waivers = if flavor.reads_registry {
+            match session.source_text.lookup(file) {
+                Lookup::Disk => source.waivers(file),
+                Lookup::Text(text) => source.parse(&text, file),
+                Lookup::Finding { .. } => continue,
+            }
+        } else {
+            source.waivers(file)
+        };
+        let Waivers::Read(parsed) = waivers else {
+            continue;
+        };
+        let own = parsed.exclusions.iter().filter(|c| c.rule_id == rule_id);
+        out.extend(own.map(|c| stale_waiver_violation(c, &ctx.words)));
+    }
+    out
 }
 
 /// The dialect's stamp, before the exclusions, on every finding: `{ ...v, ruleId, because,
@@ -899,7 +1019,7 @@ fn waive_by_comment(
     session: &mut Session,
     result: Vec<Violation>,
     rule_id: &str,
-    comments: &[ExclusionComment],
+    (comments, made): (&[ExclusionComment], Option<&mut Vec<Violation>>),
     (flavor, writer): (Flavor, Option<&dyn MemberWriter>),
 ) -> (Vec<Violation>, Vec<Violation>) {
     let mut spent = vec![false; comments.len()];
@@ -929,7 +1049,13 @@ fn waive_by_comment(
             None => return (Vec::new(), Vec::new()),
         }
     }
-    if !stale_said(session, rule_id, comments, (&spent, &reached), writer) {
+    if !stale_said(
+        session,
+        rule_id,
+        comments,
+        (&spent, &reached),
+        (writer, made),
+    ) {
         return (Vec::new(), Vec::new());
     }
     if session.words.language() == Language::Python {
@@ -1106,16 +1232,25 @@ pub(crate) fn waived(
 
 /// Each of the rule's waivers that waived nothing, said to be stale, or refused where it covers a
 /// finding no waiver may suppress (`reached`, bug 0817); `false`: writing the file of one threw,
-/// which ends the terminal ([`Session::raise`]).
+/// which ends the terminal ([`Session::raise`]). Where the rule's source names its project's files
+/// (`made`, ADR-028), a stale waiver in a file the kernel names is a finding pushed there and no
+/// notice: one message for one comment. A refused one stays a notice (clause 6).
 pub(crate) fn stale_said(
     session: &mut Session,
     rule_id: &str,
     comments: &[ExclusionComment],
     (spent, reached): (&[bool], &[bool]),
-    writer: Option<&dyn MemberWriter>,
+    (writer, mut made): (Option<&dyn MemberWriter>, Option<&mut Vec<Violation>>),
 ) -> bool {
     for (k, c) in comments.iter().enumerate() {
         if c.rule_id == rule_id && !spent[k] {
+            if let Some(made) = made.as_deref_mut()
+                && !reached[k]
+                && held_file_place(&c.file).is_none()
+            {
+                made.push(stale_waiver_violation(c, &session.words));
+                continue;
+            }
             let said = if reached[k] {
                 refused_comment_notice
             } else {
@@ -1360,6 +1495,82 @@ pub fn undocumented_violation_in(
     }
 }
 
+/// The major version of eess-binding, the package that ships this kernel, in which a waiver that
+/// waives nothing is still a warning (ADR-028 clause 4). From the next it is an error: this
+/// constant, [`stale_waiver_still_warns`] and the softening they hold are deleted together.
+pub const STALE_WAIVER_WARNS_IN_MAJOR: u64 = 1;
+
+/// Whether a kernel shipped as `version` of eess-binding may still say a waiver that waives nothing
+/// as a warning (ADR-028 clause 4). `Err` says what to do: from the first major release after
+/// [`STALE_WAIVER_WARNS_IN_MAJOR`] it is an error, and a version that cannot be read holds nothing,
+/// so it is no pass.
+pub fn stale_waiver_still_warns(version: &str) -> Result<(), String> {
+    let major = version.split('.').next().map(str::trim).unwrap_or_default();
+    let parts = version.split('.').count();
+    let Some(major) = major.parse::<u64>().ok().filter(|_| parts >= 3) else {
+        return Err(format!(
+            "`{version}` is not a version of eess-binding, so nothing holds the release in which a waiver that waives nothing becomes an error (ADR-028 clause 4)"
+        ));
+    };
+    if major > STALE_WAIVER_WARNS_IN_MAJOR {
+        return Err(format!(
+            "eess-binding {version} is past major {STALE_WAIVER_WARNS_IN_MAJOR}, and a waiver that waives nothing is still a warning: ADR-028 clause 4 makes it an error from this release. First decide the case it leaves open (one rule id judged by two runs that differ), then make the finding an error at every door and delete this check"
+        ));
+    }
+    Ok(())
+}
+
+/// The finding for a waiver of a rule that waived nothing (ADR-028 clause 1), at the comment's file
+/// and line: the one constructor of it. The kernel cannot tell why it waives nothing, so the
+/// message names the three ways. A warning, and no configuration finding (`bypassFilters`): until
+/// the major it is carried beside a rule's findings and never among them ([`Filtered::stale`]).
+pub fn stale_waiver_violation(
+    comment: &ExclusionComment,
+    words: &crate::words::Words,
+) -> Violation {
+    let (rule_id, file, line) = (&comment.rule_id, &comment.file, comment.line);
+    let (under, moved, away) = if comment.is_block {
+        (
+            "between it and its end",
+            "the comments are no longer around it",
+            "if what it is to waive lies outside it, move its start or its end",
+        )
+    } else {
+        (
+            "on the line under it",
+            "the comment is no longer on the line above it",
+            "if it is one line away from what it is to waive, move it",
+        )
+    };
+    let waiver = words.waiver();
+    Violation {
+        rule: rule_id.clone(),
+        rule_id: Some(rule_id.clone()),
+        element: format!("{rule_id}@{file}:{line}"),
+        file: file.clone(),
+        line,
+        message: format!(
+            "This waiver waives nothing: '{rule_id}' has no finding {under}. Either the finding it was written for is gone, or {moved}, or '{rule_id}' does not judge this file."
+        ),
+        suggestion: Some(format!(
+            "Remove the comment; or, {away}. Nothing else removes this warning: no `{waiver}`, exclusion or baseline. It is an error from eess-binding {}.",
+            STALE_WAIVER_WARNS_IN_MAJOR + 1
+        )),
+        severity: Some(Severity::Warn),
+        keys: Some(vec![
+            "rule",
+            "ruleId",
+            "element",
+            "file",
+            "line",
+            "message",
+            "suggestion",
+            "severity",
+        ]),
+        ..Violation::default()
+    }
+}
+
 /// What is said of a waiver comment that waived nothing.
 pub fn stale_comment_notice(rule_id: &str, file: &str, line: u32) -> String {
     format!(
@@ -1556,6 +1767,11 @@ mod tests {
         fn waivers(&mut self, file: &str) -> Waivers {
             Waivers::Read(Arc::new(parse_exclusion_comments(self.0, file, None)))
         }
+
+        /// A test's source: it was handed findings and no project.
+        fn read_files(&mut self) -> ReadFiles {
+            ReadFiles::NamesNone(NamesNone::HandedNoProject)
+        }
     }
 
     fn finding() -> Vec<Violation> {
@@ -1589,6 +1805,11 @@ mod tests {
             Waivers::Read(Arc::new(crate::exclusion_comments::parse_lexed_comments(
                 comments, file, "#",
             )))
+        }
+
+        /// A test's source: it was handed findings and no project.
+        fn read_files(&mut self) -> ReadFiles {
+            ReadFiles::NamesNone(NamesNone::HandedNoProject)
         }
     }
 
@@ -2008,6 +2229,11 @@ mod tests {
                 }
                 None => Waivers::Absent,
             }
+        }
+
+        /// A test's source: it was handed findings and no project.
+        fn read_files(&mut self) -> ReadFiles {
+            ReadFiles::NamesNone(NamesNone::HandedNoProject)
         }
     }
 }

@@ -61,8 +61,9 @@ class Receipt(eess.Receipt):
         left_out: Sequence[Mapping[str, Any]],
         declared: Mapping[str, Any] | None,
         notes: Sequence[Mapping[str, Any]],
+        stale_waivers: Sequence[eess.Finding] = (),
     ) -> None:
-        super().__init__(findings, evidence)
+        super().__init__(findings, evidence, stale_waivers)
         self.left_out: list[dict[str, Any]] = [dict(entry) for entry in left_out]
         self.declared: dict[str, Any] | None = dict(declared) if declared is not None else None
         self.notes: list[dict[str, Any]] = [dict(note) for note in notes]
@@ -305,8 +306,9 @@ class Terminals(internal.Terminals):
         def violations(self) -> Receipt: ...
 
     def _receipt(self, said: Mapping[str, Any]) -> Receipt:
-        return Receipt(super()._receipt(said), said["result"]["evidence"], said.get("leftOut", []), said.get("declared"),
-                       [{"text": note["text"], "warns": note["warns"]} for note in said.get("notes", [])])
+        received = super()._receipt(said)
+        return Receipt(received, said["result"]["evidence"], said.get("leftOut", []), said.get("declared"),
+                       [{"text": note["text"], "warns": note["warns"]} for note in said.get("notes", [])], received.stale_waivers)
 
     def _terminal(self, terminal: str, format: Format = UNSET) -> dict[str, Any]:
         said = super()._terminal(terminal, format)

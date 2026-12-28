@@ -138,18 +138,23 @@ def test_a_waiver_with_no_reason_is_the_finding_of_the_rule_it_names_alone(app: 
     assert "Add a reason" not in (found.suggestion or ""), found
 
 
-def test_a_waiver_that_waives_nothing_is_the_kernels_notice(app: pathlib.Path) -> None:
+def test_a_waiver_that_waives_nothing_beside_a_finding_is_the_finding_and_no_longer_a_notice(app: pathlib.Path) -> None:
+    """Until ADR-028 this was the kernel's notice on stderr ("Exclusion comment for … suppressed nothing"), said only
+    where the rule had a finding in the file. It is the same finding as in a clean file now, on the receipt, and the
+    notice is not said beside it: one message for one comment."""
     module(app, f"""
         # eess-exclude {ID}: os was imported here once
         X = 1
         import os
     """)
-    notice = rf"Exclusion comment for '{ID}' at app/a\.py:1 suppressed nothing.*Remove it, or write it above"
-    with pytest.warns(ArchWarning, match=notice):
-        assert [f.line for f in no_stdlib().violations()] == [3]
-    # `check()` raises it with the report, which holds every write of the terminal's.
-    with pytest.raises(ArchRuleError, match=notice):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        found = no_stdlib().violations()
+    assert [f.line for f in found] == [3] and [f.line for f in found.stale_waivers] == [1]
+    # `check()` raises for the import, and its report holds the warning, which every write of the terminal's is in.
+    with pytest.raises(ArchRuleError, match=r"(?s)waives nothing.*app/a\.py:1") as failed:
         no_stdlib().check()
+    assert "suppressed nothing" not in str(failed.value) and [f.line for f in failed.value.violations] == [3]
 
 
 def test_a_rule_with_no_id_says_no_waiver_can_apply_to_it(app: pathlib.Path) -> None:

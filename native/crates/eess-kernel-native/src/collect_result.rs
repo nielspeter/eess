@@ -74,6 +74,15 @@ pub struct CollectResult {
     pub violations: Vec<Violation>,
     #[serde(default)]
     pub evidence: Option<Evidence>,
+    /// Each waiver of the rule that waived nothing (ADR-028): a property of the receipt beside its
+    /// evidence, and not inside it, for a terminal drops the evidence where a filter made a new list
+    /// and this is handed back all the same. Never an element of `violations` before the major.
+    #[serde(
+        default,
+        rename = "staleWaivers",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub stale_waivers: Vec<Violation>,
 }
 
 impl CollectResult {
@@ -82,6 +91,7 @@ impl CollectResult {
         Self {
             violations,
             evidence: Some(evidence),
+            stale_waivers: Vec::new(),
         }
     }
     /// The receipt `value` holds, read where it lies (`serde_json::from_value` takes it whole, so a
@@ -119,6 +129,7 @@ impl CollectResult {
         Self {
             violations,
             evidence: None,
+            stale_waivers: Vec::new(),
         }
     }
     /// The receipt as `JSON.stringify` gives the array-with-evidence: the violations, and the
@@ -129,6 +140,9 @@ impl CollectResult {
             && let serde_json::Value::Object(fields) = serde_json::json!(evidence)
         {
             map.extend(fields);
+        }
+        if !self.stale_waivers.is_empty() {
+            out["staleWaivers"] = serde_json::json!(self.stale_waivers);
         }
         out
     }
@@ -150,6 +164,22 @@ pub fn merge_collect_results_in(
     parts: &[CollectResult],
     words: &crate::words::Words,
 ) -> CollectResult {
+    CollectResult {
+        stale_waivers: joined_stale(parts.iter().flat_map(|p| p.stale_waivers.iter().cloned())),
+        ..merged_in(parts, words)
+    }
+}
+
+/// The waivers that waived nothing of several receipts as one list (ADR-028 clause 4: the one merge
+/// carries them): in order, a comment one rule said twice kept once.
+pub fn joined_stale(stale: impl Iterator<Item = Violation>) -> Vec<Violation> {
+    let mut seen = std::collections::HashSet::new();
+    stale
+        .filter(|v| seen.insert((v.rule_id.clone(), v.file.clone(), v.line)))
+        .collect()
+}
+
+fn merged_in(parts: &[CollectResult], words: &crate::words::Words) -> CollectResult {
     let mut violations: Vec<Violation> = parts
         .iter()
         .flat_map(|p| p.violations.iter().cloned())
@@ -289,6 +319,8 @@ struct Received<'a> {
     columns: Option<Columns<'a>>,
     #[serde(default)]
     evidence: Option<Evidence>,
+    #[serde(default, rename = "staleWaivers")]
+    stale_waivers: Vec<Violation>,
     /// Its columns are the host's to hand when the terminal asks (`eess-seam`'s `asked_receipt`):
     /// not read here.
     #[serde(default)]
@@ -311,6 +343,7 @@ impl Received<'_> {
         Ok(CollectResult {
             violations,
             evidence: self.evidence,
+            stale_waivers: self.stale_waivers,
         })
     }
 }

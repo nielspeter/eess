@@ -141,12 +141,16 @@ class Finding:
 class Receipt(list[Finding]):
     """What `.violations()` returns, as eess-ts's does: the findings the filters left, and the evidence
     beside them: how many subjects the rule examined (`examined`), and the rest of
-    what the kernel says of them (`evidence`). There is none without its evidence."""
+    what the kernel says of them (`evidence`). There is none without its evidence. `stale_waivers` holds each waiver
+    comment that names the rule and waives nothing (ADR-028), a warning with the comment's file and line: beside the
+    findings and never among them, so a receipt with none of its own findings is still empty. `.violations()` writes
+    nothing of them; its caller reads them here."""
 
-    def __init__(self, findings: Sequence[Finding], evidence: Mapping[str, Any]) -> None:
+    def __init__(self, findings: Sequence[Finding], evidence: Mapping[str, Any], stale_waivers: Sequence[Finding] = ()) -> None:
         super().__init__(findings)
         self.evidence: dict[str, Any] = dict(evidence)
         self.examined: int = self.evidence["examined"]
+        self.stale_waivers: list[Finding] = list(stale_waivers)
 
 
 class ArchRuleError(_Sent, AssertionError):

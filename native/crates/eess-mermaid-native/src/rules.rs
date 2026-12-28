@@ -585,6 +585,13 @@ impl Rule {
             fn waivers(&mut self, _file: &str) -> Waivers {
                 Waivers::Absent
             }
+
+            /// eess-mermaid reads no waiver comment, so none can be spent or stale (ADR-028).
+            fn read_files(&mut self) -> eess_kernel::filters::ReadFiles {
+                eess_kernel::filters::ReadFiles::NamesNone(
+                    eess_kernel::filters::NamesNone::ReadsNoComment,
+                )
+            }
         }
         let found = apply_filters(
             session,
@@ -633,6 +640,7 @@ impl Rule {
         Ok(CollectResult {
             violations: found,
             evidence,
+            stale_waivers: Vec::new(),
         })
     }
 }

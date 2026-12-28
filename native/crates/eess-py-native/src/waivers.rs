@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use eess_kernel::exclusion_comments::{ParseResult, parse_lexed_comments};
-use eess_kernel::filters::{WaiverSource, Waivers};
+use eess_kernel::filters::{ReadFiles, WaiverSource, Waivers};
 
 use crate::project::{Project, Read};
 
@@ -79,6 +79,19 @@ impl WaiverSource for HeldWaivers<'_> {
             }
             Read::Syntax { .. } | Read::Declined(_) => Waivers::Absent,
         }
+    }
+
+    /// Every file of the project whose facts hold a comment that names a directive, each by the path a finding names it
+    /// by (ADR-028 clause 2): the project's own files, whether or not a rule selects them, for a waiver in one a rule
+    /// does not select today waives the day its selection widens. A file with no facts is judged by no condition, so no
+    /// waiver in it is the rule's to say.
+    fn read_files(&mut self) -> ReadFiles {
+        let with_comments = self
+            .project
+            .files
+            .iter()
+            .filter(|py| matches!(&py.read, Read::Facts(facts) if !facts.comments.is_empty()));
+        ReadFiles::Named(with_comments.map(crate::project::PyFile::named).collect())
     }
 }
 

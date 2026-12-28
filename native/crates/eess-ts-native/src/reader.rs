@@ -2604,6 +2604,11 @@ impl eess_kernel::filters::WaiverSource for DiskWaivers {
             Err(message) => Waivers::Unreadable(message.clone()),
         }
     }
+
+    /// Not built yet: plan 1094's second pull request names this source's files.
+    fn read_files(&mut self) -> eess_kernel::filters::ReadFiles {
+        eess_kernel::filters::ReadFiles::NamesNone(eess_kernel::filters::NamesNone::NotBuilt)
+    }
 }
 
 /// The spans `expression()` tests in one file, with their text: a diagnostic.

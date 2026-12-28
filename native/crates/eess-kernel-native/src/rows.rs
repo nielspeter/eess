@@ -455,7 +455,14 @@ fn waive_rows(
             kept.push(r);
         }
     }
-    stale_said(session, rule_id, comments, (&spent, &reached), writer).then_some(kept)
+    stale_said(
+        session,
+        rule_id,
+        comments,
+        (&spent, &reached),
+        (writer, None),
+    )
+    .then_some(kept)
 }
 
 /// What `executeCheck` threw over the rows: the list its report gated, its first `filtered` being

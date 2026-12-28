@@ -170,7 +170,11 @@ impl Check {
         self.rule_count += builders.len();
         for builder in builders {
             let found = match builder {
-                Ok(receipt) => gated(session, receipt, file),
+                Ok(mut receipt) => {
+                    // What the receipt carries beside its findings is the run's to report, once (ADR-028).
+                    session.record_stale_waivers(std::mem::take(&mut receipt.stale_waivers));
+                    gated(session, receipt, file)
+                }
                 Err(thrown) => {
                     self.failed_rules += 1;
                     self.collected.extend(thrown);
@@ -321,6 +325,10 @@ pub fn finish_run(
             session.write_stderr(notice);
         }
     }
+    // The waivers that waived nothing which the run's terminals and receipts recorded, each once:
+    // after the baseline and the diff, neither of which is handed one, so neither holds one back
+    // (ADR-028 clause 3). Warnings: the errors below do not count them.
+    left.extend(session.take_stale_waivers());
     let json = format == OutputFormat::Json;
     // The notice is the JSON document's `summary.reason`; on the terminal a reason would print as
     // every finding's "Why:", so there it stays on stderr alone.

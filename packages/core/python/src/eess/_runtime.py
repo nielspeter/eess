@@ -37,7 +37,7 @@ if TYPE_CHECKING:
     from eess._builder import SelectionDict
 
 __all__ = ["HOST", "OURS", "ArchWarning", "Chain", "Dialect", "Format", "Function", "InPlan", "Made", "Pattern", "Referred", "Step", "Terminals",
-           "Writing", "given", "host", "kept_in_run", "one_run", "pattern", "rules_of", "rules_test", "some", "steps_of"]
+           "Writing", "given", "host", "in_run", "kept_in_run", "left_to_run", "one_run", "pattern", "rules_of", "rules_test", "some", "steps_of"]
 
 __tracebackhide__ = refusing
 
@@ -48,6 +48,8 @@ class _Run:
     def __init__(self) -> None:
         self.open = True
         self.kept: dict[Hashable, Any] = {}
+        #: Each waiver that waived nothing which a terminal under the run left to it (ADR-028), as the kernel wrote it.
+        self.stale: list[dict[str, Any]] = []
 
 
 #: The run of `eess check` under way: what a dialect reads for its rules is read once for it, as one tool run reads its
@@ -534,6 +536,7 @@ class Terminals(Chain):
         """`check()`, and of a rule that passes what the engine said."""
         __tracebackhide__ = True
         said = self._terminal("check", format)
+        _left_to_run(said)
         if said["threw"] is not None:
             raise _failed(said)
         _write(said)
@@ -544,6 +547,7 @@ class Terminals(Chain):
         warning may pass (a configuration finding, an undecided subject), as eess-ts's `warn()`."""
         __tracebackhide__ = True
         said = self._terminal("warn", format)
+        _left_to_run(said)
         if said["threw"] is not None:
             raise _failed(said)
         _write(said)
@@ -565,7 +569,7 @@ class Terminals(Chain):
 
     def _receipt(self, said: Mapping[str, Any]) -> Receipt:
         """The receipt of what `_received()` answers. A dialect whose engine says more beside it gives its own."""
-        return _receipt(said["result"])
+        return _receipt(said["result"], _stale(said))
 
     def _terminal(self, terminal: str, format: Format = UNSET) -> dict[str, Any]:
         """What the kernel's terminal says of the rule; a refusal raised. The one path of every terminal of every dialect: the
@@ -574,7 +578,9 @@ class Terminals(Chain):
         members = {} if not_given("format", format) else {"format": format}
         request, writing = self._asking()
         if self._dialect.ends:
-            said = self._judged({**request, "terminal": terminal, "env": eess_binding.environment(), **members}, writing)
+            # Under a command's run the terminal writes nothing of a waiver that waived nothing: the run reports it, once.
+            under = {"underRun": True} if in_run() else {}
+            said = self._judged({**request, "terminal": terminal, "env": eess_binding.environment(), **members, **under}, writing)
         else:
             said = reported(terminal, self._judged(request, writing), writing, host=self._dialect.host, **members)
         return _verdict(said, terminal)
@@ -649,8 +655,37 @@ def _failed(said: Mapping[str, Any]) -> ArchRuleError:
     return ArchRuleError(report or (reason if isinstance(reason, str) else ""), found, reason if isinstance(reason, str) else None)
 
 
-def _receipt(result: Mapping[str, Any]) -> Receipt:
-    return Receipt([Finding.of(v) for v in result["violations"]], result["evidence"])
+def _receipt(result: Mapping[str, Any], stale: Sequence[Mapping[str, Any]] = ()) -> Receipt:
+    return Receipt([Finding.of(v) for v in result["violations"]], result["evidence"], [Finding.of(v) for v in stale])
+
+
+def _stale(said: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Each waiver that waived nothing which a terminal's answer names (ADR-028), as the kernel wrote it: beside the
+    findings (`staleWaivers`), whatever the terminal and whether it passed or threw."""
+    return [dict(one) for one in said.get("staleWaivers") or [] if isinstance(one, Mapping)]
+
+
+def in_run() -> bool:
+    """Whether a command's run (`one_run`) is under way."""
+    run = _RUN.get()
+    return run is not None and run.open
+
+
+def _left_to_run(said: Mapping[str, Any]) -> None:
+    """Under a command's run, what an emitting terminal found of waivers that waive nothing is the run's to report: it
+    wrote none of it (`underRun`)."""
+    run = _RUN.get()
+    if run is not None and run.open:
+        run.stale.extend(_stale(said))
+
+
+def left_to_run() -> list[dict[str, Any]]:
+    """What the terminals of the run under way left to it since this was last asked, and no more after."""
+    run = _RUN.get()
+    if run is None or not run.open:
+        return []
+    left, run.stale = run.stale, []
+    return left
 
 
 def _verdict(said: dict[str, Any], terminal: str) -> dict[str, Any]:
