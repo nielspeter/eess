@@ -137,7 +137,7 @@ To prevent an agent from gaming the system, eess employs a three-part lockdown:
 
 - **The Emitter Door is Locked ([ADR-014](../adr/014-the-emitter-refuses-a-verdict-without-evidence.md))**: Emitters refuse bare arrays. They require a `CollectResult` receipt carrying positive `examined` counts. An empty receipt with zero examined units throws an unsuppressable configuration finding.
 - **Quarantine via Guardrails ([Plan 0237](../work/plans/completed/0237-eess-runtime-use-only-in-rule-files.md))**: Consuming projects can enable `noVerdictOutsideRules: true` in `agentGuardrails`. This rule fails the build if any source file outside `*.rules.ts` or `*.test.ts` imports `@nielspeter/eess` at runtime or invokes emitters.
-- **Standing Instructions ([Agent Integration](/agent-integration))**: By running `npx eess-ts explain arch.rules.ts --format agent >> AGENTS.md`, the imperative rules ("Do NOT import eess as a value outside rule files...", "Reach verdicts through a builder...") are injected directly into the agent's prompt, preventing it from inventing broken shapes in the first place.
+- **Standing Instructions ([Agent Integration](/agent-integration))**: By running `npx @nielspeter/eess-ts explain arch.rules.ts --format agent >> AGENTS.md`, the imperative rules ("Do NOT import eess as a value outside rule files...", "Reach verdicts through a builder...") are injected directly into the agent's prompt, preventing it from inventing broken shapes in the first place.
 
 ---
 
