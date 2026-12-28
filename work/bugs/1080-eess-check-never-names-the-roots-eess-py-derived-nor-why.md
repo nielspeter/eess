@@ -3,7 +3,7 @@
 ## Status
 
 - **State:** Draft. Reproduced on eess-py 1.0.0 as released (`eess` 1.0.6, `eess-binding` 1.1.0, from PyPI, Python 3.13), on an invented project; the code read at the release's sources. No red test written.
-- **Severity:** Medium. No verdict is wrong: the findings are red and nothing suppresses them. An honesty gap between a stated claim and its mechanism: [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 2 says "Each root carries its reason, and a run that explains itself prints them", and no run prints a root or a reason. The author of 135 findings of one cause could not learn the cause from the report.
+- **Severity:** Medium. No verdict is wrong: the findings are red and nothing suppresses them. An honesty gap between a stated claim and its mechanism: [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 2 says "Each root carries its reason, and a run that explains itself prints them", and no run prints a root or a reason. In the trial (its figure, not one verified here) 135 findings had this one cause, and their author could not learn it from the report.
 - **Origin:** inbound · the trial of eess-py 1.0.0 on a second Python adopter, 2026-12-28, by an agent acting as its first outside user; every claim verified here on an invented project
 - **Reported:** 2026-12-28
 
@@ -29,10 +29,10 @@ script `jobs/catalog.py` then stands beside the package `catalog`, and a rule ov
   what `from catalog import titles` imports is not known: it is `catalog/titles.py` or `jobs/catalog.py` (which binds no `titles`), by which root comes first
   tests/test_titles.py:1 — test_titles
 …
-✗ eess — 2 rules across 1 file · 2 of 2 rules failing · 2 violations (93ms)
-  read 10 Python files under `…/lib`
-  imports resolved as Python 3.13 does, with the packages in `.venv/lib/python3.13/site-packages`: every module the files import is found (4)
-  the rule that looked at least: `tests/print-nothing`, 1 of the 18 calls, in 1 of the 10 Python files read
+✗ eess — 2 rules across 1 file · 2 of 2 rules failing · 2 violations (141ms)
+  read 6 Python files under `…/a`
+  imports resolved as Python 3.13 does, with the packages in `.venv/lib/python3.13/site-packages`: every module the files import is found (2)
+  the rule that looked at least: `tests/print-nothing`, 1 of the 18 calls, in 1 of the 6 Python files read
 ```
 
 The author named no root. Nothing in the report says that `jobs` is one, or why. The finding says "by which root comes
@@ -80,7 +80,8 @@ EOF
 .venv/bin/eess check rules.py
 ```
 
-Two findings, exit 1, and the summary above. No line of the output holds `jobs` as a root or the word "prepend".
+Two findings, exit 1, and the summary above (run again as written here, in a new folder, on 2026-12-28; the six files
+read are the five made here and `rules.py`). No line of the output holds `jobs` as a root or the word "prepend".
 
 ## Root cause
 

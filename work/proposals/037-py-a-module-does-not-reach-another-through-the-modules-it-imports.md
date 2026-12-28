@@ -30,7 +30,7 @@ modules(p).that().reside_in("app/loans.py").should().not_import(modules_named("s
 .rule(id="loans/no-database", because="lending opens no database")
 ```
 
-`✓ eess — 1 rule across 1 file · 0 failing`, and `loans/no-database looked at 1 of the 12 Python files read`.
+`✓ eess — 1 rule across 1 file · 0 failing`, and `loans/no-database looked at 1 of the 4 Python files read`.
 `app/loans.py` reaches `sqlite3` in one step through `app/shelf.py`.
 
 The survey (the descriptions `native/api/*.json`, read whole for names of the kind): eess-py has `notImport`,
