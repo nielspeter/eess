@@ -108,6 +108,12 @@ rule read its waivers in every file it read and that one that waives nothing be 
 decides first (it turns green runs red). That covers the second and third boxes below. A waiver of an id no rule in the
 run holds (the first box) is not the rule's to say under that design either, and stays as written here.
 
+**Decided 2026-12-28 by the coordinator under the owner's delegation; the owner may overrule:**
+[ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) (Proposed). A waiver that names a rule and waives nothing is a finding of that rule
+wherever its project read the file: a warning from the release that ships it, an error from the next major. Until the
+major a left-over waiver still waives a later violation, beside a warning that names it. Built by
+[plan 1094](../plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md).
+
 Not decided. It needs a place that sees every rule of the run (the run's summary, as the
 comment-suppression list already is), which no single rule's filters are. Whether a waiver of an id
 the run does not hold is a finding, a notice, or out of scope where rules are split across rule files
