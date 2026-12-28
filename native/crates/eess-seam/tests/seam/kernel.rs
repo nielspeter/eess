@@ -888,6 +888,262 @@ fn a_kernel_rule_calls_the_callers_functions_back_and_names_their_findings() {
     );
 }
 
+/// What a function of a correspondence answered that is of another kind is refused at the seam's own
+/// door, whichever host stands behind it (bugs 1076 and 1077): a match that is no boolean, which read
+/// as "no match" left a rule of relations alone green and declared empty, and relations that are no
+/// list. The line names the reason a host declines by.
+#[test]
+fn a_kernel_rule_refuses_an_answer_of_another_kind_at_the_seam() {
+    let (schema, engine) = (schema(), Engine::new());
+    let dir = scratch("kernel-rule-another-kind");
+    let plan = |match_by: bool| {
+        json!({
+            "kind": "correspondence", "class": "CorrespondenceBuilder", "describe": { "rule": "c/x", "id": "c/x" },
+            "id": "c/x", "hooks": [],
+            "left": { "label": "L", "ids": [0], "sourceEmpty": false },
+            "right": { "label": "R", "ids": [1], "sourceEmpty": false },
+            "matchBy": match_by, "suggest": { "left": false, "right": false },
+            "checks": [{ "check": "relations", "fn": 0 }],
+        })
+    };
+    let said = |match_by: bool, matched: Value, left: Value| {
+        let mut host = |call: &Value| -> Value {
+            match call["call"].as_str() {
+                Some("match") => json!({ "values": [matched] }),
+                Some("key") => json!({ "values": ["a"] }),
+                Some("relations") if call["side"] == "left" => json!({ "values": [left] }),
+                Some("relations") => json!({ "values": [[]] }),
+                Some("identify") => json!({ "values": [{ "name": "a" }] }),
+                other => panic!("not asked: {other:?}"),
+            }
+        };
+        rule_said(&engine, &schema, &dir, plan(match_by), &mut host)
+    };
+    let found = said(true, json!(true), json!(["x"]));
+    assert_eq!(
+        found["violations"].as_array().map(Vec::len),
+        Some(1),
+        "{found}"
+    );
+    for matched in [json!("yes"), json!(1), Value::Null] {
+        let line = said(true, matched, json!(["x"]));
+        assert_eq!(line["judged"], false, "{line}");
+        assert!(
+            line["reason"]
+                .as_str()
+                .unwrap()
+                .starts_with("value-not-data: a match that is neither true nor false: "),
+            "{line}"
+        );
+    }
+    for left in [json!("x"), Value::Null, json!(5), json!(false)] {
+        let line = said(false, json!(true), left);
+        assert!(
+            line["judged"] == false
+                && line["reason"]
+                    .as_str()
+                    .unwrap()
+                    .starts_with("value-not-data: relations that are not a list: "),
+            "{line}"
+        );
+    }
+    // An honest empty answer is an element related to nothing: judged, and nothing found.
+    let none = said(false, json!(true), json!([]));
+    assert_eq!(
+        (&none["violations"], &none["evidence"]["examined"]),
+        (&json!([]), &json!(1)),
+        "{none}"
+    );
+}
+
+/// Judges the kernel's `rule` asked with its context (`"context": true`, plan 1075), `host` answering
+/// its calls: the request, each host call and the line (`eess-context-said`) held to the schema.
+fn context_said(
+    engine: &Engine,
+    schema: &Schema,
+    dir: &Path,
+    body: Value,
+    host: &mut dyn FnMut(&Value) -> Value,
+) -> Value {
+    let r = request("eess", "rule", Some(dir), body);
+    schema
+        .check("request", &r)
+        .unwrap_or_else(|e| panic!("a request outside the schema: {e}\n{r}"));
+    let text = engine.judge_with(&r.to_string(), &mut |call: String| {
+        let call: Value = serde_json::from_str(&call).unwrap();
+        schema
+            .check("eess-kernel-host-call", &call)
+            .unwrap_or_else(|e| panic!("a host call outside the schema: {e}\n{call}"));
+        Ok(host(&call).to_string())
+    });
+    let answer: Value = serde_json::from_str(&text).unwrap();
+    schema.check("answer", &answer).unwrap();
+    let line: Value = serde_json::from_str(answer["stdout"].as_str().unwrap()).unwrap();
+    schema
+        .check("eess-context-said", &line)
+        .unwrap_or_else(|e| panic!("a line outside the schema: {e}\n{line}"));
+    line
+}
+
+/// A correspondence of a host that keeps a rule as its steps (plan 1075): asked with its context,
+/// the kernel reads the steps and answers the receipt and the rule as its `terminal` takes them,
+/// which is every dialect's answer. Handed on unread, the terminal fails by the finding under the
+/// rule's id and reason, and passes where the rule's `excluding()` waives it: no exclusion is lost
+/// between the two. A finding of the kernel's own names the step as the request's host spells it.
+#[test]
+fn a_kernel_rule_asked_with_its_context_answers_the_rule_its_steps_say() {
+    let (schema, engine) = (schema(), Engine::new());
+    let dir = scratch("kernel-rule-context");
+    let (left, right) = (["Order", "Invoice"], ["Order"]);
+    let mut corr = |call: &Value| -> Value {
+        let side: &[&str] = if call["side"] == "left" {
+            &left
+        } else {
+            &right
+        };
+        let at = indices(call);
+        match call["call"].as_str() {
+            Some("key") => json!({ "values": at.iter().map(|i| side[*i]).collect::<Vec<_>>() }),
+            Some("identify") => {
+                json!({ "values": at.iter().map(|i| json!({ "name": side[*i], "file": "d.mmd", "line": 2 })).collect::<Vec<_>>() })
+            }
+            other => panic!("not asked: {other:?}"),
+        }
+    };
+    let python =
+        json!({ "language": "python", "spelling": { "expectNonEmpty": "expect_non_empty" } });
+    let asked = |ids: (Value, Value), steps: Value| {
+        json!({
+            "context": true, "host": python,
+            "plan": {
+                "kind": "correspondence", "class": "CorrespondenceBuilder", "hooks": [],
+                "left": { "label": "diagram class", "ids": ids.0, "sourceEmpty": false },
+                "right": { "label": "code class", "ids": ids.1, "sourceEmpty": false },
+                "matchBy": false, "suggest": { "left": false, "right": false },
+                "steps": steps,
+            },
+        })
+    };
+    let step = |name: &str, args: Value| json!({ "name": name, "args": args });
+    let written = |excluded: Value| {
+        json!([
+            step("should", json!([])),
+            step("beComplete", json!([{ "direction": "left-to-right" }])),
+            step("because", json!(["an earlier reason"])),
+            step(
+                "rule",
+                json!([{ "id": "c/x", "because": "they are one model", "suggestion": "add the class", "docs": "https://d" }])
+            ),
+            step("excluding", excluded),
+            step("expectAllExcluded", json!([])),
+        ])
+    };
+    let silent = json!({ "chain": [{ "name": "silent", "from": "@nielspeter/eess", "args": [{ "regex": "^old", "flags": "i" }] }] });
+    let line = context_said(
+        &engine,
+        &schema,
+        &dir,
+        asked(
+            (json!([0, 1]), json!([2])),
+            written(json!(["Legacy", silent])),
+        ),
+        &mut corr,
+    );
+    assert_eq!(
+        line["rule"],
+        json!({
+            "id": "c/x", "reason": "they are one model", "suggestion": "add the class", "docs": "https://d",
+            "describe": "c/x",
+            "exclusions": [{ "text": "Legacy" }, { "regex": "^old", "flags": "i" }],
+            "silent": [1], "expectAllExcluded": true,
+        }),
+        "{line}"
+    );
+    assert_eq!(
+        line["receipt"]["evidence"],
+        json!({ "examined": 2 }),
+        "{line}"
+    );
+    let found = line["receipt"]["violations"].as_array().unwrap();
+    assert_eq!(found.len(), 1, "{line}");
+    assert_eq!(
+        found[0]["message"],
+        "diagram class \"Invoice\" has no matching code class"
+    );
+    // Handed on as it came.
+    let ended = |line: &Value| {
+        ask(
+            &engine,
+            &schema,
+            &dir,
+            "terminal",
+            json!({ "terminal": "check", "env": {}, "receipt": line["receipt"], "rule": line["rule"], "host": python }),
+        )
+    };
+    let failed = ended(&line);
+    assert_eq!(failed["threw"]["violations"][0]["at"], 0, "{failed}");
+    assert!(
+        failed["writes"].to_string().contains("they are one model"),
+        "{failed}"
+    );
+    let waived = context_said(
+        &engine,
+        &schema,
+        &dir,
+        asked((json!([0, 1]), json!([2])), written(json!(["Invoice"]))),
+        &mut corr,
+    );
+    assert_eq!(waived["rule"]["exclusions"], json!([{ "text": "Invoice" }]));
+    let passed = ended(&waived);
+    assert_eq!(
+        (&passed["threw"], &passed["result"]["violations"]),
+        (&Value::Null, &json!([])),
+        "{passed}"
+    );
+    // Two sides that hold nothing, and a rule that declared they would not: the kernel's own
+    // finding, which names the declaration as the host writes it, under the name of a rule with
+    // no id.
+    let empty = context_said(
+        &engine,
+        &schema,
+        &dir,
+        asked(
+            (json!([]), json!([])),
+            json!([
+                step("beComplete", json!([])),
+                step("expectNonEmpty", json!([]))
+            ]),
+        ),
+        &mut corr,
+    );
+    assert_eq!(empty["rule"]["describe"], "unnamed", "{empty}");
+    // The schema says the two go together: steps asked without their context, the context of a plan
+    // of facts, and a plan of steps that describes itself as well are no request of it.
+    let mut alone = asked((json!([]), json!([])), json!([]));
+    alone.as_object_mut().unwrap().remove("context");
+    let mut of_facts = asked((json!([]), json!([])), json!([]));
+    of_facts["plan"].as_object_mut().unwrap().remove("steps");
+    of_facts["plan"]["describe"] = json!({ "rule": "c/x" });
+    let mut twice = asked((json!([]), json!([])), json!([]));
+    twice["plan"]["describe"] = json!({ "rule": "c/x" });
+    for (body, why) in [
+        (alone, "asked without its context"),
+        (of_facts, "holds no `steps`"),
+        (twice, "says `describe` beside the `steps`"),
+    ] {
+        let r = request("eess", "rule", Some(&dir), body);
+        assert!(schema.check("request", &r).is_err(), "in the schema: {r}");
+        let answer: Value = serde_json::from_str(&engine.judge(&r.to_string())).unwrap();
+        let line: Value = serde_json::from_str(answer["stdout"].as_str().unwrap()).unwrap();
+        assert_eq!(line["judged"], false, "{line}");
+        assert!(line["reason"].as_str().unwrap().contains(why), "{line}");
+    }
+    let said = empty["receipt"]["violations"][0]["message"]
+        .as_str()
+        .unwrap();
+    assert!(said.contains("declared .expect_non_empty()"), "{said}");
+}
+
 /// `applyFixes` (finding 4631): a relative file read from `cwd`, the edits applied end to start and
 /// written, identical fixes one edit, and a file that cannot be read answered as Node's error.
 #[test]

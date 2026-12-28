@@ -80,3 +80,5 @@ docs(c).that().satisfy(sections_with_content())  # E: Argument 1 to "satisfy" of
 assert_type(docs(c).that(), DocsRule)  # E: Expression is of type "DocsFilters", not "DocsRule"  [assert-type]
 docs(c).that().satisfy(define_predicate("have a tree", lambda d: d.root is None))  # E: "MdDocument" has no attribute "root"  [attr-defined]
 links(c).that().satisfy(define_predicate("are deep", lambda link: link.depth > 1))  # E: "MdLink" has no attribute "depth"  [attr-defined]
+links(c).should().select(label="element", identify=lambda one: {"name": "x"})  # E: "LinksConditions" has no attribute "select"  [attr-defined]
+links(c).select(label="element")  # E: Missing named argument "identify" for "select" of "LinksFilters"  [call-arg]

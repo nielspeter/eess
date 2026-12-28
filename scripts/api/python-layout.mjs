@@ -35,13 +35,8 @@ export const LEFT_OUT = new Map([
     'what a binding counts, or reads of one line: a question, as those of `query`, for a receipt says what was examined',
   ],
   [
-    'correspondence',
-    "a rule about two selections, each identified by a function of its author's, which come first (plan 0686, task 117)",
-  ],
-  ['files', 'a selection for `correspondence()`'],
-  [
-    'RuleBuilder.select',
-    "the elements a rule selects, read by code of the author's. Decided to stay out until `correspondence()` is there, which alone takes a selection (plan 0686, task 120): a function of the author's is handed each element by `satisfy()`",
+    'files',
+    "a selection of files for `correspondence()`, written by hand (`eess_crossvalidate._files`, plan 1075): it is no rule and no value a plan writes, for it reads the disk as it is called and hands back a dict of its author's own label and function",
   ],
   [
     'TerminalBuilder.severity',
@@ -83,7 +78,7 @@ export const staleIn = (leftOut) => {
 }
 /** The values an author writes by a function of eess's alone, whatever TypeScript's interface lets be written by hand. */
 const BY_FUNCTION = new Set(['Predicate', 'Condition', 'ArchViolation'])
-/** Those no function of Python's makes yet (`RuleBuilder.select`), so that an author writes them by hand alone. */
+/** Those an author may write by hand, as a dict: a rule's `select()` makes one, and a list of the author's own is one too. */
 const BY_HAND = new Set(['Selection'])
 
 /**
@@ -108,6 +103,17 @@ const FILLED = new Set(['columns'])
 
 /** The functions of a list of arguments that refuse none: Python's signature asks for the first by itself. */
 const AT_LEAST_ONE = new Set(['and', 'or'])
+
+/**
+ * The builders whose elements no engine selects for a correspondence, each with why: `select()` is not written on them, for a
+ * step that always refuses is no step.
+ */
+const NOT_SELECTED = new Map([
+  [
+    'CodeBlockRuleBuilder',
+    "its elements are a parser's verdicts of the blocks, made as the rule is written, and eess-md's engine selects none (`SELECTED_NATIVELY`, `packages/md/src/native-collect.ts`)",
+  ],
+])
 
 const capital = (s) => s[0].toUpperCase() + s.slice(1)
 
@@ -150,7 +156,9 @@ class Layout {
     const refused = functions.filter((f) => f.role === 'eess-ts')
     // The functions first: a dict two of them share is named after the first.
     const laid = offered.map((f) => this.#function(f))
-    const classes = this.#isKernel ? [this.#rule()] : offered.flatMap((f) => this.#stages(f))
+    const classes = this.#isKernel
+      ? [this.#rule(), ...offered.flatMap((f) => this.#correspondence(f))]
+      : offered.flatMap((f) => this.#stages(f))
     // What a function of the author's is given, where the description says its fields (`elementClasses`).
     const elements = this.#own.elements?.map((e) => ({
       ...e,
@@ -198,6 +206,52 @@ class Layout {
     }
   }
 
+  /**
+   * The classes of the kernel's own rule, `correspondence()`: it selects nothing, for its two sides are given, so it has
+   * its checks and no filters, and a check may follow the call itself as it may follow `should()`.
+   */
+  #correspondence(entry) {
+    if (entry.role !== 'entry') return []
+    const c = this.#classOf(entry.returns.class)
+    const steps = this.#steps(c)
+    const name = capital(entry.name)
+    const at = { conditions: `${name}Conditions`, rule: `${name}Rule` }
+    // Each class is of the two sides' elements, as TypeScript's builder is: a step's functions are typed by them.
+    const generics = c.typeParams.map((p) => p.name)
+    const to = (stage) => ({ class: { name: at[stage], generics } })
+    const phase = (step) => steps.all.filter(({ m, owner }) => m.name === step && owner === c.name)
+    const placed = (found, returns) => found.map(({ m, owner }) => this.#step(m, owner, returns))
+    const says = (place) => `${place} of \`${entry.name}\`.`
+    return [
+      {
+        name: at.conditions,
+        generics,
+        at: at.conditions,
+        doc: says('The checks'),
+        methods: placed(
+          steps.all.filter(({ m }) => m.kind === 'condition'),
+          to('rule'),
+        ),
+      },
+      {
+        name,
+        generics,
+        at: name,
+        doc: says('The rules'),
+        extends: [{ name: at.conditions, generics }],
+        methods: placed(phase('should'), to('conditions')),
+      },
+      {
+        name: at.rule,
+        generics,
+        at: at.rule,
+        doc: says('A rule'),
+        extends: [{ name: 'Rule' }],
+        methods: placed(phase('andShould'), to('conditions')),
+      },
+    ]
+  }
+
   /** The classes of the rules a function starts, one for each place a step stands. */
   #stages(entry) {
     if (entry.role !== 'entry') return []
@@ -223,6 +277,7 @@ class Layout {
           ...placed(of(['filter', 'dual']), { self: true }, 'Predicate'),
           ...placed([phase('and')], { self: true }),
           ...placed([phase('should')], to('conditions')),
+          ...this.#select(c, element),
         ],
       },
       {
@@ -250,6 +305,30 @@ class Layout {
         doc: says('A rule'),
         extends: [{ name: 'Rule', dialect: 'kernel' }],
         methods: placed([phase('andShould')], to('conditions')),
+      },
+    ]
+  }
+
+  /**
+   * `select()`, the kernel's: what the rule's filters admit, as one side of a `correspondence()`. It stands with the filters, for
+   * it reads no condition, and its function is handed the builder's own element.
+   */
+  #select(c, element) {
+    const select = this.#kernel.classes
+      .find((k) => k.name === 'RuleBuilder')
+      .methods.find((m) => m.name === 'select')
+    if (!select || !element || NOT_SELECTED.has(c.name)) return []
+    // The kernel's builder is of any element; this one's is its own.
+    const params = JSON.parse(
+      JSON.stringify(select.params).replaceAll(
+        /"typeParam":"T"/g,
+        `"element":${JSON.stringify({ name: element })}`,
+      ),
+    )
+    return [
+      {
+        ...this.#callable(select.name, 'RuleBuilder.select', select.doc, params),
+        returns: { selection: { element: { name: element } } },
       },
     ]
   }
@@ -283,6 +362,8 @@ class Layout {
     for (let at = c; at; ) {
       for (const m of at.methods)
         if (m.role === 'step') all.push({ m, owner: at.name })
+        // Placed among the filters, by `#select`.
+        else if (`${at.name}.${m.name}` === 'RuleBuilder.select') continue
         else if (!this.#left(`${at.name}.${m.name}`, m.role))
           throw new Error(`python-layout: ${at.name}.${m.name} is a ${m.role} and has no place`)
       const [base] = at.extends ?? []
@@ -331,7 +412,15 @@ class Layout {
       typeParams,
       returns:
         f.role === 'entry'
-          ? { class: { name: capital(this.#names.get(returns.class.name)) } }
+          ? {
+              class: {
+                name: capital(this.#names.get(returns.class.name)),
+                // The kernel's own rule is of its two sides' elements; a dialect's classes are of none.
+                ...(this.#isKernel
+                  ? { generics: returns.class.typeArgs?.map((a) => a.typeParam) }
+                  : {}),
+              },
+            }
           : (returns.promise ?? returns),
     }
   }

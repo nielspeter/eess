@@ -316,4 +316,5 @@ def test_each_thing_of_eess_is_handed_on_and_every_call_is_offered_or_left_out()
     assert (eess_crossvalidate.Corpus, eess_crossvalidate.FeatureSet, eess_crossvalidate.MdDocument) == (eess_md.Corpus, eess_gherkin.FeatureSet, eess_md.MdDocument)
     judged = {SPELLING.get(f["name"], f["name"]) for f in API["functions"] if f["role"] == "judge"}
     offered = {name for name in judged if hasattr(eess_crossvalidate, name)}
-    assert offered == {"scenario_citations_resolve", "table_er_agree", *(SPELLING[name] for name in OF_A_PROJECT)}
+    # `files()` judges nothing: it is a side of the kernel's `correspondence()`, written by hand (`eess_crossvalidate._files`).
+    assert offered == {"scenario_citations_resolve", "table_er_agree", "files", *(SPELLING[name] for name in OF_A_PROJECT)}

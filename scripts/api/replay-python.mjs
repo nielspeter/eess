@@ -23,6 +23,13 @@ export const python = {
   lacks: { undefined: true, flags: 'dgy', sources: true },
   unwritable: [
     ['a predicate that says more than what it tests, which only TypeScript writes', saysMore],
+    [
+      // `select()` is offered (plan 1075). Python writes and sends the chain of filters before it, and no `select` step, so the
+      // recorded plan is not the one it makes: these are not compared here, and their filters are held by the rules written
+      // in both languages alone (`packages/crossvalidate/tests/fixtures/a-correspondence`; plan 1062, group I).
+      "a selection, whose `select` is no step of Python's: the filters before it are not replayed",
+      selects,
+    ],
     ["a call Python's builders leave out, each with why (`python-layout.mjs`)", leftOut],
     ["steps in an order that Python's stages do not have", stray],
   ],
@@ -79,8 +86,14 @@ function leftOut(v) {
   )
 }
 
+function selects(v) {
+  return isChain(v) && v.chain.some((s) => s.name === 'select')
+}
+
 function stray(v) {
-  return isChain(v) && !leftOut(v) && walked(v.chain).some(({ callable }) => !callable)
+  return (
+    isChain(v) && !selects(v) && !leftOut(v) && walked(v.chain).some(({ callable }) => !callable)
+  )
 }
 
 /** `definePredicate(description, test)` makes no more than these; `undecided` and `globs` are TypeScript's. */

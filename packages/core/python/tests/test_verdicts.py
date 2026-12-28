@@ -5,13 +5,14 @@ what would have failed it (ADR-010, ADR-014)."""
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Callable, Mapping
 from typing import Any
 
 import eess_binding
 import pytest
 
-from eess import EngineFault
+from eess import EngineFault, Refused
 from eess.internal import Dialect, Terminals, Writing
 
 #: A verdict of the kernel's terminal: it returned, with what it examined.
@@ -134,3 +135,25 @@ def test_a_function_given_to_a_step_is_refused_in_the_dialects_words() -> None:
 
     with pytest.raises(TypeError, match="^function is no value a plan writes: write the name of `without`$"):
         Terminals(Named(RETURNED), ())._step("matching", [without])
+
+
+def test_a_refusal_that_names_its_reason_is_raised_by_it() -> None:
+    # Under this host's own check of a function's answer, through the binding alone: the kernel refuses a match that is no flag
+    # by the reason that says so, and Python raises it by that reason, as TypeScript's host does, and never as a rule that no
+    # engine was built for.
+    from eess._engine import judged
+
+    plan = {"kind": "correspondence", "class": "CorrespondenceBuilder", "describe": {"rule": "c/x", "id": "c/x"}, "id": "c/x", "hooks": [],
+            "left": {"label": "L", "ids": [0], "sourceEmpty": False}, "right": {"label": "R", "ids": [1], "sourceEmpty": False},
+            "matchBy": True, "suggest": {"left": False, "right": False}, "checks": [{"check": "relations", "fn": 0}]}
+    request = {"version": "eess-plan/1", "dialect": "eess", "op": "rule", "cwd": os.getcwd(), "plan": plan}
+    engine = eess_binding.Engine()
+    with pytest.raises(Refused) as refused:
+        judged(lambda text: engine.judge_with(text, lambda call: json.dumps({"values": ["yes"]})), request, "c/x")
+    assert refused.value.reason == "value-not-data" and refused.value.subject == "c/x"
+    assert refused.value.detail.startswith('a match that is neither true nor false: the text "yes". ')
+    # One that names none keeps the reason it had.
+    with pytest.raises(Refused) as unread:
+        judged(engine.judge, {**request, "plan": {**plan, "kind": "table"}}, "c/x")
+    assert unread.value.reason == "rule-kind-not-ported"
+

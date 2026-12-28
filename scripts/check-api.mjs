@@ -129,7 +129,7 @@ export const UNDESCRIBED = {
 }
 
 /** The steps whose kind only the engine says, today: plan 0686's task 87 takes them to none. */
-export const KINDLESS = 20
+export const KINDLESS = 18
 
 /** A description as its items: what each is called → `{ text, file }`. */
 function itemsOf(api) {

@@ -54,7 +54,9 @@ def test_each_stage_has_the_steps_of_its_kind_and_satisfy_the_builders_element(s
     begun = get_type_hints(getattr(eess_md, snake(subject)))["return"]
     filters, conditions = (get_type_hints(getattr(begun, name))["return"] for name in ("that", "should"))
     ruled = get_type_hints(conditions.satisfy)["return"]
-    assert offered(filters) == steps(builder, "filter", "dual") | {"and_", "should"}
+    # `select()` is the kernel's, among the filters of every builder whose elements the engine selects for a correspondence.
+    selects = set() if builder == "CodeBlockRuleBuilder" else {"select"}
+    assert offered(filters) == steps(builder, "filter", "dual") | {"and_", "should"} | selects
     assert offered(begun) == offered(filters) | {"that"}
     assert offered(conditions) == steps(builder, "condition", "dual") | {"expect_empty", "expect_non_empty"}
     # What is of no kind there is the runtime's.
@@ -64,6 +66,9 @@ def test_each_stage_has_the_steps_of_its_kind_and_satisfy_the_builders_element(s
     for stage in (filters, conditions):
         ((given,),) = (get_args(kind) for name, kind in get_type_hints(stage.satisfy).items() if name != "return")
         assert given is element
+    if selects:
+        hints = get_type_hints(filters.select)
+        assert get_args(hints["identify"])[0] == [element] and get_args(hints["return"]) == (element,)
 
 
 @pytest.fixture(scope="module")
