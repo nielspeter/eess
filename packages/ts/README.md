@@ -21,8 +21,8 @@ cold:
 
 ```bash
 npm install -D @nielspeter/eess-ts   # Node >= 24; your project may be ESM or CJS
-npx eess-ts init                     # scaffolds arch.rules.ts — editable guardrail rules
-npx eess-ts check                    # runs them against your source
+npx @nielspeter/eess-ts init                     # scaffolds arch.rules.ts — editable guardrail rules
+npx @nielspeter/eess-ts check                    # runs them against your source
 ```
 
 On most existing codebases the floor fires immediately (a silent `catch {}`,
@@ -32,7 +32,7 @@ violation, watch it go red, revert.
 
 ```bash
 echo 'export function probe(s: string): unknown { return eval(s) }' >> src/probe.ts
-npx eess-ts check               # ✗ red — preset/recommended/no-eval, with why + fix
+npx @nielspeter/eess-ts check               # ✗ red — preset/recommended/no-eval, with why + fix
 rm src/probe.ts                 # green again — and now you trust the green
 ```
 
@@ -208,9 +208,9 @@ Per-rule severity is tunable via `overrides`.
 `eess-ts init` writes a working `arch.rules.ts` (the floor preset expanded as editable builders), an `eess-ts.config.ts`, and `arch` / `arch:baseline` npm scripts:
 
 ```bash
-npx eess-ts init                        # recommended floor (default)
-npx eess-ts init --preset agent-guardrails
-npx eess-ts init --dry-run              # preview; writes nothing
+npx @nielspeter/eess-ts init                        # recommended floor (default)
+npx @nielspeter/eess-ts init --preset agent-guardrails
+npx @nielspeter/eess-ts init --dry-run              # preview; writes nothing
 ```
 
 ## Feed Your Architecture to the Agent
@@ -218,13 +218,13 @@ npx eess-ts init --dry-run              # preview; writes nothing
 The `explain` command dumps all active rules as structured JSON — pipe it into your agent's system prompt so it knows the constraints before writing code:
 
 ```bash
-npx eess-ts explain arch.rules.ts
+npx @nielspeter/eess-ts explain arch.rules.ts
 ```
 
 For an agent's system prompt specifically, `--format agent` emits an imperative, sentinel-wrapped rules block (grouped by rule namespace) built from each rule's `imperative` metadata, with a check-in-the-loop preamble:
 
 ```bash
-npx eess-ts explain arch.rules.ts --format agent
+npx @nielspeter/eess-ts explain arch.rules.ts --format agent
 ```
 
 ```json

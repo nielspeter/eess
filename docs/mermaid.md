@@ -49,7 +49,7 @@ export default [
 ```
 
 ```bash
-npx eess-mermaid check mermaid.rules.ts
+npx @nielspeter/eess-mermaid check mermaid.rules.ts
 ```
 
 Two shapes the command refuses, both unsuppressable, because each is a gate that
