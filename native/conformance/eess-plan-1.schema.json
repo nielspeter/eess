@@ -1044,7 +1044,7 @@
       ]
     },
     "eess-rule": {
-      "description": "The kernel: one of its own rules whose elements are the host's (finding 4630), judged by `eess_kernel::host_rule`: `correspondence()` (`kind: correspondence`), a builder extending `RuleBuilder` outside eess whose `collectViolations()` is the kernel's (`rule`), or one that wrote its own (`collected`, called back whole). Every function the caller wrote is called back with `judge_with` (`eess-kernel-host-call`); an element is its index in the list the host holds. With `plan.select`, `RuleBuilder.select()`'s door. The answer's stdout is one line, `eess-kernel-rule-said`.",
+      "description": "The kernel: one of its own rules whose elements are the host's (finding 4630), judged by `eess_kernel::host_rule`: `correspondence()` (`kind: correspondence`), a builder extending `RuleBuilder` outside eess whose `collectViolations()` is the kernel's (`rule`), or one that wrote its own (`collected`, called back whole). Every function the caller wrote is called back with `judge_with` (`eess-kernel-host-call`); an element is its index in the list the host holds. With `plan.select`, `RuleBuilder.select()`'s door. The answer's stdout is one line, `eess-kernel-rule-said`. A host that keeps a rule as the steps it was written with (plan 1067) sends a correspondence's `plan.steps` and `context: true` together, and neither without the other: the kernel reads the steps for what the rule is (its reason, id, suggestion and docs, what it expects of an empty selection, its checks) and what it is filtered by, and the line is `eess-context-said`, the receipt and the rule as the kernel's `terminal` takes them; `host` says whose words a finding of the kernel's own is said in.",
       "allOf": [
         { "$ref": "#/$defs/envelope" },
         {
@@ -1053,10 +1053,14 @@
           "properties": {
             "dialect": { "const": "eess" },
             "op": { "const": "rule" },
+            "context": { "$ref": "#/$defs/context" },
+            "host": { "$ref": "#/$defs/host" },
             "plan": {
               "type": "object",
-              "required": ["kind", "class", "describe", "hooks"],
+              "required": ["kind", "class", "hooks"],
+              "anyOf": [{ "required": ["describe"] }, { "required": ["steps"] }],
               "properties": {
+                "steps": { "description": "A correspondence's steps after its head, as its chain writes them (plan 1067): `should`, `andShould`, `beComplete`, `preserveRelations`, and those every terminal has (`because`, `rule`, `excluding`, `expectEmpty`, `expectNonEmpty`, `expectAllExcluded`). They say what `reason`, `id`, `suggestion`, `docs`, `expectEmpty` and `checks` say in a plan without them, so a plan holds none of those beside them; a check's `fn` is its place among the checks; `describe`, where it is left out, is `TerminalBuilder.describeRule()`'s (the id, or `unnamed`).", "$ref": "#/$defs/plan-chain" },
                 "kind": { "enum": ["rule", "collected", "correspondence"] },
                 "class": { "type": "string" },
                 "describe": { "type": "object", "required": ["rule"], "properties": { "rule": { "type": "string" }, "id": { "type": "string" } } },

@@ -14,7 +14,7 @@
 //!   {"op":"state", "read"|"reset"|"record"|"coverage"|"active"|"suppression": …}
 //!                                          the run's state: the comment suppressions, the diff
 //!                                          notice said, the edge coverage, the violations written
-//!   {"op":"rule","plan"}                   a kernel rule over the host's elements judged (finding
+//!   {"op":"rule","plan","context"?}       a kernel rule over the host's elements judged (finding
 //!                                          4630): `correspondence()`, or a builder extending the
 //!                                          kernel's `RuleBuilder`/`TerminalBuilder` outside eess,
 //!                                          its evidenced receipt before the filters, each function
@@ -615,18 +615,19 @@ fn excluded_by_comment(function: &str, args: &[Value]) -> Result<Value, String> 
     Ok(json!(is_excluded_by_comment(&v, &comments)))
 }
 
-/// `{"op":"rule","plan"}`: the kernel rule judged, each function the caller wrote called back on the
-/// host (`eess-kernel-host-call`); the line is `eess-kernel-rule-said`. With no host, a rule that
+/// `{"op":"rule","plan","context"?,"host"?}`: the kernel rule judged, each function the caller wrote
+/// called back on the host (`eess-kernel-host-call`); the line is `eess-kernel-rule-said`, or, for a
+/// correspondence whose plan holds its `steps` and whose request asks for its context,
+/// `eess-context-said`, as every dialect's engine answers one (plan 1067). With no host, a rule that
 /// needs one is refused by its reason in the line, as any other the kernel cannot judge.
 fn rule(request: &Map<String, Value>, host: Option<&mut HostFn<'_>>) -> Value {
-    let plan = request.get("plan").unwrap_or(&Value::Null);
     match host {
         // The host's answers are handed over as their texts: one of findings is read straight
         // into them (finding 6184).
         Some(host) => {
-            eess_kernel::host_rule::judge_read(plan, &mut |call: Value| host(call.to_string()))
+            eess_kernel::host_rule::answer_read(request, &mut |call: Value| host(call.to_string()))
         }
-        None => eess_kernel::host_rule::judge(plan, &mut |_| {
+        None => eess_kernel::host_rule::answer_read(request, &mut |_| {
             Err("a function the caller wrote, and no host to call it on".to_string())
         }),
     }
