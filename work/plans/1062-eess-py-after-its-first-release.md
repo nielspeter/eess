@@ -73,6 +73,14 @@ task, [spike 1026](../spikes/1026-what-eess-pys-walks-of-what-is-left-out-cost-a
 | 106  | `satisfy()` and the records of the other five subjects, one at a time, when a rule asks for one: `except_handlers` first                                                                                                                                                            | its row: "when a rule asks for one"                           | 104, for four of the five have a `.node`                               | one rule for each subject judged through `check()`                                                                                                                                                                                                                          |
 | 110  | a spike, two hours, open, with no design: names inside a function's body. How does an author ask what a name in a body means: a filter over what a function holds, or a question of the engine about a node?                                                                        | its row: "open, with no design"                               | 104                                                                    | a design brought back for decision; until then `.node`'s documentation says so in its first lines                                                                                                                                                                           |
 
+**Evidence for task 104, 2026-12-28** (the trial of eess-py 1.0.0 on a second Python adopter; read on the released
+package, where `calls` has `call(…)` as a filter and `not_call`, `not_exist` as conditions and no `satisfy()`): two
+sentences of the adopter's documents were about an argument of a call, of the kind "the store is read as the role
+`"clerk"`" for a call written `store.fetch("clerk", …)`, and neither could be written. A function of the author's own
+that is handed the call's node (`node.args[0]`) writes both, so this is a rule that asks for `satisfy()` on `calls`, and
+one more reason for the owner's word on `node`. The family's other shape for it is eess-ts's `haveArgumentContaining`
+and `haveArgumentWithProperty`, which eess-py has no twin of; whether it should is not decided here.
+
 ### D. The family's mechanisms (tasks 99, 45, 102)
 
 From the audit of eess-py against the family of 2026-12-18.
