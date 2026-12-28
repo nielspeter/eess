@@ -2,16 +2,16 @@
 
 ## Status
 
-- **State:** Ready — group E of [plan 1062](./1062-eess-py-after-its-first-release.md), split out as
+- **State:** Done — built 2026-12-28 in one pull request into `eess-py-next`, its three pieces reviewed one after another, and closed with the third. Before that: Ready — group E of [plan 1062](../1062-eess-py-after-its-first-release.md), split out as
   that plan asks before any of it is Ready. Its three pieces are that plan's rows 120, 1 to 120, 3,
   each a pull request into `eess-py-next`.
 - **Priority:** Medium — nothing here changes what a green run means. It is what an author cannot yet
   write in Python and is told so by name.
-- **Effort:** Medium — [plan 0686](./completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+- **Effort:** Medium — [plan 0686](./0686-eess-py-the-python-dialect-on-the-native-engine.md)
   sized the three pieces at half a day, a day and a day.
 - **Created:** 2026-12-28
 - **Context:** the rest of task 120 of
-  [plan 0686](./completed/0686-eess-py-the-python-dialect-on-the-native-engine.md), whose entry under
+  [plan 0686](./0686-eess-py-the-python-dialect-on-the-native-engine.md), whose entry under
   Progress sizes it. Its first part is built: `table_er_agree(entity=…)` and
   `scenario_citations_resolve(extract=…)`, asked through the runtime's one dispatcher
   (`packages/core/python/src/eess/_functions.py`).
@@ -41,7 +41,7 @@ keeps the steps as they were written and has no second reader of them.
   (`beComplete()`, `preserveRelations()`), and what the filters read (`excluding()`,
   `expectAllExcluded()`). The other way, Python working those out of its steps and writing them into
   the plan as facts, would be a second reading of what `rule()` replaces and `because()` sets.
-- **This is an exception to [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)
+- **This is an exception to [ADR-027](../../../adr/027-every-host-language-writes-every-dialect.md)
   clause 4**, which says a host's builder writes the plan TypeScript's builder writes for the same
   rule, and it is recorded there as an amendment of 2026-12-28, for the owner's word when this branch
   goes to `main`. For this one operation the two hosts write two forms: TypeScript's plan is facts
@@ -75,7 +75,7 @@ A selection (`elements`, `label`, `identify`); `correspondence(left=, right=, ke
 suggest=)` with `be_complete()` and `preserve_relations()`; the calls the kernel asks (`identify`,
 `key`, `match`, `suggest`, `relations`) in the runtime's dispatcher, each with what a wrong answer
 refuses; `files()` in `eess_crossvalidate`. A function's answer of another kind is refused as
-[bug 1040](../bugs/fixed/1040-an-answer-of-another-kind-passes-a-document-or-a-line-over.md) has it.
+[bug 1040](../../bugs/fixed/1040-an-answer-of-another-kind-passes-a-document-or-a-line-over.md) has it.
 The row of an ADR's Enforcement table for "no document is passed over for it".
 
 ## Piece 3 — a side that is a rule's selection (row 120, 3)
@@ -84,11 +84,11 @@ The row of an ADR's Enforcement table for "no document is passed over for it".
 
 ## Files changed
 
-| piece | files                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1     | `native/crates/eess-kernel-native/src/host_rule.rs`, `tests/host_rule_refusals.rs`; `native/crates/eess-seam/src/kernel.rs`, `tests/seam/kernel.rs`; `native/conformance/eess-plan-1.schema.json`                                                                                                                                                                                                                                                                                                |
-| 2     | `packages/core/python/src/eess/` (the hook, the dispatcher, the generated builder); `packages/crossvalidate/python/`; each dialect's `__init__.py`; `scripts/api/` (the layout, the emitter, the words, the extractor); `packages/crossvalidate/tests/fixtures/a-correspondence`; `docs/python.md`; the Enforcement tables of [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) and [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) |
-| 3     | `packages/md/python/`, `packages/gherkin/python/`, `packages/mermaid/python/`; `scripts/api/python-layout.mjs`                                                                                                                                                                                                                                                                                                                                                                                   |
+| piece | files                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1     | `native/crates/eess-kernel-native/src/host_rule.rs`, `tests/host_rule_refusals.rs`; `native/crates/eess-seam/src/kernel.rs`, `tests/seam/kernel.rs`; `native/conformance/eess-plan-1.schema.json`                                                                                                                                                                                                                                                                                                      |
+| 2     | `packages/core/python/src/eess/` (the hook, the dispatcher, the generated builder); `packages/crossvalidate/python/`; each dialect's `__init__.py`; `scripts/api/` (the layout, the emitter, the words, the extractor); `packages/crossvalidate/tests/fixtures/a-correspondence`; `docs/python.md`; the Enforcement tables of [ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) and [ADR-027](../../../adr/027-every-host-language-writes-every-dialect.md) |
+| 3     | `packages/md/python/`, `packages/gherkin/python/`, `packages/mermaid/python/`; `scripts/api/python-layout.mjs`                                                                                                                                                                                                                                                                                                                                                                                         |
 
 ## Test inventory
 
@@ -100,13 +100,11 @@ The row of an ADR's Enforcement table for "no document is passed over for it".
 
 ## Out of scope
 
-- `select()` as a way for code of the author's to read what a rule selects, outside a correspondence:
-  `LEFT_OUT` says why it stays out.
 - A builder extending the kernel's `RuleBuilder` in Python (`rule`, `collected`).
 - eess-ts's Python builders, and so a side that is eess-ts's selection:
-  [plan 1062](./1062-eess-py-after-its-first-release.md), "Out of scope".
+  [plan 1062](../1062-eess-py-after-its-first-release.md), "Out of scope".
 - Moving the dialects' own readers of the shared steps onto `read_rule_steps`:
-  [bug 0738](../bugs/0738-the-family-reads-the-shared-rule-steps-six-ways.md).
+  [bug 0738](../../bugs/0738-the-family-reads-the-shared-rule-steps-six-ways.md).
 
 ## Progress
 
@@ -153,11 +151,24 @@ The row of an ADR's Enforcement table for "no document is passed over for it".
       kernel's description, read from the source (a step that adds to the builder's checks), so `KINDLESS` fell
       from 20 to 18. `SelectionDict` and `ElementInfo` are `eess`'s, and eess-md takes them from there. The row for
       "no element, document or line is passed over for it" is in
-      [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s table, clause 6.
+      [ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s table, clause 6.
       **Decided, and said to the author:** what `identify` answers is what a finding says of an element, and eess
       holds nothing to compare it with, so a file or a line named wrongly is shown as named
       (`docs/python.md`, the docstring). **After the review of piece 1:** a plan of steps that describes itself is
       refused, the schema says "steps and context together", `native/conformance/SCHEMA.md` names the three shapes
-      now refused, and the exception to [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 4
+      now refused, and the exception to [ADR-027](../../../adr/027-every-host-language-writes-every-dialect.md) clause 4
       is in that ADR.
-- [ ] Piece 3 — a side that is a rule's selection
+- [x] Piece 3 — a side that is a rule's selection (2026-12-28). `select(label=, identify=)` stands among the filters
+      of each rule of eess-md, eess-gherkin and eess-mermaid in Python, generated from the kernel's description of
+      `RuleBuilder.select` with the builder's own element in its types, and out of `LEFT_OUT`. One half is the
+      runtime's (`Chain._selected`): the dialect's engine is asked what the filters admit, with each filter of the
+      author's asked back as a rule's is, and the records are handed back with the author's label and function. The
+      other is each dialect's hook (`Dialect.selecting`, `Dialect.selected`): eess-md asks its engine's `select`,
+      and eess-gherkin and eess-mermaid their `rule` with `select`, as TypeScript's do. Nothing is judged. **Never
+      short in silence:** a filter that raises, answers no `bool`, or cannot judge an element refuses the selection
+      by name, and an answer that says not both the elements and whether the source loaded nothing is a fault.
+      **Not on eess-md's code blocks** (`NOT_SELECTED`): its engine selects none, and a step that always refuses is
+      no step. **Each with its twin in TypeScript:** four rules more in the one file of answers, the links, the
+      documents and the sections of a corpus, the scenarios with a tag and the classes of a diagram, each as a side;
+      nineteen rules in all, seventeen of which find something, and the fifteen answers written before did not
+      move. Nine branches of `select()` broken in place once, each red. Engine and seam were not touched.

@@ -702,7 +702,7 @@ waited for itself for ever), and no answer the library gave changed. `forked-pro
 the same way: it answers in a process forked from one whose library threads or judging thread it does not have, where a
 request could wait for ever.
 The kernel's `rule` (`{"dialect": "eess", "op": "rule"}`) gained `context`, `host` and `plan.steps` without one
-([plan 1075](../../work/plans/1075-eess-crossvalidates-own-rule-in-python.md)): three shapes of its request that no
+([plan 1075](../../work/plans/completed/1075-eess-crossvalidates-own-rule-in-python.md)): three shapes of its request that no
 host ever sent were answered before, their members read by nobody, and are refused now, each by name (`context: true`
 of a plan with no steps, `steps` with no context asked, and a `host` of no known language). No answer a host was given
 changed. The schema says "steps and context together" as far as it can (`eess-rule`'s two shapes); a plan of steps that

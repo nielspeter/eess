@@ -103,7 +103,7 @@ a rule under pytest), `diff`, and one handle for each run.
 `table_er_agree(entity=…)` and `scenario_citations_resolve(extract=…)` are built. Left, by that task's
 own sizing: about three days in three pull requests.
 
-**Split out (2026-12-28):** [plan 1075](./1075-eess-crossvalidates-own-rule-in-python.md) builds the three
+**Split out (2026-12-28), and built:** [plan 1075](./completed/1075-eess-crossvalidates-own-rule-in-python.md) built the three
 rows below, and says what was decided for them.
 
 | task   | what                                                                                                                                                                                                                                                                          | why it waited                       | needs first | proves                                                                                                                                                                                                                                                        |
@@ -231,7 +231,7 @@ for each branch that decides something; what Python does is decided by running P
 - [ ] B. Task 107's pull requests 3 and 4, and the second half of task 100.
 - [ ] C. Tasks 104, 109, 59, 106 and 110, after the owner's word on `node`.
 - [ ] D. Tasks 99, 45 and 102.
-- [ ] E. The rest of task 120, in its three pull requests: [plan 1075](./1075-eess-crossvalidates-own-rule-in-python.md).
+- [x] E. done-otherwise — the rest of task 120, built and closed 2026-12-28 by [plan 1075](./completed/1075-eess-crossvalidates-own-rule-in-python.md).
 - [ ] F. Task 74, in the form decided for it.
 - [ ] G. The rest of task 70: the places no Rust test reaches, by sabotage first.
 - [ ] H. The three checks of [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)'s rows 1, 2 and 6.

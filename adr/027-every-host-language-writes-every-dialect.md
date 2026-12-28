@@ -12,7 +12,7 @@
   gate reads only `**Extends:**`.
 - **Amended:** 2026-12-23 (clauses 4 and 6, each where it stands), and 2026-12-28 (clause 4: the
   kernel's `rule` of a correspondence, with
-  [plan 1075](../work/plans/1075-eess-crossvalidates-own-rule-in-python.md)). The second waits for the
+  [plan 1075](../work/plans/completed/1075-eess-crossvalidates-own-rule-in-python.md)). The second waits for the
   owner's word with that plan's branch.
 - **Context:** the owner's goal of 2026-12-12, "I want to be able to write pure Python for a Python
   project", widened the same day: "and i want the same for other languages we might add". The
@@ -126,7 +126,7 @@ runtime per host language. What only Node can answer is refused by name in every
      read plans by key, so equality across hosts is canonical JSON equality: key order and the
      spelling of a number aside.
    - One operation is excepted (amended 2026-12-28, with
-     [plan 1075](../work/plans/1075-eess-crossvalidates-own-rule-in-python.md)): the kernel's `rule`
+     [plan 1075](../work/plans/completed/1075-eess-crossvalidates-own-rule-in-python.md)): the kernel's `rule`
      of a `correspondence()`. TypeScript's plan of it is no chain: it is the facts its builder holds
      in its own fields (the reason, the id, the checks, a description asked back). A host that keeps
      a rule as the steps it was written with has no such fields, and sends the steps (`plan.steps`);
