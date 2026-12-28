@@ -114,6 +114,11 @@ wherever its project read the file: a warning from the release that ships it, an
 major a left-over waiver still waives a later violation, beside a warning that names it. Built by
 [plan 1094](../plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md).
 
+**Built for eess-py, 2026-12-28, in the plan's first pull request (handed over for review, not merged):** the
+reproduction above, run on a wheel of that tree, says the warning at line 1 of `lending/shelf.py` and exits 0
+(`0 failing · 1 warning`); with the violation written under the comment it is waived as before, and the warning is
+gone. The other dialects follow in the plan's second pull request.
+
 Not decided. It needs a place that sees every rule of the run (the run's summary, as the
 comment-suppression list already is), which no single rule's filters are. Whether a waiver of an id
 the run does not hold is a finding, a notice, or out of scope where rules are split across rule files

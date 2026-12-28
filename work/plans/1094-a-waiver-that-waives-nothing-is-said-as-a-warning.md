@@ -159,6 +159,10 @@ overruled.
    }
    ```
 
+   In pull request 1 the method has a default that answers `NamesNone(NotBuilt)`, so a source not yet built says so
+   without a stub of its own; pull request 2 deletes the default with the variant, and from then a source that does
+   not answer does not compile.
+
    `Named(vec![])` says "my project holds no file with a directive", and is a different value from each reason. No
    new argument at any call, and no second mechanism beside the one the family has.
 
@@ -391,6 +395,32 @@ eess-py take a `minor`; each package whose tests or pages change is named.
 
 ## Progress
 
-- [ ] Pull request 1 — tasks 1 to 4: the kernel's scan and finding, eess-py, the 19 case files decided
+- [ ] Pull request 1 — tasks 1 to 4: the kernel's scan and finding, and eess-py (handed over 2026-12-28 for review,
+      not merged; see the notes below)
 - [ ] Pull request 2 — tasks 5 to 9: eess-ts, eess-md, eess-gherkin, the reasons, this repository's gate
 - [ ] Pull request 3 — tasks 10 and 11: this repository's own waivers, the pages, the close
+
+## Notes
+
+**2026-12-28, pull request 1 as handed over** (branch `warn-a-waiver-that-waives-nothing`), each line as measured:
+
+- **Red first.** The 18 new tests of `packages/py/tests/test_waivers.py` were run on a wheel of the tree with the
+  engine unchanged: 18 failed. [Bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)'s reproduction had been run as written on the released eess-py 1.0.0
+  ([spike 1092](../spikes/1092-what-a-waiver-left-over-a-clean-line-excuses-and-what-saying-so-costs.md)): exit 0, nothing said. It was not run again on that unchanged wheel.
+- **Green.** On a wheel of the changed tree the same reproduction says the warning at line 1 of `lending/shelf.py` and exits
+  0 (`0 failing · 1 warning`); with the violation written under the comment it is waived as before and the warning
+  is gone. `test_waivers.py`: 36 passed.
+- **Recorded answers that moved: none found**, so nothing was decided. The tests of eight crates (the kernel,
+  eess-py, the seam, eess-ts, eess-md, eess-mermaid, eess-gherkin, eess-crossvalidate, their recorded cases among
+  them) passed on the tree merged with `eess-py-next`, in 44 minutes. After that run the kernel's filters were split
+  into parts and the placeholder answers replaced by the default of decision 1; the kernel's tests and eess-py's unit,
+  `rests`, rule-case, facts-case and `words` tests were run again and pass, and the other dialects' tests and eess-py's
+  laws were not run again.
+- **Tests that held the notice and hold the finding now:** two of `native/crates/eess-py-native/tests/rests.rs` and
+  one of `test_waivers.py`, each saying why.
+- **18 sabotage rows** (`stale waivers: …`), each run and red by the test that holds it.
+- **This repository's own Python rules** (`arch_rules.py`, 7 rules) say no waiver that waives nothing.
+- **Python suites on the wheel:** `packages/py` 812 passed and 2 failed, both `tests/test_package.py`'s reading of the
+  installed version, which a local preview wheel does not have; `packages/core/python` 238 passed.
+- **Not built here**, by decision 12: the Node host's receipt, `reportViolations`, `finishPreset`, and the deletion of
+  the notice with its 19 case files.
