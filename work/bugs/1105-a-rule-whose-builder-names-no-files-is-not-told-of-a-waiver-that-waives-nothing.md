@@ -11,7 +11,9 @@
   [plan 1094](../plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md), 2026-12-28
 - **Reported:** 2026-12-28
 - **Scope:** the kernel's terminal as a host calls it for a receipt its own code made: a rule written with the
-  kernel's builders by hand (`definePredicate`, `defineCondition`), and a dialect outside the family built on them.
+  kernel's builders by hand (`definePredicate`, `defineCondition`), a binding of eess-crossvalidate (its findings
+  name files of two dialects, and it ends in the kernel's own terminal with no project), and a dialect outside the
+  family built on them.
 
 ## Symptom
 

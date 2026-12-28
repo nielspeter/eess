@@ -179,9 +179,12 @@ overruled.
    away from what it is to waive, move it. Nothing else removes this warning. It is an error from eess-binding 2."
    It replaces the stderr notice wherever it is made: one message for one comment.
 5. **The finding is of this kind by where it is carried, and carries no flag** (here, for [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clauses 3 and 4).
-   `Filtered` hands the stale findings back beside `kept`; the terminal puts them on the receipt as the evidence's
-   `stale_waivers` (`staleWaivers` across the seam and on the Node receipt, a property beside `examined`), written by
-   the kernel's constructor of a receipt and carried by its merge, which joins the parts' lists and drops a comment
+   `Filtered` hands the stale findings back beside `kept`; the terminal puts them on the receipt as its own
+   `stale_waivers`, beside the evidence and not inside it (`staleWaivers` across the seam and on the Node receipt, a
+   property beside `examined`). **It does not ride the evidence's gate:** today a terminal drops the evidence
+   whenever a filter made a new array (`evidence.filter(|_| same)` in `execute_check` and `execute_warn_receipt`;
+   `same` is false with any `.excluding()`, a baseline or a diff), and `stale_waivers` is handed back and written
+   there all the same. It is written by the kernel's constructor of a receipt and carried by its merge, which joins the parts' lists and drops a comment
    said twice by one rule. That place is the mark: it crosses the seam as that key, in both directions, and nothing
    on the finding itself says "soften me". Before the major the finding has `severity: "warn"` and no
    `bypassFilters`, so `severity_for` is not changed and none of the sites that read the flag meets it. A finding
@@ -191,7 +194,9 @@ overruled.
 6. **Unsuppressable by construction** (here, for clause 3). The stale findings are made after the rule's exclusions
    and waivers have run, and are never handed to `.excluding()`, to the waivers, to the baseline's `filterNew` or to
    the diff's `filterToChanged`: `finish_run` adds them to what it writes after its filters, and `eess baseline`
-   writes no entry for one. Each of the four has a test.
+   writes no entry for one. Each of the four has a test, and each test has its filter present and removing a finding
+   (an `.excluding()` pattern that matches one, a baseline that holds one, a diff that leaves one out), and reads the
+   two places the property could be lost: the receipt at `.violations()` and what `.check()` writes, on both hosts.
 7. **Who writes it** ([ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 4). `.violations()` and `report: 'return'`: nobody; the receipt holds it.
    `.check()`, `.warn()`, `reportViolations` and `finishPreset`: the kernel's `write_warnings`, in the caller's
    format, with no throw for it. Under a command's run (`callerAggregates()`): the terminal records them on the
@@ -203,8 +208,10 @@ overruled.
 9. **A refused lookup of a source-named file adds nothing** ([ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 2). `read_scanned` makes a refusal
    finding of `Lookup::Finding` and of `Waivers::Refused` today, for a violating file; for a file only the source
    named, it makes none and reads no disk.
-10. **The error is held by a test** ([ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 4). In the kernel: it reads `packages/binding/package.json` and
-    fails when the major is past 1 while the terminal still carries the finding as a warning; its message names
+10. **The error is held by a test** ([ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 4). In the kernel, the comparison is a function of a version string (`stale_waiver_still_warns(version) -> Result`): `1.x` passes, `2.0.0` fails, and
+    a version that cannot be parsed fails; each of the three is a test, so the check is seen to go red before the day
+    it is needed. One more test hands it the version read from `packages/binding/package.json`, and a file it cannot
+    read or a version it cannot find there is a failure, not a pass. Its message names
     [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) and says the two-runs case is decided first. The version pull request of that major is red until both.
 11. **The recorded cases that change are decided answers** under [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) and
     [bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md), each written by running native in the pull request that changes the engine; a stock answer is
@@ -277,8 +284,11 @@ answers there.
   records, and is a Draft bug if none holds it.
 - **Task 8 — the decided answers of this pull request.** Only the cases where stock said nothing and native now
   carries the finding. The count is written into this plan.
-- **Task 9 — this repository's gate can fail on it.** `scripts/check-corpus.mjs` reads the property on every receipt
-  its `.violations()` calls hand back (about eighteen) and makes a non-empty one a finding of the gate, red. The
+- **Task 9 — this repository's gate can fail on it.** Every `.violations()` call of
+  `scripts/check-corpus.mjs` (about eighteen) goes through one helper that reads the property before anything copies
+  the array (an own property of an array is lost by a spread or a `.filter()`, which one call already does) and
+  makes a non-empty one a finding of the gate, red; a call that does not go through the helper is refused by a test
+  of the script's text, so the planted row below covers all of them. The
   non-vacuity row `corpus/exclusion-inert` asserts the gate's exit code where it read the notice, and one new row
   plants a waiver over nothing in a clean document and requires the gate to exit non-zero and name its line.
 
@@ -339,7 +349,8 @@ eess-py take a `minor`; each package whose tests or pages change is named.
 
 - `packages/py/tests/test_waivers.py`: task 1's list; a waiver with no reason over nothing in a clean file is the
   warning and not an error, and a violation then under it is today's error; under `--baseline` the finding is not
-  held back and `eess baseline` writes no entry for it; under `.excluding()` it is not removed; a waiver over the
+  held back and `eess baseline` writes no entry for it; under `.excluding()` it is not removed (each with its filter
+  removing a real finding, read at `.violations()` and at `.check()`); a waiver over the
   comment's own line does not waive it.
 - Kernel (`filters.rs`, `rows.rs`, `terminal.rs`, `collect_result.rs`, `cli.rs`): the scan reads the source's files
   once; a file not named is not parsed; `Named(vec![])` and each reason are told apart; a refused lookup of a
