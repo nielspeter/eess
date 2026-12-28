@@ -982,6 +982,38 @@ pub mod dialect {
             ))
         }
 
+        /// The hashes of a baseline's entries as its delta tells entries apart ([`Delta`]). eess-ts's
+        /// knows a finding once, however many entries hold its hash, so each hash is one, as
+        /// stock counts it. A baseline that knows a finding as many times as it holds it counts
+        /// each entry: the second of a hash is another than the first, so that one more finding of
+        /// a text the file already held is a `+1`, and one mended a `−1` (bug 1097).
+        pub(super) fn told_apart(self, hashes: Vec<String>) -> Vec<String> {
+            let mut seen: HashMap<String, usize> = HashMap::new();
+            let mut apart = Vec::with_capacity(hashes.len());
+            for hash in hashes {
+                let nth = seen.entry(hash.clone()).or_default();
+                *nth += 1;
+                match (self, *nth) {
+                    (_, 1) => apart.push(hash),
+                    (Self::Subject, _) => {}
+                    (Self::FileAndCount, nth) => apart.push(format!("{hash}#{nth}")),
+                }
+            }
+            apart
+        }
+
+        /// The hashes a prior file's entries hold, as [`Identity::told_apart`] tells them apart:
+        /// eess-ts's as a `Set` holds them ([`hash_set`]), and each entry's where they are counted.
+        fn prior<'a>(self, hashes: impl Iterator<Item = &'a JsString>) -> HashSet<String> {
+            match self {
+                Self::Subject => hash_set(hashes).into_iter().collect(),
+                Self::FileAndCount => {
+                    let each = hashes.map(JsString::to_string_lossy).collect();
+                    self.told_apart(each).into_iter().collect()
+                }
+            }
+        }
+
         /// A finding's file as the baseline's entry names it: eess-ts's as it always was
         /// ([`to_portable_path`]), and the one the identity holds where it holds one
         /// ([`from_root`]).
@@ -1752,15 +1784,13 @@ pub mod dialect {
             return Err(GenerateError::Outside(said));
         }
         let root = root.dir;
-        let mut written: Vec<String> = Vec::new();
+        let mut hashes: Vec<String> = Vec::new();
         let entries: Vec<Value> = violations
             .iter()
             .filter(|v| !v.bypass_filters)
             .map(|v| {
                 let hash = identity.hash(v, &root);
-                if !written.contains(&hash) {
-                    written.push(hash.clone());
-                }
+                hashes.push(hash.clone());
                 let file = identity.file(v, &root);
                 with_measurement(
                     json!({ "rule": v.rule, "file": file, "line": v.line, "hash": hash, "subject": identity.subject(v, &root) }),
@@ -1776,9 +1806,7 @@ pub mod dialect {
                 Ok(Some(parsed)) => Some(match read_entries(&parsed) {
                     None => (HashSet::new(), 0, None, true),
                     Some(entries) => (
-                        hash_set(entries.iter().filter_map(|e| entry_text(e, "hash")))
-                            .into_iter()
-                            .collect(),
+                        identity.prior(entries.iter().filter_map(|e| entry_text(e, "hash"))),
                         entries.len(),
                         Some(hash_version_of(&parsed)),
                         false,
@@ -1813,6 +1841,7 @@ pub mod dialect {
             })
         })?;
         let after = entries.len();
+        let written = identity.told_apart(hashes);
         Ok(match prior {
             None => Delta {
                 before: None,
@@ -2801,6 +2830,84 @@ mod tests {
         ] {
             assert_eq!(of_this_machine(path), machine, "{path}");
         }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Bug 1097: the delta of a baseline that counts its entries counts entries, as the numbers
+    /// around its arrow do. One more finding of a text the file already held is `+1` and is said
+    /// as a finding the file now accepts, where it was `+0`; two of three mended are `−2`, where
+    /// they were `−0`. eess-ts's baseline knows a finding once however many entries hold its hash,
+    /// and its delta counts each hash once, as stock's does.
+    #[test]
+    fn a_counted_baseline_s_delta_counts_entries() {
+        use dialect::{Identity, format_baseline_delta, generate_baseline_as};
+        let dir =
+            std::env::temp_dir().join(format!("eess-kernel-baseline-1097-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join(".git")).unwrap();
+        let cwd = std::fs::canonicalize(&dir).unwrap().display().to_string();
+        let comment = |file: &str, line: u32| Violation {
+            rule: "comments should have a reason".to_string(),
+            element: "# type: ignore".to_string(),
+            file: format!("{cwd}/{file}"),
+            line,
+            message: "`# type: ignore` gives no reason".to_string(),
+            ..Violation::default()
+        };
+        let session = Session::new(cwd.as_str());
+        let of = |identity: Identity, m: u32, n: u32| {
+            let found: Vec<Violation> = (1..=m)
+                .map(|line| comment("app/m.py", line))
+                .chain((1..=n).map(|line| comment("app/n.py", line)))
+                .collect();
+            let delta = generate_baseline_as(&session, &found, "b.json", None, identity).unwrap();
+            format_baseline_delta(&delta)
+        };
+        let counted = |m, n| of(Identity::FileAndCount, m, n);
+        assert_eq!(
+            counted(3, 1),
+            "Baseline created: 4 entries accepted (no previous baseline)."
+        );
+        // Two of one file's three mended: two entries fewer, where it said `(+0, −0)`.
+        assert_eq!(counted(1, 1), "Baseline updated: 4 → 2 entries (+0, −2).");
+        assert_eq!(counted(0, 1), "Baseline updated: 2 → 1 entry (+0, −1).");
+        // One more of a text the file holds: a finding it now accepts, where it said `(+0, −0)`.
+        assert_eq!(
+            counted(0, 2),
+            "Baseline updated: 1 → 2 entries (+1, −0). The +1 are findings this file now accepts that it did not before."
+        );
+        // One mended in a file and one added in another: both said.
+        assert_eq!(
+            counted(1, 1),
+            "Baseline updated: 2 → 2 entries (+1, −1). The +1 are findings this file now accepts that it did not before."
+        );
+        assert_eq!(counted(1, 1), "Baseline updated: 2 → 2 entries (+0, −0).");
+        // Every entry gone and every one new: no entry survived.
+        std::fs::write(
+            dir.join("b.json"),
+            r#"{"hashVersion": 5, "identity": "file-and-count", "violations": [{"hash": "aa"}, {"hash": "aa"}]}"#,
+        )
+        .unwrap();
+        assert!(
+            counted(1, 1)
+                .starts_with("Baseline updated: 2 → 2 entries (+2, −2). No entry survived")
+        );
+        // eess-ts's own: two findings of one hash are one identity, known once, and counted once.
+        std::fs::remove_file(dir.join("b.json")).unwrap();
+        let theirs = |m, n| of(Identity::Subject, m, n);
+        assert_eq!(
+            theirs(3, 1),
+            "Baseline created: 4 entries accepted (no previous baseline)."
+        );
+        assert_eq!(theirs(1, 2), "Baseline updated: 4 → 3 entries (+0, −0).");
+        assert_eq!(
+            Identity::Subject.told_apart(vec!["a".into(), "b".into(), "a".into()]),
+            ["a", "b"]
+        );
+        assert_eq!(
+            Identity::FileAndCount.told_apart(vec!["a".into(), "b".into(), "a".into(), "a".into()]),
+            ["a", "b", "a#2", "a#3"]
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 

@@ -123,7 +123,7 @@ def test_a_moved_line_is_known_and_a_moved_file_is_new_until_the_baseline_is_wri
     code, said = check(app, "--baseline", "base.json")
     assert code == 1 and "app/renamed.py" in said and "3 violations · 1 held back by the baseline" in said, said
     code, said = written(app)
-    assert code == 0 and "Baseline updated: 4 → 4 entries (+2, −2)" in said, said
+    assert code == 0 and "Baseline updated: 4 → 4 entries (+3, −3)" in said, said
     assert check(app, "--baseline", "base.json")[0] == 0
 
 
@@ -142,6 +142,29 @@ def test_a_baseline_goes_with_the_project_to_another_folder(app: pathlib.Path, t
     shutil.copytree(app, elsewhere)
     code, said = check(elsewhere, "--baseline", "base.json")
     assert code == 0 and "3 held back by the baseline" in said, said
+
+
+def test_the_delta_of_a_baseline_written_again_counts_entries_as_its_arrow_does(tmp_path: pathlib.Path) -> None:
+    """Bug 1097: `(+, −)` counted each text of a file once, however many entries held it, beside an arrow that counts entries.
+    One more finding of a text the file already held was written into the baseline as `(+0, −0)`, with no word that the file
+    now accepts it; two of three mended were `−0`. The pair counts entries."""
+    here = project(tmp_path, {"app/m.py": BARE + BARE + BARE, "app/n.py": BARE})
+    code, said = written(here)
+    assert code == 0 and "Baseline created: 4 entries accepted" in said, said
+    # Two of one file's three mended, then the last.
+    (here / "app" / "m.py").write_text("x = 1\nx = 1\n" + BARE, encoding="utf-8")
+    assert "Baseline updated: 4 → 2 entries (+0, −2).\n" in written(here)[1]
+    (here / "app" / "m.py").write_text("x = 1\n", encoding="utf-8")
+    assert "Baseline updated: 2 → 1 entry (+0, −1).\n" in written(here)[1]
+    # One more of the text the file holds: the run fails on it, and a baseline written over it says that it took it in.
+    (here / "app" / "n.py").write_text(BARE + BARE, encoding="utf-8")
+    code, said = check(here, "--baseline", "base.json")
+    assert code == 1 and "accepted 1 of" in said and "finds 2" in said, said
+    code, said = written(here)
+    assert code == 0, said
+    assert "Baseline updated: 1 → 2 entries (+1, −0). The +1 are findings this file now accepts that it did not before." in said, said
+    # Nothing changed: nothing counted.
+    assert "Baseline updated: 2 → 2 entries (+0, −0).\n" in written(here)[1]
 
 
 THREE = '''from eess_py import calls, modules, modules_named, project, references

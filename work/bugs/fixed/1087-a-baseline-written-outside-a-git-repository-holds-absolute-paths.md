@@ -85,8 +85,8 @@ The environment is made beside the folder and not in it, so that the copy holds 
 The pointers are to the code as fixed; the sentences say what it did before.
 
 A baseline's paths and hashes are written from an identity root, and the root is looked for upward from the folder
-the baseline file lies in (`generate_baseline_as`, `native/crates/eess-kernel-native/src/baseline.rs:1735`; the root at
-`native/crates/eess-kernel-native/src/baseline.rs:1749`). The walk (`discover`, `native/crates/eess-kernel-native/src/baseline.rs:62`) stops at the first
+the baseline file lies in (`generate_baseline_as`, `native/crates/eess-kernel-native/src/baseline.rs:1767`; the root at
+`native/crates/eess-kernel-native/src/baseline.rs:1781`). The walk (`discover`, `native/crates/eess-kernel-native/src/baseline.rs:62`) stops at the first
 folder with a `.git`, one of five workspace markers of Node's package managers (`WORKSPACE_MARKERS`,
 `native/crates/eess-kernel-native/src/baseline.rs:24`) or a `package.json` that declares workspaces, and else answers the nearest
 `package.json`'s folder. Where it found none of them it answered the folder it started in
