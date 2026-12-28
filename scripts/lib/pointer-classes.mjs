@@ -25,6 +25,7 @@ export const POINTER_CLASSES = [
   ['broken', 'broken code pointer', 'no such file'],
   ['stale', 'stale code pointer', 'line past end'],
   ['ambiguous', 'ambiguous code pointer', 'matches several files'],
+  ['idle waiver', 'This waiver waives nothing', 'waives nothing: remove the comment'],
 ]
 
 /**

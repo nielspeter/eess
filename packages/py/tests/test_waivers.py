@@ -72,7 +72,8 @@ def test_a_waiver_beside_code_waives_the_next_line_as_a_slash_comment_does(app: 
         import os
         import sys  # eess-exclude {ID}: this one waives nothing on line 3
     """)
-    assert lines_found(no_stdlib()) == [3]
+    # The import on line 3 stands, and the comment beside it is a finding of its own: it waives nothing (ADR-028).
+    assert [(f.line, STALE in f.message) for f in no_stdlib().violations()] == [(3, False), (3, True)]
 
 
 @pytest.mark.parametrize("holder", [

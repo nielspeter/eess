@@ -106,7 +106,7 @@ describe('eess-ts check: a reasonless waiver that waives nothing is said to waiv
   })
 })
 
-describe('eess-ts check and baseline: two rules of one id (ADR-028)', () => {
+describe('eess-ts check, check --fix and baseline: two rules of one id (ADR-028)', () => {
   it('a waiver that one of them uses is in use for the run', () => {
     // The first rule finds nothing: alone, it would say of the second's waiver that it waives nothing.
     const dir = app(
@@ -116,12 +116,15 @@ describe('eess-ts check and baseline: two rules of one id (ADR-028)', () => {
     const r = check(dir)
     expect(r.out).not.toMatch(/waives nothing/)
     expect(r.status).toBe(0)
-    const b = spawnSync(process.execPath, [BIN, 'baseline', 'arch.rules.ts'], {
-      cwd: dir,
-      encoding: 'utf8',
-    })
-    expect(`${b.stdout}${b.stderr}`).not.toMatch(/could NOT be baselined/)
-    expect(b.status).toBe(0)
+    // The two other commands that end a run: nothing of the comment is left to mend by hand.
+    for (const [command, refused] of [
+      [['baseline', 'arch.rules.ts'], /could NOT be baselined/],
+      [['check', 'arch.rules.ts', '--fix'], /no automatic fix remain/],
+    ] as const) {
+      const ended = spawnSync(process.execPath, [BIN, ...command], { cwd: dir, encoding: 'utf8' })
+      expect(`${ended.stdout}${ended.stderr}`).not.toMatch(refused)
+      expect(ended.status, command.join(' ')).toBe(0)
+    }
   })
 })
 

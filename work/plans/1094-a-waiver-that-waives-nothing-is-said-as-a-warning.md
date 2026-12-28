@@ -184,6 +184,9 @@ Its one open design is written below before it is built, and read first.
 
 - eess-md's and eess-gherkin's files reach the seam's terminal on both hosts; a text corpus too; the budget measured.
 - Their decided answers.
+- The non-vacuity rows that plant a waiver of a rule which takes none (`gateRecordMentionWaiver` in
+  `scripts/check-nonvacuity.mjs`, three forms) hold it in a file with no finding of that rule, and list the gate's
+  findings exactly: they gain this one when eess-md names its files.
 - Every gate of this repository run once and read, now that its two waivers that waived nothing are gone (pull request
   1): a finding of this kind that is left is a third stale waiver or a false one, and a false one is a Draft bug with
   its case (the two-runs case of [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) is measured here).
