@@ -104,12 +104,37 @@ describe('the other functions of a correspondence (bugs 1076 and 1077)', () => {
       .violations()
   }
 
-  it('a match is read by its truth, as stock reads it: nothing here is refused', () => {
+  it('a match that is an answer is read by its truth, as stock reads it', () => {
     for (const truthy of [true, 'yes', 1, {}]) expect(matched(truthy)).toHaveLength(1)
-    for (const falsy of [false, '', 0, null, undefined]) {
+    for (const falsy of [false, '', 0, Number.NaN]) {
       const none = matched(falsy)
       expect([none.length, none.examined]).toEqual([0, 0])
     }
+  })
+
+  it.each([
+    ['undefined, as a function does that ends without a return', undefined],
+    ['null', null],
+  ])('a match that is no answer (%s) is refused, and is never no match', (_, nothing) => {
+    // Read as "no match", a rule of relations alone compared nothing and passed, declared empty: a
+    // pass made from no evidence. A falsy value is an answer; nothing is none. Stock read both alike.
+    const message = refusal(() => matched(nothing))
+    expect(message).toContain('(value-not-data): a match that is neither true nor false: null.')
+    expect(message).toContain('`matchBy` answers true or false of each pair')
+  })
+
+  it('one pair left unanswered among answered ones refuses the rule', () => {
+    const matchBy = (left: string, right: string): boolean => {
+      const answers = new Map<string, boolean>([['a-a', true]])
+      return answering<boolean>(answers.get(`${left}-${right}`))()
+    }
+    const message = refusal(() =>
+      correspondence({ left: side('L', ['a', 'b']), right: side('R'), matchBy })
+        .should()
+        .beComplete()
+        .violations(),
+    )
+    expect(message).toContain('(value-not-data): a match that is neither true nor false: null.')
   })
 
   it('a key that is no text is refused by a reason that says what is wrong', () => {

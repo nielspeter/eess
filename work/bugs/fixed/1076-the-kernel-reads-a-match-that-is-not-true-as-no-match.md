@@ -7,12 +7,13 @@
   neither `true` nor `false`, by name. Before that: Draft, measured through the seam
   (`eess_binding.Engine.judge_with`, a library built of
   [plan 1075](../../plans/completed/1075-eess-crossvalidates-own-rule-in-python.md)'s branch), 2026-12-28.
-- **Severity:** Medium. **A pass through the seam where no host guards it**, measured below: under
+- **Severity:** High. **A pass, and one a shipping host reached** (corrected in review, 2026-12-28): under
   `preserveRelations()` alone, a `match` answered with anything but `true` leaves no pair, nothing is compared,
-  and the rule is green with `declaredEmpty`. No host that ships shows it to an author today: TypeScript's
-  reads the function's answer by its truth before it answers the kernel, and Python's refuses an answer that is
-  no `bool` by name. It is the kernel's own protocol that is lenient, so the next caller of the seam inherits
-  it, and so does either host the day its guard is changed.
+  and the rule is green with `declaredEmpty`. Through TypeScript a `matchBy` that answers nothing, `undefined` as
+  a function does that ends without a `return`, or `null`, was read by its truth as "no match" and reached
+  exactly that; stock eess 8595143 reads it so too. Every other answer TypeScript reads by its truth and sends as
+  a boolean, and Python's host refuses an answer that is no `bool` by name. At the seam the kernel's own protocol
+  was lenient for every value, so the next caller inherited it.
 - **Origin:** the build and the review of [plan 1075](../../plans/completed/1075-eess-crossvalidates-own-rule-in-python.md), piece 2, where the
   Python host's checks were taken out one at a time to see what the kernel alone makes of an answer.
 - **Reported:** 2026-12-28 · **Fixed:** 2026-12-28
@@ -70,9 +71,23 @@ value-not-data: a match that is neither true nor false: the text "yes". In a cor
 | `"yes"`, `""`, `1`, `0`, `null` | no match, in silence | refused, `value-not-data` |
 | a list, an object               | no match, in silence | refused                   |
 
-TypeScript's host is as it was: it reads its caller's `matchBy` by its truth, as stock does, and sends booleans, so
-`matchBy: () => 'yes'` still matches (pinned by `packages/core/tests/correspondence-answer-of-another-kind.test.ts`).
-Python's host refuses first, by the function's name. No recorded case moves, and no decided answer is written.
+**Through TypeScript, decided in review (2026-12-28): a `matchBy` that answers nothing is refused, and nothing else
+of it changes.**
+
+| `matchBy` answers, in TypeScript | stock 8595143              | now                                       |
+| -------------------------------- | -------------------------- | ----------------------------------------- |
+| `true`, `'yes'`, `1`, an object  | a match, by its truth      | the same                                  |
+| `false`, `''`, `0`, `NaN`        | no match, by its truth     | the same                                  |
+| `undefined`, `null`              | **no match**, by its truth | **refused**, `value-not-data`, on purpose |
+
+Why this line and no wider: a function that answers nothing has not answered, and reading that as "no" makes a pass
+of no evidence ([ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md)); a falsy value is an answer, and
+stock's reading of it is kept. This one row differs from stock on purpose, and can turn a rule that stock passed
+into a refusal: one whose `matchBy` falls off its end for the pairs that do not match. No recorded case holds a
+`matchBy` that answers nothing, so no recorded answer moves and no `decided.json` is written: this table is the
+decision, and the owner may overrule it. The host keeps what the function answered beside its reading and sends
+`null` for no answer (`packages/core/src/native-seam.ts`, `correspondenceJudging`), which the kernel refuses as it
+refuses any match that is no boolean. Python's host refuses first, by the function's name.
 
 ## Verification
 
@@ -82,6 +97,10 @@ Python's host refuses first, by the function's name. No recorded case moves, and
 - [x] Through the seam: `a_kernel_rule_refuses_an_answer_of_another_kind_at_the_seam`
       (`native/crates/eess-seam/tests/seam/kernel.rs`), each line held to the schema.
 - [x] The reading broken in place once (`*v == Value::Bool(true)` again): red.
+- [x] Through TypeScript's door, red first: `undefined`, `null`, and one pair left unanswered among answered ones
+      are refused (`packages/core/tests/correspondence-answer-of-another-kind.test.ts`; the three were green as
+      "no match" before, and are red again with the host's line taken out); `'yes'`, `1`, `{}`, `false`, `''`, `0`
+      and `NaN` are read by their truth, as before.
 - [x] The kernel's recorded cases and TypeScript's suites do not move.
 - [ ] dropped-on-purpose — the same under `beComplete()`: one reader serves both checks (`match_sides` is asked
       before either), so a second test would pin nothing the first does not.

@@ -2209,11 +2209,18 @@ function correspondenceJudging(
           // A `matchBy` that is no function is called as nothing, as before; a function's answer is
           // read by its truthiness in the kernel's text (`matchedRead`, finding 5976).
           if (!isPairFunction(matchBy)) return { values: pairs.map(() => false) }
-          const matched = matchedRead(matchBy)
+          // What it answered of the pair, kept beside the reading: a function that answers nothing
+          // (`undefined`, as one that ends without a `return`; `null`) has not answered, and read as
+          // "no match" it left a rule of relations alone green with nothing compared (bug 1076). It
+          // is sent as `null`, which the kernel refuses by name; a falsy value is an answer.
+          let answered: unknown
+          const matched = matchedRead((l: never, r: never): unknown => (answered = matchBy(l, r)))
           return {
-            values: pairs.map(([l, r]) =>
-              matched(o.left.elements[l ?? -1], o.right.elements[r ?? -1]),
-            ),
+            values: pairs.map(([l, r]) => {
+              answered = false
+              const is = matched(o.left.elements[l ?? -1], o.right.elements[r ?? -1])
+              return answered === undefined || answered === null ? null : is
+            }),
           }
         }
         case 'suggest': {

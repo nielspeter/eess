@@ -25,6 +25,11 @@ as one relation; a `Set` is not read as its members; a list that holds anything 
 What an honest answer means has not changed: `[]` is still an element related to nothing, and a `matchBy` is
 still read by its truth, so one that answers `'yes'` or `0` matches or does not as before.
 
+One more answer is refused, and here eess differs on purpose from the engine before 1.0, which read it as "no
+match": a `matchBy` that answers nothing, `undefined` or `null`. A function that ends without a `return` for the pairs that do not match
+has not said "no match"; read so, a rule whose only check is `preserveRelations()` compared nothing and was green.
+Write `return false`.
+
 A `keyBy` that answers no text was refused already, under a reason that named the wrong thing
 (`rule-kind-not-ported`); it is `value-not-data` now, with what a key is. In the engine, a host that answers
 the kernel's question whether a pair matches with anything but `true` or `false` is refused the same way,

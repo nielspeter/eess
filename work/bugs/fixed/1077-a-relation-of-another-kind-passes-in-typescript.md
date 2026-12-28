@@ -91,8 +91,9 @@ stock eess 8595143 and through this fix:
 | a `Set` of texts                  | **iterated, and compared**                   | one relation that is no text: a finding | **refused**, on purpose     |
 | a list that holds no text (`[5]`) | compared as it is written (`relates to "5"`) | never equal to a text                   | refused                     |
 
-`matchBy`, in TypeScript: read by its truth, as stock reads it, so `'yes'` and `1` match and `null`, `0` and `''` do
-not. Nothing of it changed. At the seam, where the host answers the kernel's `match`: `true` and `false` mean what
+`matchBy`, in TypeScript: read by its truth, as stock reads it, so `'yes'` and `1` match and `0` and `''` do not;
+one that answers nothing (`undefined`, `null`) is refused, which
+[bug 1076](./1076-the-kernel-reads-a-match-that-is-not-true-as-no-match.md) decides and says why. At the seam, where the host answers the kernel's `match`: `true` and `false` mean what
 they meant, and `"yes"`, `1`, `null`, a list or an object is refused.
 
 Three rows differ from stock on purpose, as [bug 1040](./1040-an-answer-of-another-kind-passes-a-document-or-a-line-over.md)
@@ -109,6 +110,10 @@ recorded answer moves and no `decided.json` is written: this table is the decisi
   refused. It moves no verdict: the finding is made and names its element and file. Refusing it would turn a rule
   that is green and right, whose matched elements' lines nobody reads, into a failure; that is a change of another
   kind than this one, and a host's own check may make it (Python's does, by the function's name).
+- **A refusal's reason in Python** is read off its opening as TypeScript's host reads it
+  (`packages/core/python/src/eess/_engine.py`, `judged`): `value-not-data` where the kernel says so, and no longer
+  `rule-kind-not-ported` for every refusal. Reached only under the host's own check, which is how its test asks it
+  (`packages/core/python/tests/test_verdicts.py`).
 - **Python's host** keeps its own check before the kernel's (`packages/core/python/src/eess/_kernel.py`): it names the
   function by its place and by where it is written. It is no longer the only one.
 
