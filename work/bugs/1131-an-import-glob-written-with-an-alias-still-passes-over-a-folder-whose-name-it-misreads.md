@@ -26,7 +26,7 @@ Reproduction shows it, with these globs in place of its list.
 ## Root cause
 
 An import's target is matched by the specifier as it is written too, unless that is a path
-(`Context::target`, `native/crates/eess-ts-native/src/eval.rs:1949`): that is why the escaped alias finds the import.
+(`Context::target`, `native/crates/eess-ts-native/src/eval.rs:1952`): that is why the escaped alias finds the import.
 [Bug 1118](./fixed/1118-a-conditions-glob-with-an-unescaped-parenthesis-passes-over-the-import-it-forbids.md)'s check (`Ground::misread`, `native/crates/eess-ts-native/src/vacuity.rs`) asks what exists of the project's
 files and of the disk, and no file is called `@/app/(staff)/layout`.
 
