@@ -329,6 +329,10 @@ Apart from what the records above already decide:
 1. **Is a rule across the boundary wanted as something eess offers**, or is the document in the middle, shown as an
    example, the answer? The evidence fits the second for 38 of 69 statements and asks for the first only where no
    document can stand between.
+   **Decided for an API by the owner, 2026-12-28:** the API contract is the answer, a file such as `openapi.json`
+   that the backend already writes and that both sides can be held to. In the owner's words: "for api this is enough".
+   A rule with two engines is not offered for an API. The rest of this item stays open: the names that stand in no
+   contract file, such as environment variables, headers and roles. So do items 2 to 5.
 2. **Which host writes the rule with two engines first.** TypeScript is nearer (12 to 14 tasks that
    [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) owes anyway); Python is the host both adopters
    write their eess-py rules in.
