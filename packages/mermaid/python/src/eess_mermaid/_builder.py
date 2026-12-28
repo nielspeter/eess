@@ -3,12 +3,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Self
 
-from eess import Condition, Pattern, Predicate, Rule
+from eess import Condition, Pattern, Predicate, Rule, SelectionDict, ElementInfo
 from eess.internal import Chain
-from eess.internal import Made as _Made, TEXT as _TEXT, Takes as _Takes
+from eess.internal import Made as _Made, Shape as _Shape, TEXT as _TEXT, Takes as _Takes
 
 from eess_mermaid._runtime import Diagram
 from eess_mermaid._runtime import HOOK as _HOOK
@@ -47,6 +48,12 @@ class DiagramClass:
             member_names=tuple(sent["memberNames"]),
             method_names=tuple(sent["methodNames"]),
         )
+
+
+_Options0 = _Shape({
+    "label": ("label", _TEXT),
+    "identify": ("identify", _Takes(called=True)),
+}, needs=["label", "identify"])
 
 
 class ClassesFilters(Chain):
@@ -103,6 +110,12 @@ class ClassesFilters(Chain):
     def should(self) -> ClassesConditions:
         """Begins the conditions: what must hold of each element judged."""
         return self._to(ClassesConditions, "should")
+
+    def select(self, *, label: str, identify: Callable[[DiagramClass], ElementInfo]) -> SelectionDict[DiagramClass]:
+        """The elements the filters admit, as one side of a `correspondence()`: read as this is called, each a record of what its file writes. It judges nothing, and what a filter cannot judge of an element refuses it by name, for an element left out in silence would be a side that is short.
+        - `label`: What a finding calls one of them: `"ADR row"`.
+        - `identify`: How a finding names an element, and what it corresponds by where the correspondence has no `key_by`: a function of yours, handed each record and answering a dict of its `"name"` and, where it has them, its `"file"` and `"line"`."""
+        return self._selected(*_Options0.given(label=label, identify=identify))
 
 
 class Classes(ClassesFilters):

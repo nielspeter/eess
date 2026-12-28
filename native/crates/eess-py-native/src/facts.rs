@@ -28,7 +28,7 @@ use ruff_text_size::{Ranged, TextRange, TextSize};
 use serde::Serialize;
 
 /// `import a.b as c`, or `from .x import y as z`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ImportKind {
     Import,
@@ -36,7 +36,7 @@ pub enum ImportKind {
 }
 
 /// Where an import sits; each flag on its own.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize)]
 pub struct ImportContext {
     /// In the body of an `if` or `elif` whose test is `TYPE_CHECKING` or `<anything>.TYPE_CHECKING`
     /// (not of its `else`).
@@ -49,7 +49,7 @@ pub struct ImportContext {
 }
 
 /// One name an import statement binds: `import a, b` is two.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize)]
 pub struct Import {
     /// The line of the name, as CPython's `alias.lineno`: an import over several lines gives each
     /// name its own.
@@ -436,6 +436,10 @@ pub struct Facts {
     pub comments: Vec<Comment>,
     /// The module's scope, and the scopes in it (task 17).
     pub scopes: crate::scopes::Scope,
+    /// The module's own statements, as the reading of what it binds on its ways reads them ([`crate::body`], bug 0896): no
+    /// recorded fact, and kept so that no name asked of the module parses its text again.
+    #[serde(skip)]
+    pub(crate) body: crate::body::Body,
 }
 
 /// The facts of `source`, parsed as `parsed` without errors, as `version` reads it
@@ -466,6 +470,7 @@ pub(crate) fn read(
             held: Vec::new(),
             comments: Vec::new(),
             scopes,
+            body: Vec::new().into(),
         },
         type_checking: 0,
         try_import_error: 0,
@@ -478,6 +483,7 @@ pub(crate) fn read(
         call_at: BTreeMap::new(),
     };
     collector.visit_body(&parsed.syntax().body);
+    collector.facts.body = crate::body::of(&parsed.syntax().body, &collector.index);
     collector.read_comments();
     // Calls in source order: the walk meets a comprehension's clauses before its element. Two
     // calls that start at one place (`f()()`) stay as the walk met them, the one around first.
@@ -547,7 +553,29 @@ pub(crate) fn read(
         .facts
         .handlers
         .sort_by_key(|handler| (handler.line, handler.col));
-    collector.facts
+    collector.facts.shrunk()
+}
+
+impl Facts {
+    /// These facts, with what their lists were given beyond what they hold given back: a list grows by doubling as it is read, and the facts of
+    /// a text are held for as long as its read is.
+    fn shrunk(mut self) -> Self {
+        self.imports.shrink_to_fit();
+        self.defs.shrink_to_fit();
+        self.type_aliases.shrink_to_fit();
+        self.variables.shrink_to_fit();
+        self.calls.shrink_to_fit();
+        self.references.shrink_to_fit();
+        self.handlers.shrink_to_fit();
+        self.all.shrink_to_fit();
+        self.lazy_modules.shrink_to_fit();
+        self.aliases.shrink_to_fit();
+        self.held.shrink_to_fit();
+        self.imported.shrink_to_fit();
+        // `values` is collected whole, so it holds nothing spare.
+        self.comments.shrink_to_fit();
+        self
+    }
 }
 
 /// Says of each variable whether its scope annotates its name, and whether it is the first there of its name.
@@ -1846,6 +1874,63 @@ mod tests {
 
     fn read(source: &str) -> Facts {
         facts(source, PyVersion::Py314).unwrap()
+    }
+
+    /// The facts of a text hold no more than their records: a list that grew by doubling as the text was read gives back
+    /// what it was given beyond them, for the facts are held as long as their read is (plan 1070). Each of the fourteen
+    /// lists holds records here, so one that is not shrunk is told.
+    #[test]
+    fn the_lists_of_a_texts_facts_hold_no_more_than_their_records() {
+        let lines = |at: usize| {
+            format!(
+                "import m{at}\nx{at}: int = f{at}(m{at}.a)  # type: ignore\ndef d{at}(): pass\ntype T{at} = int\n\
+                 try:\n    pass\nexcept E{at}:\n    pass\n__all__ += ['x{at}']\n__lazy_modules__ += ['m{at}']\n\
+                 g{at} = m{at}.a\nimport importlib\nk{at} = importlib.import_module('m{at}')\nv{at} = 1 + {at}\n"
+            )
+        };
+        let source: String = (0..37).map(lines).collect();
+        let facts = read(&source);
+        let spare = |name: &str, held: usize, given: usize| {
+            assert!(held >= 37, "{name} holds {held} records");
+            (name.to_owned(), given - held)
+        };
+        let lists = [
+            spare("imports", facts.imports.len(), facts.imports.capacity()),
+            spare("defs", facts.defs.len(), facts.defs.capacity()),
+            spare(
+                "type_aliases",
+                facts.type_aliases.len(),
+                facts.type_aliases.capacity(),
+            ),
+            spare(
+                "variables",
+                facts.variables.len(),
+                facts.variables.capacity(),
+            ),
+            spare("calls", facts.calls.len(), facts.calls.capacity()),
+            spare(
+                "references",
+                facts.references.len(),
+                facts.references.capacity(),
+            ),
+            spare("handlers", facts.handlers.len(), facts.handlers.capacity()),
+            spare("all", facts.all.len(), facts.all.capacity()),
+            spare(
+                "lazy_modules",
+                facts.lazy_modules.len(),
+                facts.lazy_modules.capacity(),
+            ),
+            spare("aliases", facts.aliases.len(), facts.aliases.capacity()),
+            spare("held", facts.held.len(), facts.held.capacity()),
+            spare("imported", facts.imported.len(), facts.imported.capacity()),
+            spare("values", facts.values.len(), facts.values.capacity()),
+            spare("comments", facts.comments.len(), facts.comments.capacity()),
+        ];
+        let spared: Vec<_> = lists.iter().filter(|(_, spare)| *spare > 0).collect();
+        assert!(
+            spared.is_empty(),
+            "lists given more than they hold: {spared:?}"
+        );
     }
 
     #[test]

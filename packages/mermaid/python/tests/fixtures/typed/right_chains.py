@@ -58,3 +58,14 @@ assert_type(define_condition("be few", few), Condition[DiagramClass])
 assert_type(classes(d).that().satisfy(define_predicate("are services", service)).should().satisfy(define_condition("be services", each(service, "is none"))), ClassesRule)
 RULES: list[Rule] = [stored, classes(d).should().satisfy(define_condition("be few", few))]
 assert_type(rules_of(RULES), list[Rule])
+
+# A side of a `correspondence()`: what the filters admit, each the dialect's own record (plan 1075).
+from eess_mermaid import ElementInfo, SelectionDict  # noqa: E402
+
+
+def as_a_side(one: DiagramClass) -> ElementInfo:
+    return {"name": one.name}
+
+
+assert_type(classes(d).select(label="element", identify=as_a_side), SelectionDict[DiagramClass])
+assert_type(classes(d).that().select(label="element", identify=lambda one: {"name": one.name, "file": "a", "line": 1}), SelectionDict[DiagramClass])

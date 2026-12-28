@@ -33,6 +33,10 @@ Subject = str | Callable[[], str]
 #: one would each count their own.
 _REPORTER = eess_binding.Engine()
 
+#: The reasons an engine's refusal may open with, where it says why in one text: what a function of the author's answered that is of
+#: another kind than its place takes, and a source file that cannot be read.
+_NAMED = ("value-not-data", "source-file-not-read")
+
 #: The texts registered (`register_source_text`), by their root.
 _TEXTS: dict[str, dict[str, str]] = {}
 
@@ -59,8 +63,12 @@ def judged(ask: Door, request: Mapping[str, Any], subject: Subject) -> dict[str,
     __tracebackhide__ = True
     said = asked(ask, request, subject)
     if said.get("judged") is not True:
-        detail = said.get("reason", said.get("threw", "the engine judged nothing"))
-        raise Refused(_named(subject), "rule-kind-not-ported", str(detail))
+        detail = str(said.get("reason", said.get("threw", "the engine judged nothing")))
+        # An answer that says why in one text opens with its reason where it has one of its own, as TypeScript's host reads it.
+        named = next((reason for reason in _NAMED if detail.startswith(f"{reason}: ")), None)
+        if named is not None:
+            raise Refused(_named(subject), named, detail[len(named) + 2:])
+        raise Refused(_named(subject), "rule-kind-not-ported", detail)
     if said.get("refused") is not None:
         raise ArchConfigError(str(said["refused"]), reason="rule-misconfigured", subject=_named(subject))
     return said
