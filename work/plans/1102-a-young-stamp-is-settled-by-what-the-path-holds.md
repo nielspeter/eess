@@ -2,13 +2,15 @@
 
 ## Status
 
-- **State:** Draft — a design for review, by the decision of 2026-12-28 on
+- **State:** Draft — a design, reviewed 2026-12-28 with pull request #501: it can go to Ready under seven conditions, which
+  are written into it below as its own ("Conditions of the review"). It is not built now. Its first task, and the
+  condition of Ready, is an ADR for its trust decisions, which is the owner's to read. By the decision of 2026-12-28 on
   [spike 1074](../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md)'s options: its option C
-  is the cure for the time and is reviewed before anything is built. Nothing here is built.
+  is the cure for the time.
 - **Priority:** Medium — a cost, never a verdict. Every run made within two seconds of a change pays it, which is the
   run a coding agent makes after each edit and the one CI makes after a checkout.
-- **Effort:** Medium — about a day and a half in two pull requests: the kernel's half (a day), then what a host stamps
-  for itself (half a day), which may be left.
+- **Effort:** Medium — the ADR first, then about a day for the kernel's half in one pull request. What a host stamps
+  for itself is left.
 - **Created:** 2026-12-28
 - **Context:** [bug 1085](../bugs/1085-a-file-changed-just-before-the-run-makes-two-rules-cost-twice-in-time-and-memory.md),
   whose peak is fixed and whose time stays open for this.
@@ -33,27 +35,59 @@ Git's own answer to such an entry is not to distrust the whole index: it compare
 ## Decisions
 
 - **A young stamp is settled by content, and only by content.** Where every stamp of a read equals the disk's and some
-  are young, `holds()` asks the disk again for what each young path held (a file's bytes, a folder's entries, a link's
-  target) and compares it with what the read recorded. Equal: the read holds. No stamp is ever trusted sooner than
-  today, so nothing of [ADR-009](../../adr/009-agent-first-failure-surfaces.md) or
+  are young, `holds()` asks the disk again for what each young path held and compares it with what the read recorded.
+  Equal: the read holds. No stamp is ever trusted sooner than today, so nothing of
+  [ADR-009](../../adr/009-agent-first-failure-surfaces.md) or
   [ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md) is traded: a green still rests on what was read.
-- **The kernel records what a path held, as a digest, where the read goes through its door.** `Door::read`,
-  `Door::list` and `Door::read_link` have what they return in hand; the recorder keeps a digest of it beside the stamp.
-  The kernel keeps no bytes: a dialect that keeps them (eess-py's `Reading`) keeps them for itself.
-- **The digest is 128 bits from the standard library's SipHash, two keys.** No new crate. To be reviewed: whether 128
-  bits of a keyed hash that is no cryptographic one is evidence enough for a pass, or whether a dialect that holds the
-  bytes compares the bytes. A collision needs a second change within the grain, of the same length, that also collides.
-- **A young path that compared equal after its window is settled for good.** A comparison made two seconds or more after
-  the path's latest time proves the stamp: any later change moves a time. The recorder marks it, and later checks
-  compare stamps alone. So the comparing ends with the window: a handle that lives on (a `pytest` session) pays it once.
-- **What the door did not read is not settled by this.** A path asked only for its kind or its real path depends on its
-  stamp's kind and inode, which a change within the grain that keeps them does not move in any way the read used: its
-  times were never what the read depended on. Today `settled` counts them as timed where they are files; under this
-  plan a young file that was only stat'd is compared by nothing and counts as settled only if the review agrees that
-  kind, length and inode are all such a read used. If not, it stays as today: young, so the read does not hold.
-- **What a host stamped for itself** (`Fingerprint::seen`: the Python host's derived roots and environment) carries no
-  digest, for the host read it. It stays as [bug 0831](../bugs/fixed/0831-eess-py-derives-its-roots-again-for-each-rule-just-after-an-install.md)
-  left it until piece 2, which sends a digest with each stamp.
+- **The kernel records what a path held, as a digest, where the read goes through its door.** The recorder keeps the
+  digest beside the stamp. The kernel keeps no bytes: a dialect that keeps them (eess-py's `Reading`) keeps them for
+  itself.
+- **The digest is SHA-256.** `sha2` is a dependency of the kernel's crate already, a cryptographic digest leaves no
+  question whether it is evidence enough for a pass, and Rust and a Python host can both compute it. SipHash only if
+  SHA-256's cost on the door's reads is measured and shown to matter.
+- **A young path with no digest never holds.** The door hands out a path's whole `Metadata`
+  (`Door::metadata`, `Door::symlink_metadata`), so that a read "only asked what the path is" is held by no type: its
+  caller may have read the length or a time. And no digest would mean two things, "only stat'd" and "content read, none
+  recorded". So the absence of a digest is never a reason to hold. Should a later change relax it for some path, it
+  records a kind of its own for that path, never the absence.
+- **What a host stamped for itself stays as it is, and piece 2 is left.** `Fingerprint::seen` (the Python host's derived
+  roots and environment) carries no digest, so by the decision above it never holds while young, as
+  [bug 0831](../bugs/fixed/0831-eess-py-derives-its-roots-again-for-each-rule-just-after-an-install.md) left it. The two
+  are one decision: leaving piece 2 is safe only while a young path with no digest never holds.
+- **Every method of the door is decided, one by one:**
+
+  | the door's method              | what it returns of the path | young, it is                                    |
+  | ------------------------------ | --------------------------- | ----------------------------------------------- |
+  | `read`, `read_to_string`       | its bytes                   | digested                                        |
+  | `list`, `read_dir`             | its entries                 | digested (each entry's name and kind, in order) |
+  | `read_link`                    | its target                  | digested                                        |
+  | `canonicalize`                 | its real path               | digested                                        |
+  | `metadata`, `symlink_metadata` | its whole metadata          | not holding: no digest                          |
+  | `is_file`, `is_dir`, `exists`  | what it is                  | not holding: no digest                          |
+
+- **"Proven" has one order.** For a young path: take the clock; stamp the path; read it and compare the digest; stamp it
+  again and require the two stamps equal. It is proven, and compared no more, only where the clock taken first is two
+  seconds or more after the stamp's latest time. Inside the window it holds for that check and is compared at the next.
+- **The trust decisions are an ADR's before this is Ready.** They extend what a pass may rest on
+  ([ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md)) and how an instrument that cannot know answers
+  ([ADR-016](../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md)): written as an amendment in that
+  family, with its Enforcement rows, read by the owner. It is this plan's first task and its condition; it is not drafted
+  here.
+
+## Conditions of the review
+
+The review of pull request #501 (2026-12-28) lets this plan go to Ready under seven conditions, accepted as the plan's
+own. Each is written where it belongs above and below; listed here so that none is lost:
+
+1. The red test drives the real door: a read through the real door, the text changed, and only the recorded stamp forged
+   to equal the disk's; one each for `read`, `list` and `read_link`. The test that sets a file's times back is shown
+   running, not skipped, on at least one of CI's platforms.
+2. The digest is SHA-256.
+3. A young path with no digest never holds; a relaxation records a kind of its own.
+4. The host's own stamps stay as today and piece 2 is left, as one decision with the third.
+5. Every method of the door is listed with what it does while young.
+6. "Proven" fixes its order: the clock, the stamp, the read and the comparison, the stamp again.
+7. The trust decisions go into an ADR before Ready.
 
 ## What each dialect gets
 
@@ -67,12 +101,21 @@ The function is the kernel's, so each dialect gets it for what it reads through 
 - **eess-md:** a corpus is held by its ticket and its parses by their text, so no kept read of it is refused by the
   window today; nothing changes.
 
+## Piece 0 — the ADR
+
+The decisions above that are about trust, as an amendment in the family of
+[ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md) and
+[ADR-016](../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md), with Enforcement rows that name the
+tests of "What it must prove". Read by the owner before anything is built.
+
+**Files changed:** `adr/`, `CLAUDE.md`'s index.
+
 ## Piece 1 — the kernel settles a young stamp by a digest
 
 ```rust
-/// What a path held when the read asked for it, where the door had it in hand: a file's bytes, a folder's entries
-/// or a link's target, as a digest. `None` where the read asked only what the path is.
-struct Held(u128);
+/// What a path held when the read asked for it, as the door returned it: a file's bytes, a folder's entries, a link's
+/// target or a path's real path, as a SHA-256 digest. A path asked only what it is has none, and never holds young.
+struct Held([u8; 32]);
 
 pub struct Recorder {
     started: SystemTime,
@@ -84,39 +127,42 @@ pub struct Recorder {
 
 pub fn holds(&self) -> bool {
     // As today: every stamp equal. Then, for each young one that is not proven:
-    //   no digest            -> does not hold (as today)
-    //   digest of the disk now != recorded -> does not hold
-    //   equal, and now - latest >= RACY -> proven
-    //   equal, inside the window -> holds for this check, compared again at the next
+    //   no digest                       -> does not hold
+    //   now = the clock; stamp; read and digest; stamp again
+    //   the two stamps differ, or the digest differs from the recorded -> does not hold
+    //   equal, and now - the stamp's latest time >= RACY -> proven
+    //   equal, inside the window        -> holds for this check, compared again at the next
 }
 ```
 
 **Files changed:** `native/crates/eess-kernel-native/src/door.rs`, `stamp.rs`; no dialect's source. The Python host's
 `derived` op is untouched.
 
-## Piece 2 — a host's own stamps carry a digest (may be left)
+## Piece 2 — a host's own stamps carry a digest (left)
 
-The seam's `derived` op takes a digest with each stamp the host took, so that the roots and the environment the Python
-host derives are settled the same way. It changes the request's schema, so it is a pull request of its own, and only if
-piece 1's measurement shows the derivations are what is left of the window.
-
-**Files changed:** `native/crates/eess-seam`, `packages/py/src/eess_py/_runtime.py`, the request's schema.
+Left, by the review: the seam's `derived` op would take a digest with each stamp the host took, so that the roots and the
+environment the Python host derives are settled the same way. Until it is built those never hold while young, which is
+what makes leaving it safe. It changes the request's schema, so it would be a plan of its own.
 
 ## What it must prove
 
 - **Red first, the false green [bug 0831](../bugs/fixed/0831-eess-py-derives-its-roots-again-for-each-rule-just-after-an-install.md)
-  feared:** a file changed within the grain, to another text of the same length, with every time and its inode as they
-  were, is seen: the read does not hold and the next rule answers by the new text. On a file system with fine times no
-  second write keeps its times, so the kernel's test builds the read's record by hand (`Fingerprint::seen` with equal
-  stamps and another digest) and a second test writes through a clock it sets back (`set_times`), skipped by name where
-  the change time cannot be set.
+  feared, through the real door:** a path is read through the door of a real read; what it holds is changed to another
+  of the same length; only the recorded stamp is forged, to equal the disk's as it is now. The read does not hold. Once
+  each for `read` (a file's text), `list` (a folder's entries) and `read_link` (a link's target).
+- **The same without a forged record, where a platform lets it be made:** a file written again with another text of the
+  same length and its times set back (`set_times`). It needs a stamp that holds no time of change: Windows, where
+  `Stamp::of` records none. On Linux and macOS a file's time of change cannot be set, so there the test above is the
+  proof and this one says by name that it does not run. CI has no Windows job today (read 2026-12-28: no workflow names one), so no platform of CI's runs it: piece 1 adds a Windows job for the kernel's tests where it is shown running, or this condition of the review cannot be met and goes back to the reviewer before Ready.
 - **The read made in the window is kept:** `tests/one_read_held.rs`'s project, three rules right after the files are
   written: one read, 3 parses for 3 files, where today there are three reads.
-- **The comparing ends:** a count of the comparisons a check makes; none at the first check made two seconds after the
-  change, and none after.
+- **The comparing ends, in its order:** a count of the comparisons a check makes; none at the first check made two
+  seconds after the change, and none after. A path whose stamp moved between the two stamps of one comparison does not
+  hold.
+- **A young path with no digest does not hold:** one asked by `metadata` alone, and one a host stamped for itself.
 - **No answer moves:** the recorded sets of every dialect, the sabotage matrix's `--check`, the random step.
 - **A sabotage row for each branch:** a young path with no digest holds; a digest that differs holds; a path is proven
-  inside its window.
+  inside its window; the second stamp is not taken.
 
 ## What it costs, measured
 
@@ -154,6 +200,8 @@ the 0.3 s that Django's walk and reads take.
 
 ## Progress
 
-- [ ] Reviewed, and the three questions it leaves decided: the digest or the bytes; a file that was only stat'd; piece 2.
+- [x] Reviewed 2026-12-28, with its three questions decided: SHA-256; a young path with no digest never holds; piece 2
+      left.
+- [ ] Piece 0: the ADR of its trust decisions, read by the owner. The condition of Ready.
 - [ ] Piece 1: the kernel settles a young stamp by a digest.
-- [ ] Piece 2: a host's own stamps carry a digest, or left with its measurement.
+- [ ] Piece 2: a host's own stamps carry a digest. Left by the review; a plan of its own if it is taken up.
