@@ -5,7 +5,24 @@ from __future__ import annotations
 
 from typing import assert_type
 
-from eess_crossvalidate import Corpus, ExtractedCitation, FeatureSet, MdDocument, Receipt, pattern, scenario_citations_resolve, table_er_agree
+from eess_crossvalidate import (
+    Corpus,
+    Correspondence,
+    CorrespondenceConditions,
+    CorrespondenceRule,
+    ElementInfo,
+    ExtractedCitation,
+    FeatureSet,
+    FileEntry,
+    MdDocument,
+    Receipt,
+    SelectionDict,
+    correspondence,
+    files,
+    pattern,
+    scenario_citations_resolve,
+    table_er_agree,
+)
 from eess_gherkin import features
 from eess_md import corpus
 
@@ -33,3 +50,30 @@ def entity(doc: MdDocument) -> str | None:
 
 assert_type(table_er_agree(c, table={"section": pattern("Properties"), "name": pattern("Name")}, entity=entity), Receipt)
 assert_type(table_er_agree(c, table={"section": pattern("Properties"), "name": pattern("Name"), "type": pattern("Type")}, entity=lambda doc: doc.rel_path, docs="docs/**", report="warn"), Receipt)
+
+
+def named(file: FileEntry) -> ElementInfo:
+    # A file is handed as its two paths (plan 1075).
+    assert_type(file.path, str)
+    assert_type(file.abs_path, str)
+    return {"name": file.path, "file": file.path, "line": 1}
+
+
+def of_a_row(row: int) -> ElementInfo:
+    return {"name": str(row)}
+
+
+adrs = files(glob="adr/*.md", label="ADR file", identify=named)
+assert_type(adrs, SelectionDict[FileEntry])
+assert_type(files(glob=["adr/*.md"], cwd="docs", ignore=["**/draft-*"], label="ADR file", identify=named), SelectionDict[FileEntry])
+rows: SelectionDict[int] = {"elements": [1, 2], "label": "index row", "identify": of_a_row}
+both = correspondence(left=rows, right=adrs)
+assert_type(both, Correspondence[int, FileEntry])
+assert_type(both.should(), CorrespondenceConditions[int, FileEntry])
+assert_type(both.be_complete(), CorrespondenceRule[int, FileEntry])
+assert_type(both.should().be_complete(direction="left-to-right").and_should(), CorrespondenceConditions[int, FileEntry])
+# A function of a check is typed by the side it is asked of.
+assert_type(both.preserve_relations(left=lambda row: [str(row + 1)], right=lambda file: [file.path], direction="both"), CorrespondenceRule[int, FileEntry])
+assert_type(both.be_complete().because("the index is how a record is found").rule(id="adr/index").excluding("003"), CorrespondenceRule[int, FileEntry])
+assert_type(both.be_complete().violations(), Receipt)
+assert_type(correspondence(left=rows, right=adrs, match_by=lambda row, file: file.path.startswith(str(row))), Correspondence[int, FileEntry])

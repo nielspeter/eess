@@ -91,9 +91,11 @@ class _Corresponding(Writing):
 
 
 def _identity(element: object) -> object:
-    """What two elements are one by, as the kernel asks it (`ids`): a text or a number by what it says, anything else by being the
-    very object, as TypeScript's `Map` holds them."""
-    return (type(element), element) if isinstance(element, (str, int, float, bytes)) or element is None else id(element)
+    """What two elements are one by, as the kernel asks it (`ids`): a text, a number or a flag by what it says, anything else by
+    being the very object, as TypeScript's `Map` holds its keys."""
+    if isinstance(element, (str, bool)) or element is None:
+        return (type(element), element)
+    return ("number", element) if isinstance(element, (int, float)) else id(element)
 
 
 class Kernel(Dialect):

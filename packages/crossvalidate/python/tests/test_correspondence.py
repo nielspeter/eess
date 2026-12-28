@@ -163,6 +163,16 @@ def test_files_selects_by_path_sorted_and_reads_no_text(tmp_path: pathlib.Path) 
     assert nothing["elements"] == [] and nothing.get("source_empty") is True
 
 
+def test_a_side_read_from_a_folder_that_holds_nothing_is_said_whatever_the_join_found(tmp_path: pathlib.Path) -> None:
+    # A side whose source loaded nothing is no empty selection: the kernel says it under the rule where nothing was examined, and
+    # beside what was found where something was, and no declaration of emptiness takes it away.
+    nothing = files(glob="**/*.md", cwd=str(tmp_path), label="ADR file", identify=named)
+    alone = correspondence(left=rows(()), right=nothing).should().be_complete().expect_empty().violations()
+    assert alone.examined == 0 and len(alone) == 1 and "loaded zero units" in alone[0].message, [*alone]
+    beside = correspondence(left=rows(), right=nothing).should().be_complete().violations()
+    assert beside.examined == 3 and [one.rule_id for one in beside].count("emitter/source-empty") == 1 and len(beside) == 4, [*beside]
+
+
 def test_what_files_is_not_given_is_refused_as_it_is_written() -> None:
     ask: Any = files
     for given in ({"glob": 3}, {"glob": ["a", 3]}, {"glob": "a", "label": 3}, {"glob": "a", "identify": "name"}, {"glob": "a", "cwd": None},
@@ -203,6 +213,26 @@ def test_each_function_is_handed_the_elements_of_its_side() -> None:
     assert {args[0].number for args in handed["relations left"]} == {"001", "002"}
     assert {args[0].path for args in handed["relations right"]} == {"adr/001-toolchain.md", "adr/002-engine.md"}
     assert {*handed} >= {"identify left", "identify right"}
+
+
+def test_two_elements_are_one_where_typescript_holds_them_as_one() -> None:
+    # An element that matched is matched wherever the side holds it again: by being the very object, and a text or a number by
+    # what it says, as TypeScript's `Map` holds its keys. Two records that say the same are two elements.
+    def unmatched(right: list[Any]) -> int:
+        asked: list[object] = []
+
+        def first_pair_alone(left: object, one: object) -> bool:
+            asked.append(one)
+            return len(asked) == 1
+
+        return len(correspondence(left={"elements": ["a"], "label": "letter", "identify": lambda one: {"name": one}},
+                                  right={"elements": right, "label": "index row", "identify": lambda one: {"name": str(one)}},
+                                  match_by=first_pair_alone).be_complete(direction="right-to-left").violations())
+
+    again = "".join(["00", "3"])
+    assert again is not "003"  # noqa: F632
+    assert (unmatched([ROWS[2], ROWS[2]]), unmatched(["003", again]), unmatched([3, 3.0])) == (0, 0, 0)
+    assert (unmatched([Row("003", 5), Row("003", 5)]), unmatched([1, True]), unmatched(["3", 3])) == (1, 1, 1)
 
 
 def test_a_correspondence_with_no_check_is_no_rule() -> None:
