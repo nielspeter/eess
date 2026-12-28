@@ -1834,6 +1834,13 @@ fn run_state(
             });
             let line = line.transpose()?.unwrap_or_default();
             session.record_comment_suppression_in(rule_id, file, (comment, line));
+            // The waivers that made it, where the terminal said them (ADR-028): `[[<id>, <line>]…]`.
+            if let Some(waivers) = s.get("waivers") {
+                let read: Option<Vec<(String, u32)>> = serde_json::from_value(waivers.clone()).ok();
+                session.spent_by(
+                    read.ok_or_else(|| format!("a suppression whose waivers are none: {s}"))?,
+                );
+            }
         }
     }
     for c in coverage_of(request.get("coverage"))? {

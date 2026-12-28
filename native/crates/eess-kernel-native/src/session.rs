@@ -20,6 +20,23 @@ pub struct Suppression {
     /// finding, which a notice of the file alone does not show its author (plan 0686, task 42). 0: not said.
     #[serde(skip_serializing_if = "is_no_line")]
     pub line: u32,
+    /// The waiver comments that waived it, each by the id it names and its line in `file`: a waiver one rule of the
+    /// run spent is in use, whatever another rule of that id finds under it (ADR-028). Never in a report; a terminal
+    /// that hands its suppressions to the run apart says them beside each ([`Suppression::relayed`]).
+    #[serde(skip)]
+    pub waivers: Vec<(String, u32)>,
+}
+
+impl Suppression {
+    /// The suppression as a terminal hands it to the run that reports it (the seam's `state`, `record`): what a report
+    /// says of it, and the waivers that made it where there are any.
+    pub fn relayed(&self) -> serde_json::Value {
+        let mut said = serde_json::json!(self);
+        if !self.waivers.is_empty() {
+            said["waivers"] = serde_json::json!(self.waivers);
+        }
+        said
+    }
 }
 
 fn is_no_line(line: &u32) -> bool {
@@ -357,7 +374,26 @@ impl Session {
             file: file.to_string(),
             comment,
             line: if is_slashes(&comment) { 0 } else { line },
+            waivers: Vec::new(),
         });
+    }
+
+    /// The waiver comments that made the suppression recorded last, each by the id it names and its line.
+    pub fn spent_by(&mut self, waivers: Vec<(String, u32)>) {
+        if let Some(last) = self.suppressions.last_mut() {
+            last.waivers = waivers;
+        }
+    }
+
+    /// Whether a rule of this run spent the waiver of `rule_id` at `line` of `file`: it waived a finding there.
+    pub fn was_spent(&self, rule_id: &str, file: &str, line: u32) -> bool {
+        let made = |s: &Suppression| {
+            s.file == file
+                && s.waivers
+                    .iter()
+                    .any(|(id, at)| id == rule_id && *at == line)
+        };
+        self.suppressions.iter().any(made)
     }
 
     /// `file` as a notice names it: from the working directory where the host is Python, as its report names a finding's, and

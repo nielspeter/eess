@@ -376,6 +376,11 @@ pub fn finish_preset_with(
     options: &PresetReportOptions,
     writer: Option<&dyn MemberWriter>,
 ) -> Result<CollectResult, RuleError> {
+    // A waiver that one of the preset's rules spent is in use, whatever another of its id found under it (ADR-028).
+    let result = CollectResult {
+        violations: crate::filters::without_waivers_in_use(session, result.violations),
+        ..result
+    };
     let declared = match &result.evidence {
         Some(evidence) if options.expect_empty && !evidence.declared_empty => CollectResult::new(
             result.violations.clone(),

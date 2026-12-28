@@ -2288,7 +2288,8 @@ pub fn terminal_answer(
         "judged": true,
         "terminal": terminal,
         "writes": writes,
-        "suppressions": session.comment_suppressions(),
+        // Each with the waivers that made it, for the run to fold what another rule of the id says of them (ADR-028).
+        "suppressions": session.comment_suppressions().iter().map(eess_kernel::session::Suppression::relayed).collect::<Vec<_>>(),
         "result": ended.as_ref().ok().map(|(found, evidence)| json!({ "violations": listed(found), "evidence": evidence })),
         "threw": ended.as_ref().err().map(|error| json!({ "violations": listed(&error.violations), "reason": error.reason, "evidence": error.evidence })),
     }))

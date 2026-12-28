@@ -295,6 +295,15 @@ impl Words {
         format!("{} eess-exclude", self.comment)
     }
 
+    /// The doors that judge several rules as one run, where a waiver that one rule of an id spends is in use for
+    /// every rule of that id (ADR-028): what a rule checked alone is told to use where its id is shared.
+    pub fn together(&self) -> &'static str {
+        match self.language {
+            Language::Python => "one rule file under `eess check`",
+            Language::TypeScript => "`checkAll()`, one rule file under a command, a preset",
+        }
+    }
+
     /// What every finding nothing suppresses says of that: TypeScript's [`crate::violation::UNSUPPRESSABLE`], each way that
     /// does not, and how the rule is removed there. A Python author is told that none does, and no more (the adopter's review of
     /// plan 0686's task 43): the ways are as many letters as the advice before them, on every cause, and the last tells an agent

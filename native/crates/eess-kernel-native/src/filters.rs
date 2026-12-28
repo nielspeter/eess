@@ -1221,10 +1221,15 @@ pub(crate) fn waived(
             }
         }
     }
+    // The comments that waive it, each by its id and line: what the run folds a sibling rule's finding by.
+    let mut waivers: Vec<(String, u32)> = Vec::new();
     if excluded {
         for (k, c) in comments.iter().enumerate() {
             match covers(c) {
-                Ok(hit) => spent[k] |= hit,
+                Ok(hit) => {
+                    spent[k] |= hit;
+                    waivers.extend(hit.then(|| (c.rule_id.clone(), c.line)));
+                }
                 Err(thrown) => {
                     tested = Err(thrown);
                     break;
@@ -1260,6 +1265,7 @@ pub(crate) fn waived(
     };
     let comment = session.words.comment();
     session.record_comment_suppression_in(recorded, &recorded_file, (comment, w.line));
+    session.spent_by(waivers);
     Some(true)
 }
 
@@ -1527,6 +1533,34 @@ pub fn undocumented_violation_in(
     }
 }
 
+/// What a waiver that waived nothing is said with first: how [`stale_waiver_of`] knows the finding again.
+const WAIVES_NOTHING: &str = "This waiver waives nothing: ";
+
+/// The comment a finding says waived nothing ([`stale_waiver_violation`]): the id it names, its file and its line.
+/// `None`: another finding, or one of a `file` the host holds, which no other rule's waiver is compared with.
+pub fn stale_waiver_of(v: &Violation) -> Option<(&str, &str, u32)> {
+    let made = v.bypass_filters && v.message.starts_with(WAIVES_NOTHING) && !v.file.is_empty();
+    v.rule_id
+        .as_deref()
+        .filter(|_| made)
+        .map(|id| (id, v.file.as_str(), v.line))
+}
+
+/// The findings of a run without those that say a waiver waived nothing where a rule of the run spent that waiver
+/// (ADR-028: a waiver a rule of its id uses is in use), and each such finding once for a comment: decided where the
+/// whole run is seen, for the first of two rules that share an id is judged before the second has waived anything.
+pub fn without_waivers_in_use(session: &Session, found: Vec<Violation>) -> Vec<Violation> {
+    let mut said: HashSet<(String, String, u32)> = HashSet::new();
+    let kept = |v: &Violation| match stale_waiver_of(v) {
+        Some((id, file, line)) => {
+            !session.was_spent(id, file, line)
+                && said.insert((id.to_owned(), file.to_owned(), line))
+        }
+        None => true,
+    };
+    found.into_iter().filter(kept).collect()
+}
+
 /// The finding for a waiver of a rule that waived nothing (ADR-028 clause 1), at the comment's file
 /// (`file`, as a finding names it) and line: the one constructor of it. The kernel cannot tell why
 /// it waives nothing, so the message names the three ways. A configuration finding, as the one for
@@ -1570,10 +1604,11 @@ pub fn stale_waiver_violation(
         file: file.to_string(),
         line,
         message: format!(
-            "This waiver waives nothing: '{rule_id}' has no finding {under}. Either the finding it was written for is gone, or {moved}, or '{rule_id}' does not judge this file. A waiver left where nothing is waived excuses the next violation written there."
+            "{WAIVES_NOTHING}'{rule_id}' has no finding {under}. Either the finding it was written for is gone, or {moved}, or '{rule_id}' does not judge this file. A waiver left where nothing is waived excuses the next violation written there."
         ),
         suggestion: Some(format!(
-            "Remove the comment; or, {away}. {}",
+            "Remove the comment; or, {away}. If another rule shares the id '{rule_id}' and this waiver is its, check the two together ({}) or give each an id of its own. {}",
+            words.together(),
             words.unsuppressable()
         )),
         severity: stamped_error.then_some(Severity::Error),

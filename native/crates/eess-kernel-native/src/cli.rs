@@ -304,6 +304,9 @@ pub fn finish_run(
     let mut failed = FailedRules::of(ending, filters, &collected);
     let mut left = dedupe_config_findings(collected);
     failed.before(&left);
+    // A waiver that a rule of the run spent is in use, whatever another rule of its id found under it (ADR-028):
+    // folded here, where every rule of the run has waived what it waives, and before the filters, which take none.
+    left = crate::filters::without_waivers_in_use(session, left);
     // What a baseline may hold back is what the filters may take: before it and after it, counted.
     let filterable = |list: &[Violation]| list.iter().filter(|v| !v.bypass_filters).count();
     let mut held_back = None;
@@ -405,7 +408,11 @@ struct FailedRules {
 
 impl FailedRules {
     fn of(ending: &Ending, filters: &RunFilters, collected: &[Violation]) -> Self {
-        let filtered = filters.known.is_some() || filters.changed.is_some();
+        // Something may take a rule's findings: a filter, or the fold of a waiver another rule of the run spent.
+        let folded = collected
+            .iter()
+            .any(|v| crate::filters::stale_waiver_of(v).is_some());
+        let filtered = filters.known.is_some() || filters.changed.is_some() || folded;
         let of_rules = match ending {
             Ending::Command(summary) if filtered => summary
                 .rule_spans
@@ -862,6 +869,75 @@ mod tests {
         check.rule_file(&mut session, "rules.ts", vec![receipt]);
         let code = check.finish(&mut session, 5);
         (code, session.stdout.clone(), session.stderr.clone())
+    }
+
+    /// ADR-028, a waiver that a rule of the same id uses: two rules of a run share the id `r`, and one comment of `r`
+    /// waived a finding of the second (`spent`) while the first found nothing under it. The run's end knows both, and
+    /// folds the first rule's finding: the comment is in use, nothing fails. Where no rule spent it, it is one error
+    /// of the run, said once though both rules say it, and both rules fail.
+    #[test]
+    fn a_run_folds_a_waiver_that_another_rule_of_its_id_spent() {
+        let comment = crate::exclusion_comments::ExclusionComment {
+            rule_id: "r".into(),
+            reason: "the other half's".into(),
+            file: "/r/shared.ts".into(),
+            line: 3,
+            is_block: false,
+            end_line: None,
+        };
+        let stale = || {
+            crate::filters::stale_waiver_violation(
+                &comment,
+                "/r/shared.ts",
+                true,
+                &crate::words::TYPESCRIPT,
+            )
+        };
+        let run = |spent: bool, second: Vec<Violation>| {
+            let mut session = Session::new("/r");
+            let mut check = Check {
+                tool: "eess-ts".to_string(),
+                format: OutputFormat::Terminal,
+                baseline: None,
+                diff: None,
+                collected: Vec::new(),
+                files: 0,
+                rule_count: 0,
+                failed_rules: 0,
+                rule_spans: Vec::new(),
+            };
+            if spent {
+                session.record_comment_suppression("r", "/r/shared.ts");
+                session.spent_by(vec![("r".into(), 3)]);
+            }
+            let receipts = [vec![stale()], second]
+                .map(|found| CollectResult::new(found, Evidence::examined(1)));
+            check.rule_file(&mut session, "rules.ts", receipts.to_vec());
+            (check.finish(&mut session, 5), session.stderr.clone())
+        };
+        let (code, said) = run(true, Vec::new());
+        assert_eq!(code, 0, "{said}");
+        assert!(
+            !said.contains("This waiver waives nothing")
+                && said.contains("2 rules across 1 file · 0 failing"),
+            "{said}"
+        );
+        let (code, said) = run(false, vec![stale()]);
+        assert_eq!(code, 1, "{said}");
+        assert_eq!(
+            said.matches("This waiver waives nothing").count(),
+            1,
+            "{said}"
+        );
+        assert!(said.contains("2 of 2 rules failing"), "{said}");
+        // Spent by a comment on another line, or of another id, it is not in use.
+        let mut session = Session::new("/r");
+        session.record_comment_suppression("r", "/r/shared.ts");
+        session.spent_by(vec![("r".into(), 4), ("other".into(), 3)]);
+        assert_eq!(
+            crate::filters::without_waivers_in_use(&session, vec![stale()]).len(),
+            1
+        );
     }
 
     fn summary(stdout: &str) -> serde_json::Value {

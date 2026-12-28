@@ -2964,6 +2964,7 @@ mod written_tests {
             file: "/adr/1.md".into(),
             comment: eess_kernel::exclusion_comments::SLASHES,
             line: 0,
+            waivers: Vec::new(),
         });
         assert_eq!(
             said(&writes),
