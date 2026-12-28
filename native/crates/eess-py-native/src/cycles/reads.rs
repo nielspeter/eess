@@ -248,7 +248,8 @@ impl Counting<'_, '_> {
                 either: false,
             };
         }
-        let (readings, _) = self.modules.readings(self.file, takes);
+        let kept = self.modules.readings(self.file, takes);
+        let readings = &kept.0;
         let others = readings.iter().filter_map(|named| named.others.first());
         let others: Vec<_> = others.collect();
         let is_module = others

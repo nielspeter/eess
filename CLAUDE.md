@@ -163,6 +163,7 @@ nothing else in one deliberate edit). `native/README.md` says what lives where.
   `unimplemented!` or `dbg!` in finished code. These are denied in `[workspace.lints]`
   (`native/Cargo.toml`); `native/clippy.toml` lets tests unwrap, expect and panic.
 - **No `unsafe`** without the owner's agreement; any `unsafe` block carries a `// SAFETY:` comment.
+  Both, and an `#[expect(…)]` without a `reason`, are denied in `[workspace.lints]` too.
 - **Never loosen a lint or silence a warning** to get green, and never delete, `#[ignore]` or weaken a
   failing test, a recorded case or a comparison: fix the cause.
 - **Vendored crates are not ours** (`native/vendor/regress`, `native/crates/eess-md-native/vendor/markdown`,

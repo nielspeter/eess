@@ -584,7 +584,8 @@ impl<'r, 'p> Condition<'r, 'p> {
     /// What the condition says of one import: what it says under every order of the roots, where that is
     /// one answer.
     fn say(&self, file: &Path, written: &str, import: &Import) -> Option<Said> {
-        let (readings, every) = self.modules.readings(file, import);
+        let kept = self.modules.readings(file, import);
+        let (readings, every) = (&kept.0, kept.1);
         if !every {
             // An order not tried may answer otherwise: running out is a finding, never a pass (ADR-016).
             return Some(Said {
@@ -632,7 +633,7 @@ impl<'r, 'p> Condition<'r, 'p> {
             }
             // Not known under each for a reason of its own, too: the reason of one order is not said as if it held under all (bug 0927).
             _ => {
-                let which = turns_on_the_roots(self.modules, &readings);
+                let which = turns_on_the_roots(self.modules, readings);
                 Answered::cause(format!("what `{written}` imports is not known: {which}"))
             }
         };

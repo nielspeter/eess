@@ -2,10 +2,10 @@
 
 ## Status
 
-- **State:** Draft. Each of the six checked on 2026-12-28 against `packages/py/README.md`, `docs/python.md` and `docs/violation-reporting.md` as they stand on `eess-py-next`, and against eess-py 1.0.0 as released where a behaviour is claimed.
+- **State:** Fixed — 2026-12-28, on the branch `fix-eess-py-pages`: each of the six is said in the page it names, as measured on eess-py 1.0.0 as released and on a wheel of the branch. `imperative` is said to be read by nothing in Python, which is [bug 1099](../1099-a-rules-imperative-is-taken-in-python-and-read-by-no-command-of-pythons.md). As recorded: each of the six checked on 2026-12-28 against `packages/py/README.md`, `docs/python.md` and `docs/violation-reporting.md` as they stand on `eess-py-next`, and against eess-py 1.0.0 as released where a behaviour is claimed.
 - **Severity:** Low. Documentation: one sentence says the opposite of what eess-py does, five things are not said. No runtime effect.
 - **Origin:** inbound · the adoption of eess-py 1.0.0 in a second Python adopter's project, 2026-12-28; each checked here
-- **Reported:** 2026-12-28
+- **Reported:** 2026-12-28 · **Fixed:** 2026-12-28
 
 ## Symptom
 
@@ -25,7 +25,7 @@
    each entry's file is written from the repository's root, whichever folder the command runs in and whatever
    `project()` is given. That decides whether CI may run the command from another folder than the developer did, and is
    worth a sentence. Outside a repository it is otherwise, and wrong:
-   [bug 1087](./fixed/1087-a-baseline-written-outside-a-git-repository-holds-absolute-paths.md).
+   [bug 1087](./1087-a-baseline-written-outside-a-git-repository-holds-absolute-paths.md).
 4. **`uv add --dev eess-py` is the only form shown** (`packages/py/README.md:36`). A project whose CI installs named
    groups (`uv sync --group test`) wants `uv add --group test eess-py`; `dev` works because uv installs it by default,
    and is left out by `--no-dev` and `--no-default-groups`. One clause.
@@ -41,7 +41,7 @@
    (measured: it passes, and goes red on a planted import). No page shows a brace.
 
 Not among them, for it is a behaviour and no sentence: where GitHub's annotations land for a project in a subfolder of
-its repository is [bug 1091](./fixed/1091-the-github-formats-annotations-name-files-from-the-working-folder.md).
+its repository is [bug 1091](./1091-the-github-formats-annotations-name-files-from-the-working-folder.md).
 
 ## Reproduction
 
@@ -52,21 +52,23 @@ Read the lines named. For 2: a `.py` file with `# eess-exclude <id>: <reason>` a
 
 1, 3, 4, 5 and 6 were never written. 2 was true of the kernel's own lexer when it was written and is not true since
 a dialect lends the kernel its comments
-([ADR-012](../../adr/012-the-kernel-borrows-a-lexer-it-cannot-own.md)); the page was not changed with eess-py.
+([ADR-012](../../../adr/012-the-kernel-borrows-a-lexer-it-cannot-own.md)); the page was not changed with eess-py.
 
 ## Fix
 
-Not written. Each is a sentence or a table row in the page named; 2 is a correction, with `.py` named among the files
-whose waivers are read, by eess-py.
+Written. Each is a sentence or a table row in the page named; 2 is a correction, with `.py` named among the files
+whose waivers are read, by eess-py, and with what the page did not say of any dialect: a waiver left over a line that
+has no finding any more is told to nobody and waives the next one
+([bug 0836](../0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)).
 
 ## Verification
 
-- [ ] 1: `docs=` and `imperative=` are in the README's table and `docs/python.md`, with what reads each.
-- [ ] 2: `docs/violation-reporting.md` says a waiver in a `.py` file is read by eess-py.
-- [ ] 3: the baseline section says what `root` is and which paths the file holds.
-- [ ] 4: the install section names `uv add --group`.
-- [ ] 5: "What a green rests on" says what a healthy "looked at" is.
-- [ ] 6: a brace glob is shown where `do_not_reside_in` is.
-- [ ] The docs tests (`packages/ts`, `tests/docs`) are green.
+- [x] 1: `docs=` and `imperative=` are in the README's table and `docs/python.md`, with what reads each. Measured: `docs` is the `Docs:` line of the terminal's report, in GitHub's annotation and in the JSON; `imperative` is in none of the three, and Python's `eess` has no `explain` ([bug 1099](../1099-a-rules-imperative-is-taken-in-python-and-read-by-no-command-of-pythons.md)). `native/ci/docs_python.py` runs a rule with `docs=` and holds the page to its `Docs:` line.
+- [x] 2: `docs/violation-reporting.md` says a waiver in a `.py` file is read by eess-py, what it looks like, and that one with no reason fails the rule. Measured: the line and the block form waive and are listed; a waiver with no reason is a finding of its rule, exit 1.
+- [x] 3: the baseline section says what `root` is and which paths the file holds. Measured: written from one folder of a repository and read from another, the baseline holds its findings back.
+- [x] 4: the install section names `uv add --group`. Measured with uv 0.13.1: a `test` group is installed by `uv sync --group test` and not by `uv sync`; `dev` is left out by `--no-dev` and `--no-default-groups`.
+- [x] 5: "What a green rests on" says what a healthy "looked at" is.
+- [x] 6: a brace glob is shown where `do_not_reside_in` is, in the README's section 2 and under the page's set of rules. Measured: `do_not_reside_in("app/{db,migrations}.py")` and `reside_in("{app,jobs}/**")` select as written, and a second glob is a `TypeError`.
+- [x] The docs tests (`packages/ts`, `tests/docs`) are green.
 
 Deferred: none

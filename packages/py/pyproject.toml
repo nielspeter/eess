@@ -9,7 +9,7 @@ build-backend = "hatchling.build"
 [project]
 name = "eess-py"
 version = "1.0.0"
-description = "Rules about Python code, written in Python and judged by eess's native engine (in the making)."
+description = "Rules about Python code, written in Python and judged by eess's native engine (Beta)."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
