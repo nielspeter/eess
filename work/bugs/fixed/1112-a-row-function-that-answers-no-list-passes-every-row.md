@@ -164,7 +164,7 @@ answer lists of texts), so no recorded answer moves and no `decided.json` is wri
 
 - **The other places where eess-md reads a caller's answer**, read once for the same arm:
   an anchor rule's `ids` and `aliases` and a field's `split`. `ids` answering no list is a pass, measured:
-  [bug 1122](../1122-an-anchor-rule-whose-ids-answers-no-list-is-read-as-githubs.md). A field's `value`, a
+  [bug 1122](./1122-an-anchor-rule-whose-ids-answers-no-list-is-read-as-githubs.md). A field's `value`, a
   `normalize` and a key of `beUniqueBy` take what they are given as a value and have no quiet arm.
 
 ## Verification
@@ -181,7 +181,7 @@ answer lists of texts), so no recorded answer moves and no `decided.json` is wri
       hosts'. eess-md's engine has no matrix of planted faults for its own branches (its mutants are those of eess's
       non-vacuity rows over eess-md's examples).
 - [x] The other places where eess-md reads a caller's answer are read once for the same arm, and what is found is
-      recorded, not built here: [bug 1122](../1122-an-anchor-rule-whose-ids-answers-no-list-is-read-as-githubs.md).
+      recorded, not built here: [bug 1122](./1122-an-anchor-rule-whose-ids-answers-no-list-is-read-as-githubs.md).
 - [x] The recorded cases of eess-md and the seam do not move.
 
 Deferred: none

@@ -1,0 +1,141 @@
+# Bug 1122: an anchor rule whose `ids` answers no list is read as GitHub's, and the links pass
+
+## Status
+
+- **State:** Fixed — 2026-12-28, on `fix-eess-md-anchor-ids-answer`: an anchor rule's `ids` that answers anything but
+  a list of texts, and a field's `split` that answers no list, refuse the rule by name (`value-not-data`), in the
+  engine, so in both hosts. Before that: Draft, measured through the released package (`@nielspeter/eess-md` 1.0.6
+  from npm, Node 24) and through stock eess 8595143, both run, on an invented corpus.
+- **Severity:** High — **false green**, in released code. A caller's anchor rule whose `ids` answers `false`, `true`,
+  `null`, `undefined`, a text, a number, an object or a `Set` gave a `links(c).should().resolve({ anchorRule })` that
+  judged the fragments by GitHub's ids instead, in silence; a fragment that GitHub's rule makes and the caller's does
+  not passed. Stock refuses the rule or throws. A field's `split` that answers no list is the same shape: the value was
+  read unsplit, and one that satisfies the rule whole passed with a part that does not. The reach is narrow: a
+  function typed to answer a list that answers none, in JavaScript or Python, or in TypeScript through a value typed
+  `any`.
+- **Origin:** self-found · [bug 1112](./1112-a-row-function-that-answers-no-list-passes-every-row.md)'s fix, whose record
+  asked that the other places where eess-md reads a caller's answer be read once for the same arm, 2026-12-28
+- **Reported:** 2026-12-28 · **Fixed:** 2026-12-28
+
+## Symptom
+
+One document, `# A`, `## Two Words` and the link `[x](#two-words)`; the rule
+`links(c).should().resolve({ anchorRule: { name: 'mine', ids, keepsHtmlAnchor: () => false } })`. An `ids` written as
+documented makes other ids than GitHub's (`h0`, `h1`), so the link is a finding.
+
+| `ids` answers                                 | 1.0.6                      | stock 8595143                                              |
+| --------------------------------------------- | -------------------------- | ---------------------------------------------------------- |
+| a list of other ids                           | 1 finding, examined 1      | the same                                                   |
+| `false`, `true`, a number, an object, a `Set` | **no finding, examined 1** | `ArchConfigError`: "gave undefined ids for the 2 headings" |
+| `null`, `undefined`                           | **no finding, examined 1** | `TypeError` (`reading 'length'`)                           |
+| a text of one letter, `'x'`                   | **no finding, examined 1** | `ArchConfigError`: "gave 1 ids for the 2 headings"         |
+| a text of two letters, `'xy'`                 | **no finding, examined 1** | 1 finding: its letters are the two ids                     |
+| `[1, 2]`, `['a', null]`                       | 1 finding                  | `TypeError` (`id.toLowerCase is not a function`)           |
+| `[1, 2]`, and the link is `[x](#2)`           | **no finding, examined 1** | the same `TypeError`                                       |
+
+The rule's `aliases` answering `false`, `null` or a text is read as no alias: a link to an alias is then a finding,
+where stock threw for `false` and made the same finding for the other two. **No pass; left as it is.**
+
+A field's `split`: one document, `**Tags:** a, bad`; the rule
+`docs(c).should().haveField({ label: 'Tags', forms: ['bold'], split, oneOf: /^a(, bad)?$/ })`. The value satisfies the
+pattern whole; its part `bad` does not.
+
+| `split` answers                                           | 1.0.6                         | stock 8595143                                 |
+| --------------------------------------------------------- | ----------------------------- | --------------------------------------------- |
+| `['a', 'bad']`                                            | 1 finding (`'bad'`)           | the same                                      |
+| `[]`                                                      | "no value this rule can read" | the same                                      |
+| `false`, `true`, a text, a number, an object              | **no finding, examined 1**    | `TypeError`: `split.filter is not a function` |
+| `null`, `undefined`                                       | **no finding, examined 1**    | `TypeError` (`reading 'filter'`)              |
+| a list that holds no text: `[1]`, `[null]`, `['a', null]` | a finding of `'1'`, `'null'`  | the same finding                              |
+
+With a pattern the unsplit value does not satisfy (`/^(a|b)$/`) the same answers are a finding of `'a, bad'` in 1.0.6:
+wrong, and not a pass.
+
+## Reproduction
+
+```js
+import { corpusFromText, docs, links } from '@nielspeter/eess-md'
+const c = corpusFromText({ 'a.md': '# A\n\n## Two Words\n\n[x](#two-words)\n' })
+const found = links(c)
+  .should()
+  .resolve({ anchorRule: { name: 'mine', ids: () => false, keepsHtmlAnchor: () => false } })
+  .violations()
+console.log(found.examined, found.length) // 1 0
+const n = corpusFromText({ 'n.md': '# N\n\n**Tags:** a, bad\n' })
+const tags = docs(n)
+  .should()
+  .haveField({ label: 'Tags', forms: ['bold'], split: () => false, oneOf: /^a(, bad)?$/ })
+  .violations()
+console.log(tags.examined, tags.length) // 1 0
+```
+
+## Root cause
+
+Both readers have a stand-in for the time a function has not answered yet, while the rule waits to be read again,
+and both read an answer of another kind as "not answered yet", so the stand-in stood for good:
+
+- `Rule::ids` (`native/crates/eess-md-native/src/resolve.rs`) read what is no list as `None` (`text_list`) and gave
+  GitHub's ids; a member of the list that was no text was written out as JSON writes it, so a link to `#2` reached the
+  id `2`.
+- `Field::read` (`native/crates/eess-md-native/src/docs.rs`) had the arm `_ => vec![value.clone()]` for both: the
+  value unsplit.
+
+## Fix
+
+By [bug 1112](./1112-a-row-function-that-answers-no-list-passes-every-row.md)'s mechanism, and with its reader: what
+the function answered is read as a list of texts or not at all (`host::list_of_texts`, which `haveTableRowsSatisfying`'s
+`row` now reads through too), and the reading ends declined (`host::decline`), by `value-not-data`, in the words of
+the rule's host. Each reader tells "not answered yet" (the stand-in, as before) from "answered another kind" (the
+refusal).
+
+```
+eess-native declined rule "…" (value-not-data): `ids` of the mine anchor rule (`anchor_rule`) answered `False` for the 2 headings of a.md. It answers a list of texts, one id for each heading, in order. An answer of another kind is not read as GitHub's ids, since the links would be judged by a rule their author did not write: correct the function.
+```
+
+```
+eess-native declined rule "…" (value-not-data): `split` of the field Tags answered `None` for the value "a, bad" at line 3. It answers a list of texts, the values the one value holds. An answer of another kind is not read as the value unsplit, since its parts would not be judged: correct the function.
+```
+
+### What was decided, answer by answer
+
+| the answer                                                  | stock 8595143           | 1.0.6                  | now                     |
+| ----------------------------------------------------------- | ----------------------- | ---------------------- | ----------------------- |
+| `ids`: a list of texts, one for each heading                | judged by them          | the same               | the same                |
+| `ids`: a list of texts of another length                    | `ArchConfigError`       | the same               | the same                |
+| `ids`: `false`, `true`, a number, an object, a `Set`, `'x'` | `ArchConfigError`       | **GitHub's ids**       | refused                 |
+| `ids`: `null`, `undefined`                                  | `TypeError`             | **GitHub's ids**       | refused                 |
+| `ids`: a text of as many letters as headings                | **its letters, as ids** | **GitHub's ids**       | **refused**, on purpose |
+| `ids`: a list that holds a member that is no text           | `TypeError`             | the member written out | refused                 |
+| `split`: a list of texts; `[]`                              | the values; no value    | the same               | the same                |
+| `split`: no list                                            | `TypeError`             | **the value unsplit**  | refused                 |
+| `split`: a list that holds a member that is no text         | the member written out  | the same               | the same: left          |
+
+Where stock made its own configuration error of an `ids` that is no list ("gave undefined ids"), the refusal now says
+what was answered; both fail the run. One row differs from stock on purpose and can turn a rule that stock judged
+into a refusal: an `ids` that answers a text of exactly as many letters as the document has headings, which stock
+read as that many one-letter ids; the type is a list of texts, as
+[bug 1077](./1077-a-relation-of-another-kind-passes-in-typescript.md) decided for a relation. In every release since
+1.0.0 it was read as GitHub's ids. A member of `split`'s list that is no text is left as stock and 1.0.6 both read
+it: a finding of the value written out, never a pass. No recorded case holds an `ids` or a `split` that answers
+another kind, so no recorded answer moves and no `decided.json` is written: this table is the decision.
+
+Python's host refuses a number, and a list that holds one, before the engine is answered
+(`author-function-answered-no-data`), as it does for every function.
+
+This closes the list of places where eess-md reads a caller's answer that
+[bug 1112](./1112-a-row-function-that-answers-no-list-passes-every-row.md)'s ledger asked to be read: `row`, `ids`
+and `split` refuse; `aliases` and `keepsHtmlAnchor` read another kind as none and false, which is a finding and no
+pass; a field's `value`, a `normalize` and a key take what they are given as a value.
+
+## Verification
+
+- [x] Red test written first, through `links(c).should().resolve({ anchorRule })` and `docs(c).should().haveField(…)`
+      in each host: `packages/md/tests/an-answer-of-another-kind.test.ts` and
+      `packages/md/python/tests/test_md_functions.py`; red on the engine as it was.
+- [x] The engine's own tests (`native/crates/eess-md-native/src/host/tests_answers_of_another_kind.rs`) and the seam's
+      (`native/crates/eess-seam/tests/seam/answers_of_another_kind.rs`), in TypeScript's words and in Python's.
+- [x] Each refusal broken in place once (the stand-in for good again): `ids`, 3 of the engine's tests red; `split`, 1.
+- [x] `aliases` measured against stock: no pass, left as it is. `split` measured: the same false pass, mended here.
+- [x] The recorded cases of eess-md and the seam do not move.
+
+Deferred: none

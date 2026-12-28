@@ -407,6 +407,27 @@ pub(crate) fn shown(v: &Value, language: eess_kernel::words::Language) -> String
     }
 }
 
+/// What a function of the caller's answered, where its place takes a list of texts: the texts.
+/// `Err`: what it answered that is none, as a refusal shows it (bugs 1112 and 1122): no list, or a
+/// list that holds a member that is no text. Such an answer is never read as the quiet one.
+pub(crate) fn list_of_texts(
+    answer: &Value,
+    language: eess_kernel::words::Language,
+) -> Result<Vec<String>, String> {
+    let Value::Array(members) = answer else {
+        return Err(shown(answer, language));
+    };
+    members
+        .iter()
+        .map(|member| {
+            member
+                .as_str()
+                .map(str::to_string)
+                .ok_or_else(|| format!("a list that holds {}", shown(member, language)))
+        })
+        .collect()
+}
+
 /// Notes that the reading ends declined, by `why`: what a reader met that it does not judge.
 pub(crate) fn decline(why: String) {
     note(Outcome::Decline(why));
@@ -1539,6 +1560,8 @@ pub fn globs_of(v: &Value) -> Option<crate::corpus_rule::GlobTree> {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_answers_of_another_kind;
 #[cfg(test)]
 mod tests_reads;
 #[cfg(test)]
