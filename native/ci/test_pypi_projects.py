@@ -127,7 +127,7 @@ class Projects(unittest.TestCase):
                     self.assertEqual(add, SEVEN[number])
                     self.assertIn(f"https://pypi.org has no project {', '.join(SEVEN[number:])} (made now: {adding}). Nothing was uploaded.", said)
                     self.assertIn(f"add a pending publisher for {add} at https://pypi.org/manage/account/publishing/ (PyPI project name "
-                                  f"{add}, owner nielspeter, repository eess, workflow publish.yml, environment release), then "
+                                  f"{add}, owner nielspeter, repository eess, workflow publish.yml, environment release: the form lets the environment be empty, and an upload is refused for a project added so), then "
                                   '"Re-run failed jobs" (never "Re-run all jobs"', said)
                     self.assertIn("one pending publisher for one configuration", said)
                 else:
@@ -160,7 +160,7 @@ class Projects(unittest.TestCase):
                       "Nothing was uploaded.", said)
         self.assertNotIn("made now", said)
         self.assertIn("add a pending publisher for eess-binding at https://test.pypi.org/manage/account/publishing/ (PyPI project name "
-                      "eess-binding, owner nielspeter, repository eess, workflow publish-testpypi.yml, environment testpypi)", said)
+                      "eess-binding, owner nielspeter, repository eess, workflow publish-testpypi.yml, environment testpypi: the form lets the environment be empty, and an upload is refused for a project added so)", said)
 
     def test_another_index_is_asked_at_its_own_address(self) -> None:
         registry = Registry([], "eess", index="https://test.pypi.org")
@@ -169,18 +169,18 @@ class Projects(unittest.TestCase):
         self.assertIsNone(made)
         self.assertIn("https://test.pypi.org refused the exchange (invalid-publisher", said)
         self.assertIn("add a pending publisher for eess at https://test.pypi.org/manage/account/publishing/ (PyPI project name eess, "
-                      "owner nielspeter, repository eess, workflow publish-testpypi.yml, environment testpypi)", said)
+                      "owner nielspeter, repository eess, workflow publish-testpypi.yml, environment testpypi: the form lets the environment be empty, and an upload is refused for a project added so)", said)
 
     def test_each_stop_names_the_publisher_this_jobs_identity_matches(self) -> None:
         # The rehearsal's is not the release's: a publisher added as the other's would never be found.
         made, said = run(Registry([], "eess", index="https://test.pypi.org"), ["eess", "eess-md"])
         self.assertIsNone(made)
         self.assertIn("add a pending publisher for eess-md at https://test.pypi.org/manage/account/publishing/ "
-                      "(PyPI project name eess-md, owner nielspeter, repository eess, workflow publish-testpypi.yml, environment testpypi)", said)
+                      "(PyPI project name eess-md, owner nielspeter, repository eess, workflow publish-testpypi.yml, environment testpypi: the form lets the environment be empty, and an upload is refused for a project added so)", said)
         self.assertNotIn("environment release", said)
         made, said = run(Registry([], "eess"), ["eess", "eess-md"])
         self.assertIn("at https://pypi.org/manage/account/publishing/ (PyPI project name eess-md, owner nielspeter, repository eess, "
-                      "workflow publish.yml, environment release)", said)
+                      "workflow publish.yml, environment release: the form lets the environment be empty, and an upload is refused for a project added so)", said)
         self.assertNotIn("testpypi", said)
         for variables, named in (({}, "release"), (RELEASE, ""), ({"GITHUB_WORKFLOW_REF": "nielspeter/eess"}, "release")):
             with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()) as refused:

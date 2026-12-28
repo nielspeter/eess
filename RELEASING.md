@@ -609,6 +609,23 @@ publisher → GitHub**:
 - **Workflow name:** `publish.yml`
 - **Environment name:** `release` (see "One environment or two" below, before the first is added)
 
+**Fill in Environment name every time: the form lets it be empty, and an empty one stops the upload
+halfway** ([bug 1066](./work/bugs/fixed/1066-a-pending-publisher-without-its-environment-stops-the-upload-halfway.md)).
+A publisher added without it is stored as "Environment name: (Any)", which is another publisher than
+the one that names the environment. Nothing says so before the upload: the job's exchange is accepted
+(an "(Any)" publisher matches the job's identity), the project is made, and "Every project of the
+release exists" passes. The upload's token is then made from one publisher, the one that names the
+environment, and is good only for the projects that have that one: the upload stops at the first
+project that has not, with "403 Invalid API Token: OIDC scoped token is not valid for project
+'<name>'", after the projects before it have gone up. **So "nothing is uploaded until all seven
+exist" does not cover this: a release can stop half uploaded**, and stays so until it is mended.
+
+- **To see it**, before the round that uploads: each project's page, `…/manage/project/<name>/settings/publishing/`,
+  lists its publisher, and none may say "Environment name: (Any)". A pending one is listed with its
+  environment under Account settings → Publishing.
+- **To mend it:** on that project's page, **Add a new publisher** with the four values above, the
+  environment named. Then **Re-run failed jobs**: what was uploaded is skipped, the rest goes up.
+
 **PyPI holds one pending publisher for one configuration** (owner, repository, workflow and
 environment), and the seven projects share one: the form refuses a second while one is pending, with
 "A pending trusted publisher matching this configuration has already been registered for a different
@@ -658,7 +675,7 @@ npm's:
 
 1. An account on test.pypi.org (it is another index: another account, another two-factor setup).
 2. There, one pending publisher as above, with **Workflow name** `publish-testpypi.yml` and
-   **Environment name** `testpypi`.
+   **Environment name** `testpypi`, filled in every time as above.
 3. `gh workflow run publish-testpypi.yml --ref <the branch to be released>`, then the rounds as
    above, each after the first by **Re-run failed jobs**.
 
@@ -674,6 +691,18 @@ every upload and is green, having proved nothing. It does not show whether GitHu
 for `release` (it has one job, in `testpypi`, an environment GitHub makes at the first run, with no
 reviewer). And TestPyPI's names are not PyPI's: one of the seven may be taken there, which its form
 says when the publisher is added, and which says nothing about the release.
+
+**What the rehearsal of 2026-12-28 proved** (run 52202388421, on `main` at 1b63a4c5): the six projects
+TestPyPI lacked were made one in each round, each stop naming the next; all ten wheels were uploaded
+by trusted publishing with the index's attestations; and `eess-py==1.0.0`, installed from
+test.pypi.org into a clean environment, brought `eess` and `eess-binding` 1.0.5 and judged a rule
+written in Python, red with a violation and green without. It also met the empty Environment name
+above: five of the seven publishers had been added without it, and the upload stopped at
+`eess-crossvalidate` after two projects, until a publisher that names the environment was added on
+each of the five projects' pages. **What it does not prove:** anything about pypi.org, where every
+publisher is added anew (TestPyPI is another index with another account); the environment `release`,
+its reviewer and GitHub's question for two jobs (it ran in `testpypi`, which has no reviewer); the
+build-provenance attestation, which only `publish-pypi` makes; and npm's half.
 
 Until the account and its publishers exist the workflow does nothing: it is started by hand only, and
 without a publisher it stops before any upload, naming the publisher to add.

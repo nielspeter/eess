@@ -33,6 +33,11 @@ of a project it had just made that it was not there. So after an exchange this a
 `PATIENCE` seconds, three times what the cache keeps, and stops asking when one project has appeared, which is
 all that one exchange can make.
 
+"PyPI has the project" is not "this job may upload to it" either: a publisher added with no environment is
+another publisher ("(Any)"), its project is made and found here, and the upload's token, made from the publisher
+that names the environment, is refused for it (bug 1066). Nothing asked here without the owner's login shows which
+publisher a project has, so each stop says to fill the environment in, and RELEASING.md says how to look.
+
 "PyPI has the project" is not "the project is eess's": a name someone else took answers the same. Before the
 round that uploads is approved, all of them are under "Your projects" on pypi.org (RELEASING.md).
 
@@ -71,7 +76,8 @@ def publisher_of(environment: Mapping[str, str], named: str) -> str:
     found = re.fullmatch(r"([^/]+)/([^/]+)/\.github/workflows/([^/@]+)@.+", ref)
     if found is None or not named:
         die(f"which publisher this job is cannot be said: GITHUB_WORKFLOW_REF is {ref!r} and --environment {named!r}")
-    return f"owner {found[1]}, repository {found[2]}, workflow {found[3]}, environment {named}"
+    return (f"owner {found[1]}, repository {found[2]}, workflow {found[3]}, environment {named}: the form lets the environment "
+            "be empty, and an upload is refused for a project added so")
 
 #: `fetch(method, url, headers, body)` answers the status and the body.
 Fetch = Callable[[str, str, Mapping[str, str], bytes | None], tuple[int, bytes]]
