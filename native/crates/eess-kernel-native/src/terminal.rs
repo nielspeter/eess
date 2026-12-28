@@ -1634,6 +1634,189 @@ mod tests {
         assert_eq!(host.said.borrow().join(", "), "github 0");
     }
 
+    /// A project of two files (ADR-028): `docs/a.md`, where the rule has a finding, and `docs/b.md`, which holds a
+    /// waiver of the rule `r` over nothing.
+    struct LeftOver;
+
+    impl WaiverSource for LeftOver {
+        fn waivers(&mut self, file: &str) -> crate::filters::Waivers {
+            let text = match file {
+                "docs/b.md" => "<!-- eess-exclude r: it was here once -->\nB\n",
+                _ => "A\n",
+            };
+            crate::filters::Waivers::Read(std::sync::Arc::new(
+                crate::exclusion_comments::parse_exclusion_comments(text, file, None),
+            ))
+        }
+
+        fn read_files(&mut self) -> crate::filters::ReadFiles {
+            crate::filters::ReadFiles::Named(vec!["docs/a.md".into(), "docs/b.md".into()])
+        }
+    }
+
+    fn rule_r() -> RuleContext {
+        RuleContext {
+            id: Some("r".into()),
+            ..RuleContext::default()
+        }
+    }
+
+    const STALE: &str = "This waiver waives nothing";
+
+    /// ADR-028 clause 4: `.check()` and `.warn()` of a rule with no finding write a waiver that waives nothing as a
+    /// warning, in the caller's format, and throw nothing; the terminal's session holds it for its answer.
+    #[test]
+    fn an_emitting_terminal_writes_a_stale_waiver_as_a_warning_and_does_not_throw() {
+        for format in [
+            OutputFormat::Terminal,
+            OutputFormat::Json,
+            OutputFormat::Github,
+        ] {
+            let options = CheckOptions::format(format);
+            let receipt = || CollectResult::new(Vec::new(), Evidence::examined(2));
+            let mut session = session();
+            assert!(
+                execute_check(&mut session, receipt(), &rule_r(), &mut LeftOver, &options).is_ok()
+            );
+            let said = format!("{}{}", session.stdout, session.stderr);
+            assert!(
+                said.contains(STALE) && said.contains("docs/b.md"),
+                "{format:?}: {said}"
+            );
+            match format {
+                OutputFormat::Github => assert!(session.stdout.starts_with("::warning "), "{said}"),
+                OutputFormat::Json => {
+                    assert!(session.stderr.contains("\"severity\": \"warn\""), "{said}")
+                }
+                OutputFormat::Terminal => assert!(session.stdout.is_empty(), "{said}"),
+            }
+            assert_eq!(session.stale_waivers().len(), 1, "{format:?}");
+            let mut warned = self::session();
+            assert!(
+                execute_warn_receipt(&mut warned, receipt(), &rule_r(), &mut LeftOver, &options)
+                    .is_ok()
+            );
+            assert_eq!(
+                format!("{}{}", warned.stdout, warned.stderr),
+                said,
+                "{format:?}"
+            );
+        }
+    }
+
+    /// Under a command's run the terminal writes nothing of it, in any format, and leaves it for the run to report.
+    #[test]
+    fn under_a_run_a_terminal_writes_nothing_of_a_stale_waiver_and_leaves_it_to_the_run() {
+        for format in [
+            OutputFormat::Terminal,
+            OutputFormat::Json,
+            OutputFormat::Github,
+        ] {
+            let mut session = session();
+            session.under_run = true;
+            let receipt = CollectResult::new(Vec::new(), Evidence::examined(2));
+            let options = CheckOptions::format(format);
+            assert!(
+                execute_check(&mut session, receipt, &rule_r(), &mut LeftOver, &options).is_ok()
+            );
+            assert_eq!(
+                (session.stdout.as_str(), session.stderr.as_str()),
+                ("", ""),
+                "{format:?}"
+            );
+            assert_eq!(session.take_stale_waivers().len(), 1, "{format:?}");
+            assert!(session.take_stale_waivers().is_empty());
+        }
+    }
+
+    /// Clause 3, where the property could be lost: a baseline that is there and holds the rule's finding back, and a
+    /// diff that is there and leaves it out, each make a new list of the findings (the terminal then drops the
+    /// evidence), and the stale waiver is said and recorded all the same, by a file neither of them names.
+    #[test]
+    fn a_baseline_and_a_diff_that_remove_a_finding_remove_no_stale_waiver() {
+        let found = finding("docs/a.md");
+        let baseline = Baseline::of(
+            HashSet::from([crate::baseline::hash_violation(&found, None)]),
+            None,
+            Vec::new(),
+        );
+        let diff = DiffFilter::new(Some(HashSet::from(["docs/other.md".to_string()])), "main");
+        let receipt = || CollectResult::new(vec![found.clone()], Evidence::examined(2));
+        let filters: [(Option<KnownFilter>, Option<ChangedFilter>); 2] = [
+            (Some(KnownFilter::Baseline(&baseline)), None),
+            (None, Some(ChangedFilter::Diff(&diff))),
+        ];
+        for (known, changed) in filters {
+            let which = (known.is_some(), changed.is_some());
+            let options = CheckOptions {
+                baseline: known,
+                diff: changed,
+                ..CheckOptions::format(OutputFormat::Terminal)
+            };
+            let mut session = session();
+            // The filter removed the one finding, so the check passes; without it, it throws for that finding.
+            assert!(
+                execute_check(&mut session, receipt(), &rule_r(), &mut LeftOver, &options).is_ok(),
+                "{which:?}"
+            );
+            assert!(
+                session.stderr.contains(STALE) && session.stderr.contains("docs/b.md"),
+                "{which:?}: {}",
+                session.stderr
+            );
+            assert_eq!(session.stale_waivers().len(), 1, "{which:?}");
+        }
+        let mut session = session();
+        let plain = CheckOptions::format(OutputFormat::Terminal);
+        let thrown =
+            execute_check(&mut session, receipt(), &rule_r(), &mut LeftOver, &plain).unwrap_err();
+        assert_eq!(thrown.violations.len(), 1);
+        assert!(thrown.violations.iter().all(|v| !v.message.contains(STALE)));
+        assert!(session.stderr.contains(STALE), "{}", session.stderr);
+    }
+
+    /// `.violations()` hands it back on the receipt, beside the findings and never among them, and writes nothing.
+    #[test]
+    fn the_violations_door_hands_a_stale_waiver_back_on_the_receipt_and_writes_nothing() {
+        let mut session = session();
+        let filtered = crate::filters::apply_filters(
+            &mut session,
+            Vec::new(),
+            &rule_r(),
+            &mut LeftOver,
+            Flavor::KERNEL,
+        );
+        let receipt = CollectResult {
+            stale_waivers: filtered.stale,
+            ..CollectResult::new(filtered.kept, Evidence::examined(2))
+        };
+        assert!(receipt.is_empty() && receipt.stale_waivers.len() == 1);
+        assert_eq!((session.stdout.as_str(), session.stderr.as_str()), ("", ""));
+        // As a host reads it: a key of its own beside `violations`, which holds none; and read back the same.
+        let flat = receipt.flat_json();
+        assert_eq!(flat["violations"], serde_json::json!([]));
+        assert_eq!(flat["staleWaivers"][0]["severity"], "warn");
+        assert!(flat["staleWaivers"][0].get("bypassFilters").is_none());
+        let back = CollectResult::of_json(&serde_json::json!({ "violations": [], "evidence": { "examined": 2 }, "staleWaivers": flat["staleWaivers"] })).unwrap();
+        assert_eq!(back.stale_waivers.len(), 1);
+        // A finding with `bypassFilters` among the findings is an error after the same round trip, as before.
+        let hard = Violation {
+            bypass_filters: true,
+            ..finding("docs/a.md")
+        };
+        let sent = serde_json::json!({ "violations": [hard], "evidence": { "examined": 2 } });
+        let back = CollectResult::of_json(&sent).unwrap();
+        assert!(
+            back.violations[0].bypass_filters
+                && severity_for(&back.violations[0], Severity::Warn) == Severity::Error
+        );
+        // The one merge carries the property, and says one comment of one rule once.
+        let merged =
+            crate::collect_result::merge_collect_results(&[receipt.clone(), receipt.clone()]);
+        assert_eq!(merged.stale_waivers.len(), 1);
+        assert!(merged.is_empty());
+    }
+
     /// Every file's waivers: one block for the rule `r` over lines 1 to 5.
     struct Block;
 

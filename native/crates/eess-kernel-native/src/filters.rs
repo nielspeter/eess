@@ -2236,4 +2236,336 @@ mod tests {
             ReadFiles::NamesNone(NamesNone::HandedNoProject)
         }
     }
+
+    /// A project of texts (ADR-028 clause 2): answers each of its files, names those it is told to (`named`: all of them,
+    /// some, or a reason it names none), and counts each file it was asked to read.
+    struct Project<'t> {
+        texts: &'t [(&'static str, &'static str)],
+        named: ReadFiles,
+        asked: Vec<String>,
+    }
+
+    impl<'t> Project<'t> {
+        fn of(texts: &'t [(&'static str, &'static str)]) -> Self {
+            let named = ReadFiles::Named(texts.iter().map(|(f, _)| (*f).to_string()).collect());
+            Project {
+                texts,
+                named,
+                asked: Vec::new(),
+            }
+        }
+    }
+
+    impl WaiverSource for Project<'_> {
+        fn waivers(&mut self, file: &str) -> Waivers {
+            self.asked.push(file.to_string());
+            PerFile(self.texts).waivers(file)
+        }
+
+        fn read_files(&mut self) -> ReadFiles {
+            self.named.clone()
+        }
+    }
+
+    fn rule(id: Option<&str>) -> RuleContext {
+        RuleContext {
+            id: id.map(str::to_string),
+            ..RuleContext::default()
+        }
+    }
+
+    fn places(stale: &[Violation]) -> Vec<(&str, u32)> {
+        stale.iter().map(|v| (v.file.as_str(), v.line)).collect()
+    }
+
+    const CLEAN: [(&str, &str); 3] = [
+        ("a.ts", "// eess-exclude r: it was here once\nx\n"),
+        (
+            "b.ts",
+            "x\n// eess-exclude-start r: and here\nx\n// eess-exclude-end\n",
+        ),
+        ("c.ts", "// eess-exclude other: another rule's\nx\n"),
+    ];
+
+    /// ADR-028 clauses 1 and 2: a rule with no finding reads the waivers of its project's files, and each of its own
+    /// that waives nothing is a finding at the comment's line, a warning and no configuration finding, said by no
+    /// notice; a waiver of another id is not this rule's.
+    #[test]
+    fn a_rule_with_no_finding_says_each_waiver_of_its_own_that_waives_nothing() {
+        for flavor in [Flavor::KERNEL, Flavor::TS] {
+            let mut session = Session::new("/");
+            let mut project = Project::of(&CLEAN);
+            let filtered = apply_filters(
+                &mut session,
+                Vec::new(),
+                &rule(Some("r")),
+                &mut project,
+                flavor,
+            );
+            assert!(
+                filtered.kept.is_empty() && filtered.receipt_kept,
+                "{flavor:?}"
+            );
+            assert_eq!(
+                places(&filtered.stale),
+                [("a.ts", 1), ("b.ts", 2)],
+                "{flavor:?}"
+            );
+            assert_eq!(session.stderr, "", "{flavor:?}");
+            for v in &filtered.stale {
+                assert_eq!(
+                    (v.severity, v.bypass_filters),
+                    (Some(Severity::Warn), false)
+                );
+                assert!(!v.is_error() && v.rule_id.as_deref() == Some("r"));
+                for way in ["is gone", "no longer", "does not judge this file"] {
+                    assert!(v.message.contains(way), "{}", v.message);
+                }
+            }
+            // Each file of the project once, and no other.
+            assert_eq!(project.asked, ["a.ts", "b.ts", "c.ts"], "{flavor:?}");
+        }
+    }
+
+    /// Clause 2's "every": a source that names one file of two says one, which is what the sabotage row "names only the
+    /// first file" breaks; one that names a reason says none, and reads nothing it did not read before.
+    #[test]
+    fn what_a_source_names_is_what_is_read_and_a_reason_is_no_list() {
+        let said = |named: ReadFiles| {
+            let mut session = Session::new("/");
+            let mut project = Project {
+                named,
+                ..Project::of(&CLEAN)
+            };
+            let filtered = apply_filters(
+                &mut session,
+                Vec::new(),
+                &rule(Some("r")),
+                &mut project,
+                Flavor::KERNEL,
+            );
+            (
+                places(&filtered.stale).len(),
+                project.asked.len(),
+                session.stderr,
+            )
+        };
+        assert_eq!(
+            said(ReadFiles::Named(vec!["a.ts".into()])),
+            (1, 1, String::new())
+        );
+        assert_eq!(said(ReadFiles::Named(Vec::new())), (0, 0, String::new()));
+        for reason in [
+            NamesNone::ReadsNoComment,
+            NamesNone::HandedNoProject,
+            NamesNone::NotBuilt,
+        ] {
+            assert_eq!(
+                said(ReadFiles::NamesNone(reason)),
+                (0, 0, String::new()),
+                "{reason:?}"
+            );
+            assert_ne!(ReadFiles::NamesNone(reason), ReadFiles::Named(Vec::new()));
+        }
+        // A rule with no id is asked nothing: no comment applies to it.
+        let mut session = Session::new("/");
+        let mut project = Project::of(&CLEAN);
+        let filtered = apply_filters(
+            &mut session,
+            Vec::new(),
+            &rule(None),
+            &mut project,
+            Flavor::KERNEL,
+        );
+        assert!(filtered.stale.is_empty() && project.asked.is_empty());
+    }
+
+    /// Beside a finding: the waiver that waives it is spent, the stale one in its file is the finding and no longer
+    /// the notice, and one in a file no finding names is read too. A source that names none keeps the notice (plan
+    /// 1094's first pull request: no other dialect's answer moves).
+    #[test]
+    fn beside_a_finding_a_stale_waiver_is_the_finding_where_the_source_names_its_files() {
+        let texts = [
+            (
+                "a.ts",
+                "// eess-exclude r: this one is meant\nx\n\n// eess-exclude r: this one is left over\nx\n",
+            ),
+            ("b.ts", "// eess-exclude r: and this\nx\n"),
+        ];
+        let mut session = Session::new("/");
+        let mut project = Project::of(&texts);
+        let filtered = apply_filters(
+            &mut session,
+            finding(),
+            &rule(Some("r")),
+            &mut project,
+            Flavor::KERNEL,
+        );
+        assert!(filtered.kept.is_empty() && filtered.waived_by_comment.len() == 1);
+        assert_eq!(places(&filtered.stale), [("a.ts", 4), ("b.ts", 1)]);
+        assert_eq!(session.stderr, "");
+        // Each file once: the finding's is not read a second time for being named.
+        assert_eq!(project.asked, ["a.ts", "b.ts"]);
+        let mut session = Session::new("/");
+        let filtered = apply_filters(
+            &mut session,
+            finding(),
+            &rule(Some("r")),
+            &mut PerFile(&texts),
+            Flavor::KERNEL,
+        );
+        assert!(filtered.stale.is_empty());
+        assert_eq!(
+            session.stderr,
+            format!("{}\n", stale_comment_notice("r", "a.ts", 4))
+        );
+    }
+
+    /// Clause 5: a waiver with no reason in a file the rule has no finding in is the same warning, and no error; in a
+    /// file where the rule has a finding it is today's error, unchanged, and the stale finding beside it.
+    #[test]
+    fn a_reasonless_waiver_over_nothing_is_the_warning_in_a_clean_file() {
+        let texts = [("b.ts", "// eess-exclude r\nx\n")];
+        let mut session = Session::new("/");
+        let filtered = apply_filters(
+            &mut session,
+            Vec::new(),
+            &rule(Some("r")),
+            &mut Project::of(&texts),
+            Flavor::KERNEL,
+        );
+        assert!(filtered.kept.is_empty());
+        assert_eq!(places(&filtered.stale), [("b.ts", 1)]);
+        let texts = [("a.ts", "x\nx\n// eess-exclude r\nx\n")];
+        let mut session = Session::new("/");
+        let filtered = apply_filters(
+            &mut session,
+            finding(),
+            &rule(Some("r")),
+            &mut Project::of(&texts),
+            Flavor::KERNEL,
+        );
+        let errors: Vec<&Violation> = filtered.kept.iter().filter(|v| v.bypass_filters).collect();
+        assert!(
+            errors.len() == 1
+                && errors[0]
+                    .message
+                    .starts_with("This exclusion states no reason")
+        );
+        assert_eq!(places(&filtered.stale), [("a.ts", 3)]);
+    }
+
+    /// Clause 6: a waiver over a finding no waiver may suppress stays refused, a notice, where the source names its files.
+    #[test]
+    fn a_refused_waiver_is_not_stale_where_the_source_names_its_files() {
+        let texts = [("a.ts", "// eess-exclude r: why\nx\n")];
+        let found = vec![Violation {
+            bypass_filters: true,
+            ..finding().remove(0)
+        }];
+        let mut session = Session::new("/");
+        let filtered = apply_filters(
+            &mut session,
+            found,
+            &rule(Some("r")),
+            &mut Project::of(&texts),
+            Flavor::KERNEL,
+        );
+        assert!(filtered.stale.is_empty() && filtered.kept.len() == 1);
+        assert_eq!(
+            session.stderr,
+            format!("{}\n", refused_comment_notice("r", "a.ts", 1))
+        );
+    }
+
+    /// Clause 3: an exclusion that is there and removes the rule's finding removes no stale waiver, nor does one that
+    /// matches the stale finding's own file; and the receipt is no longer the one handed in, which loses nothing.
+    #[test]
+    fn an_exclusion_removes_no_waiver_that_waives_nothing() {
+        let texts = [
+            ("a.ts", "x\n"),
+            ("b.ts", "// eess-exclude r: left over\nx\n"),
+        ];
+        let ctx = RuleContext {
+            exclusions: vec![
+                Exclusion::Text("a.ts".into()),
+                Exclusion::Text("b.ts".into()),
+            ],
+            expect_all_excluded: true,
+            silent: HashSet::from([1]),
+            ..rule(Some("r"))
+        };
+        let mut session = Session::new("/");
+        let filtered = apply_filters(
+            &mut session,
+            finding(),
+            &ctx,
+            &mut Project::of(&texts),
+            Flavor::KERNEL,
+        );
+        assert!(filtered.kept.is_empty() && !filtered.receipt_kept);
+        assert_eq!(places(&filtered.stale), [("b.ts", 1)]);
+    }
+
+    /// Clause 2: a file the source names is looked up as a finding's is (ADR-024), and where that lookup refuses,
+    /// nothing is added and the disk is not asked: not ADR-024's error, which is for a violating file.
+    #[test]
+    fn a_refused_lookup_of_a_file_only_the_source_names_adds_nothing() {
+        let mut session = Session::new("/");
+        session.source_text = crate::source_roots::SourceText {
+            slot: crate::source_roots::Slot::Unreadable(crate::source_roots::Foreign::Shape(
+                "99".into(),
+            )),
+        };
+        let texts = [("/r/b.ts", "// eess-exclude r: left over\nx\n")];
+        let mut project = Project::of(&texts);
+        let filtered = apply_filters(
+            &mut session,
+            Vec::new(),
+            &rule(Some("r")),
+            &mut project,
+            Flavor::KERNEL,
+        );
+        assert!(filtered.stale.is_empty() && filtered.kept.is_empty());
+        assert!(project.asked.is_empty(), "{:?}", project.asked);
+        assert_eq!(session.stderr, "");
+    }
+
+    /// ADR-028 clause 4's date is held by a check that is seen to fail: a version past the major fails, one that cannot
+    /// be read as a version fails, and the version this kernel ships in passes.
+    #[test]
+    fn the_major_that_makes_a_stale_waiver_an_error_is_held_by_a_check_that_can_fail() {
+        for still in ["1.0.0", "1.1.0", "1.99.3", "1.2.0-rc.1", "0.9.0"] {
+            assert_eq!(stale_waiver_still_warns(still), Ok(()), "{still}");
+        }
+        for past in ["2.0.0", "2.0.0-rc.1", "3.4.5", "10.0.0"] {
+            let said = stale_waiver_still_warns(past).unwrap_err();
+            assert!(
+                said.contains("ADR-028") && said.contains("two runs"),
+                "{said}"
+            );
+        }
+        for unread in ["", "x", "1", "1.1", "v1.1.0", "one.two.three", "-1.0.0"] {
+            let said = stale_waiver_still_warns(unread).unwrap_err();
+            assert!(said.contains("is not a version"), "{unread}: {said}");
+        }
+    }
+
+    /// The version of the package that ships this kernel, read from its manifest: where the file or its version cannot
+    /// be read the test fails, for a check that reads nothing holds nothing.
+    #[test]
+    fn eess_binding_is_not_past_the_major_in_which_a_stale_waiver_warns() {
+        let manifest = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../packages/binding/package.json"
+        );
+        let text = std::fs::read_to_string(manifest).unwrap_or_else(|e| panic!("{manifest}: {e}"));
+        let package: Value =
+            serde_json::from_str(&text).unwrap_or_else(|e| panic!("{manifest}: {e}"));
+        let version = package["version"]
+            .as_str()
+            .unwrap_or_else(|| panic!("{manifest} names no version"));
+        assert_eq!(package["name"], "@nielspeter/eess-binding");
+        stale_waiver_still_warns(version).unwrap_or_else(|said| panic!("{said}"));
+    }
 }

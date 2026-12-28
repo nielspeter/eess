@@ -662,9 +662,22 @@ fn told_on<'r>(
     std::fs::remove_dir_all(&dir).unwrap();
     let writes = said["writes"].as_array().unwrap().iter();
     let stderr = writes.filter(|w| w[0] == "stderr");
+    let mut stderr: String = stderr.map(|w| w[1].as_str().unwrap()).collect();
+    // Each waiver that waived nothing, which `violations` hands back beside the findings and writes nowhere (ADR-028):
+    // told here after what was written, by the path a report names its file by.
+    for stale in said["staleWaivers"].as_array().unwrap() {
+        let file = Path::new(stale["file"].as_str().unwrap());
+        let shown = file.strip_prefix(&dir).unwrap().display();
+        let (line, message, fix) = (&stale["line"], &stale["message"], &stale["suggestion"]);
+        stderr += &format!(
+            "[stale waiver] {shown}:{line} {} {}\n",
+            message.as_str().unwrap(),
+            fix.as_str().unwrap()
+        );
+    }
     let told = (
         said["result"]["violations"].as_array().unwrap().clone(),
-        stderr.map(|w| w[1].as_str().unwrap()).collect(),
+        stderr,
         texts(&answer.notes),
     );
     (told, left_out)
@@ -1272,7 +1285,10 @@ fn a_decorated_function_is_shown_and_waived_at_its_def() {
     ] {
         let (found, stderr, _) = ask(name, &text);
         assert_eq!(found.len(), 1, "{name}");
-        assert!(stderr.contains("suppressed nothing"), "{name}: {stderr}");
+        assert!(
+            stderr.contains("This waiver waives nothing: 'app/hints'"),
+            "{name}: {stderr}"
+        );
     }
 }
 
@@ -1317,22 +1333,32 @@ fn a_waiver_that_waives_nothing_says_why() {
             "# eess-exclude app/os only once",
             "[eess] The waiver at app/a.py:2 waives nothing of 'app/os', which has a finding there: it names 'app/os only once'.",
         ),
-        (
-            "too-far",
-            "# eess-exclude app/os: once\n",
-            "[eess] Exclusion comment for 'app/os' at app/a.py:2 suppressed nothing.",
-        ),
     ] {
         let (found, stderr, _) = ask(name, waiver);
         assert_eq!(found.len(), 1, "{name}: {found:?}");
         assert!(stderr.starts_with(says), "{name}: {stderr}");
         assert_eq!(stderr.matches("[eess]").count(), 1, "{name}: {stderr}");
     }
-    let (_, stderr, _) = ask("stale", "# eess-exclude app/os: once\n");
+    // One line too far from its finding, it waives nothing and is the finding of that (ADR-028), which names the ways
+    // it comes about and what to do, in Python's form; the notice it was until then is not said beside it.
+    let (found, stderr, _) = ask("too-far", "# eess-exclude app/os: once\n");
+    assert_eq!(found.len(), 1, "{found:?}");
     assert!(
-        stderr
-            .trim_end()
-            .ends_with("Remove it, or write it above the line it is to waive."),
+        stderr.starts_with("[stale waiver] app/a.py:2 This waiver waives nothing: 'app/os' has no finding on the line under it."),
+        "{stderr}"
+    );
+    assert!(
+        stderr.contains(
+            "Remove the comment; or, if it is one line away from what it is to waive, move it."
+        ),
+        "{stderr}"
+    );
+    assert!(
+        stderr.contains("no `# eess-exclude`, exclusion or baseline"),
+        "{stderr}"
+    );
+    assert!(
+        !stderr.contains("[eess]") && !stderr.contains("suppressed nothing"),
         "{stderr}"
     );
     // One of another rule is that rule's own, but over a finding that it could waive if it named this one.

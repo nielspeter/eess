@@ -1312,6 +1312,76 @@ mod tests {
         assert_eq!(summary.line(0, 0), summary.line_holding(0, 0, None));
     }
 
+    /// ADR-028: what the run's terminals and receipts recorded of waivers that waive nothing is reported by the run,
+    /// each once, as a warning: after the baseline and the diff, neither of which holds one back, and counted by no
+    /// error, so the exit code is the one the findings earn.
+    #[test]
+    fn a_run_reports_each_stale_waiver_once_as_a_warning_whatever_its_filters() {
+        let stale = || {
+            let comment = crate::exclusion_comments::ExclusionComment {
+                rule_id: "r".into(),
+                reason: "left over".into(),
+                file: "/r/clean.ts".into(),
+                line: 3,
+                is_block: false,
+                end_line: None,
+            };
+            crate::filters::stale_waiver_violation(&comment, &crate::words::TYPESCRIPT)
+        };
+        let known = |list: Vec<Violation>| {
+            Ok(list
+                .into_iter()
+                .filter(|v| v.file != "/r/known.ts")
+                .collect())
+        };
+        let changed = |list: Vec<Violation>| -> Vec<Violation> {
+            list.into_iter().filter(|v| v.bypass_filters).collect()
+        };
+        for format in [
+            OutputFormat::Terminal,
+            OutputFormat::Json,
+            OutputFormat::Github,
+        ] {
+            let mut session = Session::new("/r");
+            // Said twice (a terminal of the rule file, and the rule's own receipt): reported once.
+            session.record_stale_waivers([stale(), stale()]);
+            let filters = RunFilters {
+                known: Some(&known),
+                changed: Some(RunChanged {
+                    filter: &changed,
+                    size: Some(1),
+                    base: Some("main"),
+                }),
+            };
+            let summary = Summary {
+                tool: "eess",
+                rules: 1,
+                files: 1,
+                failed_rules: 0,
+                elapsed_ms: 1,
+                says_held_back: false,
+            };
+            let ending = Ending::Command(summary);
+            let done = finish_run(
+                &mut session,
+                vec![v("/r/known.ts")],
+                format,
+                &filters,
+                &ending,
+                None,
+            );
+            assert_eq!((done.errors, done.left.len()), (0, 1), "{format:?}");
+            assert!(!done.left[0].is_error());
+            let said = format!("{}{}", session.stdout, session.stderr);
+            assert_eq!(
+                said.matches("This waiver waives nothing").count(),
+                1,
+                "{format:?}: {said}"
+            );
+            assert!(session.take_stale_waivers().is_empty());
+        }
+    }
+
     /// `checkAll` under a caller that aggregates (bug 0203): the errors ride the throw, so only the
     /// warning is written, and a clean run in JSON writes no document; with no caller aggregating,
     /// everything is written and a clean JSON run is still a document. No summary line either way.

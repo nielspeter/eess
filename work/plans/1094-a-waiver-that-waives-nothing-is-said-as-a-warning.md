@@ -199,7 +199,8 @@ overruled.
    two places the property could be lost: the receipt at `.violations()` and what `.check()` writes, on both hosts.
 7. **Who writes it** ([ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 4). `.violations()` and `report: 'return'`: nobody; the receipt holds it.
    `.check()`, `.warn()`, `reportViolations` and `finishPreset`: the kernel's `write_warnings`, in the caller's
-   format, with no throw for it. Under a command's run (`callerAggregates()`): the terminal records them on the
+   format, with no throw for it (`reportViolations` and `finishPreset` in pull request 2: no receipt that holds the
+   property reaches them before a source they serve answers). Under a command's run (`callerAggregates()`): the terminal records them on the
    session, as a waived finding is recorded, and the run's report holds each once, in `violations` with
    `severity: "warn"` for JSON, as a `warning` annotation for github, and counted in the summary's warnings.
 8. **A reasonless waiver over nothing in a file the scan newly reads is this warning only** ([ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 5).
@@ -215,8 +216,16 @@ overruled.
     [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) and says the two-runs case is decided first. The version pull request of that major is red until both.
 11. **The recorded cases that change are decided answers** under [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) and
     [bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md), each written by running native in the pull request that changes the engine; a stock answer is
-    never edited (`native/conformance/SCHEMA.md`). Task 2 changes the kernel's notice for every dialect, so all 19
-    case files that hold it are decided in pull request 1.
+    never edited (`native/conformance/SCHEMA.md`).
+12. **In pull request 1 a source that names no file keeps today's notice** (here; decided 2026-12-28 by the builder
+    while building, for the second of the two ways the architect's review offered and against the first, which the
+    coordinator had chosen: the coordinator may overrule it). The finding replaces the notice where the source answers
+    `Named`, which in pull request 1 is eess-py's alone. So no other dialect's recorded answer moves in pull request 1,
+    and the 19 case files that hold the notice are decided in pull request 2, when their sources answer and the
+    notice is deleted. Why: replacing the notice for every source puts the finding on the receipts of every dialect on
+    the Node host at once, and that host's receipt, its emitters and eess-ts's own terminal do not carry the property
+    until pull request 2 builds them; pull request 1 would then be both. It is one branch in `stale_said` (`made`),
+    and a sabotage row holds it.
 
 ## Pull request 1 — the kernel's scan and finding, and eess-py
 
@@ -250,10 +259,9 @@ exits 0 and says nothing), then against a wheel of the tree.
   `NamesNone(NotBuilt)`, except eess-mermaid's (`ReadsNoComment`) and the kernel's `DiskWaivers` (`HandedNoProject`),
   which are final.
 - **Task 4 — the rows, and the decided answers.** Sabotage rows in `native/crates/eess-py-native/tests/sabotage.py`:
-  "the return for a rule with no finding put back" (the kernel), "eess-py's source names no file" and "eess-py's
-  source names only the first file"; each must turn task 1's tests red. The 19 recorded case files that hold today's
-  notice, and the kernel's and eess-py's cases where stock said nothing: each decided, by record. The count of
-  answers that moved is written into this plan.
+  "a rule with no finding reads none" (the kernel), "eess-py's source names no file" and "eess-py's source names
+  only its first file", and one for each other branch that decides; each must turn a test red. The kernel's and
+  eess-py's recorded cases that moved are decided, by record; the count is written under Progress.
 
 Files: `native/crates/eess-kernel-native/src/filters.rs`, `rows.rs`, `collect_result.rs`, `terminal.rs`, `report.rs`,
 `session.rs`, `cli.rs`, `words.rs`; every `WaiverSource`; `native/crates/eess-seam/src/kernel.rs` and
@@ -282,8 +290,10 @@ answers there.
   `DiskWaivers` and a `GivenWaivers` whose request names no file, `HandedNoProject`, so eess-crossvalidate's bindings
   and a rule built by hand move nothing. Whether eess-mermaid should read a waiver at all is looked up among the
   records, and is a Draft bug if none holds it.
-- **Task 8 — the decided answers of this pull request.** Only the cases where stock said nothing and native now
-  carries the finding. The count is written into this plan.
+- **Task 8 — the decided answers of this pull request.** The notice is deleted (decision 12): the 19 case files that
+  hold it, and the cases where stock said nothing and native now carries the finding. The Node host's receipt
+  (`packages/core/src/collect-result.ts`, `native-seam.ts`), `reportViolations`, `finishPreset` and eess-ts's own
+  terminal carry the property. The count is written into this plan.
 - **Task 9 — this repository's gate can fail on it.** Every `.violations()` call of
   `scripts/check-corpus.mjs` (about eighteen) goes through one helper that reads the property before anything copies
   the array (an own property of an array is lost by a spread or a `.filter()`, which one call already does) and

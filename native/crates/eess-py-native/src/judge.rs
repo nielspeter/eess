@@ -4485,6 +4485,103 @@ mod tests {
         ]
     }
 
+    /// ADR-028 clauses 1, 2 and 4: a waiver of the rule that waives nothing is named beside the findings (`staleWaivers`)
+    /// in every file of the project that holds one, a file the rule's selection does not choose among them, each a
+    /// warning and no element of `violations`; a comment that waives a finding is none. `check` under a run answers the
+    /// same and writes nothing of it; alone it writes each as a warning and throws nothing.
+    #[test]
+    fn a_waiver_that_waives_nothing_is_named_beside_the_findings_in_every_file_of_the_project() {
+        let dir =
+            std::env::temp_dir().join(format!("eess-py-waivers-stale-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for folder in ["app", "lib", "tools"] {
+            std::fs::create_dir_all(dir.join(folder)).unwrap();
+        }
+        let left_over = "# eess-exclude app/no-lib: lib.c was imported here once\nX = 1\n";
+        for (file, text) in [
+            ("lib/c.py", "X = 1\n"),
+            ("app/a.py", left_over),
+            (
+                "app/b.py",
+                "# eess-exclude app/no-lib: b's own import\nimport lib.c\n",
+            ),
+            ("app/c.py", left_over),
+            (
+                "tools/d.py",
+                "# eess-exclude app/no-lib: the tools may\nimport lib.c\n",
+            ),
+        ] {
+            std::fs::write(dir.join(file), text).unwrap();
+        }
+        let cwd = dir.to_string_lossy().into_owned();
+        let said = no_lib_violations(&cwd);
+        let places = |said: &Value| -> Vec<(String, u64)> {
+            let stale = said["staleWaivers"].as_array().unwrap().iter();
+            stale
+                .map(|v| (from_dir(&dir, v), v["line"].as_u64().unwrap()))
+                .collect()
+        };
+        let every = [
+            ("app/a.py".to_owned(), 1),
+            ("app/c.py".to_owned(), 1),
+            ("tools/d.py".to_owned(), 1),
+        ];
+        assert_eq!(places(&said), every, "{said}");
+        assert_eq!(said["result"]["violations"], json!([]), "{said}");
+        for stale in said["staleWaivers"].as_array().unwrap() {
+            assert_eq!(
+                (&stale["severity"], &stale["ruleId"]),
+                (&json!("warn"), &json!("app/no-lib")),
+                "{stale}"
+            );
+            assert!(stale.get("bypassFilters").is_none(), "{stale}");
+            assert!(
+                stale["suggestion"]
+                    .as_str()
+                    .unwrap()
+                    .contains("# eess-exclude"),
+                "{stale}"
+            );
+        }
+        assert_eq!(said["writes"], json!([]), "{said}");
+        // The emitting terminal: alone it writes them, under a run it writes nothing; it names them either way.
+        let checked = |under_run: bool| {
+            let files = json!({ "chain": [step("files", json!(["lib/**"]))] });
+            let mut steps = app_should_not_import(files);
+            steps.push(step("rule", json!([{ "id": "app/no-lib" }])));
+            let request = json!({
+                "plan": { "chain": chain("modules", json!(steps)) }, "environment": bare_environment(),
+                "roots": [{ "path": ".", "reason": "r" }],
+            });
+            let answered = rule_request(request.as_object().unwrap(), false, &cwd).unwrap();
+            let (rule, collected, project) = answered.judged.unwrap();
+            let format = eess_kernel::report::OutputFormat::Terminal;
+            terminal_answer_in(
+                &rule,
+                collected,
+                ("check", &project, &[]),
+                format,
+                (&cwd, under_run),
+            )
+            .unwrap()
+        };
+        let (alone, under) = (checked(false), checked(true));
+        let _ = std::fs::remove_dir_all(&dir);
+        for said in [&alone, &under] {
+            assert_eq!(places(said), every, "{said}");
+            assert_eq!(said["threw"], Value::Null, "{said}");
+        }
+        assert_eq!(
+            alone["writes"]
+                .to_string()
+                .matches("This waiver waives nothing")
+                .count(),
+            3,
+            "{alone}"
+        );
+        assert_eq!(under["writes"], json!([]), "{under}");
+    }
+
     /// A file's waivers are its own (the enforcement review of #398, its 1): `a.py`'s waiver leaves `b.py`'s finding, and
     /// `c.py`'s own waiver is read. Each held file's comments are named by that file, so the kernel's file check holds
     /// whatever finds the file.
