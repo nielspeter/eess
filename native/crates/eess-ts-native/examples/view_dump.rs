@@ -12,12 +12,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for file in cases["files"].as_array().into_iter().flatten() {
         let name = file["name"].as_str().unwrap_or_default();
         let text = file["text"].as_str().unwrap_or_default();
-        // As the recorder names it: a `.tsx` file when the name ends in `x`.
-        let path = if name.ends_with('x') {
-            "/f.tsx"
-        } else {
-            "/f.ts"
-        };
+        // As the recorder names it: a `.d.ts` or a `.tsx` file where the name says so.
+        let path = [("/f.d.ts", ".d.ts"), ("/f.tsx", "x")]
+            .iter()
+            .find(|(_, ending)| name.ends_with(ending))
+            .map_or("/f.ts", |(path, _)| path);
         let line = eess_ts_native::host_view::file_view(path, text)
             .unwrap_or_else(|reason| serde_json::json!({ "name": name, "declined": reason }));
         writeln!(out, "{line}")?;
