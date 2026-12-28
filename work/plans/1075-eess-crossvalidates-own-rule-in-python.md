@@ -41,11 +41,19 @@ keeps the steps as they were written and has no second reader of them.
   (`beComplete()`, `preserveRelations()`), and what the filters read (`excluding()`,
   `expectAllExcluded()`). The other way, Python working those out of its steps and writing them into
   the plan as facts, would be a second reading of what `rule()` replaces and `because()` sets.
+- **This is an exception to [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)
+  clause 4**, which says a host's builder writes the plan TypeScript's builder writes for the same
+  rule, and it is recorded there as an amendment of 2026-12-28, for the owner's word when this branch
+  goes to `main`. For this one operation the two hosts write two forms: TypeScript's plan is facts
+  read off its builder's fields, with `describe` asked back and `checks`; Python's is `steps`. They
+  are held to one meaning in the kernel: `written()` (`native/crates/eess-kernel-native/src/host_rule.rs`)
+  is the translation of the one into the other, and the test
+  `a_correspondence_written_as_steps_is_judged_as_the_one_written_as_facts` is its proof.
 - **`steps` and `"context": true` go together, and a fact is said once.** A plan with steps is
   answered as every dialect's engine answers `"context": true` (`terminal_answer`: the receipt before
   the filters and the rule they filter by, `RuleContext::said`). A request that asks for the context
-  of a plan with no steps, steps with no context asked, steps beside a fact they say, and steps with
-  `select` or `collect` are each refused by name: nothing is answered that leaves an exclusion out.
+  of a plan with no steps, steps with no context asked, steps beside a fact they say (its `describe` among
+  them), and steps with `select` or `collect` are each refused by name: nothing is answered that leaves an exclusion out.
 - **Steps are read of a correspondence alone.** A builder that extends the kernel's `RuleBuilder`
   outside eess (`rule`, `collected`) is written in TypeScript only; its plan with steps is refused by
   name.
