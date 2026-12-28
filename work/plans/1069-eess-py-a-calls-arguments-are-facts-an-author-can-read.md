@@ -19,9 +19,13 @@
 A rule of eess-py's can say which function a call is of (`.that().call("subprocess.run")`), and
 nothing of what the call is given. [Spike 0875](../spikes/0875-what-a-hand-written-python-predicate-receives.md)'s
 second rule, "`subprocess.run` says `check=`", cannot be written: no fact holds a call's arguments, and
-`satisfy()` reads on `functions` alone (`native/crates/eess-py-native/steps.json`). A trial of the
-released package on a second Python adopter, with 13 rules from the project's own documents, stopped at
-the same place (the proposal's Evidence 8).
+`satisfy()` reads on `functions` alone (`native/crates/eess-py-native/steps.json`). A trial of the released package on a second Python adopter, with 13 rules from the project's own
+documents, stopped at the same place: two sentences of those documents were about an argument of a call,
+of the kind "the store is read as the role `"clerk"`" for a call written `store.fetch("clerk", …)`, and
+neither could be written (the dated evidence for task 104 in
+[plan 1062](./1062-eess-py-after-its-first-release.md), group C; the proposal's Evidence 8). That is the
+demand this plan has: the spike's rule and those two sentences. Nothing else the trial and the adoption
+recorded is about a call's arguments.
 
 ## What exists (surveyed 2026-12-28)
 
@@ -180,7 +184,7 @@ each a minor.
 - **What a value means**: a name followed, a constant folded, a default read from the function called.
   The source as written is what is judged.
 - **A rule about what a module does not reach through others**, which the trial also asked for: neither
-  a fact of a call nor a node gives it. A proposal of its own.
+  a fact of a call nor a node gives it. It is [proposal 037](../proposals/037-py-a-module-does-not-reach-another-through-the-modules-it-imports.md).
 - **The records of the other five subjects** (task 106), which follow this plan's second phase, and
   **conditions over a whole selection** (task 109).
 - **A class's bases and keywords**, which are no call's arguments and are a fact of the class already.

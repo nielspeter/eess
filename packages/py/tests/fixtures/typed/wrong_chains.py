@@ -12,6 +12,7 @@ from eess_py import (
     Function,
     ModulesRule,
     Parameter,
+    and_,
     calls,
     define_condition,
     define_predicate,
@@ -117,6 +118,7 @@ functions(p).should().satisfy(define_condition("be short", is_short))  # E: Argu
 functions(p).should().satisfy(define_condition("be short", each(bool)))  # E: Missing positional argument "message" in call to "each"  [call-arg]
 functions(p).that().satisfy(is_short)  # E: Argument 1 to "satisfy" of "FunctionsFilters" has incompatible type "Callable[[Function], bool]"; expected "Predicate[Function]"  [arg-type]
 modules(p).that().satisfy(define_predicate("are short", is_short))  # E: "ModulesFilters" has no attribute "satisfy"  [attr-defined]
+functions(p).that().satisfy(and_(define_predicate("are short", is_short), is_short))  # E: Argument 2 to "and_" has incompatible type "Callable[[Function], bool]"; expected "Predicate[Function]"  [arg-type]
 CannotJudge()  # E: Missing positional argument "why" in call to "CannotJudge"  [call-arg]
 
 # What the instrument itself rests on: a step's type is not `Any`, and a wrong one is told.
