@@ -5,9 +5,9 @@ Dump all active architecture rules as structured JSON. Useful for team onboardin
 ## Usage
 
 ```bash
-npx eess-ts explain arch.rules.ts
-npx eess-ts explain arch.rules.ts --markdown
-npx eess-ts explain arch.rules.ts --config eess-ts.config.ts
+npx @nielspeter/eess-ts explain arch.rules.ts
+npx @nielspeter/eess-ts explain arch.rules.ts --markdown
+npx @nielspeter/eess-ts explain arch.rules.ts --config eess-ts.config.ts
 ```
 
 ## JSON output
@@ -45,7 +45,7 @@ When you need a human-readable summary (for wiki pages, PR descriptions, or team
 Pipe the output into your AI tool's context so it understands the project's constraints:
 
 ```bash
-npx eess-ts explain arch.rules.ts > .arch-rules.json
+npx @nielspeter/eess-ts explain arch.rules.ts > .arch-rules.json
 # Add to CLAUDE.md or system prompt
 ```
 
@@ -59,7 +59,7 @@ Log the active rule set alongside test results:
 
 ```yaml
 - name: Log architecture rules
-  run: npx eess-ts explain arch.rules.ts
+  run: npx @nielspeter/eess-ts explain arch.rules.ts
 ```
 
 ## How it works
