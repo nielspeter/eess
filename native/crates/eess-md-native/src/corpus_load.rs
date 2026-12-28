@@ -89,8 +89,22 @@ impl Matcher {
             .map(Matcher)
     }
     fn is_match(&self, rel: &str) -> bool {
-        self.0.iter().any(|g| g.is_match(rel))
+        self.0.iter().any(|g| {
+            GLOB_TRIES.with(|n| n.set(n.get() + 1));
+            g.is_match(rel)
+        })
     }
+}
+
+thread_local! {
+    /// How many times this thread tried one of a corpus's globs against a path: the measure of a
+    /// load that asks a root of the documents first, and of every path only where it must (bug 1107).
+    static GLOB_TRIES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// How many times this thread has tried one of a corpus's globs against a path.
+pub fn glob_tries() -> usize {
+    GLOB_TRIES.with(std::cell::Cell::get)
 }
 
 /// What a corpus constructor refuses: eess-md's `ArchConfigError` message, or a glob this reader
@@ -502,6 +516,50 @@ mod tests {
 
     fn s(v: &[&str]) -> Vec<String> {
         v.iter().map(|x| x.to_string()).collect()
+    }
+
+    /// Bug 1107: a root that loads a document is tried against the paths that end as a document
+    /// does, not against every path of the index; a root that loads nothing is still tried against
+    /// every path, and is refused by what it matched.
+    #[test]
+    fn a_root_that_loads_a_document_is_not_tried_against_every_path() {
+        let mut paths: Vec<String> = (0..500).map(|i| format!("data/r{i:03}.json")).collect();
+        paths.extend(s(&["docs/a.md", "docs/b.md", "docs/c.txt", "src/x.ts"]));
+        let tried = |roots: &[&str]| {
+            let o = Options {
+                roots: Some(s(roots)),
+                ..Options::default()
+            };
+            let before = glob_tries();
+            let selected = select(&paths, &s(roots), &o);
+            (selected, glob_tries() - before)
+        };
+        // Two documents: the root is asked of each until one loads, then of each to select them.
+        let (selected, tries) = tried(&["docs/**"]);
+        assert_eq!(
+            selected.unwrap(),
+            vec![
+                ("docs/a.md".to_string(), false),
+                ("docs/b.md".to_string(), false)
+            ]
+        );
+        assert!(
+            tries <= 6,
+            "{tries} tries of a glob for 2 documents among 504 paths"
+        );
+        // A root that loads nothing is tried against every path, and says what it matched.
+        let (selected, tries) = tried(&["docs/**", "src/**", "gone/**"]);
+        let Err(Refused::Config(m)) = selected else {
+            panic!("not refused")
+        };
+        assert!(
+            m.starts_with("corpus roots 'src/**' matches files but no Markdown document; 'gone/**' matches no file — so every rule"),
+            "{m}"
+        );
+        assert!(
+            tries >= 2 * 504,
+            "{tries} tries for two roots that load nothing"
+        );
     }
 
     #[test]
