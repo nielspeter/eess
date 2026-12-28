@@ -6,7 +6,7 @@
   [spike 0485](../work/spikes/0485-what-a-predicate-that-cannot-judge-does-to-a-rule.md),
   [plan 0469](../work/plans/completed/0469-havefield-a-document-has-a-value.md)
 - **Supersedes nothing.**
-- **Extended by:** [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
+- **Extended by:** [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) · [ADR-028](./028-a-waiver-comment-that-waives-nothing-is-a-finding.md)
 
 ## The question
 

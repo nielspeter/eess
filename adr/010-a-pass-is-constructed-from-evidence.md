@@ -14,7 +14,7 @@ a plan implements — the same split ts-archunit's ADR-009 names
 explicitly for its matrix's test inventory ("the test inventory that realises
 it ... is the implementing plan's").
 
-**Extended by:** [ADR-014](./014-the-emitter-refuses-a-verdict-without-evidence.md) · [ADR-016](./016-a-bounded-instrument-limits-knowledge-never-the-verdict.md) · [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
+**Extended by:** [ADR-014](./014-the-emitter-refuses-a-verdict-without-evidence.md) · [ADR-016](./016-a-bounded-instrument-limits-knowledge-never-the-verdict.md) · [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) · [ADR-028](./028-a-waiver-comment-that-waives-nothing-is-a-finding.md)
 
 ## Context
 
