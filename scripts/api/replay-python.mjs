@@ -24,8 +24,10 @@ export const python = {
   unwritable: [
     ['a predicate that says more than what it tests, which only TypeScript writes', saysMore],
     [
-      // `select()` is offered (plan 1075), and makes a side of a `correspondence()`: the records, which are no rule's plan.
-      'a selection, which Python hands back as its elements and writes no plan of',
+      // `select()` is offered (plan 1075). Python writes and sends the chain of filters before it, and no `select` step, so the
+      // recorded plan is not the one it makes: these are not compared here, and their filters are held by the rules written
+      // in both languages alone (`packages/crossvalidate/tests/fixtures/a-correspondence`; plan 1062, group I).
+      "a selection, whose `select` is no step of Python's: the filters before it are not replayed",
       selects,
     ],
     ["a call Python's builders leave out, each with why (`python-layout.mjs`)", leftOut],

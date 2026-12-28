@@ -173,6 +173,12 @@ Rows 1, 2 and 6 of its Enforcement table are `pending`, each for one mechanism t
 | 2   | a check over the same sources that the engine opens no configuration file by name   | the same                                                                                                                      | nothing; `pyvenv.cfg` is probed as a marker and never opened, which the check must tell apart                                                    | red with a read of `pyproject.toml` planted; the row is `gated`                                    |
 | 6   | a recorded rule over a file nested too deeply: its decline is a cause, never a pass | the parse half runs; `native/conformance/cases/py-rules/declined` holds a syntax error and a codec, and no file of 100 levels | a fixture file, recorded by the oracle as every rule set is                                                                                      | the rule's verdict written by hand is red by a cause, and the engine's is that; the row is `gated` |
 
+### I. The filters before a recorded `select()` (from [plan 1075](./completed/1075-eess-crossvalidates-own-rule-in-python.md)'s review)
+
+| row | what                                                                                                                                                                                                                                                           | why it waited                                                                                               | needs first                                                                      | proves                                                                                        |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 1   | Python's replay compares the chain before `select()` for the eight recorded plans that end in one (`scripts/api/replay-python.mjs`): Python writes and sends those filters, and no `select` step, so today the replay counts them apart, compared with nothing | found in the review of that plan's third piece; the filters are held by the rules written in both languages | the replay reading a recorded chain up to a step, which it has no way to say yet | the eight plans' filters equal the recorded ones, and the count of what is left apart is none |
+
 ## Known limits that are not work
 
 The owner decided on 2026-12-27 that a false pass in a form met nowhere in the 314-project corpus is a
@@ -235,3 +241,4 @@ for each branch that decides something; what Python does is decided by running P
 - [ ] F. Task 74, in the form decided for it.
 - [ ] G. The rest of task 70: the places no Rust test reaches, by sabotage first.
 - [ ] H. The three checks of [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)'s rows 1, 2 and 6.
+- [ ] I. The filters before a recorded `select()`, compared in Python's replay.

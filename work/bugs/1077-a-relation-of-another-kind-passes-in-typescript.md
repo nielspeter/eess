@@ -5,11 +5,13 @@
 - **State:** Draft. Measured 2026-12-28 through the built packages of
   [plan 1075](../plans/completed/1075-eess-crossvalidates-own-rule-in-python.md)'s branch and through stock eess 8595143, both run.
 - **Severity:** High, if it is taken as measured: **a false pass that stock does not have**. A
-  `preserveRelations()` whose `left` or `right` answers a text, or `null`, finds nothing and examines one element,
-  where stock reports the relation or throws. Reached from a rule file in JavaScript, and from TypeScript where the
-  answer's type is not checked (a value typed `any`, `null` where `strictNullChecks` is off): the reach
-  [bug 1040](./fixed/1040-an-answer-of-another-kind-passes-a-document-or-a-line-over.md) names. How many rules write such a
-  function is not counted.
+  `preserveRelations()` whose `left` answers a text, or `null`, finds nothing and examines one element, where
+  stock reports the relation or throws. Its `right` answering so is no pass: the left element's relations are
+  then reported as missing, which for a text that is the one relation is a finding stock does not make. Reached
+  from a rule file in JavaScript, and from TypeScript where the answer's type is not checked (a value typed
+  `any`, `null` where `strictNullChecks` is off): the reach
+  [bug 1040](./fixed/1040-an-answer-of-another-kind-passes-a-document-or-a-line-over.md) names. How many rules
+  write such a function is not counted.
 - **Origin:** the review of [plan 1075](../plans/completed/1075-eess-crossvalidates-own-rule-in-python.md), piece 2: what the kernel
   alone makes of an answer of another kind was measured for Python's host, and then asked of TypeScript's door.
 - **Reported:** 2026-12-28
@@ -25,6 +27,17 @@ One left element `a` and one right element `a`, matched by their names; `preserv
 | `left: () => ['x']` | `L "a" relates to "x" but its R counterpart does not`     | the same                   |
 | `left: () => 'x'`   | the same finding (a text is iterated, letter by letter)   | **no finding, examined 1** |
 | `left: () => null`  | throws `TypeError` (`… its return value is not iterable`) | **no finding, examined 1** |
+
+The right side's function, the left answering `['x']` (and, in the last row, `[]`):
+
+| what is answered                      | stock 8595143                                     | this tree                                 |
+| ------------------------------------- | ------------------------------------------------- | ----------------------------------------- |
+| `right: () => 'x'`                    | no finding: the text is taken as the one relation | **the finding**: the text is read as none |
+| `right: () => 'xy'`                   | the finding                                       | the same                                  |
+| `right: () => null`                   | the finding                                       | the same                                  |
+| `right: () => null`, `left: () => []` | no finding, examined 1                            | the same                                  |
+
+So the right side read as nothing is a finding that may be false, and never a pass.
 
 Two more answers of another kind, neither a pass:
 
