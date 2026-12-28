@@ -157,6 +157,8 @@ Each is [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-findin
     `check`, `baseline` and `check --fix`, `checkAll`, a preset's (which is the door a gate script has). A rule alone
     says the error, whose remedy names the way out. This repository's two shared ids need nothing: `arch.rules.ts`'s
     is judged by `eess-ts check`, `scripts/check-corpus.mjs`'s by `finishPreset`, and no waiver of either is in the tree but a test's.
+    One preset of the family runs two rules of one id, eess-crossvalidate's `embeddedDiagramsMatchCode`, and its end folds
+    them; stock gave the finding for a comment with no reason once by each, and it is given once now.
 
 ## Pull request 1 — the error wherever it is already knowable
 
@@ -262,10 +264,29 @@ changeset of decision 10.
 
 ## Progress
 
-- [ ] Pull request 1 — the error wherever it is already knowable
+- [x] Pull request 1 — the error wherever it is already knowable (built 2026-12-28 and 29; it merges when [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)
+      is Accepted)
 - [ ] Pull request 2 — eess-md and eess-gherkin in clean files, the pages, the close
 
 ## Notes
+
+**2026-12-29, what moved** (task 4's table, decision 7), every replay of the engines run:
+
+| Answers                                              | Moved | Pinned before under                     | Why                                                                                                                                                                            |
+| ---------------------------------------------------- | ----- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| eess-ts's command lines (`eess-ts-cli`, `-commands`) | 65    | bug 0815 58, finding 6086 6, bug 1088 1 | two waivers of the fixture that waive nothing, 59; three of eess's own sources at stock's commit, 6                                                                            |
+| eess-ts's rule cases (`eess-ts`)                     | 16    | finding 6086 8, none 8                  | a fixture shared by rules of one id, or a waiver finding 6086 had already put out of reach, 13; one out of reach on purpose, 1; one on the second of a duplicate pair, 2       |
+| The gates (`gates`)                                  | 8     | none                                    | each case plants the comment                                                                                                                                                   |
+| The kernel's pool and `applyFilters`                 | 7     | none                                    | stock's own scenarios of the notice; two of them [bug 0837](../bugs/fixed/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md)'s |
+| eess-md's rule cases (`eess-md`)                     | 2     | none                                    | an unused waiver, on disk and as a text                                                                                                                                        |
+| eess-crossvalidate's bindings (`crossval`)           | 1     | finding 6075                            | its stale-waiver document, and the preset of two rules of one id (decision 11)                                                                                                 |
+
+99 in all, each decided under [bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md). Each was read, and then proven by a script over every one of them: the new
+findings taken out of the new answer, with the counts, the numbering and the exit code that follow from them put
+back, what is left equals the answer pinned or recorded before. For the bindings, kept as hashes, each of the 725
+variants gives stock's own hash again. The first count of this plan's build was 95 and
+wrong: three runners stop at the unlisted cases before they name a changed pin
+([bug 1135](../bugs/1135-a-replay-that-stops-at-an-unlisted-case-names-no-pinned-answer-that-changed.md)).
 
 **2026-12-28, the first build, for a warning.** Pull request 1 was built for the earlier decision (a warning on the
 receipt until a major release) and reviewed as doing what it said for eess-py. With the owner's decision the same day

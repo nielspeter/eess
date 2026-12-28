@@ -78,6 +78,8 @@ project read the file.** In clauses:
    for that case, to check the rules that share the id together or to give each an id of its own. A rule alone cannot
    know what another waived; that asymmetry between a rule's door and a run's is the one
    [bug 0537](../work/bugs/0537-eess-md-alone-has-no-run-level-services.md) records of the other run-level services. It is a red that names its remedy, and never a green that hides one.
+   A preset of the family's own needs this: `embeddedDiagramsMatchCode` is two rules of one id (each diagram parses; each
+   that does matches the code), and a waiver the second uses would be an error of the first.
 
 ## Why an error, and at once
 
@@ -110,7 +112,8 @@ Left open, said plainly:
   nothing in the other, which is then red with no remedy but to give the two rules two ids. Reasoned, not measured.
 - **Two rules that share one id, each checked alone** (clause 7): the waiver one of them uses is an error of the other,
   which says what to do. This repository shares an id twice, on purpose, and both are judged where the run is seen
-  (`arch.rules.ts` by `eess-ts check`; `scripts/check-corpus.mjs` through `finishPreset`), so neither is met by it.
+  (`arch.rules.ts` by `eess-ts check`; `scripts/check-corpus.mjs` through `finishPreset`), so neither is met by it, nor
+  is the one preset of the family whose rules share one (clause 7).
 - **What was spent, in a process that outlives a run.** A preset's end reads what the rules of its process have spent
   since the last run began (`checkAll` and the commands begin one). A file changed and judged again in the same
   process, through a preset alone, may be answered by what was true before. Reasoned, not measured.

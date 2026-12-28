@@ -21,6 +21,7 @@ What changes, by dialect:
 - **Every dialect that reads waiver comments:** where a rule has a finding in the same file as such a comment, the line `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr is gone and the error is said in its place, at `.check()`, `.warn()`, `.violations()` and the command lines. A run that passed beside that line (its other findings waived, or held back by a baseline) now fails.
 - **eess-py and eess-ts:** the same comment in a file where the rule has no finding at all, which nothing read until now, is the same error. Every file of the project is read for it, whether or not the rule selects it; a dependency's sources under `node_modules` are not.
 - **eess-md, eess-gherkin and eess-crossvalidate:** in a file with no finding of the rule the comment is still read by nothing.
+- **eess-md's `adrEnforcement`** (Python: `adr_enforcement`) now tells the run what its waiver comments removed: those findings are counted in the run's "N findings suppressed" and in the JSON report's `commentSuppressed`, as every other rule's are.
 - A waiver with no reason that waives nothing is this one error. It was said as "This exclusion states no reason … it is silently suppressing a real finding", which was not true of it. A waiver with no reason over a finding is the error it was.
 
 This is a fix by RELEASING.md's rule ("A fix that makes a wrongly green run red is not a break"): a run that rested on such a comment rested on a claim that was false.

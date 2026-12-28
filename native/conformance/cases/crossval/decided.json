@@ -3,16 +3,16 @@
  "suites": {
   "crossval": {
    "crossval · bindings built (725 cases)": {
-    "record": "finding 6075",
-    "cause": "finding 6075 (D-R2): the native release renames eess-mermaid's `MermaidUnitParseError` to `MermaidParseError` and its message `MermaidUnit parse failed:` to `eess-mermaid parse failed:` (the old product name); stock 8595143's recorded answer keeps the old name. An intended difference: the recorded answer is stock's and is not edited. And finding 6138: a negated `scope` (`!**/deep/**`, `mermaid-ts`) leaves out the folder it names wherever the checkout sits, fixed in the native release; stock, recorded under a folder whose name starts with a dot, kept `deep` in scope there and matched diagram class `Deep` to `src/deep/nested/b.ts`",
+    "record": "bug 0836",
+    "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. Two of the documents hold one. docs/adr/0011-stale-waiver.md:3 waives nothing on purpose: each reporting variant over it gains the finding and loses the notice, and the variant that reports as a warning throws, for a warning does not soften this error. docs/waived.md:3 and :10 are judged by embeddedDiagramsMatchCode, two rules of one id: the first waives nothing by them and the second uses both, so they are in use where the preset ends (ADR-028 clause 7) and the notices are gone; and the finding for line 10, which states no reason, is given once, where stock gave it once by each rule. Pinned before under finding 6075, whose change this answer still holds: finding 6075 (D-R2): the native release renames eess-mermaid's `MermaidUnitParseError` to `MermaidParseError` and its message `MermaidUnit parse failed:` to `eess-mermaid parse failed:` (the old product name); stock 8595143's recorded answer keeps the old name. An intended difference: the recorded answer is stock's and is not edited. And finding 6138: a negated `scope` (`!**/deep/**`, `mermaid-ts`) leaves out the folder it names wherever the checkout sits, fixed in the native release; stock, recorded under a folder whose name starts with a dot, kept `deep` in scope there and matched diagram class `Deep` to `src/deep/nested/b.ts`",
     "answer": {
      "exit": 0,
      "answer": [
       {
        "result": {
         "violations": {
-         "$sha256": "56775d0af95230adb260db857c11eac32094e661c393a529876ef91ef809def8",
-         "bytes": 5878,
+         "$sha256": "ce9645f704651faab7d1f52cff0b9065d59ba28f439191625f1462f85d5aa035",
+         "bytes": 7075,
          "sorted": true
         },
         "examined": 22
@@ -23,57 +23,57 @@
         "adrs": 15
        },
        "stdout": "",
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violations (11 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (12 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "9462c66c066c9d5ba0a815e4e7dffcf571c8e07cc136acf1fd5932dc52a5ca08",
-        "bytes": 6127,
+        "$sha256": "6fc03623f28576e7b88a31dba8ba5647a2c606962faabb115883334c1d5f6fb9",
+        "bytes": 7051,
         "sorted": true
        }
       },
       {
        "result": null,
-       "thrown": "Architecture violations (11 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (12 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "b57f3767b8ec83e11e871c2e48dcd497e96bf1cdca304c6a90a897cf16f9908c",
-        "bytes": 10219,
+        "$sha256": "ae48f2fd93011400ae0059ae41fe4de7157eb30cc3bab4232916b8fa2435188f",
+        "bytes": 11680,
         "sorted": true
        },
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violations (11 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (12 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "88411c0013d63571296b0000c788a7d598fe9845eee02fd2a867276d00c36024",
-        "bytes": 5126,
+        "$sha256": "cf2af38d76751a22986aa016a8579e71196373567e79c8eadeff1b715bb07481",
+        "bytes": 6169,
         "sorted": true
        },
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violation (1 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (2 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "9462c66c066c9d5ba0a815e4e7dffcf571c8e07cc136acf1fd5932dc52a5ca08",
-        "bytes": 6127,
+        "$sha256": "6fc03623f28576e7b88a31dba8ba5647a2c606962faabb115883334c1d5f6fb9",
+        "bytes": 7051,
         "sorted": true
        }
       },
       {
        "result": {
         "violations": {
-         "$sha256": "438acc51900d59d82b0d8e23d6d03ae87b15e44c8ef14597506ed37e36036990",
-         "bytes": 6377,
+         "$sha256": "448e8ff7d924d6157eecea9979d1cdd17c6e40986bd9a49dc84e6ab08f1d106c",
+         "bytes": 7574,
          "sorted": true
         },
         "examined": 23
@@ -84,49 +84,49 @@
         "adrs": 16
        },
        "stdout": "",
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violations (12 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (13 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "d796e1b1c4c4daa89d0adcd38b4e6f6930f3151a4f790f7a0b3cf2229501e913",
-        "bytes": 6624,
+        "$sha256": "02d448db6f3b3cf30de5a6bd67de0655ab4c2f5a73b98f2e6fd70c1f2ec7df5a",
+        "bytes": 7548,
         "sorted": true
        }
       },
       {
        "result": null,
-       "thrown": "Architecture violations (12 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (13 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "6a76c0b583ae4aefd0b84a688fcce18fe3f836b9ab52fbfe21d37d2ef9e950c5",
-        "bytes": 12226,
+        "$sha256": "17971a6c813fb83675e2f21f54935f134adf68294b61215d71a74fc51619c1d3",
+        "bytes": 13687,
         "sorted": true
        },
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violations (12 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (13 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "27e3be3df1dac421db8aab8f77a36ce9d4d8ce27135d9b83d0ee8ffde3ecafce",
-        "bytes": 5564,
+        "$sha256": "47ba3ed987f79de854406b7ef62f29d8c54a0ccc5416d2262384add789d82c9d",
+        "bytes": 6607,
         "sorted": true
        },
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violation (1 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (2 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "d796e1b1c4c4daa89d0adcd38b4e6f6930f3151a4f790f7a0b3cf2229501e913",
-        "bytes": 6624,
+        "$sha256": "02d448db6f3b3cf30de5a6bd67de0655ab4c2f5a73b98f2e6fd70c1f2ec7df5a",
+        "bytes": 7548,
         "sorted": true
        }
       },
@@ -402,8 +402,8 @@
       {
        "result": {
         "violations": {
-         "$sha256": "26e23c151ea0d5d05c38354486db96eedc398f1ccfabc6e981a165249b202d2a",
-         "bytes": 6764,
+         "$sha256": "4815a372238bedfc9585dac4ba7ffda8b7e6d05f00067a28e2a79553c98f38ac",
+         "bytes": 7961,
          "sorted": true
         },
         "examined": 22
@@ -414,49 +414,49 @@
         "adrs": 15
        },
        "stdout": "",
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violations (12 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (13 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "fc8c19007138f2766f4bb98b13ee1dd299056239f6e42273063a92b615e38d3c",
-        "bytes": 6976,
+        "$sha256": "4e03f286bf16e4442800e3478e983e7acc2500b254d74ad28e319f79e5cdac28",
+        "bytes": 7900,
         "sorted": true
        }
       },
       {
        "result": null,
-       "thrown": "Architecture violations (12 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (13 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "a92fcf6ed8177d9c27ecf0a33fdf57d7435501b3f6c3f9cb5f281493d55ca0d8",
-        "bytes": 13791,
+        "$sha256": "7ae9e456383ea345075f8a3a7d5ff36310c280b50f9393e78f7a34ef0e923ea3",
+        "bytes": 15252,
         "sorted": true
        },
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violations (12 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (13 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "f0739327617e96aaaa5871354096e11ba71c1bf156337926075ab62e46eee4e0",
-        "bytes": 5902,
+        "$sha256": "11ced1ac58840a8dc18aefaee18556a0de0ccd815e340e29b6e1605b4f19a8c5",
+        "bytes": 6945,
         "sorted": true
        },
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violations (2 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (3 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "fc8c19007138f2766f4bb98b13ee1dd299056239f6e42273063a92b615e38d3c",
-        "bytes": 6976,
+        "$sha256": "4e03f286bf16e4442800e3478e983e7acc2500b254d74ad28e319f79e5cdac28",
+        "bytes": 7900,
         "sorted": true
        }
       },
@@ -711,8 +711,8 @@
       {
        "result": {
         "violations": {
-         "$sha256": "56775d0af95230adb260db857c11eac32094e661c393a529876ef91ef809def8",
-         "bytes": 5878,
+         "$sha256": "ce9645f704651faab7d1f52cff0b9065d59ba28f439191625f1462f85d5aa035",
+         "bytes": 7075,
          "sorted": true
         },
         "examined": 22
@@ -723,57 +723,57 @@
         "adrs": 15
        },
        "stdout": "",
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violations (11 found) — a caller-supplied reason",
+       "thrown": "Architecture violations (12 found) — a caller-supplied reason",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "8701e19ca117d2d12ea0aac92027e3341568f6391da5c527ac4c363dfa176892",
-        "bytes": 6101,
+        "$sha256": "0e0fdfc058eb3920f88371887b788ee7e387e39714fb220d7bf066bc1d67d912",
+        "bytes": 6999,
         "sorted": true
        }
       },
       {
        "result": null,
-       "thrown": "Architecture violations (11 found) — a caller-supplied reason",
+       "thrown": "Architecture violations (12 found) — a caller-supplied reason",
        "stats": null,
        "stdout": {
-        "$sha256": "41cfaa227d1b53f060a70e408d171c796432fcd0739a0fa141f54dae88c86a3e",
-        "bytes": 13793,
+        "$sha256": "9756b5610a9e8be76268c4ec3f282e0348520eb85f024247d5587e75f88bbf46",
+        "bytes": 15254,
         "sorted": true
        },
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violations (11 found) — a caller-supplied reason",
+       "thrown": "Architecture violations (12 found) — a caller-supplied reason",
        "stats": null,
        "stdout": {
-        "$sha256": "88411c0013d63571296b0000c788a7d598fe9845eee02fd2a867276d00c36024",
-        "bytes": 5126,
+        "$sha256": "cf2af38d76751a22986aa016a8579e71196373567e79c8eadeff1b715bb07481",
+        "bytes": 6169,
         "sorted": true
        },
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violation (1 found) — a caller-supplied reason",
+       "thrown": "Architecture violations (2 found) — a caller-supplied reason",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "8701e19ca117d2d12ea0aac92027e3341568f6391da5c527ac4c363dfa176892",
-        "bytes": 6101,
+        "$sha256": "0e0fdfc058eb3920f88371887b788ee7e387e39714fb220d7bf066bc1d67d912",
+        "bytes": 6999,
         "sorted": true
        }
       },
       {
        "result": {
         "violations": {
-         "$sha256": "20c02a02a1bb91256f4b520842a32e68e9dd5254ca3836e3fd862d7b3b1af0cc",
-         "bytes": 12247,
+         "$sha256": "a650e4f10a871afbd09333a7c4341120ba63497ea3f6309ca33c31aa9ed669cf",
+         "bytes": 13444,
          "sorted": true
         },
         "examined": 22
@@ -784,49 +784,49 @@
         "adrs": 15
        },
        "stdout": "",
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violations (22 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (23 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "b997bd26b0f8111c452a9cd241c5e1b1e8cedb10ad2886fcb3b4a46365a83b4b",
-        "bytes": 12390,
+        "$sha256": "3b21f8e9180b8b70774c87d83e9f033c36630d8d4c061f19059432e92ac5e58a",
+        "bytes": 13314,
         "sorted": true
        }
       },
       {
        "result": null,
-       "thrown": "Architecture violations (22 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (23 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "7ca77899bc583a8d1cdd006ff1265040d21618141355c109e838b059fd3640b8",
-        "bytes": 24746,
+        "$sha256": "4d2ae32becf62cac14f74b025411ad8769669f453d9145f03ce992a397aded26",
+        "bytes": 26207,
         "sorted": true
        },
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violations (22 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (23 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "3c2d0b227d773a1de75b15e36e50958497bd7fe0abd45d6f3be9467fd429320c",
-        "bytes": 10838,
+        "$sha256": "740bdfc893995a072ad8a5522f1b8ac807dd4f0ecc915586515726b4a38c8a55",
+        "bytes": 11881,
         "sorted": true
        },
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violations (2 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (3 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "b997bd26b0f8111c452a9cd241c5e1b1e8cedb10ad2886fcb3b4a46365a83b4b",
-        "bytes": 12390,
+        "$sha256": "3b21f8e9180b8b70774c87d83e9f033c36630d8d4c061f19059432e92ac5e58a",
+        "bytes": 13314,
         "sorted": true
        }
       },
@@ -1859,6 +1859,17 @@
           "line": 7,
           "message": "cited it() \"it('stale waiver, missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.",
           "because": "an ADR that cites a test must cite one that exists"
+         },
+         {
+          "rule": "crossval/adr-citations-resolve",
+          "ruleId": "crossval/adr-citations-resolve",
+          "element": "crossval/adr-citations-resolve@docs/adr/0011-stale-waiver.md:3",
+          "file": "docs/adr/0011-stale-waiver.md",
+          "line": 3,
+          "message": "This waiver waives nothing: 'crossval/adr-citations-resolve' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'crossval/adr-citations-resolve' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
+          "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'crossval/adr-citations-resolve' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+          "severity": "error",
+          "bypassFilters": true
          }
         ],
         "examined": 2
@@ -1869,55 +1880,39 @@
         "adrs": 1
        },
        "stdout": "",
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violation (1 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (2 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": "",
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\nArchitecture Violation [1 of 1]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('stale waiver, missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0011-stale-waiver.md:7 — it('stale waiver, missing')\n  Why: an ADR that cites a test must cite one that exists\n"
+       "stderr": "[eess] eess-exclude-end without matching start\nArchitecture Violation [1 of 2]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('stale waiver, missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0011-stale-waiver.md:7 — it('stale waiver, missing')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [2 of 2]\n\n  Rule: crossval/adr-citations-resolve\n\n  This waiver waives nothing: 'crossval/adr-citations-resolve' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'crossval/adr-citations-resolve' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.\n  docs/adr/0011-stale-waiver.md:3 — crossval/adr-citations-resolve@docs/adr/0011-stale-waiver.md:3\n  Why: an ADR that cites a test must cite one that exists\n  Fix: Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'crossval/adr-citations-resolve' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violation (1 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (2 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "8b23d3e72509e999e259edd2de0ba6eea7511bfcd004e4138199b5a94cdbf286",
-        "bytes": 8296,
+        "$sha256": "ca7fa728bfac8479e28f12d972cb6248a47a94f6c64ca9b0e83c99a2a174206a",
+        "bytes": 9757,
         "sorted": true
        },
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\n"
+      },
+      {
+       "result": null,
+       "thrown": "Architecture violations (2 found) — an ADR that cites a test must cite one that exists",
+       "stats": null,
+       "stdout": "::error file=docs/adr/0011-stale-waiver.md,line=7,title=Architecture Violation%3A crossval/adr-citations-resolve::cited it() \"it('stale waiver, missing')\" has no matching test%0A  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced. (an ADR that cites a test must cite one that exists)\n::error file=docs/adr/0011-stale-waiver.md,line=3,title=Architecture Violation%3A crossval/adr-citations-resolve::This waiver waives nothing: 'crossval/adr-citations-resolve' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'crossval/adr-citations-resolve' does not judge this file. A waiver left where nothing is waived excuses the next violation written there. Fix: Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'crossval/adr-citations-resolve' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+       "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
        "thrown": "Architecture violation (1 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
-       "stdout": "::error file=docs/adr/0011-stale-waiver.md,line=7,title=Architecture Violation%3A crossval/adr-citations-resolve::cited it() \"it('stale waiver, missing')\" has no matching test%0A  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced. (an ADR that cites a test must cite one that exists)\n",
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
-      },
-      {
-       "result": {
-        "violations": [
-         {
-          "rule": "correspondence",
-          "ruleId": "crossval/adr-citations-resolve",
-          "element": "it('stale waiver, missing')",
-          "file": "docs/adr/0011-stale-waiver.md",
-          "line": 7,
-          "message": "cited it() \"it('stale waiver, missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.",
-          "because": "an ADR that cites a test must cite one that exists"
-         }
-        ],
-        "examined": 2
-       },
-       "thrown": null,
-       "stats": {
-        "citations": 2,
-        "adrs": 1
-       },
        "stdout": "",
-       "stderr": "[eess] eess-exclude-end without matching start\n[eess] Exclusion comment for 'crossval/adr-citations-resolve' at docs/adr/0011-stale-waiver.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\nArchitecture Violation [1 of 1]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('stale waiver, missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0011-stale-waiver.md:7 — it('stale waiver, missing')\n  Why: an ADR that cites a test must cite one that exists\n"
+       "stderr": "[eess] eess-exclude-end without matching start\nArchitecture Violation [1 of 2]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('stale waiver, missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0011-stale-waiver.md:7 — it('stale waiver, missing')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [2 of 2]\n\n  Rule: crossval/adr-citations-resolve\n\n  This waiver waives nothing: 'crossval/adr-citations-resolve' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'crossval/adr-citations-resolve' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.\n  docs/adr/0011-stale-waiver.md:3 — crossval/adr-citations-resolve@docs/adr/0011-stale-waiver.md:3\n  Why: an ADR that cites a test must cite one that exists\n  Fix: Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'crossval/adr-citations-resolve' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
       },
       {
        "result": {
@@ -5580,17 +5575,6 @@
           "suggestion": "Add a reason: // eess-exclude crossval/embedded-diagram: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
           "severity": "error",
           "bypassFilters": true
-         },
-         {
-          "rule": "crossval/embedded-diagram",
-          "ruleId": "crossval/embedded-diagram",
-          "element": "crossval/embedded-diagram@<ROOT>/scratch/bind/code/docs/waived.md:10",
-          "file": "<ROOT>/scratch/bind/code/docs/waived.md",
-          "line": 10,
-          "message": "This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding.",
-          "suggestion": "Add a reason: // eess-exclude crossval/embedded-diagram: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-          "severity": "error",
-          "bypassFilters": true
          }
         ],
         "examined": 2
@@ -5602,45 +5586,45 @@
         "skipped": 0
        },
        "stdout": "",
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (2 found)",
+       "thrown": "Architecture violation (1 found)",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "165fb7de5aab34080e06bd117c5d64e70127f8ab77021fcdd7f830fe014d63d8",
-        "bytes": 2363,
+        "$sha256": "997e855ef5a71ac054b37052a420aa7de9010e722e42cdeb2c3c82b1d1a6cecc",
+        "bytes": 924,
         "sorted": true
        }
       },
       {
        "result": null,
-       "thrown": "Architecture violations (2 found)",
+       "thrown": "Architecture violation (1 found)",
        "stats": null,
        "stdout": {
-        "$sha256": "5c6637fc47032e6824539739d9232187199902df2ebcb94bbeafd35c7d18613b",
-        "bytes": 13065,
+        "$sha256": "512e3c115722efc876214b7ea418571e3dce2a07cc0bca37d10923775e9e3f5e",
+        "bytes": 11780,
         "sorted": true
        },
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (2 found)",
+       "thrown": "Architecture violation (1 found)",
        "stats": null,
-       "stdout": "::error file=code/docs/waived.md,line=10,title=Architecture Violation%3A crossval/embedded-diagram::This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding. Fix: Add a reason: // eess-exclude crossval/embedded-diagram: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n::error file=code/docs/waived.md,line=10,title=Architecture Violation%3A crossval/embedded-diagram::This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding. Fix: Add a reason: // eess-exclude crossval/embedded-diagram: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stdout": "::error file=code/docs/waived.md,line=10,title=Architecture Violation%3A crossval/embedded-diagram::This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding. Fix: Add a reason: // eess-exclude crossval/embedded-diagram: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (2 found)",
+       "thrown": "Architecture violation (1 found)",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "165fb7de5aab34080e06bd117c5d64e70127f8ab77021fcdd7f830fe014d63d8",
-        "bytes": 2363,
+        "$sha256": "997e855ef5a71ac054b37052a420aa7de9010e722e42cdeb2c3c82b1d1a6cecc",
+        "bytes": 924,
         "sorted": true
        }
       },
@@ -5704,8 +5688,8 @@
       {
        "result": {
         "violations": {
-         "$sha256": "78e956c660b7795df83aacfe689ed8289b3c3b43add23205cdddb90767210e83",
-         "bytes": 9018,
+         "$sha256": "6683aee41f0a4abb957b17109e610546333596b27526b5888ccd0b06a67ef394",
+         "bytes": 7997,
          "sorted": true
         },
         "examined": 11
@@ -5717,49 +5701,49 @@
         "skipped": 1
        },
        "stdout": "",
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (12 found)",
+       "thrown": "Architecture violations (11 found)",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "fd243eef27ec5436b3ba17cd3f8a3aa758733c8e7aa6802720d5d4dc63aee705",
-        "bytes": 9098,
+        "$sha256": "28551d4478334cdfbbbb5dfc1d9d2db69010d379bfeda6009b15225749151859",
+        "bytes": 7657,
         "sorted": true
        }
       },
       {
        "result": null,
-       "thrown": "Architecture violations (12 found)",
+       "thrown": "Architecture violations (11 found)",
        "stats": null,
        "stdout": {
-        "$sha256": "72aab96aa273e20981803d0d1dfe235a017b074485f7b3e21de3a7e0d08d10a8",
-        "bytes": 24968,
+        "$sha256": "b2776d4a80edf8cea29055634db9c6b6abe451dbc5a94cc7ed85a477a5d953a5",
+        "bytes": 23683,
         "sorted": true
        },
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (12 found)",
+       "thrown": "Architecture violations (11 found)",
        "stats": null,
        "stdout": {
-        "$sha256": "bf24e6709ec3faafbd41240705ce8cd65d78923fd06590673a984a3ec0c0e542",
-        "bytes": 7857,
+        "$sha256": "c090a0a519cc63ec0d8cb227bb3948477983925015ea71467ae8b498ffd60ad1",
+        "bytes": 7011,
         "sorted": true
        },
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (2 found)",
+       "thrown": "Architecture violation (1 found)",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "fd243eef27ec5436b3ba17cd3f8a3aa758733c8e7aa6802720d5d4dc63aee705",
-        "bytes": 9098,
+        "$sha256": "28551d4478334cdfbbbb5dfc1d9d2db69010d379bfeda6009b15225749151859",
+        "bytes": 7657,
         "sorted": true
        }
       },
@@ -6385,8 +6369,8 @@
       {
        "result": {
         "violations": {
-         "$sha256": "b1108d69252cf7eea917af44c4808cb63c821b46bbef0bc54f4216c22e6bd2d7",
-         "bytes": 7047,
+         "$sha256": "57a0e10ff5d05c1b995e9d99100c4751cc945899f606a07efa1ad5990fc0c2b2",
+         "bytes": 6026,
          "sorted": true
         },
         "examined": 2
@@ -6398,49 +6382,49 @@
         "skipped": 0
        },
        "stdout": "",
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (24 found)",
+       "thrown": "Architecture violations (23 found)",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "56052f05b1979b0451b0add865d350bae3aa9d5b6699d59eb611fe3372a61557",
-        "bytes": 6966,
+        "$sha256": "4478905b2ac49e81952e85ca47951c549ac961f14eef7449a552572477b635da",
+        "bytes": 5525,
         "sorted": true
        }
       },
       {
        "result": null,
-       "thrown": "Architecture violations (24 found)",
+       "thrown": "Architecture violations (23 found)",
        "stats": null,
        "stdout": {
-        "$sha256": "19050bfd47372919318b136e0948f4dfe331b2e60c4f18ef8066e144cafe4c4e",
-        "bytes": 34076,
+        "$sha256": "96b15ca6f8abb07a8c6de78b4a693837e115871ab462bf749bb00c8bf7575f4a",
+        "bytes": 32791,
         "sorted": true
        },
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (24 found)",
+       "thrown": "Architecture violations (23 found)",
        "stats": null,
        "stdout": {
-        "$sha256": "e87a82422ef43be713ca776cad23ab009c7df37d3011190047afcd632a597c69",
-        "bytes": 5514,
+        "$sha256": "1d648e5fede7659cc00446edd7a024eb99ee6393c48166c5594ac2f9bbbb4c15",
+        "bytes": 4668,
         "sorted": true
        },
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (2 found)",
+       "thrown": "Architecture violation (1 found)",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "56052f05b1979b0451b0add865d350bae3aa9d5b6699d59eb611fe3372a61557",
-        "bytes": 6966,
+        "$sha256": "4478905b2ac49e81952e85ca47951c549ac961f14eef7449a552572477b635da",
+        "bytes": 5525,
         "sorted": true
        }
       },
@@ -6504,8 +6488,8 @@
       {
        "result": {
         "violations": {
-         "$sha256": "0a3039463dd18cd112f909a88e799d9db46c2985120e95c8e2fba65cdbaf03c6",
-         "bytes": 21980,
+         "$sha256": "90c38c96813a7fa571eabd432fec1467b25d428cd647913b04e29ee9087e52cc",
+         "bytes": 20959,
          "sorted": true
         },
         "examined": 11
@@ -6517,49 +6501,49 @@
         "skipped": 1
        },
        "stdout": "",
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (69 found)",
+       "thrown": "Architecture violations (68 found)",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "4d24a562266a1bb71520565930af8eaf2d70aaeb9e900dc1966f454fe0a30ce1",
-        "bytes": 21034,
+        "$sha256": "618df87aeb24fe9e616965be15136f65f637e509632b3e9aee5c98ecf92e296d",
+        "bytes": 19593,
         "sorted": true
        }
       },
       {
        "result": null,
-       "thrown": "Architecture violations (69 found)",
+       "thrown": "Architecture violations (68 found)",
        "stats": null,
        "stdout": {
-        "$sha256": "24f560d3a67242da8e03f75cd34c482179f35e0d61b17b5070fca0e21a39beaa",
-        "bytes": 67885,
+        "$sha256": "82a2a308b44dda9f3b7e19287b09f680c0445ea76a7552777c7527e688b32ab7",
+        "bytes": 66600,
         "sorted": true
        },
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (69 found)",
+       "thrown": "Architecture violations (68 found)",
        "stats": null,
        "stdout": {
-        "$sha256": "c1fdbf82d008dad011101fbe7bed97069305d05aa3f2e056802387d0622d421c",
-        "bytes": 17738,
+        "$sha256": "49a7e636f2f5cee993f3940c6caa7a30fb16ea8edeb79dead7b54b37c59f230a",
+        "bytes": 16892,
         "sorted": true
        },
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (2 found)",
+       "thrown": "Architecture violation (1 found)",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "4d24a562266a1bb71520565930af8eaf2d70aaeb9e900dc1966f454fe0a30ce1",
-        "bytes": 21034,
+        "$sha256": "618df87aeb24fe9e616965be15136f65f637e509632b3e9aee5c98ecf92e296d",
+        "bytes": 19593,
         "sorted": true
        }
       },
@@ -7149,17 +7133,6 @@
           "suggestion": "Add a reason: // eess-exclude crossval/embedded-diagram: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
           "severity": "error",
           "bypassFilters": true
-         },
-         {
-          "rule": "crossval/embedded-diagram",
-          "ruleId": "crossval/embedded-diagram",
-          "element": "crossval/embedded-diagram@<ROOT>/scratch/bind/code/docs/waived.md:10",
-          "file": "<ROOT>/scratch/bind/code/docs/waived.md",
-          "line": 10,
-          "message": "This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding.",
-          "suggestion": "Add a reason: // eess-exclude crossval/embedded-diagram: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-          "severity": "error",
-          "bypassFilters": true
          }
         ],
         "examined": 2
@@ -7171,45 +7144,45 @@
         "skipped": 0
        },
        "stdout": "",
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (2 found)",
+       "thrown": "Architecture violation (1 found)",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "165fb7de5aab34080e06bd117c5d64e70127f8ab77021fcdd7f830fe014d63d8",
-        "bytes": 2363,
+        "$sha256": "997e855ef5a71ac054b37052a420aa7de9010e722e42cdeb2c3c82b1d1a6cecc",
+        "bytes": 924,
         "sorted": true
        }
       },
       {
        "result": null,
-       "thrown": "Architecture violations (2 found)",
+       "thrown": "Architecture violation (1 found)",
        "stats": null,
        "stdout": {
-        "$sha256": "08ccdb5776d380a893ed83b17e201f60bca2ddf59cf3869edd02d8ca85b3e3f1",
-        "bytes": 30060,
+        "$sha256": "c97c960eb4b08c7deb3897d05b6ccc1e6bcf82e22a788a0d86578fb404657a7e",
+        "bytes": 28775,
         "sorted": true
        },
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (2 found)",
+       "thrown": "Architecture violation (1 found)",
        "stats": null,
-       "stdout": "::error file=code/docs/waived.md,line=10,title=Architecture Violation%3A crossval/embedded-diagram::This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding. Fix: Add a reason: // eess-exclude crossval/embedded-diagram: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n::error file=code/docs/waived.md,line=10,title=Architecture Violation%3A crossval/embedded-diagram::This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding. Fix: Add a reason: // eess-exclude crossval/embedded-diagram: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stdout": "::error file=code/docs/waived.md,line=10,title=Architecture Violation%3A crossval/embedded-diagram::This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding. Fix: Add a reason: // eess-exclude crossval/embedded-diagram: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (2 found)",
+       "thrown": "Architecture violation (1 found)",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "165fb7de5aab34080e06bd117c5d64e70127f8ab77021fcdd7f830fe014d63d8",
-        "bytes": 2363,
+        "$sha256": "997e855ef5a71ac054b37052a420aa7de9010e722e42cdeb2c3c82b1d1a6cecc",
+        "bytes": 924,
         "sorted": true
        }
       },
@@ -7273,8 +7246,8 @@
       {
        "result": {
         "violations": {
-         "$sha256": "78e956c660b7795df83aacfe689ed8289b3c3b43add23205cdddb90767210e83",
-         "bytes": 9018,
+         "$sha256": "6683aee41f0a4abb957b17109e610546333596b27526b5888ccd0b06a67ef394",
+         "bytes": 7997,
          "sorted": true
         },
         "examined": 11
@@ -7286,49 +7259,49 @@
         "skipped": 1
        },
        "stdout": "",
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (12 found)",
+       "thrown": "Architecture violations (11 found)",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "fd243eef27ec5436b3ba17cd3f8a3aa758733c8e7aa6802720d5d4dc63aee705",
-        "bytes": 9098,
+        "$sha256": "28551d4478334cdfbbbb5dfc1d9d2db69010d379bfeda6009b15225749151859",
+        "bytes": 7657,
         "sorted": true
        }
       },
       {
        "result": null,
-       "thrown": "Architecture violations (12 found)",
+       "thrown": "Architecture violations (11 found)",
        "stats": null,
        "stdout": {
-        "$sha256": "7db7baf1213896f1a0cd2d0bb0802f73e16a5bbfcb873d320209345971c39f45",
-        "bytes": 41963,
+        "$sha256": "73a358f35411c0510b216ea055604e7ab57786143187d204c682bad285fd52b6",
+        "bytes": 40678,
         "sorted": true
        },
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (12 found)",
+       "thrown": "Architecture violations (11 found)",
        "stats": null,
        "stdout": {
-        "$sha256": "bf24e6709ec3faafbd41240705ce8cd65d78923fd06590673a984a3ec0c0e542",
-        "bytes": 7857,
+        "$sha256": "c090a0a519cc63ec0d8cb227bb3948477983925015ea71467ae8b498ffd60ad1",
+        "bytes": 7011,
         "sorted": true
        },
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (2 found)",
+       "thrown": "Architecture violation (1 found)",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "fd243eef27ec5436b3ba17cd3f8a3aa758733c8e7aa6802720d5d4dc63aee705",
-        "bytes": 9098,
+        "$sha256": "28551d4478334cdfbbbb5dfc1d9d2db69010d379bfeda6009b15225749151859",
+        "bytes": 7657,
         "sorted": true
        }
       },
@@ -9213,8 +9186,8 @@
       {
        "result": {
         "violations": {
-         "$sha256": "a4ff1082c74a6f20a28e259fffb18e74f94df23a16bd1e657dc41994cc82229e",
-         "bytes": 11672,
+         "$sha256": "e31423ea4eeb1b975ef04d6317953eea3fda27058bd10a5474697e5126a33e4a",
+         "bytes": 10651,
          "sorted": true
         },
         "examined": 11
@@ -9226,49 +9199,49 @@
         "skipped": 1
        },
        "stdout": "",
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (20 found)",
+       "thrown": "Architecture violations (19 found)",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "94e2bd8f8850089c60c4ff1143586e12d63ac4229ff0fff74a34978b6d1cad63",
-        "bytes": 11544,
+        "$sha256": "6e6410631b16c051757482cf5ca85b5f514a14127df5e0fb216a58de21ae0e83",
+        "bytes": 10103,
         "sorted": true
        }
       },
       {
        "result": null,
-       "thrown": "Architecture violations (20 found)",
+       "thrown": "Architecture violations (19 found)",
        "stats": null,
        "stdout": {
-        "$sha256": "90685d8381104589d410638351f92e1bdfc7cfe664c555ae7604f2570596353d",
-        "bytes": 61693,
+        "$sha256": "36eff233c9c9f9e64835ccc281c2caf54e7d8d85c98fb234c82964f81434751c",
+        "bytes": 60408,
         "sorted": true
        },
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (20 found)",
+       "thrown": "Architecture violations (19 found)",
        "stats": null,
        "stdout": {
-        "$sha256": "c32fe925cd93953ed70b933ee540a174c702744e121cb893be6a12e0cb27c442",
-        "bytes": 10046,
+        "$sha256": "52b999641f95396c5f3cad125dee779a79f9d73b84b5195702a003cf6f867e56",
+        "bytes": 9200,
         "sorted": true
        },
-       "stderr": "[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:10 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n[eess] Exclusion comment for 'crossval/embedded-diagram' at <ROOT>/scratch/bind/code/docs/waived.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+       "stderr": ""
       },
       {
        "result": null,
-       "thrown": "Architecture violations (3 found)",
+       "thrown": "Architecture violations (2 found)",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "94e2bd8f8850089c60c4ff1143586e12d63ac4229ff0fff74a34978b6d1cad63",
-        "bytes": 11544,
+        "$sha256": "6e6410631b16c051757482cf5ca85b5f514a14127df5e0fb216a58de21ae0e83",
+        "bytes": 10103,
         "sorted": true
        }
       },
