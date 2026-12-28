@@ -1,6 +1,6 @@
 # [Spike 1067](./1067-what-eess-rs-is-to-be-and-what-building-it-costs.md): what eess-rs is to be, and what building it costs
 
-Run 2026-12-28, time-boxed to four hours (it used about one), on `spike-eess-rs`, cut from `main` at 0a22d6525. No
+Run 2026-12-28, time-boxed to four hours (it used under one), on `spike-eess-rs`, cut from `main` at 0a22d6525. No
 product code. The question has two halves, and the records decide only the first: **Rust as a host** (a Rust project
 writes its rules in Rust, for the dialects there are) and **Rust as a subject** (a dialect that judges Rust source). For
 each: what it would be, what it costs in tasks of an hour or two, what it needs first, and what is not known; then which
