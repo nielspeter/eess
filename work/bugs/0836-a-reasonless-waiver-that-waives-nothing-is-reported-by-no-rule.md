@@ -5,9 +5,14 @@
 - **State:** Draft — recorded 2026-12-19 from the enforcement review of the pull request that fixed
   [bug 0815](./fixed/0815-a-reasonless-waiver-of-one-rule-fails-every-rule-with-a-finding-in-its-file.md),
   which measured it through the built `eess-ts check`.
-- **Severity:** Low — no false green: the waiver suppresses nothing, so every finding it might have
-  been meant for is still reported. It leaves a dead directive with no reason in place, and nothing
-  in the run says so.
+- **Severity:** High for a waiver with a reason, regraded 2026-12-28 on a measurement in eess-py ("Seen again"
+  below): the comment that nobody was told is stale waives the next finding of its rule on that line, and the run
+  exits 0 over a new violation. The run does list it ("1 finding suppressed by inline # eess-exclude comments"), in the
+  terminal's and the github format, so it is a green that says what it rests on and not a silent one. As first
+  recorded, for a reasonless waiver, Low — no false green: the waiver suppresses nothing, so every finding it might
+  have been meant for is still reported, and a finding that later appears under it fails the rule ("This exclusion
+  states no reason", measured the same day). It leaves a dead directive with no reason in place, and nothing in the
+  run says so.
 - **Origin:** self-found · the enforcement review of the fix of
   [bug 0815](./fixed/0815-a-reasonless-waiver-of-one-rule-fails-every-rule-with-a-finding-in-its-file.md)
   (its finding 4). That fix made a reasonless waiver the finding of the rule it names only; before it,
@@ -43,8 +48,42 @@ any more`, above a line the rule finds nothing on:
   ```
 
 So the reach is as said above, for a Python host too. The adopter's document tells its readers to delete the comment
-with the fix, and nothing checks that they did: the comment waits for the next finding on that line and waives it with
-a reason written for another.
+with the fix, and nothing checks that they did.
+
+What the comment does next, measured the same day on the released package: a read of `os.getenv` put on the line under
+the stale comment, in the file where the rule had no finding, is waived. The run exits 0:
+
+```
+[eess] 1 finding suppressed by inline # eess-exclude comments. They are exemptions, not passes:
+  - lending/one-desk in lending/shelf.py:4
+
+✓ eess — 1 rule across 1 file · 0 failing
+```
+
+A finding is waived by a reason written for another ("nothing here any more"). It is not silent: the list above
+names the line, in `--format github` too. The same comment without a reason does not waive: the rule fails with "This
+exclusion states no reason". eess-ts was not run for this.
+
+```bash
+uv venv -q --python 3.13 && uv pip install -q eess-py==1.0.0
+mkdir lending
+printf '[project]\nname = "library"\nversion = "0.1.0"\nrequires-python = ">=3.12"\n' > pyproject.toml
+: > lending/__init__.py
+printf 'import os\n\nSEPARATOR = os.sep\n' > lending/loans.py
+printf '# eess-exclude lending/one-desk: nothing here any more\nSHELF = None\n' > lending/shelf.py
+cat > rules.py <<'EOF'
+from eess_py import project, references
+
+p = project(".")
+RULES = [
+    references(p).that().reside_in("lending/**").should().not_read("os.environ", "os.getenv")
+    .rule(id="lending/one-desk", because="settings are read in one place"),
+]
+EOF
+.venv/bin/eess check rules.py --format terminal; echo "exit $?"      # 0, and no word of the comment
+printf 'import os\n\n# eess-exclude lending/one-desk: nothing here any more\nSHELF = os.getenv("SHELF")\n' > lending/shelf.py
+.venv/bin/eess check rules.py --format terminal; echo "exit $?"      # 0: "1 finding suppressed", lending/shelf.py:4
+```
 
 ## Reproduction
 
@@ -68,5 +107,7 @@ run separately, is the question.
 ## Verification
 
 - [ ] Red first through `eess-ts check`: a waiver of an id no rule in the run holds is named.
+- [ ] Red first through `eess check` (a Python host): a waiver with a reason, over a line its rule finds nothing on, in a file where that rule has no finding, is named; red today, the run says nothing and exits 0.
+- [ ] The same waiver does not waive in silence a finding that later appears under it: what it does then (named as stale before, or the finding left) is decided with the fix, and measured.
 
 Deferred: none
