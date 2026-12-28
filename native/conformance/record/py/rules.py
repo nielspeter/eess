@@ -2265,7 +2265,8 @@ class Project:
 
     def turns_on_the_roots(self, every: list) -> str:
         """Which files it may be, and the roots they lie under, each with why it is one (bug 1080). What makes a folder no root
-        is the host's to say of what it derived (bug 1081), and a case's roots are given, so nothing is said to take one away."""
+        is the host's to say of what it derived (bug 1081), and a case's roots are given, so nothing is said to take one away: to
+        judge one folder alone would judge another project, and is said no more."""
         files = sorted({self.lies(named) for named in every})
         which = (f"what {files[0]} gives by that name turns on which root comes first" if len(files) == 1
                  else f"it is {' or '.join(files)}, by which root comes first" if len(files) <= 4
@@ -2273,7 +2274,7 @@ class Project:
         roots = sorted({root for named in every for root in [self.root_under(named)] if root is not None})
         # One root says nothing of an order.
         named = ": " + " or ".join(f"`{root}` ({ROOT_REASON})" for root in roots) if len(roots) > 1 else ""
-        return f"{which}{named}; give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one"
+        return f"{which}{named}; give the modules names of their own"
 
     def root_under(self, named: dict):
         """The root under which one reading of an import finds the file that `lies` names, as a finding names it: from the working

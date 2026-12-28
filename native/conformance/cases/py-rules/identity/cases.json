@@ -2338,7 +2338,7 @@
        "message": "what `import helpers` imports is not known: it is `two/tests/a/helpers.py` or `two/tests/b/helpers.py`, by which root comes first: `two/tests/a` (the case's) or `two/tests/b` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2360,7 +2360,7 @@
        "message": "what `import helpers` imports is not known: it is `two/tests/a/helpers.py` or `two/tests/b/helpers.py`, by which root comes first: `two/tests/a` (the case's) or `two/tests/b` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2433,7 +2433,7 @@
        "message": "what `import helpers` imports is not known: it is `two/tests/a/helpers.py` or `two/tests/b/helpers.py`, by which root comes first: `two/tests/a` (the case's) or `two/tests/b` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2455,7 +2455,7 @@
        "message": "what `from leans import given` imports is not known: it is `two/leans/__init__.py` or `two/leans/__init__.py` (which binds no `given`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2497,7 +2497,7 @@
        "message": "what `import shared.same` imports is not known: it is `two/tests/a/shared/same.py` or `two/tests/b/shared/same.py`, by which root comes first: `two/tests/a` (the case's) or `two/tests/b` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -8070,7 +8070,7 @@
        "message": "what `from ow import X` imports is not known: it is `script/r0/ow.py` or `script/r1/ow/__init__.py` or `script/r2/ow/__init__.py` or `script/r3/ow/__init__.py`, by which root comes first: `script/r0` (the case's) or `script/r1` (the case's) or `script/r2` (the case's) or `script/r3` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -8092,7 +8092,7 @@
        "message": "what `from ow import X` imports is not known: it is `script/r0/ow.py` or `script/r1/ow/__init__.py` or `script/r2/ow/__init__.py` or `script/r3/ow/__init__.py`, by which root comes first: `script/r0` (the case's) or `script/r1` (the case's) or `script/r2` (the case's) or `script/r3` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -9342,7 +9342,7 @@
        "message": "what `from helpers import db` imports is not known: it is `many/tests/b/helpers/db.py` or `many/tests/legacy/helpers/db.py`, by which root comes first: `many/tests/b` (the case's) or `many/tests/legacy` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -9373,7 +9373,7 @@
        "message": "what `from helpers.db import X` imports is not known: it is `many/tests/b/helpers/db.py` or `many/tests/legacy/helpers/db.py`, by which root comes first: `many/tests/b` (the case's) or `many/tests/legacy` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -9395,7 +9395,7 @@
        "message": "what `from helpers.db import X` imports is not known: it is `many/tests/b/helpers/db.py` or `many/tests/legacy/helpers/db.py`, by which root comes first: `many/tests/b` (the case's) or `many/tests/legacy` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -9970,7 +9970,7 @@
        "message": "what `from state import DB` imports is not known: it is `stored/one/state.py` (which binds no `DB`) or `stored/two/state.py`, by which root comes first: `stored/one` (the case's) or `stored/two` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -11927,7 +11927,7 @@
        "message": "what `import helpers` imports is not known: it is `two/tests/a/helpers.py` or `two/tests/b/helpers.py`, by which root comes first: `two/tests/a` (the case's) or `two/tests/b` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -11949,7 +11949,7 @@
        "message": "what `import helpers` imports is not known: it is `two/tests/a/helpers.py` or `two/tests/b/helpers.py`, by which root comes first: `two/tests/a` (the case's) or `two/tests/b` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -12022,7 +12022,7 @@
        "message": "what `import helpers` imports is not known: it is `two/tests/a/helpers.py` or `two/tests/b/helpers.py`, by which root comes first: `two/tests/a` (the case's) or `two/tests/b` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -12044,7 +12044,7 @@
        "message": "what `from leans import given` imports is not known: it is `two/leans/__init__.py` or `two/leans/__init__.py` (which binds no `given`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -12086,7 +12086,7 @@
        "message": "what `import shared.same` imports is not known: it is `two/tests/a/shared/same.py` or `two/tests/b/shared/same.py`, by which root comes first: `two/tests/a` (the case's) or `two/tests/b` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -17671,7 +17671,7 @@
        "message": "what `from ow import X` imports is not known: it is `script/r0/ow.py` or `script/r1/ow/__init__.py` or `script/r2/ow/__init__.py` or `script/r3/ow/__init__.py`, by which root comes first: `script/r0` (the case's) or `script/r1` (the case's) or `script/r2` (the case's) or `script/r3` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -17693,7 +17693,7 @@
        "message": "what `from ow import X` imports is not known: it is `script/r0/ow.py` or `script/r1/ow/__init__.py` or `script/r2/ow/__init__.py` or `script/r3/ow/__init__.py`, by which root comes first: `script/r0` (the case's) or `script/r1` (the case's) or `script/r2` (the case's) or `script/r3` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -18943,7 +18943,7 @@
        "message": "what `from helpers import db` imports is not known: it is `many/tests/b/helpers/db.py` or `many/tests/legacy/helpers/db.py`, by which root comes first: `many/tests/b` (the case's) or `many/tests/legacy` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -18974,7 +18974,7 @@
        "message": "what `from helpers.db import X` imports is not known: it is `many/tests/b/helpers/db.py` or `many/tests/legacy/helpers/db.py`, by which root comes first: `many/tests/b` (the case's) or `many/tests/legacy` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -18996,7 +18996,7 @@
        "message": "what `from helpers.db import X` imports is not known: it is `many/tests/b/helpers/db.py` or `many/tests/legacy/helpers/db.py`, by which root comes first: `many/tests/b` (the case's) or `many/tests/legacy` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -19571,7 +19571,7 @@
        "message": "what `from state import DB` imports is not known: it is `stored/one/state.py` (which binds no `DB`) or `stored/two/state.py`, by which root comes first: `stored/one` (the case's) or `stored/two` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -21547,7 +21547,7 @@
        "message": "what `import helpers` imports is not known: it is `two/tests/a/helpers.py` or `two/tests/b/helpers.py`, by which root comes first: `two/tests/a` (the case's) or `two/tests/b` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -21569,7 +21569,7 @@
        "message": "what `import helpers` imports is not known: it is `two/tests/a/helpers.py` or `two/tests/b/helpers.py`, by which root comes first: `two/tests/a` (the case's) or `two/tests/b` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -21642,7 +21642,7 @@
        "message": "what `import helpers` imports is not known: it is `two/tests/a/helpers.py` or `two/tests/b/helpers.py`, by which root comes first: `two/tests/a` (the case's) or `two/tests/b` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -21664,7 +21664,7 @@
        "message": "what `from leans import given` imports is not known: it is `two/leans/__init__.py` or `two/leans/__init__.py` (which binds no `given`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -21706,7 +21706,7 @@
        "message": "what `import shared.same` imports is not known: it is `two/tests/a/shared/same.py` or `two/tests/b/shared/same.py`, by which root comes first: `two/tests/a` (the case's) or `two/tests/b` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -27291,7 +27291,7 @@
        "message": "what `from ow import X` imports is not known: it is `script/r0/ow.py` or `script/r1/ow/__init__.py` or `script/r2/ow/__init__.py` or `script/r3/ow/__init__.py`, by which root comes first: `script/r0` (the case's) or `script/r1` (the case's) or `script/r2` (the case's) or `script/r3` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -27313,7 +27313,7 @@
        "message": "what `from ow import X` imports is not known: it is `script/r0/ow.py` or `script/r1/ow/__init__.py` or `script/r2/ow/__init__.py` or `script/r3/ow/__init__.py`, by which root comes first: `script/r0` (the case's) or `script/r1` (the case's) or `script/r2` (the case's) or `script/r3` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -28563,7 +28563,7 @@
        "message": "what `from helpers import db` imports is not known: it is `many/tests/b/helpers/db.py` or `many/tests/legacy/helpers/db.py`, by which root comes first: `many/tests/b` (the case's) or `many/tests/legacy` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -28594,7 +28594,7 @@
        "message": "what `from helpers.db import X` imports is not known: it is `many/tests/b/helpers/db.py` or `many/tests/legacy/helpers/db.py`, by which root comes first: `many/tests/b` (the case's) or `many/tests/legacy` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -28616,7 +28616,7 @@
        "message": "what `from helpers.db import X` imports is not known: it is `many/tests/b/helpers/db.py` or `many/tests/legacy/helpers/db.py`, by which root comes first: `many/tests/b` (the case's) or `many/tests/legacy` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -29191,7 +29191,7 @@
        "message": "what `from state import DB` imports is not known: it is `stored/one/state.py` (which binds no `DB`) or `stored/two/state.py`, by which root comes first: `stored/one` (the case's) or `stored/two` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -31175,7 +31175,7 @@
        "message": "what `import helpers` imports is not known: it is `two/tests/a/helpers.py` or `two/tests/b/helpers.py`, by which root comes first: `two/tests/a` (the case's) or `two/tests/b` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -31197,7 +31197,7 @@
        "message": "what `import helpers` imports is not known: it is `two/tests/a/helpers.py` or `two/tests/b/helpers.py`, by which root comes first: `two/tests/a` (the case's) or `two/tests/b` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -31270,7 +31270,7 @@
        "message": "what `import helpers` imports is not known: it is `two/tests/a/helpers.py` or `two/tests/b/helpers.py`, by which root comes first: `two/tests/a` (the case's) or `two/tests/b` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -31292,7 +31292,7 @@
        "message": "what `from leans import given` imports is not known: it is `two/leans/__init__.py` or `two/leans/__init__.py` (which binds no `given`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -31334,7 +31334,7 @@
        "message": "what `import shared.same` imports is not known: it is `two/tests/a/shared/same.py` or `two/tests/b/shared/same.py`, by which root comes first: `two/tests/a` (the case's) or `two/tests/b` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -36907,7 +36907,7 @@
        "message": "what `from ow import X` imports is not known: it is `script/r0/ow.py` or `script/r1/ow/__init__.py` or `script/r2/ow/__init__.py` or `script/r3/ow/__init__.py`, by which root comes first: `script/r0` (the case's) or `script/r1` (the case's) or `script/r2` (the case's) or `script/r3` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -36929,7 +36929,7 @@
        "message": "what `from ow import X` imports is not known: it is `script/r0/ow.py` or `script/r1/ow/__init__.py` or `script/r2/ow/__init__.py` or `script/r3/ow/__init__.py`, by which root comes first: `script/r0` (the case's) or `script/r1` (the case's) or `script/r2` (the case's) or `script/r3` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -38179,7 +38179,7 @@
        "message": "what `from helpers import db` imports is not known: it is `many/tests/b/helpers/db.py` or `many/tests/legacy/helpers/db.py`, by which root comes first: `many/tests/b` (the case's) or `many/tests/legacy` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -38210,7 +38210,7 @@
        "message": "what `from helpers.db import X` imports is not known: it is `many/tests/b/helpers/db.py` or `many/tests/legacy/helpers/db.py`, by which root comes first: `many/tests/b` (the case's) or `many/tests/legacy` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -38232,7 +38232,7 @@
        "message": "what `from helpers.db import X` imports is not known: it is `many/tests/b/helpers/db.py` or `many/tests/legacy/helpers/db.py`, by which root comes first: `many/tests/b` (the case's) or `many/tests/legacy` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -38807,7 +38807,7 @@
        "message": "what `from state import DB` imports is not known: it is `stored/one/state.py` (which binds no `DB`) or `stored/two/state.py`, by which root comes first: `stored/one` (the case's) or `stored/two` (the case's)",
        "because": null,
        "docs": null,
-       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
