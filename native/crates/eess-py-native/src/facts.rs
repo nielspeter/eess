@@ -436,6 +436,10 @@ pub struct Facts {
     pub comments: Vec<Comment>,
     /// The module's scope, and the scopes in it (task 17).
     pub scopes: crate::scopes::Scope,
+    /// The module's own statements, as the reading of what it binds on its ways reads them ([`crate::body`], bug 0896): no
+    /// recorded fact, and kept so that no name asked of the module parses its text again.
+    #[serde(skip)]
+    pub(crate) body: crate::body::Body,
 }
 
 /// The facts of `source`, parsed as `parsed` without errors, as `version` reads it
@@ -466,6 +470,7 @@ pub(crate) fn read(
             held: Vec::new(),
             comments: Vec::new(),
             scopes,
+            body: Vec::new().into(),
         },
         type_checking: 0,
         try_import_error: 0,
@@ -478,6 +483,7 @@ pub(crate) fn read(
         call_at: BTreeMap::new(),
     };
     collector.visit_body(&parsed.syntax().body);
+    collector.facts.body = crate::body::of(&parsed.syntax().body, &collector.index);
     collector.read_comments();
     // Calls in source order: the walk meets a comprehension's clauses before its element. Two
     // calls that start at one place (`f()()`) stay as the walk met them, the one around first.

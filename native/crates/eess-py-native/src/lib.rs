@@ -14,6 +14,7 @@
 
 mod author;
 mod bindings;
+mod body;
 mod characters;
 mod checks;
 mod classes;
@@ -205,12 +206,31 @@ fn module(source: &str, version: PyVersion) -> Result<Parsed<ModModule>, Parse> 
     compiled(source, version).map(|(parsed, _)| parsed)
 }
 
+/// The own statements of the module `source` is ([`body`]), read from its text alone: of a text whose facts no read holds.
+/// `None` where it does not parse as `version` reads it.
+fn own_statements(source: &str, version: PyVersion) -> Option<body::Body> {
+    let parsed = module(source, version).ok()?;
+    let index = ruff_source_file::LineIndex::from_source_text(source);
+    Some(body::of(&parsed.syntax().body, &index))
+}
+
+/// How many texts this process has parsed ([`compiled`]), whoever asked: the measure of a text that is parsed once, for its
+/// facts, however many names are asked of it (bug 0896).
+static PARSES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// How many texts this process has parsed.
+#[must_use]
+pub fn parses() -> u64 {
+    PARSES.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// A module's tree, and its scopes with what their names are bound to.
 type Compiled = (Parsed<ModModule>, (scopes::Scope, scopes::Bindings));
 
 /// `source` parsed as a module, in the order `parse` describes, and what CPython's compiler reads in
 /// it; else the answer.
 fn compiled(source: &str, version: PyVersion) -> Result<Compiled, Parse> {
+    PARSES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let parsed = parse_unchecked_source_as(source, PySourceType::Python, version.grammar());
     let errors = parsed.errors();
     if let Some(limit) = errors

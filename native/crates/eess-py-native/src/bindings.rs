@@ -6,13 +6,11 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use ruff_python_ast::statement_visitor::{StatementVisitor, walk_except_handler, walk_stmt};
-use ruff_python_ast::{Alias, ExceptHandler, Expr, Stmt, StmtTry};
-use ruff_source_file::LineIndex;
-use ruff_text_size::Ranged;
+use ruff_python_ast::Stmt;
 
 use crate::PyVersion;
-use crate::facts::{AllChange, Facts, Import, ImportKind, bound_names};
+use crate::body::{Alias, Kind, Statement, Tried, takes_away};
+use crate::facts::{AllChange, Facts, Import, ImportKind};
 use crate::modules::{Modules, Other, Place, Thing, Written};
 use crate::resolve::{Found, ImportResolution, ModuleOrigin, Order, absolute_from};
 
@@ -836,20 +834,13 @@ fn set_in_a_function(scope: &crate::scopes::Scope, name: &str) -> bool {
     })
 }
 
-/// Whether the `__init__` at `path`, of the package `package`, binds `name` by a statement that runs whenever it
-/// does, one of the module's own body, under no `if`, `try` or other block; and nothing in it may unbind it again.
-/// An import of the package's own submodule of that name is no other binding: it is the module itself.
-pub(crate) fn always_binds(
-    reading: &crate::disk::Reading,
-    path: &Path,
-    package: &str,
-    name: &str,
-    version: PyVersion,
-) -> bool {
-    of_its_body(reading, path, version, |body| {
-        let mut unbinds = Unbinds::of(name);
-        unbinds.visit_body(body);
-        !unbinds.found && body.iter().any(|stmt| binds_here(stmt, package, name))
+/// Whether the `__init__` whose own statements are `body`, of the package `package`, binds `name` by a statement that runs
+/// whenever it does, one of the module's own body, under no `if`, `try` or other block; and nothing in it may unbind it again.
+/// An import of the package's own submodule of that name is no other binding: it is the module itself. `None`: its text does
+/// not parse.
+pub(crate) fn always_binds(body: Option<&[Statement]>, package: &str, name: &str) -> bool {
+    body.is_some_and(|body| {
+        !takes_away(body, name) && body.iter().any(|stmt| binds_here(stmt, package, name))
     })
 }
 
@@ -872,27 +863,18 @@ pub(crate) struct OfItself {
     takes: String,
 }
 
-/// Whether the module at `path` binds `name` on every way through its body, as far as its own statements show: one at its top
-/// that binds it; an `if` each of whose branches does, an `else` among them; a `try` whose body and each handler do, or whose
-/// `finally` does; a `with` that does; and nothing after that may take it away again ([`Unbinds`]). A binding under a condition,
-/// or one taken away again, binds it only on some ways (bug 0840). What [`always_binds`] asks of one statement, asked of every way.
-/// Asked `until` a line, on every way to the statement there, in whatever block it is ([`Ways::reached`], bug 0851). Of `of_itself`,
-/// the imports by which the module takes a name from itself, one gives what is bound by then, and nothing else.
-pub(crate) fn binds_on_every_way(
-    reading: &crate::disk::Reading,
-    path: &Path,
-    name: &str,
-    version: PyVersion,
-    asked: &Asked,
-) -> bool {
-    let source = reading.text(path, version).unwrap_or_default();
-    let index = LineIndex::from_source_text(&source);
-    crate::module(&source, version).is_ok_and(|parsed| {
-        let body = &parsed.syntax().body;
+/// Whether the module whose own statements are `body` binds `name` on every way through them, as far as they show: one at its
+/// top that binds it; an `if` each of whose branches does, an `else` among them; a `try` whose body and each handler do, or whose
+/// `finally` does; a `with` that does; and nothing after that may take it away again ([`Statement::takes_away`]). A binding under
+/// a condition, or one taken away again, binds it only on some ways (bug 0840). What [`always_binds`] asks of one statement, asked
+/// of every way. Asked `until` a line, on every way to the statement there, in whatever block it is ([`Ways::reached`], bug 0851).
+/// Of `of_itself`, the imports by which the module takes a name from itself, one gives what is bound by then, and nothing else.
+/// `None`: its text does not parse.
+pub(crate) fn binds_on_every_way(body: Option<&[Statement]>, name: &str, asked: &Asked) -> bool {
+    body.is_some_and(|body| {
         let ways = Ways {
             name,
             until: asked.until,
-            index: &index,
             of_itself: &asked.of_itself,
             body,
             caught: false,
@@ -918,10 +900,9 @@ struct Ways<'a> {
     name: &'a str,
     /// The line of the statement asked at, that of an import the module runs; `None`: asked at the module's end.
     until: Option<usize>,
-    index: &'a LineIndex,
     of_itself: &'a BTreeSet<OfItself>,
     /// The module's whole body, of which what such an import takes is asked.
-    body: &'a [Stmt],
+    body: &'a [Statement],
     /// Whether what is read is in the body of a `try` that catches what such an import raises: it has then gone to a handler, or
     /// the name is bound. Where nothing catches it, the module does not load.
     caught: bool,
@@ -930,45 +911,43 @@ struct Ways<'a> {
 impl Ways<'_> {
     /// Whether `body`, run from its first statement with the name bound or not, has bound it at its end, whichever way it
     /// went; or at the statement asked at, where that is in it.
-    fn on_every_way(&self, body: &[Stmt], bound: bool) -> bool {
+    fn on_every_way(&self, body: &[Statement], bound: bool) -> bool {
         let mut bound = bound;
         for statement in body {
             if self.is_past(statement) {
                 return self.reached(statement, bound);
             }
-            bound = !self.unbinds(statement) && (bound || self.binds_whichever_way(statement));
+            bound =
+                !statement.takes_away(self.name) && (bound || self.binds_whichever_way(statement));
         }
         bound
     }
 
     /// Whether `statement` ends on the line asked at or after it, so that what is asked is in it.
-    fn is_past(&self, statement: &Stmt) -> bool {
-        self.until
-            .is_some_and(|until| self.index.line_index(statement.end()).get() >= until)
+    fn is_past(&self, statement: &Statement) -> bool {
+        self.until.is_some_and(|until| statement.last >= until)
     }
 
     /// Whether `body` holds the line asked at.
-    fn holds(&self, body: &[Stmt]) -> bool {
-        let starts = |first: &Stmt| self.index.line_index(first.start()).get();
+    fn holds(&self, body: &[Statement]) -> bool {
         body.last().is_some_and(|last| self.is_past(last))
             && body
                 .first()
-                .is_some_and(|first| self.until.is_some_and(|until| starts(first) <= until))
+                .is_some_and(|first| self.until.is_some_and(|until| first.first <= until))
     }
 
     /// Whether the name is bound on every way to the line asked at, which is in `statement`, reached with it `bound` or not:
     /// what its block binds above that line; and in a loop, nothing the loop may take away, for that may have been the round
     /// before.
-    fn reached(&self, statement: &Stmt, bound: bool) -> bool {
-        match statement {
-            Stmt::If(branch) => {
-                let others = branch.elif_else_clauses.iter().map(|clause| &clause.body);
-                std::iter::once(&branch.body)
-                    .chain(others)
+    fn reached(&self, statement: &Statement, bound: bool) -> bool {
+        match &statement.kind {
+            Kind::If(branches) => {
+                let mut bodies = branches.iter().map(|branch| &branch.body);
+                bodies
                     .find(|body| self.holds(body))
                     .map_or(bound, |body| self.on_every_way(body, bound))
             }
-            Stmt::Try(tried) => {
+            Kind::Try(tried) => {
                 if self.holds(&tried.body) {
                     return self.in_try(tried).on_every_way(&tried.body, bound);
                 }
@@ -980,76 +959,73 @@ impl Ways<'_> {
                 }
                 self.reached_in_a_handler(tried, bound)
             }
-            Stmt::With(with) => {
+            Kind::With { body, .. } => {
                 let bound = bound || self.binds_whichever_way(statement);
-                self.on_every_way(&with.body, bound)
+                self.on_every_way(body, bound)
             }
-            Stmt::For(looped) => {
-                let again = bound && !self.unbinds(statement);
-                if self.holds(&looped.body) {
-                    let bound = again || target_binds(&looped.target, self.name);
-                    self.on_every_way(&looped.body, bound)
+            Kind::For {
+                binds,
+                body,
+                orelse,
+            } => {
+                let again = bound && !statement.takes_away(self.name);
+                if self.holds(body) {
+                    let bound = again || self.is_among(binds);
+                    self.on_every_way(body, bound)
                 } else {
-                    self.on_every_way(&looped.orelse, again)
+                    self.on_every_way(orelse, again)
                 }
             }
-            Stmt::While(looped) => {
-                let again = bound && !self.unbinds(statement);
-                let body = [&looped.body, &looped.orelse]
-                    .into_iter()
-                    .find(|body| self.holds(body));
+            Kind::While { body, orelse } => {
+                let again = bound && !statement.takes_away(self.name);
+                let body = [body, orelse].into_iter().find(|body| self.holds(body));
                 body.map_or(again, |body| self.on_every_way(body, again))
             }
-            Stmt::Match(matched) => {
-                let mut bodies = matched.cases.iter().map(|case| &case.body);
+            Kind::Match(cases) => {
+                let mut bodies = cases.iter();
                 bodies
                     .find(|body| self.holds(body))
                     .map_or(bound, |body| self.on_every_way(body, bound))
             }
-            // What a class's body binds is the class's.
-            Stmt::ClassDef(_) => bound && !self.unbinds(statement),
+            // What a function's or a class's body binds is its own.
+            Kind::Def { .. } => bound && !statement.takes_away(self.name),
             // One before the import on its line may be a `del`.
-            _ => bound && !self.unbinds(statement),
+            _ => bound && !statement.takes_away(self.name),
         }
     }
 
     /// The same, in an `except` of `tried` or its `finally`: the `try` may have raised before it bound anything, and after it took
     /// the name away; and so may the handlers that run before, all of them before a `finally`, another only in an `except*`.
-    fn reached_in_a_handler(&self, tried: &StmtTry, bound: bool) -> bool {
+    fn reached_in_a_handler(&self, tried: &Tried, bound: bool) -> bool {
         let caught = tried
             .handlers
             .iter()
-            .map(|ExceptHandler::ExceptHandler(caught)| caught)
             .find(|caught| self.holds(&caught.body));
-        let mut before = Unbinds::of(self.name);
-        before.visit_body(&tried.body);
+        let mut before = takes_away(&tried.body, self.name);
         if caught.is_none() {
-            before.visit_body(&tried.orelse);
+            before |= takes_away(&tried.orelse, self.name);
         }
         if caught.is_none() || tried.is_star {
-            for handler in &tried.handlers {
-                before.visit_except_handler(handler);
-            }
+            let mut handlers = tried.handlers.iter();
+            before |= handlers.any(|handler| handler.takes_away(self.name));
         }
         // Nor is a name the handler catches as (`except … as x`) one the module keeps: it is gone where the handler ends.
-        let kept = bound && !before.found;
+        let kept = bound && !before;
         let body = caught.map_or(&tried.finalbody, |caught| &caught.body);
         self.on_every_way(body, kept)
     }
 
     /// The same, asked of the body of `tried`.
-    fn in_try(&self, tried: &StmtTry) -> Self {
+    fn in_try(&self, tried: &Tried) -> Self {
         Self {
-            caught: self.caught || catches_import_error(&tried.handlers),
+            caught: self.caught || tried.catches_import_error,
             ..*self
         }
     }
 
-    /// Whether `statement` may take the name away.
-    fn unbinds(&self, statement: &Stmt) -> bool {
-        let mut unbinds = Unbinds::of(self.name);
-        unbinds.visit_stmt(statement);
-        unbinds.found
+    /// Whether the name is one of `names`.
+    fn is_among(&self, names: &[String]) -> bool {
+        names.iter().any(|bound| bound == self.name)
     }
 
     /// Whether `alias`, of an import from a module, binds the name whichever way it runs: one of the name from the module itself
@@ -1059,7 +1035,7 @@ impl Ways<'_> {
         if alias.asname.as_ref().unwrap_or(&alias.name) != self.name {
             return false;
         }
-        let line = self.index.line_index(alias.start()).get();
+        let line = alias.line;
         let own = self.of_itself.iter();
         let mut own = own.filter(|own| own.line == line && own.binds == self.name);
         // Each that is on the line has to give what it takes, or the statement raises.
@@ -1076,7 +1052,6 @@ impl Ways<'_> {
         let ways = Ways {
             name,
             until: Some(line),
-            index: self.index,
             of_itself: &of_itself.collect(),
             body: self.body,
             caught: false,
@@ -1085,165 +1060,60 @@ impl Ways<'_> {
     }
 
     /// Whether `statement` binds the name whichever way it runs.
-    fn binds_whichever_way(&self, statement: &Stmt) -> bool {
-        let is_it = |target: &Expr| target_binds(target, self.name);
-        match statement {
-            Stmt::Import(import) => import.names.iter().any(|alias| match &alias.asname {
+    fn binds_whichever_way(&self, statement: &Statement) -> bool {
+        match &statement.kind {
+            Kind::Import(names) => names.iter().any(|alias| match &alias.asname {
                 Some(asname) => asname == self.name,
                 None => alias.name.split('.').next() == Some(self.name),
             }),
-            Stmt::ImportFrom(import) => import.names.iter().any(|alias| self.alias_binds(alias)),
-            Stmt::FunctionDef(def) => def.name.as_str() == self.name,
-            Stmt::ClassDef(def) => def.name.as_str() == self.name,
-            Stmt::Assign(assign) => assign.targets.iter().any(is_it),
-            Stmt::AnnAssign(assign) => assign.value.is_some() && is_it(&assign.target),
-            Stmt::TypeAlias(alias) => is_it(&alias.name),
-            Stmt::If(branch) => {
-                let clauses = &branch.elif_else_clauses;
-                self.on_every_way(&branch.body, false)
-                    && clauses.last().is_some_and(|last| last.test.is_none())
-                    && clauses
+            Kind::ImportFrom { names, .. } => names.iter().any(|alias| self.alias_binds(alias)),
+            Kind::Def { name, .. } => name == self.name,
+            Kind::Assign(names) | Kind::TypeAlias(names) => self.is_among(names),
+            Kind::If(branches) => {
+                branches.last().is_some_and(|last| last.is_else)
+                    && branches
                         .iter()
-                        .all(|clause| self.on_every_way(&clause.body, false))
+                        .all(|branch| self.on_every_way(&branch.body, false))
             }
-            Stmt::Try(tried) => {
-                let each_handler = tried.handlers.iter().all(|handler| {
-                    let ExceptHandler::ExceptHandler(caught) = handler;
-                    self.on_every_way(&caught.body, false)
-                });
+            Kind::Try(tried) => {
+                let each_handler = tried
+                    .handlers
+                    .iter()
+                    .all(|caught| self.on_every_way(&caught.body, false));
                 let ran = self.in_try(tried).on_every_way(&tried.body, false);
                 (self.on_every_way(&tried.orelse, ran) && each_handler)
                     || self.on_every_way(&tried.finalbody, false)
             }
             // Its `as` targets bind before the body runs, and `__exit__` is not called where `__enter__` raises; what the body
             // binds, a context manager may have swallowed what raised before it (`contextlib.suppress`): some ways only.
-            Stmt::With(with) => with
-                .items
-                .iter()
-                .any(|item| item.optional_vars.as_deref().is_some_and(is_it)),
+            Kind::With { binds, .. } => self.is_among(binds),
             _ => false,
         }
     }
 }
 
-/// Whether one of `handlers` catches the `ImportError` of a name that a module does not have: a bare one, or one of that class or of
-/// a class over it. `ModuleNotFoundError` is under it, and does not.
-fn catches_import_error(handlers: &[ExceptHandler]) -> bool {
-    fn is_over(class: &Expr) -> bool {
-        let name = match class {
-            Expr::Name(name) => name.id.as_str(),
-            Expr::Attribute(attribute) => attribute.attr.as_str(),
-            Expr::Tuple(classes) => return classes.elts.iter().any(is_over),
-            _ => return false,
-        };
-        matches!(name, "ImportError" | "Exception" | "BaseException")
-    }
-    handlers
-        .iter()
-        .any(|ExceptHandler::ExceptHandler(handler)| handler.type_.as_deref().is_none_or(is_over))
-}
-
-/// Whether an assignment to `target` binds `name`: the name itself, or one of a tuple or a list unpacked into.
-fn target_binds(target: &Expr, name: &str) -> bool {
-    let mut names = Vec::new();
-    bound_names(target, &mut names);
-    names.iter().any(|bound| bound.id == name)
-}
-
 /// Whether `statement` itself, in the `__init__` of `package`, binds `name` to something that is not the submodule
 /// of that name.
-fn binds_here(statement: &Stmt, package: &str, name: &str) -> bool {
+fn binds_here(statement: &Statement, package: &str, name: &str) -> bool {
     let itself = format!("{package}.{name}");
-    let is_it = |target: &Expr| target_binds(target, name);
-    match statement {
-        Stmt::Import(import) => import.names.iter().any(|alias| match &alias.asname {
+    match &statement.kind {
+        Kind::Import(names) => names.iter().any(|alias| match &alias.asname {
             Some(asname) => asname == name && alias.name != itself,
             None => alias.name.split('.').next() == Some(name),
         }),
-        Stmt::ImportFrom(import) => {
-            let module = import.module.as_deref();
-            let module = absolute_from(package, import.level, module).unwrap_or_default();
-            import.names.iter().any(|alias| {
+        Kind::ImportFrom {
+            module,
+            level,
+            names,
+        } => {
+            let module = absolute_from(package, *level, module.as_deref()).unwrap_or_default();
+            names.iter().any(|alias| {
                 alias.asname.as_ref().unwrap_or(&alias.name) == name
                     && format!("{module}.{}", alias.name) != itself
             })
         }
-        Stmt::FunctionDef(def) => def.name.as_str() == name,
-        Stmt::ClassDef(def) => def.name.as_str() == name,
-        Stmt::Assign(assign) => assign.targets.iter().any(is_it),
-        Stmt::AnnAssign(assign) => assign.value.is_some() && is_it(&assign.target),
+        Kind::Def { name: defined, .. } => defined == name,
+        Kind::Assign(names) => names.iter().any(|bound| bound == name),
         _ => false,
-    }
-}
-
-/// Looks for what takes a name of the module away again: a `del` of it, or an `except … as` it, whose end unbinds
-/// it; in a function or a class, only where that says the name is `global`, for else it is its own.
-struct Unbinds<'a> {
-    name: &'a str,
-    of_the_module: bool,
-    found: bool,
-}
-
-impl<'a> Unbinds<'a> {
-    /// Of the module's own `name`.
-    fn of(name: &'a str) -> Self {
-        Unbinds {
-            name,
-            of_the_module: true,
-            found: false,
-        }
-    }
-}
-
-/// Looks for a `global` of a name in one scope.
-struct SaysGlobal<'a> {
-    name: &'a str,
-    found: bool,
-}
-
-impl<'a> StatementVisitor<'a> for SaysGlobal<'_> {
-    fn visit_stmt(&mut self, statement: &'a Stmt) {
-        match statement {
-            Stmt::Global(global) => self.found |= global.names.iter().any(|name| name == self.name),
-            // Another scope says it for itself.
-            Stmt::FunctionDef(_) | Stmt::ClassDef(_) => {}
-            _ => walk_stmt(self, statement),
-        }
-    }
-}
-
-impl<'a> StatementVisitor<'a> for Unbinds<'_> {
-    fn visit_stmt(&mut self, statement: &'a Stmt) {
-        let inner = match statement {
-            Stmt::FunctionDef(function) => Some(&function.body),
-            Stmt::ClassDef(class) => Some(&class.body),
-            _ => None,
-        };
-        if let Some(body) = inner {
-            let mut says = SaysGlobal {
-                name: self.name,
-                found: false,
-            };
-            says.visit_body(body);
-            let around = std::mem::replace(&mut self.of_the_module, says.found);
-            self.visit_body(body);
-            self.of_the_module = around;
-            return;
-        }
-        if let Stmt::Delete(delete) = statement {
-            let mut names = Vec::new();
-            for target in &delete.targets {
-                bound_names(target, &mut names);
-            }
-            let is_it = names.iter().any(|deleted| deleted.id == self.name);
-            self.found |= self.of_the_module && is_it;
-        }
-        walk_stmt(self, statement);
-    }
-
-    fn visit_except_handler(&mut self, handler: &'a ExceptHandler) {
-        let ExceptHandler::ExceptHandler(caught) = handler;
-        self.found |= self.of_the_module && caught.name.as_deref() == Some(self.name);
-        walk_except_handler(self, handler);
     }
 }

@@ -1263,7 +1263,7 @@ impl<'p> Modules<'p> {
                 Binds::No | Binds::Itself => Takes::Submodule,
                 Binds::Served { .. } => Takes::Served,
                 Binds::Yes
-                    if always_binds(self.resolver.reading(), path, module, name, self.version)
+                    if always_binds(self.body_at(path).as_deref(), module, name)
                         && !is_inside(&full) =>
                 {
                     Takes::Bound
@@ -1276,7 +1276,7 @@ impl<'p> Modules<'p> {
         if self.resolver.path_use(path) != PathUse::Reads {
             // What the package binds whenever it runs is what is imported, whatever its path holds.
             if binds.bound() == Binds::Yes
-                && always_binds(self.resolver.reading(), path, module, name, self.version)
+                && always_binds(self.body_at(path).as_deref(), module, name)
             {
                 return Vec::new();
             }
@@ -1429,7 +1429,7 @@ impl<'p> Modules<'p> {
         }
         let source = self.resolver.source_beside(path);
         let at = source.as_deref().unwrap_or(path);
-        let always = always_binds(self.resolver.reading(), at, "", name, self.version);
+        let always = always_binds(self.body_at(at).as_deref(), "", name);
         self.always.borrow_mut().insert(key, always);
         always
     }
@@ -1448,10 +1448,14 @@ impl<'p> Modules<'p> {
         }
         let source = self.resolver.source_beside(path);
         let at = source.as_deref().unwrap_or(path);
-        let (reading, version) = (self.resolver.reading(), self.version);
-        let every = bindings::binds_on_every_way(reading, at, name, version, &key.2);
+        let every = bindings::binds_on_every_way(self.body_at(at).as_deref(), name, &key.2);
         self.every_way.borrow_mut().insert(key, every);
         every
+    }
+
+    /// The own statements of the module whose text is at `at`, read once with the read ([`crate::disk::Reading::body`]).
+    fn body_at(&self, at: &Path) -> Option<crate::body::Body> {
+        self.resolver.reading().body(at, self.version)
     }
 
     /// The facts of the module whose source is at `path`; `None` for one that is not the project's, or has
