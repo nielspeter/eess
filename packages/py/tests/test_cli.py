@@ -377,3 +377,30 @@ def test_the_version_names_the_build_of_eess_of_the_engine_and_of_each_dialect(a
     dialects = [f"{name} {importlib.metadata.version(name)}" for name in ("eess-crossvalidate", "eess-gherkin", "eess-md", "eess-mermaid", "eess-py") if name in there]
     assert ran.returncode == 0, ran.stdout + ran.stderr
     assert ran.stdout == f"eess {importlib.metadata.version('eess')}, eess-binding {engine}, {', '.join(dialects)}\n", ran.stdout
+
+
+def test_a_github_annotation_names_its_file_from_the_repository_and_not_from_the_working_folder(tmp_path: pathlib.Path) -> None:
+    """Bug 1091: a project in a subfolder of its repository, the command run in the project's folder as the README says. GitHub
+    shows an annotation on a file of the repository, named from the repository's folder, which a GitHub Actions run gives as
+    `GITHUB_WORKSPACE`: the annotation's `file` is written from there. Outside such a run, and where the workspace does not hold
+    the file, the path is from the working folder, as it was."""
+    service = tmp_path / "repo" / "service"
+    (service / "lending").mkdir(parents=True)
+    (service / "lending" / "loans.py").write_text('import os\n\nBRANCH = os.getenv("BRANCH")\n', encoding="utf-8")
+    (service / "rules.py").write_text(
+        "from eess_py import project, references\n\n"
+        'RULES = [references(project(".")).that().reside_in("lending/**").should().not_read("os.getenv").rule(id="lending/one-desk")]\n',
+        encoding="utf-8")
+
+    def annotation(**env: str) -> str:
+        ran = subprocess.run([sys.executable, "-m", "eess", "check", "rules.py", "--format", "github"], cwd=service,
+                             capture_output=True, text=True, env={"PATH": "/usr/bin:/bin", "NO_COLOR": "1", **env})
+        assert ran.returncode == 1 and ran.stdout.startswith("::error file="), ran.stdout + ran.stderr
+        return ran.stdout.partition(",")[0]
+
+    assert annotation() == "::error file=lending/loans.py"
+    assert annotation(GITHUB_WORKSPACE=str(tmp_path / "repo")) == "::error file=service/lending/loans.py"
+    # As a GitHub Actions run picks the format itself, and with the workspace the project's own folder.
+    assert annotation(GITHUB_WORKSPACE=str(tmp_path / "repo"), GITHUB_ACTIONS="true", CI="true") == "::error file=service/lending/loans.py"
+    assert annotation(GITHUB_WORKSPACE=str(service)) == "::error file=lending/loans.py"
+    assert annotation(GITHUB_WORKSPACE=str(tmp_path / "elsewhere")) == "::error file=lending/loans.py"

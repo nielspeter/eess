@@ -453,10 +453,15 @@ jobs:
       - name: A forked process, refused or judged
         run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_forked.py'
       - name: mypy --strict
-        run: '"$RUNNER_TEMP/venv/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/md/python packages/gherkin/python packages/mermaid/python packages/crossvalidate/python packages/py/src packages/py/tests scripts/api/replay_python.py arch_rules.py corpus_rules.py native/ci/no_node.py native/ci/docs_python.py native/ci/pypi_projects.py native/ci/smoke_rules.py'
+        run: '"$RUNNER_TEMP/venv/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/md/python packages/gherkin/python packages/mermaid/python packages/crossvalidate/python packages/py/src packages/py/tests scripts/api/replay_python.py arch_rules.py corpus_rules.py native/ci/no_node.py native/ci/docs_python.py native/ci/annotation.py native/ci/pypi_projects.py native/ci/smoke_rules.py'
       # Dogfood: eess-py judges its own package by the repository's rule file in Python (plan 0686, task 62).
       - name: eess check arch_rules.py
         run: '"$RUNNER_TEMP/venv/bin/eess" check arch_rules.py'
+      # Bug 1091: a project two folders down, whose annotation must name its file from the repository
+      # (`native/ci/annotated/lending/loans.py`). The step fails where the command names the file another way; what
+      # GitHub attached such an annotation to is in the bug's record.
+      - name: An annotation of a run in a subfolder names its file from the repository
+        run: '"$RUNNER_TEMP/venv/bin/python" native/ci/annotation.py'
       - name: The same eight on 3.15
         run: |
           (cd packages/core/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
@@ -465,7 +470,7 @@ jobs:
           (cd packages/mermaid/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
           (cd packages/crossvalidate/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
           (cd packages/py && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
-          "$RUNNER_TEMP/venv-3.15/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/md/python packages/gherkin/python packages/mermaid/python packages/crossvalidate/python packages/py/src packages/py/tests arch_rules.py corpus_rules.py native/ci/no_node.py native/ci/docs_python.py native/ci/pypi_projects.py native/ci/smoke_rules.py
+          "$RUNNER_TEMP/venv-3.15/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/md/python packages/gherkin/python packages/mermaid/python packages/crossvalidate/python packages/py/src packages/py/tests arch_rules.py corpus_rules.py native/ci/no_node.py native/ci/docs_python.py native/ci/annotation.py native/ci/pypi_projects.py native/ci/smoke_rules.py
           "$RUNNER_TEMP/venv-3.15/bin/eess" check arch_rules.py
       # The binding's own tests: the script that builds its wheels, the wheel as installed, and the fallback
       # that a machine without a library gets, alone in a venv, which refuses every request.
