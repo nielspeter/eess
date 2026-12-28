@@ -50,7 +50,8 @@ change and the owner's to accept; said as a warning first, it breaks nothing and
   invented project for each: a Python package with a rule that forbids reading `os.environ` and `os.getenv`; a
   TypeScript project with a rule that forbids a call of `eval`; two Markdown documents under a rule that internal links
   resolve. eess-py and eess-ts through their command lines (`eess check`, `eess-ts check`, `--format terminal`), eess-md
-  through `.check()` in a script, which is the only door it has; eess-ts's `.check()` once, for case B.
+  through `.check()` in a script, which is the only door it has; eess-ts's `.check()` once, for case B. Everything run
+  is under "The reproductions" below.
 - **Two cases for each form.** A: the waiver stands over a line the rule finds nothing on, in a file where the rule has
   no finding. B: a violation of the rule is then written on that line. Two controls: A2, the same waiver in a file where
   the rule has a finding on another line; A3, the rule has a finding in another file only.
@@ -85,7 +86,7 @@ change and the owner's to accept; said as a warning first, it breaks nothing and
 
 The controls, the same in all three: in A2 (the rule has a finding on another line of the file) the stale notice is
 written, "Exclusion comment for '…' at …:N suppressed nothing", and the run is red on the other finding. In A3 (the rule
-has a finding in another file only; eess-py and eess-ts) nothing is said of the waiver.
+has a finding in another file only) nothing is said of the waiver, and the run is red on that finding.
 
 So [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md)'s sentence is half true of what ships. `.excluding()` is resolved against the rule's findings in every run,
 and one that matches nothing is said (a notice, not a finding). A waiver comment is resolved against them only in a
@@ -118,8 +119,8 @@ kernel's `execute-rule.ts`: `if (result.length > 0)` around the whole scan), car
 **Decision or accident: a decision, for cost, whose consequence nobody recorded.**
 [Bug 0255](../bugs/fixed/0255-an-exclusion-comment-that-cannot-apply-is-inert.md) chose it and pinned it with a test ("What the records decide" above). Searched for a record that weighs a
 left-over waiver excusing a later violation: bugs, plans, proposals, spikes and ADRs holding "stale", "suppressed
-nothing" or "dead waiver" (25 documents). [Bug 0177](../bugs/0177-the-load-bearing-waiver-check-covers-one-rule-of-four.md) describes the dead waiver as "dead weight that lies about the code"
-and guards this repository's own; [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md) drafted the finding;
+nothing" or "dead waiver" (25 documents). [Bug 0177](../bugs/0177-the-load-bearing-waiver-check-covers-one-rule-of-four.md) records three dead waivers on one branch, and the test that
+guards this repository's own calls one "dead weight that lies about the code" (`scripts/lib/waivers-load-bearing.test.mjs:14`); [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md) drafted the finding;
 [bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md) is the first to measure the later violation. None decided that it may pass.
 
 ## Measured: how much of it exists
@@ -133,9 +134,19 @@ and guards this repository's own; [ADR-018](../../adr/018-a-string-that-names-co
 | Test fixtures (four folders)                                    | 10      | not judged          | written to be waivers, some stale on purpose; no gate of this repository reads them as its own                                           |
 | The 314 Python projects of the corpus                           | 0       | 0                   | no file holds the text `eess-exclude` (1.4 s for the 1.3 GB): none of them uses eess                                                     |
 
-So: **26 waivers that this repository's gates judge, 2 of them stale (8%), and nothing says so.** The two are in
-`work/plans/completed/0058-markdown-dialect-eess-md.md` (line 349) and `work/plans/completed/0060-full-coverage-dogfooding.md`
-(line 230): each waives pointers in a plan that has since moved to `completed/`, a frozen folder where the rule judges
+The five Markdown waivers, each a directive of `corpus/pointers-resolve` outside a code fence, and what the gate found
+under each once it was not read:
+
+| Waiver                                                      | Form  | Findings under it with the waiver not read |
+| ----------------------------------------------------------- | ----- | ------------------------------------------ |
+| `docs/markdown.md:1085`                                     | block | 1: a broken pointer at line 1087           |
+| `work/fold-audit-2026-08-19.md:291`                         | block | 2: ambiguous pointers at lines 296 and 297 |
+| `work/fold-audit-2026-08-19.md:324`                         | block | 1: an ambiguous pointer at line 328        |
+| `work/plans/completed/0058-markdown-dialect-eess-md.md:349` | line  | **none**                                   |
+| `work/plans/completed/0060-full-coverage-dogfooding.md:230` | block | **none**                                   |
+
+So: **26 waivers that this repository's gates judge, 2 of them stale (8%), and nothing says so.** The two are the last
+two rows: each waives pointers in a plan that has since moved to `completed/`, a frozen folder where the rule judges
 no pointer. They are a third way to go stale, beside "the finding was fixed" and "the line moved": the rule stopped
 reading the file. The TypeScript side is clean only because [bug 0177](../bugs/0177-the-load-bearing-waiver-check-covers-one-rule-of-four.md)'s test found two dead waivers at the native cutover and
 they were removed; the Markdown side has no such test and has two.
@@ -166,7 +177,9 @@ of that rule lands under it and is waived.
   rule no longer judges. The count is unknown outside this repository.
 - _Breaking?_ Yes. RELEASING.md names "ones where a passing build simply goes red" as the group that "actually surprises
   people", and from 1.0 "every breaking change is a major version": of the kernel, and of each dialect named with it.
-- _The ADR._ [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md) cannot be accepted as it is (its own Status says so, and its names half is refuted). This
+- _The ADR._ [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md) cannot be accepted as it is: its Status says "not ready to rule", for "review found the decision below over-claims and
+  contradicts" [ADR-016](../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md) "and the kernel's position logic", and that it "is rewritten after the maintainer decides how
+  exclusions should work". This
   needs the comment half of its rule 1 as a decision of its own: a short ADR extending [ADR-009](../../adr/009-agent-first-failure-surfaces.md) and
   [ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md), which leaves `.excluding()` to [spike 0386](./0386-strings-that-name-code.md)'s ruling, and which says that a rule reads its waivers
   wherever it read (amending what [bug 0255](../bugs/fixed/0255-an-exclusion-comment-that-cannot-apply-is-inert.md) pinned and `docs/violation-reporting.md` promises).
@@ -260,8 +273,183 @@ the rule selected from) is the plan's first question, measured on the two frozen
 - How many recorded cases change under (a).
 - Any adopter's waivers.
 
+## The reproductions
+
+Each block below was pasted into a new empty folder and run as written, on 2026-12-28 (uv with CPython 3.13; Node
+24.22.0 with npm), and the table above is what they printed. Each `check` prints the name of its case, then what the
+run says, then its exit code. A is the case before the violation is written, B the case after it.
+
+**eess-py 1.0.0**, from PyPI:
+
+```bash
+uv venv -q --python 3.13 && uv pip install -q eess-py==1.0.0
+mkdir lending && : > lending/__init__.py
+printf '[project]\nname = "library"\nversion = "0.1.0"\nrequires-python = ">=3.12"\n' > pyproject.toml
+rules() {  # $1: what is written between the condition and .rule(), or nothing
+  printf 'from eess_py import pattern, project, references\n\np = project(".")\nRULES = [\n    references(p).that().reside_in("lending/**").should().not_read("os.environ", "os.getenv")%s\n    .rule(id="lending/one-desk", because="settings are read in one place"),\n]\n' "$1" > rules.py
+}
+check() { echo "== $1"; .venv/bin/eess check rules.py --format terminal; echo "exit $?"; }
+clean='import os\n\nSEPARATOR = os.sep\n'
+rules ''
+printf "$clean" > lending/loans.py
+
+# the line waiver
+printf '# eess-exclude lending/one-desk: nothing here any more\nSHELF = None\n' > lending/shelf.py
+check 'line, A'
+printf 'import os\n\n# eess-exclude lending/one-desk: nothing here any more\nSHELF = os.getenv("SHELF")\n' > lending/shelf.py
+check 'line, B'
+
+# the block waiver
+printf '# eess-exclude-start lending/one-desk: nothing here any more\nSHELF = None\n# eess-exclude-end\n' > lending/shelf.py
+check 'block, A'
+printf 'import os\n\n# eess-exclude-start lending/one-desk: nothing here any more\nSHELF = os.getenv("SHELF")\n# eess-exclude-end\n' > lending/shelf.py
+check 'block, B'
+
+# control A2: the rule has a finding on another line of the waiver's file
+printf 'import os\n\nDESK = os.getenv("DESK")\n\n# eess-exclude lending/one-desk: nothing here any more\nSHELF = None\n' > lending/shelf.py
+check 'control A2'
+
+# control A3: the rule has a finding in another file only
+printf '# eess-exclude lending/one-desk: nothing here any more\nSHELF = None\n' > lending/shelf.py
+printf 'import os\n\nSEPARATOR = os.getenv("SEPARATOR")\n' > lending/loans.py
+check 'control A3'
+printf "$clean" > lending/loans.py
+
+# .excluding()
+rules '.excluding(pattern(r"shelf\.py$"))'
+printf 'SHELF = None\n' > lending/shelf.py
+check 'excluding, A'
+printf 'import os\n\nSHELF = os.getenv("SHELF")\n' > lending/shelf.py
+check 'excluding, B: the only finding'
+printf 'import os\n\nSEPARATOR = os.getenv("SEPARATOR")\n' > lending/loans.py
+check 'excluding, B: beside another finding'
+printf "$clean" > lending/loans.py
+rules '.excluding(pattern(r"shelf\.py$")).expect_all_excluded()'
+check 'excluding, B: declared'
+```
+
+**eess-ts 1.0.7**, from npm:
+
+```bash
+printf '{ "name": "library", "version": "0.1.0", "private": true, "type": "module" }\n' > package.json
+npm install --silent --no-audit --no-fund @nielspeter/eess-ts@1.0.7 typescript@5.9
+printf '{ "compilerOptions": { "module": "Node16", "moduleResolution": "Node16", "target": "ES2022", "strict": true, "noEmit": true }, "include": ["src"] }\n' > tsconfig.json
+mkdir src
+rules() {  # $1: the file to write; $2: what is written between the condition and .rule(), or nothing
+  printf "import { project, modules, call } from '@nielspeter/eess-ts'\n\nconst p = project('tsconfig.json')\nexport default [\n  modules(p).that().resideInFolder('**/src/**').should().notContain(call('eval'))%s\n    .rule({ id: 'lending/no-eval', because: 'nothing is evaluated' }),\n]\n" "$2" > "$1"
+}
+check() { echo "== $1"; npx eess-ts check "${2:-arch.rules.ts}" --format terminal; echo "exit $?"; }
+clean='export const SEPARATOR = "/"\n'
+rules arch.rules.ts ''
+printf "$clean" > src/loans.ts
+
+# the line waiver, with a reason
+printf '// eess-exclude lending/no-eval: nothing here any more\nexport const SHELF = null\n' > src/shelf.ts
+check 'line, A'
+printf '// eess-exclude lending/no-eval: nothing here any more\nexport const SHELF = eval("1")\n' > src/shelf.ts
+check 'line, B'
+echo '== line, B, --format json'; npx eess-ts check arch.rules.ts --format json; echo "exit $?"
+echo '== line, B, --format github'; npx eess-ts check arch.rules.ts --format github; echo "exit $?"
+# the same through .check(), as a test calls it
+printf "import { project, modules, call } from '@nielspeter/eess-ts'\n\nmodules(project('tsconfig.json')).that().resideInFolder('**/src/**').should().notContain(call('eval'))\n  .rule({ id: 'lending/no-eval', because: 'nothing is evaluated' }).check()\nconsole.log('passes')\n" > check.mjs
+echo '== line, B, .check()'; node check.mjs; echo "exit $?"
+
+# the line waiver, no reason
+printf '// eess-exclude lending/no-eval\nexport const SHELF = null\n' > src/shelf.ts
+check 'line, no reason, A'
+printf '// eess-exclude lending/no-eval\nexport const SHELF = eval("1")\n' > src/shelf.ts
+check 'line, no reason, B'
+
+# the block waiver
+printf '// eess-exclude-start lending/no-eval: nothing here any more\nexport const SHELF = null\n// eess-exclude-end\n' > src/shelf.ts
+check 'block, A'
+printf '// eess-exclude-start lending/no-eval: nothing here any more\nexport const SHELF = eval("1")\n// eess-exclude-end\n' > src/shelf.ts
+check 'block, B'
+
+# control A2: the rule has a finding on another line of the waiver's file
+printf 'export const DESK = eval("2")\n\n// eess-exclude lending/no-eval: nothing here any more\nexport const SHELF = null\n' > src/shelf.ts
+check 'control A2'
+
+# control A3: the rule has a finding in another file only
+printf '// eess-exclude lending/no-eval: nothing here any more\nexport const SHELF = null\n' > src/shelf.ts
+printf 'export const SEPARATOR = eval("3")\n' > src/loans.ts
+check 'control A3'
+printf "$clean" > src/loans.ts
+
+# .excluding()
+rules excluding.rules.ts '.excluding(/shelf\.ts/)'
+printf 'export const SHELF = null\n' > src/shelf.ts
+check 'excluding, A' excluding.rules.ts
+printf 'export const SHELF = eval("1")\n' > src/shelf.ts
+check 'excluding, B: the only finding' excluding.rules.ts
+printf 'export const SEPARATOR = eval("3")\n' > src/loans.ts
+check 'excluding, B: beside another finding' excluding.rules.ts
+printf "$clean" > src/loans.ts
+rules excluding.rules.ts '.excluding(/shelf\.ts/).expectAllExcluded()'
+check 'excluding, B: declared' excluding.rules.ts
+```
+
+**eess-md 1.0.6**, from npm. It has no command line, so the rule is checked by a script, as a test would:
+
+```bash
+printf '{ "name": "library", "version": "0.1.0", "private": true, "type": "module" }\n' > package.json
+npm install --silent --no-audit --no-fund @nielspeter/eess-md@1.0.6
+mkdir docs
+cat > check.mjs <<'EOF'
+import { corpus, links } from '@nielspeter/eess-md'
+
+const c = corpus({ roots: ['docs/**'] })
+let rule = links(c).that().areInternal().should().resolve()
+if (process.argv[2] === 'excluding') rule = rule.excluding(/shelf\.md/)
+if (process.argv[3] === 'declared') rule = rule.expectAllExcluded()
+rule.rule({ id: 'docs/links-resolve', because: 'a link opens something' }).check()
+console.log('passes')
+EOF
+check() { echo "== $1"; node check.mjs $2 $3; echo "exit $?"; }
+clean='# Loans\n\n[shelf](./shelf.md)\n'
+open='<!--'; close='-->'   # kept out of this page's own text as a comment
+printf "$clean" > docs/loans.md
+
+# the line waiver, with a reason
+printf "# Shelf\n\n$open eess-exclude docs/links-resolve: nothing here any more $close\n[loans](./loans.md)\n" > docs/shelf.md
+check 'line, A'
+printf "# Shelf\n\n$open eess-exclude docs/links-resolve: nothing here any more $close\n[gone](./gone.md)\n" > docs/shelf.md
+check 'line, B'
+
+# the line waiver, no reason
+printf "# Shelf\n\n$open eess-exclude docs/links-resolve $close\n[loans](./loans.md)\n" > docs/shelf.md
+check 'line, no reason, A'
+printf "# Shelf\n\n$open eess-exclude docs/links-resolve $close\n[gone](./gone.md)\n" > docs/shelf.md
+check 'line, no reason, B'
+
+# the block waiver
+printf "# Shelf\n\n$open eess-exclude-start docs/links-resolve: nothing here any more $close\n[loans](./loans.md)\n$open eess-exclude-end $close\n" > docs/shelf.md
+check 'block, A'
+printf "# Shelf\n\n$open eess-exclude-start docs/links-resolve: nothing here any more $close\n[gone](./gone.md)\n$open eess-exclude-end $close\n" > docs/shelf.md
+check 'block, B'
+
+# control A2: the rule has a finding on another line of the waiver's file
+printf "# Shelf\n\n[desk](./desk.md)\n\n$open eess-exclude docs/links-resolve: nothing here any more $close\n[loans](./loans.md)\n" > docs/shelf.md
+check 'control A2'
+
+# control A3: the rule has a finding in another file only
+printf "# Shelf\n\n$open eess-exclude docs/links-resolve: nothing here any more $close\n[loans](./loans.md)\n" > docs/shelf.md
+printf '# Loans\n\n[shelf](./shelf.md) [desk](./desk.md)\n' > docs/loans.md
+check 'control A3'
+printf "$clean" > docs/loans.md
+
+# .excluding()
+printf '# Shelf\n\n[loans](./loans.md)\n' > docs/shelf.md
+check 'excluding, A' excluding
+printf '# Shelf\n\n[gone](./gone.md)\n' > docs/shelf.md
+check 'excluding, B: the only finding' excluding
+printf '# Loans\n\n[shelf](./shelf.md) [desk](./desk.md)\n' > docs/loans.md
+check 'excluding, B: beside another finding' excluding
+printf "$clean" > docs/loans.md
+check 'excluding, B: declared' excluding declared
+```
+
 ## Artefacts (outside the repository)
 
-The three invented projects and the two counting scripts were in a scratch folder under `~/.cache` and are deleted. The
-reproduction for eess-py is in [bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md); those for eess-ts and eess-md are the same two files with `//` and `<!-- -->`
-comments, under a rule with an id.
+The folders the blocks above were run in and the two counting scripts were in a scratch folder under `~/.cache` and are
+deleted. The blocks are the whole of each invented project.
