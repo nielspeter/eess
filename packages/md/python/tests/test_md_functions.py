@@ -7,6 +7,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import pathlib
+import re
 from collections.abc import Callable, Iterator
 from typing import Any, get_type_hints
 
@@ -28,6 +29,7 @@ from eess_md import (
     MdSectionElement,
     MdTaskItem,
     MdTerm,
+    Refused,
     Rule,
     _runtime,
     corpus,
@@ -36,6 +38,7 @@ from eess_md import (
     define_predicate,
     docs,
     each,
+    have_table_rows_satisfying,
     in_documents,
     links,
     mentions,
@@ -550,3 +553,95 @@ def test_a_key_that_is_no_text_refuses_the_rule(c: Corpus) -> None:
         with pytest.raises(ArchConfigError, match="so the rule judged nothing") as refused:
             docs(c).should().be_unique_by(key, "key").check()  # type: ignore[arg-type]
         assert refused.value.reason == reason
+
+
+# ---- the rows of a table, each handed to a function of the author's (bugs 1111 and 1112) --------------------------------------------
+
+GRADES = {"item": pattern("^Item$"), "grade": pattern("^Grade$")}
+
+
+def notes(count: int, rows_each: int) -> Corpus:
+    """Notes that each hold a table of `rows_each` rows under "Grades": the row at 1 holds the grade 9, any other a grade from 1 to 5."""
+    def text(number: int) -> str:
+        body = "".join(f"| item {number}.{at} | {9 if at == 1 else 1 + at % 5} |\n" for at in range(rows_each))
+        return f"# Note {number}\n\n## Grades\n\n| Item | Grade |\n| --- | --- |\n{body}"
+
+    return corpus_from_text({f"notes/{number:03d}.md": text(number) for number in range(1, count + 1)})
+
+
+def faults(row: MdRow) -> list[str]:
+    """What a `row` written as documented answers: a text for a grade that is none of 1 to 5."""
+    grade = row.cells[row.table.header.index("Grade")]
+    return [] if grade in "12345" else [f"grade {grade}"]
+
+
+def graded(count: int, rows_each: int, row: Callable[[MdRow], Any]) -> Rule:
+    return docs(notes(count, rows_each)).should().satisfy(have_table_rows_satisfying(columns=GRADES, row=row, section="Grades"))
+
+
+@pytest.mark.parametrize(("count", "rows_each", "faulty"), [(16, 1, 0), (17, 1, 0), (1, 16, 1), (1, 17, 1), (8, 2, 8), (9, 2, 9), (40, 10, 40)])
+def test_a_row_function_is_asked_of_every_row_however_many_there_are(count: int, rows_each: int, faulty: int) -> None:
+    asked: list[tuple[str, int]] = []
+
+    def row(one: MdRow) -> list[str]:
+        asked.append((one.doc.rel_path, one.row_index))
+        return faults(one)
+
+    judged = graded(count, rows_each, row).violations()
+    assert judged.examined == count
+    assert [each.message for each in judged] == ["grade 9"] * faulty
+    # Each row once: the rounds a rule is read in do not grow with its rows.
+    assert len(asked) == len(set(asked)) == count * rows_each
+
+
+def test_a_finding_past_the_sixteenth_row_names_its_row() -> None:
+    judged = graded(1, 20, lambda row: ["the nineteenth"] if row.row_index == 18 else []).violations()
+    assert [(each.element, each.line, each.message) for each in judged] == [("notes/001.md (Grades row 19)", 5, "the nineteenth")]
+
+
+@pytest.mark.parametrize(("answer", "shown"), [
+    (False, "`False`"),
+    (True, "`True`"),
+    (None, "`None`"),
+    ("the grade is wrong", 'the text "the grade is wrong"'),
+    ("", 'the text ""'),
+    ({"grade": "wrong"}, "a dict"),
+    ([None], "a list that holds `None`"),
+    (["a fault", None], "a list that holds `None`"),
+    ([["a fault"]], "a list that holds a list"),
+    ([{}], "a list that holds a dict"),
+    ([True], "a list that holds `True`"),
+])
+def test_a_row_function_that_answers_no_list_of_texts_refuses_the_rule_and_passes_no_row(answer: object, shown: str) -> None:
+    rule = graded(2, 2, lambda row: answer)
+    says = (f"(value-not-data): have_table_rows_satisfying()'s `row` answered {shown} for row 1 of the table in notes/001.md. It answers a list of "
+            "texts, one for each fault of the row, and an empty list for a row that is as it should be. An answer of another kind is not read as "
+            "no fault, since the row would pass without having been judged: correct the function.")
+    for judge in (rule.check, rule.warn, rule.violations):
+        with pytest.raises(Refused, match=re.escape(says)) as refused:
+            judge()
+        assert refused.value.reason == "value-not-data"
+
+
+@pytest.mark.parametrize("answer", [1, [1], 1.5])
+def test_a_row_function_that_answers_a_number_is_refused_by_the_host_before_the_engine_reads_it(answer: object) -> None:
+    # No number is data in any place of a rule, so Python's host refuses first, by the function's name; the row does not pass.
+    with pytest.raises(ArchConfigError, match="which is no data that a rule takes there, so the rule judged nothing") as refused:
+        graded(2, 2, lambda row: answer).violations()
+    assert refused.value.reason == "author-function-answered-no-data"
+
+
+def test_a_row_function_names_the_first_row_it_answered_so() -> None:
+    def row(one: MdRow) -> Any:
+        return False if (one.doc.rel_path, one.row_index) == ("notes/002.md", 2) else faults(one)
+
+    with pytest.raises(Refused, match=re.escape("`row` answered `False` for row 3 of the table in notes/002.md.")):
+        graded(3, 3, row).violations()
+
+
+def test_an_empty_list_is_a_row_that_is_as_it_should_be_and_a_list_or_a_tuple_of_texts_its_faults() -> None:
+    for judged in (graded(2, 2, lambda row: []).violations(), graded(2, 2, lambda row: ()).violations()):
+        assert (judged.examined, len(judged)) == (2, 0)
+    judged = graded(2, 2, faults).violations()
+    assert (judged.examined, len(judged)) == (2, 2)
+    assert [each.message for each in graded(1, 2, lambda row: ("one", "two") if row.row_index == 1 else []).violations()] == ["one", "two"]
