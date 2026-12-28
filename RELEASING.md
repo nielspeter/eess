@@ -186,6 +186,11 @@ prints (delete the marker) is the right one.
 releases an adopter's `^1.0.0` takes without reading anything. `check:release`
 fails a marked break whose owner is not `major` (`release/breaking-needs-major`).
 
+**A fix that makes a wrongly green run red is not a break** (decided 2026-12-28
+under the owner's delegation). It is a `patch` or a `minor`, it is not marked
+breaking, and its changeset names it in the adopter's words: "A check that was
+green can turn red", with who is affected.
+
 Before 1.0 the rule was the other way round: on a `0.x` package a break was a
 `minor`, because `^0.x` ranges do not take a minor and `major` would have taken
 the package to `1.0.0`, a permanent stability claim. The native release made that

@@ -2,10 +2,10 @@
 
 ## Status
 
-- **State:** Draft. Reproduced with uv 0.13.1 and eess-py 1.0.0 from PyPI, in an invented project.
+- **State:** Fixed — 2026-12-28, on the branch `fix-eess-py-pages`: the README's first section says which command installs eess-py by who keeps the environment, and that the next `uv sync` removes what `uv pip install` put there; `docs/python.md` says the same where it installs the other dialects. Reproduced first with uv 0.13.1 and eess-py 1.0.0 from PyPI, in an invented project.
 - **Severity:** Low. Documentation only: nothing eess-py does is wrong, and what uv does is uv's own, documented behaviour. The first outside user lost the command a minute after the first rule ran.
 - **Origin:** inbound · the trial of eess-py 1.0.0 on a second Python adopter, 2026-12-28; verified here on an invented project
-- **Reported:** 2026-12-28
+- **Reported:** 2026-12-28 · **Fixed:** 2026-12-28
 
 ## Symptom
 
@@ -45,13 +45,13 @@ way only, for a build newer than the last release.
 
 ## Fix
 
-Not built. One line under the sentence: in a project uv manages, `uv add --dev eess-py`, for `uv sync` removes what
+Written, as three cases where the sentence was (uv with a lock, CI that installs named groups, an environment of the reader's own). As first proposed, one line under the sentence: in a project uv manages, `uv add --dev eess-py`, for `uv sync` removes what
 `uv pip install` put there. `docs/python.md` says the same where it installs the other dialects (its lines of
 `pip install` and `uv add --dev`).
 
 ## Verification
 
-- [ ] `packages/py/README.md` says which of the two commands a uv project takes, and why the other does not last.
-- [ ] `docs/python.md`'s install lines say the same.
+- [x] `packages/py/README.md` says which of the two commands a uv project takes, and why the other does not last. The reproduction above was run again as written (uv 0.13.1): `uv sync` after `uv pip install` uninstalls the three packages, and after `uv add --dev` keeps them.
+- [x] `docs/python.md`'s install lines say the same, and name the README's section.
 
 Deferred: none
