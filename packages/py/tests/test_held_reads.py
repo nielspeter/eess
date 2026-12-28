@@ -16,6 +16,7 @@ import multiprocessing
 import os
 import pathlib
 import site
+import sys
 import threading
 import time
 import warnings
@@ -530,6 +531,127 @@ def test_one_eess_check_reads_each_environment_once_and_a_held_project_each_rule
     verdict(held)
     verdict(held)
     assert counted["environment"] == 3, counted
+
+
+def handles(monkeypatch: pytest.MonkeyPatch) -> list[eess_binding.Engine]:
+    """The engine handles made from here on, each as it is made."""
+    made: list[eess_binding.Engine] = []
+    engine = eess_binding.Engine
+
+    def counted(*args: Any, **kwargs: Any) -> eess_binding.Engine:
+        made.append(engine(*args, **kwargs))
+        return made[-1]
+
+    monkeypatch.setattr(eess_binding, "Engine", counted)
+    return made
+
+
+def projects_read() -> int:
+    """How many projects this process has read, on whichever handle, counted where the engine reads one."""
+    from eess_binding import _native
+
+    count: int = _native.python_projects_read()
+    return count
+
+
+RULE_FILE = ("from eess_py import files, modules, project\n"
+             "p = project({})\n"
+             "RULES = [modules(p).that().reside_in('app/**').should().not_import(files('lib/**')).rule(id='{}')]\n")
+
+
+def test_one_eess_check_judges_the_rule_files_of_one_project_on_one_handle(
+    app: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Bug 1083: each rule file's `project()` is an object of its own, and each made a handle of its own, so the project
+    # was read once for each rule file. Within one run they are judged on the run's one handle, which keeps a read by
+    # what it was read with: the folder, `script_dirs`, `ignore`, the roots and the runs.
+    from eess import _cli
+
+    write(app, {"first.py": RULE_FILE.format("", "first"), "second.py": RULE_FILE.format("", "second"),
+                "shared_project.py": "from eess_py import project\np = project()\n",
+                "third.py": RULE_FILE.replace("p = project({})", "from shared_project import p").format("third")})
+    made = handles(monkeypatch)
+    # The helper's bytecode is not written: a `__pycache__` made in the project while the run goes on is a change to it,
+    # and the rule file after it would read again, rightly (bug 1085).
+    monkeypatch.setattr(sys, "dont_write_bytecode", True)
+    time.sleep(SETTLE)
+    before = projects_read()
+    assert _cli.check(["first.py", "second.py", "third.py"], format="json") == 1
+    # The defect is the project read again; one handle reads once only where the three send the same folder, project
+    # and roots, so the reads are counted where the engine makes them.
+    assert projects_read() - before == 1, "the project read once for its three rule files"
+    assert len(made) == 1, f"{len(made)} handles for the three rule files of one project"
+    found = json.loads(capsys.readouterr().out)["violations"]
+    assert sorted({f["ruleId"] for f in found}) == ["first", "second", "third"], found
+    # Outside a run a project is the author's own object, and keeps its own handle, as it did.
+    one, other = project(), project()
+    assert verdict(one) == verdict(other) != "green"
+    assert len(made) == 3 and one.engine is not other.engine
+
+
+def test_a_project_judged_before_a_run_is_judged_on_the_runs_handle_within_it(app: pathlib.Path) -> None:
+    # Bug 1083, the review of #501: a project that made a handle of its own before the run shares the run's within it.
+    from eess_py import _runtime
+
+    early, other = project(), project()
+    time.sleep(SETTLE)
+    assert verdict(early) != "green"
+    own = early.engine
+    before = projects_read()
+    with _runtime.one_run():
+        assert early.engine is other.engine and early.engine is not own
+        assert verdict(early) == verdict(other) != "green"
+    assert projects_read() - before == 1, "read once in the run, by both"
+    assert early.engine is own
+
+
+def test_a_project_that_outlives_a_run_keeps_nothing_of_it(app: pathlib.Path) -> None:
+    # Bug 1083, the review of #501: the run's handle is the run's, and a project made in it holds none of it after.
+    import weakref
+
+    from eess_py import _runtime
+
+    with _runtime.one_run():
+        late = project()
+        assert verdict(late) != "green"
+        of_the_run = weakref.ref(late.engine)
+    assert of_the_run() is None, "the run's handle ends with the run"
+    assert late.engine is late.engine and verdict(late) != "green"
+    with _runtime.one_run():
+        assert late.engine is not late._engine
+
+
+def test_two_projects_of_one_run_that_are_read_otherwise_share_no_read(
+    app: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Bug 1083's other half: on the run's one handle a read is kept by what it was read with, so a project that leaves
+    # files out, one whose scripts run from another folder and one of another folder are each read for themselves:
+    # each answers in the run as it answers run alone, and the rule over `app` finds its three imports of `lib` in the
+    # whole project and not where `app` is left out.
+    from eess import _cli
+
+    write(app, {"whole.py": RULE_FILE.format("", "whole"), "ignoring.py": RULE_FILE.format("ignore=['app/**']", "ignoring"),
+                "scripts.py": RULE_FILE.format("script_dirs=['one']", "scripts"),
+                "other/app/e.py": "import lib.y\n", "other/lib/y.py": "",
+                "elsewhere.py": RULE_FILE.format("'other'", "elsewhere")})
+    names = ["whole.py", "ignoring.py", "scripts.py", "elsewhere.py"]
+
+    def found(files_: list[str]) -> list[tuple[str, str, str]]:
+        _cli.check(files_, format="json")
+        said = json.loads(capsys.readouterr().out)["violations"]
+        return sorted((f["ruleId"], f["element"], f["message"]) for f in said)
+
+    time.sleep(SETTLE)
+    alone = sorted(finding for name in names for finding in found([name]))
+    made = handles(monkeypatch)
+    before = projects_read()
+    together = found(names)
+    assert len(made) == 1, made
+    assert projects_read() - before == len(names), "each project that is read otherwise is read for itself"
+    assert together == alone
+    elements = {rule: [element for found_by, element, _ in together if found_by == rule] for rule in ("whole", "ignoring", "elsewhere")}
+    assert elements["whole"] == ["app.b", "app.c"] and elements["elsewhere"] == ["app.e"], elements
+    assert not [element for element in elements["ignoring"] if element.startswith("app.")], elements
 
 
 def test_a_context_copied_from_a_run_that_ended_reads_the_environment_afresh(monkeypatch: pytest.MonkeyPatch) -> None:
