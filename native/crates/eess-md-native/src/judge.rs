@@ -1540,7 +1540,7 @@ fn doc_leaf(name: &str, args: &[Value], words: &Words) -> Result<DocLeaf, String
 
 /// `haveTableRowsSatisfying(opts)` as recorded: its section, its columns (role to header pattern,
 /// in order) and the caller's `row`.
-fn table_rows_of(args: &[Value]) -> Result<Rc<docs_rule::TableRows>, String> {
+fn table_rows_of(args: &[Value], words: &Words) -> Result<Rc<docs_rule::TableRows>, String> {
     let [Value::Object(o)] = args else {
         return Err("without one options object".into());
     };
@@ -1573,7 +1573,11 @@ fn table_rows_of(args: &[Value]) -> Result<Rc<docs_rule::TableRows>, String> {
     Ok(Rc::new(docs_rule::TableRows {
         section,
         columns,
-        row: docs_rule::RowCheck::Host(row),
+        row: docs_rule::RowCheck::Host(Rc::new(docs_rule::HostRow {
+            call: row,
+            step: words.step("haveTableRowsSatisfying").to_string(),
+            language: words.language(),
+        })),
     }))
 }
 
@@ -1796,14 +1800,14 @@ pub(crate) fn doc_rule_of(chain: &[Value], words: &Words) -> Result<DocRule, Run
             })),
             "haveTable" => r.condition(have_table_of(&args, words)?),
             // `haveTableRowsSatisfying({ section, columns, row })`, the caller's `row` called back.
-            "haveTableRowsSatisfying" if condition => {
-                r.condition(DocCond::TableRows(table_rows_of(&args).map_err(|w| {
+            "haveTableRowsSatisfying" if condition => r.condition(DocCond::TableRows(
+                table_rows_of(&args, words).map_err(|w| {
                     RunError::Unsupported(format!(
                         "docs(): `{step}()` {w}",
                         step = words.step("haveTableRowsSatisfying")
                     ))
-                })?))
-            }
+                })?,
+            )),
             "notExist" => r.condition(DocCond::NotExist),
             "beUniqueBy" => r.condition(doc_unique_by_of(&args, words)?),
             "haveField" if condition => r.condition(DocCond::HaveField(
