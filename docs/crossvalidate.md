@@ -82,6 +82,144 @@ scenariosCovered(p, set) // every scenario is cited by at least one test
 
 **Honest scope:** it proves a test _cites_ a scenario, not that the test _exercises_ its behaviour — that last step is Tier 2, still open. eess dogfoods this pairing on itself (at packages/crossvalidate/specs/scenario-binding.feature): `scenario-binding.feature` · 'A cited scenario resolves to a real scenario' is a use case, proven by a test whose `it()` titles cite its scenarios, gated live in `check:crossval`.
 
+## Hold a site to its backend's API contract
+
+A backend can write its API contract to a file: an `openapi.json` lists every operation it offers. A site that writes its paths by hand can be held to that file, so that a call to an operation that is not there fails the build and not the page. The rule reads the site's code and the contract file. It never reads the backend, so the backend can be in any language.
+
+It fits when the contract file is in the site's repository, because the backend is there too or because the repository holds a copy. A site that calls through a client generated from the contract does not need it: the compiler holds its paths.
+
+`correspondence()` holds two lists to each other. Here one is a selection, the calls on `api`, the object every call to the backend goes through. The other is a list the rule file reads from the contract:
+
+```typescript
+import { readFileSync } from 'node:fs'
+import { calls, project, type ArchCall } from '@nielspeter/eess-ts'
+import { correspondence } from '@nielspeter/eess-crossvalidate/md-ts'
+
+const CONTRACT = 'openapi.json'
+const METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace']
+
+// The path a call writes, with {} for each parameter and without its query. Undefined where the
+// call does not write the whole path.
+function pathOf(call: ArchCall): string | undefined {
+  const [argument] = call.getArguments()
+  const kind = argument?.getKindName()
+  const text = argument?.getText().slice(1, -1) ?? ''
+  if (kind === 'StringLiteral' || kind === 'NoSubstitutionTemplateLiteral') {
+    return text.split('?')[0]
+  }
+  if (kind !== 'TemplateExpression') return undefined
+  const path = text.replace(/(?<=\/)\$\{[^{}]*\}(?=[/?]|$)/g, '{}').split('?')[0]
+  return path?.includes('${') ? undefined : path
+}
+
+// Every call gets a name. One whose path cannot be read is named as that, which no operation
+// matches, so it is a finding. Never leave such a call out: nobody would hear of it.
+function nameOf(call: ArchCall): string {
+  const method = call.getMethodName()?.toUpperCase()
+  const written = call.getArguments()[0]?.getText()
+  return `${method} ${pathOf(call) ?? `(this path cannot be read: ${written})`}`
+}
+
+function operationsOf(file: string): { name: string; file: string }[] {
+  const contract: { paths?: Record<string, Record<string, unknown>> } = JSON.parse(
+    readFileSync(file, 'utf8'),
+  )
+  return Object.entries(contract.paths ?? {}).flatMap(([path, item]) =>
+    Object.keys(item)
+      .filter((key) => METHODS.includes(key))
+      .map((method) => ({ name: `${method.toUpperCase()} ${path}`, file })),
+  )
+}
+
+const sides = {
+  left: calls(project('tsconfig.json'))
+    .that()
+    .onObject('api')
+    .select({
+      label: 'call of the site',
+      identify: (call) => ({
+        name: nameOf(call),
+        file: call.getSourceFile().getFilePath(),
+        line: call.getNode().getStartLineNumber(),
+      }),
+    }),
+  right: {
+    label: 'operation of the contract',
+    elements: operationsOf(CONTRACT),
+    identify: (operation: { name: string; file: string }) => operation,
+  },
+  keyBy: {
+    left: nameOf,
+    right: (operation: { name: string }) => operation.name.replace(/\{[^{}]*\}/g, '{}'),
+  },
+}
+
+export default [
+  correspondence(sides)
+    .should()
+    .beComplete({ direction: 'left-to-right' })
+    .expectNonEmpty() // without it, a rule that finds no call at all passes
+    .rule({
+      id: 'shop/calls-are-in-the-contract',
+      because:
+        'a call the contract does not list fails when the site runs, and nothing says so before',
+      suggestion: `Call an operation ${CONTRACT} lists. A path that cannot be read: write it whole in the call, as one text or as a template whose parameters stand between slashes.`,
+    }),
+
+  // An option, for a site that is the only caller: every operation has a call.
+  correspondence(sides)
+    .should()
+    .beComplete({ direction: 'right-to-left' })
+    .expectNonEmpty()
+    .excluding('GET /health') // the load balancer calls it
+    .expectAllExcluded() // the exclusions above may be all this rule finds
+    .rule({
+      id: 'shop/operations-have-a-call',
+      because: 'an operation nobody calls is kept, tested and secured for nothing',
+      suggestion:
+        'Call it, take it out of the service, or name it in .excluding() with its caller.',
+    }),
+]
+```
+
+Install `@nielspeter/eess-ts` beside this package, and run `npx eess-ts check api-contract.rules.ts` in the site's folder. In a package whose `package.json` does not say `"type": "module"`, as a Next.js application's does not, end the file's name in `.mts`.
+
+**What it finds.** Each finding has the call's file and line:
+
+| The site writes                              | The contract has           | The finding names                                     |
+| -------------------------------------------- | -------------------------- | ----------------------------------------------------- |
+| `api.get('/returns')`                        | no such path               | `GET /returns`                                        |
+| ``api.delete(`/orders/${id}`)``              | only `get` at that path    | `DELETE /orders/{}`                                   |
+| `api.get(base + '/levels')`, `api.get(path)` | whatever the path comes to | `GET (this path cannot be read: base + '/levels')`    |
+| ``api.get(`/orders/${id}`)``                 | `get /orders/{order_id}`   | nothing: `pathOf` and `keyBy` write both `/orders/{}` |
+
+**A path that cannot be read is a finding, never left out.** The rule reads what the call writes and runs nothing, so it cannot know what `base + '/levels'` comes to. A function that leaves such a call out keeps the rule green, and the call left out may be the one that is wrong. Write the path whole in the call. Keep `pathOf` small, too: it is your code, eess cannot check it, and one that turns too much into `{}` agrees with anything.
+
+**When there is nothing to compare, the rule must fail too.** Some of that is eess's own, and some is yours to write:
+
+| What happened                                      | What the run does                                           | Whose                                                                             |
+| -------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| The contract file is missing, or empty             | fails: the rule file could not be evaluated, with the error | eess's, as long as your function lets the error through and answers no empty list |
+| The contract lists no operation                    | fails: every call is a finding                              | eess's                                                                            |
+| `tsconfig.json` loads no file                      | fails: the source loaded nothing                            | eess's                                                                            |
+| No call is found, say after `api` got another name | fails: the rule examined nothing                            | yours: `.expectNonEmpty()`. Without it this rule passes, having compared nothing  |
+
+**The other direction is an option.** The second rule says that every operation has a call. Leave it out if anything but this site calls the backend. An operation without a call on purpose is named in `.excluding()`, with the reason beside it; `.expectAllExcluded()` says that those may be all the rule finds, which is otherwise a finding of its own. **An exclusion that is no longer needed does not fail the run today.** When the site begins to call `GET /health`, the run prints a note (`Unused exclusion 'GET /health' …`) and passes ([bug 1124](../work/bugs/1124-a-stale-exclusion-never-fails-a-rule-even-one-that-declares-all-excluded.md)), so go through that list yourself. And a call that cannot be read leaves its operation without a call here: mend what the first rule finds first.
+
+**What it does not catch:**
+
+- **Whether the backend still does what its contract says.** The simplest check needs no eess rule: write the contract again in CI, and fail if it differs. For a copy, the first line fetches it again.
+
+  ```yaml
+  - run: npm run write-contract # your backend's own command, which writes openapi.json
+  - run: git diff --exit-code openapi.json
+  ```
+
+- **What is sent and what comes back.** The rule compares a method and a path, no query, body or answer. Types generated from the contract hold those shapes.
+- **A call that goes past `api`**, such as a `fetch` of its own. Forbid that with a rule beside this one, `notContain(call('fetch'))` over every module but the client's ([body analysis](/body-analysis)).
+
+The rule file, the invented shop it runs on, and a test that shows each red above are in eess's repository: [`examples/api-contract.rules.ts`](https://github.com/nielspeter/eess/blob/main/examples/api-contract.rules.ts) and [`examples/api-contract.test.ts`](https://github.com/nielspeter/eess/blob/main/examples/api-contract.test.ts).
+
 ## Coverage is just a direction
 
 `beComplete()` takes a `direction`, and that one option is also the **coverage** primitive. A correspondence checks two things at once:

@@ -1,6 +1,6 @@
 # Examples
 
-Three kinds of example live here.
+Four kinds of example live here.
 
 ## Single-dialect templates
 
@@ -51,6 +51,18 @@ run by vitest as tests of their own. Several of these fixtures load under their
 own strict `tsconfig.json` at runtime, via the same `project()` call the
 crossvalidate preset uses to build its AST — that's a different, narrower check
 than `examples/tsconfig.json`'s typecheck, not the absence of one.
+
+## A site held to its backend's API contract — executed
+
+A rule file to copy, with the test that runs it as you would: `eess-ts check`, in the site's folder.
+
+| File                                               | What it is                                                                                                                                                                                                                              |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [api-contract.rules.ts](./api-contract.rules.ts)   | The rule: the site calls only operations its `openapi.json` lists, and a path that cannot be read is a finding. A second rule, an option, says that every operation has a call                                                          |
+| [api-contract.test.ts](./api-contract.test.ts)     | Green on the shop as it is. Each red is the shop with one change: a path or a method that is not in the contract, a path that cannot be read, a contract that is missing, empty or without operations, a site in which no call is found |
+| [fixtures/api-contract/](./fixtures/api-contract/) | The invented shop: its contract, its client object and five calls                                                                                                                                                                       |
+
+The guide's section on it: [Hold a site to its backend's API contract](../docs/crossvalidate.md#hold-a-site-to-its-backends-api-contract).
 
 ## Document-shape examples — built from eess-md's public blocks only
 
@@ -103,6 +115,7 @@ npm run check:examples
 
 runs both halves: `tsc --noEmit -p examples/tsconfig.json` type-checks everything
 above (single-dialect templates included), then `vitest run --root examples` executes
-only the `cross-dialect.*.test.ts` family — [`vitest.config.ts`](./vitest.config.ts)'s
-`include` is what draws that line, so the five single-dialect templates stay
-type-checked-only rather than failing on a `tsconfig.json` this repo's root doesn't have.
+`cross-dialect.*.test.ts`, `api-contract.test.ts`, `public-surface.test.ts` and `md/*.test.ts`.
+[`vitest.config.ts`](./vitest.config.ts)'s `include` is what draws that line, so the five
+single-dialect templates stay type-checked-only rather than failing on a `tsconfig.json` this
+repo's root doesn't have.
