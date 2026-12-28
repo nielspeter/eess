@@ -78,15 +78,12 @@ The designs were measured so:
 
 - **today**: the released packages, unchanged;
 - **the folder not entered** (designs c and d): `data/` renamed to `dist`, one of the seven names, and back;
-- **git's listing** (design a): the installed host's load request changed to send `fileIndex`, made from
+- **git's listing** (design a): the host's load request changed to send `fileIndex`, made from
   `git -C <root> ls-files -z --cached --others --exclude-standard`, less what is not a regular file on disk, in the
-  walk's order; the engine untouched (the door of point 2 above). It was measured with a patch to the host's
-  source: in Python to `eess_md/_runtime.py` as installed in a scratch environment, in Node to the installed
-  `dist/native-documents.js`. That was a mistake of method, corrected 2026-12-28: uv installs by hard link from its
-  cache, so the edit reached the cache's copy of the published wheel and every environment made from it, until it was
-  restored. To repeat the measurement, make the same change of one request in `packages/md/python/src/eess_md/_runtime.py`
-  and `packages/md/src/native-documents.ts` in a worktree and build a wheel and the package from it, into an
-  environment made with `--link-mode=copy --no-cache`; never edit an installed file;
+  walk's order; the engine untouched (the door of point 2 above). The change is to one request, in Python in
+  `eess_md/_runtime.py` (`packages/md/python/src/eess_md/_runtime.py:324` in the source) and in Node in
+  `native-documents.js` (`packages/md/src/native-documents.ts`, the `load` request), shown under "How design a was
+  measured" below with how to repeat it;
 - **asking the disk for each target** (design b): not built. Its floor is the row of the folder not entered: 331 calls
   of `stat` and a listing of the roots' folders are below what a run's start costs.
 
@@ -266,7 +263,46 @@ walks of eess-crossvalidate and eess-gherkin, which leave folders out by the sam
 (`native/crates/eess-crossvalidate-native/src/files.rs:7`, `native/crates/eess-gherkin-native/src/load.rs:123`) and
 were not timed.
 
+## How design a was measured, and how to repeat it
+
+The Python host's request, where `_loaded` asks the engine to walk:
+
+```python
+load = _request("load", root=folder, walk=True, options=options, host=WRITTEN)
+```
+
+was made, for the measurement, to send git's listing in its place:
+
+```python
+out = subprocess.run(
+    ["git", "-C", folder, "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+    capture_output=True, check=True,
+).stdout
+paths = sorted(
+    {p for p in out.decode("utf-8", "surrogateescape").split("\0")
+     if p and os.path.isfile(os.path.join(folder, p)) and not os.path.islink(os.path.join(folder, p))},
+    key=lambda p: [segment.encode() for segment in p.split("/")],
+)
+load = _request("load", root=folder, fileIndex=paths, options=options, host=WRITTEN)
+```
+
+The Node host's `load` request was changed the same way (`fileIndex` in place of `walk`), and since the engine answers
+no `fileIndex` to a host that sent its own, the host kept the list it sent as the corpus's `fileIndex`.
+
+**To repeat it**, make the change in the source of a worktree (`packages/md/python/src/eess_md/_runtime.py`,
+`packages/md/src/native-documents.ts`), build a wheel and the package from it, and install them into an environment
+made of copies: `uv pip install --link-mode=copy --no-cache …`. Never edit an installed file.
+
+**What was done the first time, recorded 2026-12-28.** The first measurement was made by editing the installed
+`eess_md/_runtime.py` in a scratch environment. uv installs by hard link from its cache, so that one file was also the
+cache's copy of the published wheel and the copy in another environment on the machine that had installed the same
+wheel. The edit did nothing unless an environment variable of the spike's was set, so no run of anyone's gave another
+answer. It was found the same day by a check of the installed files' hashes against the wheel's record, and the file
+was restored from the published wheel. The rule for agents on this machine, never to edit a file under an installed
+environment and to make every scratch environment of copies, was written because of it. The figures of design a in
+this record are from that first measurement and were not made again.
+
 ## Artefacts (outside the repository)
 
 The tree, the two installs and the script that made them were under `~/.cache/spike-eess-md-walk` and are deleted.
-The change to the installed hosts' request was never in the repository.
+The change to the hosts' request was never in the repository.

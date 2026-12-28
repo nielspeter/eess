@@ -179,6 +179,6 @@ A link to a file git ignores is then broken, and a finding's location is printed
 - [ ] The direction is chosen and written here.
 - [x] The walk's own work for each path is measured and cut with no answer moved: `a_walk_resolves_its_root_for_each_folder_and_not_for_each_file` (red first: 320 paths resolved for 160 files), `a_corpus_key_is_the_hash_of_the_same_text_as_before`.
 - [ ] Red test written first: the table's third row costs what its first does, within the noise of two runs.
-- [ ] A link into a folder that is newly left out says so by name, as a link into `node_modules` does.
+- [ ] A link into a folder that is left out says that the corpus does not enter that folder, by its name. (Rewritten 2026-12-28: the box said "as a link into `node_modules` does", and measured, such a link is reported in the words of any broken link, so those words are to be written, for the seven names too.)
 
 Deferred: none
