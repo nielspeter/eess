@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Draft. Measured on eess-md 1.0.6 as released, in Python (`eess` 1.0.6, `eess-binding` 1.1.0, from PyPI, Python 3.12) and in Node (`@nielspeter/eess-md` 1.0.6 from npm, Node 24), on a generated tree of 262,343 files. **The adopter's 54 s is not reproduced:** what is measured here is one second, and its cause; what makes a real tree fifty times slower is not known.
+- **State:** Draft. Measured on eess-md 1.0.6 as released, in Python (`eess` 1.0.6, `eess-binding` 1.1.0, from PyPI, Python 3.12) and in Node (`@nielspeter/eess-md` 1.0.6 from npm, Node 24), on generated trees of about 260,000 files (the table's held 262,343; the reproduction below makes 260,043). This record is the walk and its measured cost, one second. The adopter's 54 s is not reproduced by it and is a record of its own, [bug 1108](./1108-a-run-of-eess-md-took-54-seconds-in-an-adopters-tree-and-nothing-here-reproduces-it.md).
 - **Severity:** Medium: a cost, never a verdict. A rule over 41 documents takes 0.5 s beside 200,000 files in `node_modules` and 1.5 s beside the same files in a folder of any other name, with twice the memory, and nothing an author writes avoids it. The seven names are a Node project's; a Python project's `.venv` and a Next.js `.next` are not among them.
 - **Origin:** inbound · a second Python adopter's run of eess-md 1.0.6 over 91 Markdown documents, 2026-12-28: 54 s with six narrow roots, 75 s with `roots=["**/*.md"]` and an `ignore` for three folders (its figures); measured here on a generated tree
 - **Reported:** 2026-12-28
@@ -35,11 +35,9 @@ What the table says:
   git repository around the tree, and 2 GB of large files in a walked folder (0.5 s: no file's content is read by the
   walk).
 
-**What this does not explain.** At this rate the adopter's 54 s would take some ten million files outside
-`node_modules`, which no such project has. Something in a real tree costs what the generated one does not, and this
-record does not say what. It is not closed until that is measured: the first step is to count the files the walk
-enters there (every folder but the seven names below, links not followed), and to time the same rule with the largest
-such folder moved away.
+**What this does not explain** is the adopter's figure: at this rate 54 s would take some ten million files outside
+`node_modules`. That observation, what is ruled out for it and what the adopter has been asked to measure are
+[bug 1108](./1108-a-run-of-eess-md-took-54-seconds-in-an-adopters-tree-and-nothing-here-reproduces-it.md), not this record.
 
 ## Reproduction
 
@@ -106,12 +104,14 @@ Not designed. Three directions, which are not alternatives:
 - a walk bounded by what the rules can reach (the roots, and the targets their links and pointers name), which is a
   change to what the file index is.
 
-Before any of them: the adopter's tree measured, so that the fix is of the cost that was met.
+The second is what the reporter of [bug 0673](./0673-corpus-ignore-says-its-folders-are-never-walked-and-they-are.md) wanted of `ignore`. That record holds what the option's own words
+say it does (they said "never walked"), and ends: "If an option that removes paths from the index is wanted, that is a
+proposal, not this bug." This one holds what the walk costs.
 
 ## Verification
 
-- [ ] The cost in the adopter's tree is measured and its cause written here: how many files the walk enters, and where the time goes.
-- [ ] Red test written first, once the direction is chosen: the table's third row costs what its first does, within the noise of two runs.
+- [ ] The direction is chosen and written here.
+- [ ] Red test written first: the table's third row costs what its first does, within the noise of two runs.
 - [ ] A link into a folder that is newly left out says so by name, as a link into `node_modules` does.
 
 Deferred: none
