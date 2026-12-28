@@ -10,7 +10,7 @@ first to use them, by one text
 replacement, and the crate's unit tests, its parse, facts, resolution and rule cases
 (`tests/parse_cases.rs`, `tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`, of what a finding says,
 `tests/words.rs`, and of a kept handle,
-`tests/reads_once.rs`, and of a text parsed once and an import read once, `tests/parses_once.rs` and `tests/readings_once.rs`), the
+`tests/reads_once.rs`, and of a text parsed once and an import read once, `tests/parses_once.rs` and `tests/readings_once.rs`, and of one read held at a time, `tests/one_read_held.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
 or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters`, `undecided`, `dedupe` and `jsre` tests must go red under it, or, for a
 row that breaks the seam's relay or its handles (task 84) or a library's pool (task 82), the seam's unit tests, its `tests/threads.rs` and the kernel's `tests/pool_started.rs`, or, for one
@@ -588,6 +588,7 @@ ROWS = [
     ('once: a name asked of a module parses its text again', DISK, '        if let Some(facts) = held {\n            return Some(facts.body.clone());', '        if let Some(facts) = held.filter(|_| false) {\n            return Some(facts.body.clone());'),
     ('once: a text with no facts has no statements', DISK, 'crate::own_statements(&source, version)', 'crate::own_statements(&source, version).filter(|_| false)'),
     ('once: a text that cannot be read has no statements', DISK, 'let source = self.text(path, version).unwrap_or_default();\n            crate::own_statements', 'let source = self.text(path, version)?;\n            crate::own_statements'),
+    ('once: a read that does not hold is held while the next is made', JUDGE, '        self.kept.let_go(&key);\n', ''),
     ('once: the facts keep what their lists were given', FACTS, '    collector.facts.shrunk()\n}', '    collector.facts\n}'),
     ('kept: each rule works out again what an import names', MODULES, '        if let Some(kept) = known {\n            self.resolver.turned_on();', '        if let Some(kept) = known.filter(|_| false) {\n            self.resolver.turned_on();'),
     ("kept: a reading is another file's of the same import", MODULES, '        let key = (file.to_path_buf(), import.clone());\n        let known', '        let key = (PathBuf::new(), import.clone());\n        let known'),
@@ -2147,7 +2148,7 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
         )
     crate = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-py-native", "--lib", "--test", "parse_cases", "--test", "facts_cases",
-         "--test", "resolve_cases", "--test", "resolve_limits", "--test", "rule_cases", "--test", "words", "--test", "rests", "--test", "reads_once", "--test", "parses_once", "--test", "readings_once", "--test", "author"],
+         "--test", "resolve_cases", "--test", "resolve_limits", "--test", "rule_cases", "--test", "words", "--test", "rests", "--test", "reads_once", "--test", "parses_once", "--test", "readings_once", "--test", "one_read_held", "--test", "author"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
     if crate.returncode != 0:
