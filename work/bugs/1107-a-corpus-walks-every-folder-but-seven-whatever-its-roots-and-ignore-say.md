@@ -126,6 +126,6 @@ is, with no word that the folder is never entered, so the third line below asks 
 
 - [ ] The direction is chosen and written here.
 - [ ] Red test written first: the table's third row costs what its first does, within the noise of two runs.
-- [ ] A link into a folder that is newly left out says so by name, as a link into `node_modules` does.
+- [ ] A link into a folder that is left out says that the corpus does not enter that folder, by its name. (Rewritten 2026-12-28: the box said "as a link into `node_modules` does", and measured, such a link is reported in the words of any broken link, so those words are to be written, for the seven names too.)
 
 Deferred: none
