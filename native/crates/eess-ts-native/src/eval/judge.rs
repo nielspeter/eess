@@ -668,7 +668,7 @@ fn judge_selected(
     }
     // A glob of what a module imports that reads the name of a folder that is there as syntax
     // passes over it, and says so (eess bug 1118).
-    if !rule.conds.is_empty() && !rule.queried {
+    if !rule.queried {
         let found = misread_imports(rule, world.ground());
         if !found.is_empty() {
             return found;

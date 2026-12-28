@@ -163,8 +163,9 @@ describe("a glob that reads a folder's real name as syntax (bug 1118)", () => {
 
   it('reads the path from the folder of the project it is in, in a workspace', () => {
     const fixtures = path.resolve(import.meta.dirname, '../fixtures')
+    // `calls` is the project the workspace holds first, whatever the order they are written in.
     const both = workspace([
-      path.join(fixtures, 'poc/tsconfig.json'),
+      path.join(fixtures, 'calls/tsconfig.json'),
       path.join(fixtures, 'folder-names/tsconfig.json'),
     ])
     const found = modules(both)

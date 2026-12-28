@@ -2026,8 +2026,12 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("eess-ts-1118-f-{}", std::process::id()));
         let repo = dir.join("repo");
         let tsconfig = named_like_a_group(&repo);
-        std::fs::write(repo.join("apps/tsconfig.json"), r#"{"include":["legacy"]}"#).unwrap();
-        let other = tsconfig.replace("apps/api/tsconfig.json", "apps/tsconfig.json");
+        // A project the workspace holds first, whatever the order they are written in.
+        std::fs::create_dir_all(repo.join("apps/admin/src")).unwrap();
+        std::fs::write(repo.join("apps/admin/src/b.ts"), "export const b = 1\n").unwrap();
+        let include = r#"{"include":["src"]}"#;
+        std::fs::write(repo.join("apps/admin/tsconfig.json"), include).unwrap();
+        let other = tsconfig.replace("apps/api/tsconfig.json", "apps/admin/tsconfig.json");
         for order in [[&other, &tsconfig], [&tsconfig, &other]] {
             let project = json!({ "chain": [{ "name": "workspace", "from": "@nielspeter/eess-ts", "args": [order] }] });
             let steps = json!([
