@@ -451,16 +451,25 @@ export function isLibraryRefusal(error: unknown): boolean {
 const SOURCE_FILE_NOT_READ = 'source-file-not-read'
 
 /**
+ * The reason a rule is refused by for what a function of the caller's answered, where its place takes
+ * another kind (bugs 1040, 1076 and 1077): the kernel's answer opens with it, `value-not-data: …`.
+ */
+const VALUE_NOT_DATA = 'value-not-data'
+
+/**
  * A rule the native engine does not judge: counted by its reason, and a failure. `reason` is one
- * of clause 5's closed list, or the one `detail` opens with ({@link SOURCE_FILE_NOT_READ}); `detail`
+ * of clause 5's closed list, or the one `detail` opens with ({@link SOURCE_FILE_NOT_READ},
+ * {@link VALUE_NOT_DATA}); `detail`
  * says what, for the reader. Where no library eess can use loaded, the refusal is the library's, not
  * `subject`'s. Where a source file cannot be read, no engine is at fault, and the refusal speaks
  * of no other.
  */
 export function decline(dialect: string, subject: string, reason: string, detail: string): never {
-  const opening = `${SOURCE_FILE_NOT_READ}: `
-  if (detail.startsWith(opening))
-    return decline(dialect, subject, SOURCE_FILE_NOT_READ, detail.slice(opening.length))
+  for (const named of [SOURCE_FILE_NOT_READ, VALUE_NOT_DATA]) {
+    const opening = `${named}: `
+    if (reason !== named && detail.startsWith(opening))
+      return decline(dialect, subject, named, detail.slice(opening.length))
+  }
   if (COUNTS) binding().countDeclined?.(dialect, reason, detail)
   if (reason === 'no-binary-for-this-platform')
     throw refusal(
@@ -2223,10 +2232,14 @@ function correspondenceJudging(
           const spec = checks[Number(c['fn'])]?.spec
           if (spec === undefined)
             return { threw: 'the kernel named a relation this rule does not hold' }
+          // What the function answered, as it is: the kernel knows what a relation is, and refuses an
+          // answer of another kind by name. Made a list of here, a text or `null` was an element
+          // related to nothing, and the rule passed without it (bug 1077).
           return {
-            values: at(c).map((e) => [
-              ...arrayOf(callOf(member(spec, left ? 'left' : 'right'), undefined, e)),
-            ]),
+            values: at(c).map((e) => {
+              const answered = callOf(member(spec, left ? 'left' : 'right'), undefined, e)
+              return answered === undefined ? null : answered
+            }),
           }
         }
         case 'hook':

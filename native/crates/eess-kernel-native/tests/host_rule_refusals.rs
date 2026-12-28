@@ -520,3 +520,102 @@ fn a_request_with_no_steps_is_judged_as_its_plan() {
         Some(2)
     );
 }
+
+/// A correspondence matched by a function, its only check that relations are kept: the one left
+/// element is related to `x`, and its counterpart to nothing.
+fn related_by_a_match(matched: Value) -> Value {
+    let mut plan = correspondence();
+    plan["left"]["ids"] = json!([1]);
+    plan["right"]["ids"] = json!([2]);
+    plan["matchBy"] = json!(true);
+    plan["checks"] = json!([{ "check": "relations", "fn": 0 }]);
+    judge(
+        &plan,
+        &mut host(json!({
+            "match": { "values": [matched] },
+            "relations:left": { "values": [["x"]] }, "relations:right": { "values": [[]] },
+            "identify": { "values": [{ "name": "a" }] },
+        })),
+    )
+}
+
+/// A match is `true` or `false` (bug 1076). Read as "no match", any other answer left a rule of
+/// relations alone with nothing to compare, and the rule passed, declared empty; it is refused by
+/// the reason a host declines an answer of another kind by, and says what a match is. `false` is
+/// still no match, and `true` still one.
+#[test]
+fn a_match_that_is_neither_true_nor_false_is_refused_and_never_no_match() {
+    let found = related_by_a_match(json!(true));
+    assert_eq!(
+        found["violations"].as_array().map(Vec::len),
+        Some(1),
+        "{found}"
+    );
+    assert_eq!(found["evidence"]["examined"], 1, "{found}");
+    let none = related_by_a_match(json!(false));
+    assert_eq!(
+        (&none["violations"], &none["evidence"]["examined"]),
+        (&json!([]), &json!(0)),
+        "{none}"
+    );
+    for (answer, shown) in [
+        (json!("yes"), "the text \"yes\""),
+        (json!(""), "the text \"\""),
+        (json!(1), "the number 1"),
+        (json!(0), "the number 0"),
+        (Value::Null, "null"),
+        (json!([true]), "a list"),
+        (json!({ "matched": true }), "an object"),
+    ] {
+        let said = related_by_a_match(answer);
+        let why = said["reason"].as_str().unwrap_or_default();
+        assert_eq!(said["judged"], false, "{said}");
+        assert!(
+            why.starts_with(&format!(
+                "value-not-data: a match that is neither true nor false: {shown}. In a correspondence, `matchBy` answers true or false of each pair."
+            )),
+            "{said}"
+        );
+    }
+}
+
+/// Every refusal of what a function of a correspondence answered opens with the reason a host
+/// declines it by, and says what the function's place takes (bug 1077): a key, a relation and
+/// relations that are no list.
+#[test]
+fn an_answer_of_another_kind_is_refused_by_the_reason_that_says_so() {
+    let refused_by = |plan: &Value, answers: Value, said: &str| {
+        let answer = judge(plan, &mut host(answers));
+        let why = answer["reason"].as_str().unwrap_or_default();
+        assert!(
+            answer["judged"] == false && why.starts_with(&format!("value-not-data: {said}")),
+            "{answer}"
+        );
+        assert!(why.ends_with("correct the function."), "{answer}");
+    };
+    refused_by(
+        &correspondence(),
+        json!({ "key": { "values": [null, "b"] } }),
+        "a key that is not a string: null. In a correspondence, `keyBy` answers a text",
+    );
+    let mut related = correspondence();
+    related["checks"] = json!([{ "check": "relations", "fn": 0 }]);
+    for (answer, said) in [
+        (
+            json!("x"),
+            "relations that are not a list: the text \"x\". In a correspondence, each function of `preserveRelations()` answers a list of texts",
+        ),
+        (Value::Null, "relations that are not a list: null."),
+        (json!(5), "relations that are not a list: the number 5."),
+        (json!(false), "relations that are not a list: false."),
+        (json!({}), "relations that are not a list: an object."),
+        (json!(["x", 5]), "a relation that is not a string: 5."),
+        (json!([null]), "a relation that is not a string: null."),
+    ] {
+        refused_by(
+            &related,
+            json!({ "key": { "values": ["a", "b"] }, "relations": { "values": [answer, []] } }),
+            said,
+        );
+    }
+}

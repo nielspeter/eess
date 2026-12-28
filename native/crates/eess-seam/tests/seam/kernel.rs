@@ -888,6 +888,74 @@ fn a_kernel_rule_calls_the_callers_functions_back_and_names_their_findings() {
     );
 }
 
+/// What a function of a correspondence answered that is of another kind is refused at the seam's own
+/// door, whichever host stands behind it (bugs 1076 and 1077): a match that is no boolean, which read
+/// as "no match" left a rule of relations alone green and declared empty, and relations that are no
+/// list. The line names the reason a host declines by.
+#[test]
+fn a_kernel_rule_refuses_an_answer_of_another_kind_at_the_seam() {
+    let (schema, engine) = (schema(), Engine::new());
+    let dir = scratch("kernel-rule-another-kind");
+    let plan = |match_by: bool| {
+        json!({
+            "kind": "correspondence", "class": "CorrespondenceBuilder", "describe": { "rule": "c/x", "id": "c/x" },
+            "id": "c/x", "hooks": [],
+            "left": { "label": "L", "ids": [0], "sourceEmpty": false },
+            "right": { "label": "R", "ids": [1], "sourceEmpty": false },
+            "matchBy": match_by, "suggest": { "left": false, "right": false },
+            "checks": [{ "check": "relations", "fn": 0 }],
+        })
+    };
+    let said = |match_by: bool, matched: Value, left: Value| {
+        let mut host = |call: &Value| -> Value {
+            match call["call"].as_str() {
+                Some("match") => json!({ "values": [matched] }),
+                Some("key") => json!({ "values": ["a"] }),
+                Some("relations") if call["side"] == "left" => json!({ "values": [left] }),
+                Some("relations") => json!({ "values": [[]] }),
+                Some("identify") => json!({ "values": [{ "name": "a" }] }),
+                other => panic!("not asked: {other:?}"),
+            }
+        };
+        rule_said(&engine, &schema, &dir, plan(match_by), &mut host)
+    };
+    let found = said(true, json!(true), json!(["x"]));
+    assert_eq!(
+        found["violations"].as_array().map(Vec::len),
+        Some(1),
+        "{found}"
+    );
+    for matched in [json!("yes"), json!(1), Value::Null] {
+        let line = said(true, matched, json!(["x"]));
+        assert_eq!(line["judged"], false, "{line}");
+        assert!(
+            line["reason"]
+                .as_str()
+                .unwrap()
+                .starts_with("value-not-data: a match that is neither true nor false: "),
+            "{line}"
+        );
+    }
+    for left in [json!("x"), Value::Null, json!(5), json!(false)] {
+        let line = said(false, json!(true), left);
+        assert!(
+            line["judged"] == false
+                && line["reason"]
+                    .as_str()
+                    .unwrap()
+                    .starts_with("value-not-data: relations that are not a list: "),
+            "{line}"
+        );
+    }
+    // An honest empty answer is an element related to nothing: judged, and nothing found.
+    let none = said(false, json!(true), json!([]));
+    assert_eq!(
+        (&none["violations"], &none["evidence"]["examined"]),
+        (&json!([]), &json!(1)),
+        "{none}"
+    );
+}
+
 /// Judges the kernel's `rule` asked with its context (`"context": true`, plan 1075), `host` answering
 /// its calls: the request, each host call and the line (`eess-context-said`) held to the schema.
 fn context_said(
