@@ -227,10 +227,7 @@ modules(p)
 
 ### Phase 5 — eess-md: pointers + generic link resolution (~2 days)
 
-<!-- eess-exclude-start corpus/pointers-resolve: the plan text quotes the illustrative/stale pointers it discusses -->
-
 1. **Live-vs-example pointers (new generic feature).** The false positives found during dogfooding (illustrative `file.ts:10-20`, quoted-foreign `[id].vue:160`) are a real gap for _any_ markdown corpus. Fix in the tool, not with ignores: **(a)** pointers inside fenced code blocks are non-live (fences already carry language metadata in the model — extend the pointer collector to skip them); measure what false positives remain; **(b)** only if (a) leaves real residue, add a linter-standard disable-comment convention — and route every use of it through the exclusions manifest, because an example-marker on a stale live pointer would be the banned move with new syntax. Then enable pointer checking for the whole live corpus and fix every genuinely stale pointer (e.g. the pre-monorepo `tests/rules/typescript.test.ts:77-80` citation).
-<!-- eess-exclude-end -->
 2. **Generic link resolution (not "VitePress mode").** Ship `resolve({ tryExtensions: ['.md'], tryIndex: 'index.md' })` — one primitive covering VitePress/Docusaurus/MkDocs/GitBook conventions without naming any SSG in our API (the codebase already carries a cautionary precedent of a leaked non-English column alternative in `adr.ts` defaults — flagged for cleanup here). Then include `docs/**` in the corpus roots and fix broken links found.
 3. Both features land with eess-md unit tests + violating fixtures (non-vacuity).
 
