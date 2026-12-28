@@ -257,10 +257,10 @@ export function judge({ cli, dir, eess, c, rulesText, env, timeoutMs = 600_000 }
   })
 }
 
-/** The environment every run gets: the caller's, without what picks another format or colours. */
+/** The environment every run gets: the caller's, without what picks another format or colours, or names the folder a GitHub annotation's file is written from (bug 1091). */
 export function runEnv(extra = {}) {
   const env = { ...process.env, ...extra }
-  for (const k of ['GITHUB_ACTIONS', 'CI', 'FORCE_COLOR', 'NO_COLOR', 'EESS_TS_CHECKER']) delete env[k]
+  for (const k of ['GITHUB_ACTIONS', 'GITHUB_WORKSPACE', 'CI', 'FORCE_COLOR', 'NO_COLOR', 'EESS_TS_CHECKER']) delete env[k]
   return env
 }
 

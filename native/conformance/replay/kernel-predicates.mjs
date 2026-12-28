@@ -36,6 +36,12 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { decided } from './decided.mjs'
 
+// Stock's answers were recorded with no workspace named. A GitHub annotation names its file from
+// `GITHUB_WORKSPACE` where that holds the file (bug 1091), and CI's clone of stock stands inside its
+// workspace: with the variable left in, an answer in the github format would turn on where the
+// runner put the clone.
+delete process.env.GITHUB_WORKSPACE
+
 const [pkgArg] = process.argv.slice(2)
 if (pkgArg === undefined) {
   console.error('usage: kernel-predicates.mjs <eess core package dir>')

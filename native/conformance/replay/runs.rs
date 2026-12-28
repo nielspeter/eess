@@ -36,7 +36,16 @@ pub mod scratch;
 
 /// What a replay never inherits: the variables an eess command line reads for its output (the
 /// recorder cleared them for the real one too). A run's `env` sets its own.
-const OUTPUT_ENV: [&str; 5] = ["CI", "GITHUB_ACTIONS", "FORCE_COLOR", "NO_COLOR", "TERM"];
+const OUTPUT_ENV: [&str; 6] = [
+    "CI",
+    "GITHUB_ACTIONS",
+    // Where the runner says its repository lies: a GitHub annotation names its file from there
+    // (bug 1091), and stock's answers were recorded with none named.
+    "GITHUB_WORKSPACE",
+    "FORCE_COLOR",
+    "NO_COLOR",
+    "TERM",
+];
 
 /// The file's `blank` (stderr), `stdoutBlank` (stdout) and `fileBlank` (a file a run writes), applied by the crate's own
 /// regular-expression engine (the crates do not share one): `(pattern, flags, replacement, text)`
