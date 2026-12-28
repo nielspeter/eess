@@ -237,11 +237,6 @@ impl WaiverSource for TextWaivers<'_, '_> {
             None => Waivers::Absent,
         }
     }
-
-    /// Not built yet: plan 1094's second pull request names this source's files.
-    fn read_files(&mut self) -> eess_kernel::filters::ReadFiles {
-        eess_kernel::filters::ReadFiles::NamesNone(eess_kernel::filters::NamesNone::NotBuilt)
-    }
 }
 
 /// The members of a finding the kernel's filters read, with the finding's place in the list as

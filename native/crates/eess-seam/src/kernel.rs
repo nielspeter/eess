@@ -1323,11 +1323,6 @@ impl WaiverSource for GivenWaivers<'_> {
             _ => self.disk.waivers(file),
         }
     }
-
-    /// Not built yet: plan 1094's second pull request names this source's files.
-    fn read_files(&mut self) -> eess_kernel::filters::ReadFiles {
-        eess_kernel::filters::ReadFiles::NamesNone(eess_kernel::filters::NamesNone::NotBuilt)
-    }
 }
 
 /// The check options a caller wrote, called back on the host (finding 5252). The first failure (no

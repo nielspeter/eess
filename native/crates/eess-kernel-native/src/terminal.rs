@@ -1830,11 +1830,6 @@ mod tests {
                 ),
             ))
         }
-
-        /// A test's source: it was handed findings and no project.
-        fn read_files(&mut self) -> crate::filters::ReadFiles {
-            crate::filters::ReadFiles::NamesNone(crate::filters::NamesNone::HandedNoProject)
-        }
     }
 
     fn with_id() -> RuleContext {

@@ -4462,6 +4462,11 @@ mod tests {
 
     /// What `violations` answers in `cwd` of the rule `app/no-lib`: modules of `app/**` import nothing of `lib/**`.
     fn no_lib_violations(cwd: &str) -> Value {
+        no_lib_answer(cwd, "violations", false)
+    }
+
+    /// What `terminal` answers in `cwd` of the rule `app/no-lib`, alone or as one of a command's run (`under_run`).
+    fn no_lib_answer(cwd: &str, terminal: &str, under_run: bool) -> Value {
         let files = json!({ "chain": [step("files", json!(["lib/**"]))] });
         let mut steps = app_should_not_import(files);
         steps.push(step("rule", json!([{ "id": "app/no-lib" }])));
@@ -4472,7 +4477,8 @@ mod tests {
         let answered = rule_request(request.as_object().unwrap(), false, cwd).unwrap();
         let (rule, collected, project) = answered.judged.unwrap();
         let format = eess_kernel::report::OutputFormat::Terminal;
-        terminal_answer(&rule, collected, ("violations", &project, &[]), format, cwd).unwrap()
+        let at = (terminal, &*project, &[][..]);
+        terminal_answer_in(&rule, collected, at, format, (cwd, under_run)).unwrap()
     }
 
     /// The steps of `modules` that reside in `app/**` and should not import `target`.
@@ -4545,26 +4551,7 @@ mod tests {
         }
         assert_eq!(said["writes"], json!([]), "{said}");
         // The emitting terminal: alone it writes them, under a run it writes nothing; it names them either way.
-        let checked = |under_run: bool| {
-            let files = json!({ "chain": [step("files", json!(["lib/**"]))] });
-            let mut steps = app_should_not_import(files);
-            steps.push(step("rule", json!([{ "id": "app/no-lib" }])));
-            let request = json!({
-                "plan": { "chain": chain("modules", json!(steps)) }, "environment": bare_environment(),
-                "roots": [{ "path": ".", "reason": "r" }],
-            });
-            let answered = rule_request(request.as_object().unwrap(), false, &cwd).unwrap();
-            let (rule, collected, project) = answered.judged.unwrap();
-            let format = eess_kernel::report::OutputFormat::Terminal;
-            terminal_answer_in(
-                &rule,
-                collected,
-                ("check", &project, &[]),
-                format,
-                (&cwd, under_run),
-            )
-            .unwrap()
-        };
+        let checked = |under_run: bool| no_lib_answer(&cwd, "check", under_run);
         let (alone, under) = (checked(false), checked(true));
         let _ = std::fs::remove_dir_all(&dir);
         for said in [&alone, &under] {

@@ -238,11 +238,6 @@ impl WaiverSource for RecordedWaivers<'_> {
             None => Waivers::Unreadable("the read was not recorded".into()),
         }
     }
-
-    /// A test's source: it was handed findings and no project.
-    fn read_files(&mut self) -> eess_kernel::filters::ReadFiles {
-        eess_kernel::filters::ReadFiles::NamesNone(eess_kernel::filters::NamesNone::HandedNoProject)
-    }
 }
 
 /// What a rule file threw, from the recorded value (before `plain`, which drops an error's fields):

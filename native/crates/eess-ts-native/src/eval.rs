@@ -2580,11 +2580,6 @@ impl WaiverSource for ProjectWaivers<'_> {
             None => self.others.waivers(file),
         }
     }
-
-    /// Not built yet: plan 1094's second pull request names this source's files.
-    fn read_files(&mut self) -> eess_kernel::filters::ReadFiles {
-        eess_kernel::filters::ReadFiles::NamesNone(eess_kernel::filters::NamesNone::NotBuilt)
-    }
 }
 
 /// `emptyProjectAdvice(project)`: what a project that loaded no source file is told, by the path

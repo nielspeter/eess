@@ -227,9 +227,13 @@ pub trait WaiverSource {
         Waivers::Read(Arc::new(parse_exclusion_comments(text, file, None)))
     }
     /// The files of the rule's project that may hold a directive, each by the path a finding names
-    /// it by, or why this source names none (ADR-028 clause 2). No default: a source that does not
-    /// answer does not compile, and a reason is never read as "no files".
-    fn read_files(&mut self) -> ReadFiles;
+    /// it by, or why this source names none (ADR-028 clause 2); a reason is never read as "no
+    /// files". The default answers that the source is not built yet, and is of plan 1094's first
+    /// pull request alone: its second deletes this default with [`NamesNone::NotBuilt`], so that a
+    /// source that does not answer does not compile.
+    fn read_files(&mut self) -> ReadFiles {
+        ReadFiles::NamesNone(NamesNone::NotBuilt)
+    }
 }
 
 /// What a source of waivers answers of its project's files (ADR-028 clause 2).
@@ -251,8 +255,9 @@ pub enum NamesNone {
     /// The source was handed findings and no project (a rule built by hand on the kernel's
     /// builders, a binding of eess-crossvalidate): bug 1105.
     HandedNoProject,
-    /// Not built yet (plan 1094, its first pull request only): deleted in its second, so that a
-    /// source left on it does not compile.
+    /// Not built yet (plan 1094, its first pull request only): what [`WaiverSource::read_files`]
+    /// answers by default, deleted with that default in its second, so that a source left on it
+    /// does not compile.
     NotBuilt,
 }
 
@@ -381,25 +386,10 @@ pub fn apply_filters_with(
         return Filtered::ended();
     }
     let mut receipt_kept = ctx.exclusions.is_empty();
-    // The files of the rule's project (ADR-028 clause 2), asked of a rule with an id alone: no
-    // comment applies to one without. `None`: the source names none, and nothing is read that was
-    // not read before.
-    let named = match &ctx.id {
-        Some(_) => match source.read_files() {
-            ReadFiles::Named(files) => Some(files),
-            ReadFiles::NamesNone(_) => None,
-        },
-        None => None,
-    };
+    let named = named_files(ctx, source);
     if result.is_empty() {
         // A rule with no finding left read no waiver (bug 0255): it reads those of its project now.
-        let stale = match (&ctx.id, &named) {
-            (Some(rule_id), Some(files)) => {
-                let read = HashSet::new();
-                stale_elsewhere(session, rule_id, (files, &read), ctx, source, flavor)
-            }
-            _ => Vec::new(),
-        };
+        let stale = stale_elsewhere(session, ctx, (&named, &HashSet::new()), source, flavor);
         return Filtered {
             kept: result,
             waived_by_comment: Vec::new(),
@@ -453,52 +443,68 @@ pub fn apply_filters_with(
     if session.has_raised() {
         return Filtered::ended();
     }
-    if let Some(ids) = &ids {
-        result.extend(undocumented_findings(
-            session,
-            ids,
-            read.undocumented,
-            (flavor, writer),
-            &ctx.words,
-        ));
+    let said = (read.undocumented, read.refusals);
+    match waiver_findings(session, ctx, ids.as_ref(), said, (flavor, writer)) {
+        Some(made) => result.extend(made),
+        None => return Filtered::ended(),
     }
+    let elsewhere = stale_elsewhere(session, ctx, (&named, &of_findings), source, flavor);
+    stale.extend(elsewhere);
+    stale.sort_by(|a, b| (&a.file, a.line).cmp(&(&b.file, b.line)));
+    Filtered {
+        kept: result,
+        waived_by_comment: waived,
+        receipt_kept,
+        stale,
+    }
+}
+
+/// The findings the scan's waivers become, after those the comments left: one for each waiver with
+/// no reason of an id the rule may waive, and one for each claimed file whose waivers were not read
+/// (ADR-024). `None`: writing one threw, or the rule's `describe()` did, which ends the filters
+/// ([`Session::raise`]).
+fn waiver_findings(
+    session: &mut Session,
+    ctx: &RuleContext,
+    ids: Option<&HashSet<String>>,
+    (undocumented, refusals): (Vec<ExclusionWarning>, Vec<(String, String, String)>),
+    (flavor, writer): (Flavor, Option<&dyn MemberWriter>),
+) -> Option<Vec<Violation>> {
+    let mut made = match ids {
+        Some(ids) => {
+            undocumented_findings(session, ids, undocumented, (flavor, writer), &ctx.words)
+        }
+        None => Vec::new(),
+    };
     if session.has_raised() {
-        return Filtered::ended();
+        return None;
     }
     // `ctx.describe?.()` once here, as stock's scan reads it for a refused file's finding.
     let described = match described(ctx, session, writer) {
         Ok(described) => described,
         Err(thrown) => {
             session.raise(thrown);
-            return Filtered::ended();
+            return None;
         }
     };
-    result.extend(refused_waivers(
+    made.extend(refused_waivers(
         session,
         ctx,
         described.as_deref(),
-        read.refusals,
+        refusals,
         writer,
     ));
-    if session.has_raised() {
-        return Filtered::ended();
-    }
-    if let (Some(rule_id), Some(files)) = (&ctx.id, &named) {
-        stale.extend(stale_elsewhere(
-            session,
-            rule_id,
-            (files, &of_findings),
-            ctx,
-            source,
-            flavor,
-        ));
-        stale.sort_by(|a, b| (&a.file, a.line).cmp(&(&b.file, b.line)));
-    }
-    Filtered {
-        kept: result,
-        waived_by_comment: waived,
-        receipt_kept,
-        stale,
+    (!session.has_raised()).then_some(made)
+}
+
+/// The files of the rule's project (ADR-028 clause 2), asked of a rule with an id alone: no comment
+/// applies to one without. `None`: the source names none, and nothing is read that was not read
+/// before.
+fn named_files(ctx: &RuleContext, source: &mut dyn WaiverSource) -> Option<Vec<String>> {
+    ctx.id.as_ref()?;
+    match source.read_files() {
+        ReadFiles::Named(files) => Some(files),
+        ReadFiles::NamesNone(_) => None,
     }
 }
 
@@ -510,12 +516,14 @@ pub fn apply_filters_with(
 /// waiver with no reason is the same finding here, and no error (clause 5).
 fn stale_elsewhere(
     session: &Session,
-    rule_id: &str,
-    (files, read): (&[String], &HashSet<String>),
     ctx: &RuleContext,
+    (named, read): (&Option<Vec<String>>, &HashSet<String>),
     source: &mut dyn WaiverSource,
     flavor: Flavor,
 ) -> Vec<Violation> {
+    let (Some(rule_id), Some(files)) = (&ctx.id, named) else {
+        return Vec::new();
+    };
     let mut seen: HashSet<&str> = HashSet::new();
     let mut out = Vec::new();
     for file in files {
@@ -534,7 +542,7 @@ fn stale_elsewhere(
         let Waivers::Read(parsed) = waivers else {
             continue;
         };
-        let own = parsed.exclusions.iter().filter(|c| c.rule_id == rule_id);
+        let own = parsed.exclusions.iter().filter(|c| &c.rule_id == rule_id);
         out.extend(own.map(|c| stale_waiver_violation(c, &ctx.words)));
     }
     out
@@ -1767,11 +1775,6 @@ mod tests {
         fn waivers(&mut self, file: &str) -> Waivers {
             Waivers::Read(Arc::new(parse_exclusion_comments(self.0, file, None)))
         }
-
-        /// A test's source: it was handed findings and no project.
-        fn read_files(&mut self) -> ReadFiles {
-            ReadFiles::NamesNone(NamesNone::HandedNoProject)
-        }
     }
 
     fn finding() -> Vec<Violation> {
@@ -1805,11 +1808,6 @@ mod tests {
             Waivers::Read(Arc::new(crate::exclusion_comments::parse_lexed_comments(
                 comments, file, "#",
             )))
-        }
-
-        /// A test's source: it was handed findings and no project.
-        fn read_files(&mut self) -> ReadFiles {
-            ReadFiles::NamesNone(NamesNone::HandedNoProject)
         }
     }
 
@@ -2229,11 +2227,6 @@ mod tests {
                 }
                 None => Waivers::Absent,
             }
-        }
-
-        /// A test's source: it was handed findings and no project.
-        fn read_files(&mut self) -> ReadFiles {
-            ReadFiles::NamesNone(NamesNone::HandedNoProject)
         }
     }
 
