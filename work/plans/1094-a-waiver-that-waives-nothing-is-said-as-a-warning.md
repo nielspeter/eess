@@ -412,15 +412,16 @@ eess-py take a `minor`; each package whose tests or pages change is named.
   is gone. `test_waivers.py`: 36 passed.
 - **Recorded answers that moved: none found**, so nothing was decided. The tests of eight crates (the kernel,
   eess-py, the seam, eess-ts, eess-md, eess-mermaid, eess-gherkin, eess-crossvalidate, their recorded cases among
-  them) passed on the tree merged with `eess-py-next`, in 44 minutes. After that run the kernel's filters were split
-  into parts and the placeholder answers replaced by the default of decision 1; the kernel's tests and eess-py's unit,
-  `rests`, rule-case, facts-case and `words` tests were run again and pass, and the other dialects' tests and eess-py's
-  laws were not run again.
+  them) passed on the tree merged with `eess-py-next` at 1f35438db, in 44 minutes. After that run the kernel's filters
+  were split into parts, the placeholder answers were replaced by the default of decision 1, and `eess-py-next` was
+  merged in once more (49ac12b72). On that last tree the kernel's and the seam's unit tests and eess-py's unit,
+  `rests`, rule-case, facts-case, `words` and `one_read_held` tests were run and pass; the other dialects' tests, the
+  kernel's and the seam's other test targets and eess-py's laws were not run again on it.
 - **Tests that held the notice and hold the finding now:** two of `native/crates/eess-py-native/tests/rests.rs` and
   one of `test_waivers.py`, each saying why.
 - **18 sabotage rows** (`stale waivers: …`), each run and red by the test that holds it.
 - **This repository's own Python rules** (`arch_rules.py`, 7 rules) say no waiver that waives nothing.
-- **Python suites on the wheel:** `packages/py` 812 passed and 2 failed, both `tests/test_package.py`'s reading of the
+- **Python suites on a wheel of the last tree:** `packages/py` 816 passed and 2 failed, both `tests/test_package.py`'s reading of the
   installed version, which a local preview wheel does not have; `packages/core/python` 238 passed.
 - **Not built here**, by decision 12: the Node host's receipt, `reportViolations`, `finishPreset`, and the deletion of
   the notice with its 19 case files.
