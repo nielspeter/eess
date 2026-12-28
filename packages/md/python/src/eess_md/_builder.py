@@ -2047,7 +2047,7 @@ def have_table_rows_satisfying(*, columns: Mapping[str, Pattern], row: Callable[
     """The first table with these columns, in a section where one is named, has rows that hold: `row` is given each and answers what is wrong with it. A document with no such table passes: that the table is there is `have_table()`'s.
     - `section`: Restrict to a table under this heading.
     - `columns`: The columns, each named by a role of yours, `{"name": pattern("^Name$")}`: the table must have all of them.
-    - `row`: What is wrong with a row, a text for each fault, and `[]` for a row that is as it should be."""
+    - `row`: What is wrong with a row: a list of texts, one for each fault, and `[]` for a row that is as it should be. Any other answer (`None`, `False`, a text) refuses the rule."""
     return Condition(_Made("haveTableRowsSatisfying", (*_HaveTableRowsOptions.given(columns=columns, row=row, section=section),), "@nielspeter/eess-md"))
 
 

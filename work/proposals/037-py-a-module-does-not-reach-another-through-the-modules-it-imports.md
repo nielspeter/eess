@@ -44,6 +44,11 @@ What exists to build on: the engine already makes the graph of the project's mod
 
 From the trial, in its own figures: one rule of 13 was written narrower than its sentence for this reason.
 
+**Added 2026-12-28: an adopter of eess-ts has asked.** The open question below says "no adopter of eess-ts has asked". A
+Next.js App Router project now has, for "what a client file imports is browser code too", and wrote the walk by hand
+with `definePredicate` ([proposal 044](./044-ts-a-module-by-its-directive-and-what-it-imports.md),
+which holds the lines). So the ask is met in two dialects.
+
 ## Proposed API
 
 A shape to argue with, not a design:
