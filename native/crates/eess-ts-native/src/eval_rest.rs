@@ -1762,7 +1762,9 @@ pub(crate) fn judge(
                 } => {
                     if let El::Class(i) = el {
                         let found = crate::match_identity::walk(&file.path, &file.facts.source)
-                            .ok_or_else(|| format!("the native view of {} is not built", file.path))
+                            .ok_or_else(|| {
+                                crate::host_view::unwalked(&file.path, &file.facts.source)
+                            })
                             .and_then(|tree| {
                                 search
                                     .found(

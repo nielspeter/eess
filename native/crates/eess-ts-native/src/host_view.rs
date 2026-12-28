@@ -1059,6 +1059,22 @@ pub fn viewed(path: &str, source: &str) -> Result<Viewed, String> {
     })
 }
 
+/// The refusal of a rule for the file at `path`, whose native view is not built, and why. It brings
+/// a remedy of its own, on a line that starts `Fix: `, which the command reports in place of "Fix
+/// the call to …" (bug 1133): what eess cannot read is no fault of the rule, and no edit of the
+/// rule file mends it.
+pub(crate) fn not_viewed(path: &str, reason: &str) -> String {
+    format!(
+        "the native view of {path} is not built: {reason}\nFix: this is a limit of eess, not a fault of the rule, which may be right as it is: eess could not read the file named above, and the rule's own function reads it. Meanwhile, keep the function from that file: one that walks imports can resolve only the project's own specifiers (`./`, `../` and the tsconfig's path aliases), so that it follows only the project and no installed package. Where the file is yours, the form named above can be written another way. Please report it with this message."
+    )
+}
+
+/// [`not_viewed`] of a file of the project whose walk was asked for and not given.
+pub(crate) fn unwalked(path: &str, source: &str) -> String {
+    let reason = file_tree(path, source).err().unwrap_or_default();
+    not_viewed(path, &reason)
+}
+
 /// The view of one file as the host receives it (`eess-plan/1`, `eess-ts-file-view`): the walk's
 /// kinds (each node's an index into `kinds`), its spans in UTF-16 code units, each node's parent
 /// (`-1` for none) and walk parent, its role, the kinds whose roles are read, and the literals.
@@ -1445,7 +1461,7 @@ impl Asking<'_, '_> {
                         unbuilt.push(path.to_string());
                     }
                     Err(reason) => {
-                        return Err(format!("the native view of {path} is not built: {reason}"));
+                        return Err(not_viewed(path, &reason));
                     }
                 }
             }
@@ -2138,9 +2154,7 @@ fn handed_as(
             Some(found) => found,
             None => {
                 if tree_of.as_ref().is_none_or(|(of, _)| of != path) {
-                    let tree = file_tree(path, text).map_err(|reason| {
-                        format!("the native view of {path} is not built: {reason}")
-                    })?;
+                    let tree = file_tree(path, text).map_err(|reason| not_viewed(path, &reason))?;
                     tree_of = Some((path.to_string(), tree));
                 }
                 let tree = &tree_of.as_ref().ok_or("a tree just built")?.1;
@@ -2188,7 +2202,7 @@ pub(crate) fn spanned_element(
     reason: &str,
 ) -> Result<Value, String> {
     if e.get("node").is_some() {
-        return Err(format!("the native view of {path} is not built: {reason}"));
+        return Err(not_viewed(path, reason));
     }
     let at = |v: &Value, kinds: &[&str]| -> Result<Value, String> {
         let (start, end) = v

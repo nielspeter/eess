@@ -176,7 +176,8 @@ function tsMorphProject(tsconfig: string): Project {
       'project',
       `a ts-morph project of ${tsconfig} was asked for (\`_project\`, or a file the native engine builds no view of, ` +
         `whose nodes are ts-morph's own), and no ts-morph resolves from ${path.dirname(tsconfig)} or ${process.cwd()}: eess-ts makes it with the ` +
-        "ts-morph your project resolves. Fix: add `ts-morph` to your project's devDependencies.",
+        // On a line of its own, which the command reports as the remedy (bug 1133).
+        "ts-morph your project resolves.\nFix: add `ts-morph` to your project's devDependencies.",
     )
   const made: unknown = Reflect.construct(Made, [{ tsConfigFilePath: tsconfig }])
   if (!isTsMorphProject(made))
