@@ -130,7 +130,9 @@ Python's host refuses a number, and a list that holds one, before the engine is 
 This closes the list of places where eess-md reads a caller's answer that
 [bug 1112](./1112-a-row-function-that-answers-no-list-passes-every-row.md)'s ledger asked to be read: `row`, `ids`
 and `split` refuse; `aliases` and `keepsHtmlAnchor` read another kind as none and false, which is a finding and no
-pass; a field's `value`, a `normalize` and a key take what they are given as a value.
+pass, measured; a field's `value`, a `normalize` and a key take what they are given as a value. That stock kept an
+anchor where `keepsHtmlAnchor` answers a truthy value, and 1.0.6 does not, is a false red, recorded and not built here:
+[bug 1130](../1130-an-anchor-rules-keeps-html-anchor-that-answers-a-truthy-value-is-read-as-no.md).
 
 ## Verification
 
