@@ -1,8 +1,9 @@
 # Proposal 036 — rs: eess-rs, a dialect that judges Rust
 
-**State:** Draft — filed 2026-12-28; reviewed the same day by the product, architect and enforcement lenses, and **no
-ruling yet**: two recommend Split and sequence and one Ship with changes, so the ruling is the owner's (the Review
-section at the end). Surveyed (the family's code and the tools that exist for Rust), and
+**State:** Draft — filed 2026-12-28; reviewed the same day by the product, architect and enforcement lenses; **ruled
+Split and sequence** the same day by the coordinator under the owner's delegation, which the owner may overrule (the
+second Review section at the end). Two asks have plans, one is to be planned when the first ships, one is held, so it
+is not promoted. Surveyed (the family's code and the tools that exist for Rust), and
 measured in three records: [spike 1067](../spikes/1067-what-eess-rs-is-to-be-and-what-building-it-costs.md) (what it is and
 costs), [spike 1095](../spikes/1095-what-an-import-is-in-rust-and-what-cannot-be-had-without-the-compiler.md) (what an import
 is in Rust) and [spike 1096](../spikes/1096-what-plays-the-oracle-for-eess-rs.md) (what plays the oracle). Nothing is built.
@@ -609,3 +610,53 @@ Marked in place, each because all three lenses or a measurement show the text wa
 Everything else the reviews ask for is a design change, and waits for the ruling: the split into plans, the macro
 brackets read by polarity, three-valued test code, the set's rule, `project()` and the other names, the uncounted work
 of step 1, step 2 cut to its consumers, the tier paragraph, and the decision record before step 1.
+
+## Review — 2026-12-28, the ruling
+
+**Ruling: Split and sequence**
+
+Ruled 2026-12-28 by the coordinator under the owner's delegation; the owner may overrule. The owner was asked for the
+ruling, answered a later question "you decide", and that delegation is taken for this too. It is the recommendation
+the three reviews above support: product and the architect by that name, and enforcement's "Ship with changes" for
+step 1 with its changes made conditions here. These are not the owner's words.
+
+### Disposition, per ask
+
+| ask                                            | disposition        | owner, or what would unhold it                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Step 1, crates                                 | Accepted, reshaped | [plan 1100](../plans/1100-eess-rs-crates-rules-over-a-cargo-workspace.md), with [ADR-029](../../adr/029-eess-rs-reads-its-crates-from-cargos-own-data.md) (Proposed). Reshaped: `project()`; Cargo asked with `--no-deps --offline`; the manifest read for position and waivers, counted; 30 tasks, not 24; rule 5 held in two of its three parts                                                                                                                |
+| Step 2, a file's facts                         | Accepted, reshaped | a plan of its own, written when [plan 1100](../plans/1100-eess-rs-crates-rules-over-a-cargo-workspace.md) ships and not before. Reshaped: cut to the subjects that have a consumer (`macroCalls()`, `unsafeBlocks()`, `functions()` and `comments()` have none by this proposal's own table), under the conditions below                                                                                                                                         |
+| Step 3, modules and paths                      | Held               | Unheld by both of: the clauses on sets and on a macro call read as items decided in a decision record, after a spike of two hours that judges real rules (`notImport`, `onlyImport`, `beFreeOfCycles`, and a filter) over sets on the macro-heavy project and the two-backend project of [spike 1095](../spikes/1095-what-an-import-is-in-rust-and-what-cannot-be-had-without-the-compiler.md); and a decision on whether a cycle's identity moves to the kernel |
+| Step 4, TypeScript builders from a description | Accepted, reshaped | [plan 1101](../plans/1101-typescript-builders-generated-from-a-description.md). Reshaped: the family's and not eess-rs's, the one home of both `NOT_YET` rows of `scripts/check-api.mjs`                                                                                                                                                                                                                                                                         |
+| The two clippy lints (rules 11 and 15)         | Rejected           | Not this proposal's, as it said itself, and done elsewhere: the owner had them turned on, in pull request #497                                                                                                                                                                                                                                                                                                                                                   |
+
+### Conditions of the accepted asks
+
+The points the three reviews agree on. Each binds the plan of the ask it names, and the text above is not rewritten to
+them: where it says otherwise, this section holds.
+
+- **The entry is `project()`.** eess-ts's `workspace()` means another thing. (Steps 1 and 2.)
+- **What ships is a preview until module rules exist**, and is called one: "crate dependency rules for a Cargo
+  workspace, preview". (Steps 1 and 2.)
+- **The audience is said honestly**: a repository that already holds something with eess and also has Rust. A team
+  that writes Rust only needs Python to write a rule until the Rust host exists, and is sent elsewhere for module rules.
+  (Steps 1 and 2.)
+- **`notDependOn` is direct**, and the family's existing words are reused with the meaning they have. (Step 1.)
+- **A rule that forbids something reads the tokens inside a macro call's brackets**: a string, a comment, a macro's
+  name, `unsafe`. A match there is a finding, marked as found in a macro call's tokens; a condition that asserts
+  presence does not count them. The two tests written by hand are deleted only in the pull request where the rule that
+  replaces each is shown red on the sabotage the test reds on, a rule id inside `format!(…)` among them. This replaces
+  "of a macro call's brackets it reads nothing" under "What it declines, by name". (Step 2.)
+- **Whether code is test code has three answers**, the third undecided
+  ([ADR-029](../../adr/029-eess-rs-reads-its-crates-from-cargos-own-data.md) clause 6,
+  [ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md)). (Step 2.)
+- **What a rule does with a set**: a condition that forbids fires on any member; a condition that allows or requires
+  needs every member; a set in a filter's place is undecided; an open set is a cause for a rule that would pass on it.
+  This replaces "what a rule does with a set" in the list left to the review, under "Open questions". (Step 3, and
+  step 2 where the module tree gives a file more than one answer.)
+
+### Not ruled
+
+The proposal's eight questions are answered by the dispositions and conditions but for two, which stay the owner's:
+question 2 (the layering held by cargo-deny in the meantime) and question 6 as far as public crates go (a recorder
+that runs other projects' build scripts; the architect asks that no wide comparison be planned).
