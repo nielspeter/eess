@@ -20,7 +20,8 @@ by block. Every fenced block is one of three things, and anything else is refuse
 
 More is held. A rule file that `eess check` judged alone fails the same rules by `.check()`, the other door, and none
 where it passed. Every
-Python file is run by a command, or imported by one that is. Each function that refuses by name when it is called
+Python file is run by a command, or imported by one that is, or is code that a rule judges, which what a command said names at
+a line. Each function that refuses by name when it is called
 (`mermaid_parser()`, and those of eess-crossvalidate that bind a TypeScript project) is named under `REFUSES`, and each
 one named there refuses. Each call the prose names in Python's spelling (`have_tag()`) is a name the installed
 packages have, each one the page says is not offered is a name they do not have, and there is no `eess_ts`. Standard
@@ -309,6 +310,7 @@ def main() -> None:
     found = blocks(page)
     files: dict[str, str] = {}
     commands: list[list[str]] = []
+    said: list[str] = []
     both = 0
     with tempfile.TemporaryDirectory() as made:
         folder = pathlib.Path(made).resolve()
@@ -330,12 +332,15 @@ def main() -> None:
                     at += shown is not None
                     both += judged(block, run[0], shown, folder)
                     commands.append(run[0])
+                    said.append("" if shown is None else shown.text)
             else:
                 die(f"line {block.line}: a block that is no file (its first line names none), no `sh` command and not what a command that ran said, so nothing runs it")
         if len(commands) < FEWEST:
             die(f"only {len(commands)} commands are run of the page, and it shows at least {FEWEST}: the blocks are not read as they are written")
-        # A Python file is run by a command, or imported by one that is, however many files stand between them.
+        # A Python file is run by a command, or imported by one that is, however many files stand between them; or it is code
+        # that a rule judges, and what a command said names it at a line (`app/stock.py:2`), which the run was held to.
         used = {word for given in commands for word in given if word in files}
+        used |= {name for name in files if name.endswith(".py") and any(re.search(rf"(?<![\w/.]){re.escape(name)}:\d+", shown) for shown in said)}
         while True:
             more = {name for name in files if name not in used and name.endswith(".py")
                     and any(re.search(rf"^(?:from|import) {re.escape(pathlib.PurePath(name).stem)}\b", files[by], re.M) for by in used)}
@@ -344,7 +349,7 @@ def main() -> None:
             used |= more
         unrun = [name for name in files if name.endswith(".py") and name not in used]
         if unrun:
-            die(f"{unrun} are run by no command and imported by no file that is")
+            die(f"{unrun} are run by no command, imported by no file that is, and named at no line in what a command said")
         refused, called, absent = installed(folder, page)
     print(f"✓ docs/python.md — {len(commands)} commands run over {len(files)} files, each saying what the page shows of it; "
           f"{both} runs of one rule file judged alike by `.check()`; {refused} functions that refuse by name, each "

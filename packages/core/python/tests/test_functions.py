@@ -16,8 +16,9 @@ from typing import Any
 import eess
 import pytest
 
-from eess import ArchConfigError, ArchRuleError, CannotJudge, Condition, ConditionContext, EngineFault, Finding, Predicate, Refused, define_condition, define_predicate, each
-from eess.internal import Dialect, Element, Function, Reader, Terminals, Unread, Writing, seen_in_part
+from eess import (ArchConfigError, ArchRuleError, CannotJudge, Condition, ConditionContext, EngineFault, Finding, Predicate, Refused, and_,
+                  define_condition, define_predicate, each, not_, or_)
+from eess.internal import Combining, Dialect, Element, Function, Made, Reader, Terminals, Unread, Value, Writing, seen_in_part
 
 VERDICT = {"judged": True, "writes": [], "result": {"violations": [], "evidence": {"examined": 1}}, "threw": None}
 
@@ -466,3 +467,81 @@ def test_an_engine_with_no_word_for_a_value_that_is_not_known_is_never_handed_on
     with pytest.raises(ArchConfigError, match="the function .*read a field of an element that eess could not read whole") as refused:
         Terminals(letters, (("letters", ()), ("should", ()), ("beUniqueBy", (key,)))).check()
     assert refused.value.reason == "unread-element-read" and letters.answers == []
+
+
+# ---- a combination of predicates, for an engine that reads none (plan 1067) -----------------------------------------------------
+
+
+class Combines(Letters):
+    """A dialect whose engine reads no combination: its plans name one as one predicate, which the kernel judges on the host."""
+
+    def writing(self) -> Writing:
+        return Combining()
+
+
+def combined(letters: Dialect, predicate: Predicate[Any]) -> Terminals:
+    return Terminals(letters, (("letters", ()), ("that", ()), ("satisfy", (predicate,)), ("should", ()), ("exist", ())))
+
+
+def test_a_combination_is_one_predicate_to_an_engine_that_reads_none_and_the_tree_to_one_that_does() -> None:
+    vowel: Predicate[str] = define_predicate("are vowels", lambda letter: letter in "aeiou")
+    early: Predicate[str] = define_predicate("come early", lambda letter: letter < "f")
+    sent = [{"letter": letter, "line": line} for line, letter in enumerate("abeu", 1)]
+    letters: Letters = Combines({"call": "test", "fn": 0, "elements": sent})
+    combined(letters, and_(vowel, not_(early))).check()
+    assert letters.answers == [{"values": [False, False, False, True]}]
+    assert letters.asked[2]["args"] == [{"host": 0, "as": "predicate", "description": "are vowels and not (come early)"}]
+    # An engine that reads the tree is sent it, each function at its own number, and asks each by itself.
+    letters = Letters({"call": "test", "fn": 1, "elements": sent})
+    combined(letters, or_(vowel, early)).check()
+    assert letters.answers == [{"values": [True, True, True, False]}]
+    assert letters.asked[2]["args"] == [{"chain": [{"name": "or", "from": "@nielspeter/eess", "args": [
+        {"host": 0, "as": "predicate", "description": "are vowels"}, {"host": 1, "as": "predicate", "description": "come early"}]}]}]
+
+
+def test_a_combination_that_holds_what_is_no_function_of_the_authors_is_written_as_it_is() -> None:
+    # A predicate that a function of a dialect's makes is its engine's to judge: the host has no function to ask.
+    theirs: Predicate[str] = Predicate(Made("areConsonants", ()))
+    mine: Predicate[str] = define_predicate("are mine", lambda letter: True)
+    writing = Combining()
+    assert writing.value(and_(mine, not_(theirs))) == Writing().value(and_(mine, not_(theirs)))
+    assert writing.functions == [mine._made.call] and isinstance(theirs, Value)  # type: ignore[attr-defined]
+
+
+def test_a_predicate_of_a_combination_that_reads_more_than_is_known_leaves_it_without_an_answer() -> None:
+    def early(letter: Letter) -> bool:
+        return letter.line < 2
+
+    def voiced(letter: Letter) -> bool:
+        return letter.sound in "aeiou"
+
+    class PartlyCombines(Partly, Combines):
+        pass
+
+    is_early: Predicate[Letter] = define_predicate("come early", early)
+    is_voiced: Predicate[Letter] = define_predicate("are voiced", voiced)
+    # The first decides of the letter that was read in part, so the second is never asked of it; asked, it has no answer.
+    for predicate, answers in ((and_(is_early, is_voiced), [False, True]), (or_(is_early, is_voiced), [None, True]), (not_(is_voiced), [None, False])):
+        letters = PartlyCombines({"call": "test", "fn": 0, "elements": UNREAD})
+        combined(letters, predicate).check()
+        assert letters.answers == [{"values": answers}]
+
+
+def test_a_cannot_judge_inside_a_combination_is_refused_where_the_engine_makes_no_finding_of_one() -> None:
+    def vowel(letter: str) -> bool:
+        if letter == "y":
+            raise CannotJudge("sometimes")
+        return letter in "aeiou"
+
+    class Never(Combines):
+        def reader(self, plan: Mapping[str, Any], writing: Writing) -> Reader | None:
+            return Reader(self.element, causes=lambda call: False)
+
+    sometimes: Predicate[str] = define_predicate("are vowels", vowel)
+    letters: Letters = Never({"call": "test", "fn": 0, "elements": [{"letter": "y", "line": 25}]})
+    with pytest.raises(ArchConfigError, match='the predicate "are vowels".*CannotJudge\\("sometimes"\\).*asked of `Y`') as refused:
+        combined(letters, not_(sometimes)).check()
+    assert refused.value.reason == "cannot-judge-not-taken"
+    letters = Combines({"call": "test", "fn": 0, "elements": [{"letter": "y", "line": 25}]})
+    combined(letters, not_(sometimes)).check()
+    assert letters.answers == [{"values": [[{"file": "alphabet.txt", "line": 25, "element": "Y", "message": "sometimes"}]]}]

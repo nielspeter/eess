@@ -78,9 +78,14 @@ class _Written(InPlan):
     def __init__(self, kind: str, description: str, call: Callable[..., object], message: str | None = None) -> None:
         self.kind, self.description, self.call, self.message = kind, description, call, message
 
+    @property
+    def role(self) -> str:
+        """What a report says it is."""
+        return f'the {self.kind} "{self.description}"'
+
     def in_plan(self, writing: Writing) -> dict[str, Any]:
         number = writing.function(self.call)
-        writing.roles[number] = f'the {self.kind} "{self.description}"'
+        writing.roles[number] = self.role
         writing.kinds[number] = self.kind
         if self.message is not None:
             writing.each[number] = self.message

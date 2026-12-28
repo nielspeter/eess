@@ -2047,11 +2047,23 @@
  ],
  "reExports": [
   {
+   "name": "and",
+   "dialect": "kernel"
+  },
+  {
    "name": "defineCondition",
    "dialect": "kernel"
   },
   {
    "name": "definePredicate",
+   "dialect": "kernel"
+  },
+  {
+   "name": "not",
+   "dialect": "kernel"
+  },
+  {
+   "name": "or",
    "dialect": "kernel"
   },
   {
