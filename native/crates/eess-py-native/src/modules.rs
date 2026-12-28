@@ -330,7 +330,7 @@ pub fn readings_worked_out() -> u64 {
 
 /// About what one reading of an import weighs as it is kept, in bytes: each holds the modules it names whole, with their
 /// names and places. Measured (bug 0897): 78 MB for 29,899 imports on Django, 18 MB for 8,172 on pydantic, 235 MB for
-/// 124,570 on the largest project of the corpus, so 1.9 to 2.6 KB each.
+/// 124,178 on the largest project of the corpus, so 1.9 to 2.6 KB each.
 const KEPT_READING: usize = 2048;
 
 /// What no rule says of the standard library's modules: what a reading that is kept for every rule is worked out with.

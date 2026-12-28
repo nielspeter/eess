@@ -70,7 +70,7 @@ keeps them for whoever asks what an import reaches (6% of the first rule on Djan
 
 Nothing else is kept between two rules, and nothing outlives the disk's state it was read from. What is left is recorded:
 [bug 0896](./0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md) (a text parsed again for each name asked of it, a
-first rule's) and [bug 0897](../0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md) (what each import names,
+first rule's) and [bug 0897](./0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md) (what each import names,
 a later rule's).
 
 ## Verification

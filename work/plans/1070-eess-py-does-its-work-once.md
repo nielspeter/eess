@@ -22,7 +22,7 @@ Two things are done more than once and felt, and one thing is held that nothing 
    ([bug 0896](../bugs/fixed/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)): 5,114 parses
    beyond the facts' 2,922 on Django, at most 3.2 s of the 6.0 s that the first rule about imports judges for.
 2. What each import names is worked out again by every later rule
-   ([bug 0897](../bugs/0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md)): 0.7 s
+   ([bug 0897](../bugs/fixed/0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md)): 0.7 s
    of each later import rule on Django, 0.95 s of each later cycle rule.
 3. The facts' vectors hold capacity no record uses: at most 75 MB of the 580 MB that Django's read holds,
    284 MB of the 1,740 MB of the largest project's.
@@ -52,7 +52,7 @@ module's own statements, as that analysis reads them, are kept with the text's f
 **Files changed:** `native/crates/eess-py-native/src/bindings.rs`, `facts.rs`, `modules.rs`, `disk.rs`, a
 new module for the statements kept, and a test that counts the parses.
 
-## Piece 2 — an import's readings are kept with the run ([bug 0897](../bugs/0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md))
+## Piece 2 — an import's readings are kept with the run ([bug 0897](../bugs/fixed/0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md))
 
 `Modules::readings` is answered again for each rule. The answer is kept in the run's `Memo`, by the file and
 the import's place in it. The trap is an answer that read something of the rule's own and is handed to
@@ -96,6 +96,9 @@ bytes of how each reference and call resolved and records that as a Draft bug.
       2026-12-28. On Django the first rule that asks about imports parses 3,260 texts where it parsed 8,036, and
       takes 2.0 to 2.4 s as the cycle rule where it took 5.8 to 6.0 s; every answer the same; the peak 4 MB more
       of 1,013 MB, and 20 MB more of 5,591 MB on the largest project, which gains nothing. The figures are the bug's.
-- [ ] Piece 2: [bug 0897](../bugs/0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md),
-      measured before and after, with the second cycle rule.
+- [x] Piece 2: [bug 0897](../bugs/fixed/0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md), fixed
+      2026-12-28. On Django a later import rule takes 0.15 to 0.17 s where it took 0.63 to 0.65 s, and a second
+      cycle rule 0.42 to 0.45 s where it took 1.08 s; every answer the same. It is bought with memory: 78 MB more
+      of 1,016 MB at the peak there, 235 MB more of 5,611 MB on the largest project. The graph of cycles is not
+      kept, decided on the 0.42 to 0.45 s that is left. The figures are the bug's.
 - [ ] Piece 3: the facts' vectors, measured before it is claimed.
