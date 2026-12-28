@@ -111,15 +111,15 @@ the quick profile's, which took the same as the release build on the synthetic p
 
 **saleor and freqtrade gain nothing**, for theirs is another cost: saleor's files are asked for their root 527,577 times too, of two
 roots. Of its 13 s, 37% reads the project and 15% parses a text again for one name
-([bug 0896](../0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)).
+([bug 0896](./0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)).
 
 ## What is left of dify's time and memory
 
 - **Time.** Of the rule's 58.6 s, about 14 read the project. A text parsed again for each name asked of it is 15%
-  ([bug 0896](../0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)), and a resolver made anew for each name that
+  ([bug 0896](./0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)), and a resolver made anew for each name that
   nothing holds, to say which root would, is 6%. Which root a file is of is under 1.5%.
   On the same handle the rule again, a rule of type hints and one of calls take 29.5 s for the three
-  ([bug 0897](../0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md)).
+  ([bug 0897](./0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md)).
 - **Answers kept by the order of the roots**, about a sixth of that time and 200 MB:
   [bug 0942](../0942-eess-py-works-out-again-what-an-import-reaches-for-each-order-of-the-roots.md).
 - **Memory is the facts, in proportion to the source and not to the roots**: 2.2 of the 2.6 GB, 31 bytes for each byte of source, 22 on

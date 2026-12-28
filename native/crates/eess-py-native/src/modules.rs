@@ -8,7 +8,7 @@
 //! behind a link the walk does not follow, a module another root holds too ([`Modules::readings`]).
 use std::borrow::Cow;
 use std::cell::{OnceCell, RefCell};
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -260,6 +260,12 @@ type EveryWay = (PathBuf, String, bindings::Asked);
 ///   made from the project's files and the read alone, whichever rule asks first.
 /// - `places`, `read`, `others_read`, `always`, `every_way` and `ours` are kept by everything their answer reads (a path, a path
 ///   and a name, with a line and the module's imports of itself, a first name), each made whole by a function of the project, the read and the run's resolver.
+/// - `readings` is kept by the file and the whole import. Two things here are a rule's. What the rule says the standard
+///   library's modules hold is a field of [`Modules`], and a reading is worked out by modules where it is empty
+///   ([`Modules::of_no_rule`]), so no reading can have read it. `by_name` (below) is reached through the memo, which those
+///   modules share: no reading asks it, which the test of the kept readings holds (`by_name` is unset after them), and
+///   nothing in the type. The run's folder and the other runs are what the runs were made from, and the words are the
+///   host's, for which alone runs are kept.
 /// - `settled` is kept by the names a rule asks for, those it declares missing and the first part asked of: the
 ///   rule's question is its key, so another rule's is another entry.
 /// - `names` holds the nodes of the project's names and what each is under each order, whatever a rule asks for;
@@ -307,7 +313,30 @@ pub(crate) struct Memo {
     called_by: OnceCell<(BTreeSet<String>, bool)>,
     /// Whether each first name of an import is a module of the project's.
     ours: RefCell<BTreeMap<String, bool>>,
+    /// What each import names ([`Modules::readings`]), by the file and the import as it is written (bug 0897).
+    readings: RefCell<HashMap<(PathBuf, Import), Arc<Readings>>>,
 }
+
+/// What an import names under each order of the roots that can be, each once; and whether no order that was not tried could
+/// name another ([`Modules::readings`]).
+pub(crate) type Readings = (Vec<Named>, bool);
+
+/// How many imports this process has worked out the readings of ([`Modules::readings`]): the measure of a run that keeps
+/// them for each rule after the first (bug 0897).
+static READ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// How many imports this process has worked out the readings of.
+pub fn readings_worked_out() -> u64 {
+    READ.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// About what one reading of an import weighs as it is kept, in bytes: each holds the modules it names whole, with their
+/// names and places. Measured (bug 0897): 78 MB for 29,899 imports on Django, 18 MB for 8,172 on pydantic, 235 MB for
+/// 124,178 on the largest project of the corpus, so 1.9 to 2.6 KB each.
+const KEPT_READING: usize = 2048;
+
+/// What no rule says of the standard library's modules: what a reading that is kept for every rule is worked out with.
+static OF_NO_RULE: BTreeMap<String, Option<BTreeSet<String>>> = BTreeMap::new();
 
 /// Each folder on the way to `path`, the nearest first.
 fn folders_of(path: &str) -> impl Iterator<Item = &str> {
@@ -329,8 +358,12 @@ impl Memo {
             + self.settled.borrow().len()
             + self.always.borrow().len()
             + self.ours.borrow().len();
+        let readings = self.readings.borrow();
+        let named: usize = readings.values().map(|kept| kept.0.len()).sum();
+        drop(readings);
         let kept = self.kept.len() + self.seen.len();
         crate::resolve::KEPT_ANSWER * (places + more + kept + self.names.len())
+            + KEPT_READING * named
     }
 
     /// What a run whose resolver is `resolver` keeps of `project`'s modules, nothing asked yet.
@@ -380,6 +413,7 @@ impl Memo {
             holding: RefCell::new(BTreeSet::new()),
             called_by: OnceCell::new(),
             ours: RefCell::new(BTreeMap::new()),
+            readings: RefCell::new(HashMap::new()),
         }
     }
 }
@@ -937,12 +971,52 @@ impl<'p> Modules<'p> {
         })
     }
 
+    /// These modules with nothing of what a rule says the standard library's modules hold: what the run keeps for every rule
+    /// is worked out by these. They share the memo, and with it the rule's `by_name`, which no reading asks ([`Memo`]).
+    fn of_no_rule(&self) -> Modules<'p> {
+        Modules {
+            project: self.project,
+            resolver: self.resolver,
+            version: self.version,
+            words: self.words,
+            memo: self.memo,
+            named_stdlib_modules: &OF_NO_RULE,
+            run: self.run.clone(),
+            elsewhere: self.elsewhere.clone(),
+        }
+    }
+
     /// What `import`, in the file at `file`, names under each order of the roots that can be, each once; and
-    /// whether no order that was not tried could name another.
-    pub(crate) fn readings(&self, file: &Path, import: &Import) -> (Vec<Named>, bool) {
+    /// whether no order that was not tried could name another. Worked out once for the run and kept for every rule judged
+    /// of it (bug 0897).
+    ///
+    /// The resolver holds the questions about the order of the roots that were turned on since it was last asked for them
+    /// ([`Resolver::turned_on`]), and working a reading out lets those go as soon as it asks an order. A reading kept is one
+    /// that did, and whoever is handed it is left as if it had worked it out: with none. One that asked no order, of a
+    /// relative import in a file no order loads, is worked out each time, as it was.
+    pub(crate) fn readings(&self, file: &Path, import: &Import) -> Arc<Readings> {
+        let key = (file.to_path_buf(), import.clone());
+        let known = self.memo.readings.borrow().get(&key).cloned();
+        if let Some(kept) = known {
+            self.resolver.turned_on();
+            return kept;
+        }
+        READ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let (readings, let_go) = self.of_no_rule().read(file, import);
+        let readings = Arc::new(readings);
+        if let_go {
+            let kept = readings.clone();
+            self.memo.readings.borrow_mut().insert(key, kept);
+        }
+        readings
+    }
+
+    /// [`Modules::readings`], worked out; and whether the questions about the order of the roots that were turned on before
+    /// were let go on the way ([`Modules::asked_under_orders`]).
+    fn read(&self, file: &Path, import: &Import) -> (Readings, bool) {
         let mut readings: Vec<Named> = Vec::new();
         let import = &*self.located(file, import);
-        let asked = self.under_orders(file, import.level > 0, |order| {
+        let (asked, let_go) = self.asked_under_orders(file, import.level > 0, |order| {
             self.named(Written {
                 file,
                 import,
@@ -956,7 +1030,7 @@ impl<'p> Modules<'p> {
                 missing: false,
                 where_borne: None,
             });
-            return (vec![no_order], true);
+            return ((vec![no_order], true), let_go);
         };
         for named in all {
             // A namespace package's folders are the same ones in whichever order.
@@ -964,7 +1038,7 @@ impl<'p> Modules<'p> {
                 readings.push(named);
             }
         }
-        (readings, every)
+        ((readings, every), let_go)
     }
 
     /// What `ask` answers under each order of the roots that can decide it in `file`, and whether those are
@@ -975,28 +1049,41 @@ impl<'p> Modules<'p> {
         &self,
         file: &Path,
         relative: bool,
-        mut ask: impl FnMut(Order) -> T,
+        ask: impl FnMut(Order) -> T,
     ) -> Option<(Vec<T>, bool)> {
+        self.asked_under_orders(file, relative, ask).0
+    }
+
+    /// [`Modules::under_orders`]; and whether the questions about the order of the roots that the resolver held as turned on
+    /// before were let go: they are, as soon as an order is asked.
+    fn asked_under_orders<T>(
+        &self,
+        file: &Path,
+        relative: bool,
+        mut ask: impl FnMut(Order) -> T,
+    ) -> (Option<(Vec<T>, bool)>, bool) {
         let own = self.resolver.own(file);
         let own = own.as_ref().map(|(own, root)| (own.as_str(), *root));
         let mut asked = BTreeSet::new();
+        let mut let_go = false;
         loop {
             let Orders { orders, mut every } = self.resolver.orders_over(own, &asked);
             let mut loading = self.resolver.that_load(file, orders);
             if loading.is_empty() {
                 if relative {
-                    return None;
+                    return (None, let_go);
                 }
                 // None is kept back for the file's own name, which is now asked of as any other.
                 let any = self.resolver.orders_over(None, &asked);
                 (loading, every) = (any.orders, any.every);
             }
             self.resolver.turned_on();
+            let_go = true;
             let answers = loading.into_iter().map(&mut ask).collect();
             let before = asked.len();
             asked.extend(self.resolver.turned_on());
             if asked.len() == before {
-                return Some((answers, every));
+                return (Some((answers, every)), let_go);
             }
         }
     }
@@ -1263,7 +1350,7 @@ impl<'p> Modules<'p> {
                 Binds::No | Binds::Itself => Takes::Submodule,
                 Binds::Served { .. } => Takes::Served,
                 Binds::Yes
-                    if always_binds(self.resolver.reading(), path, module, name, self.version)
+                    if always_binds(self.body_at(path).as_deref(), module, name)
                         && !is_inside(&full) =>
                 {
                     Takes::Bound
@@ -1276,7 +1363,7 @@ impl<'p> Modules<'p> {
         if self.resolver.path_use(path) != PathUse::Reads {
             // What the package binds whenever it runs is what is imported, whatever its path holds.
             if binds.bound() == Binds::Yes
-                && always_binds(self.resolver.reading(), path, module, name, self.version)
+                && always_binds(self.body_at(path).as_deref(), module, name)
             {
                 return Vec::new();
             }
@@ -1429,7 +1516,7 @@ impl<'p> Modules<'p> {
         }
         let source = self.resolver.source_beside(path);
         let at = source.as_deref().unwrap_or(path);
-        let always = always_binds(self.resolver.reading(), at, "", name, self.version);
+        let always = always_binds(self.body_at(at).as_deref(), "", name);
         self.always.borrow_mut().insert(key, always);
         always
     }
@@ -1448,10 +1535,14 @@ impl<'p> Modules<'p> {
         }
         let source = self.resolver.source_beside(path);
         let at = source.as_deref().unwrap_or(path);
-        let (reading, version) = (self.resolver.reading(), self.version);
-        let every = bindings::binds_on_every_way(reading, at, name, version, &key.2);
+        let every = bindings::binds_on_every_way(self.body_at(at).as_deref(), name, &key.2);
         self.every_way.borrow_mut().insert(key, every);
         every
+    }
+
+    /// The own statements of the module whose text is at `at`, read once with the read ([`crate::disk::Reading::body`]).
+    fn body_at(&self, at: &Path) -> Option<crate::body::Body> {
+        self.resolver.reading().body(at, self.version)
     }
 
     /// The facts of the module whose source is at `path`; `None` for one that is not the project's, or has
@@ -2057,5 +2148,75 @@ impl Thing {
                 vec![(format!("{} {why}", names.join(" ")), BTreeSet::new())]
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What a run keeps of an import for every rule is worked out with nothing of a rule (bug 0897): the modules that work
+    /// it out hold nothing of what a rule says the standard library's modules hold, and what they answer is what the next
+    /// rule is handed, whatever it says of them.
+    #[test]
+    fn a_reading_is_worked_out_with_nothing_of_a_rule_and_kept_for_the_next() {
+        let said: BTreeMap<String, Option<BTreeSet<String>>> =
+            [("os".to_owned(), Some(["getenv".to_owned()].into()))].into();
+        let files = [
+            ("m.py", "import os\nimport other\n"),
+            ("other.py", ""),
+            ("os/__init__.py", "from . import x\n"),
+            ("os/x.py", ""),
+        ];
+        crate::names::tests::over("of-no-rule", &files, |facts, file, modules| {
+            let ruled = Modules {
+                named_stdlib_modules: &said,
+                ..modules.of_no_rule()
+            };
+            assert!(!ruled.named_stdlib_modules.is_empty());
+            assert!(ruled.of_no_rule().named_stdlib_modules.is_empty());
+            let (before, weighed) = (readings_worked_out(), modules.weight());
+            let first = ruled.readings(file, &facts.imports[1]);
+            assert_eq!(first.0.len(), 1, "{first:?}");
+            // What is kept is weighed with the run, which the read's bound counts.
+            assert!(modules.weight() >= weighed + KEPT_READING);
+            let again = modules.readings(file, &facts.imports[1]);
+            // Nor has working one out asked for the functions that import by name, which are the rule's own and are
+            // reached through the memo these modules share.
+            assert!(modules.memo.by_name.get().is_none());
+            assert!(Arc::ptr_eq(&first, &again), "the reading kept is handed on");
+            // Another import of the file is another reading.
+            let other = modules.readings(file, &facts.imports[0]);
+            assert!(!Arc::ptr_eq(&first, &other));
+            assert!(readings_worked_out() - before >= 2);
+            // A reading handed on leaves the resolver as one worked out does: with no question turned on.
+            let import = &facts.imports[1];
+            let fresh = Memo::new(modules.project, modules.resolver);
+            let worked_out = Modules {
+                memo: &fresh,
+                ..modules.of_no_rule()
+            };
+            let asked = || -> BTreeSet<String> { ["x".to_owned()].into() };
+            worked_out.resolver.turn_on(asked());
+            worked_out.readings(file, import);
+            assert_eq!(worked_out.resolver.turned_on(), BTreeSet::new());
+            modules.resolver.turn_on(asked());
+            modules.readings(file, import);
+            assert_eq!(modules.resolver.turned_on(), BTreeSet::new());
+            // A relative import in a file no order of the roots loads, for the interpreter's own `os` is found first, asks no
+            // order: what was turned on stays, and it is worked out each time.
+            let files = modules.project.files.iter();
+            let unloaded = files.clone().find(|file| file.path == "os/__init__.py");
+            let unloaded = unloaded.unwrap();
+            let crate::project::Read::Facts(its) = &unloaded.read else {
+                panic!("no facts")
+            };
+            modules.resolver.turn_on(asked());
+            let first = modules.readings(&unloaded.absolute, &its.imports[0]);
+            assert!(modules.resolver.turned_on().contains("x"));
+            let again = modules.readings(&unloaded.absolute, &its.imports[0]);
+            assert!(!Arc::ptr_eq(&first, &again), "{first:?}");
+            modules.resolver.turned_on();
+        });
     }
 }

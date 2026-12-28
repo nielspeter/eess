@@ -57,7 +57,7 @@ Nothing asks where the repository's root is, though the kernel finds it for a ba
 Not built; the direction only. In the github format a file is named from the repository's root: `GITHUB_WORKSPACE`
 where it is set and holds the file, else the path as today. What an adopter can do until then is run the command from
 the repository's root with `project()` given the project's folder, which the README says for an editor and not for
-this ([bug 1090](./1090-six-things-the-python-pages-do-not-say-or-say-wrongly.md) is the pages' other gaps).
+this ([bug 1090](./fixed/1090-six-things-the-python-pages-do-not-say-or-say-wrongly.md) is the pages' other gaps).
 
 ## Verification
 

@@ -134,14 +134,14 @@ rules but the facts themselves.
 
 ## Recommended, not built
 
-1. **[Bug 0896](../bugs/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md): what a module binds on its ways, kept with
+1. **[Bug 0896](../bugs/fixed/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md): what a module binds on its ways, kept with
    its facts.** `binds_on_every_way` and `always_binds` parse the whole text for each name. 11 to 23% of a first rule now, about
    2.2 s on Django. **Kept:** the module's own statements as that analysis reads them (what each binds and takes away, its
    branches, its line), without expressions, with the text's facts. **Key:** the file's path and Python's version, in the read.
    **Stale:** with the facts. **Where:** the dialect. Not the parsed tree itself, which is many times the text. It rewrites the
    analysis that [bug 0851](../bugs/fixed/0851-a-name-a-module-imports-from-itself-as-it-runs-is-read-as-bound.md) has just
    widened, so it follows the branches that still change it.
-2. **[Bug 0897](../bugs/0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md): what each import names, kept
+2. **[Bug 0897](../bugs/fixed/0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md): what each import names, kept
    with the run.** 66 to 83% of a later rule now, about 1.1 s on Django. This is eess-ts's way with its edges. **Kept:** the
    answer of `Modules::readings`, in the run's `Memo`. **Key:** the file and the import's place in it; the run is the memo's
    own, and the runs' key holds the environment, the roots and their order. **Stale:** with the runs, which go with the read.
