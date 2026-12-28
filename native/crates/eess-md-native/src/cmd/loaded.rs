@@ -1044,7 +1044,11 @@ mod tests {
 
     /// Bug 1107: a corpus's key is the SHA-256 of the text of
     /// `[root, documents, fileIndex, roots, ignore, texts]`, as it was when that text was made of a
-    /// copy of the index: the same key for the same content, whatever its paths hold.
+    /// copy of the index: the same key for the same content, whatever its paths hold. Each expected
+    /// key was computed once, 2026-12-28, by the formula as it stood before the change,
+    /// `Sha256::digest(json!([root, documents, file_index, roots, ignore, texts]).to_string())` with
+    /// `texts` the sorted `[path, text_hash(text)]` pairs of a text corpus or `null`, and written
+    /// down: the test shares no code with what it checks.
     #[test]
     fn a_corpus_key_is_the_hash_of_the_same_text_as_before() {
         let s = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<String>>();
@@ -1060,27 +1064,49 @@ mod tests {
             "€/🙂",
         ]);
         let (roots, ignore) = (s(&["docs/**", "!x/**"]), s(&["**/\"drafts\"/**"]));
-        let text_corpus: HashMap<String, String> = [("docs/a.md", "# A\n"), ("z.txt", "\t\"")]
-            .iter()
-            .map(|(k, v)| (k.to_string(), v.to_string()))
-            .collect();
-        for (root, texts) in [("/r\\o\"ot", None), ("", Some(text_corpus))] {
-            let documents: Vec<Value> = listed
-                .iter()
-                .zip(&hashes)
-                .map(|((rel, frozen), hash)| json!([rel, frozen, hash]))
-                .collect();
-            let said = text_hashes(&texts);
-            let text = json!([root, documents, index, roots, ignore, said]).to_string();
-            let before: String = Sha256::digest(text.as_bytes())
-                .iter()
-                .map(|b| format!("{b:02x}"))
-                .collect();
-            assert_eq!(
-                content_key(root, &listed, &hashes, &index, &roots, &ignore, &texts),
-                before
-            );
-        }
+        // Six texts, so that a key made of them in the map's order is not the sorted one.
+        let text_corpus: HashMap<String, String> = [
+            ("docs/a.md", "# A\n"),
+            ("z.txt", "\t\""),
+            ("b/c.md", "# C\n"),
+            ("a.txt", ""),
+            ("m/é.md", "é"),
+            ("y/z.md", "# Z"),
+        ]
+        .iter()
+        .map(|(k, v)| (k.to_string(), v.to_string()))
+        .collect();
+        // A corpus on disk.
+        assert_eq!(
+            content_key(
+                "/r\\o\"ot",
+                &listed,
+                &hashes,
+                &index,
+                &roots,
+                &ignore,
+                &None
+            ),
+            "e0c0012bef2edb1aa7a9b78f74d2d7bf17b49a8897b6285b27dfaf5891abfb20"
+        );
+        // A text corpus.
+        assert_eq!(
+            content_key(
+                "",
+                &listed,
+                &hashes,
+                &index,
+                &roots,
+                &ignore,
+                &Some(text_corpus)
+            ),
+            "2017cf8b7ac28af716609057c6f3a8ef5c6e9db372131e2082de0b8494bac632"
+        );
+        // The empty corpus.
+        assert_eq!(
+            content_key("/r", &[], &[], &[], &[], &[], &None),
+            "ff21ad09b4f2d6c7dd2bff20a12864993d78f2f3414e004be25aba4aac31fc99"
+        );
     }
 
     /// A folder of the disk with a document, and one a build wrote.
