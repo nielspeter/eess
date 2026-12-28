@@ -48,19 +48,59 @@ fn walk_into(
         return;
     };
     let listed = listed_sorted(entries);
+    let root = root.to_string_lossy();
+    let from_root = FromRoot::of(cwd, &root, dir);
     for (name, kind) in listed {
-        let path = dir.join(&name);
         if kind.is_dir() {
             if !ignore_dirs(&name.to_string_lossy()) {
-                walk_into(cwd, &path, root, ignore_dirs, acc);
+                walk_into(
+                    cwd,
+                    &dir.join(&name),
+                    std::path::Path::new(&*root),
+                    ignore_dirs,
+                    acc,
+                );
             }
         } else if kind.is_file() {
-            let absolute = path.to_string_lossy();
-            acc.push(crate::paths::relative(
-                cwd,
-                &root.to_string_lossy(),
-                &absolute,
-            ));
+            acc.push(from_root.entry(cwd, &root, dir, &name));
+        }
+    }
+}
+
+/// A folder's place from a walk's root, resolved once for the folder: a walk made every file's path
+/// relative by resolving the working folder, the root and the file again, which was most of its
+/// time on a large tree (bug 1107). An entry of a folder that is the root or lies under it is the
+/// folder's own relative path and the entry's name, which is what `path.relative` answers for it;
+/// of any other folder (a root beside it, or below it, or one of its files), each entry is still
+/// asked of [`crate::paths::relative`], so no path a walk lists is another than it was.
+struct FromRoot(Option<String>);
+
+impl FromRoot {
+    fn of(cwd: &str, root: &str, dir: &std::path::Path) -> Self {
+        let root = crate::paths::resolve(cwd, root);
+        let dir = crate::paths::resolve(cwd, &dir.to_string_lossy());
+        // The root's own text ends in no separator unless it is `/` alone.
+        let under = match dir.strip_prefix(root.as_str()) {
+            Some("") => Some(String::new()),
+            Some(rest) if root == "/" => Some(rest.to_string()),
+            Some(rest) => rest.strip_prefix('/').map(str::to_string),
+            None => None,
+        };
+        FromRoot(under)
+    }
+
+    /// The path, from the root, of the entry `name` of the folder `dir` this was made of.
+    fn entry(
+        &self,
+        cwd: &str,
+        root: &str,
+        dir: &std::path::Path,
+        name: &std::ffi::OsStr,
+    ) -> String {
+        match &self.0 {
+            Some(folder) if folder.is_empty() => name.to_string_lossy().into_owned(),
+            Some(folder) => format!("{folder}/{}", name.to_string_lossy()),
+            None => crate::paths::relative(cwd, root, &dir.join(name).to_string_lossy()),
         }
     }
 }
@@ -219,6 +259,9 @@ impl Walk<'_> {
                 return;
             }
         }
+        let files_from_root = FromRoot::of(self.cwd, self.root, dir);
+        let file_from_root =
+            |name: &std::ffi::OsStr| files_from_root.entry(self.cwd, self.root, dir, name);
         for (entry, kind) in listing.entries() {
             if walked.gave_up {
                 return;
@@ -226,9 +269,9 @@ impl Walk<'_> {
             let Some(name) = entry.file_name() else {
                 continue;
             };
-            let path = dir.join(name);
             match kind {
                 Kind::Link => {
+                    let path = dir.join(name);
                     match self
                         .lister
                         .followed(&std::path::Path::new(self.cwd).join(&path))
@@ -236,13 +279,14 @@ impl Walk<'_> {
                         Some(Kind::Folder) => walked
                             .not_walked
                             .push((from_root(&path), NotWalked::FolderLink)),
-                        Some(Kind::File) => walked.files.push(from_root(&path)),
+                        Some(Kind::File) => walked.files.push(file_from_root(name)),
                         _ => walked
                             .not_walked
                             .push((from_root(&path), NotWalked::BrokenLink)),
                     }
                 }
                 Kind::Folder => {
+                    let path = dir.join(name);
                     let relative = from_root(&path);
                     let folder = std::path::Path::new(self.cwd).join(&path);
                     match (self.leave_out)(&folder, &relative) {
@@ -252,7 +296,7 @@ impl Walk<'_> {
                         None => self.folder(&path, walked),
                     }
                 }
-                Kind::File => walked.files.push(from_root(&path)),
+                Kind::File => walked.files.push(file_from_root(name)),
                 Kind::Other => {}
             }
         }
@@ -271,6 +315,122 @@ fn listed_sorted(entries: std::fs::ReadDir) -> Vec<(std::ffi::OsString, std::fs:
 
 #[cfg(test)]
 mod tests {
+    /// Bug 1107: a walk resolves its root and a folder once for the folder, not once for each file
+    /// in it, and lists the same paths in the same order, each as `path.relative` of the root and
+    /// the file gives it: under the root, from a folder that is not under it, from a root that is
+    /// one of the files, and with the root and the folder written in ways that are not normal.
+    #[cfg(unix)]
+    #[test]
+    fn a_walk_resolves_its_root_for_each_folder_and_not_for_each_file() {
+        let dir = std::env::temp_dir().join(format!("eess-walk-per-path-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let folders = ["", "a", "a/b", "c", "skip"];
+        for folder in folders {
+            std::fs::create_dir_all(dir.join(folder)).unwrap();
+            for file in 0..40 {
+                std::fs::write(dir.join(folder).join(format!("f{file:02}.txt")), "").unwrap();
+            }
+        }
+        std::os::unix::fs::symlink(dir.join("a/f00.txt"), dir.join("a/link.txt")).unwrap();
+        let root = dir.to_string_lossy().into_owned();
+        let each_file = |dir: &str, from: &str| -> Vec<String> {
+            let mut files = Vec::new();
+            for folder in ["", "a", "a/b", "c"] {
+                let at = if folder.is_empty() {
+                    dir.to_string()
+                } else {
+                    format!("{dir}/{folder}")
+                };
+                if !std::path::Path::new("/")
+                    .join(&at)
+                    .starts_with(std::path::Path::new("/").join(dir))
+                {
+                    continue;
+                }
+                for file in 0..40 {
+                    files.push(crate::paths::relative(
+                        "/",
+                        from,
+                        &format!("{at}/f{file:02}.txt"),
+                    ));
+                }
+            }
+            files
+        };
+        let not_skip = |name: &str| name == "skip";
+
+        // The count: 4 folders are entered and 160 files listed.
+        let before = crate::paths::resolutions();
+        let walked = walk_files("", &root, &root, &not_skip);
+        let resolved = crate::paths::resolutions() - before;
+        assert_eq!(walked.len(), 160);
+        assert!(
+            resolved <= 2 * 4,
+            "{resolved} paths resolved for 4 folders and 160 files"
+        );
+        // The marked walk, which eess-py reads a project by: 5 folders, 200 files and one link.
+        let before = crate::paths::resolutions();
+        let marked = walk_marked(&crate::door::plain(), "", &root, &root, &|_, _| None);
+        let resolved = crate::paths::resolutions() - before;
+        assert_eq!(marked.files.len(), 201);
+        assert!(
+            resolved <= 4 * 5,
+            "{resolved} paths resolved for 5 folders and 201 files"
+        );
+
+        // The paths: each as `path.relative(root, file)`, in the walk's order (a folder's entries by
+        // name, so `a`'s files before `c`, and `a/b`'s among `a`'s by the name `b`).
+        let relative = |paths: Vec<String>, from: &str| {
+            let mut all: Vec<String> = paths;
+            all.sort();
+            let mut expected = each_file(&root, from);
+            expected.sort();
+            assert_eq!(all, expected, "from {from}");
+        };
+        relative(walked.clone(), &root);
+        assert_eq!(walked[0], "a/b/f00.txt");
+        assert_eq!(walked[40], "a/f00.txt");
+        assert_eq!(walked[159], "f39.txt");
+        // A root above the folder, beside it, below it, and one that is a file of the walk.
+        for from in [
+            dir.parent().unwrap().to_string_lossy().into_owned(),
+            format!("{root}-beside"),
+            format!("{root}/a/b"),
+            format!("{root}/a/f07.txt"),
+            format!("{root}/./a/../"),
+            "/".to_string(),
+        ] {
+            relative(walk_files("", &root, &from, &not_skip), &from);
+        }
+        // A folder and a root that are relative, read from a working folder.
+        let cwd = dir.parent().unwrap().to_string_lossy().into_owned();
+        let name = dir.file_name().unwrap().to_string_lossy().into_owned();
+        let from_cwd = walk_files(
+            &cwd,
+            &format!("./{name}//a"),
+            &format!("{name}/a/"),
+            &not_skip,
+        );
+        assert_eq!(from_cwd.len(), 80);
+        assert_eq!(from_cwd[0], "b/f00.txt");
+        assert_eq!(from_cwd[40], "f00.txt");
+        let marked_from: Vec<String> = walk_marked(
+            &crate::door::plain(),
+            &cwd,
+            &format!("{name}/a"),
+            &format!("{name}/a/f07.txt"),
+            &|_, _| None,
+        )
+        .files;
+        assert_eq!(marked_from[0], "../b/f00.txt");
+        assert!(
+            marked_from.contains(&String::new()),
+            "the root itself is the empty path"
+        );
+        assert!(marked_from.contains(&"../link.txt".to_string()));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     /// A marked walk leaves a folder out only by its caller's decision, which sees the folder's
     /// path, and reports what it did not walk: the folder left out with its reason, a link to a
     /// folder (not followed), a link to nothing; a link to a file is followed and listed.
