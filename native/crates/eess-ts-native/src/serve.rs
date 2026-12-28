@@ -2984,6 +2984,68 @@ export function f() {}
         serde_json::json!({ "chain": chain })
     }
 
+    /// ADR-028 clause 2: a rule reads its waivers in every file of the project, one it does not select among them, and
+    /// in no dependency's; each that waives nothing is a finding of it, and no suppression.
+    #[test]
+    fn a_waiver_that_waives_nothing_is_found_in_every_file_of_the_project_but_a_dependencys() {
+        let dir =
+            std::env::temp_dir().join(format!("eess-ts-waives-nothing-{}", std::process::id()));
+        for folder in ["src", "tools", "node_modules/dep"] {
+            std::fs::create_dir_all(dir.join(folder)).unwrap();
+        }
+        // The dependency's folder is named: TypeScript's `**` goes into no `node_modules`.
+        let config =
+            r#"{ "include": ["src", "tools", "node_modules/dep/**/*.ts"], "exclude": [] }"#;
+        std::fs::write(dir.join("tsconfig.json"), config).unwrap();
+        let left_over = "// eess-exclude t/none: it was here once\n\nexport const a = 1\n";
+        for (file, text) in [
+            ("src/a.ts", left_over),
+            ("src/b.ts", left_over),
+            ("tools/c.ts", left_over),
+            ("node_modules/dep/index.ts", left_over),
+        ] {
+            std::fs::write(dir.join(file), text).unwrap();
+        }
+        let real = std::fs::canonicalize(&dir).unwrap();
+        let mut link = Link::new(Invocation::at(real.to_string_lossy()));
+        let mut found = |glob: &str| {
+            let plan = serde_json::json!({ "chain": [
+                { "name": "modules", "from": "@nielspeter/eess-ts", "args": [{ "chain": [
+                    { "name": "project", "from": "@nielspeter/eess-ts", "args": ["tsconfig.json"] },
+                ] }] },
+                { "name": "that", "args": [] },
+                { "name": "resideInFile", "args": [glob] },
+                { "name": "should", "args": [] },
+                { "name": "notExist", "args": [] },
+                { "name": "rule", "args": [{ "id": "t/none" }] },
+            ] });
+            let request = serde_json::json!({ "id": "t/none", "collect": true, "plan": plan, "terminal": "violations" });
+            let said = link.answer(&request);
+            let list = said["terminal"]["result"]["violations"].as_array();
+            let stale = list.unwrap_or_else(|| panic!("{said}")).iter().filter(|v| {
+                v["message"]
+                    .as_str()
+                    .is_some_and(|m| m.starts_with("This waiver waives nothing"))
+            });
+            let place = |v: &Value| {
+                let file = std::path::PathBuf::from(v["file"].as_str().unwrap());
+                file.strip_prefix(&real).unwrap().display().to_string()
+            };
+            let places: Vec<String> = stale.map(place).collect();
+            (places, said["terminal"]["run"]["suppressions"].clone())
+        };
+        let (places, waived) = found("**/src/a.ts");
+        assert_eq!(places, ["src/a.ts", "src/b.ts", "tools/c.ts"], "{waived}");
+        // The dependency's file is the project's all the same, or the list above would show nothing of it.
+        let chain = serde_json::json!([{ "name": "project", "args": ["tsconfig.json"] }]);
+        let run = Invocation::at(real.to_string_lossy());
+        let project = crate::presets::load_project(&serde_json::json!({ "chain": chain }), &run);
+        let files = project.unwrap().files;
+        assert!(files.iter().any(|f| f.path.ends_with("dep/index.ts")));
+        assert_eq!(waived, serde_json::json!([]));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     /// `"terminal"` answers the rule's terminal whole (finding 4285): `check` filters, writes the
     /// report, says the diff notice once a run, throws what is left stamped `error`, and records
     /// nothing a host must replay; an aggregating caller's `check` writes nothing; `violations()`

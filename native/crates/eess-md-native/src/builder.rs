@@ -354,6 +354,9 @@ pub struct Receipt {
     /// where the receipt is handed over before its filters. `None` where they ran here, and for a
     /// preset, which has no one rule.
     pub rule: Option<Result<Value, String>>,
+    /// The findings its waiver comments removed, where the filters ran here: for a preset, whose rules are ended here and
+    /// whose host is told of what they waived.
+    pub waived: Vec<eess_kernel::session::Suppression>,
 }
 
 /// `SelectorFault`: why an absence rule's selector cannot select anything.
@@ -427,6 +430,7 @@ pub fn evidenced(
         dead_glob,
         undecided,
         rule: None,
+        waived: Vec::new(),
     }
 }
 
@@ -498,7 +502,11 @@ pub fn violations(
             }
         })
         .collect();
-    Ok(Receipt { found, ..evidenced })
+    Ok(Receipt {
+        found,
+        waived: session.comment_suppressions().to_vec(),
+        ..evidenced
+    })
 }
 
 /// The receipt as the kernel's `terminal` reads one: the findings in the kernel's own form, each

@@ -813,7 +813,7 @@ fn judge_adr(
     };
     options.unfinished = unfinished;
     options.words = words.clone();
-    let (answer, stderr) = match adr_rule::adr_enforcement_writing(&held.md, &options, run) {
+    let (answer, writes) = match adr_rule::adr_enforcement_writing(&held.md, &options, run) {
         Err(RunError::Unsupported(why)) => {
             return Judgement::Declined(format!(
                 "{step}: {why}",
@@ -822,10 +822,6 @@ fn judge_adr(
         }
         Err(RunError::Config(m)) => return Judgement::Refused(m),
         Ok(said) => said,
-    };
-    let writes = || crate::ledger_findings::Writes {
-        stderr: stderr.clone(),
-        suppressed: Vec::new(),
     };
     match answer {
         AdrAnswer::Returned(r) => {
@@ -838,10 +834,10 @@ fn judge_adr(
                     declared_empty: e.declared_empty,
                     dead_glob: e.dead_glob,
                     undecided: usize_of(e.undecided),
-                    rule: None,
+                    ..builder::Receipt::default()
                 },
                 threw: None,
-                writes: writes(),
+                writes,
             }
         }
         AdrAnswer::Threw(v, message) => Judgement::Judged {
@@ -850,7 +846,7 @@ fn judge_adr(
                 ..builder::Receipt::default()
             },
             threw: Some(threw("ArchRuleError", &message)),
-            writes: writes(),
+            writes,
         },
     }
 }

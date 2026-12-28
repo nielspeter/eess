@@ -129,6 +129,9 @@ RESTS = f"{CRATE}/src/judge/rests.rs"
 NOTHING_KEPT = f"{CRATE}/src/judge/kept_nothing.rs"
 FRAMES = "crates/eess-kernel-native/src/code_frame.rs"
 SESSION = "crates/eess-kernel-native/src/session.rs"
+CLI = "crates/eess-kernel-native/src/cli.rs"
+REPORT = "crates/eess-kernel-native/src/report.rs"
+TS_WAIVERS = "crates/eess-ts-native/src/eval.rs"
 
 # (what the row breaks, file, the text, its replacement)
 ROWS = [
@@ -178,6 +181,23 @@ ROWS = [
     ("stale waivers: one with no reason said twice", FILTERS, "        with_reason_or_spent(read.undocumented, &stale),", "        read.undocumented,"),
     ("stale waivers: eess-py's source names no file", WAIVERS, "        ReadFiles::Named(with_comments.map(crate::project::PyFile::named).collect())", "        ReadFiles::Named(with_comments.take(0).map(crate::project::PyFile::named).collect())"),
     ("stale waivers: eess-py's source names only its first file", WAIVERS, "        ReadFiles::Named(with_comments.map(crate::project::PyFile::named).collect())", "        ReadFiles::Named(with_comments.take(1).map(crate::project::PyFile::named).collect())"),
+    # A waiver that another rule of its id spent is in use where the whole run is seen, and said once where none did (clause 7).
+    ("stale waivers: one in use not folded at a run's end", CLI, "    left = crate::filters::without_waivers_in_use(session, left);", "    left = left.into_iter().collect();"),
+    ("stale waivers: one in use not folded in a baseline", CLI, "    let violations = crate::filters::without_waivers_in_use(session, violations);", "    let violations: Vec<Violation> = violations.into_iter().collect();"),
+    ("stale waivers: one in use not folded by --fix", CLI, "    let accepted = crate::filters::without_waivers_in_use(session, accepted);", "    let accepted: Vec<Violation> = accepted.into_iter().collect();"),
+    ("stale waivers: one in use not folded at a preset's end", REPORT, "        violations: crate::filters::without_waivers_in_use(session, result.violations),", "        violations: result.violations,"),
+    ("stale waivers: a rule folded counted as failing", CLI, "filters.known.is_some() || filters.changed.is_some() || folded;", "filters.known.is_some() || filters.changed.is_some() || (folded && !collected.is_empty() && collected.is_empty());"),
+    ("stale waivers: one in use by a waiver on another line", SESSION, "                    .any(|(id, at)| id == rule_id && *at == line)", "                    .any(|(id, at)| id == rule_id && *at >= line.min(1))"),
+    ("stale waivers: one in use by a waiver of another id", SESSION, "                    .any(|(id, at)| id == rule_id && *at == line)", "                    .any(|(id, at)| (id == rule_id || !id.is_empty()) && *at == line)"),
+    ("stale waivers: one that no rule spent said by each rule of its id", FILTERS, "                && said.insert((id.to_owned(), file.to_owned(), line))", "                && (said.insert((id.to_owned(), file.to_owned(), line)) || line > 0)"),
+    ("stale waivers: what a waiver waived not said by the waiver", FILTERS, "    session.spent_by(waivers);", "    session.spent_by(waivers.into_iter().take(0).collect());"),
+    ("stale waivers: a suppression relayed without its waivers", SESSION, "        if !self.waivers.is_empty() {\n            said[\"waivers\"]", "        if self.waivers.len() > 99 {\n            said[\"waivers\"]"),
+    ("stale waivers: the waivers of a suppression not taken in", f"{SEAM}/src/kernel.rs", '            if let Some(waivers) = s.get("waivers") {', '            if let Some(waivers) = s.get("waivers").filter(|w| w.is_null()) {'),
+    ("stale waivers: eess-md's suppressions handed on without their waivers", f"{MD}/judge.rs", "                    .map(eess_kernel::session::Suppression::relayed_as_stock)", '                    .map(|s| json!({ "ruleId": s.rule_id, "file": s.file }))'),
+    ("stale waivers: what a preset of eess-md's waived kept from its host", f"{MD}/adr_rule.rs", "        suppressed.append(&mut receipt.waived);", "        suppressed.append(&mut Vec::new());\n        receipt.waived.clear();"),
+    ("stale waivers: eess-ts's source names no file", TS_WAIVERS, "        eess_kernel::filters::ReadFiles::Named(own.map(|f| f.path.clone()).collect())", "        eess_kernel::filters::ReadFiles::Named(own.take(0).map(|f| f.path.clone()).collect())"),
+    ("stale waivers: eess-ts's source names only its first file", TS_WAIVERS, "        eess_kernel::filters::ReadFiles::Named(own.map(|f| f.path.clone()).collect())", "        eess_kernel::filters::ReadFiles::Named(own.take(1).map(|f| f.path.clone()).collect())"),
+    ("stale waivers: a dependency's source named", TS_WAIVERS, 'any(|part| part == "node_modules")\n        });\n        eess_kernel::filters::ReadFiles', 'any(|part| part == "node_modules" && part.is_empty())\n        });\n        eess_kernel::filters::ReadFiles'),
     ("waivers: a relative file read where the process stands", FILTERS, "(self.mask, self.folder.join(file))", "(self.mask, std::path::PathBuf::from(file))"),
     ("waivers: a rule's not read from the request's folder", f"{SEAM}/src/kernel.rs", "        disk: DiskWaivers::in_folder(&session.cwd),\n    };\n    let format", "        disk: DiskWaivers::default(),\n    };\n    let format"),
     ("waivers: a rule's over columns not read from the request's folder", f"{SEAM}/src/kernel.rs", "        disk: DiskWaivers::in_folder(&session.cwd),\n    };\n    // As over", "        disk: DiskWaivers::default(),\n    };\n    // As over"),
@@ -2126,7 +2146,9 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
     alone, for one that breaks what eess-gherkin, eess-mermaid or eess-crossvalidate answers the kernel's end of a rule, the seam's
     of that, and for one that
     breaks how eess-md names a corpus, that crate's and the seam's of it: no other crate's reach it. For one
-    that breaks which finding the seam names as listed, its test of that alone, which no other test asks."""
+    that breaks which finding the seam names as listed, its test of that alone, which no other test asks. For one that
+    breaks how a run, a baseline, a fix or a preset ends over its waivers, the kernel's tests of that, and for one that
+    breaks which files eess-ts's source of waivers names, that crate's test of it."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
     if broken in (GHERKIN, MERMAID, CROSSVALIDATE):
         return subprocess.run(
@@ -2135,7 +2157,7 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
         )
     if of_corpora(broken):
         held = subprocess.run(
-            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-md-native", "--lib", "cmd::"],
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-md-native", "--lib", "--", "cmd::", "written_tests::", "adr_rule::"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
         if held.returncode != 0:
@@ -2144,6 +2166,18 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
             ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "seam", "named_corpora"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
+    if broken == TS_WAIVERS:
+        return subprocess.run(
+            ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-ts-native", "--lib", "a_waiver_that_waives_nothing_is_found"],
+            cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
+        )
+    if broken in (CLI, REPORT, SESSION, FILTERS):
+        ends = subprocess.run(
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-kernel-native", "--lib", "--", "fold_a_waiver", "folds_a_waiver"],
+            cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
+        )
+        if ends.returncode != 0 or broken in (CLI, REPORT):
+            return ends
     if broken == CALLS:
         return subprocess.run(
             ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "seam", "each_configuration_finding_listed"],

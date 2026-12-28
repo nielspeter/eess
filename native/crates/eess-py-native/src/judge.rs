@@ -4469,35 +4469,43 @@ mod tests {
         ]
     }
 
+    /// What `no_lib_violations` says over a project of `files`, and the folder it was in, gone since.
+    fn no_lib_over(name: &str, files: &[(&str, &str)]) -> (std::path::PathBuf, Value) {
+        let dir =
+            std::env::temp_dir().join(format!("eess-py-waivers-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for (file, text) in files {
+            let at = dir.join(file);
+            std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+            std::fs::write(at, text).unwrap();
+        }
+        let said = no_lib_violations(&dir.to_string_lossy());
+        let _ = std::fs::remove_dir_all(&dir);
+        (dir, said)
+    }
+
     /// ADR-028 clauses 1 to 3: a waiver of the rule that waives nothing is a finding of it in every file of the project
     /// that holds one, a file the rule's selection does not choose among them: an error among the findings, which
     /// `check` throws for. A comment that waives a finding is none.
     #[test]
     fn a_waiver_that_waives_nothing_fails_the_rule_in_every_file_of_the_project() {
-        let dir =
-            std::env::temp_dir().join(format!("eess-py-waivers-stale-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        for folder in ["app", "lib", "tools"] {
-            std::fs::create_dir_all(dir.join(folder)).unwrap();
-        }
         let left_over = "# eess-exclude app/no-lib: lib.c was imported here once\nX = 1\n";
-        for (file, text) in [
-            ("lib/c.py", "X = 1\n"),
-            ("app/a.py", left_over),
-            (
-                "app/b.py",
-                "# eess-exclude app/no-lib: b's own import\nimport lib.c\n",
-            ),
-            ("app/c.py", left_over),
-            (
-                "tools/d.py",
-                "# eess-exclude app/no-lib: the tools may\nimport lib.c\n",
-            ),
-        ] {
-            std::fs::write(dir.join(file), text).unwrap();
-        }
-        let said = no_lib_violations(&dir.to_string_lossy());
-        let _ = std::fs::remove_dir_all(&dir);
+        let (dir, said) = no_lib_over(
+            "stale",
+            &[
+                ("lib/c.py", "X = 1\n"),
+                ("app/a.py", left_over),
+                (
+                    "app/b.py",
+                    "# eess-exclude app/no-lib: b's own import\nimport lib.c\n",
+                ),
+                ("app/c.py", left_over),
+                (
+                    "tools/d.py",
+                    "# eess-exclude app/no-lib: the tools may\nimport lib.c\n",
+                ),
+            ],
+        );
         let found = said["result"]["violations"].as_array().unwrap();
         let places: Vec<(String, u64)> = found
             .iter()
@@ -4537,27 +4545,21 @@ mod tests {
     /// whatever finds the file.
     #[test]
     fn a_waiver_in_one_file_waives_nothing_in_another() {
-        let dir =
-            std::env::temp_dir().join(format!("eess-py-waivers-files-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(dir.join("app")).unwrap();
-        std::fs::create_dir_all(dir.join("lib")).unwrap();
-        for (file, text) in [
-            ("lib/c.py", "X = 1\n"),
-            (
-                "app/a.py",
-                "# eess-exclude app/no-lib: a's own import\nimport lib.c\n",
-            ),
-            ("app/b.py", "X = 1\nimport lib.c\n"),
-            (
-                "app/c.py",
-                "# eess-exclude app/no-lib: c's own import\nimport lib.c\n",
-            ),
-        ] {
-            std::fs::write(dir.join(file), text).unwrap();
-        }
-        let said = no_lib_violations(&dir.to_string_lossy());
-        let _ = std::fs::remove_dir_all(&dir);
+        let (dir, said) = no_lib_over(
+            "files",
+            &[
+                ("lib/c.py", "X = 1\n"),
+                (
+                    "app/a.py",
+                    "# eess-exclude app/no-lib: a's own import\nimport lib.c\n",
+                ),
+                ("app/b.py", "X = 1\nimport lib.c\n"),
+                (
+                    "app/c.py",
+                    "# eess-exclude app/no-lib: c's own import\nimport lib.c\n",
+                ),
+            ],
+        );
         let left: Vec<(String, u64)> = said["result"]["violations"]
             .as_array()
             .unwrap()
@@ -4581,6 +4583,12 @@ mod tests {
             suppressions
                 .iter()
                 .all(|s| s["ruleId"] == "app/no-lib" && s["line"] == 2),
+            "{said}"
+        );
+        // And with the waiver that did it, by its id and its line, for the run to know it is in use (ADR-028 clause 7).
+        assert_eq!(
+            suppressions[0]["waivers"],
+            json!([["app/no-lib", 1]]),
             "{said}"
         );
     }

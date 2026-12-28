@@ -437,7 +437,7 @@ pub fn apply_filters_with(
         return Filtered::ended();
     }
     // A waiver with no reason that waived nothing is said once, as the waiver that waives nothing
-    // (ADR-028 clause 5, bug 0837): "it is silently suppressing a real finding" is false of it.
+    // (ADR-028 clause 4, bug 0837): "it is silently suppressing a real finding" is false of it.
     let said = (
         with_reason_or_spent(read.undocumented, &stale),
         read.refusals,
@@ -535,7 +535,7 @@ fn named_files(ctx: &RuleContext, source: &mut dyn WaiverSource) -> Option<Vec<S
 /// (ADR-028 clauses 1 and 2). A file is looked up as a finding's is (ADR-024: a claimed path is
 /// never read from the disk); where that lookup refuses, or the file cannot be read, nothing is
 /// added and nothing is said (clause 2: not ADR-024's error, which is for a violating file). A
-/// waiver with no reason is the same finding here, and no error (clause 5).
+/// waiver with no reason is the same finding here, and no other (clause 4).
 fn stale_elsewhere(
     session: &Session,
     ctx: &RuleContext,
@@ -1271,7 +1271,7 @@ pub(crate) fn waived(
 
 /// Each of the rule's waivers that waived nothing: the finding of that (ADR-028 clause 1), or, where
 /// it covers a finding no waiver may suppress (`reached`, bug 0817), the notice that it was refused
-/// (clause 6). `None`: writing the file of one threw, which ends the terminal ([`Session::raise`]).
+/// (clause 5). `None`: writing the file of one threw, which ends the terminal ([`Session::raise`]).
 /// A waiver in a `file` the host holds names it as its finding's `file` (finding 5887).
 pub(crate) fn stale_said(
     session: &mut Session,
@@ -1299,20 +1299,25 @@ pub(crate) fn stale_said(
         }
         let mut v = stale_waiver_violation(c, &file, stamped_error, &session.words);
         if let Some(at) = held_file_place(&c.file) {
-            v.file = String::new();
-            v.written = Some(Arc::new(Written {
-                members: vec![(
-                    "file",
-                    WrittenMember {
-                        held: Some(at),
-                        ..WrittenMember::default()
-                    },
-                )],
-            }));
+            hold_file(&mut v, at);
         }
         made.push(v);
     }
     Some(made)
+}
+
+/// The finding `v` is in the `file` the host holds at `at`, which is written where a report reads it.
+fn hold_file(v: &mut Violation, at: u64) {
+    v.file = String::new();
+    v.written = Some(Arc::new(Written {
+        members: vec![(
+            "file",
+            WrittenMember {
+                held: Some(at),
+                ..WrittenMember::default()
+            },
+        )],
+    }));
 }
 
 /// A rule with no id found waivers: none can apply to it, which is said once per file.
@@ -1409,16 +1414,7 @@ pub(crate) fn undocumented_findings(
             words,
         );
         if let Some(at) = held {
-            v.file = String::new();
-            v.written = Some(Arc::new(Written {
-                members: vec![(
-                    "file",
-                    WrittenMember {
-                        held: Some(at),
-                        ..WrittenMember::default()
-                    },
-                )],
-            }));
+            hold_file(&mut v, at);
         }
         out.push(v);
     }
@@ -1547,7 +1543,7 @@ pub fn stale_waiver_of(v: &Violation) -> Option<(&str, &str, u32)> {
 }
 
 /// The findings of a run without those that say a waiver waived nothing where a rule of the run spent that waiver
-/// (ADR-028: a waiver a rule of its id uses is in use), and each such finding once for a comment: decided where the
+/// (ADR-028 clause 7: a waiver a rule of its id uses is in use), and each such finding once for a comment: decided where the
 /// whole run is seen, for the first of two rules that share an id is judged before the second has waived anything.
 pub fn without_waivers_in_use(session: &Session, found: Vec<Violation>) -> Vec<Violation> {
     let mut said: HashSet<(String, String, u32)> = HashSet::new();
@@ -2475,7 +2471,7 @@ mod tests {
         assert_eq!(session.stderr, "");
     }
 
-    /// Clause 5: a waiver with no reason that waives nothing is one finding, the waiver that waives nothing, in a clean
+    /// Clause 4: a waiver with no reason that waives nothing is one finding, the waiver that waives nothing, in a clean
     /// file and beside a finding alike (bug 0837: "it is silently suppressing a real finding" was false of it). One with
     /// no reason that does waive a finding is the error it was.
     #[test]
@@ -2516,7 +2512,7 @@ mod tests {
         }
     }
 
-    /// Clause 6: a waiver over a finding no waiver may suppress stays refused, a notice, and is no finding.
+    /// Clause 5: a waiver over a finding no waiver may suppress stays refused, a notice, and is no finding.
     #[test]
     fn a_refused_waiver_is_not_a_waiver_that_waives_nothing() {
         let texts = [("a.ts", "// eess-exclude r: why\nx\n")];
