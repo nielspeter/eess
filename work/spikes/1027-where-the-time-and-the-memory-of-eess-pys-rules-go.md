@@ -8,7 +8,7 @@ about it; and which are worth building before the first release.
 
 **Answer: two of the five are real and felt, and both are already Draft bugs; three are not worth building now.** (The
 row's five clauses are six rows below: "the graph of cycles, and the names asked for" is two.) A text is still parsed
-again for the names asked of it ([bug 0896](../bugs/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)): 5,114 parses beyond the 2,922 of the facts on Django, about 3.2 s of the 6 s that
+again for the names asked of it ([bug 0896](../bugs/fixed/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)): 5,114 parses beyond the 2,922 of the facts on Django, about 3.2 s of the 6 s that
 the first rule to ask about imports judges for. What each import names is worked out again by every rule ([bug 0897](../bugs/0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md)): 0.7 s
 of each later import rule there and 0.95 s of each later cycle rule. The graph of cycles is built again for each
 condition, but two thirds of that is the second bug. A cycle's causes cost nothing measurable, sharing between runs was
@@ -32,7 +32,7 @@ saving named below is the share a thing has today, an upper bound on what its cu
    in `Modules` (its `OnceLock`s: who bears a name, the calls that import by name, the anchors), and did the first for
    whether a module may give itself names ([spike 0895](./0895-where-the-time-of-an-eess-py-import-rule-goes.md)). What it
    does not yet keep is exactly eess-ts's edges: what each import names ([bug 0897](../bugs/0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md)), and what a module binds on its ways
-   ([bug 0896](../bugs/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)). Neither needs a new mechanism: one is an answer in the run's memo, the other a fact of the text.
+   ([bug 0896](../bugs/fixed/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)). Neither needs a new mechanism: one is an answer in the run's memo, the other a fact of the text.
 
 ## Method
 
@@ -137,7 +137,7 @@ its record.
 | the names asked for built once        | no: the nodes are kept for the project (0.05 s when asked again), and a rule's own names cost nothing                                                                                   | none                                                                                                                                                                  | none                                                                                                                                                                                                                 |                                                                                                |
 | lookups shared across runs            | not measured again: [spike 0800](./0800-how-eess-py-judges-a-workspaces-runs-without-repeating-work.md) measured it, kept each run's resolver and modules, and declined sharing answers | 0800: the trial's 13 rules went from 0.72 to 0.82 s to 0.38 to 0.45 s by what was built                                                                               | none                                                                                                                                                                                                                 |                                                                                                |
 | a cycle's way shortened               | it is unbounded: a ring of 3,000 modules writes 9,003,000 steps, a 148 MB answer, 760 MB at peak, 1.8 s                                                                                 | none on a real project: Django's 1,823 ways hold 10,306 steps, under six each                                                                                         | a cap in `Cycles::cycle` and in the reference evaluator, said in the message                                                                                                                                         | the `cycles` set where a recorded way is longer than the cap; the evaluator's words            |
-| the project parsed once for each rule | the facts: once for a handle (2,922 parses for eight rules). **But each text is parsed again for names: 8,036 parses of 2,922 files** on Django, 1,135 of 463 on pydantic               | **about 3.2 s of 8.0 on Django's first import rule, 0.5 of 1.4 on pydantic's**                                                                                        | [bug 0896](../bugs/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md): what a module binds on its ways kept with its facts (`bindings.rs`, `facts.rs`)                                                   | every set that asks about imports or names: `imports`, `identity`, `breaks`, `cycles`, `names` |
+| the project parsed once for each rule | the facts: once for a handle (2,922 parses for eight rules). **But each text is parsed again for names: 8,036 parses of 2,922 files** on Django, 1,135 of 463 on pydantic               | **about 3.2 s of 8.0 on Django's first import rule, 0.5 of 1.4 on pydantic's**                                                                                        | [bug 0896](../bugs/fixed/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md): what a module binds on its ways kept with its facts (`bindings.rs`, `facts.rs`)                                             | every set that asks about imports or names: `imports`, `identity`, `breaks`, `cycles`, `names` |
 
 **The chain of 2,000 computed imports.** The figure of 790 MB is the plan's alone: task 121's row holds it (it came
 from task 107's, and before that from a review of the cycle condition), with the measure "a chain of 2,000 computed imports
@@ -162,7 +162,7 @@ gathering runs 1,715 and 4,956 times in 0.03 s.
 Before the first release, in this order. Each is my estimate of about a day, not a measured rate: each changes what
 every rule about imports reads, and its proof is the recorded sets byte for byte. The third is about an hour.
 
-1. **[Bug 0896](../bugs/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md): a text is parsed once.** Of the
+1. **[Bug 0896](../bugs/fixed/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md): a text is parsed once.** Of the
    6 s that Django's first rule about imports judges for, at most 3.2 s is parsing again; of pydantic's 0.9 s, at most
    0.5. That is a ceiling and not an estimate: the 3.2 s is every parse beyond the facts' own, whoever asked; the bug's
    cure covers what a module binds on its ways, and not plainly the parse of a class's text that its root cause also
@@ -200,7 +200,7 @@ Not before the release:
   is timed: there the whole process's user time, its start, its answer and its exit with it, pinned to four cores, at
   008c5eeb; here the rule's own CPU between its request and its answer, at cf772243. What is left of the difference after
   that was not looked for.
-- **[Bug 0896](../bugs/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)** says 2.2 of 9.4 s (23%) and 4,563 parses, at ed6d5915, by a sampler's share of one import rule. Here: 3.2 of
+- **[Bug 0896](../bugs/fixed/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)** says 2.2 of 9.4 s (23%) and 4,563 parses, at ed6d5915, by a sampler's share of one import rule. Here: 3.2 of
   8.0 s with the read, 5,114 parses, at cf772243, by a timer on every parse whoever asked. The head moved, the count here
   is of more askers, and a timer is not a sampler.
 - **[Bug 0897](../bugs/0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md)** says 1.4 to 1.5 s for a later import rule on Django, 1.1 s of it what the imports name. Here: 0.89 to 1.06 s,

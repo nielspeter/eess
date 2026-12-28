@@ -134,7 +134,7 @@ rules but the facts themselves.
 
 ## Recommended, not built
 
-1. **[Bug 0896](../bugs/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md): what a module binds on its ways, kept with
+1. **[Bug 0896](../bugs/fixed/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md): what a module binds on its ways, kept with
    its facts.** `binds_on_every_way` and `always_binds` parse the whole text for each name. 11 to 23% of a first rule now, about
    2.2 s on Django. **Kept:** the module's own statements as that analysis reads them (what each binds and takes away, its
    branches, its line), without expressions, with the text's facts. **Key:** the file's path and Python's version, in the read.

@@ -19,7 +19,7 @@ and the memory of eess-py's rules go, on pydantic, on Django and on the largest 
 Two things are done more than once and felt, and one thing is held that nothing uses:
 
 1. A text is parsed again for each name asked of it
-   ([bug 0896](../bugs/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)): 5,114 parses
+   ([bug 0896](../bugs/fixed/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)): 5,114 parses
    beyond the facts' 2,922 on Django, at most 3.2 s of the 6.0 s that the first rule about imports judges for.
 2. What each import names is worked out again by every later rule
    ([bug 0897](../bugs/0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md)): 0.7 s
@@ -44,7 +44,7 @@ This is performance work, so each piece is a measurement before it is a change:
   matrix's `--check` and the random step answer exactly as before. An answer that moves ends the attempt
   for that piece: what is proven is kept, the rest is recorded in the bug.
 
-## Piece 1 — a text is parsed once ([bug 0896](../bugs/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md))
+## Piece 1 — a text is parsed once ([bug 0896](../bugs/fixed/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md))
 
 `bindings::binds_on_every_way` and `bindings::always_binds` each parse the whole text for one name. The
 module's own statements, as that analysis reads them, are kept with the text's facts instead.
@@ -80,7 +80,7 @@ bytes of how each reference and call resolved and records that as a Draft bug.
 ## Out of scope
 
 - The parse of a class's module for a name of its objects (`classes::stored`), which
-  [bug 0896](../bugs/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)'s root cause names and
+  [bug 0896](../bugs/fixed/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)'s root cause names and
   its design does not cover: measured in piece 1, and recorded.
 - The graph of cycles kept between conditions: decided on the figure piece 2 measures
   ([spike 1027](../spikes/1027-where-the-time-and-the-memory-of-eess-pys-rules-go.md)).
@@ -92,8 +92,10 @@ bytes of how each reference and call resolved and records that as a Draft bug.
 
 ## Progress
 
-- [ ] Piece 1: [bug 0896](../bugs/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md), measured
-      before and after.
+- [x] Piece 1: [bug 0896](../bugs/fixed/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md), fixed
+      2026-12-28. On Django the first rule that asks about imports parses 3,260 texts where it parsed 8,036, and
+      takes 2.0 to 2.4 s as the cycle rule where it took 5.8 to 6.0 s; every answer the same; the peak 4 MB more
+      of 1,013 MB, and 20 MB more of 5,591 MB on the largest project, which gains nothing. The figures are the bug's.
 - [ ] Piece 2: [bug 0897](../bugs/0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md),
       measured before and after, with the second cycle rule.
 - [ ] Piece 3: the facts' vectors, measured before it is claimed.
