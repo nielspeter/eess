@@ -9,8 +9,11 @@ from __future__ import annotations
 from typing import Any, Literal, Self, overload
 
 from eess import Rule as _KernelRule
+from eess import and_ as and_
 from eess import define_condition as define_condition
 from eess import define_predicate as define_predicate
+from eess import not_ as not_
+from eess import or_ as or_
 from eess import pattern as pattern
 from eess import silent as silent
 
@@ -57,6 +60,7 @@ __all__ = [
     "VariablesConditions",
     "VariablesFilters",
     "VariablesRule",
+    "and_",
     "calls",
     "comments",
     "define_condition",
@@ -67,6 +71,8 @@ __all__ = [
     "functions",
     "modules",
     "modules_named",
+    "not_",
+    "or_",
     "pattern",
     "project",
     "references",

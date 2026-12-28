@@ -196,6 +196,10 @@ Ask eess-py's own steps what a name means: `.have_decorator("functools.cache")` 
 - Your function is asked last, of what eess-py's own filters keep, those written after it too, and once of each.
 - Where it cannot judge, it says so: `raise CannotJudge("the default is computed")`. The rule then fails there with those
   words, and nothing waives it.
+- Predicates of yours are combined by `and_()`, `or_()` and `not_()`: `.satisfy(and_(public, not_(deprecated)))`. Each is asked in
+  the order written, once, and none after the one that decided. A "no" decides `and_()` and a "yes" decides `or_()`, whatever
+  another could not judge; where none decides, what could not be judged fails the rule there, and so it does under `not_()`
+  ([the guide's example](https://github.com/NielsPeter/eess/blob/main/docs/python.md#predicates-of-your-own-combined)).
 - Anything else it raises refuses the rule with an `ArchConfigError` that names the function and what it was given, `sys.exit()` and
   pytest's `skip()` too. So does an answer that is neither `True` nor `False`. No rule passes because its function did not finish.
 - Your function may judge another rule, by its `.violations()`. That rule is none of the file's, so `eess check` neither counts nor
