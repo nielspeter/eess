@@ -45,6 +45,10 @@ const violation = (file: string, line: number): ArchViolation => ({
   message: 'a real finding',
 })
 
+/** The lines of the waivers that waive nothing among `kept`: since ADR-028 a finding, no notice. */
+const waivesNothing = (kept: readonly ArchViolation[]): number[] =>
+  kept.filter((v) => v.message.startsWith('This waiver waives nothing')).map((v) => v.line)
+
 /** Run `applyFilters` and return every line it wrote to stderr. */
 const stderrFrom = (violations: ArchViolation[], ctx: Parameters<typeof applyFilters>[1]) => {
   resetStderrGuardForTests()
@@ -78,11 +82,13 @@ describe('a directive that cannot apply is reported (bug 0255)', () => {
 
     // The violation still fires — the directive did not apply. That is the
     // premise, asserted so this test cannot pass by the sanction working.
-    expect(kept).toHaveLength(1)
-    expect(stderr).toMatch(/demo\/rule/)
-    expect(stderr).toMatch(/placement\.md/)
-    // Names the line the directive is ON, which is what the author must move.
-    expect(stderr).toMatch(/:1\b/)
+    // Beside it, the directive's own finding (ADR-028), at the line the directive
+    // is ON, which is what the author must move or remove: an error nothing removes.
+    expect(kept.map((v) => v.line)).toEqual([3, 1])
+    expect(waivesNothing(kept)).toEqual([1])
+    expect(kept[1]).toMatchObject({ ruleId: 'demo/rule', file, bypassFilters: true })
+    expect(kept[1]?.suggestion).toMatch(/^Remove the comment/)
+    expect(stderr).toEqual('')
   })
 
   it('reports a directive that can never match because the rule declares no id', () => {
@@ -110,23 +116,17 @@ describe('a directive that cannot apply is reported (bug 0255)', () => {
     ])
     const { kept, stderr } = stderrFrom([violation(file, 2)], { metadata: { id: 'demo/rule' } })
 
-    expect(kept).toHaveLength(0) // suppressed, as intended
-
-    // Asserted against the string the implementation ACTUALLY emits. The first
-    // version of this line listed three phrases — "never applied", "declares no
-    // id", "matched zero" — of which the working-directive report emits none, so
-    // it could not fail for the mutation it exists to catch. Review proved it:
-    // deleting the `spent` tracking made every working directive report
-    // "suppressed nothing" and all six tests stayed green. Same vacuous-regex
-    // class as the backtick assertion bug 0254 had to fix one commit earlier.
-    expect(stderr).not.toMatch(/suppressed nothing/)
+    // Suppressed, as intended, and the directive no finding of its own: without the
+    // `spent` tracking every working directive would be one, and this list not empty.
+    expect(kept).toHaveLength(0)
+    expect(stderr).toEqual('')
   })
 
   it('a working directive is not reported — the spent-tracking regression, pinned', () => {
     // The mutation the CONTROL above missed, made its own test so the property
     // has a witness that names it. Two directives, both of which DO suppress:
-    // without `spent` tracking each would be reported as having suppressed
-    // nothing, because the loop cannot tell which comment did the work.
+    // without `spent` tracking each would be a finding that it waives nothing,
+    // because the loop cannot tell which comment did the work.
     const file = write('two-working.md', [
       '<!-- eess-exclude demo/rule: first -->',
       'first violation here',
@@ -137,8 +137,8 @@ describe('a directive that cannot apply is reported (bug 0255)', () => {
       metadata: { id: 'demo/rule' },
     })
 
-    expect(kept).toHaveLength(0) // both suppressed
-    expect(stderr).not.toMatch(/suppressed nothing/)
+    expect(kept).toHaveLength(0) // both suppressed, neither directive a finding
+    expect(stderr).toEqual('')
   })
 
   it('one working and one inert directive: only the inert one is named', () => {
@@ -154,9 +154,9 @@ describe('a directive that cannot apply is reported (bug 0255)', () => {
     ])
     const { kept, stderr } = stderrFrom([violation(file, 2)], { metadata: { id: 'demo/rule' } })
 
-    expect(kept).toHaveLength(0)
-    const reported = [...stderr.matchAll(/mixed\.md:(\d+) suppressed nothing/g)].map((m) => m[1])
-    expect(reported).toEqual(['3'])
+    expect(kept).toHaveLength(1)
+    expect(waivesNothing(kept)).toEqual([3])
+    expect(stderr).toEqual('')
   })
 
   it('the no-id report never prescribes an id that may belong to another rule', () => {
@@ -349,12 +349,11 @@ describe('a directive that cannot apply is reported (bug 0255)', () => {
   })
 
   it('CONTROL — a clean file is never parsed, so a defensive region cannot be reported', () => {
-    // The requirement bug 0255 wrote for itself: the report must not fire on an
-    // `eess-exclude-start`/`-end` region that legitimately covers a
-    // violation-free span. It holds by construction rather than by a special
-    // case — comments are only read for files that already produced a violation,
-    // so a clean file's directives are never seen at all. Asserted because
-    // "by construction" is exactly the kind of claim that stops being true.
+    // `applyFilters` is handed findings and no project, so it reads the files its
+    // findings name and no other: a clean file's directives are never seen here
+    // (bug 1105). A rule that has a project reads them all, and this region is then
+    // a finding (ADR-028, which reverses what bug 0255 asked for): eess-ts's test is
+    // `integration/a-waiver-that-waives-nothing.test.ts`.
     const file = write('clean-region.md', [
       '<!-- eess-exclude-start demo/rule: defensive, nothing here today -->',
       'just prose',
@@ -370,8 +369,7 @@ describe('a directive that cannot apply is reported (bug 0255)', () => {
   it('a region that suppresses nothing IN A FILE THAT DID FAIL is reported — the boundary, pinned', () => {
     // The other side of that boundary, stated rather than left to be discovered.
     // Here the file DOES have a violation, so it is parsed, and the region
-    // covers none of it. That is a stale sanction by the same reasoning as a
-    // stale `.excluding()` pattern, and it is reported for the same reason.
+    // covers none of it: the region is a finding, at the line it starts on (ADR-028).
     const file = write('stale-region.md', [
       '<!-- eess-exclude-start demo/rule: covers nothing any more -->',
       'just prose',
@@ -380,9 +378,10 @@ describe('a directive that cannot apply is reported (bug 0255)', () => {
     ])
     const { kept, stderr } = stderrFrom([violation(file, 4)], { metadata: { id: 'demo/rule' } })
 
-    expect(kept).toHaveLength(1)
-    expect(stderr).toMatch(/stale-region\.md/)
-    expect(stderr).toMatch(/stale/)
+    expect(kept.map((v) => v.line)).toEqual([4, 1])
+    expect(waivesNothing(kept)).toEqual([1])
+    expect(kept[1]?.message).toContain('has no finding between it and its end')
+    expect(stderr).toEqual('')
   })
 
   it("CONTROL — a directive for a DIFFERENT rule is not reported as this rule's problem", () => {
@@ -393,15 +392,11 @@ describe('a directive that cannot apply is reported (bug 0255)', () => {
       '<!-- eess-exclude other/rule: for a different rule entirely -->',
       'the violation is here',
     ])
-    const { stderr } = stderrFrom([violation(file, 2)], { metadata: { id: 'demo/rule' } })
+    const { kept, stderr } = stderrFrom([violation(file, 2)], { metadata: { id: 'demo/rule' } })
 
-    // Asserted on the FILE AND LINE, not on the other rule's id. The report
-    // names the RUNNING rule ("Exclusion comment for 'demo/rule' at …"), so
-    // `other/rule` never appears in it even when the scoping is removed — a
-    // regex looking for that string cannot fail. Found by sabotage: dropping the
-    // `c.ruleId !== ruleId` filter left this test green. That is the third
-    // vacuous-regex assertion in three commits, and the pattern is always the
-    // same — asserting on a string the implementation does not emit.
-    expect(stderr).not.toMatch(/other-rule\.md:1 suppressed nothing/)
+    // The violation on line 2 and nothing of line 1: dropping the filter by id
+    // would add the directive's finding under this rule's name.
+    expect(kept.map((v) => v.line)).toEqual([2])
+    expect(stderr).toEqual('')
   })
 })

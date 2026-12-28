@@ -4134,13 +4134,14 @@ function gateCorpusInertExclusion() {
     }),
   )
   const said = `${terminal.stdout}${terminal.stderr}`
-  // The FILE, not just the rule id: `check-corpus.mjs` prints
-  // `corpus/pointers-resolve` in its own violation output regardless, so that
-  // half of the old assertion was true whether or not the diagnostic fired
-  // (review's finding). The probe's path appears only in the diagnostic.
+  // Since ADR-028 the directive is a finding of its rule and no notice: its own sentence, at the
+  // probe's file, in the terminal's output and among the JSON's findings. The pointer's finding
+  // names the same file and rule, so neither of those alone says the directive was reported.
+  const inert = (v) =>
+    v.message.startsWith('This waiver waives nothing: ') &&
+    v.file.endsWith('work/__nonvacuity_probe_inert_excl__/table.md')
   const warned =
-    said.includes('suppressed nothing') &&
-    said.includes('work/__nonvacuity_probe_inert_excl__/table.md')
+    said.includes('This waiver waives nothing: ') && violationsOf(json).filter(inert).length === 1
   const stillFires = firedOn(
     json,
     'corpus/pointers-resolve',
@@ -4148,7 +4149,7 @@ function gateCorpusInertExclusion() {
   )
   return {
     ok: terminal.code === 1 && warned && stillFires,
-    detail: `inert in-cell directive → exit ${terminal.code}, diagnostic printed: ${warned}, violation still fires: ${stillFires}`,
+    detail: `inert in-cell directive → exit ${terminal.code}, directive reported: ${warned}, violation still fires: ${stillFires}`,
   }
 }
 

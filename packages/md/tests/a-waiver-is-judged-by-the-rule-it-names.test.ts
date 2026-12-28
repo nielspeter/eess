@@ -62,11 +62,11 @@ describe('a waiver over a finding no waiver may suppress is refused, not stale (
         .rule({ id: 'demo/closed' })
         .check()
     })
-    // The cause still fails the rule (ADR-021): no waiver suppresses it.
+    // The cause still fails the rule (ADR-021): no waiver suppresses it. And it is the only
+    // finding: the waiver is refused, not one that waives nothing (ADR-028 clause 5).
     expect(found.map((v) => `${String(v.line)} ${v.message}`)).toEqual([
       "4 Status is given twice (line 4 'done', line 5 'open'); keep one",
     ])
-    expect(stderr).not.toMatch(/suppressed nothing/)
     expect(stderr).toContain(
       `Exclusion comment for 'demo/closed' at ${path.join(cwd, 'bugs/conflict.md')}:3 covers a finding no waiver can suppress`,
     )

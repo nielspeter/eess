@@ -453,6 +453,45 @@ def test_eess_baseline_writes_no_entry_for_it_and_a_baseline_does_not_hold_it_ba
     assert ran.returncode == 0, ran.stdout + ran.stderr
 
 
+# Two rules that hold one decision under one id, over folders apart: the waiver in `tools/` is the second one's.
+SHARED = f'''
+    from eess_py import modules, project, stdlib
+    RULES = [modules(project()).that().reside_in(folder).should().not_import(stdlib()).rule(id="{ID}") for folder in ("app/**", "tools/**")]
+'''
+
+
+def test_a_waiver_that_a_rule_of_its_id_uses_is_in_use_wherever_the_whole_run_is_seen(app: pathlib.Path) -> None:
+    """`eess check` and `eess baseline` end over every rule of the run: a waiver that one of them spent waives something,
+    whatever another of its id finds under it. One that neither spent is one error, though both say it."""
+    (app / "arch_rules.py").write_text(textwrap.dedent(SHARED), encoding="utf-8")
+    module(app, "X = 1\n")
+    (app / "tools").mkdir()
+    (app / "tools" / "b.py").write_text(f"# eess-exclude {ID}: the tools may\nimport os\n", encoding="utf-8")
+    ran = eess(app, "check", "--format", "terminal", "arch_rules.py")
+    out = ran.stdout + ran.stderr
+    assert ran.returncode == 0 and STALE not in out and "2 rules across 1 file · 0 failing" in out, out
+    ran = eess(app, "baseline", "arch_rules.py", "--output", "known.json")
+    assert ran.returncode == 0 and "could NOT be baselined" not in ran.stdout, ran.stdout + ran.stderr
+    left_over(app)
+    ran = eess(app, "check", "--format", "json", "arch_rules.py")
+    report = json.loads(ran.stdout)
+    assert ran.returncode == 1 and [(os.path.basename(v["file"]), v["line"]) for v in report["violations"]] == [("a.py", 1)], report
+    ran = eess(app, "baseline", "arch_rules.py", "--output", "known.json")
+    assert ran.returncode == 1 and "1 finding(s) could NOT be baselined" in ran.stdout, ran.stdout + ran.stderr
+
+
+def test_a_rule_checked_alone_is_taken_as_the_only_one_of_its_id_and_says_what_to_do_where_it_is_not(app: pathlib.Path) -> None:
+    """`.check()` sees one rule: the other rule's waiver waives nothing of this one, which is an error with a way out."""
+    module(app, "X = 1\n")
+    (app / "tools").mkdir()
+    (app / "tools" / "b.py").write_text(f"# eess-exclude {ID}: the tools may\nimport os\n", encoding="utf-8")
+    with pytest.raises(ArchRuleError) as failed:
+        no_stdlib().check()
+    [found] = failed.value.violations
+    assert found.suggestion is not None
+    assert f"If another rule shares the id '{ID}' and this waiver is its, check the two together (one rule file under `eess check`) or give each an id of its own." in found.suggestion, found.suggestion
+
+
 def test_pytest_fails_the_rules_test_and_names_the_comment(app: pathlib.Path) -> None:
     """The door an adopter of eess-py is told to use (`rules_test()`): the test of the rule fails, and what pytest
     prints at its default options names the comment's file and line and says what to do."""

@@ -15,9 +15,9 @@ import { project, functions, call, type ArchFunction, type Condition } from '../
  * excused B's real finding: the build went green. A reasonless waiver is a finding of the rule it
  * names, and of no other.
  *
- * Bug 0817: a waiver over a finding no waiver may suppress (here one a condition marks so) was said to have
- * "suppressed nothing. It may be stale", which sends the author to delete a waiver that does reach
- * the finding. It is said to be refused, and why, instead.
+ * Bug 0817: a waiver over a finding no waiver may suppress (here one a condition marks so) was said to
+ * be stale, which sends the author to delete a waiver that does reach the finding. It is said to be
+ * refused, and why, instead; and it is not the finding of a waiver that waives nothing (ADR-028).
  */
 
 const created: string[] = []
@@ -143,23 +143,23 @@ describe('a waiver over a finding no waiver may suppress is refused, not stale (
         .rule({ id: RULE })
         .check()
     })
-    // The finding still fails the rule: no waiver suppresses it.
+    // The finding still fails the rule, for no waiver suppresses it; and it is the only one: the
+    // waiver is refused, not one that waives nothing.
     expect(found.map((v) => `${String(v.line)} ${v.message}`)).toEqual([
       '2 the owner of f could not be read, so this rule cannot judge it',
     ])
-    expect(stderr).not.toMatch(/suppressed nothing/)
     expect(stderr).toContain(
       `Exclusion comment for '${RULE}' at ${file}:1 covers a finding no waiver can suppress`,
     )
   })
 
   it('CONTROL: a waiver that reaches no finding at all is still called stale', () => {
-    const { tsconfig, file } = build(`// eess-exclude ${RULE}: nothing here\n`)
+    const { tsconfig } = build(`// eess-exclude ${RULE}: nothing here\n`)
     const { found, stderr } = checked(() => {
       bans(tsconfig, 'forbiddenFn', RULE).check()
     })
-    expect(found.map((v) => v.line)).toEqual([3])
-    expect(stderr).toContain(`Exclusion comment for '${RULE}' at ${file}:1 suppressed nothing`)
+    expect(found.map((v) => v.line)).toEqual([3, 1])
+    expect(found[1]?.message).toMatch(new RegExp(`^This waiver waives nothing: '${RULE}'`))
     expect(stderr).not.toMatch(/no waiver can suppress/)
   })
 })

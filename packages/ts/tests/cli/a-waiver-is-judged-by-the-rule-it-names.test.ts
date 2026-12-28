@@ -89,6 +89,42 @@ describe('eess-ts check: a reasonless waiver is a finding of the rule it names (
   })
 })
 
+describe('eess-ts check: a reasonless waiver that waives nothing is said to waive nothing (bug 0837)', () => {
+  it('is one finding, to remove the comment, and is not said to suppress a real finding', () => {
+    // The waiver is above a clean line, in a file where its rule has a finding further down.
+    const dir = app(
+      `// eess-exclude ${RULE}\nexport const clean = 1`,
+      `export default [${bans('forbiddenFn', RULE)}]\n`,
+    )
+    const r = check(dir)
+    expect(r.status).toBe(1)
+    expect(r.out).not.toMatch(/states no reason|silently suppressing/)
+    expect(r.out.match(/This waiver waives nothing: /g)).toHaveLength(1)
+    expect(r.out).toContain('src/a.ts:1')
+    expect(r.out).toContain('Fix: Remove the comment')
+    expect(r.out).toContain('Architecture Violation [2 of 2]')
+  })
+})
+
+describe('eess-ts check and baseline: two rules of one id (ADR-028)', () => {
+  it('a waiver that one of them uses is in use for the run', () => {
+    // The first rule finds nothing: alone, it would say of the second's waiver that it waives nothing.
+    const dir = app(
+      `// eess-exclude ${RULE}: the one call the app may make`,
+      `export default [${bans('neverCalled', RULE)}, ${bans('forbiddenFn', RULE)}]\n`,
+    )
+    const r = check(dir)
+    expect(r.out).not.toMatch(/waives nothing/)
+    expect(r.status).toBe(0)
+    const b = spawnSync(process.execPath, [BIN, 'baseline', 'arch.rules.ts'], {
+      cwd: dir,
+      encoding: 'utf8',
+    })
+    expect(`${b.stdout}${b.stderr}`).not.toMatch(/could NOT be baselined/)
+    expect(b.status).toBe(0)
+  })
+})
+
 describe('eess-ts check: a waiver over an unsuppressable finding is refused, not stale (bug 0817)', () => {
   it('says the waiver is refused and why, and not that it may be stale', () => {
     const dir = app(
@@ -108,7 +144,7 @@ describe('eess-ts check: a waiver over an unsuppressable finding is refused, not
     const r = check(dir)
     expect(r.status).toBe(1)
     expect(r.out).toContain('the owner of f could not be read')
-    expect(r.out).not.toMatch(/suppressed nothing/)
+    expect(r.out).not.toMatch(/waives nothing/)
     expect(r.out).toContain(
       `Exclusion comment for '${RULE}' at ${path.join(dir, 'src/a.ts')}:1 covers a finding no waiver can suppress`,
     )
