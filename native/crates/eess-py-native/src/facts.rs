@@ -572,7 +572,7 @@ impl Facts {
         self.aliases.shrink_to_fit();
         self.held.shrink_to_fit();
         self.imported.shrink_to_fit();
-        self.values.shrink_to_fit();
+        // `values` is collected whole, so it holds nothing spare.
         self.comments.shrink_to_fit();
         self
     }
@@ -1877,26 +1877,59 @@ mod tests {
     }
 
     /// The facts of a text hold no more than their records: a list that grew by doubling as the text was read gives back
-    /// what it was given beyond them, for the facts are held as long as their read is (plan 1070).
+    /// what it was given beyond them, for the facts are held as long as their read is (plan 1070). Each of the fourteen
+    /// lists holds records here, so one that is not shrunk is told.
     #[test]
     fn the_lists_of_a_texts_facts_hold_no_more_than_their_records() {
-        let source: String = (0..37)
-            .map(|at| format!("import m{at}\nx{at}: int = f{at}(m{at}.a)  # type: ignore\n"))
-            .collect();
+        let lines = |at: usize| {
+            format!(
+                "import m{at}\nx{at}: int = f{at}(m{at}.a)  # type: ignore\ndef d{at}(): pass\ntype T{at} = int\n\
+                 try:\n    pass\nexcept E{at}:\n    pass\n__all__ += ['x{at}']\n__lazy_modules__ += ['m{at}']\n\
+                 g{at} = m{at}.a\nimport importlib\nk{at} = importlib.import_module('m{at}')\nv{at} = 1 + {at}\n"
+            )
+        };
+        let source: String = (0..37).map(lines).collect();
         let facts = read(&source);
-        let spare = [
-            facts.imports.capacity() - facts.imports.len(),
-            facts.variables.capacity() - facts.variables.len(),
-            facts.calls.capacity() - facts.calls.len(),
-            facts.references.capacity() - facts.references.len(),
-            facts.comments.capacity() - facts.comments.len(),
-            facts.imported.capacity() - facts.imported.len(),
+        let spare = |name: &str, held: usize, given: usize| {
+            assert!(held >= 37, "{name} holds {held} records");
+            (name.to_owned(), given - held)
+        };
+        let lists = [
+            spare("imports", facts.imports.len(), facts.imports.capacity()),
+            spare("defs", facts.defs.len(), facts.defs.capacity()),
+            spare(
+                "type_aliases",
+                facts.type_aliases.len(),
+                facts.type_aliases.capacity(),
+            ),
+            spare(
+                "variables",
+                facts.variables.len(),
+                facts.variables.capacity(),
+            ),
+            spare("calls", facts.calls.len(), facts.calls.capacity()),
+            spare(
+                "references",
+                facts.references.len(),
+                facts.references.capacity(),
+            ),
+            spare("handlers", facts.handlers.len(), facts.handlers.capacity()),
+            spare("all", facts.all.len(), facts.all.capacity()),
+            spare(
+                "lazy_modules",
+                facts.lazy_modules.len(),
+                facts.lazy_modules.capacity(),
+            ),
+            spare("aliases", facts.aliases.len(), facts.aliases.capacity()),
+            spare("held", facts.held.len(), facts.held.capacity()),
+            spare("imported", facts.imported.len(), facts.imported.capacity()),
+            spare("values", facts.values.len(), facts.values.capacity()),
+            spare("comments", facts.comments.len(), facts.comments.capacity()),
         ];
-        assert_eq!(facts.calls.len(), 37);
-        assert_eq!(facts.imports.len(), 37);
-        assert_eq!(
-            spare, [0; 6],
-            "what each list was given beyond what it holds"
+        let spared: Vec<_> = lists.iter().filter(|(_, spare)| *spare > 0).collect();
+        assert!(
+            spared.is_empty(),
+            "lists given more than they hold: {spared:?}"
         );
     }
 
