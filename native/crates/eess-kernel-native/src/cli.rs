@@ -676,6 +676,8 @@ pub fn baseline_found_as(
             }
         }
     }
+    // A waiver that a rule of the run spent is in use here as at the end of `check` (ADR-028): not one to be mended.
+    let violations = crate::filters::without_waivers_in_use(session, violations);
     let delta = generate_baseline_as(session, &violations, output, None, identity)?;
     session.write_stdout(&format!(
         "{}\nWritten to: {output}\n",
@@ -748,6 +750,8 @@ pub fn run_fix_found(
             }
         }
     }
+    // A waiver that a rule of the run spent is in use here as at the end of `check` (ADR-028): nothing remains of it.
+    let accepted = crate::filters::without_waivers_in_use(session, accepted);
     let blocked: Vec<Violation> = refused.into_iter().chain(no_rules).collect();
     if !blocked.is_empty() {
         session.write_stderr(&format!("{tool} check --fix: {} finding(s) report a rule whose verdict cannot be checked, so the fixes computed from it are not applied. Fix these first:\n", blocked.len()));
@@ -871,12 +875,8 @@ mod tests {
         (code, session.stdout.clone(), session.stderr.clone())
     }
 
-    /// ADR-028, a waiver that a rule of the same id uses: two rules of a run share the id `r`, and one comment of `r`
-    /// waived a finding of the second (`spent`) while the first found nothing under it. The run's end knows both, and
-    /// folds the first rule's finding: the comment is in use, nothing fails. Where no rule spent it, it is one error
-    /// of the run, said once though both rules say it, and both rules fail.
-    #[test]
-    fn a_run_folds_a_waiver_that_another_rule_of_its_id_spent() {
+    /// What a rule of the id `r` says of a waiver of `r` it did not spend, at line 3 of `/r/shared.ts` (ADR-028).
+    fn stale() -> Violation {
         let comment = crate::exclusion_comments::ExclusionComment {
             rule_id: "r".into(),
             reason: "the other half's".into(),
@@ -885,14 +885,26 @@ mod tests {
             is_block: false,
             end_line: None,
         };
-        let stale = || {
-            crate::filters::stale_waiver_violation(
-                &comment,
-                "/r/shared.ts",
-                true,
-                &crate::words::TYPESCRIPT,
-            )
-        };
+        crate::filters::stale_waiver_violation(
+            &comment,
+            "/r/shared.ts",
+            true,
+            &crate::words::TYPESCRIPT,
+        )
+    }
+
+    /// Another rule of the run, of that id too, spent it.
+    fn spend(session: &mut Session) {
+        session.record_comment_suppression("r", "/r/shared.ts");
+        session.spent_by(vec![("r".into(), 3)]);
+    }
+
+    /// ADR-028, a waiver that a rule of the same id uses: two rules of a run share the id `r`, and one comment of `r`
+    /// waived a finding of the second (`spent`) while the first found nothing under it. The run's end knows both, and
+    /// folds the first rule's finding: the comment is in use, nothing fails. Where no rule spent it, it is one error
+    /// of the run, said once though both rules say it, and both rules fail.
+    #[test]
+    fn a_run_folds_a_waiver_that_another_rule_of_its_id_spent() {
         let run = |spent: bool, second: Vec<Violation>| {
             let mut session = Session::new("/r");
             let mut check = Check {
@@ -907,8 +919,7 @@ mod tests {
                 rule_spans: Vec::new(),
             };
             if spent {
-                session.record_comment_suppression("r", "/r/shared.ts");
-                session.spent_by(vec![("r".into(), 3)]);
+                spend(&mut session);
             }
             let receipts = [vec![stale()], second]
                 .map(|found| CollectResult::new(found, Evidence::examined(1)));
@@ -1494,6 +1505,43 @@ mod tests {
             "{}",
             session.stdout
         );
+    }
+
+    /// The other two commands that end a run fold as `check` does (ADR-028): a waiver that a rule of the run spent is
+    /// not among what could not be baselined, nor among what `--fix` leaves; one that no rule spent is, once.
+    #[test]
+    fn a_baseline_and_a_fix_fold_a_waiver_that_another_rule_of_its_id_spent() {
+        let dir = own_dir("stale-folded");
+        let found = |receipts: usize| {
+            let receipt = || CollectResult::new(vec![stale()], Evidence::examined(1));
+            let builders = (0..receipts).map(|_| Ok(receipt())).collect();
+            vec![("rules.ts".to_string(), RuleFile::Loaded(builders))]
+        };
+        let ended = |spent: bool, fix: bool| {
+            let mut session = Session::new(dir.to_string_lossy().as_ref());
+            if spent {
+                spend(&mut session);
+            }
+            let code = if fix {
+                run_fix_found(&mut session, "eess-ts", found(2), false, &dir).unwrap()
+            } else {
+                let code =
+                    run_baseline_found(&mut session, "eess-ts", found(2), "folded-baseline.json");
+                usize::try_from(code).unwrap()
+            };
+            (
+                code,
+                session.stdout.matches("This waiver waives nothing").count(),
+                session.stdout,
+            )
+        };
+        for fix in [false, true] {
+            let (code, times, out) = ended(true, fix);
+            assert_eq!((code, times), (0, 0), "{out}");
+            let (code, times, out) = ended(false, fix);
+            assert_eq!((code, times), (1, 1), "{out}");
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// Errors and warnings side by side: the warning note follows the violation count.

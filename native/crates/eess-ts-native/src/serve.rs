@@ -1527,7 +1527,7 @@ pub(crate) fn terminal_answer_with(
     };
     let recorded: Vec<Value> = session.comment_suppressions()[before..]
         .iter()
-        .map(waived_as_said)
+        .map(eess_kernel::session::Suppression::relayed_as_stock)
         .collect();
     let mut answer = serde_json::json!({
         "writes": session.writes_in_order(),
@@ -1589,17 +1589,6 @@ fn thrown_json(thrown: &crate::rest::Thrown) -> Value {
         json["subject"] = Value::from(subject);
     }
     json
-}
-
-/// A suppression as a terminal of eess-ts hands it to the run (`{"ruleId", "file"}`, as stock's
-/// `recordCommentSuppression` keeps one), with the waivers that made it where the filters said them:
-/// the run folds by them what another rule of that id says of the same comment (ADR-028).
-pub(crate) fn waived_as_said(s: &eess_kernel::session::Suppression) -> Value {
-    let mut said = serde_json::json!({ "ruleId": s.rule_id, "file": s.file });
-    if !s.waivers.is_empty() {
-        said["waivers"] = serde_json::json!(s.waivers);
-    }
-    said
 }
 
 #[cfg(test)]

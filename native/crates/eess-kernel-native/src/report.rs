@@ -614,6 +614,34 @@ mod tests {
         );
     }
 
+    /// A preset's end sees its rules together (ADR-028): a waiver that one of them spent is no finding of another that
+    /// shares its id, and the preset passes on what it examined; one that none spent fails it, once.
+    #[test]
+    fn a_preset_folds_a_waiver_that_another_of_its_rules_spent() {
+        let comment = crate::exclusion_comments::ExclusionComment {
+            rule_id: "preset/r".into(),
+            reason: "the other half's".into(),
+            file: "/r/shared.ts".into(),
+            line: 3,
+            is_block: false,
+            end_line: None,
+        };
+        let receipt = || {
+            let words = &crate::words::TYPESCRIPT;
+            let stale =
+                || crate::filters::stale_waiver_violation(&comment, "/r/shared.ts", true, words);
+            CollectResult::new(vec![stale(), stale()], Evidence::examined(2))
+        };
+        let mut session = Session::new("/r");
+        session.record_comment_suppression("preset/r", "/r/shared.ts");
+        session.spent_by(vec![("preset/r".into(), 3)]);
+        let options = PresetReportOptions::default();
+        let passed = finish_preset(&mut session, receipt(), &options).unwrap();
+        assert!(passed.is_empty() && passed.evidence.unwrap().examined == 2);
+        let failed = finish_preset(&mut Session::new("/r"), receipt(), &options).unwrap_err();
+        assert_eq!(failed.violations.len(), 1, "{:?}", failed.violations);
+    }
+
     /// What a verdict over nothing is told to do has each host's own names (plan 0686, task 114): no Python author has a
     /// `collectResult` to declare it on, or a tsconfig that could not be read.
     #[test]

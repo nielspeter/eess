@@ -31,7 +31,16 @@ impl Suppression {
     /// The suppression as a terminal hands it to the run that reports it (the seam's `state`, `record`): what a report
     /// says of it, and the waivers that made it where there are any.
     pub fn relayed(&self) -> serde_json::Value {
-        let mut said = serde_json::json!(self);
+        self.with_waivers(serde_json::json!(self))
+    }
+
+    /// [`Suppression::relayed`] by the rule and the file alone, as stock's `recordCommentSuppression` keeps one: what
+    /// eess-ts's and eess-md's engines hand their hosts.
+    pub fn relayed_as_stock(&self) -> serde_json::Value {
+        self.with_waivers(serde_json::json!({ "ruleId": self.rule_id, "file": self.file }))
+    }
+
+    fn with_waivers(&self, mut said: serde_json::Value) -> serde_json::Value {
         if !self.waivers.is_empty() {
             said["waivers"] = serde_json::json!(self.waivers);
         }

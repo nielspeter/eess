@@ -897,7 +897,7 @@ fn written(writes: &crate::ledger_findings::Writes, m: &mut Map<String, Value>) 
                 writes
                     .suppressed
                     .iter()
-                    .map(|s| json!({ "ruleId": s.rule_id, "file": s.file }))
+                    .map(eess_kernel::session::Suppression::relayed_as_stock)
                     .collect(),
             ),
         );
@@ -2969,6 +2969,12 @@ mod written_tests {
         assert_eq!(
             said(&writes),
             json!({ "stderr": ["a notice"], "suppressions": [{ "ruleId": "adr/valid-tiers", "file": "/adr/1.md" }] })
+        );
+        // The waivers that made it go with it: the run knows by them that a comment is in use (ADR-028).
+        writes.suppressed[0].waivers = vec![("adr/valid-tiers".into(), 7)];
+        assert_eq!(
+            said(&writes)["suppressions"],
+            json!([{ "ruleId": "adr/valid-tiers", "file": "/adr/1.md", "waivers": [["adr/valid-tiers", 7]] }])
         );
     }
 }

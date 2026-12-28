@@ -314,6 +314,7 @@ pub fn emit(
         .iter()
     {
         session.record_comment_suppression(&suppression.rule_id, &suppression.file);
+        session.spent_by(suppression.waivers.clone());
     }
     let merged = merge_collect_results(&parts.iter().map(Receipt::collected).collect::<Vec<_>>());
     let gated = match finish_preset(

@@ -785,7 +785,7 @@ fn judge(
     let suppressed: Vec<Value> = session
         .comment_suppressions()
         .iter()
-        .map(crate::serve::waived_as_said)
+        .map(|s| serde_json::json!({ "ruleId": s.rule_id, "file": s.file }))
         .collect();
     let judged = started.elapsed();
     let files: usize = keys

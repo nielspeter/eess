@@ -192,8 +192,10 @@ def baseline(files: Sequence[str], output: str = BASELINE) -> int:
     wrote and lists what no baseline accepts. Its exit code: the kernel's, 1 where anything was left out or nothing was written."""
     try:
         reset()
+        waived: list[dict[str, Any]] = []
         with one_run():
-            rule_files = [_rule_file(file, [], []) for file in files]
+            rule_files = [_rule_file(file, waived, []) for file in files]
+        _taken_in(waived, "eess baseline")
         said = asked(reporter().judge, {
             "version": "eess-plan/1",
             "dialect": "eess",
@@ -217,14 +219,19 @@ def baseline(files: Sequence[str], output: str = BASELINE) -> int:
     return code if isinstance(code, int) and not isinstance(code, bool) and code >= 0 and "raise" not in said else 1
 
 
+def _taken_in(waived: list[dict[str, Any]], command: str) -> None:
+    """What comments waived in the rules of an engine that ends its dialect's own (eess-py's), taken in by the engine that ends the
+    run, before it does: it counts them, and knows by them which waivers a rule of the run used (ADR-028)."""
+    if waived:
+        asked(reporter().judge, {"version": "eess-plan/1", "dialect": "eess", "op": "state", "cwd": os.getcwd(), "record": waived}, command)
+
+
 def _ended(rule_files: list[dict[str, Any]], waived: list[dict[str, Any]], notes: list[dict[str, Any]],
            format: str, started: int, baseline: str | None = None) -> dict[str, Any]:
     """The end of the run, on the engine that ended its rules (`reporter`), whose report counts what each of them waived. What an
     engine that ends its dialect's rules itself (eess-py's) waived is taken in first, by the kernel's `state`."""
-    run = reporter()
-    if waived:
-        asked(run.judge, {"version": "eess-plan/1", "dialect": "eess", "op": "state", "cwd": os.getcwd(), "record": waived}, "eess check")
-    return asked(run.judge, {
+    _taken_in(waived, "eess check")
+    return asked(reporter().judge, {
         "version": "eess-plan/1",
         "dialect": "eess",
         "op": "run",
