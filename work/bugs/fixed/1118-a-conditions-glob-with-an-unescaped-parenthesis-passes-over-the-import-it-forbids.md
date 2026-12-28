@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-28, on the branch `fix-eess-ts-condition-glob-matches-no-file`. Reproduced first on `@nielspeter/eess-ts` 1.0.7 as released (`@nielspeter/eess` 1.0.6, `eess-binding` 1.1.0, from npm, TypeScript 5.9.3, Node 24), on the invented project below; the test through `rule.violations()` red on the engine at the branch's base (11 of its first 16 cases), green with the fix.
+- **State:** Fixed — 2026-12-28, on the branch `fix-eess-ts-condition-glob-matches-no-file`. Reproduced first on `@nielspeter/eess-ts` 1.0.7 as released (`@nielspeter/eess` 1.0.6, `eess-binding` 1.1.0, from npm, TypeScript 5.9.3, Node 24), on the invented project below; the test through `rule.violations()` red on that release's engine (18 of its 22 cases), green with the fix.
 - **Severity:** High — **false green**, in released code. `notImportFrom('src/app/(staff)/**')` examines the module, finds nothing and passes while the module imports a file of that folder. The glob is not a slip of the hand: `(name)` is how a Next.js App Router project names a route group, and "the two route groups do not import each other" is the first rule such a project writes about them. Nothing in the run says the glob matched no file. Graded as the family grades a pass over what a rule forbids ([bug 1040](./1040-an-answer-of-another-kind-passes-a-document-or-a-line-over.md), [bug 1112](./1112-a-row-function-that-answers-no-list-passes-every-row.md)); [bug 1042](../1042-a-glob-whose-text-can-never-match-passes-a-rule-of-absence.md), its nearest kin, is Medium for texts that read as slips.
 - **Origin:** self-found · found by this repository's own agent while it answered a second Python adopter's question on holding a Next.js App Router site with eess-ts, 2026-12-28; reproduced here on an invented project
 - **Reported:** 2026-12-28 · **Fixed:** 2026-12-28
@@ -140,8 +140,8 @@ project of a workspace, and from the repository's root for a `**/` glob.
   there, what to write, and what to write where the pattern is meant. Each way of writing the name that is offered
   was matched against the path first: for `{a,b}` the class form does not match, and only the `\` form is given.
 - **In an import predicate** (`importFrom`, `notImportFrom`, under a `not`, `and` or `or` too): the same finding.
-  `that().importFrom('src/app/(staff)/**').should().satisfy(notExist())` passed on 1.0.7 while three modules imported
-  the folder, and `that().notImportFrom(…)` selected them.
+  `that().importFrom('src/app/(staff)/**').should().satisfy(notExist())` passed on 1.0.7 while a module imported
+  the folder, and `that().notImportFrom(…)` selected that module.
 - **A negated glob** is asked by the pattern behind its `!`: `onlyImportFrom('!src/app/(staff)/**')`, "anything but
   that folder", left nothing out and passed on 1.0.7. **A name escaped in part** (`(staff\\)`) is read by the name.
 - **`onlyImportFrom`** was red already for a glob with no `!`, with "does not match any of […]" and no word of why. It
@@ -162,18 +162,22 @@ project of a workspace, and from the repository's root for a `**/` glob.
 **Not covered.** A glob over an import's alias (`'@/app/(staff)/**'`) and a level that is a pattern over such names
 (`'{(staff),(admin)}'`) still pass, and are
 [bug 1131](../1131-an-import-glob-written-with-an-alias-still-passes-over-a-folder-whose-name-it-misreads.md). A
+glob written from the repository's root over a project in a folder of it (`'apps/web/src/app/(staff)/**'`) names
+nothing in an import condition, with or without a parenthesis and escaped or not, so nothing is said of it here. A
 condition that is `resideInFolder` fails the safe way. Rules over slices and layers were not looked at.
 
-No recorded case moved and no decided answer was written: @@REPLAY@@
+No recorded case moved and no decided answer was written. The engine's tests and its replays against stock 8595143,
+the seam's tests, and the two replays through the Node host (382 host cases, 1469 answers of rule files) are green
+with the fix, none of them different.
 
 ## Verification
 
-- [x] Red test written first, through `rule.violations()`: `packages/ts/tests/core/a-glob-that-misreads-a-folders-name.test.ts`; @@RED@@
+- [x] Red test written first, through `rule.violations()`: `packages/ts/tests/core/a-glob-that-misreads-a-folders-name.test.ts`; 18 of its 22 cases red on the released engine (`eess-binding` 1.1.0), all green with the fix. The other four say what must not change.
 - [x] The same for `notImportFromWithOptions`, `onlyHaveTypeImportsFrom`, `onlyImportFrom`, `dependOn` and `onlyBeImportedVia`: the engine's `a_condition_s_glob_that_misreads_a_folder_s_name_fails_the_rule`, each condition; the predicates: `a_predicate_s_glob_that_misreads_a_folder_s_name_fails_the_rule`.
 - [x] A rule of absence over a folder that is not there, with no such literal name on the disk, still passes; a group that is meant as one is left alone.
 - [x] Each escaped form the finding gives finds the import, in the same tests.
 - [x] A walk of the disk that gave up is the walk's finding, never a pass and never this finding: `a_folder_on_disk_alone_is_asked_of_the_walk_and_a_walk_that_gave_up_is_said`.
-- [x] The branches that decide are held by tests: the engine of eess-ts has no sabotage matrix, so @@ROWS@@
+- [x] The branches that decide are held by tests: the engine of eess-ts has no sabotage matrix, so each of 17 deciding branches was broken on its own and the engine's tests run against it: 17 of 17 red.
 - [x] The reproduction above, run on a build of the branch, fails `notImportFrom`, `notImportFromWithOptions` and `onlyHaveTypeImportsFrom` with the finding, and `eess-ts check` over one such rule exits 1.
 
 Deferred: none
