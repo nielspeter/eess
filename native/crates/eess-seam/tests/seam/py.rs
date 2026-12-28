@@ -1019,6 +1019,52 @@ fn what_a_rule_file_found_as_it_was_loaded_is_reported_at_its_own_place() {
     );
 }
 
+/// Bug 1091: `--format github` of a run in a subfolder of its repository. An annotation's `file` is named from the
+/// repository's folder where the run's environment gives it (`GITHUB_WORKSPACE`), for Python's command and for
+/// eess-ts's alike, whose end is the kernel's; with none given it is named from the working folder, as it was.
+#[test]
+fn a_github_annotation_names_its_file_from_the_workspace_for_either_command() {
+    let repo = scratch("github-workspace");
+    let service = repo.join("service");
+    std::fs::create_dir_all(service.join("lending")).unwrap();
+    let found = json!({ "rule": "settings are read in one place", "ruleId": "lending/one-desk", "element": "os.getenv",
+        "file": format!("{}/lending/loans.py", service.display()), "line": 3, "message": "`os.getenv` is used here" });
+    let receipt = json!({ "violations": [found], "evidence": { "examined": 1 } });
+    let files = json!([{ "file": "rules.py", "builders": [{ "receipt": receipt }] }]);
+    let ran = |run: &str, env: Value| -> String {
+        let mut asked =
+            json!({ "run": run, "format": "github", "started": 0, "ruleFiles": files, "env": env });
+        if run == "eess" {
+            asked["host"] = python_host();
+        }
+        let ran = said(&request("eess", "run", Some(&service), asked));
+        assert_eq!(ran["count"], 1, "{ran}");
+        let all = ran["writes"].as_array().unwrap().iter();
+        all.map(|w| w[1].as_str().unwrap()).collect()
+    };
+    let workspace =
+        json!({ "GITHUB_WORKSPACE": repo.display().to_string(), "GITHUB_ACTIONS": "true" });
+    for run in ["eess", "eess-ts"] {
+        let before = ran(run, json!({}));
+        assert!(
+            before.contains("::error file=lending/loans.py,line=3,"),
+            "{run}: {before}"
+        );
+        let after = ran(run, workspace.clone());
+        assert!(
+            after.contains("::error file=service/lending/loans.py,line=3,"),
+            "{run}: {after}"
+        );
+        // A workspace that is not the file's: as it was.
+        let elsewhere = ran(run, json!({ "GITHUB_WORKSPACE": "/nowhere" }));
+        assert!(
+            elsewhere.contains("::error file=lending/loans.py,line=3,"),
+            "{run}: {elsewhere}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&repo);
+}
+
 /// A baseline for rules written in Python (plan 1063): `eess baseline` writes what the rules find now, through the
 /// kernel's own `baseline` command, and leaves out and lists what may not be filtered (a cause, a rule that examined
 /// nothing), answering 1 for it; `eess check --baseline` reads the file its `filters` name, holds back what it knows
@@ -1260,6 +1306,24 @@ fn a_python_run_writes_a_baseline_and_fails_only_on_what_is_new() {
         broken["stdout"].is_null() && broken.to_string().contains("baseline-not-read"),
         "{broken}"
     );
+    // A baseline whose root does not hold a finding's file is refused by name, and nothing is written (bug 1087): a
+    // folder no repository and no project's file is above, and the baseline in a folder beside the file's.
+    let bare = scratch("py-baseline-bare");
+    std::fs::create_dir_all(bare.join("tools")).unwrap();
+    let outside = json!({ "rule": rule, "element": "# type: ignore", "line": 1,
+        "file": format!("{}/app/m.py", bare.display()), "message": "`# type: ignore` gives no reason" });
+    let asked = json!({ "run": "eess-baseline", "format": "terminal", "started": 0, "host": python_host(),
+        "ruleFiles": files(vec![outside], 9), "output": "tools/base.json" });
+    let refused = judged(&request("eess", "run", Some(&bare), asked));
+    assert!(
+        refused["stdout"].is_null()
+            && refused.to_string().contains(
+                "baseline-root-holds-not-every-file: a baseline knows a finding by its file"
+            ),
+        "{refused}"
+    );
+    assert!(!bare.join("tools/base.json").exists(), "nothing is written");
+    let _ = std::fs::remove_dir_all(&bare);
     // eess-ts's command names the file and hands its own baseline, called back: named alone, nothing is filtered here.
     let ts = said(&request(
         "eess",

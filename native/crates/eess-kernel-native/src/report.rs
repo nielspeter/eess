@@ -5,7 +5,7 @@ use crate::emitter::{
     no_receipt_violation, pass_without_evidence_violation, said_in, source_empty_violation,
 };
 use crate::format::{FormatOptions, format_shown, format_violations};
-use crate::format_github::{format_shown_github, format_violations_github};
+use crate::format_github::format_shown_github_of;
 use crate::format_json::{Beside, format_shown_json, format_violations_json};
 use crate::rows::Shown;
 use crate::session::{EdgeCoverage, Session};
@@ -278,7 +278,7 @@ pub fn emit_shown(
             session.write_made(made, |s, text| s.write_stdout_owned(text + "\n"));
         }
         OutputFormat::Github => {
-            let made = format_shown_github(shown, "error", &session.cwd.clone(), writer);
+            let made = format_shown_github_of(session, shown, "error", writer);
             session.write_made(made, |s, text| s.write_stdout_owned(text + "\n"));
         }
         OutputFormat::Terminal => {
@@ -471,7 +471,6 @@ pub fn write_report_with(
         }
         _ if violations.is_empty() => {}
         OutputFormat::Github => {
-            let cwd = session.cwd.clone();
             let errors: Vec<Violation> = violations
                 .iter()
                 .filter(|v| v.is_error())
@@ -485,7 +484,10 @@ pub fn write_report_with(
             let made = [(errors, "error"), (warnings, "warning")]
                 .iter()
                 .filter(|(list, _)| !list.is_empty())
-                .map(|(list, severity)| format_violations_github(list, severity, &cwd, writer))
+                .map(|(list, severity)| {
+                    let shown: Vec<Shown<'_>> = list.iter().map(Shown::Found).collect();
+                    format_shown_github_of(session, &shown, severity, writer)
+                })
                 .collect::<Result<Vec<_>, _>>();
             session.write_made(made, |s, parts| {
                 s.write_stdout(&format!("{}\n", parts.join("\n")));

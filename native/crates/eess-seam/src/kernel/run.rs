@@ -128,6 +128,7 @@ fn command_of(
         rules: collected.rules,
         files: collected.files,
         failed_rules: collected.failed_rules,
+        rule_spans: &collected.rule_spans,
         elapsed_ms,
         says_held_back: loaded.is_some(),
     };
@@ -433,6 +434,8 @@ fn baseline_of(
         match eess_kernel::cli::baseline_found_as(session, tool, found, output, identity) {
             Ok(code) => json!({ "code": code, "writes": session.writes_in_order() }),
             Err(eess_kernel::baseline::dialect::GenerateError::Fs(e)) => fs_error(session, &e),
+            // Refused by its name, and nothing written (bug 1087).
+            Err(refused) => return Err(refused.to_string()),
         },
     )
 }

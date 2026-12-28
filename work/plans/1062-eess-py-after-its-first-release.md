@@ -85,6 +85,14 @@ that is handed the call's node (`node.args[0]`) writes both, so this is a rule t
 one more reason for the owner's word on `node`. The family's other shape for it is eess-ts's `haveArgumentContaining`
 and `haveArgumentWithProperty`, which eess-py has no twin of; whether it should is not decided here. **Decided since, the same day** ([proposal 035](../proposals/035-py-whether-a-records-node-is-promised.md), the owner's ruling): the argument is a fact of the call, on its record, and `satisfy()` on `calls` hands it to the author's function (task 104a, [plan 1069](./1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)); `node` is Held (task 104b).
 
+**Evidence for task 106, 2026-12-28** (the trial of eess-py 1.0.0 on the first Python adopter; read on the released
+package): two rules of its decision records ask for a record this task names or one beside it. "A failure is raised
+outside the `except` that caught it" needs a handler handed to the author's function with what its body raises;
+`except_handlers` has no `satisfy()` and one condition, `not_be_silent()`, which asks the opposite. And "a function
+registered by one decorator carries a second one too" needs `Function` to hold its decorators, which it does not. Both
+are asks A and B of [proposal 042](../proposals/042-py-five-things-a-rule-cannot-yet-say.md),
+where the builder's own words for them are the other shape.
+
 ### D. The family's mechanisms (tasks 99, 45, 102)
 
 From the audit of eess-py against the family of 2026-12-18.
