@@ -49,7 +49,8 @@ runs and the host's words, and with the read.
 
 **The cost is memory, and it is not small.** A reading holds the modules it names whole, each with its names and places,
 once for each import that names them: 1.9 to 2.6 KB for an import. See the figures below. Holding a module once for all the
-imports that name it would take most of that back; it changes what every reader of a reading reads, and is not built.
+imports that name it would take most of that back; it changes what every reader of a reading reads, and is not built:
+[bug 1072](../1072-a-kept-reading-holds-each-module-it-names-whole-once-for-each-import.md).
 
 **The graph of cycles is not kept.** What is left of a second cycle rule on Django is 0.42 to 0.45 s, the graph built again
 for the condition. Few projects have two cycle rules, and under half a second each is not worth another thing held:
