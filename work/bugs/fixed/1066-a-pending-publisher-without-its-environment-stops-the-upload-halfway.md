@@ -53,6 +53,9 @@ it; whether the token's own contents name the projects it is good for was not re
       52202388421, green).
 - [x] `python3 -I native/ci/test_pypi_projects.py`: every stop's message holds the new words, for the release's
       publisher and the rehearsal's.
-- [ ] validation-owed — On pypi.org at the first release: each of the seven publishers added with Environment name
-      `release`, and each project's publishing page read before the round that uploads. The owner's, and no check of
-      this repository can see it.
+- [x] On pypi.org at the first release (tag `v1.0.7`, run 52281399410 of `publish.yml`, 2026-12-28): each of the
+      seven pending publishers was added with Environment name `release` and read back on the owner's pending
+      publishers page before its round; seven rounds made the seven projects, and the seventh uploaded all ten
+      wheels in one go, none refused. `eess-py` 1.0.0 then installed from pypi.org into a clean environment with
+      `eess` 1.0.6 and `eess-binding` 1.1.0, and a rule written in Python failed on a violation and passed
+      without it.
