@@ -123,7 +123,7 @@ run separately, is the question.
 ## Verification
 
 - [ ] Red first through `eess-ts check`: a waiver of an id no rule in the run holds is named.
-- [ ] Red first through `eess check` (a Python host): a waiver with a reason, over a line its rule finds nothing on, in a file where that rule has no finding, is named; red today, the run says nothing and exits 0.
+- [x] Red first through `eess check` (a Python host): a waiver with a reason, over a line its rule finds nothing on, in a file where that rule has no finding, is named; red on eess-py 1.0.0, where the run says nothing and exits 0. The test: `packages/py/tests/test_waivers.py`.
 - [ ] The same waiver does not waive in silence a finding that later appears under it: what it does then (named as stale before, or the finding left) is decided with the fix, and measured.
 
 Deferred: none

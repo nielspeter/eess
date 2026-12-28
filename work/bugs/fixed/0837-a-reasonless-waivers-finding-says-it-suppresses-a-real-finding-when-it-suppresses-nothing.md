@@ -2,16 +2,18 @@
 
 ## Status
 
-- **State:** Draft — recorded 2026-12-19 from the enforcement review of the pull request that fixed
-  [bug 0815](./fixed/0815-a-reasonless-waiver-of-one-rule-fails-every-rule-with-a-finding-in-its-file.md),
+- **State:** Fixed — 2026-12-28, on `warn-a-waiver-that-waives-nothing`, by [plan 1094](../../plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md)
+  under [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 4: one comment is one finding, that it waives nothing and to remove it. Before that:
+  Draft, recorded 2026-12-19 from the enforcement review of the pull request that fixed
+  [bug 0815](./0815-a-reasonless-waiver-of-one-rule-fails-every-rule-with-a-finding-in-its-file.md),
   which measured it through the built `eess-ts check`. It predates that fix (stock eess 8595143 says
   the same).
 - **Severity:** Low — no false green: the run is red either way, and the waiver's finding is the right
   rule's. Its message is false, and its Fix leaves a reasoned waiver that is stale.
 - **Origin:** self-found · the enforcement review of the fix of
-  [bug 0815](./fixed/0815-a-reasonless-waiver-of-one-rule-fails-every-rule-with-a-finding-in-its-file.md)
+  [bug 0815](./0815-a-reasonless-waiver-of-one-rule-fails-every-rule-with-a-finding-in-its-file.md)
   (its finding 7).
-- **Reported:** 2026-12-19
+- **Reported:** 2026-12-19 · **Fixed:** 2026-12-28
 
 ## Symptom
 
@@ -33,7 +35,7 @@ red.
 
 ## Reproduction
 
-Not yet a test. Through the built `eess-ts check`: `src/a.ts` holding `// eess-exclude demo/a` above a
+Through the built `eess-ts check`: `src/a.ts` holding `// eess-exclude demo/a` above a
 clean line and a call `demo/a` bans further down. The run reports the call, the reasonless finding
 above with the message above, and the stale notice for line 1.
 
@@ -46,14 +48,22 @@ the waiver suppressed something.
 
 ## Fix
 
-Not decided. Either the message says what is known (the waiver states no reason, whatever it
-covers), or a reasonless waiver that waived nothing is said once, as stale, with the remedy to delete
-it rather than to add a reason. The second changes which finding a run reports, so its recorded
-answers are decided answers naming this record.
+Of the two that were open (the message says only what is known; or a reasonless waiver that waived nothing is said
+once, as stale, with the remedy to delete it), the second: `with_reason_or_spent`
+(`native/crates/eess-kernel-native/src/filters.rs`) leaves a waiver out of the reasonless ones where it is among the
+waivers that waived nothing, so the run holds one finding for one comment. The recorded answers that held both are
+decided answers under [bug 0836](../0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md), whose change this is, and name this record: two scenarios of the kernel's
+pool (56 and 57). A reasonless waiver over a finding is the error it was.
 
 ## Verification
 
-- [ ] Red first through `eess-ts check`: a reasonless waiver over a clean line is not said to
-      suppress a real finding.
+- [x] Red first through `eess-ts check`: a reasonless waiver over a clean line is not said to
+      suppress a real finding. Run on the released eess-ts 1.0.7 (2026-12-28): the call, this record's
+      message for line 1, and the stale notice. The test:
+      `packages/ts/tests/cli/a-waiver-is-judged-by-the-rule-it-names.test.ts`, "is one finding, to remove the
+      comment, and is not said to suppress a real finding".
+- [x] The same through eess-py, in a clean file and beside a finding (`packages/py/tests/test_waivers.py`),
+      and in the kernel (`native/crates/eess-kernel-native/src/filters.rs`), with a row of
+      `native/crates/eess-py-native/tests/sabotage.py` that breaks it ("one with no reason said twice").
 
 Deferred: none

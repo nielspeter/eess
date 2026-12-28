@@ -14,7 +14,7 @@
 - **Created:** 2026-12-28
 - **Context:** [bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md), met by the adoption of eess-py 1.0.0 in a second Python adopter's project;
   [spike 1092](../spikes/1092-what-a-waiver-left-over-a-clean-line-excuses-and-what-saying-so-costs.md); [bug 0255](../bugs/fixed/0255-an-exclusion-comment-that-cannot-apply-is-inert.md), whose boundary this reverses;
-  [bug 0837](../bugs/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md), which it closes.
+  [bug 0837](../bugs/fixed/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md), which it closes.
 
 ## Problem
 
@@ -117,7 +117,10 @@ Each is [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-findin
 2. **"The files a rule read" are the files of the rule's project** (its handle, its corpus, its feature set), not
    the files its selectors chose (here). A waiver in a file the rule does not select today waives the day a selector
    widens or the file is unfrozen, and a source is built for a project, not for a rule. They are the project's own
-   files: for eess-ts, the files the project loaded that are not under a `node_modules` folder.
+   files: for eess-ts, the files the project loaded that are not under a `node_modules` folder. Kept on 2026-12-28 by
+   the coordinator, under the owner's delegation, against a narrower scan of the files a rule selects: a waiver in a
+   file its rule does not judge is an error, since its author can remove it and it is [bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)'s own shape the day
+   the file comes into reach.
 3. **One finding, made once, in the kernel, and it is an error** (clauses 1 and 3). `stale_waiver_violation`, beside
    `undocumented_violation_in` and written as that one is: `bypass_filters`, the comment's file and line, the three
    ways in its message, and the family's sentence that nothing suppresses it. It goes among the rule's findings, so
@@ -128,23 +131,32 @@ Each is [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-findin
    (a file with no finding of the rule) waits for that source to answer.
 5. **A waiver with no reason that waives nothing is one error, the stale one** (clause 4; the coordinator's decision
    of 2026-12-28 on this plan's proposal). Today's "This exclusion states no reason … it is silently suppressing a
-   real finding" is false where it suppresses nothing. It closes [bug 0837](../bugs/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md), and is a decided answer wherever a
+   real finding" is false where it suppresses nothing. It closes [bug 0837](../bugs/fixed/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md), and is a decided answer wherever a
    recorded case holds one.
 6. **A refused lookup of a source-named file adds nothing** (clause 2).
 7. **The recorded cases that change are decided answers** under [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md), [bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md) and
-   [bug 0837](../bugs/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md), each written by running native in the pull request that changes the engine; a stock answer is never
+   [bug 0837](../bugs/fixed/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md), each written by running native in the pull request that changes the engine; a stock answer is never
    edited (`native/conformance/SCHEMA.md`). **Every replay is run and what moves is counted before one answer is
    decided.** A moved verdict that is not "a waiver that waived nothing" stops the work.
 8. **A fixture that is stale on purpose stays stale, and its test expects the error; one that is stale by accident is
    mended** (the coordinator's decision of 2026-12-28). The count of each is written under Progress.
 9. **This repository's gates are green at every commit CI sees** (here): a waiver of this repository's that waives
-   nothing is removed in the pull request that makes its rule say so. For the two in frozen plans, that is pull
-   request 2 (eess-md names its files). The three accidental directives in records name ids no rule holds, so they are
+   nothing is removed in the pull request that makes its rule say so. The two in done plans were to go with pull
+   request 2 (eess-md names its files) and go in this one (the coordinator's decision of 2026-12-28); neither file is
+   one of the pinned records of `scripts/lib/record-mention.mjs`. The three accidental directives in records name ids no rule holds, so they are
    not this finding ([ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 5) and are left as they are.
 10. **It ships as a fix, a `minor`, not marked breaking** (the coordinator's decision of 2026-12-28 under the owner's
     delegation; it can be overruled), by RELEASING.md's rule "A fix that makes a wrongly green run red is not a
     break". The changeset says "A check that was green can turn red", for whom (a project with a waiver comment left
     over a line where its rule finds nothing) and the remedy (delete the comment).
+
+11. **Two rules that share one id** ([ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 7; the coordinator's decision of 2026-12-28 under the owner's
+    delegation). Each rule makes its finding; the end of a run drops one whose comment a rule of that id spent, by the
+    family's fold (the per-rule finding settled at run level, as `dedupe_config_findings` does): a suppression
+    carries the waivers that made it from a rule's filters to the run, on both hosts. The ends that fold: a command's
+    `check`, `baseline` and `check --fix`, `checkAll`, a preset's (which is the door a gate script has). A rule alone
+    says the error, whose remedy names the way out. This repository's two shared ids need nothing: `arch.rules.ts`'s
+    is judged by `eess-ts check`, `scripts/check-corpus.mjs`'s by `finishPreset`, and no waiver of either is in the tree but a test's.
 
 ## Pull request 1 — the error wherever it is already knowable
 
@@ -163,7 +175,8 @@ Each is [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-findin
 - **Task 5 — the decided answers**, by record.
 - **Task 6 — the fixtures and the tests that read the notice**, by decision 8.
 - **Task 7 — the sabotage rows.**
-- **Task 8 — the records**: [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) and this plan revised; the changeset; [bug 0837](../bugs/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md) closed.
+- **Task 8 — two rules of one id** (decision 11): the fold at each end of a run, the sentence a rule alone says.
+- **Task 9 — the records**: [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) and this plan revised; the changeset; [bug 0837](../bugs/fixed/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md) closed.
 
 ## Pull request 2 — eess-md and eess-gherkin in clean files, the pages, the close
 
@@ -171,10 +184,9 @@ Its one open design is written below before it is built, and read first.
 
 - eess-md's and eess-gherkin's files reach the seam's terminal on both hosts; a text corpus too; the budget measured.
 - Their decided answers.
-- This repository's two waivers that waive nothing are removed (`work/plans/completed/0058-markdown-dialect-eess-md.md`
-  line 349, `work/plans/completed/0060-full-coverage-dogfooding.md` line 230), and every gate run once and read: a
-  finding of this kind that is left is a third stale waiver or a false one, and a false one is a Draft bug with its
-  case (the two-runs and shared-id cases of [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) are measured here).
+- Every gate of this repository run once and read, now that its two waivers that waived nothing are gone (pull request
+  1): a finding of this kind that is left is a third stale waiver or a false one, and a false one is a Draft bug with
+  its case (the two-runs case of [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) is measured here).
 - The default of `read_files` and `NotBuilt` deleted; a test pins each final reason (eess-mermaid's, the kernel's
   own).
 - The pages: `docs/violation-reporting.md` (the paragraph that ends "a sanction sitting in a clean file is not

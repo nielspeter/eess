@@ -1,20 +1,26 @@
 ---
 '@nielspeter/eess-binding': minor
+'@nielspeter/eess': minor
 '@nielspeter/eess-ts': minor
+'@nielspeter/eess-md': minor
+'@nielspeter/eess-gherkin': minor
+'@nielspeter/eess-crossvalidate': minor
 'eess-py': minor
 ---
 
-**A check that was green can turn red.** A waiver comment that waives nothing is an error of the rule it names. `// eess-exclude <rule id>: <why>` (in Python `# eess-exclude …`, in Markdown `<!-- eess-exclude … -->`, or a block from `eess-exclude-start` to `eess-exclude-end`) excuses a finding of that rule. Where the finding is gone and the comment was left, the comment claimed something the code no longer bore out, and it excused the next violation written under it: a pass resting on a reason written for something else.
+**A check that was green can turn red, though you changed nothing.** A waiver comment that waives nothing is now an error of the rule it names. `// eess-exclude <rule id>: <why>` (in Python `# eess-exclude …`, in Markdown `<!-- eess-exclude … -->`, or a block from `eess-exclude-start` to `eess-exclude-end`) excuses a finding of that rule. Where the finding is gone and the comment was left, the comment claimed something the code no longer bore out, and it excused the next violation written under it: a pass resting on a reason written for something else.
 
 **Who is affected:** a project with a waiver comment left over a line where its rule finds nothing. Three ways it comes about, and the finding names all three, for eess cannot tell them apart: the finding it was written for was fixed; the comment is no longer on the line above it; or the rule does not judge this file.
 
 **What to do:** delete the comment (or, if it is one line away from what it is to waive, move it). The finding names its file and line. Nothing else removes it: not `.warn()`, not `.excluding()`, not another waiver, not a baseline, not a diff-aware run.
 
+**If two of your rules share one id**, a waiver that one of them uses is in use for both wherever eess sees the whole run: `eess-ts check`, `eess check`, their `baseline`, `checkAll()`, a preset. A rule checked on its own (`.check()`, `.warn()`, `.violations()`, and in Python each rule of `rules_test()`) is taken as the only one of its id, and says that the other's waiver waives nothing. Check the rules that share the id together, or give each an id of its own; the finding says so.
+
 What changes, by dialect:
 
-- **Every dialect:** where a rule has a finding in the same file as such a comment, the line `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr is gone and the error is said in its place, at `.check()`, `.warn()`, `.violations()` and the command lines. A run that passed beside that line (its other findings waived, or held back by a baseline) now fails.
+- **Every dialect that reads waiver comments:** where a rule has a finding in the same file as such a comment, the line `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr is gone and the error is said in its place, at `.check()`, `.warn()`, `.violations()` and the command lines. A run that passed beside that line (its other findings waived, or held back by a baseline) now fails.
 - **eess-py and eess-ts:** the same comment in a file where the rule has no finding at all, which nothing read until now, is the same error. Every file of the project is read for it, whether or not the rule selects it; a dependency's sources under `node_modules` are not.
-- **eess-md and eess-gherkin:** in a file with no finding of the rule the comment is still read by nothing. That follows.
+- **eess-md, eess-gherkin and eess-crossvalidate:** in a file with no finding of the rule the comment is still read by nothing.
 - A waiver with no reason that waives nothing is this one error. It was said as "This exclusion states no reason … it is silently suppressing a real finding", which was not true of it. A waiver with no reason over a finding is the error it was.
 
 This is a fix by RELEASING.md's rule ("A fix that makes a wrongly green run red is not a break"): a run that rested on such a comment rested on a claim that was false.
