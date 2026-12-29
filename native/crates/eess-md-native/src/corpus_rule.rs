@@ -1023,6 +1023,7 @@ pub fn collect<E: Clone, L: Leaf<E>, C: Cond>(
     };
     let mut base = Receipt {
         examined,
+        files: Some(c.files_of(filtered.iter().map(|e| (run.locate)(e).0))),
         ..Receipt::default()
     };
     if filtered.is_empty() {

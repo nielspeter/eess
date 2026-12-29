@@ -120,10 +120,11 @@ def reported(terminal: str, said: Mapping[str, Any], writing: Writing, **members
     if not isinstance(rule, Mapping):
         raise EngineFault("no-verdict", "the rule was judged, and the answer says neither its id nor what it excludes")
     subject = str(rule.get("id") or rule.get("describe") or "(no id)")
-    files = [writing.file(file) for file in rule.get("waiverFiles") or ()]
-    named = {**rule, "waiverFiles": files} if "waiverFiles" in rule else rule
-    return _ended("terminal", said, found, writing, subject, terminal=terminal, rule=named,
-                  **_registry([*found, *({"file": file} for file in files)]), **members)
+    # A path, or `{"file", "examined": false}` where the rule examined nothing of the file.
+    held = [{"file": file} if isinstance(file, str) else file for file in rule.get("waiverFiles") or ()]
+    files = [{**each, "file": writing.file(each["file"])} for each in held]
+    named = {**rule, "waiverFiles": [each if "examined" in each else each["file"] for each in files]} if "waiverFiles" in rule else rule
+    return _ended("terminal", said, found, writing, subject, terminal=terminal, rule=named, **_registry([*found, *files]), **members)
 
 
 def finished(said: Mapping[str, Any], writing: Writing, subject: str, **members: object) -> dict[str, Any]:

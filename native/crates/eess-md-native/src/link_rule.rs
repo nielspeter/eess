@@ -513,6 +513,14 @@ impl MdCorpus {
     pub fn file(&self, d: usize) -> String {
         self.file_of(&self.docs[d].rel)
     }
+    /// The files of `documents`, once each: those that hold what a rule examined.
+    pub fn files_of(
+        &self,
+        documents: impl IntoIterator<Item = usize>,
+    ) -> std::collections::BTreeSet<String> {
+        let once: std::collections::BTreeSet<usize> = documents.into_iter().collect();
+        once.into_iter().map(|d| self.file(d)).collect()
+    }
     pub fn file_of(&self, rel: &str) -> String {
         if self.root.ends_with('/') {
             format!("{}{rel}", self.root)
@@ -1526,6 +1534,7 @@ impl LinkRule {
         let ctx = self.t.context(sentence);
         let mut base = Receipt {
             examined,
+            files: Some(c.files_of(filtered.iter().map(|(d, _)| *d))),
             ..Receipt::default()
         };
         // A link a hand-written predicate cannot judge: its causes (ADR-021).

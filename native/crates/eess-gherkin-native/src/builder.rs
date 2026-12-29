@@ -1,7 +1,9 @@
 //! `builder.ts`: the rule builder over a feature set's scenarios, on the kernel's `RuleBuilder`.
 use crate::load::{FeatureSet, Scenario};
 use eess_kernel::collect_result::{CollectResult, Evidence};
-use eess_kernel::filters::{DiskWaivers, Exclusion, Flavor, RuleContext, Silence, apply_filters};
+use eess_kernel::filters::{
+    DiskWaivers, Exclusion, Flavor, RuleContext, Sight, Silence, apply_filters_with,
+};
 use eess_kernel::glob::Glob;
 use eess_kernel::recorded_rule::{self, ConditionContext, Host, Stopped};
 use eess_kernel::report::{OutputFormat, RuleError};
@@ -372,12 +374,14 @@ impl ScenarioRule {
     pub fn violations(&self, set: &FeatureSet, session: &mut Session) -> CollectResult {
         let rule = self.rule();
         let receipt = terminal::evidenced(&rule, self.collect(set));
-        let kept = apply_filters(
+        let sight = Sight::of(receipt.evidence.as_ref());
+        let kept = apply_filters_with(
             session,
             receipt.violations,
             &self.context(&rule),
             &mut DiskWaivers::default(),
-            Flavor::KERNEL,
+            (Flavor::KERNEL, &sight),
+            None,
         )
         .kept;
         CollectResult {

@@ -15,6 +15,7 @@ import subprocess
 import sys
 import textwrap
 import warnings
+from collections.abc import Callable
 from typing import Any
 
 import eess_binding
@@ -573,16 +574,64 @@ def test_eess_baseline_names_the_line_of_each_and_what_to_do(app: pathlib.Path) 
     assert "app/a.py:1: " in rows[0] and "app/a.py:3: " in rows[1] and ran.stdout.count("    Fix: Remove the comment") == 2, ran.stdout
 
 
-def test_a_rule_checked_alone_is_taken_as_the_only_one_of_its_id_and_says_what_to_do_where_it_is_not(app: pathlib.Path) -> None:
-    """`.check()` sees one rule: the other rule's waiver waives nothing of this one, which is an error with a way out."""
+def stale_at(ended: Callable[[], object]) -> list[tuple[str, int]]:
+    """Each waiver that waives nothing among what `ended`, a rule's `check` or `warn`, throws for."""
+    try:
+        ended()
+    except ArchRuleError as failed:
+        assert all(STALE in f.message for f in failed.violations), failed.violations
+        return [(os.path.relpath(f.file), f.line) for f in failed.violations]
+    return []
+
+
+def test_two_rules_of_one_id_over_one_file_each_checked_alone_say_what_to_do(app: pathlib.Path) -> None:
+    """`.check()` sees one rule: over a file that both examine, the other rule's waiver waives nothing of this one, which is
+    an error with a way out."""
+    module(app, f"# eess-exclude {ID}: the tools may\nimport os\n")
+    other = modules(project()).that().reside_in("app/**").should().not_import(modules_named("sqlite3")).rule(id=ID)
+    assert stale_at(no_stdlib().check) == [] and stale_at(other.check) == [("app/a.py", 1)]
+    [found] = other.violations()
+    assert found.suggestion is not None
+    ways = f"If another rule shares the id '{ID}' and this waiver is its, check the two together (one rule file under `eess check`), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment."
+    assert ways in found.suggestion, found.suggestion
+
+
+TEN = "abcdefghij"
+
+
+def ten_packages(app: pathlib.Path, waiver: str) -> list[Rule]:
+    """Ten packages of one project, and a rule of one id for the folder of each; the third holds `waiver`."""
+    for name in TEN:
+        (app / "app" / name).mkdir(exist_ok=True)
+        (app / "app" / name / "x.py").write_text("X = 1\n", encoding="utf-8")
+    (app / "app" / "c" / "run.py").write_text(waiver, encoding="utf-8")
+    taken = project()
+    return [modules(taken).that().reside_in(f"app/{name}/**").should().not_import(stdlib()).rule(id=ID) for name in TEN]
+
+
+def test_a_rule_checked_alone_speaks_of_the_files_it_examined_a_subject_in(app: pathlib.Path) -> None:
+    """ADR-028 clause 7: a right waiver in one of ten packages is no error of the other nine, and one that waives nothing
+    is its own rule's error alone. `violations()`, which a run is made of, by hand too, says every one."""
+    in_use = f"# eess-exclude {ID}: this one may\nimport os\n"
+    rules = ten_packages(app, in_use)
+    assert [stale_at(rule.check) for rule in rules] == [stale_at(rule.warn) for rule in rules] == [[]] * 10
+    assert [len(stale_of(rule)) for rule in rules] == [0 if name == "c" else 1 for name in TEN]
+    rules = ten_packages(app, f"# eess-exclude {ID}: os was imported here once\nX = 1\n")
+    assert [stale_at(rule.check) for rule in rules] == [[("app/c/run.py", 1)] if name == "c" else [] for name in TEN]
+
+
+def test_what_a_rule_checked_alone_leaves_out_the_command_says(app: pathlib.Path) -> None:
+    """A waiver where no rule has a subject: the rule's selection has moved away from it, and `rules_test()`, which ends
+    each rule alone, passes over it. `eess check` reads every one."""
+    (app / "arch_rules.py").write_text(textwrap.dedent(RULE_FILE), encoding="utf-8")
     module(app, "X = 1\n")
     (app / "tools").mkdir()
-    (app / "tools" / "b.py").write_text(f"# eess-exclude {ID}: the tools may\nimport os\n", encoding="utf-8")
-    with pytest.raises(ArchRuleError) as failed:
-        no_stdlib().check()
-    [found] = failed.value.violations
-    assert found.suggestion is not None
-    assert f"If another rule shares the id '{ID}' and this waiver is its, check the two together (one rule file under `eess check`) or give each an id of its own." in found.suggestion, found.suggestion
+    left_over(app)
+    os.replace(app / "app" / "a.py", app / "tools" / "a.py")
+    module(app, "X = 1\n")
+    assert stale_at(no_stdlib().check) == [] and stale_of(no_stdlib()) == [("tools/a.py", 1)]
+    ran = eess(app, "check", "--format", "json", "arch_rules.py")
+    assert ran.returncode == 1 and [os.path.basename(v["file"]) for v in json.loads(ran.stdout)["violations"]] == ["a.py"], ran.stdout
 
 
 def test_pytest_fails_the_rules_test_and_names_the_comment(app: pathlib.Path) -> None:

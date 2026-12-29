@@ -1559,6 +1559,7 @@ export function findingsReceiptOf(answer: Record<string, unknown>, withFix = fal
  * The files of the project that hold a waiver of the rule a receipt is of, as the engine that judged
  * the rule names them (`waiverFiles`, eess-md's): handed on, unread, to the kernel's terminal, which
  * has the receipt and no project and finds there each waiver that waives nothing (ADR-028 clause 2).
+ * Each is a path, or `{ file, examined: false }` where the rule examined nothing of it (clause 7).
  */
 const waiverFiles = new WeakMap<object, readonly unknown[]>()
 

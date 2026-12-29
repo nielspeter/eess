@@ -4,7 +4,7 @@ use crate::baseline::Baseline;
 use crate::collect_result::{CollectResult, Evidence, WhyNothing};
 use crate::diff_aware::DiffFilter;
 use crate::filters::{
-    DiskWaivers, Exclusion, Flavor, RuleContext, Silence, WaiverSource, apply_filters,
+    DiskWaivers, Exclusion, Flavor, RuleContext, Sight, Silence, WaiverSource, apply_filters_with,
 };
 use crate::format::{FormatOptions, format_shown};
 use crate::format_github::format_shown_github_of;
@@ -87,6 +87,7 @@ pub fn evidenced(rule: &TerminalRule, collected: CollectResult) -> CollectResult
             && (rule.expect_empty == Some(true) || (examined == 0 && rule.asserts_cardinality)),
         undecided: evidence.undecided,
         dead_glob: evidence.dead_glob,
+        files: evidence.files,
         ..Evidence::default()
     };
     let facts = rule.facts();
@@ -226,12 +227,13 @@ fn filtered(
     collected: CollectResult,
 ) -> (CollectResult, bool) {
     let e = evidenced(rule, collected);
-    let filtered = apply_filters(
+    let filtered = apply_filters_with(
         session,
         e.violations,
         &context(rule),
         &mut DiskWaivers::default(),
-        Flavor::KERNEL,
+        (Flavor::KERNEL, &Sight::of(e.evidence.as_ref())),
+        None,
     );
     let kept = CollectResult {
         violations: filtered.kept,
@@ -319,12 +321,14 @@ fn narrowed(
     source: &mut dyn WaiverSource,
     options: &CheckOptions,
 ) -> (Option<Evidence>, Vec<Violation>, bool) {
-    let filtered = crate::filters::apply_filters_with(
+    // A rule that `.check()` or `.warn()` ends is seen alone (ADR-028 clause 7).
+    let sight = Sight::alone(receipt.evidence.as_ref());
+    let filtered = apply_filters_with(
         session,
         receipt.violations,
         ctx,
         source,
-        Flavor::KERNEL,
+        (Flavor::KERNEL, &sight),
         options.writer,
     );
     // What the filters threw ends the terminal: no filter of the caller's is called after it.
@@ -1819,7 +1823,7 @@ mod tests {
             vec![v],
             &ctx,
             source,
-            Flavor::KERNEL,
+            (Flavor::KERNEL, &Sight::default()),
             Some(host),
         )
         .kept
@@ -1981,7 +1985,7 @@ mod tests {
                 vec![v],
                 &with_id(),
                 &mut DiskWaivers::default(),
-                Flavor::KERNEL,
+                (Flavor::KERNEL, &Sight::default()),
                 Some(&host),
             );
             assert_eq!(session.stderr, "");
@@ -2030,7 +2034,7 @@ mod tests {
             vec![v],
             &RuleContext::default(),
             &mut DiskWaivers::default(),
-            Flavor::KERNEL,
+            (Flavor::KERNEL, &Sight::default()),
             Some(&host),
         );
         assert_eq!(host.said(), "text 0, text 0, text 0");

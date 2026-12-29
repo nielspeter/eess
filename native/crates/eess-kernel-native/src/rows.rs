@@ -11,9 +11,9 @@ use std::collections::HashSet;
 
 use crate::collect_result::{Columns, Evidence};
 use crate::filters::{
-    Flavor, Matched, RuleContext, ScannedFiles, Waivable, WaiverSource, excluded_said, named_files,
-    read_scanned, refused_waivers, say_no_id, stale_elsewhere, stale_said, stamp_after,
-    undocumented_findings, waivable_ids, waived,
+    Flavor, Matched, RuleContext, ScannedFiles, Sight, Waivable, WaiverSource, excluded_said,
+    named_files, read_scanned, refused_waivers, say_no_id, stale_elsewhere, stale_said,
+    stamp_after, undocumented_findings, waivable_ids, waived,
 };
 use crate::report::{Gate, evidence_gate};
 use crate::session::Session;
@@ -264,7 +264,7 @@ fn exclude_rows(
     session: &mut Session,
     result: &mut Vec<Row>,
     columns: &Columns<'_>,
-    ctx: &RuleContext,
+    (ctx, sight): (&RuleContext, &Sight),
     writer: Option<&dyn MemberWriter>,
 ) -> Vec<Violation> {
     let produced = result.len();
@@ -303,7 +303,7 @@ fn exclude_rows(
     }
     // A receipt with a configuration finding is never handed as columns, so the rule judged.
     let found = (produced, result.is_empty(), true);
-    let said = excluded_said(session, ctx, found, &matched, writer);
+    let said = excluded_said(session, (ctx, sight), found, &matched, writer);
     result.extend(said.all_excluded.map(Row::made));
     said.unused
 }
@@ -333,7 +333,7 @@ fn files_of_rows<'v>(rows: &'v [Row], columns: &'v Columns<'_>, all: bool) -> Sc
 pub fn apply_filters_rows(
     session: &mut Session,
     columns: &Columns<'_>,
-    ctx: &RuleContext,
+    (ctx, sight): (&RuleContext, &Sight),
     source: &mut dyn WaiverSource,
     writer: Option<&dyn MemberWriter>,
 ) -> RowsFiltered {
@@ -342,7 +342,7 @@ pub fn apply_filters_rows(
     let unused = if ctx.exclusions.is_empty() {
         Vec::new()
     } else {
-        exclude_rows(session, &mut result, columns, ctx, writer)
+        exclude_rows(session, &mut result, columns, (ctx, sight), writer)
     };
     let receipt_kept = ctx.exclusions.is_empty();
     // As `apply_filters_with` has it: a rule that did not judge says nothing of its waivers. Here that is one whose every
@@ -358,7 +358,7 @@ pub fn apply_filters_rows(
         let read = HashSet::new();
         kept.extend(stale_elsewhere(
             session,
-            ctx,
+            (ctx, sight),
             (&named, &read),
             source,
             flavor,
@@ -437,7 +437,8 @@ pub fn apply_filters_rows(
     }
     // Each waiver of the rule that waived nothing, a finding after the rest (ADR-028): in the files its findings name, and
     // then in the others of its project.
-    let elsewhere = stale_elsewhere(session, ctx, (&named, &of_findings), source, flavor);
+    let rest = (&named, &of_findings);
+    let elsewhere = stale_elsewhere(session, (ctx, sight), rest, source, flavor);
     receipt_kept &= elsewhere.is_empty();
     stale.extend(elsewhere);
     result.extend(unused.into_iter().chain(stale).map(Row::made));
@@ -534,11 +535,13 @@ pub struct RowsOptions<'a> {
 fn narrowed_rows(
     session: &mut Session,
     columns: &Columns<'_>,
-    ctx: &RuleContext,
+    (ctx, evidence): (&RuleContext, Option<&Evidence>),
     source: &mut dyn WaiverSource,
     options: &RowsOptions,
 ) -> (Vec<Row>, bool) {
-    let filtered = apply_filters_rows(session, columns, ctx, source, options.writer);
+    // As `terminal.rs`'s: `.check()` and `.warn()` see the rule alone (ADR-028 clause 7).
+    let ruled = (ctx, &Sight::alone(evidence));
+    let filtered = apply_filters_rows(session, columns, ruled, source, options.writer);
     if session.has_raised() {
         return (Vec::new(), false);
     }
@@ -590,7 +593,8 @@ pub fn execute_check_rows(
     source: &mut dyn WaiverSource,
     options: &RowsOptions,
 ) -> Result<(), RowsThrown> {
-    let (mut list, same) = narrowed_rows(session, columns, ctx, source, options);
+    let of = (ctx, evidence.as_ref());
+    let (mut list, same) = narrowed_rows(session, columns, of, source, options);
     // What a filter threw ends the terminal.
     if session.has_raised() || list.is_empty() {
         return Ok(());
@@ -659,7 +663,7 @@ pub fn execute_warn_rows(
     source: &mut dyn WaiverSource,
     options: &RowsOptions,
 ) -> Result<(), RowsThrown> {
-    let (list, same) = narrowed_rows(session, columns, ctx, source, options);
+    let (list, same) = narrowed_rows(session, columns, (ctx, evidence), source, options);
     // What the filters threw ends the terminal before it writes anything (finding 5850).
     if session.has_raised() {
         return Ok(());

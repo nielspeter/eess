@@ -1189,6 +1189,7 @@ fn evidenced(
         dead_glob: collected.dead_glob.clone(),
         undecided: collected.undecided,
         why_nothing: None,
+        files: None,
     };
     let made = if examined == 0 {
         if collected.source_empty {

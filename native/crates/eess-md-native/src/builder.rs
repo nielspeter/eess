@@ -10,8 +10,10 @@
 //! what is the same for all of them.
 use crate::num::{i64_of, u32_of};
 
+use eess_kernel::collect_result::Evidence;
 use eess_kernel::filters::{
-    Exclusion, Flavor, ReadFiles, RuleContext, Silence, WaiverSource, Waivers, apply_filters,
+    Exclusion, Flavor, ReadFiles, RuleContext, Sight, Silence, WaiverSource, Waivers,
+    apply_filters_with,
 };
 use eess_kernel::terminal::assertion_less_violation_in;
 use eess_kernel::vacuity::{self, RuleFacts};
@@ -354,6 +356,8 @@ pub struct Receipt {
     pub dead_glob: Option<String>,
     /// `undecided`, zero where the receipt has none.
     pub undecided: usize,
+    /// The files of the documents that hold an element the rule examined; `None` where they are not known.
+    pub files: Option<std::collections::BTreeSet<String>>,
     /// What the rule says to the kernel's `terminal`, which filters and reports this receipt:
     /// written by the reader that judged it ([`Terminal::filtered_by`]), or why it has no such form,
     /// where the receipt is handed over before its filters. `None` where they ran here, and for a
@@ -388,6 +392,7 @@ pub fn evidenced(
         source_empty,
         dead_glob,
         undecided,
+        files,
         ..
     } = collected;
     let fault = if examined != 0 || source_empty || !asserts_cardinality {
@@ -434,6 +439,7 @@ pub fn evidenced(
         declared_empty,
         dead_glob,
         undecided,
+        files,
         rule: None,
         waived: Vec::new(),
     }
@@ -468,7 +474,10 @@ pub fn violations(
 ) -> Result<Receipt, String> {
     if t.unfiltered {
         return Ok(Receipt {
-            rule: Some(t.filtered_by(sentence).map(|rule| rule.said_with(waivers))),
+            rule: Some(
+                t.filtered_by(sentence)
+                    .map(|rule| rule.said_with(waivers, evidenced.files.as_ref())),
+            ),
             ..evidenced
         });
     }
@@ -484,7 +493,10 @@ pub fn violations(
         given.push(Some(f.clone()));
     }
     let mut session = Session::new(String::new());
-    let kept = apply_filters(&mut session, tagged, &ctx, waivers, Flavor::KERNEL).kept;
+    // The terminal that ends a rule alone is the kernel's: here a preset's rules are, for its own end.
+    let evidence = Evidence::examined(i64_of(evidenced.examined));
+    let of = (Flavor::KERNEL, &Sight::of(Some(&evidence)));
+    let kept = apply_filters_with(&mut session, tagged, &ctx, waivers, of, None).kept;
     let found = kept
         .into_iter()
         .map(|mut v| {
@@ -531,7 +543,7 @@ pub fn terminal_json(r: &Receipt) -> Value {
             v
         })
         .collect();
-    let evidence = eess_kernel::collect_result::Evidence {
+    let evidence = Evidence {
         examined: i64_of(r.examined),
         source_empty: r.source_empty,
         declared_empty: r.declared_empty,
@@ -539,6 +551,7 @@ pub fn terminal_json(r: &Receipt) -> Value {
         dead_glob: r.dead_glob.clone(),
         undecided: i64_of(r.undecided),
         why_nothing: None,
+        files: None,
     };
     json!({ "violations": violations, "evidence": evidence })
 }

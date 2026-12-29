@@ -9,7 +9,7 @@ use serde_json::Value;
 use eess_kernel::code_frame::generate_code_frame;
 use eess_kernel::collect_result::{CollectResult, Evidence};
 use eess_kernel::filters::{
-    Exclusion, Flavor, RuleContext, Silence, WaiverSource, Waivers, apply_filters,
+    Exclusion, Flavor, RuleContext, Sight, Silence, WaiverSource, Waivers, apply_filters_with,
 };
 use eess_kernel::recorded_rule::{self, ConditionContext, Host, Stopped, read_exclusion};
 use eess_kernel::terminal::{
@@ -595,12 +595,14 @@ impl Rule {
                 )
             }
         }
-        let found = apply_filters(
+        let sight = Sight::of(evidence.as_ref());
+        let found = apply_filters_with(
             session,
             found,
             &self.filtered_by(),
             &mut NoComments,
-            Flavor::KERNEL,
+            (Flavor::KERNEL, &sight),
+            None,
         )
         .kept;
         // The waivers a file's comments declare: a diagram file is neither code nor Markdown to

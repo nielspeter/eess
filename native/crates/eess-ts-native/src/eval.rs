@@ -5,7 +5,7 @@ use std::path::Path;
 use eess_kernel::Session;
 use eess_kernel::collect_result::{CollectResult, Evidence};
 use eess_kernel::filters::{
-    Exclusion, Flavor, RuleContext, Silence, WaiverSource, Waivers, apply_filters,
+    Exclusion, Flavor, RuleContext, Sight, Silence, WaiverSource, Waivers, apply_filters_with,
 };
 use eess_kernel::jsre::why_refused;
 use eess_kernel::violation::{Severity, Violation, stamp_severity};
@@ -2255,13 +2255,35 @@ pub fn needs_exports(rule: &Rule) -> bool {
         .any(|c| matches!(c, Cond::NoUnusedExports))
 }
 
+/// How many units a detector or a rule judged whole examined, and the files they are in; `None` where they are in none of the
+/// project's (a tsconfig's options).
+#[derive(Clone, Default)]
+pub(crate) struct Units {
+    pub(crate) count: usize,
+    pub(crate) files: Option<std::collections::BTreeSet<String>>,
+}
+
+impl Units {
+    /// `count` units, which are in `files`.
+    pub(crate) fn of<'f>(count: usize, files: impl IntoIterator<Item = &'f File>) -> Self {
+        let held: std::collections::BTreeSet<&str> =
+            files.into_iter().map(|f| f.path.as_str()).collect();
+        Self {
+            count,
+            files: Some(held.into_iter().map(str::to_owned).collect()),
+        }
+    }
+}
+
 /// What the engine knows of a rule's evidence when it has judged it.
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Default)]
 struct Counted {
     /// How many subjects the rule examined; `None` where this engine does not count them.
     examined: Option<usize>,
     /// The rule asserts absence over nothing, or declares `.expectEmpty()` over nothing.
     declared_empty: bool,
+    /// The files that hold a subject the rule examined; `None` where they are not known.
+    files: Option<std::collections::BTreeSet<String>>,
 }
 
 /// The subjects a selection matches, as a finding about each would name it and as a key reads it.
@@ -2529,7 +2551,7 @@ pub(crate) fn cannot_judge_on(
     {
         match crate::smells::detect_duplicates(&context, rule, duplicates) {
             Err(reason) => return Some(reason),
-            Ok((_, examined)) if examined > 0 && rule.expect_empty => return Some("expectEmpty() over function bodies that exist (the expired declaration is not ported for smells)".to_string()),
+            Ok((_, examined)) if examined.count > 0 && rule.expect_empty => return Some("expectEmpty() over function bodies that exist (the expired declaration is not ported for smells)".to_string()),
             Ok(_) => {}
         }
     }
@@ -2946,13 +2968,14 @@ pub fn collected(
         .into_iter()
         .flat_map(|f| hosted_or(f, rule, &frame))
         .collect();
-    let counted = counted.get();
+    let counted = counted.take();
     let examined = counted.examined? as i64;
     Some(CollectResult::new(
         violations,
         Evidence {
             examined,
             declared_empty: counted.declared_empty,
+            files: counted.files.map(std::sync::Arc::new),
             ..Evidence::default()
         },
     ))
@@ -3845,10 +3868,11 @@ fn filtered(
         index: &index,
         others: Default::default(),
     };
-    let counted = counted.get();
+    let counted = counted.take();
     let evidence = Evidence {
         examined: counted.examined.unwrap_or(0) as i64,
         declared_empty: counted.declared_empty,
+        files: counted.files.map(std::sync::Arc::new),
         ..Evidence::default()
     };
     let counted = counted.examined.is_some();
@@ -3909,7 +3933,15 @@ pub(crate) fn filters(
     } else {
         Vec::new()
     };
-    let mut filtered = apply_filters(session, violations, context, waivers, Flavor::TS);
+    // `violations()` may feed a run, which sees every rule; `check()` and `warn()` see this one alone (ADR-028 clause 7).
+    let mut sight = if stamp {
+        Sight::of(Some(&evidence))
+    } else {
+        Sight::alone(Some(&evidence))
+    };
+    sight.examined = sight.examined.filter(|_| counted);
+    let of = (Flavor::TS, &sight);
+    let mut filtered = apply_filters_with(session, violations, context, waivers, of, None);
     if let Some((accepted, collision, repository)) = deferred.as_ref().filter(|_| stamp) {
         // Only a finding whose subject is in the list stays a warning; anything else is new.
         for v in &mut filtered.kept {

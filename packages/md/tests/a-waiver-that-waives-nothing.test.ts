@@ -16,7 +16,8 @@ import { tree } from './helpers/tree.js'
 
 /**
  * ADR-028 in eess-md: a waiver comment that names a rule and waives nothing is an error of that rule
- * in every document of its corpus, one with no finding of the rule among them. The engine that judges
+ * in every document of its corpus, one with no finding of the rule among them; a rule that `.check()`
+ * or `.warn()` ends says it of the documents it examined something of (clause 7). The engine that judges
  * the rule names the documents that hold a waiver of it; the kernel's terminal, which has the receipt
  * and no corpus, reads those.
  */
@@ -76,13 +77,19 @@ describe.each(CORPORA)('a waiver that waives nothing, in a corpus %s (ADR-028)',
     expect(said(() => rule().violations())).toEqual(one)
   })
 
-  it('…in a document the rule does not select, and in a frozen one', () => {
+  it('…in a document the rule does not select, and in a frozen one, where the findings are for a run', () => {
     const c = of({
       'docs/a.md': '# A\n\n[b](./b.md)\n',
       'docs/b.md': B,
       'completed/c.md': LEFT_OVER.replace('./b.md', '../docs/b.md'),
     })
-    expect(said(() => resolving(c).check())).toEqual({ stale: ['completed/c.md:3'], others: 0 })
+    expect(said(() => resolving(c).violations())).toEqual({
+      stale: ['completed/c.md:3'],
+      others: 0,
+    })
+    // Ended alone, a rule speaks of the documents that hold a link it examined.
+    expect(said(() => resolving(c).check())).toEqual({ stale: [], others: 0 })
+    expect(said(() => resolving(c).warn())).toEqual({ stale: [], others: 0 })
   })
 
   it('…beside a finding of the rule in another document, and one in use is no finding', () => {
@@ -106,14 +113,17 @@ describe.each(CORPORA)('a waiver that waives nothing, in a corpus %s (ADR-028)',
     expect(said(() => resolving(c, 'dcos/').check())).toEqual({ stale: [], others: 1 })
   })
 
-  it('two rules of one id: said by the one alone, and in use where the two are finished together', () => {
+  it('two rules of one id, each for a folder: in use where the two are finished together, and no error of the other alone', () => {
     const c = of({
       'docs/a.md': '# A\n\n[b](./b.md)\n',
       'docs/b.md': B,
       'completed/c.md': IN_USE,
     })
     const halves = [resolving(c), resolving(c, 'completed/')]
-    expect(said(() => halves[0]?.check())).toEqual({ stale: ['completed/c.md:3'], others: 0 })
+    for (const half of halves) {
+      expect(said(() => half.check())).toEqual({ stale: [], others: 0 })
+    }
+    expect(said(() => halves[0]?.violations())).toEqual({ stale: ['completed/c.md:3'], others: 0 })
     const together = () => finishPreset(mergeCollectResults(halves.map((r) => r.violations())))
     expect(said(together)).toEqual({ stale: [], others: 0 })
   })
@@ -122,6 +132,8 @@ describe.each(CORPORA)('a waiver that waives nothing, in a corpus %s (ADR-028)',
     const left = (id: string) => `<!-- eess-exclude ${id}: it was here once -->\n`
     const c = of({
       'docs/a.md': `# A\n\n${left('demo/docs')}\n${left('demo/pointers')}\n${left('demo/blocks')}\nSee \`src/a.ts:1\`.\n\n\`\`\`json\n{}\n\`\`\`\n`,
+      // Nothing any of them examines but a document, which `docs()` leaves out by its folder.
+      'completed/b.md': `# B\n\n${left('demo/docs')}\n${left('demo/pointers')}\n${left('demo/blocks')}\n`,
       'src/a.ts': 'export const a = 1\n',
     })
     const blocks = await parseCodeBlocks(c, {
@@ -139,7 +151,12 @@ describe.each(CORPORA)('a waiver that waives nothing, in a corpus %s (ADR-028)',
       },
     })
     const rules = [
-      docs(c).should().haveTitle().rule({ id: 'demo/docs' }),
+      docs(c)
+        .that()
+        .satisfy({ description: 'in docs/', test: (d) => d.relPath.startsWith('docs/') })
+        .should()
+        .haveTitle()
+        .rule({ id: 'demo/docs' }),
       pointers(c).that().areLive().should().resolve().rule({ id: 'demo/pointers' }),
       codeBlocks(blocks).should().parse().rule({ id: 'demo/blocks' }),
     ]
@@ -148,6 +165,9 @@ describe.each(CORPORA)('a waiver that waives nothing, in a corpus %s (ADR-028)',
       { stale: ['docs/a.md:5'], others: 0 },
       { stale: ['docs/a.md:7'], others: 0 },
     ])
+    expect(rules.map((rule) => said(() => rule.violations()).stale)).toEqual(
+      [3, 5, 7].map((line) => [`completed/b.md:${String(line)}`, `docs/a.md:${String(line)}`]),
+    )
   })
 
   it("adrEnforcement says it of its own rules' ids, in a record with no finding", () => {

@@ -10,7 +10,7 @@ use std::cmp::Ordering;
 
 use serde_json::Value;
 
-use crate::eval::{Context, Finding, Registry, Rule};
+use crate::eval::{Context, Finding, Registry, Rule, Units};
 use crate::fn_eval::{Element, Source};
 use crate::project::File;
 
@@ -122,14 +122,14 @@ type Partitioned<'p> = Vec<(&'p str, Vec<&'p File>, Vec<&'p File>)>;
 fn assess<'p>(
     context: &Context<'p>,
     siblings: &Siblings,
-) -> Result<(usize, Option<Partitioned<'p>>), String> {
+) -> Result<(Units, Option<Partitioned<'p>>), String> {
     assess_gated(context, siblings, true)
 }
 
 /// `examinedUnits()` of an inconsistent-siblings detector: the sibling files it examines, none when
 /// its `inFolder()` globs match no file (finding 4675).
 pub(crate) fn examined(context: &Context, siblings: &Siblings) -> Result<usize, String> {
-    assess_gated(context, siblings, false).map(|(examined, _)| examined)
+    assess_gated(context, siblings, false).map(|(examined, _)| examined.count)
 }
 
 /// [`assess`]; `gate`: refuse a discovery glob that matches nothing, whose diagnosis is not ported
@@ -138,7 +138,7 @@ fn assess_gated<'p>(
     context: &Context<'p>,
     siblings: &Siblings,
     gate: bool,
-) -> Result<(usize, Option<Partitioned<'p>>), String> {
+) -> Result<(Units, Option<Partitioned<'p>>), String> {
     let files = &context.project.files;
     let globs = |list: &[String]| {
         list.iter()
@@ -176,7 +176,8 @@ fn assess_gated<'p>(
         }
     }
     groups.retain(|(_, list)| list.len() >= 2);
-    let examined: usize = groups.iter().map(|(_, list)| list.len()).sum();
+    let siblings_read = groups.iter().flat_map(|(_, list)| list.iter().copied());
+    let examined = Units::of(siblings_read.clone().count(), siblings_read);
     let Some((source, _)) = &siblings.pattern else {
         return Ok((examined, None));
     };
@@ -266,7 +267,7 @@ pub(crate) fn detect(
     context: &Context,
     rule: &Rule,
     siblings: &Siblings,
-) -> Result<(Vec<Finding>, usize), String> {
+) -> Result<(Vec<Finding>, Units), String> {
     let (examined, partitioned) = assess(context, siblings)?;
     let (Some(partitioned), Some((_, description))) = (partitioned, &siblings.pattern) else {
         return Ok((Vec::new(), examined));
@@ -962,7 +963,7 @@ pub(crate) fn detect_duplicates(
     context: &Context,
     rule: &Rule,
     d: &Duplicates,
-) -> Result<(Vec<Finding>, usize), String> {
+) -> Result<(Vec<Finding>, Units), String> {
     let files = &context.project.files;
     let globs = |list: &[String]| {
         list.iter()
@@ -980,7 +981,7 @@ pub(crate) fn detect_duplicates(
             .any(|g| context.matches_path(g, &file.path, &file.path))
     };
     if !folders.is_empty() && !files.is_empty() && !files.iter().any(|f| any(&folders, f)) {
-        return Ok((vec![dead_folders(context, rule, d)?], 0));
+        return Ok((vec![dead_folders(context, rule, d)?], Units::default()));
     }
     // `collectFilteredFunctions()`: every function, object-literal ones included, whose body
     // has at least `minLines` lines.
@@ -1009,7 +1010,7 @@ pub(crate) fn detect_duplicates(
             }
         }
     }
-    let examined = bodies.len();
+    let examined = Units::of(bodies.len(), bodies.iter().map(|b| b.file));
     let prints = fingerprints(&bodies)?;
     // `findSimilarPairs`: each body against the ones after it, the rows in parallel and then
     // joined in order, so the pairs come in eess-ts's order.

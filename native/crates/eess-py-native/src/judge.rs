@@ -18,6 +18,7 @@ use eess_kernel::words::Words;
 use serde_json::{Value, json};
 use std::cell::OnceCell;
 use std::collections::BTreeSet;
+use std::sync::Arc;
 
 use crate::PyVersion;
 use crate::author::{About, Answers, Said, Written};
@@ -1230,19 +1231,14 @@ impl PyRule {
             undecided: counted(subjects.len())?,
             dead_glob: (examined == 0 && !selecting.is_empty()).then(|| selecting.join("; ")),
             why_nothing: why_nothing.map(Box::new),
+            files: Some(Arc::new(project.names_of(&files))),
             ..Evidence::default()
         };
         violations.extend(subjects);
         let elements = self.told(&causes, &violations, project);
         violations.extend(elements);
         // The one name of a filter that selects something is spelt as the code spells it.
-        for filter in self.of_kind(Kind::Filter).filter(|_| examined > 0) {
-            if let PyArgs::Names(names) = &filter.args
-                && let [name] = &names[..]
-            {
-                used.insert(name.clone());
-            }
-        }
+        used.extend(self.names_alone().filter(|_| examined > 0).cloned());
         let (looked, no_hint) = self.looked(
             project,
             (examined, files.len(), none_asked.len()),
@@ -1255,6 +1251,15 @@ impl PyRule {
             .chain(no_hint)
             .collect();
         Ok((CollectResult::new(violations, evidence), rests))
+    }
+
+    /// The names that stand alone in a filter of the rule.
+    fn names_alone(&self) -> impl Iterator<Item = &String> {
+        let filters = self.of_kind(Kind::Filter);
+        filters.flat_map(|filter| match &filter.args {
+            PyArgs::Names(names) if names.len() == 1 => &names[..],
+            _ => &[],
+        })
     }
 
     /// What each condition says of what one run selects; of a rule that has none, that it asserts nothing.
@@ -2228,7 +2233,7 @@ pub fn terminal_answer(
     format: eess_kernel::report::OutputFormat,
     from: &str,
 ) -> Result<Value, String> {
-    use eess_kernel::filters::{Flavor, apply_filters};
+    use eess_kernel::filters::{Flavor, Sight, apply_filters_with};
     use eess_kernel::session::Session;
     use eess_kernel::violation::host_answer;
     let facts = rule.terminal();
@@ -2247,12 +2252,14 @@ pub fn terminal_answer(
     let ended = match terminal {
         "violations" => {
             let evidence = receipt.evidence;
-            let filtered = apply_filters(
+            let sight = Sight::of(evidence.as_ref());
+            let filtered = apply_filters_with(
                 &mut session,
                 receipt.violations,
                 &ctx,
                 &mut waivers,
-                Flavor::KERNEL,
+                (Flavor::KERNEL, &sight),
+                None,
             );
             Ok((filtered.kept, Some(evidence)))
         }
@@ -4473,6 +4480,11 @@ mod tests {
 
     /// What `violations` answers in `cwd` of the rule `app/no-lib`: modules of `app/**` import nothing of `lib/**`.
     fn no_lib_violations(cwd: &str) -> Value {
+        no_lib_ended(cwd, "violations")
+    }
+
+    /// What `terminal` answers in `cwd` of that rule.
+    fn no_lib_ended(cwd: &str, terminal: &str) -> Value {
         let files = json!({ "chain": [step("files", json!(["lib/**"]))] });
         let mut steps = app_should_not_import(files);
         steps.push(step("rule", json!([{ "id": "app/no-lib" }])));
@@ -4483,7 +4495,34 @@ mod tests {
         let answered = rule_request(request.as_object().unwrap(), false, cwd).unwrap();
         let (rule, collected, project) = answered.judged.unwrap();
         let format = eess_kernel::report::OutputFormat::Terminal;
-        terminal_answer(&rule, collected, ("violations", &project, &[]), format, cwd).unwrap()
+        terminal_answer(&rule, collected, (terminal, &project, &[]), format, cwd).unwrap()
+    }
+
+    /// ADR-028 clause 7: `check` and `warn` end the rule alone, which speaks of the waivers in files that hold a module it
+    /// examined; `violations`, whose findings a run may take in, of each.
+    #[test]
+    fn a_rule_ended_alone_speaks_of_the_waivers_in_the_files_it_examined() {
+        let dir = std::env::temp_dir().join(format!("eess-py-alone-{}", std::process::id()));
+        let left_over = "# eess-exclude app/no-lib: lib.c was imported here once\nX = 1\n";
+        let files = [
+            ("lib/c.py", "X = 1\n"),
+            ("app/a.py", left_over),
+            ("app/b.py", left_over),
+            ("tools/d.py", left_over),
+        ];
+        write_files(&dir, &files);
+        let cwd = dir.to_string_lossy().into_owned();
+        for (terminal, elsewhere) in [("check", false), ("warn", false), ("violations", true)] {
+            let said = no_lib_ended(&cwd, terminal).to_string();
+            for (file, there) in [
+                ("app/a.py", true),
+                ("app/b.py", true),
+                ("tools/d.py", elsewhere),
+            ] {
+                assert_eq!(said.contains(file), there, "{terminal} {file}: {said}");
+            }
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// The steps of `modules` that reside in `app/**` and should not import `target`.
@@ -4496,16 +4535,21 @@ mod tests {
         ]
     }
 
-    /// What `no_lib_violations` says over a project of `files`, and the folder it was in, gone since.
-    fn no_lib_over(name: &str, files: &[(&str, &str)]) -> (std::path::PathBuf, Value) {
-        let dir =
-            std::env::temp_dir().join(format!("eess-py-waivers-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
+    /// `files` written under `dir`, the folders they stand in made.
+    fn write_files(dir: &std::path::Path, files: &[(&str, &str)]) {
         for (file, text) in files {
             let at = dir.join(file);
             std::fs::create_dir_all(at.parent().unwrap()).unwrap();
             std::fs::write(at, text).unwrap();
         }
+    }
+
+    /// What `no_lib_violations` says over a project of `files`, and the folder it was in, gone since.
+    fn no_lib_over(name: &str, files: &[(&str, &str)]) -> (std::path::PathBuf, Value) {
+        let dir =
+            std::env::temp_dir().join(format!("eess-py-waivers-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        write_files(&dir, files);
         let said = no_lib_violations(&dir.to_string_lossy());
         let _ = std::fs::remove_dir_all(&dir);
         (dir, said)

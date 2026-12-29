@@ -212,6 +212,7 @@ mod tests {
                 dead_glob: Some("src/**".into()),
                 undecided: 4,
                 why_nothing: None,
+                files: None,
             }
         );
         let none = read(

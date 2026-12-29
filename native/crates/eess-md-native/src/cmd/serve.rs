@@ -1583,7 +1583,8 @@ mod tests {
 
     /// ADR-028 clause 2: a rule handed on before its filters is said with the documents of its corpus that hold a waiver of
     /// it, by the paths its findings name them by, and no document of another rule's: among the rule's members where the
-    /// host hands those on unread, beside the receipt where it has them itself. A rule with no id is said with none.
+    /// host hands those on unread, beside the receipt where it has them itself. A rule with no id is said with none. A document
+    /// that holds nothing the rule examined is said so (clause 7).
     #[test]
     fn a_rule_is_handed_on_with_the_documents_that_hold_a_waiver_of_it() {
         let (mut held, mut kept) = (HashMap::new(), Kept::new());
@@ -1628,12 +1629,16 @@ mod tests {
             "fileIndex": files, "roots": files, "ignore": [], "texts": texts }),
         );
         assert_eq!(loaded["ok"], true, "{loaded}");
-        let mut judged = |how: &str, id: Option<&str>| {
-            let mut chain = vec![
-                json!({ "name": "docs", "args": [{ "corpus": "c1" }] }),
+        let mut judged = |how: &str, id: Option<&str>, live: bool| {
+            let mut chain = vec![json!({ "name": "docs", "args": [{ "corpus": "c1" }] })];
+            if live {
+                chain.push(json!({ "name": "that", "args": [] }));
+                chain.push(json!({ "name": "areLive", "args": [] }));
+            }
+            chain.extend([
                 json!({ "name": "should", "args": [] }),
                 json!({ "name": "haveTitle", "args": [] }),
-            ];
+            ]);
             chain.extend(id.map(|id| json!({ "name": "rule", "args": [{ "id": id }] })));
             let said = asked(
                 &json!({ "op": "judge", "kind": "rule", how: true, "plan": { "chain": chain } }),
@@ -1642,13 +1647,23 @@ mod tests {
             said
         };
         let of_r = json!(["/__t__/h/b.md", "/__t__/h/done/d.md"]);
-        assert_eq!(judged("context", Some("t/r"))["rule"]["waiverFiles"], of_r);
-        assert_eq!(judged("unfiltered", Some("t/r"))["waiverFiles"], of_r);
+        let of_live = json!(["/__t__/h/b.md", { "file": "/__t__/h/done/d.md", "examined": false }]);
+        for (live, files) in [(false, of_r), (true, of_live)] {
+            let context = judged("context", Some("t/r"), live);
+            assert_eq!(context["rule"]["waiverFiles"], files);
+            assert_eq!(
+                judged("unfiltered", Some("t/r"), live)["waiverFiles"],
+                files
+            );
+        }
         assert_eq!(
-            judged("unfiltered", Some("t/none"))["waiverFiles"],
+            judged("unfiltered", Some("t/none"), false)["waiverFiles"],
             json!([])
         );
-        assert_eq!(judged("unfiltered", None)["waiverFiles"], Value::Null);
+        assert_eq!(
+            judged("unfiltered", None, false)["waiverFiles"],
+            Value::Null
+        );
     }
 
     /// A rule holding hand-written functions is judged with a host (decision 4200 item 3): the

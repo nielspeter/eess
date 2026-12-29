@@ -141,7 +141,7 @@ describe('an entry of .excluding() that matches no finding of its rule is an err
     const [found] = rule('Gone.ts').violations()
     // Neither of the two causes it gives any other rule: no finding is gone, and none is written otherwise.
     expect(found?.message).toContain('.expectEmpty()')
-    expect(found?.message).not.toContain('the finding it was written for is gone')
+    expect(found?.message).not.toContain('the finding is gone')
     expect(found?.suggestion).toContain("Take it out of this rule's exclusions")
     // The ways out it names: out of the list, or declared.
     expect(said(() => rule().check())).toMatchObject({ stale: [], others: [] })
@@ -169,7 +169,11 @@ describe('an entry of .excluding() that matches no finding of its rule is an err
     expect(text?.message).toContain('its file (the absolute path)')
     expect(pattern?.element).toBe('/Old$/')
     const fix = text?.suggestion ?? ''
-    expect(fix).toContain("Take it out of this rule's exclusions, or correct it")
+    // The rule may have stopped to look at it: said first, with how much it looks at, for the entry is what shows that.
+    expect(text?.message).toContain('it examined 2 subjects;')
+    expect(fix).toMatch(
+      /^First see that the rule still selects what the entry is for, in its `\.that\(\)`: .* keep the entry, .* Else take it out of this rule's exclusions, or correct it/,
+    )
     // The three ways an entry is in use elsewhere, each with its way out: none of them is to delete it there.
     expect(fix).toContain('give each rule the entries it uses')
     expect(fix).toContain(`If another rule shares the id '${ID}'`)

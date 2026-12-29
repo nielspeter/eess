@@ -3037,7 +3037,8 @@ export function f() {}
 
     /// ADR-028 clause 2: a rule reads its waivers in every file its tsconfig takes in, wherever that lies and whether or
     /// not the rule selects it, in no dependency's, and in none that an import alone brought in; each that waives nothing
-    /// is a finding of it, and no suppression.
+    /// is a finding of it, and no suppression. `check`, which ends the rule alone, says those in the files it examined
+    /// (clause 7).
     #[test]
     fn a_waiver_that_waives_nothing_is_found_in_every_file_the_tsconfig_takes_in_but_a_dependencys()
     {
@@ -3119,6 +3120,30 @@ export function f() {}
             assert!(files.iter().any(|f| f.path.ends_with(other)), "{other}");
         }
         assert_eq!(waived, serde_json::json!([]));
+        // Ended alone, the rule speaks of the one file that holds a module it examined.
+        for (terminal, elsewhere) in [("check", false), ("warn", false), ("violations", true)] {
+            let plan = serde_json::json!({ "chain": [
+                { "name": "modules", "from": "@nielspeter/eess-ts", "args": [{ "chain": [
+                    { "name": "project", "from": "@nielspeter/eess-ts", "args": ["arch/tsconfig.json"] },
+                ] }] },
+                { "name": "that", "args": [] },
+                { "name": "resideInFile", "args": ["**/src/b.ts"] },
+                { "name": "should", "args": [] },
+                { "name": "notImportFrom", "args": ["**/nowhere/**"] },
+                { "name": "rule", "args": [{ "id": "t/none" }] },
+            ] });
+            let request = serde_json::json!({ "id": "t/none", "collect": true, "plan": plan, "terminal": terminal });
+            let said = link.answer(&request)["terminal"].to_string();
+            for (file, there) in [
+                ("src/b.ts:1", true),
+                ("src/a.ts:1", elsewhere),
+                ("tools/c.ts:1", elsewhere),
+            ] {
+                let named =
+                    said.contains(file) || said.contains(&file.replace(":1", "\",\"line\":1"));
+                assert_eq!(named, there, "{terminal} {file}: {said}");
+            }
+        }
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

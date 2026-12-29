@@ -1425,7 +1425,13 @@ fn an_exclusion_that_waives_nothing_says_to_remove_it() {
     assert_eq!(one["element"], "\"b.g\"", "{one}");
     let fix = one["suggestion"].as_str().unwrap();
     assert!(
-        fix.starts_with("Take it out of this rule's exclusions, or correct it;"),
+        fix.starts_with(
+            "First see that the rule still selects what the entry is for, in its `.that()`:"
+        ),
+        "{fix}"
+    );
+    assert!(
+        fix.contains("Else take it out of this rule's exclusions, or correct it;"),
         "{fix}"
     );
     assert!(

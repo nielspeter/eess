@@ -202,12 +202,58 @@ impl RuleContext {
     /// that is handed the receipt and the rule and no project, whose own source answers with them
     /// (ADR-028 clause 2). A rule with no id is not asked, for no comment applies to it, and of a
     /// source that names none nothing is written: that terminal then says it was handed no project.
-    pub fn said_with(&self, source: &mut dyn WaiverSource) -> Value {
+    /// One that holds no subject the rule examined, where `examined` says which do, is written so
+    /// (`{"file", "examined": false}`): a terminal that sees the rule alone says nothing of its waivers (clause 7).
+    pub fn said_with(
+        &self,
+        source: &mut dyn WaiverSource,
+        examined: Option<&BTreeSet<String>>,
+    ) -> Value {
         let mut said = self.said();
         if let Some(files) = named_files(self, source) {
-            said["waiverFiles"] = json!(files);
+            let one = |file: String| match examined {
+                Some(held) if !held.contains(&file) => json!({ "file": file, "examined": false }),
+                _ => json!(file),
+            };
+            said["waiverFiles"] = files.into_iter().map(one).collect();
         }
         said
+    }
+}
+
+/// What a rule looked at, as its receipt says, and whether the terminal it is ended by sees it alone. What is said of an entry
+/// that matches nothing names the first (ADR-028 clause 6), and of which files' waivers the rule speaks hangs on both (clause 7).
+#[derive(Clone, Debug, Default)]
+pub struct Sight {
+    /// How many subjects it examined; `None` where nobody counted them.
+    pub examined: Option<i64>,
+    files: Option<Arc<BTreeSet<String>>>,
+    alone: bool,
+}
+
+impl Sight {
+    /// Of a rule whose findings a run may still take in (`.violations()`): it speaks of every waiver of its project.
+    pub fn of(evidence: Option<&crate::collect_result::Evidence>) -> Self {
+        Self {
+            examined: evidence.map(|e| e.examined),
+            files: evidence.and_then(|e| e.files.clone()),
+            alone: false,
+        }
+    }
+
+    /// Of a rule its terminal ends alone (`.check()`, `.warn()`), which cannot know what another rule of its id waives.
+    pub fn alone(evidence: Option<&crate::collect_result::Evidence>) -> Self {
+        Self {
+            alone: true,
+            ..Self::of(evidence)
+        }
+    }
+
+    /// Whether the rule speaks of its waivers in `file`, which holds no finding of it. Alone, only where it examined a subject:
+    /// elsewhere it can have no finding, so the waiver hides none of its own today, and may be in use for another rule of its
+    /// id. Where nobody says which files those are, it speaks of each.
+    fn speaks_of(&self, file: &str) -> bool {
+        !self.alone || self.files.as_ref().is_none_or(|held| held.contains(file))
     }
 }
 
@@ -445,10 +491,11 @@ pub fn apply_filters(
     source: &mut dyn WaiverSource,
     flavor: Flavor,
 ) -> Filtered {
-    apply_filters_with(session, violations, ctx, source, flavor, None)
+    let sight = Sight::default();
+    apply_filters_with(session, violations, ctx, source, (flavor, &sight), None)
 }
 
-/// [`apply_filters`], each member the host holds written by `writer` where the filters read it (an
+/// [`apply_filters`] of a rule whose `sight` is that, each member the host holds written by `writer` where the filters read it (an
 /// exclusion's pattern, the waiver scan's read of a `file`, findings 5863 and 5864); what writing
 /// one threw ends it there, as the terminal's [`Session::raise`].
 pub fn apply_filters_with(
@@ -456,7 +503,7 @@ pub fn apply_filters_with(
     violations: Vec<Violation>,
     ctx: &RuleContext,
     source: &mut dyn WaiverSource,
-    flavor: Flavor,
+    (flavor, sight): (Flavor, &Sight),
     writer: Option<&dyn MemberWriter>,
 ) -> Filtered {
     let mut result = if flavor.disambiguate {
@@ -471,7 +518,7 @@ pub fn apply_filters_with(
     let unused = if ctx.exclusions.is_empty() {
         Vec::new()
     } else {
-        exclude(session, &mut result, ctx, flavor, writer)
+        exclude(session, &mut result, (ctx, sight), flavor, writer)
     };
     // Writing a member a pattern tested threw: `applyFilters` ends there.
     if session.has_raised() {
@@ -488,7 +535,7 @@ pub fn apply_filters_with(
         let read = HashSet::new();
         kept.extend(stale_elsewhere(
             session,
-            ctx,
+            (ctx, sight),
             (&named, &read),
             source,
             flavor,
@@ -554,7 +601,8 @@ pub fn apply_filters_with(
         Some(made) => result.extend(made),
         None => return Filtered::ended(),
     }
-    let elsewhere = stale_elsewhere(session, ctx, (&named, &of_findings), source, flavor);
+    let rest = (&named, &of_findings);
+    let elsewhere = stale_elsewhere(session, (ctx, sight), rest, source, flavor);
     receipt_kept &= elsewhere.is_empty();
     stale.extend(elsewhere);
     result.extend(unused);
@@ -646,10 +694,11 @@ pub(crate) fn named_files(ctx: &RuleContext, source: &mut dyn WaiverSource) -> O
 /// (ADR-028 clauses 1 and 2). A file is looked up as a finding's is (ADR-024: a claimed path is
 /// never read from the disk); where that lookup refuses, or the file cannot be read, nothing is
 /// added and nothing is said (clause 2: not ADR-024's error, which is for a violating file). A
-/// waiver with no reason is the same finding here, and no other (clause 4).
+/// waiver with no reason is the same finding here, and no other (clause 4). A rule its terminal ends
+/// alone speaks of those in which it examined a subject (clause 7, [`Sight`]).
 pub(crate) fn stale_elsewhere(
     session: &Session,
-    ctx: &RuleContext,
+    (ctx, sight): (&RuleContext, &Sight),
     (named, read): (&Option<Vec<String>>, &HashSet<String>),
     source: &mut dyn WaiverSource,
     flavor: Flavor,
@@ -661,6 +710,9 @@ pub(crate) fn stale_elsewhere(
     let mut out = Vec::new();
     for file in files {
         if file.is_empty() || read.contains(file) || !seen.insert(file) {
+            continue;
+        }
+        if !sight.speaks_of(file) {
             continue;
         }
         let waivers = if flavor.reads_registry {
@@ -743,7 +795,7 @@ pub(crate) fn stamp_after(result: &mut [Violation], ctx: &RuleContext) {
 fn exclude(
     session: &mut Session,
     result: &mut Vec<Violation>,
-    ctx: &RuleContext,
+    (ctx, sight): (&RuleContext, &Sight),
     flavor: Flavor,
     writer: Option<&dyn MemberWriter>,
 ) -> Vec<Violation> {
@@ -850,7 +902,7 @@ fn exclude(
     };
     let judged = !result.iter().any(|v| v.bypass_filters);
     let found = (produced, result.is_empty(), judged);
-    let said = excluded_said(session, ctx, found, &matched, host);
+    let said = excluded_said(session, (ctx, sight), found, &matched, host);
     result.extend(said.all_excluded);
     said.unused
 }
@@ -880,7 +932,7 @@ pub(crate) struct ExcludedSaid {
 /// kept in the session, for the run to fold a rule's finding of the same entry by (clause 7).
 pub(crate) fn excluded_said(
     session: &mut Session,
-    ctx: &RuleContext,
+    (ctx, sight): (&RuleContext, &Sight),
     (produced, emptied, judged): (usize, bool, bool),
     matched: &Matched,
     writer: Option<&dyn MemberWriter>,
@@ -951,7 +1003,7 @@ pub(crate) fn excluded_said(
     }
     let unused = unused
         .into_iter()
-        .map(|at| unused_exclusion_violation(ctx, described.as_deref(), at))
+        .map(|at| unused_exclusion_violation(ctx, sight.examined, described.as_deref(), at))
         .collect();
     ExcludedSaid {
         all_excluded,
@@ -1953,10 +2005,11 @@ pub fn stale_waiver_violation(
             "{WAIVES_NOTHING}'{rule_id}' has no finding{left} {under}. Either the finding it was written for is gone, or {excluded}{moved}, or '{rule_id}' does not judge this file. A waiver left where nothing is waived excuses the next violation written there."
         ),
         suggestion: Some(format!(
-            "{}; or, {away}.{} If another rule shares the id '{rule_id}' and this waiver is its, check the two together ({}) or give each an id of its own. {}",
+            "{}; or, {away}.{} If another rule shares the id '{rule_id}' and this waiver is its, check the two together ({}), or give each an id of its own, or write an entry in the `.{}(…)` of the rule that has the finding, in place of the comment. {}",
             taken_out(comment, among),
             shown_as_an_example(file),
             words.together(),
+            words.step("excluding"),
             words.unsuppressable()
         )),
         severity: stamped_error.then_some(Severity::Error),
@@ -1969,11 +2022,14 @@ pub fn stale_waiver_violation(
 /// The finding for the entry at `at` of a rule's `.excluding()` that matches no finding of it (ADR-028 clause 6, bug 1124):
 /// the one constructor of it. The rule is `described` by its sentence, and named by its id where it has one. The entry is
 /// its `element`, as written ([`Exclusion::shown`]), which is what a run folds it by and what an author searches for: it is
-/// in no file the kernel knows, and a command gives it the rule file. The kernel cannot tell whether the entry is left over,
-/// written otherwise than the finding names itself, or in use for a rule or a run it does not see, so the remedy is one for
-/// each, and none of them is to delete what another uses. A configuration finding, as every finding about a rule is.
+/// in no file the kernel knows, and a command gives it the rule file. The kernel cannot tell whether the rule has stopped to
+/// look at what the entry is for (`examined` says at how much it looks), or the entry is left over, written otherwise than the
+/// finding names itself, or in use for a rule or a run it does not see, so the remedy is one for each, and none of them is to
+/// delete what another uses. The first comes before the word to take it out, which would remove the one sign of a rule gone
+/// nearly blind. A configuration finding, as every finding about a rule is.
 pub(crate) fn unused_exclusion_violation(
     ctx: &RuleContext,
+    examined: Option<i64>,
     described: Option<&str>,
     at: usize,
 ) -> Violation {
@@ -2039,12 +2095,19 @@ pub(crate) fn unused_exclusion_violation(
             ),
         )
     } else {
+        let so_much = examined.map_or_else(String::new, |n| {
+            let s = if n == 1 { "" } else { "s" };
+            format!(": it examined {n} subject{s}")
+        });
+        let that = words.step("that");
         (
             format!(
-                "Either the finding it was written for is gone, or it is not written as the finding names itself: {compared}."
+                "Either the rule does not look at what it was written for any more{so_much}; or the finding is gone; or it is not written as the finding names itself: {compared}."
             ),
             "",
-            "Take it out of this rule's exclusions, or correct it;".to_owned(),
+            format!(
+                "First see that the rule still selects what the entry is for, in its `.{that}()`: where it does not, mend that and keep the entry, which is what shows it. Else take it out of this rule's exclusions, or correct it;"
+            ),
         )
     };
     let message = format!(
@@ -2083,6 +2146,7 @@ mod known;
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::collect_result::Evidence;
     use serde_json::Value;
 
     /// A recorded context (`tests/eess_pool/record.mjs`) as a [`RuleContext`].
@@ -2651,13 +2715,46 @@ mod tests {
             "{said}"
         );
         for part in [
-            "Take it out of this rule's exclusions, or correct it",
+            "First see that the rule still selects what the entry is for, in its `.that()`: where it does not, mend that and keep the entry",
+            "Else take it out of this rule's exclusions, or correct it",
             "give each rule the entries it uses, for another may use this one",
             "If another rule shares the id 'r' and uses it, check the two together (`checkAll()`",
             "declare that with the reason: silent('a.ts', '<why it may match nothing here>').",
             "This finding cannot be suppressed",
         ] {
             assert!(fix.contains(part), "`{part}` is not in: {fix}");
+        }
+        // In that order, for the rule may have gone nearly blind, and the entry is then the one sign of it; at how much it
+        // looks is said where it was counted.
+        assert!(fix.find("First see").unwrap() < fix.find("Else take it out").unwrap());
+        assert!(
+            said.contains("does not look at what it was written for any more; or the finding"),
+            "{said}"
+        );
+        for (examined, so_much) in [
+            (4, "it examined 4 subjects;"),
+            (1, "it examined 1 subject;"),
+        ] {
+            let evidence = Evidence {
+                examined,
+                ..Evidence::default()
+            };
+            let ruled = Sight::of(Some(&evidence));
+            let ctx = listing(vec![text.clone()]);
+            let mut session = Session::new("/");
+            let left = apply_filters_with(
+                &mut session,
+                Vec::new(),
+                &ctx,
+                &mut Project::of(&[]),
+                (Flavor::KERNEL, &ruled),
+                None,
+            );
+            assert!(
+                left.kept[0].message.contains(so_much),
+                "{}",
+                left.kept[0].message
+            );
         }
         let (said, fix) = one(listing(vec![pattern]));
         assert!(said.contains("a pattern is tested on"), "{said}");
@@ -2806,6 +2903,7 @@ mod tests {
                     ..listing(vec![Exclusion::Text("gone".into())])
                 },
                 None,
+                None,
                 0,
             )
         };
@@ -2897,7 +2995,7 @@ mod tests {
                 found,
                 &ctx,
                 &mut source,
-                Flavor::KERNEL,
+                (Flavor::KERNEL, &Sight::default()),
                 Some(host),
             );
             (filtered.kept.len(), session.take_raised())
@@ -3178,6 +3276,47 @@ mod tests {
         assert!(filtered.kept.is_empty() && filtered.receipt_kept);
     }
 
+    /// ADR-028 clause 7: a rule its terminal ends alone speaks of the waivers in files where it examined a subject, or has a
+    /// finding; one whose findings a run may still take in, and one of which nobody says what it examined where, of each.
+    #[test]
+    fn a_rule_ended_alone_speaks_of_the_waivers_in_files_it_examined() {
+        let evidence = |files: Option<&[&str]>| Evidence {
+            examined: 1,
+            files: files.map(|held| Arc::new(held.iter().map(|f| (*f).to_string()).collect())),
+            ..Evidence::default()
+        };
+        let said = |sight: &Sight, found: Vec<Violation>| {
+            let mut session = Session::new("/");
+            let mut project = Project::of(&CLEAN);
+            let ctx = rule(Some("r"));
+            let ruled = (Flavor::KERNEL, sight);
+            let kept =
+                apply_filters_with(&mut session, found, &ctx, &mut project, ruled, None).kept;
+            let places = places(&kept).into_iter().map(|(file, _)| file.to_string());
+            (places.collect::<Vec<_>>(), project.asked)
+        };
+        let (one, none) = (evidence(Some(&["b.ts"])), evidence(Some(&[])));
+        assert_eq!(said(&Sight::alone(Some(&one)), Vec::new()).0, ["b.ts"]);
+        // What it does not speak of, it does not read.
+        assert_eq!(said(&Sight::alone(Some(&one)), Vec::new()).1, ["b.ts"]);
+        assert!(said(&Sight::alone(Some(&none)), Vec::new()).0.is_empty());
+        for all in [
+            Sight::of(Some(&one)),
+            Sight::alone(Some(&evidence(None))),
+            Sight::alone(None),
+        ] {
+            assert_eq!(said(&all, Vec::new()).0, ["a.ts", "b.ts"], "{all:?}");
+        }
+        // A file its own finding stands in is read for that finding, whatever it examined there.
+        let found = Violation {
+            file: "a.ts".into(),
+            line: 9,
+            element: "e".into(),
+            ..Violation::default()
+        };
+        assert_eq!(said(&Sight::alone(Some(&none)), vec![found]).0, ["a.ts"]);
+    }
+
     /// Clause 2's "every": a source that names one file of two says one, which is what the sabotage row "names only the
     /// first file" breaks; one that names a reason says none, and reads nothing it did not read before.
     #[test]
@@ -3420,7 +3559,7 @@ mod tests {
                 named,
                 ..Project::of(&[])
             };
-            rule(id).said_with(&mut project)["waiverFiles"].clone()
+            rule(id).said_with(&mut project, None)["waiverFiles"].clone()
         };
         let files = ReadFiles::Named(index.files_of("r"));
         assert_eq!(said(Some("r"), files.clone()), json!(["c.md", "a.ts"]));
@@ -3428,6 +3567,17 @@ mod tests {
         assert_eq!(said(None, files), Value::Null);
         let none = ReadFiles::NamesNone(NamesNone::HandedNoProject);
         assert_eq!(said(Some("r"), none), Value::Null);
+        // Where the receipt says which files held a subject, one that held none is told apart: a terminal that sees the
+        // rule alone says nothing of its waivers, and a run says them.
+        let mut project = Project {
+            named: ReadFiles::Named(index.files_of("r")),
+            ..Project::of(&[])
+        };
+        let held = BTreeSet::from(["c.md".to_string()]);
+        assert_eq!(
+            rule(Some("r")).said_with(&mut project, Some(&held))["waiverFiles"],
+            json!(["c.md", { "file": "a.ts", "examined": false }])
+        );
     }
 
     /// What to do about it is true of the comment it is: one that names other rules too keeps their waivers, which may be in
@@ -3658,7 +3808,7 @@ mod tests {
         };
         let left_over = || {
             let waiver = stale_waiver_violation((&comment, &[]), "/r/a.ts", true, &ctx);
-            vec![waiver, unused_exclusion_violation(&ctx, None, 0)]
+            vec![waiver, unused_exclusion_violation(&ctx, None, None, 0)]
         };
         let said = |others: &[Violation]| {
             let found = left_over().into_iter().chain(others.iter().cloned());

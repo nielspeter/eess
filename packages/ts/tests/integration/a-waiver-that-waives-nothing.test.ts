@@ -5,17 +5,32 @@ import path from 'node:path'
 import * as kernel from '@nielspeter/eess'
 import { ArchRuleError, dispatchRule, finishPreset, mergeCollectResults } from '@nielspeter/eess'
 import { resetCommentSuppression } from '@nielspeter/eess/internal'
-import { call, checkAll, collectViolations, functions, project } from '../../src/index.js'
+import {
+  call,
+  checkAll,
+  classes,
+  collectViolations,
+  crossLayer,
+  crossProject,
+  functions,
+  haveMatchingCounterpart,
+  modules,
+  project,
+  slices,
+  smells,
+} from '../../src/index.js'
+import type { ArchProject } from '../../src/index.js'
 
 /**
  * ADR-028: a waiver comment that names a rule and waives nothing is a finding of that rule, an
- * error, in every file its project read. A rule checked alone is taken as the only holder of its
- * id; where the whole run is seen (`checkAll`, a preset's end, a command's), a waiver that any rule
- * of that id spent is in use.
+ * error, in every file its project read. A rule checked alone (`.check()`, `.warn()`) says it of the
+ * files it examined a subject in: elsewhere the waiver may be another rule's of its id. Where the
+ * whole run is seen (`checkAll`, a preset's end, a command's), it is said of every file, and a waiver
+ * that any rule of that id spent is in use.
  */
 
 const ID = 'demo/no-eval'
-const LEFT_OVER = `// eess-exclude ${ID}: eval was called here once\nexport const x = 1\n`
+const LEFT_OVER = `// eess-exclude ${ID}: eval was called here once\nexport const x = () => 1\n`
 const IN_USE = `// eess-exclude ${ID}: the tools may\nexport const run = () => eval('1')\n`
 
 const created: string[] = []
@@ -80,13 +95,12 @@ function said(dir: string, run: () => void): { stale: string[]; others: number }
 }
 
 describe('a waiver comment that waives nothing is an error of its rule (ADR-028)', () => {
-  it('in a file where the rule finds nothing, whether or not the rule selects that file', () => {
+  it('in a file where the rule finds nothing', () => {
     const { tsconfig, dir } = app({
       'src/clean.ts': LEFT_OVER,
       'src/f.ts': 'export function f(): void {}\n',
-      'tools/not-selected.ts': LEFT_OVER,
     })
-    const each = [`src/clean.ts:1 ${WAIVES_NOTHING}`, `tools/not-selected.ts:1 ${WAIVES_NOTHING}`]
+    const each = [`src/clean.ts:1 ${WAIVES_NOTHING}`]
     expect(thrown(dir, () => noEval(tsconfig, 'src').check())).toEqual(each)
     // `.warn()` cannot soften it.
     expect(thrown(dir, () => noEval(tsconfig, 'src').warn())).toEqual(each)
@@ -105,21 +119,24 @@ describe('a waiver comment that waives nothing is an error of its rule (ADR-028)
     expect(read).toContain('node_modules/dep/index.ts')
   })
 
-  it('a rule checked alone is taken as the only one of its id, and says what to do where it is not', () => {
-    const { tsconfig, dir } = app({
-      'src/f.ts': 'export function f(): void {}\n',
-      'tools/b.ts': IN_USE,
-    })
+  it('two rules of one id over the same file, each checked alone: each says what to do', () => {
+    const { tsconfig, dir } = app({ 'tools/b.ts': IN_USE })
+    const alert = () =>
+      functions(project(tsconfig)).should().notContain(call('alert')).rule({ id: ID })
     // The rule whose waiver it is spends it; the other, alone, cannot know that.
     expect(thrown(dir, () => noEval(tsconfig, 'tools').check())).toEqual([])
-    expect(thrown(dir, () => noEval(tsconfig, 'src').check())).toEqual([
-      `tools/b.ts:1 ${WAIVES_NOTHING}`,
-    ])
-    const [found] = noEval(tsconfig, 'src').violations()
+    expect(thrown(dir, () => alert().check())).toEqual([`tools/b.ts:1 ${WAIVES_NOTHING}`])
+    const [found] = alert().violations()
     expect(found?.suggestion).toContain(
       `If another rule shares the id '${ID}' and this waiver is its, check the two together ` +
-        '(`checkAll()`, one rule file under a command, a preset) or give each an id of its own.',
+        '(`checkAll()`, one rule file under a command, a preset), or give each an id of its own, ' +
+        'or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment.',
     )
+    // The last of these: the entry takes the finding, and with the comment gone both are green.
+    fs.writeFileSync(path.join(dir, 'tools/b.ts'), "export const run = () => eval('1')\n")
+    const excused = noEval(tsconfig, 'tools').excluding(/eval/).expectAllExcluded()
+    expect(thrown(dir, () => excused.check())).toEqual([])
+    expect(thrown(dir, () => alert().check())).toEqual([])
   })
 
   it('where the whole run is seen, a waiver that a rule of its id spent is in use, whichever is judged first', () => {
@@ -155,6 +172,161 @@ describe('a waiver comment that waives nothing is an error of its rule (ADR-028)
         checkAll(halves)
       }),
     ).toEqual([`src/f.ts:2 ${WAIVES_NOTHING}`])
+  })
+})
+
+describe('a rule checked alone speaks of the files it examined a subject in (ADR-028 clause 7)', () => {
+  const PACKAGES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j']
+  /** Ten packages of one project, a rule of one id for the folder of each; one holds a waiver in use. */
+  function ten() {
+    const files: Record<string, string> = { 'src/c/run.ts': IN_USE }
+    for (const p of PACKAGES) files[`src/${p}/x.ts`] = `export function ${p}(): void {}\n`
+    const made = app(files)
+    return { ...made, rules: PACKAGES.map((p) => noEval(made.tsconfig, p)) }
+  }
+
+  it('a right waiver in one of ten packages is no error of the other nine', () => {
+    const { dir, rules } = ten()
+    for (const rule of rules) {
+      expect(thrown(dir, () => rule.check())).toEqual([])
+      expect(thrown(dir, () => rule.warn())).toEqual([])
+    }
+    // `violations()` is what a run is made of, by hand too, so it says all, and the run folds it.
+    expect(rules.map((rule) => rule.violations().length)).toEqual(
+      PACKAGES.map((p) => (p === 'c' ? 0 : 1)),
+    )
+    resetCommentSuppression()
+    expect(collectViolations(...rules)).toEqual([])
+    expect(
+      thrown(dir, () => {
+        checkAll(rules)
+      }),
+    ).toEqual([])
+  })
+
+  it("…and one that waives nothing is its own rule's error alone, and the run's", () => {
+    const { dir, rules } = ten()
+    fs.writeFileSync(path.join(dir, 'src/c/run.ts'), LEFT_OVER)
+    const stale = [`src/c/run.ts:1 ${WAIVES_NOTHING}`]
+    expect(rules.map((rule) => thrown(dir, () => rule.check()))).toEqual(
+      PACKAGES.map((p) => (p === 'c' ? stale : [])),
+    )
+    expect(
+      thrown(dir, () => {
+        checkAll(rules)
+      }),
+    ).toEqual(stale)
+  })
+
+  it('what that leaves out: a waiver where no rule has a subject is said by the run alone', () => {
+    const { tsconfig, dir } = app({
+      'src/f.ts': 'export function f(): void {}\n',
+      // The selection has moved away from it, and in the second what was waived was the subject itself.
+      'tools/not-selected.ts': LEFT_OVER,
+      'src/gone.ts': `// eess-exclude ${ID}/none: the old one stays\nexport const x = 1\n`,
+    })
+    const none = () =>
+      functions(project(tsconfig))
+        .that()
+        .haveNameMatching(/^legacy/)
+        .should()
+        .notExist()
+        .rule({ id: `${ID}/none` })
+    const rules = () => [noEval(tsconfig, 'src'), none()]
+    for (const rule of rules()) expect(thrown(dir, () => rule.check())).toEqual([])
+    expect(
+      thrown(dir, () => {
+        checkAll(rules())
+      }).sort(),
+    ).toEqual([`src/gone.ts:1 ${WAIVES_NOTHING}`, `tools/not-selected.ts:1 ${WAIVES_NOTHING}`])
+  })
+
+  // Every kind of rule that counts what it examined says in which files: `in/` holds subjects of each,
+  // `out/` holds none.
+  const BODY = (name: string) =>
+    `export function ${name}(a: number): number {\n  const b = a + 1\n  const c = b * 2\n  return c - a\n}\n`
+  const kinds: [string, (p: ArchProject) => { check(): void; violations(): unknown[] }][] = [
+    [
+      'functions()',
+      (p) =>
+        functions(p)
+          .that()
+          .resideInFolder('**/in/**')
+          .should()
+          .notContain(call('eval'))
+          .rule({ id: ID }),
+    ],
+    [
+      'classes()',
+      (p) => classes(p).that().resideInFolder('**/in/**').should().beExported().rule({ id: ID }),
+    ],
+    [
+      'modules()',
+      (p) =>
+        modules(p)
+          .that()
+          .resideInFolder('**/in/**')
+          .should()
+          .notContain(call('eval'))
+          .rule({ id: ID }),
+    ],
+    [
+      'slices()',
+      (p) =>
+        slices(p)
+          .assignedFrom({ one: '**/in/one/**', two: '**/in/two/**' })
+          .should()
+          .beFreeOfCycles()
+          .rule({ id: ID }),
+    ],
+    [
+      'crossLayer()',
+      (p) =>
+        crossLayer(p)
+          .layer('one', '**/in/one/**')
+          .layer('two', '**/in/two/**')
+          .mapping(() => true)
+          .forEachPair()
+          .should(haveMatchingCounterpart())
+          .rule({ id: ID }),
+    ],
+    [
+      'crossProject()',
+      (p) => {
+        const side = (folder: string) => classes(p).that().resideInFolder(`**/in/${folder}/**`)
+        return crossProject(p)
+          .side('one', side('one'), () => 'k')
+          .side('two', side('two'), () => 'k')
+          .beComplete()
+          .rule({ id: ID })
+      },
+    ],
+    [
+      'smells.duplicateBodies()',
+      (p) => smells.duplicateBodies(p).inFolder('**/in/two/**').minLines(3).rule({ id: ID }),
+    ],
+    [
+      'smells.inconsistentSiblings()',
+      (p) =>
+        smells
+          .inconsistentSiblings(p)
+          .inFolder('**/in/**')
+          .forPattern(call('eval'))
+          .rule({ id: ID }),
+    ],
+  ]
+  it.each(kinds)('%s says in which files it examined a subject', (_name, rule) => {
+    const over = (text: string) => `// eess-exclude ${ID}: left over\n${text}`
+    const { tsconfig, dir } = app({
+      'src/in/one/a.ts': 'export class A {}\n' + BODY('a'),
+      'src/in/two/b.ts': over('export class B {}\n') + BODY('b'),
+      'src/in/two/c.ts': 'export class C {}\nexport const c = 1\n',
+      'src/out/d.ts': over('export class D {}\n') + BODY('d'),
+    })
+    const p = project(tsconfig)
+    const alone = said(dir, () => rule(p).check())
+    expect(alone.stale).toEqual([`src/in/two/b.ts:1 ${WAIVES_NOTHING}`])
+    expect(rule(p).violations().length - alone.others).toBe(2)
   })
 })
 
@@ -384,10 +556,10 @@ describe("a project's own files are those its tsconfig takes in (ADR-028 clause 
     for (const rule of halves(dir)) expect(thrown(dir, () => rule.check())).toEqual([])
   })
 
-  it('…and where both take a file in, the rules of one id are checked together', () => {
+  it('…and where both take a file in, each rule alone speaks of the folder it examined, and the run folds them', () => {
     const dir = twoConfigs('test/**/*.ts', 'src/**/*.ts')
-    const [, test] = halves(dir)
-    expect(thrown(dir, () => test?.check())).toEqual([`src/f.ts:1 ${WAIVES_NOTHING}`])
+    for (const rule of halves(dir)) expect(thrown(dir, () => rule.check())).toEqual([])
+    expect(over(dir, 'tsconfig.test.json', 'test').violations()).toHaveLength(1)
     expect(
       thrown(dir, () => {
         checkAll(halves(dir))

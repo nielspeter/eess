@@ -237,6 +237,7 @@ pub fn evidence_gate(evidence: Option<&Evidence>, count: usize) -> Gate {
                 dead_glob: evidence.dead_glob.clone(),
                 undecided: 0,
                 why_nothing: None,
+                files: None,
             },
         );
     }
@@ -663,7 +664,7 @@ mod tests {
             exclusions: vec![crate::filters::Exclusion::Text("gone".into())],
             ..Default::default()
         };
-        let unused = || crate::filters::unused_exclusion_violation(&ctx, None, 0);
+        let unused = || crate::filters::unused_exclusion_violation(&ctx, None, None, 0);
         let receipt = || CollectResult::new(vec![unused(), unused()], Evidence::examined(2));
         let options = PresetReportOptions::default();
         let mut session = Session::new("/r");

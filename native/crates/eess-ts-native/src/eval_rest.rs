@@ -7,8 +7,8 @@ use serde_json::Value;
 
 use crate::element_reads::{ElementRead, Of};
 use crate::eval::{
-    Body, Context, Finding, PathGlob, Registry, Rule, args, base_name, glob_args, name, path_glob,
-    quoted, steps, targets, under, verb,
+    Body, Context, Finding, PathGlob, Registry, Rule, Units, args, base_name, glob_args, name,
+    path_glob, quoted, steps, targets, under, verb,
 };
 use crate::jsre::JsRegex;
 use crate::match_identity::{Identities, NodeKind};
@@ -3161,7 +3161,9 @@ fn judge_slices(
 ) -> Vec<Finding> {
     let slices = resolve_slices(context, discovery);
     // `examinedUnits()`: the slices that hold at least one file.
-    WHOLE_EXAMINED.with(|n| n.set(slices.iter().filter(|s| !s.files.is_empty()).count()));
+    let held = slices.iter().filter(|s| !s.files.is_empty());
+    let files = slices.iter().flat_map(|s| s.files.iter().copied());
+    WHOLE_EXAMINED.set(Units::of(held.count(), files));
     let empty = slices.iter().all(|s| s.files.is_empty());
     let mut found = misread_slices(context, rule, discovery, empty);
     if empty {
@@ -3773,19 +3775,20 @@ pub fn empty_slice_sentence(rule: &Rule) -> Option<String> {
 }
 
 thread_local! {
-    /// How many units the whole rule just judged on this thread examined.
-    static WHOLE_EXAMINED: Cell<usize> = const { Cell::new(0) };
+    /// The units the whole rule just judged on this thread examined.
+    static WHOLE_EXAMINED: RefCell<Units> = const { RefCell::new(Units { count: 0, files: None }) };
 }
 
-/// A whole rule's findings, and how many units it examined: slices that hold a file, or the
-/// compiler options a tsconfig rule requires.
-pub(crate) fn judge_whole(context: &Context, rule: &Rule) -> (Vec<Finding>, usize) {
-    WHOLE_EXAMINED.with(|n| n.set(0));
-    if let Some(Whole::Tsconfig { requirements }) = &rule.whole {
-        WHOLE_EXAMINED.with(|n| n.set(requirements.len()));
-    }
+/// A whole rule's findings, and the units it examined: slices that hold a file, or the compiler
+/// options a tsconfig rule requires, which are in none of the project's.
+pub(crate) fn judge_whole(context: &Context, rule: &Rule) -> (Vec<Finding>, Units) {
+    let count = match &rule.whole {
+        Some(Whole::Tsconfig { requirements }) => requirements.len(),
+        _ => 0,
+    };
+    WHOLE_EXAMINED.set(Units { count, files: None });
     let found = judge_whole_findings(context, rule);
-    (found, WHOLE_EXAMINED.with(Cell::get))
+    (found, WHOLE_EXAMINED.take())
 }
 
 /// `PairFinalBuilder.collectViolations()`: the pairs `mapping(fn)` kept between consecutive layers
@@ -3847,7 +3850,8 @@ fn judge_cross_layer(
         })
         .collect();
     // `examinedUnits()`: the pairs.
-    WHOLE_EXAMINED.with(|n| n.set(pairs.len()));
+    let files = pairs.iter().flat_map(|(_, left, right)| [*left, *right]);
+    WHOLE_EXAMINED.set(Units::of(pairs.len(), files));
     let finding = |element: &str,
                    file: &str,
                    kind: &'static str,

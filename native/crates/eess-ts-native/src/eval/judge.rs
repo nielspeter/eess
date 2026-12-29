@@ -3,7 +3,7 @@
 //! subjects its selection keeps ([`Selection`]), then each of its conditions over them. The
 //! kernel's filters run on the findings afterwards ([`super::filtered`]).
 use std::cell::{Cell, RefCell};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use serde_json::Value;
 
@@ -47,13 +47,14 @@ pub(super) fn judge(
     // eess-ts's receipt for those says zero examined.
     counted.set(Counted {
         examined: Some(0),
-        declared_empty: false,
+        ..Counted::default()
     });
     // A schema rule reads no project: `GraphqlRuleBuilder`'s gates and conditions, on its schema.
     if let Some((found, examined)) = crate::graphql::judge_schema(rule) {
         counted.set(Counted {
             examined: Some(examined),
             declared_empty: rule.expect_empty && examined == 0 && !rule.words.1.is_empty(),
+            files: None,
         });
         return found;
     }
@@ -93,8 +94,9 @@ pub(super) fn judge(
     if rule.whole.is_some() {
         let (found, examined) = crate::eval_rest::judge_whole(&context, rule);
         counted.set(Counted {
-            examined: Some(examined),
-            declared_empty: false,
+            examined: Some(examined.count),
+            files: examined.files,
+            ..Counted::default()
         });
         return found;
     }
@@ -174,7 +176,12 @@ fn judge_cross(
     if !keys.is_empty() {
         return keys;
     }
-    let mut subjects = |selection: &Rule| subjects_of(selection, project, context);
+    let mut files = BTreeSet::new();
+    let mut subjects = |selection: &Rule| {
+        let of_side = subjects_of(selection, project, context);
+        files.extend(of_side.iter().map(|s| s.file.clone()));
+        of_side
+    };
     let (found, examined) = crate::cross_project::judge(rule, cross, &mut subjects);
     let declares_empty = cross
         .sides
@@ -183,8 +190,20 @@ fn judge_cross(
     counted.set(Counted {
         examined: Some(examined),
         declared_empty: examined == 0 && declares_empty,
+        files: Some(files),
     });
     found
+}
+
+/// What a detector examined, set on `counted`; how many units that is.
+fn counted_in(rule: &Rule, counted: &Cell<Counted>, examined: super::Units) -> usize {
+    let count = examined.count;
+    counted.set(Counted {
+        examined: Some(count),
+        declared_empty: count == 0 && rule.expect_empty,
+        files: examined.files,
+    });
+    count
 }
 
 /// `smells.duplicateBodies()` over a project that loaded files.
@@ -201,10 +220,7 @@ fn judge_duplicates(
     // `cannot_judge` declined the rule before it is judged where the detector cannot answer.
     let (found, examined) =
         crate::smells::detect_duplicates(context, rule, duplicates).unwrap_or_default();
-    counted.set(Counted {
-        examined: Some(examined),
-        declared_empty: examined == 0 && rule.expect_empty,
-    });
+    let examined = counted_in(rule, counted, examined);
     if found.is_empty() && examined == 0 && !rule.expect_empty {
         let loaded = context.project.files.len();
         let message = format!(
@@ -267,10 +283,7 @@ fn judge_siblings(
     }
     // `cannot_judge` declined the rule before it is judged where the detector cannot answer.
     let (mut found, examined) = crate::smells::detect(context, rule, siblings).unwrap_or_default();
-    counted.set(Counted {
-        examined: Some(examined),
-        declared_empty: examined == 0 && rule.expect_empty,
-    });
+    let examined = counted_in(rule, counted, examined);
     if found.is_empty() && examined == 0 && !rule.expect_empty {
         let loaded = context.project.files.len();
         let message = format!(
@@ -470,7 +483,7 @@ fn dead_layers(rule: &Rule, context: &Context, counted: &Cell<Counted>) -> Optio
     }
     counted.set(Counted {
         examined: Some(0),
-        declared_empty: false,
+        ..Counted::default()
     });
     let name = rule_name(rule);
     Some(
@@ -723,6 +736,17 @@ impl Selection<'_> {
             self.selected.iter().map(|(_, picks)| picks.len()).sum()
         }
     }
+
+    /// The files that hold a subject the selection keeps, some more than once.
+    fn files(&self) -> impl Iterator<Item = &File> {
+        let of_selected = self.selected.iter().filter(|(_, picks)| !picks.is_empty());
+        let of_calls = self.calls.iter().filter(|(_, calls)| !calls.is_empty());
+        let picked = of_selected.map(|(file, _)| *file);
+        let called = of_calls.map(|(file, _)| *file);
+        picked
+            .chain(called)
+            .chain(self.elements.iter().map(|e| e.file))
+    }
 }
 
 /// What is said of a rule's own globs before anything is selected, the first of these that finds
@@ -806,6 +830,7 @@ fn judge_selected(
             examined: Some(examined),
             declared_empty: examined == 0
                 && (rule.expect_empty || (cardinal && !rule.expect_non_empty)),
+            files: None,
         });
         return Vec::new();
     }
@@ -824,6 +849,7 @@ fn judge_selected(
         examined: Some(examined),
         declared_empty: examined == 0
             && (rule.expect_empty || (cardinal && !rule.expect_non_empty)),
+        files: super::Units::of(examined, selection.files()).files,
     });
     if examined == 0 {
         return nothing_examined(rule, context, cardinal);

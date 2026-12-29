@@ -412,6 +412,15 @@ impl Project {
         }
     }
 
+    /// The paths findings name the files at `places` by.
+    pub fn names_of<'a>(
+        &self,
+        places: impl IntoIterator<Item = &'a usize>,
+    ) -> std::collections::BTreeSet<String> {
+        let files = places.into_iter().filter_map(|&at| self.files.get(at));
+        files.map(PyFile::named).collect()
+    }
+
     /// Whether the walk kept no Python file: the kernel's `sourceEmpty` (spike 0695, point 3).
     pub fn source_empty(&self) -> bool {
         self.files.is_empty()

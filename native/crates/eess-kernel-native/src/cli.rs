@@ -1174,7 +1174,7 @@ mod tests {
             exclusions: vec![crate::filters::Exclusion::Text("gone".into())],
             ..Default::default()
         };
-        crate::filters::unused_exclusion_violation(&ctx, None, 0)
+        crate::filters::unused_exclusion_violation(&ctx, None, None, 0)
     }
 
     /// The same of an entry of `.excluding()` that another rule of its id uses, at the end of `check`, `baseline` and
@@ -1239,7 +1239,7 @@ mod tests {
             let row = "\n1 exclusion(s) could NOT be baselined — each excludes nothing, so it excuses the next finding it matches. Fix these:\n  - rules.ts: r: This exclusion excludes nothing: 'gone' matches";
             assert_eq!(said.contains(row), !used, "{said}");
             assert_eq!(
-                said.contains("\n    Fix: Take it out of this rule's exclusions"),
+                said.contains("\n    Fix: First see that the rule still selects"),
                 !used,
                 "{said}"
             );

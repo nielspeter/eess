@@ -419,8 +419,12 @@ def test_a_waiver_that_waives_nothing_is_an_error_in_every_document_of_the_corpu
     for ended in (rule.check, rule.warn):
         with pytest.raises(ArchRuleError, match=r"(?s)waives nothing.*docs/a\.md:3"):
             ended()
-    # In a document the rule does not select, and beside one in use, which is no finding.
-    assert judged({"docs/c.md": IN_USE, **B, "other/a.md": LEFT_OVER.replace("b.md", "../docs/b.md")})[1] == ["other/a.md:3"]
+    # In a document the rule does not select, and beside one in use, which is no finding: said to a run, which `violations()` is
+    # for. A rule ended alone speaks of the documents that hold what it examined (clause 7), and there is none.
+    rule, stale = judged({"docs/c.md": IN_USE, **B, "other/a.md": LEFT_OVER.replace("b.md", "../docs/b.md")})
+    assert stale == ["other/a.md:3"]
+    rule.check()
+    rule.warn()
     # A rule that did not judge says nothing of it.
     assert judged({"docs/a.md": LEFT_OVER, **B}, roots="dcos/**")[1] == []
 
