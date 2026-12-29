@@ -1797,7 +1797,8 @@ impl<'a> Visit<'a> for Reader<'_> {
         if tracked {
             let line = self.line(start);
             let end_line = self.line(it.span.end.saturating_sub(1));
-            self.ambient_class = it.declare || self.facts.file.ends_with(".d.ts");
+            self.ambient_class =
+                it.declare || crate::project::is_declaration_file(&self.facts.file);
             let extra = crate::rest::class_extra(it, self.source, self.ambient_class, self.scope());
             let export = self
                 .exported_class
@@ -2725,7 +2726,7 @@ pub fn matched(path: &str, source: &str, matchers: &Matchers) -> Matched {
                 &parsed.program,
                 source,
                 &line_starts,
-                path.ends_with(".d.ts"),
+                crate::project::is_declaration_file(path),
                 &matchers.2,
             )
         }),
@@ -3035,7 +3036,7 @@ fn read_text(
         &parsed.program,
         &source,
         &line_starts,
-        path.ends_with(".d.ts"),
+        crate::project::is_declaration_file(path),
         &matchers.2,
     );
     reader.facts.callbacks =
