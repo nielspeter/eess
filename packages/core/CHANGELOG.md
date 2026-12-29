@@ -1,5 +1,88 @@
 # @nielspeter/eess
 
+## 1.1.0
+
+### Minor Changes
+
+- 6ed8b5d: `correspondence()` and `files()` in Python (plan 1075). The kernel's own rule is written in Python as it reads
+  in TypeScript: `correspondence(left=, right=, key_by=, match_by=, suggest=)` with `be_complete()` and
+  `preserve_relations()`, each side a selection (`SelectionDict`: its `elements`, its `label` and `identify`), and
+  eess-crossvalidate's `files()` makes a selection of the files a glob names. It is a rule like any other, judged
+  by `check()`, `warn()`, `violations()` and `eess check`. A function of the author's in it answers of every
+  element it is asked about: what it raises, `CannotJudge` too, and an answer of another kind refuse the rule by
+  name, and no element is passed over for it.
+
+  A side may be what a rule selects: `select(label=, identify=)` among the filters of eess-md's, eess-gherkin's and
+  eess-mermaid's rules hands back the elements they admit, each the dialect's own record, and refuses by name where
+  a filter cannot judge one.
+
+  Nothing of the npm packages changes: the builders are Python's. The versions move because a Python
+  distribution has the version of the npm package it belongs to: `eess` gains the rule, `eess-crossvalidate`
+  gains `files()`, eess-md, eess-gherkin and eess-mermaid gain `select()`, and each dialect hands the kernel's new names on (`SelectionDict` and `ElementInfo` are
+  `eess`'s now, where eess-md had its own of the same shape), so each needs the kernel that has them.
+
+- d1a1ad4: eess-py: `and_()`, `or_()` and `not_()` over predicates of your own (`define_predicate()`), imported from `eess_py`. The kernel judges each combination: a "no" decides `and_()` and a "yes" decides `or_()`, whatever another function could not judge (`CannotJudge`); where none decides, what could not be judged fails the rule at that element, under `not_()` too. Each function is asked in the order written, once of an element, and none after the one that decided. A rule that took the three from `eess` was refused before (``satisfy() was given a function with `chain` ``).
+
+  `eess` for Python gains `eess.internal.Combining`, the plan writer of a dialect whose engine reads no combination, which eess-py now needs: the two are installed together. Nothing an npm consumer of `@nielspeter/eess` can observe changes.
+
+### Patch Changes
+
+- 3bb8523: `correspondence()` no longer passes an element over when a function you gave `preserveRelations()` answers a
+  value of another kind than its type says (bugs 1076 and 1077). In every release since 1.0.0 a `left` that answered a text,
+  `null`, `undefined`, a number or any other value that is no array was read as "related to nothing": nothing was
+  compared for that element and the rule was green. The engine before 1.0 reported the relation, or threw. A
+  `right` that answered so was read the same way, which made a finding of a relation its side has.
+
+  TypeScript's types forbid each of these answers, so a typed rule file reaches them only where the answer is
+  typed `any` (`JSON.parse`, an untyped import) or, for `null` and `undefined`, where `strictNullChecks` is off.
+  A rule file in JavaScript reaches all of them.
+
+  **A check that was green can turn red, though you changed nothing.** The rule is now refused, naming what was
+  answered and what the function answers:
+
+  ```
+  eess-native declined rule "docs/related" (value-not-data): relations that are not a list: the text "x". In a correspondence, each function of `preserveRelations()` answers a list of texts for each element, an empty one for an element related to nothing. An answer of another kind is not read as none, since the rule would be judged without what it was asked of: correct the function.
+  ```
+
+  What to write: a list of texts, `[]` for an element related to nothing. A text is not read as its letters, nor
+  as one relation; a `Set` is not read as its members; a list that holds anything but texts is refused too.
+  What an honest answer means has not changed: `[]` is still an element related to nothing, and a `matchBy` is
+  still read by its truth, so one that answers `'yes'` or `0` matches or does not as before.
+
+  One more answer is refused, and here eess differs on purpose from the engine before 1.0, which read it as "no
+  match": a `matchBy` that answers nothing, `undefined` or `null`. A function that ends without a `return` for the pairs that do not match
+  has not said "no match"; read so, a rule whose only check is `preserveRelations()` compared nothing and was green.
+  Write `return false`.
+
+  A `keyBy` that answers no text was refused already, under a reason that named the wrong thing
+  (`rule-kind-not-ported`); it is `value-not-data` now, with what a key is. In the engine, a host that answers
+  the kernel's question whether a pair matches with anything but `true` or `false` is refused the same way,
+  where it was read as "no match"; no rule written in TypeScript or in Python reached that.
+
+- 06cc653: `eess check --help`, `eess baseline --help` and `-h` anywhere on the line print help and exit 0. Before, they were refused as an unknown option by a message that said to use `--help`. `eess baseline --output -h` and `eess check --baseline --help` print help too, where 1.0.0 took `-h` for the file's name; a file of that name is given as `--output=-h`. Each command prints its own help; `eess --help` prints every command's, now with a line for `--format`. Only the Python package's command changes: nothing an npm consumer of `@nielspeter/eess` can observe.
+- Updated dependencies [08c3a5e]
+- Updated dependencies [f493b9d]
+- Updated dependencies [3bb8523]
+- Updated dependencies [db2b738]
+- Updated dependencies [ec417c4]
+- Updated dependencies [1e72719]
+- Updated dependencies [e4d7370]
+- Updated dependencies [35dcd1a]
+- Updated dependencies [45c886a]
+- Updated dependencies [7e2d428]
+- Updated dependencies [03070f1]
+- Updated dependencies [5873833]
+- Updated dependencies [16013a6]
+- Updated dependencies [a1cd446]
+- Updated dependencies [5d1dd7d]
+- Updated dependencies [9d2f971]
+- Updated dependencies [8d6e45a]
+- Updated dependencies [98cf152]
+- Updated dependencies [bf306a6]
+- Updated dependencies [a7959db]
+- Updated dependencies [6b4298e]
+  - @nielspeter/eess-binding@1.2.0
+
 ## 1.0.6
 
 ### Patch Changes
