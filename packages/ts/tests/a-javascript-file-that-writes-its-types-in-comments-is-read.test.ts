@@ -25,6 +25,12 @@ const FORMS: Record<string, string> = {
     '/**\n * A shape.\n *\n * @typedef {Object} Shape of {@link area}\n * @property {string} name its name\n * @property {Object} [size]\n * @property {number} size.width\n */',
   'a @typedef with a @type':
     '/**\n * @typedef Shape\n * @type {{ name: string }} and {@link area}\n */',
+  'a type predicate': '/** @returns {value is Shape} whether it is one */',
+  'any type in a union and a list': '/** @param {string|*} a @param {*[]} b */',
+  "JSDoc's function type in a union":
+    '/** @param {Shape | function(string, number=): Shape} make */',
+  'the name path of an inner type': '/** @param {Mark~options} [options] what to mark */',
+  'a parameter with no name': '/** @param {Shape} */',
   'a @typedef in a namespace': "/** @typedef {import('./types.js').Shape} Types.Shape */",
 }
 

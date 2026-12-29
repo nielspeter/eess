@@ -184,7 +184,7 @@ pub(crate) fn is_js_whitespace(c: char) -> bool {
 }
 
 /// The kind TypeScript's scanner gives a keyword; `None` for an identifier.
-fn keyword(word: &str) -> Option<&'static str> {
+pub(crate) fn keyword(word: &str) -> Option<&'static str> {
     Some(match word {
         "abstract" => "AbstractKeyword",
         "accessor" => "AccessorKeyword",

@@ -132,6 +132,38 @@ fn a_jsdoc_type_tag_this_engine_does_not_read_is_declined_by_name() {
             "@import { A } from './a.js' with { type: json }",
             ATTRIBUTES,
         ),
+        (
+            "@param {A // what\n | B} a",
+            "a JSDoc type with a comment in it",
+        ),
+        (
+            "@param {(a = 1) => void} a",
+            "a JSDoc type with an expression in it",
+        ),
+        (
+            "@param {{ [a + b]: A }} a",
+            "a JSDoc type with an expression in it",
+        ),
+        (
+            "@param {`${A} a",
+            "a JSDoc type with an unclosed literal in it",
+        ),
+        (
+            "@param {'abc} a",
+            "a JSDoc type with an unclosed literal in it",
+        ),
+        (
+            "@param {`abc} a",
+            "a JSDoc type with an unclosed literal in it",
+        ),
+        (
+            "@param {module:a/b} a",
+            "a JSDoc type with a module's name path in it",
+        ),
+        (
+            "@param {{ ) a: string }} a",
+            "a JSDoc type with tokens TypeScript passes over in it",
+        ),
     ] {
         let text = format!("/** {comment} */\nexport const a = 1\n");
         let declined = eess_ts_native::ts_kinds::file_tree("f.js", &text).err();

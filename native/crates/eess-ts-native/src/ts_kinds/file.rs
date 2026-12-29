@@ -659,7 +659,7 @@ impl Tree {
             let inside = |r: (u32, u32)| r.0 <= start && end <= r.1 && r.0 < r.1;
             if kind == "JSDoc" {
                 doc = (start, end);
-            } else if (kind == "JSDocTypeExpression" && e.byte(e.skip_trivia(start)) == b'{')
+            } else if (kind == "JSDocTypeExpression" && e.typed.contains(&(start, end)))
                 || (kind == "ExpressionWithTypeArguments" && inside(doc))
             {
                 // A nested `@param` literal is no type written in braces: its tags are JSDoc's.

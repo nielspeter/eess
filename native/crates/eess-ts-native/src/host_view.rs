@@ -1029,8 +1029,17 @@ pub fn viewed(path: &str, source: &str) -> Result<Viewed, String> {
     found.pieces.sort_by_key(|p| p.0);
     let mut pieces = found.pieces.into_iter();
     let mut literals = Vec::new();
+    // The JSDoc comment being walked: its literals are none of the parse's.
+    let mut doc = 0..0;
     for (i, node) in tree.nodes.iter().enumerate() {
+        if node.kind == "JSDoc" {
+            doc = node.start..node.end;
+        }
         match node.kind {
+            _ if doc.contains(&node.start) => {
+                let text = literal_as_written(source, node);
+                literals.extend(text.map(|text| (i, Some(text))));
+            }
             "StringLiteral" => {
                 if let Some(v) = found.strings.get(&node.start) {
                     literals.push((i, v.clone()));
@@ -1057,6 +1066,19 @@ pub fn viewed(path: &str, source: &str) -> Result<Viewed, String> {
         role,
         literals,
     })
+}
+
+/// The text of a literal in a JSDoc comment (an `@import`'s module, a literal type) that holds no
+/// escape: as it is written. One that does has none here, and the host refuses to answer it.
+fn literal_as_written(source: &str, node: &crate::ts_kinds::TreeNode) -> Option<String> {
+    let text = source.get(node.start as usize..node.end as usize)?;
+    let (opens, closes) = match node.kind {
+        "StringLiteral" | "NoSubstitutionTemplateLiteral" | "TemplateTail" => (1, 1),
+        "TemplateHead" | "TemplateMiddle" => (1, 2),
+        _ => return None,
+    };
+    let inner = text.get(opens..text.len().checked_sub(closes)?)?;
+    (!inner.contains(['\\', '\r'])).then(|| inner.to_string())
 }
 
 /// The refusal of a rule for the file at `path`, one it selects, whose native view is not built, and

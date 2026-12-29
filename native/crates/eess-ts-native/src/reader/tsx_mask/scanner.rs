@@ -328,6 +328,11 @@ pub(super) struct Scanner<'t> {
     pub(super) errors: Vec<usize>,
     /// The JSX variant: `</` is one token (a TSX file), not two (a `.json` file).
     pub(super) jsx: bool,
+    /// How often `setSkipJsDocLeadingAsterisks(true)` was asked and not taken back: a line's leading
+    /// `*` is trivia.
+    pub(super) skip_asterisks: u32,
+    /// A comment was passed over.
+    pub(super) skipped_comment: bool,
 }
 
 impl<'t> Scanner<'t> {
@@ -342,6 +347,8 @@ impl<'t> Scanner<'t> {
             flags: 0,
             errors: Vec::new(),
             jsx: true,
+            skip_asterisks: 0,
+            skipped_comment: false,
         }
     }
 
@@ -412,6 +419,7 @@ impl<'t> Scanner<'t> {
     pub(super) fn scan(&mut self) -> Kind {
         self.full_start = self.pos;
         self.flags = 0;
+        let mut skipped_asterisk = self.skip_asterisks == 0;
         loop {
             self.start = self.pos;
             let Some(c) = self.char_at(self.pos) else {
@@ -432,9 +440,14 @@ impl<'t> Scanner<'t> {
                 continue;
             }
             if let Some(token) = self.scan_token(c) {
+                if token == ASTERISK && !skipped_asterisk && self.preceding_line_break() {
+                    skipped_asterisk = true;
+                    continue;
+                }
                 self.token = token;
                 return token;
             }
+            self.skipped_comment |= c == '/';
         }
     }
 

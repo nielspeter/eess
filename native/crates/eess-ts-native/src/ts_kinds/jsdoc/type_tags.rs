@@ -1,7 +1,7 @@
 //! The JSDoc tags that hold other tags, as TypeScript parses them: `@typedef` with its `@property`
 //! tags (`parseTypedefTag`), and the members of a `@param` or `@property` whose type is `Object`
 //! (`parseNestedTypeLiteral`).
-use super::{Comment, Node, Parsed, Parser, T, object_type};
+use super::{Comment, Node, Parsed, Parser, T, TypeEvent};
 
 /// What a tag's child tags are asked to be (`PropertyLikeParse`).
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -21,10 +21,22 @@ enum Child {
 }
 
 impl Parser<'_> {
-    /// `isObjectOrObjectArrayTypeReference` of a type expression.
+    /// `isObjectOrObjectArrayTypeReference` of a type expression: `Object` or `object`, or an array of
+    /// either.
     fn object_expression(&self, ty: &Node) -> bool {
-        match ty {
-            Node::TypeExpr(_, _, (s, e)) => object_type(&self.src[*s as usize..*e as usize]),
+        let Node::TypeExpr(_, _, events) = ty else {
+            return false;
+        };
+        let array = |e: &&TypeEvent| matches!(e, TypeEvent::Open("ArrayType", _));
+        let arrays = events.iter().take_while(array).count();
+        match events[arrays..] {
+            [TypeEvent::Leaf("ObjectKeyword", ..), ..] => true,
+            [
+                TypeEvent::Open("TypeReference", _),
+                TypeEvent::Leaf("Identifier", s, e),
+                TypeEvent::Close(_),
+                ..,
+            ] => self.src.get(s as usize..e as usize) == Some("Object"),
             _ => false,
         }
     }
