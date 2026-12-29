@@ -451,8 +451,15 @@ impl FailedRules {
 }
 
 /// What a finding is told from another by, once a filter has handed it back: its rule, its
-/// element, its place and what it says.
+/// element, its place and what it says. One that the end of a run says once for all the rules that say it is told by the
+/// waiver or the entry it is of: the sentence of the rule may differ, and the dedupe writes how often it was said into the first.
 fn told_by(v: &Violation) -> String {
+    if let Some((id, file, line)) = crate::filters::stale_waiver_of(v) {
+        return format!("{id}\0{file}\0{line}");
+    }
+    if let Some((Some(id), entry)) = crate::filters::unused_exclusion_of(v) {
+        return format!("{id}\0{entry}\0{}", v.file);
+    }
     format!(
         "{}\0{}\0{}\0{}\0{}",
         v.rule, v.element, v.file, v.line, v.message
@@ -995,6 +1002,9 @@ mod tests {
                 let receipt = CollectResult::new(found, Evidence::examined(1));
                 check.rule_file(&mut session, "rules.ts", vec![receipt]);
             }
+            if spent == Some(2) {
+                spend(&mut session);
+            }
             (check.finish(&mut session, 5), session.stderr.clone())
         };
         for spent in [0, 1] {
@@ -1012,14 +1022,25 @@ mod tests {
             assert_eq!(code, 1, "{said}");
             assert!(said.contains("1 of 2 rules failing"), "{said}");
         }
-        let (code, said) = run(None, vec![stale()]);
+        // Nor where both say it, and it is spent after them.
+        let (code, said) = run(Some(2), vec![stale(), v("/r/a.ts")]);
         assert_eq!(code, 1, "{said}");
-        assert_eq!(
-            said.matches("This waiver waives nothing").count(),
-            1,
-            "{said}"
-        );
-        assert!(said.contains("2 of 2 rules failing"), "{said}");
+        assert!(said.contains("1 of 2 rules failing"), "{said}");
+        // Said by both, in one sentence or in two of their own, it is one error, and both rules fail.
+        for sentence in [stale().rule, "another sentence".to_string()] {
+            let second = Violation {
+                rule: sentence,
+                ..stale()
+            };
+            let (code, said) = run(None, vec![second]);
+            assert_eq!(code, 1, "{said}");
+            assert_eq!(
+                said.matches("This waiver waives nothing").count(),
+                1,
+                "{said}"
+            );
+            assert!(said.contains("2 of 2 rules failing"), "{said}");
+        }
         // Spent by a comment on another line, or of another id, it is not in use.
         let mut session = Session::new("/r");
         session.record_comment_suppression("r", "/r/shared.ts");
@@ -1061,7 +1082,8 @@ mod tests {
                 }
                 session
             };
-            let mut ran = session();
+            // Used after the three are counted, as by a later rule: before, their own rule file's fold would take them.
+            let mut ran = Session::new("/r");
             let mut check = Check {
                 tool: "eess-ts".to_string(),
                 format: OutputFormat::Terminal,
@@ -1073,16 +1095,23 @@ mod tests {
                 failed_rules: 0,
                 rule_spans: Vec::new(),
             };
-            // Beside a rule that fails, so that the line counts the failing ones: the two folded are not among them.
+            // Said by three rules, two of them in one sentence, beside a rule that fails, so that the line counts the failing.
             let failing = CollectResult::new(vec![v("/r/a.ts")], Evidence::examined(1));
-            check.rule_file(&mut ran, "rules.ts", vec![receipt(), receipt(), failing]);
+            let mut another = unused();
+            another.rule = "another sentence".to_string();
+            let another = CollectResult::new(vec![another], Evidence::examined(1));
+            let rules = vec![receipt(), receipt(), another, failing];
+            check.rule_file(&mut ran, "rules.ts", rules);
+            if used {
+                ran.exclusion_used("r", "'gone'");
+            }
             let code = check.finish(&mut ran, 5);
             let said = &ran.stderr;
             assert_eq!(code, 1, "{said}");
             let failing = if used {
-                "1 of 3 rules failing"
+                "1 of 4 rules failing"
             } else {
-                "3 of 3 rules failing"
+                "4 of 4 rules failing"
             };
             assert!(said.contains(failing), "{said}");
             assert_eq!(said.contains("rules.ts:1"), !used, "{said}");
@@ -1146,10 +1175,15 @@ mod tests {
         };
         assert_eq!(ran(vec![vec![unused()]], true, false), (0, 0));
         assert_eq!(ran(vec![vec![unused()]], false, false), (1, 1));
-        assert_eq!(
-            ran(vec![vec![unused()], vec![unused()]], false, false),
-            (2, 1)
-        );
+        // Said once, in the sentence of the first, and both rules fail.
+        let mut another = unused();
+        another.rule = "another sentence".to_string();
+        for second in [unused(), another] {
+            assert_eq!(
+                ran(vec![vec![unused()], vec![second]], false, false),
+                (2, 1)
+            );
+        }
         assert_eq!(ran(vec![vec![v("/a.ts"), unused()]], false, false), (1, 1));
         assert_eq!(ran(vec![vec![unused()]], false, true), (0, 0));
         let did_not_judge = Violation {
