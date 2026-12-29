@@ -249,6 +249,8 @@ def test_the_kernels_values_are_written_as_its_calls() -> None:
     assert args_of(things().given(define_condition("holds", lambda found, context: []))) == [{"host": 0, "as": "condition", "description": "holds"}]
     assert args_of(things().excluding("a", pattern("b", "i"), silent("c", "why"))) == [
         "a", {"regex": "b", "flags": "i"}, {"chain": [{"name": "silent", "from": kernel, "args": ["c", "why"]}]}]
+    # With no reason, which its type asks for, the plan has none, and the engine tells its author (ADR-028 clause 6).
+    assert args_of(things().excluding(silent("c"))) == [{"chain": [{"name": "silent", "from": kernel, "args": ["c"]}]}]  # type: ignore[call-arg]
 
 
 # What no plan that a dialect replays has of the kernel's (`scripts/api/not-replayed.json`): each, by the name it has there, as a rule is

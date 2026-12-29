@@ -26,6 +26,7 @@ from eess_py import (
     references,
     rules_of,
     rules_test,
+    silent,
     stdlib,
 )
 
@@ -62,6 +63,8 @@ modules(p).should().not_import(stdlib()).expect_missing()  # E: Too few argument
 files()  # E: Too few arguments for "files"  [call-arg]
 modules_named()  # E: Too few arguments for "modules_named"  [call-arg]
 modules(p).should().not_import(stdlib()).rule()  # E: All overload variants of "rule" of "Rule" require at least one argument  [call-overload]
+# The type asks for the reason, and a call without one runs, so that no rule of its file is lost to it (`test_exclusions.py`).
+silent("app.a")  # E: Too few arguments for "silent"  [call-arg]
 
 # One text where a list of them is meant: each of its letters would be one, and `*` leaves files out.
 project(".", ignore="*.gen.py")  # E: Argument "ignore" to "project" has incompatible type "str"; expected "list[str] | tuple[str, ...]"  [arg-type]

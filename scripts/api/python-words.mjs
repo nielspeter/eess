@@ -240,7 +240,7 @@ export const WORDS = new Map([
   ['not', 'A predicate that holds where this one does not.'],
   [
     'silent',
-    'An exclusion that may waive nothing, and why: for one that is in use in some runs of the rule and not in others, such as a list that several projects share.',
+    'An exclusion that may waive nothing, and why: for one that is in use in some runs of the rule and not in others, such as a list that several projects share. Without the reason it declares nothing, and is judged as any other.',
   ],
   ['RuleMetadata.id', 'What a report, a waiver and a baseline name the rule by: `app/no-raw-sql`.'],
   ['RuleMetadata.because', 'Why the rule holds.'],

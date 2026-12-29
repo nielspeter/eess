@@ -206,7 +206,7 @@ export class Laid {
       const own = this.#snake(p.name)
       const takes = this.#takes(p.type)
       if (p.rest) return `*[${takes}(${quoted(own)}, each) for each in ${own}]`
-      if (p.optional) return `*_there(${takes}, ${quoted(own)}, ${own})`
+      if (p.optional || p.askedByType) return `*_there(${takes}, ${quoted(own)}, ${own})`
       return `${takes}(${quoted(own)}, ${own})`
     })
     if (!options) return { signatures: [placed], args }
@@ -320,13 +320,29 @@ export class Laid {
       const taken = (made) => (f.asked ? `_HOOK.taken(${made})` : made)
       if (f.returns.function)
         return this.#callable(f, { returns, body: (args) => taken(call(args, '_MadeFunction')) })
-      return this.#callable(f, {
+      const written = this.#callable(f, {
         returns,
         body: (args) => `${named(f.returns.value.name)}(${taken(call(args))})`,
       })
+      return `${written}${this.#askedByType(f)}`
     } finally {
       this.#any = new Set()
     }
+  }
+
+  /** The defaults of the last parameters, where the type asks for one and the call does not: no signature says the two at once. */
+  #askedByType({ name, params }) {
+    const asked = params.filter((p) => p.askedByType).map((p) => `\`${this.#snake(p.name)}\``)
+    if (asked.length === 0) return ''
+    if (params.slice(-asked.length).some((p) => !p.askedByType))
+      throw new Error(
+        `emit-python: ${name}() is asked for one by its type, and for a later one by its call`,
+      )
+    return `
+
+# Its type asks for ${asked.join(' and ')}, and a call without runs, as in TypeScript: the engine tells its author what is missing.
+${this.#snake(name)}.__defaults__ = (${asked.map(() => '_UNSET,').join(' ')})
+`
   }
 
   /** A function of a project no Python author has: whatever it is given, why it is not judged, and where it is. */

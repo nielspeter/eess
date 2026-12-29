@@ -111,8 +111,33 @@ def test_silent_declares_with_a_reason(app: pathlib.Path) -> None:
     assert said(bare) == (['"app.gone"'], 0)
     [found] = bare.violations()
     assert "states no reason" in found.message and "give `silent()` the reason" in (found.suggestion or "")
-    with pytest.raises(TypeError, match="reason"):
-        silent("app.gone")  # type: ignore[call-arg]
+
+
+def test_silent_without_a_reason_is_judged_as_any_other_entry_and_stops_no_rule(app: pathlib.Path) -> None:
+    """As in TypeScript: the type asks for the reason, and a call without one runs. A rule file written for 1.x, whose `silent()` took
+    none, is judged whole, so the first thing its author sees is which entries match nothing."""
+    text = '''
+        from eess_py import modules, project, silent, stdlib
+        RULES = [
+            modules(project()).that().reside_in("app/**").should().not_import(stdlib()).excluding({}).expect_all_excluded().rule(id="app/no-stdlib"),
+            modules(project()).that().reside_in("tools/**").should().not_import(stdlib()).rule(id="tools/no-stdlib"),
+        ]
+    '''
+
+    def ran(entries: str) -> list[tuple[str, str]]:
+        (app / "arch_rules.py").write_text(textwrap.dedent(text).replace("{}", entries), encoding="utf-8")
+        done = eess(app, "check", "--format", "json", "arch_rules.py")
+        assert done.returncode == 1, done.stdout + done.stderr
+        return [(v["ruleId"], v["element"]) for v in json.loads(done.stdout)["violations"]]
+
+    other = ("tools/no-stdlib", "tools.b")
+    # In use: green without a reason, and the other rule of the file is judged.
+    assert ran('silent("app.a")') == [other]
+    # Dead: a finding of its own, and the other rule is judged beside it.
+    assert ran('silent("app.a"), silent("app.gone")') == [("app/no-stdlib", '"app.gone"'), other]
+    assert ran('silent("app.a"), silent("app.gone", "the build writes it")') == [other]
+    [found] = excluding("app.a", silent("app.gone")).violations()  # type: ignore[call-arg]
+    assert "states no reason" in found.message and "give `silent()` the reason" in (found.suggestion or ""), found
 
 
 def test_a_rule_that_did_not_judge_says_nothing_of_its_list(app: pathlib.Path) -> None:

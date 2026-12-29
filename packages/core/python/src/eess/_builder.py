@@ -10,7 +10,7 @@ from eess._runtime import Chain, Pattern, Terminals
 from eess._runtime import Made as _Made, UNSET as _UNSET
 from eess._kernel import HOOK as _HOOK
 from eess._values import Predicate, SilentExclusion
-from eess._values import FLAG as _FLAG, OneOf as _OneOf, Shape as _Shape, TEXT as _TEXT, Takes as _Takes, referred as _referred
+from eess._values import FLAG as _FLAG, OneOf as _OneOf, Shape as _Shape, TEXT as _TEXT, Takes as _Takes, referred as _referred, there as _there
 
 __tracebackhide__ = True  # pytest shows the author's line, not a step's
 
@@ -241,5 +241,9 @@ def or_[T](first: Predicate[T], /, *predicates: Predicate[T]) -> Predicate[T]:
 
 
 def silent(pattern: str | Pattern, reason: str, /) -> SilentExclusion:
-    """An exclusion that may waive nothing, and why: for one that is in use in some runs of the rule and not in others, such as a list that several projects share."""
-    return SilentExclusion(_Made("silent", (_Takes(value=Pattern, text=True)("pattern", pattern), _TEXT("reason", reason),), "@nielspeter/eess"))
+    """An exclusion that may waive nothing, and why: for one that is in use in some runs of the rule and not in others, such as a list that several projects share. Without the reason it declares nothing, and is judged as any other."""
+    return SilentExclusion(_Made("silent", (_Takes(value=Pattern, text=True)("pattern", pattern), *_there(_TEXT, "reason", reason),), "@nielspeter/eess"))
+
+
+# Its type asks for `reason`, and a call without runs, as in TypeScript: the engine tells its author what is missing.
+silent.__defaults__ = (_UNSET,)
