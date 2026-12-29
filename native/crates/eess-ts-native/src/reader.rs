@@ -1298,19 +1298,7 @@ impl<'s> Reader<'s> {
         self.frames.pop();
     }
     fn key_text(&self, key: &PropertyKey) -> String {
-        let text = self.text(oxc_span::GetSpan::span(key));
-        let plain = matches!(
-            key,
-            PropertyKey::StaticIdentifier(_)
-                | PropertyKey::PrivateIdentifier(_)
-                | PropertyKey::StaticStringLiteral(_)
-                | PropertyKey::StaticNumericLiteral(_)
-        );
-        if plain {
-            text.to_string()
-        } else {
-            format!("[{text}]")
-        }
+        crate::computed_key::name_as_written(self.source, key)
     }
     /// Whether the compiler lists a static import or re-export at this position among the
     /// file's imports. Inside `declare module 'name' { … }` it does not when the file is a module

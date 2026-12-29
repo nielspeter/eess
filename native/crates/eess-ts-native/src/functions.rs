@@ -8,6 +8,7 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_span::{GetSpan, Span};
 use serde::Serialize;
 
+use crate::computed_key::{computed_span, name_as_written, plain_key};
 use crate::jsre::JsRegex;
 use crate::words::{Lowered, Words};
 
@@ -173,17 +174,6 @@ fn empty_body(body: Option<&FunctionBody>) -> bool {
     body.is_some_and(|b| b.statements.is_empty() && b.directives.is_empty())
 }
 
-pub(crate) fn plain_key(key: &PropertyKey) -> bool {
-    matches!(
-        key,
-        PropertyKey::StaticIdentifier(_)
-            | PropertyKey::PrivateIdentifier(_)
-            | PropertyKey::StaticStringLiteral(_)
-            | PropertyKey::StaticNumericLiteral(_)
-            | PropertyKey::StaticBigIntLiteral(_)
-    )
-}
-
 fn pair(span: Span) -> (u32, u32) {
     (span.start, span.end)
 }
@@ -323,12 +313,7 @@ impl<'s> Collector<'s> {
         &self.source[span.start as usize..span.end as usize]
     }
     fn key(&self, key: &PropertyKey) -> String {
-        let text = self.text(key.span());
-        if plain_key(key) {
-            text.to_string()
-        } else {
-            format!("[{text}]")
-        }
+        name_as_written(self.source, key)
     }
     /// The comments a function owns that a matcher matches: those inside the root, and those that
     /// lead it or trail it on its last line (`triviaMatches` asks the root first).
@@ -1539,18 +1524,7 @@ impl Spans<'_> {
     }
     /// `[key]`: the compiler's computed property name, brackets included.
     fn computed(&mut self, key: &PropertyKey) {
-        if plain_key(key) {
-            return;
-        }
-        let span = key.span();
-        let before = self.source[..span.start as usize].trim_end();
-        let after = &self.source[span.end as usize..];
-        if before.ends_with('[')
-            && let Some(close) = after.find(']')
-        {
-            self.out
-                .push((before.len() as u32 - 1, span.end + close as u32 + 1));
-        }
+        self.out.extend(computed_span(self.source, key).map(pair));
     }
     fn template(&mut self, span: Span, quasis: &[TemplateElement], holes: &[Span]) {
         if holes.is_empty() || quasis.len() != holes.len() + 1 {
