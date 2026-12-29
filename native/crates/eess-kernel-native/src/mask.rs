@@ -29,6 +29,35 @@ fn opens_regex(bytes: &[u8], at: usize) -> bool {
     true
 }
 
+/// Whether the `/` at `at` is a tag's: `</i>`, or `/>` behind a value in quotes, or in braces (`value`: the last `}` closed
+/// one), where an expression that begins with `>` cannot stand. Behind a name nothing opens one ([`opens_regex`]).
+fn of_a_tag(bytes: &[u8], at: usize, value: bool) -> bool {
+    let ends = bytes.get(at + 1) == Some(&b'>');
+    bytes[..at].ends_with(b"<")
+        || match bytes[..at].trim_ascii_end().last() {
+            Some(b'}') => ends && value,
+            Some(b'"' | b'\'') => ends,
+            _ => false,
+        }
+}
+
+/// Just past the regular expression that begins with the `/` at `at`: `None` if its line ends first, for it was none.
+fn regex_ends(bytes: &[u8], at: usize) -> Option<usize> {
+    let mut in_class = false;
+    let mut j = at + 1;
+    while let Some(&d) = bytes.get(j).filter(|d| **d != b'\n') {
+        match d {
+            b'\\' => j += 1,
+            b'[' => in_class = true,
+            b']' => in_class = false,
+            b'/' if !in_class => return Some(j + 1),
+            _ => {}
+        }
+        j += 1;
+    }
+    None
+}
+
 /// A waiver between two JSX tags, `{/* eess-exclude … */}` (bug 1171).
 #[derive(Debug, PartialEq, Eq)]
 pub struct JsxWaiver {
@@ -72,6 +101,8 @@ fn mask_code(source: &str, mut jsx: Option<&mut Vec<JsxWaiver>>) -> String {
     let mut i = 0;
     // The start of what is copied as it is: flushed when a blanked span begins.
     let mut plain = 0;
+    // Of each `{` still open, whether it holds an attribute's value or a spread, and whether the last one closed did.
+    let (mut braces, mut value) = (Vec::new(), false);
     let find = |needle: &[u8], from: usize| -> Option<usize> {
         bytes[from.min(n)..]
             .windows(needle.len())
@@ -119,35 +150,18 @@ fn mask_code(source: &str, mut jsx: Option<&mut Vec<JsxWaiver>>) -> String {
                 j += 1;
             }
             Some(j.min(n))
-        } else if c == b'/' && opens_regex(bytes, i) {
-            let mut j = i + 1;
-            let (mut in_class, mut closed) = (false, false);
-            while j < n {
-                let d = bytes[j];
-                if d == b'\\' {
-                    j += 2;
-                    continue;
-                }
-                if d == b'\n' {
-                    break;
-                }
-                if d == b'[' {
-                    in_class = true;
-                } else if d == b']' {
-                    in_class = false;
-                } else if d == b'/' && !in_class {
-                    // `</p> {/*` and `/> {/*`: the slash of a tag begins no expression.
-                    if jsx.is_some() && bytes.get(j + 1) == Some(&b'*') {
-                        break;
-                    }
-                    j += 1;
-                    closed = true;
-                    break;
-                }
-                j += 1;
-            }
-            closed.then_some(j)
+        } else if c == b'/'
+            && opens_regex(bytes, i)
+            && !(jsx.is_some() && of_a_tag(bytes, i, value))
+        {
+            regex_ends(bytes, i)
         } else {
+            if c == b'{' {
+                let spread = bytes[i + 1..].trim_ascii_start().starts_with(b"...");
+                braces.push(spread || bytes[..i].trim_ascii_end().ends_with(b"="));
+            } else if c == b'}' {
+                value = braces.pop() == Some(true);
+            }
             None
         };
         match stop {

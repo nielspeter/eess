@@ -2442,8 +2442,10 @@ impl<'a> Visit<'a> for Literals {
 }
 
 /// `maskTsLiterals(sourceText, filePath)`: the literals blanked, then every `/* … */` that is left, but a waiver in the
-/// braces of JSX, which the kernel reads (bug 1171). Line breaks stay. With the literals gone a `//` that is left begins a
-/// comment, and is stepped over: a `/*` in it opens nothing (bug 1175).
+/// braces of JSX, which the kernel reads (bug 1171). Line breaks stay. With the literals gone a slash begins a comment, or
+/// divides, or is a tag's. So a `//` comment is stepped over: a `/*` in it opens nothing (bug 1175). And a slash alone is
+/// blanked, for the kernel, which knows no tag, would take it for the start of a regular expression and look for its end
+/// in the comment behind it (bug 1174).
 fn mask_ts_literals(source: &str, spans: &[(u32, u32)]) -> String {
     let mut bytes = source.as_bytes().to_vec();
     let blank = |bytes: &mut Vec<u8>, from: usize, to: usize| {
@@ -2474,7 +2476,10 @@ fn mask_ts_literals(source: &str, spans: &[(u32, u32)]) -> String {
                 }
                 close
             }
-            _ => slash + 1,
+            _ => {
+                blank(&mut bytes, slash, slash + 1);
+                slash + 1
+            }
         };
     }
     // Only whole characters were blanked or ASCII left: the bytes are text again.

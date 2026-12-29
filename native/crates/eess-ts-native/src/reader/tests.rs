@@ -331,13 +331,32 @@ fn waived(text: &str, path: &str) -> Vec<(u32, u32)> {
     read.exclusions.iter().map(lines).collect()
 }
 
-/// Bug 1175: a `/*` in a `//` comment opens nothing, so the marks below it are read, and two regions are two.
+/// Bug 1175: a `/*` in a `//` comment opens nothing, so the marks below it are read, and two regions are two. A block
+/// comment is blanked all the same, whatever stands in it and before it: the kernel's own mask alone would take the
+/// division for the start of a regular expression that ends in the comment, and the quote in it for a string.
 #[test]
 fn a_glob_in_a_line_comment_hides_no_waiver() {
     let two = "// eess-exclude-start r: a\nbad(1) // as src/*.ts does\n// eess-exclude-end\nbad(2)\n// eess-exclude-start r: b\nbad(3) /* c */\n// eess-exclude-end\n";
     assert_eq!(waived(two, "/p/a.ts"), [(1, 3), (5, 7)]);
     let page = "// eess-exclude-start r: a\nbad(1) // as src/*.ts does\n// eess-exclude-end\nconst a = <p>\n{/* eess-exclude-start r: b */}\n<i/>\n{/* eess-exclude-end */}\n</p>\n";
     assert_eq!(waived(page, "/p/a.tsx"), [(1, 3), (5, 7)]);
+    let divided = "let i = 1\nconst half = i++ / 2 /* don`t */\n// eess-exclude r: why\nbad(half)\n/*\n// eess-exclude r: in a comment\n*/\n";
+    assert_eq!(waived(divided, "/p/a.ts"), [(3, 3)]);
+}
+
+/// Bug 1174: the slash of a tag, or of a division, hides no comment behind it on its line.
+#[test]
+fn a_tag_on_its_line_hides_no_waiver() {
+    for before in [
+        "const a = <i>x</i>",
+        "const a = <i a={1} />",
+        "const a = <i a=\"1\" />",
+        "const a = <></>",
+        "const a = i++ / 2",
+    ] {
+        let text = format!("let i = 1\n{before} // eess-exclude r: why\nbad(a)\n");
+        assert_eq!(waived(&text, "/p/a.tsx"), [(2, 2)], "{before}");
+    }
 }
 
 /// Bug 1171: a comment beside a literal in its braces is no comment of JSX, though the mask blanks the literal.

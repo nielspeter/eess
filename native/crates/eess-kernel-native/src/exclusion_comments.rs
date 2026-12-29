@@ -736,12 +736,54 @@ mod tests {
                 ("b", "why, and more", 3, false, None)
             ]
         );
+        // Behind a tag a `//` comment is read as behind anything else (bug 1174).
+        for before in [
+            "<i>x</i>",
+            "<i a={1} />",
+            "<i a={() => { b({ c: 1 }) }}\n/>",
+            "<i { ...a } />",
+            "<i a=\"1\" />",
+            "<></>",
+        ] {
+            let text = format!("const a = {before} // eess-exclude r: why\nbad(a)\n");
+            let read = page(&text);
+            let line = u32::try_from(before.lines().count()).unwrap();
+            assert_eq!(waived(&read), [("r", "why", line, false, None)], "{before}");
+        }
         // Its own words may hold a `//`, and a `//` comment behind it is no part of it.
         let link = page("{/* eess-exclude r: see https://a.b // eess-exclude q: c */}\n<b/>");
         assert_eq!(
             waived(&link),
             [("r", "see https://a.b // eess-exclude q: c", 1, false, None)]
         );
+    }
+
+    /// The other side of bug 1174: an expression is one still where no tag's slash can stand. Taken for a tag's, a quote in
+    /// it would open a string and hide the waivers behind it, and a `//` in it would be a comment nobody wrote.
+    #[test]
+    fn an_expression_that_begins_like_a_tags_end_is_no_tag() {
+        let after = ".test(b) // eess-exclude r: why\nbad(a)\n// eess-exclude q: why\n";
+        let read = |before: &str, expression: &str| {
+            let text = format!("{before}{expression}{after}");
+            let at = before.matches('\n').count();
+            let line = |n: usize| u32::try_from(at + n).unwrap();
+            let expected = [
+                ("r", "why", line(1), false, None),
+                ("q", "why", line(3), false, None),
+            ];
+            assert_eq!(waived(&page(&text)), expected, "{text}");
+        };
+        for before in [
+            "if (a) {}\n",
+            "f = <i a={1} />\nfor (;;) {}\n",
+            "const b = ",
+            "if (n < ",
+        ] {
+            for expression in ["/>['\"`]/", "/>[//eess-exclude p: r]/", "/['`]x/"] {
+                read(before, expression);
+            }
+        }
+        read("type A = { b: 1 }\n", "/['`]x/");
     }
 
     #[test]
