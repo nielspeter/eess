@@ -66,7 +66,7 @@ use oxc_ast::ast::{StringLiteral, TSTemplateLiteralType, TemplateLiteral};
 use oxc_ast_visit::Visit;
 use serde_json::{Value, json};
 
-use crate::ts_kinds::{Tree, file_tree};
+use crate::ts_kinds::{DOES_NOT_PARSE, Tree, file_tree};
 
 mod class_search;
 mod matched;
@@ -1059,14 +1059,36 @@ pub fn viewed(path: &str, source: &str) -> Result<Viewed, String> {
     })
 }
 
-/// The refusal of a rule for the file at `path`, whose native view is not built, and why. It brings
-/// a remedy of its own, on a line that starts `Fix: `, which the command reports in place of "Fix
-/// the call to …" (bug 1133): what eess cannot read is no fault of the rule, and no edit of the
-/// rule file mends it.
+/// The refusal of a rule for the file at `path`, one it selects, whose native view is not built, and
+/// why. It brings a remedy of its own, on a line that starts `Fix: `, which the command reports in
+/// place of "Fix the call to …" (bug 1133): what eess cannot read is no fault of the rule, and no
+/// edit of the rule file mends it.
 pub(crate) fn not_viewed(path: &str, reason: &str) -> String {
-    format!(
-        "the native view of {path} is not built: {reason}\nFix: this is a limit of eess, not a fault of the rule, which may be right as it is: eess could not read the file named above, and the rule's own function reads it. Meanwhile, keep the function from that file: one that walks imports can resolve only the project's own specifiers (`./`, `../` and the tsconfig's path aliases), so that it follows only the project and no installed package. Where the file is yours, the form named above can be written another way. Please report it with this message."
+    refused_for(path, reason, "leave the file out of what the rule selects")
+}
+
+/// [`not_viewed`] of a file the rule's own function reached from another.
+fn not_reached(path: &str, reason: &str) -> String {
+    refused_for(
+        path,
+        reason,
+        "keep the rule's own function from the file: one that walks imports can resolve only the project's own specifiers (`./`, `../` and the tsconfig's path aliases), so that it follows only the project and no installed package",
     )
+}
+
+/// The words of both, `meanwhile` what has the rule judged without the file. A file with a syntax
+/// error is its author's to mend; any other is eess's own limit.
+fn refused_for(path: &str, reason: &str, meanwhile: &str) -> String {
+    let fix = if reason == DOES_NOT_PARSE {
+        format!(
+            "mend the syntax error in the file named above; TypeScript's compiler says where it is. The rule is not at fault. To have it judged meanwhile, {meanwhile}. If TypeScript's compiler finds no error there, report it with this message."
+        )
+    } else {
+        format!(
+            "this is a limit of eess, not a fault of the rule, which may be right as it is: eess could not read the file named above. Meanwhile, {meanwhile}. Where the file is yours, the form named above can be written another way. Please report it with this message."
+        )
+    };
+    format!("the native view of {path} is not built: {reason}\nFix: {fix}")
 }
 
 /// [`not_viewed`] of a file of the project whose walk was asked for and not given.
@@ -1461,7 +1483,7 @@ impl Asking<'_, '_> {
                         unbuilt.push(path.to_string());
                     }
                     Err(reason) => {
-                        return Err(not_viewed(path, &reason));
+                        return Err(not_reached(path, &reason));
                     }
                 }
             }
