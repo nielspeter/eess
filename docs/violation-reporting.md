@@ -282,7 +282,7 @@ functions(p)
 
 `silent()` needs the reason: without one it declares nothing, and the entry is judged like any other. No run can tell you
 that such an entry matches nothing _anywhere_, nor that its reason is no longer true, so read those when you read the list
-([bug 1189](../work/bugs/1189-a-silent-entry-is-quiet-for-ever-whatever-its-reason-says.md)). Before you write a reason, run the
+([bug 1200](../work/bugs/1200-a-silent-entry-is-quiet-for-ever-whatever-its-reason-says.md)). Before you write a reason, run the
 rule with the entry as a plain one: if it fails in every project, delete the entry.
 
 Nothing else removes the finding: not `.warn()`, not another exclusion, not a waiver comment, not a baseline, not a

@@ -208,7 +208,7 @@ judged was changed for it. The words were:
   subjects the rule examined, and with the word to keep the entry.
 - **The upgrade text begins with the order of work:** run 2.0, delete what is red everywhere, then write reasons. Of 40 entries in
   `silent()` 18 matched nothing in any package, and a reason written first would have kept them. That such an entry is quiet for ever is
-  [bug 1189](../1189-a-silent-entry-is-quiet-for-ever-whatever-its-reason-says.md).
+  [bug 1200](../1200-a-silent-entry-is-quiet-for-ever-whatever-its-reason-says.md).
 - The trial's other finding is about a waiver comment, and is in [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 7: a rule checked alone speaks of the comments in the
   files it examined.
 
