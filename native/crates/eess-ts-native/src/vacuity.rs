@@ -787,12 +787,11 @@ impl Ground {
     /// project's files, and of the one place on disk the glob then names ([`Ground::look`]). The
     /// disk is never walked for it: a walk can give up, and what a large repository leaves unknown
     /// would then decide the rule (ADR-016 clauses 1 and 6).
-    pub fn misread_import(&self, glob: &str, kind: Kind) -> Option<Misread> {
-        let reading = Reading::of(glob)?;
-        self.misread_among(glob, kind, &reading, self.files.iter(), |_| Seen::Path)
+    pub fn misread_import(&self, glob: &str, reading: &Reading, kind: Kind) -> Option<Misread> {
+        self.misread_among(glob, kind, reading, self.files.iter(), |_| Seen::Path)
             .or_else(|| {
-                let looked = self.look(&reading);
-                self.misread_among(glob, kind, &reading, looked.iter(), |_| Seen::Place)
+                let looked = self.look(reading);
+                self.misread_among(glob, kind, reading, looked.iter(), |_| Seen::Place)
             })
     }
     /// What is on disk at the place a glob names when it is read as text, under each project's

@@ -72,6 +72,11 @@ type Read = Vec<(usize, usize)>;
 
 impl Reading {
     pub fn of(glob: &str) -> Option<Reading> {
+        // Answered with no level compiled, as most globs of a rule are: a level of plain characters
+        // and stars matches its own text, for a star matches a star.
+        if glob.chars().all(|c| is_plain(c) || matches!(c, '/' | '*')) {
+            return None;
+        }
         let (pattern, _) = negation(glob);
         let written: Vec<String> = pattern.split('/').map(str::to_string).collect();
         let levels: Vec<Level> = written
