@@ -14,7 +14,7 @@ use crate::jsre::JsRegex;
 use crate::match_identity::{Identities, NodeKind};
 use crate::project::File;
 use crate::reader::Match;
-use crate::rest::{Builtin, Found, TextTest, ValueTest};
+use crate::rest::{Builtin, TextTest, ValueTest};
 use crate::type_reads::TypeMatch;
 
 /// One subject of a rule, inside its file.
@@ -1413,8 +1413,15 @@ fn property_any(
                 .ok_or("a file this engine cannot place")?;
             for name in names {
                 match context.world.follow(&at, name) {
-                    Some(Found::Class(..) | Found::Interface(..)) => {}
-                    Some(Found::Alias(..)) => {
+                    Some(found)
+                        if found.class().is_some()
+                            || found
+                                .at
+                                .facts()
+                                .rest
+                                .declared(found.symbol)
+                                .all(|t| t.interface) => {}
+                    Some(_) => {
                         return Err(
                             "a property typed by an alias, which only the checker resolves",
                         );

@@ -1,0 +1,26 @@
+---
+'@nielspeter/eess-binding': minor
+'@nielspeter/eess': minor
+'@nielspeter/eess-ts': minor
+---
+
+**Findings about what a class extends or implements can go quiet** (bug 1191): `extend()` and `implement()` follow a base through `export =`, `module.exports` and a namespace now.
+
+```ts
+// the types of React end in `export = React`
+class Panel extends React.PureComponent {} // extends Component too
+```
+
+A finding of `.should().extend('Component')` or `.should().implement(…)` on such a class goes, and one of a rule with `not(extend('Component'))`. It was wrong: the class has the base.
+
+**A check that was green can turn red.** `classes(p).that().extend('Component')` selected no class that extends `React.PureComponent`, so a rule about such classes passed over them all. It selects them now, at any depth, as eess-ts 0.16 did and as the docs say. So does a rule with `extend()` or `implement()` where the base:
+
+- comes from a package whose types end in `export =`, React's among them, by a named, a default or a `* as` import;
+- is in a CommonJS file: `module.exports = { Base }`, `module.exports = Base`, `exports.Base = Base`;
+- is in a namespace: `N.Base`;
+- is taken by another name: `const X = n.Base`, `import X = n.Base`, `const { Base: X } = await import('./n')`;
+- is an interface behind an alias with type arguments: `React.FC<Props>`.
+
+`haveMaxExports()`, `exportSymbolNamed()` and `noUnusedExports()` see two more names of a namespace that an `export =` names: `M` of `declare namespace N.M`, and `z` of `export import z = N.a`.
+
+Who is affected: a project with rules on the base of a class, most of all one with React class components. To see which classes a rule selects now, run it once with `.should().notExist()`. In eess-ts since 1.0.0; the engine does this, so an eess-ts of version 1 that you do not update has it too, once its kernel is this one.

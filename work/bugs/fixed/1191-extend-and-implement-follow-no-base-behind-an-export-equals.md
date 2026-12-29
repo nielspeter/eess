@@ -1,0 +1,68 @@
+# Bug 1191: `extend()` and `implement()` follow no base behind an `export =`, a `module.exports` or a namespace
+
+## Status
+
+- **State:** Fixed — 2026-12-29, on `what-export-equals-names-is-exported`: a base is followed through what each name of a file leads to.
+- **Severity:** High. **A false green, in released code**, in eess-ts since 1.0.0: `extend('Component')` finds no class that extends `React.PureComponent`, in every project with React's types.
+- **Origin:** the review of [bug 1180](./1180-what-export-equals-or-module-exports-names-is-told-as-not-exported.md), 2026-12-29
+- **Reported:** 2026-12-29 · **Fixed:** 2026-12-29
+
+## Symptom
+
+`@types/react` ends in `export = React`. With `classes(p).that().extend('Component').should().notExist()`:
+
+| the class                                                                | 0.16.0 | 1.2.0    |
+| ------------------------------------------------------------------------ | ------ | -------- |
+| `import { PureComponent } from 'react'`, `class A extends PureComponent` | found  | **none** |
+| `import React from 'react'`, `class A extends React.PureComponent`       | found  | **none** |
+| `import * as React from 'react'`, `class A extends React.PureComponent`  | found  | **none** |
+| `import { Component as Base } from 'react'`, `class A extends Base`      | found  | **none** |
+
+`extend('PureComponent')` misses the second and the third class too, though the base is written there: the text of the clause is `React.PureComponent`. `implement()` is the same, for `React.ComponentLifecycle` and for the interfaces it
+extends. [ADR-017](../../../adr/017-a-heritage-predicate-names-a-relation-not-a-clause.md) says that a base counts at any depth.
+
+In a project's own files the same holds of a base behind `module.exports = { Base }`, `module.exports = Base`, `exports.Base = Base` or `export = Base`, of one in a namespace (`N.Base`), and of one by a name that is another name
+(`const X = n.Base`, `import X = n.Base`, `const { Base: X } = await import('./n')`).
+
+A rule that forbids such a class was green. A rule that asks for the base (`.should().extend('Component')`) reported a class that has it.
+
+## Reach
+
+Every project that has a class over React's types. Among the classes at hand it is small: in 25 projects with 871 configurations, 1,386 pairs of a class and a name it reaches, one was missed. Libraries write it more: in 424 installed
+declaration files with such classes, 2,198 of 5,154 pairs were missed.
+
+## Root cause
+
+`World::exported` (`native/crates/eess-ts-native/src/rest.rs`) looked a name up in what a file's `export` declarations write, and in nothing else. [Bug 1180](./1180-what-export-equals-or-module-exports-names-is-told-as-not-exported.md)
+gave the rules on exports one reader for the other forms, and the walk over the bases did not ask it. A dotted name was followed only from an `import * as`, one step, and a type inside a namespace was in no table.
+
+## Fix
+
+- The reader of a file says what each of its names leads to (`native/crates/eess-ts-native/src/reader/leads.rs`): a name that is another name, what a namespace exports (the reader of
+  [bug 1186](./1186-the-names-a-commonjs-module-exports-are-not-counted.md), used for every namespace now), what `export =` or `module.exports` is, and what a CommonJS module hands out by name.
+- One walk reads them (`native/crates/eess-ts-native/src/rest/followed.rs`), from a clause to a declaration, for `extend()` and `implement()`. It goes by the declaration and not by its name: two classes of one name in
+  two namespaces are two.
+- A default import of a CommonJS module is the whole module under `esModuleInterop`, unless the module says `__esModule`, as TypeScript has it.
+- An alias of a type is followed to the type also where it has type arguments (`type FC<P> = FunctionComponent<P>`) and where it is an `import('./n').Props`.
+
+`noUnusedExports()`, `haveMaxExports()` and `exportSymbolNamed()` see two more names by it, both from the table of [bug 1188](../1188-the-rules-on-exports-miss-what-export-equals-names-beside-a-namespace.md): the `M` of
+`declare namespace N.M` and an `export import z = N.a`, in a namespace that `export =` names.
+
+## Verification
+
+- [x] Red test written first, through the public door: `packages/ts/tests/a-base-behind-export-equals-is-followed.test.ts`, 42 forms on disk and in memory beside ts-morph's `getBaseClass()` and the type of each `implements` clause, and the
+      types of React themselves where `EESS_TYPES_ROOT` names them. 43 of its 45 tests failed before; one of the other two says that a class the namespace does not export is no base.
+- [x] Twelve breaks of the new code, each built and asked of the test: the value a module is, a default import, an `export * as`, a name handed out, a spread, a name that is another, an alias of a type, a second block of a namespace, a type
+      inside a namespace, `typeof`, an `import()` and the members of an object. Each is red by a form of its own.
+- [x] 61 forms beside 0.16.0: 56 differed before, and five do now, all by a base that stands in no module of its own: [bug 1192](../1192-extend-and-implement-follow-no-base-from-a-declared-module-or-a-global.md).
+- [x] The 424 declaration files: 2,198 pairs missed before, 34 now, all by [bug 1192](../1192-extend-and-implement-follow-no-base-from-a-declared-module-or-a-global.md). None is selected that 0.16.0 does not select.
+- [x] Time and memory, each measured before and after with an optimised engine and seven names asked:
+
+      | the project                                                          | before        | after         |
+      | -------------------------------------------------------------------- | ------------- | ------------- |
+      | one file over `@types/react` and `@types/node`                        | 31 ms, 86 MB  | 33 ms, 85 MB  |
+      | 4,000 React classes, names that none has (the walk alone)             | 0.8 s, 152 MB | 0.9 s, 156 MB |
+      | the same, names that all have: 12,000 findings where there were none | 0.9 s, 153 MB | 1.1 s, 187 MB |
+      | the largest project at hand, 2,274 files, two such classes            | 0.5 s, 191 MB | 0.5 s, 191 MB |
+
+Deferred: none

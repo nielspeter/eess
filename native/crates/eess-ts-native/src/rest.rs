@@ -11,8 +11,12 @@ use serde::Serialize;
 
 use crate::computed_key::{member_named, name_as_written};
 use crate::jsre::JsRegex;
-use crate::project::{File, Project};
+use crate::project::{File, ModuleEdge, Project};
 use crate::reader::Facts;
+use crate::reader::leads::{Namespaces, Start};
+
+/// A name followed to the class or the interface it is.
+mod followed;
 
 // ─── Matchers ────────────────────────────────────────────────────────────────
 
@@ -158,6 +162,9 @@ pub struct Heritage {
     pub root: Option<String>,
     /// The names after the root.
     pub path: Vec<String>,
+    /// What the root is: a name of the file, or the module of an `import('s').Name`.
+    #[serde(skip)]
+    pub start: Option<Start>,
     /// For a base written as a call (`extends Scoped(Base)`): the names handed to it, at any depth.
     #[serde(skip)]
     pub mixin: Vec<Heritage>,
@@ -253,12 +260,12 @@ pub enum AnyNess {
 const UNREAD_TYPE: &str = "a property type whose `any` only the type checker can tell";
 
 /// What a declared type says of `any`: a union or intersection with `any` in it is `any`.
-fn any_of_type(source: &str, ty: &TSType) -> AnyNess {
+fn any_of_type(source: &str, names: &Namespaces, ty: &TSType) -> AnyNess {
     match ty {
         TSType::TSAnyKeyword(_) => AnyNess::Any,
-        TSType::TSParenthesizedType(inner) => any_of_type(source, &inner.type_annotation),
-        TSType::TSUnionType(it) => any_of_parts(source, &it.types),
-        TSType::TSIntersectionType(it) => any_of_parts(source, &it.types),
+        TSType::TSParenthesizedType(inner) => any_of_type(source, names, &inner.type_annotation),
+        TSType::TSUnionType(it) => any_of_parts(source, names, &it.types),
+        TSType::TSIntersectionType(it) => any_of_parts(source, names, &it.types),
         TSType::TSStringKeyword(_)
         | TSType::TSNumberKeyword(_)
         | TSType::TSBooleanKeyword(_)
@@ -281,34 +288,34 @@ fn any_of_type(source: &str, ty: &TSType) -> AnyNess {
             AnyNess::NotAny
         }
         TSType::TSTypeReference(it) => {
-            AnyNess::Names(vec![type_heritage(source, &it.type_name, it.span)])
+            AnyNess::Names(vec![type_heritage(source, names, &it.type_name, it.span)])
         }
         _ => AnyNess::Unknown(UNREAD_TYPE),
     }
 }
 
-fn any_of_parts(source: &str, parts: &[TSType]) -> AnyNess {
-    let mut names = Vec::new();
+fn any_of_parts(source: &str, names: &Namespaces, parts: &[TSType]) -> AnyNess {
+    let mut named = Vec::new();
     let mut unknown = None;
     for part in parts {
-        match any_of_type(source, part) {
+        match any_of_type(source, names, part) {
             AnyNess::Any => return AnyNess::Any,
             AnyNess::NotAny => {}
-            AnyNess::Names(more) => names.extend(more),
+            AnyNess::Names(more) => named.extend(more),
             AnyNess::Unknown(why) => unknown = Some(why),
         }
     }
     match unknown {
         Some(why) => AnyNess::Unknown(why),
-        None if names.is_empty() => AnyNess::NotAny,
-        None => AnyNess::Names(names),
+        None if named.is_empty() => AnyNess::NotAny,
+        None => AnyNess::Names(named),
     }
 }
 
 /// What an initializer says of `any`, for a property with no annotation: only forms whose type
 /// is never `any` whatever the compiler options (`null`, `undefined` and `void` widen to `any`
 /// without `strictNullChecks`).
-fn any_of_initializer(source: &str, value: &Expression) -> AnyNess {
+fn any_of_initializer(source: &str, names: &Namespaces, value: &Expression) -> AnyNess {
     match value {
         Expression::StringLiteral(_)
         | Expression::NumericLiteral(_)
@@ -322,12 +329,14 @@ fn any_of_initializer(source: &str, value: &Expression) -> AnyNess {
         | Expression::FunctionExpression(_)
         | Expression::ClassExpression(_) => AnyNess::NotAny,
         Expression::UnaryExpression(it) if it.operator != UnaryOperator::Void => AnyNess::NotAny,
-        Expression::ParenthesizedExpression(it) => any_of_initializer(source, &it.expression),
+        Expression::ParenthesizedExpression(it) => {
+            any_of_initializer(source, names, &it.expression)
+        }
         Expression::TSAsExpression(it) => match &it.type_annotation {
             TSType::TSTypeReference(r) if slice(source, r.type_name.span()) == "const" => {
                 AnyNess::NotAny
             }
-            other => any_of_type(source, other),
+            other => any_of_type(source, names, other),
         },
         _ => AnyNess::Unknown(
             "an untyped property whose type the checker infers from its initializer",
@@ -348,7 +357,7 @@ pub enum Shape {
     Other,
 }
 
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Clone, Default)]
 pub struct TypeFact {
     pub name: String,
     pub interface: bool,
@@ -359,6 +368,9 @@ pub struct TypeFact {
     pub members: Vec<Member>,
     /// A type alias's right-hand side.
     pub shape: Option<Shape>,
+    /// The type that an alias is another name of, with its type arguments left out.
+    #[serde(skip)]
+    pub named: Option<Heritage>,
     pub type_text: String,
     /// Its statement's span in bytes, as the compiler's node has it (`getStart()`, `getEnd()`): an
     /// `export` and a closing `;` included. A frozen population names the type by it where the
@@ -450,6 +462,10 @@ pub struct RestFacts {
     pub imports: Vec<ImportLocal>,
     pub exported_starts: Vec<u32>,
     pub types: Vec<TypeFact>,
+    /// Those inside a namespace or a function, which no rule selects and a name can lead to: without their
+    /// members (bug 1191).
+    #[serde(skip)]
+    pub inner_types: Vec<TypeFact>,
     pub jsx: Vec<JsxFact>,
     pub top: Vec<TopStatement>,
     pub frames: Vec<FrameSpan>,
@@ -467,55 +483,65 @@ fn symbol_name(source: &str, key: &PropertyKey) -> String {
     }
 }
 
-fn type_name_path(name: &TSTypeName, out: &mut Vec<String>) -> bool {
+/// The names of a dotted type name after its root, which it gives.
+fn type_name_path<'e, 'a>(
+    name: &'e TSTypeName<'a>,
+    out: &mut Vec<String>,
+) -> Option<&'e IdentifierReference<'a>> {
     match name {
-        TSTypeName::IdentifierReference(id) => {
-            out.push(id.name.as_str().to_string());
-            true
-        }
+        TSTypeName::IdentifierReference(root) => Some(root),
         TSTypeName::QualifiedName(q) => {
-            if !type_name_path(&q.left, out) {
-                return false;
-            }
+            let root = type_name_path(&q.left, out)?;
             out.push(q.right.name.as_str().to_string());
-            true
+            Some(root)
         }
-        TSTypeName::ThisExpression(_) => false,
+        TSTypeName::ThisExpression(_) => None,
     }
 }
 
-fn expression_path(expression: &Expression, out: &mut Vec<String>) -> bool {
+/// The names of `import('s').N.Name` after the module.
+fn qualifier_path(qualifier: &TSImportTypeQualifier, out: &mut Vec<String>) {
+    match qualifier {
+        TSImportTypeQualifier::Identifier(name) => out.push(name.name.as_str().to_string()),
+        TSImportTypeQualifier::QualifiedName(name) => {
+            qualifier_path(&name.left, out);
+            out.push(name.right.name.as_str().to_string());
+        }
+    }
+}
+
+/// The same of an expression, where it is a plain dotted name.
+fn expression_path<'e, 'a>(
+    expression: &'e Expression<'a>,
+    out: &mut Vec<String>,
+) -> Option<&'e IdentifierReference<'a>> {
     match expression {
-        Expression::Identifier(id) => {
-            out.push(id.name.as_str().to_string());
-            true
-        }
+        Expression::Identifier(root) => Some(root),
         Expression::StaticMemberExpression(m) => {
-            if !expression_path(&m.object, out) {
-                return false;
-            }
+            let root = expression_path(&m.object, out)?;
             out.push(m.property.name.as_str().to_string());
-            true
+            Some(root)
         }
-        _ => false,
+        _ => None,
     }
 }
 
 /// The plain names among a call's arguments, through calls nested in them.
-fn mixin_names(expression: &Expression, source: &str, out: &mut Vec<Heritage>) {
+fn mixin_names(expression: &Expression, source: &str, names: &Namespaces, out: &mut Vec<Heritage>) {
     match expression {
-        Expression::ParenthesizedExpression(inner) => mixin_names(&inner.expression, source, out),
+        Expression::ParenthesizedExpression(inner) => {
+            mixin_names(&inner.expression, source, names, out);
+        }
         Expression::CallExpression(call) => {
             for argument in &call.arguments {
                 let Some(argument) = argument.as_expression() else {
                     continue;
                 };
-                let mut names = Vec::new();
-                if expression_path(argument, &mut names) {
-                    let text = slice(source, argument.span());
-                    out.push(heritage_of(text, text, names, true));
+                let named = expression_heritage(source, names, argument);
+                if named.root.is_some() {
+                    out.push(named);
                 } else {
-                    mixin_names(argument, source, out);
+                    mixin_names(argument, source, names, out);
                 }
             }
         }
@@ -523,27 +549,35 @@ fn mixin_names(expression: &Expression, source: &str, out: &mut Vec<Heritage>) {
     }
 }
 
-fn heritage_of(text: &str, clause: &str, names: Vec<String>, plain: bool) -> Heritage {
-    let mut names = names.into_iter();
-    let root = if plain { names.next() } else { None };
+fn heritage_of(
+    text: &str,
+    clause: &str,
+    names: &Namespaces,
+    root: Option<&IdentifierReference>,
+    path: Vec<String>,
+) -> Heritage {
     Heritage {
         text: text.to_string(),
         clause: clause.to_string(),
-        root,
-        path: if plain { names.collect() } else { Vec::new() },
+        root: root.map(|id| id.name.as_str().to_string()),
+        path: if root.is_some() { path } else { Vec::new() },
+        start: root.and_then(|id| names.symbol(id)).map(Start::Symbol),
         mixin: Vec::new(),
     }
 }
 
-fn type_heritage(source: &str, name: &TSTypeName, whole: Span) -> Heritage {
-    let mut names = Vec::new();
-    let plain = type_name_path(name, &mut names);
-    heritage_of(
-        slice(source, name.span()),
-        slice(source, whole),
-        names,
-        plain,
-    )
+fn type_heritage(source: &str, names: &Namespaces, name: &TSTypeName, whole: Span) -> Heritage {
+    let mut path = Vec::new();
+    let root = type_name_path(name, &mut path);
+    let text = slice(source, name.span());
+    heritage_of(text, slice(source, whole), names, root, path)
+}
+
+fn expression_heritage(source: &str, names: &Namespaces, expression: &Expression) -> Heritage {
+    let mut path = Vec::new();
+    let root = expression_path(expression, &mut path);
+    let text = slice(source, expression.span());
+    heritage_of(text, text, names, root, path)
 }
 
 fn members_of(source: &str, signatures: &[TSSignature]) -> Vec<Member> {
@@ -602,20 +636,25 @@ fn literal_keys(ty: &TSType) -> Option<Vec<String>> {
     }
 }
 
-fn shape_of(source: &str, ty: &TSType) -> Shape {
+fn shape_of(source: &str, names: &Namespaces, ty: &TSType) -> Shape {
     match ty {
         TSType::TSTypeLiteral(literal) => Shape::Literal(members_of(source, &literal.members)),
-        TSType::TSParenthesizedType(inner) => shape_of(source, &inner.type_annotation),
+        TSType::TSParenthesizedType(inner) => shape_of(source, names, &inner.type_annotation),
         TSType::TSUnionType(_) => Shape::Union,
         TSType::TSIntersectionType(intersection) => Shape::Intersection(
             intersection
                 .types
                 .iter()
-                .map(|t| shape_of(source, t))
+                .map(|t| shape_of(source, names, t))
                 .collect(),
         ),
         TSType::TSTypeReference(reference) if reference.type_arguments.is_none() => {
-            Shape::Reference(type_heritage(source, &reference.type_name, reference.span))
+            Shape::Reference(type_heritage(
+                source,
+                names,
+                &reference.type_name,
+                reference.span,
+            ))
         }
         TSType::TSTypeReference(reference) => {
             let name = slice(source, reference.type_name.span());
@@ -625,13 +664,15 @@ fn shape_of(source: &str, ty: &TSType) -> Shape {
             match (name, first, second, arguments.map_or(0, |a| a.len())) {
                 ("Partial" | "Required" | "Readonly", Some(inner), None, 1) => Shape::Utility(
                     name.to_string(),
-                    Box::new(shape_of(source, inner)),
+                    Box::new(shape_of(source, names, inner)),
                     Vec::new(),
                 ),
                 ("Pick" | "Omit", Some(inner), Some(keys), 2) => match literal_keys(keys) {
-                    Some(keys) => {
-                        Shape::Utility(name.to_string(), Box::new(shape_of(source, inner)), keys)
-                    }
+                    Some(keys) => Shape::Utility(
+                        name.to_string(),
+                        Box::new(shape_of(source, names, inner)),
+                        keys,
+                    ),
                     None => Shape::Other,
                 },
                 _ => Shape::Other,
@@ -696,7 +737,13 @@ fn is_static_key(key: &PropertyKey) -> bool {
 }
 
 /// The shape of one class `classes()` selects.
-pub fn class_extra(it: &Class, source: &str, ambient: bool, scope: Option<String>) -> ClassExtra {
+pub(crate) fn class_extra(
+    it: &Class,
+    source: &str,
+    names: &Namespaces,
+    ambient: bool,
+    scope: Option<String>,
+) -> ClassExtra {
     let mut extra = ClassExtra {
         start: it.span.start,
         symbol: it
@@ -707,32 +754,32 @@ pub fn class_extra(it: &Class, source: &str, ambient: bool, scope: Option<String
         scope,
         ..ClassExtra::default()
     };
-    heritage_and_decorators(it, source, &mut extra);
+    heritage_and_decorators(it, source, names, &mut extra);
     let members = Members::of(it, source, ambient);
     let runnable = members.runnable();
     regions(it, source, &runnable, &mut extra);
     parameter_lists(&runnable, &mut extra);
-    declared(it, source, ambient, &mut extra);
+    declared(it, source, names, ambient, &mut extra);
     parameters(&members, source, &mut extra);
     extra
 }
 
 /// What the class extends and implements, and its decorators.
-fn heritage_and_decorators(it: &Class, source: &str, extra: &mut ClassExtra) {
+fn heritage_and_decorators(it: &Class, source: &str, names: &Namespaces, extra: &mut ClassExtra) {
     if let Some(heritage) = &it.heritage {
-        let mut names = Vec::new();
-        let plain = expression_path(&heritage.expression, &mut names);
-        let text = slice(source, heritage.expression.span());
-        let mut clause = heritage_of(text, text, names, plain);
-        if !plain {
-            mixin_names(&heritage.expression, source, &mut clause.mixin);
+        let mut clause = expression_heritage(source, names, &heritage.expression);
+        if clause.root.is_none() {
+            mixin_names(&heritage.expression, source, names, &mut clause.mixin);
         }
         extra.extends = Some(clause);
     }
     for clause in &it.implements {
-        extra
-            .implements
-            .push(type_heritage(source, &clause.expression, clause.span));
+        extra.implements.push(type_heritage(
+            source,
+            names,
+            &clause.expression,
+            clause.span,
+        ));
     }
     for decorator in &it.decorators {
         let mut target = &decorator.expression;
@@ -979,7 +1026,7 @@ fn parameter_lists(runnable: &[&MethodDefinition], extra: &mut ClassExtra) {
 
 /// What the class declares: its properties (with what their declared form says of `any`), its
 /// members' count, and the instance's own properties.
-fn declared(it: &Class, source: &str, ambient: bool, extra: &mut ClassExtra) {
+fn declared(it: &Class, source: &str, names: &Namespaces, ambient: bool, extra: &mut ClassExtra) {
     let constructed = it.body.body.iter().any(|e| {
         matches!(e, ClassElement::MethodDefinition(m) if m.kind == MethodDefinitionKind::Constructor && m.value.body.is_some())
     });
@@ -989,8 +1036,8 @@ fn declared(it: &Class, source: &str, ambient: bool, extra: &mut ClassExtra) {
                     annotation: Option<&TSTypeAnnotation>,
                     value: Option<&Expression>| {
         let any = match (annotation, value) {
-            (Some(t), _) => any_of_type(source, &t.type_annotation),
-            (None, Some(value)) => any_of_initializer(source, value),
+            (Some(t), _) => any_of_type(source, names, &t.type_annotation),
+            (None, Some(value)) => any_of_initializer(source, names, value),
             // With no constructor nothing assigns it: implicitly `any`.
             (None, None) if !constructed => AnyNess::Any,
             (None, None) => AnyNess::Unknown(
@@ -1156,6 +1203,7 @@ fn parameters(members: &Members, source: &str, extra: &mut ClassExtra) {
 
 struct Collector<'s> {
     source: &'s str,
+    names: &'s Namespaces<'s>,
     line_starts: &'s [u32],
     facts: RestFacts,
     jsx: bool,
@@ -1177,16 +1225,53 @@ impl Collector<'_> {
             extends: it
                 .extends
                 .iter()
-                .map(|h| type_heritage(self.source, &h.type_name, h.span))
+                .map(|h| type_heritage(self.source, self.names, &h.type_name, h.span))
                 .collect(),
             members: members_of(self.source, &it.body.body),
             shape: None,
+            named: None,
             type_text: String::new(),
             span: (span.start, span.end),
         });
     }
+    /// The type that `ty` names, with or without type arguments.
+    fn named(&self, ty: &TSType) -> Option<Heritage> {
+        match ty {
+            TSType::TSParenthesizedType(inner) => self.named(&inner.type_annotation),
+            TSType::TSTypeReference(it) => Some(type_heritage(
+                self.source,
+                self.names,
+                &it.type_name,
+                it.span,
+            )),
+            TSType::TSImportType(it) => {
+                let mut path = Vec::new();
+                qualifier_path(it.qualifier.as_ref()?, &mut path);
+                Some(Heritage {
+                    text: slice(self.source, it.span).to_string(),
+                    root: Some("import".to_string()),
+                    path,
+                    start: Some(Start::Module(it.source.value.as_str()?.to_string())),
+                    ..Heritage::default()
+                })
+            }
+            _ => None,
+        }
+    }
+    /// A type inside a namespace or a function.
+    fn inner(&mut self, id: &BindingIdentifier, extends: Vec<Heritage>, named: Option<Heritage>) {
+        self.facts.inner_types.push(TypeFact {
+            name: id.name.as_str().to_string(),
+            interface: named.is_none(),
+            line: self.line(id.span.start),
+            symbol: Namespaces::declared(id),
+            extends,
+            named,
+            ..TypeFact::default()
+        });
+    }
     fn alias(&mut self, it: &TSTypeAliasDeclaration, span: Span, exported: bool) {
-        let shape = shape_of(self.source, &it.type_annotation);
+        let shape = shape_of(self.source, self.names, &it.type_annotation);
         let members = match &shape {
             Shape::Literal(members) => members.clone(),
             _ => Vec::new(),
@@ -1200,6 +1285,7 @@ impl Collector<'_> {
             extends: Vec::new(),
             members,
             shape: Some(shape),
+            named: self.named(&it.type_annotation),
             type_text: slice(self.source, it.type_annotation.span()).to_string(),
             span: (span.start, span.end),
         });
@@ -1374,6 +1460,24 @@ impl<'a> Visit<'a> for Collector<'_> {
         }
         walk::walk_program(self, it);
     }
+    fn visit_ts_interface_declaration(&mut self, it: &TSInterfaceDeclaration<'a>) {
+        if !self.names.at_top(&it.id) {
+            let clauses = it.extends.iter();
+            let extends = clauses
+                .map(|h| type_heritage(self.source, self.names, &h.type_name, h.span))
+                .collect();
+            self.inner(&it.id, extends, None);
+        }
+        walk::walk_ts_interface_declaration(self, it);
+    }
+    fn visit_ts_type_alias_declaration(&mut self, it: &TSTypeAliasDeclaration<'a>) {
+        if !self.names.at_top(&it.id)
+            && let Some(named) = self.named(&it.type_annotation)
+        {
+            self.inner(&it.id, Vec::new(), Some(named));
+        }
+        walk::walk_ts_type_alias_declaration(self, it);
+    }
     fn visit_export_declaration(&mut self, it: &ExportDeclaration<'a>) {
         self.facts.exported_starts.push(it.declaration.span().start);
         if let Declaration::ClassDeclaration(class) = &it.declaration {
@@ -1398,9 +1502,16 @@ impl<'a> Visit<'a> for Collector<'_> {
     }
 }
 
-pub fn collect(program: &Program, source: &str, line_starts: &[u32], path: &str) -> RestFacts {
+pub(crate) fn collect(
+    program: &Program,
+    source: &str,
+    names: &Namespaces,
+    line_starts: &[u32],
+    path: &str,
+) -> RestFacts {
     let mut collector = Collector {
         source,
+        names,
         line_starts,
         facts: RestFacts::default(),
         jsx: path.ends_with(".tsx") || path.ends_with(".jsx"),
@@ -1481,12 +1592,26 @@ pub struct Thrown {
     pub subject: Option<&'static str>,
 }
 
-/// What a name in a file turned out to be.
-pub enum Found<'p> {
-    Class(At<'p>, usize),
-    /// Every declaration of an interface of this name in the file.
-    Interface(At<'p>, String),
-    Alias(At<'p>, usize),
+/// The class, the interfaces or the alias that a name turned out to be: a symbol of a file, whose
+/// declarations of one name are one (a class and the interfaces it merges with).
+pub struct Found<'p> {
+    pub at: At<'p>,
+    pub symbol: u32,
+}
+
+impl Found<'_> {
+    /// The class it is, by its number in the file.
+    pub fn class(&self) -> Option<usize> {
+        let mut classes = self.at.facts().classes.iter();
+        classes.position(|c| c.extra.symbol == Some(self.symbol))
+    }
+}
+
+/// The edge that names `specifier` in a file: a declaration's or a `require()`'s, else another's.
+fn edge_of<'f>(file: &'f File, specifier: &str) -> Option<&'f ModuleEdge> {
+    let mut named = file.edges.iter().filter(|e| e.specifier == specifier);
+    let declared = |e: &&ModuleEdge| matches!(e.kind, "import" | "reexport" | "require");
+    named.clone().find(declared).or_else(|| named.next())
 }
 
 /// What a lock holds, once no one else can: a panic is caught inside a request, never while a
@@ -1613,12 +1738,10 @@ impl<'p> World<'p> {
     }
     pub fn target(&self, from: &At<'p>, specifier: &str) -> Option<At<'p>> {
         let resolved = match from {
-            // Every name read here comes by an import or re-export declaration: its edge, not an
+            // A name comes by an import or re-export declaration, or a `require()`: by its edge, before an
             // `import()` call's of the same specifier, whose mode may find another file (finding
             // 5747).
-            At::In(file) => match file.edges.iter().find(|e| {
-                e.specifier == specifier && matches!(e.kind, "import" | "reexport" | "require")
-            }) {
+            At::In(file) => match edge_of(file, specifier) {
                 Some(edge) => edge.resolved_path.clone(),
                 None => crate::judging::resolve(
                     &self.resolver,
@@ -1638,118 +1761,13 @@ impl<'p> World<'p> {
         }?;
         self.at(&resolved)
     }
-    /// The declaration a file exports under a name.
-    pub fn exported(&self, at: &At<'p>, name: &str, depth: u32) -> Option<Found<'p>> {
-        if depth > 24 {
-            return None;
-        }
-        let facts = at.facts();
-        if let Some(export) = facts.exports.iter().find(|e| e.name == name) {
-            if let Some(symbol) = export.local {
-                if let Some(i) = facts
-                    .classes
-                    .iter()
-                    .position(|c| c.extra.symbol == Some(symbol))
-                {
-                    return Some(Found::Class(at.clone(), i));
-                }
-                if let Some(t) = facts.rest.types.iter().position(|t| t.symbol == symbol) {
-                    let fact = &facts.rest.types[t];
-                    return Some(if fact.interface {
-                        Found::Interface(at.clone(), fact.name.clone())
-                    } else {
-                        Found::Alias(at.clone(), t)
-                    });
-                }
-                // A local that is itself imported is followed by its local name.
-                let local = facts
-                    .local_names
-                    .iter()
-                    .find(|(s, _)| *s == symbol)
-                    .map(|(_, n)| n.clone())?;
-                return self.named(at, &local, &[], depth + 1);
-            }
-            let from = export.from.as_deref()?;
-            let target = self.target(at, from)?;
-            return match export.imported.as_deref() {
-                Some("*") | None => None,
-                Some(imported) => self.exported(&target, imported, depth + 1),
-            };
-        }
-        if name == "default" {
-            return None;
-        }
-        for star in facts.exports.iter().filter(|e| e.name == "*") {
-            if let Some(found) = star
-                .from
-                .as_deref()
-                .and_then(|s| self.target(at, s))
-                .and_then(|t| self.exported(&t, name, depth + 1))
-            {
-                return Some(found);
-            }
-        }
-        None
-    }
-    /// The declaration a name written in a file refers to.
-    pub fn named(&self, at: &At<'p>, root: &str, path: &[String], depth: u32) -> Option<Found<'p>> {
-        if depth > 24 {
-            return None;
-        }
-        let facts = at.facts();
-        if path.is_empty() {
-            if let Some(i) = facts
-                .classes
-                .iter()
-                .position(|c| c.name.as_deref() == Some(root))
-            {
-                return Some(Found::Class(at.clone(), i));
-            }
-            if let Some(t) = facts.rest.types.iter().position(|t| t.name == root) {
-                let fact = &facts.rest.types[t];
-                return Some(if fact.interface {
-                    Found::Interface(at.clone(), fact.name.clone())
-                } else {
-                    Found::Alias(at.clone(), t)
-                });
-            }
-        }
-        let import = facts.rest.imports.iter().find(|i| i.local == root)?;
-        let target = self.target(at, &import.specifier);
-        let Some(target) = target else {
-            self.lose("the module a name is imported from was not found");
-            return None;
-        };
-        if import.namespace {
-            let (first, rest) = path.split_first()?;
-            if !rest.is_empty() {
-                return None;
-            }
-            return self.exported(&target, first, depth + 1);
-        }
-        if !path.is_empty() {
-            return None;
-        }
-        self.exported(
-            &target,
-            import.imported.as_deref().unwrap_or("default"),
-            depth + 1,
-        )
-    }
-    pub fn follow(&self, at: &At<'p>, heritage: &Heritage) -> Option<Found<'p>> {
-        let Some(root) = heritage.root.as_deref() else {
-            self.lose("a base that is an expression, not a name");
-            return None;
-        };
-        self.named(at, root, &heritage.path, 0)
-    }
     /// The class an `extends` clause names, read without the checker.
     fn clause_class(&self, at: &At<'p>, class: usize) -> Option<(At<'p>, usize)> {
         let clause = at.facts().classes[class].extra.extends.as_ref()?;
         if clause.root.is_some() {
             return match self.follow(at, clause) {
-                Some(Found::Class(base_at, base)) => Some((base_at, base)),
-                _ => None,
+                Some(found) => found.class().map(|class| (found.at.clone(), class)),
+                None => None,
             };
         }
         // A mixin call: the checker's base is an intersection of what the call makes and what it
@@ -1757,9 +1775,8 @@ impl<'p> World<'p> {
         // Read here as: exactly one of the names handed to the call is a class.
         let mut found: Vec<(At<'p>, usize)> = Vec::new();
         for name in &clause.mixin {
-            if let Some(Found::Class(base_at, base)) = self.follow(at, name) {
-                found.push((base_at, base));
-            }
+            let base = self.follow(at, name);
+            found.extend(base.and_then(|base| Some((base.at.clone(), base.class()?))));
         }
         if found.len() == 1 { found.pop() } else { None }
     }
@@ -1769,18 +1786,11 @@ impl<'p> World<'p> {
     pub fn base_class(&self, at: &At<'p>, class: usize) -> Option<(At<'p>, usize)> {
         let facts = at.facts();
         if facts.classes[class].extra.extends.is_none() {
-            let name = facts.classes[class].name.as_deref()?;
+            let symbol = facts.classes[class].extra.symbol?;
             let mut found: Vec<(At<'p>, usize)> = Vec::new();
-            for clause in facts
-                .rest
-                .types
-                .iter()
-                .filter(|t| t.interface && t.name == name)
-                .flat_map(|t| &t.extends)
-            {
-                if let Some(Found::Class(base_at, base)) = self.follow(at, clause) {
-                    found.push((base_at, base));
-                }
+            for clause in facts.rest.declared(symbol).flat_map(|t| &t.extends) {
+                let base = self.follow(at, clause);
+                found.extend(base.and_then(|base| Some((base.at.clone(), base.class()?))));
             }
             return if found.len() == 1 { found.pop() } else { None };
         }
@@ -1827,45 +1837,33 @@ impl<'p> World<'p> {
         at: &At<'p>,
         clauses: &[Heritage],
         name: &str,
-        seen: &mut HashSet<(String, String)>,
+        seen: &mut HashSet<(String, u32)>,
     ) -> bool {
         for clause in clauses {
             if clause.text == name {
                 return true;
             }
-            match self.follow(at, clause) {
-                Some(Found::Interface(found_at, found)) => {
-                    if found == name {
-                        return true;
-                    }
-                    if seen.insert((found_at.path().to_string(), found.clone())) {
-                        let parents: Vec<Heritage> = found_at
-                            .facts()
-                            .rest
-                            .types
-                            .iter()
-                            .filter(|t| t.interface && t.name == found)
-                            .flat_map(|t| t.extends.clone())
-                            .collect();
-                        if self.clauses_reach(&found_at, &parents, name, seen) {
-                            return true;
-                        }
-                    }
-                }
-                Some(Found::Class(found_at, found)) => {
-                    if found_at.facts().classes[found].name.as_deref() == Some(name) {
-                        return true;
-                    }
-                }
-                Some(Found::Alias(found_at, found)) => {
-                    // An alias of an interface is that interface; of anything else, the checker's.
-                    if let Some(Shape::Reference(inner)) = &found_at.facts().rest.types[found].shape
-                        && self.clauses_reach(&found_at, std::slice::from_ref(inner), name, seen)
-                    {
-                        return true;
-                    }
-                }
-                None => {}
+            let found = match self.unaliased(at, clause) {
+                Ok(found) => found,
+                Err(unfollowed) if unfollowed == name => return true,
+                Err(_) => continue,
+            };
+            let facts = found.at.facts();
+            if found
+                .class()
+                .is_some_and(|class| facts.classes[class].name.as_deref() == Some(name))
+            {
+                return true;
+            }
+            let interfaces = || facts.rest.declared(found.symbol).filter(|t| t.interface);
+            if interfaces().any(|t| t.name == name) {
+                return true;
+            }
+            let parents: Vec<Heritage> = interfaces().flat_map(|t| &t.extends).cloned().collect();
+            if seen.insert((found.at.path().to_string(), found.symbol))
+                && self.clauses_reach(&found.at, &parents, name, seen)
+            {
+                return true;
             }
         }
         false

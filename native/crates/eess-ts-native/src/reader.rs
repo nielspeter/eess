@@ -21,6 +21,8 @@ mod exported_names;
 mod jsdoc;
 /// A `.json` file read as TypeScript reads it.
 pub mod json;
+/// What the names of a file lead to.
+pub mod leads;
 /// Whether TypeScript reads a file as a module.
 mod module_kind;
 /// The literals of TypeScript's TSX parse of a file, its JSX recovery followed (finding 5870).
@@ -265,6 +267,9 @@ pub struct Facts {
     /// alias of the module's value (finding 5857).
     #[serde(skip)]
     pub assigned_requires: Vec<u32>,
+    /// What the names of the file lead to, by which an ancestor is followed (bug 1191).
+    #[serde(skip)]
+    pub leads: leads::Leads,
     /// Classes whose declaration a decorator leads (`@d export class C`): eess-ts asks the
     /// references at the `@`, which has none, so their exports are unused (finding 5827).
     #[serde(skip)]
@@ -1014,6 +1019,7 @@ struct Reader<'s> {
     frames: Vec<Frame>,
     catches: Vec<CatchFrame>,
     scoping: &'s oxc_semantic::Scoping,
+    namespaces: &'s leads::Namespaces<'s>,
     bindings: &'s Bindings,
     /// How deep inside class bodies the walk is, and the class being filled at depth one.
     class_depth: u32,
@@ -1813,7 +1819,13 @@ impl<'a> Visit<'a> for Reader<'_> {
             let end_line = self.line(it.span.end.saturating_sub(1));
             self.ambient_class =
                 it.declare || crate::project::is_declaration_file(&self.facts.file);
-            let extra = crate::rest::class_extra(it, self.source, self.ambient_class, self.scope());
+            let extra = crate::rest::class_extra(
+                it,
+                self.source,
+                self.namespaces,
+                self.ambient_class,
+                self.scope(),
+            );
             let export = self
                 .exported_class
                 .filter(|(class, _)| *class == it.span.start)
@@ -2921,6 +2933,12 @@ fn read_text(
         collector.visit_program(&parsed.program);
     }
     let bindings = collector.bindings;
+    let namespaces = if whole {
+        let declared = crate::project::is_declaration_file(path);
+        leads::Namespaces::of(&parsed.program, scoping, &line_starts, declared)
+    } else {
+        leads::Namespaces::none(scoping)
+    };
     let mut reader = Reader {
         facts: Facts {
             file: path.to_string(),
@@ -2940,6 +2958,7 @@ fn read_text(
         frames: Vec::new(),
         catches: Vec::new(),
         scoping,
+        namespaces: &namespaces,
         bindings: &bindings,
         class_depth: 0,
         open_class: None,
@@ -3022,7 +3041,8 @@ fn read_text(
             }
         }
         let frames = std::mem::take(&mut reader.facts.rest.frames);
-        reader.facts.rest = crate::rest::collect(&parsed.program, &source, &line_starts, path);
+        reader.facts.rest =
+            crate::rest::collect(&parsed.program, &source, &namespaces, &line_starts, path);
         reader.facts.rest.frames = frames;
         let exported: std::collections::HashSet<u32> =
             reader.facts.rest.exported_starts.iter().copied().collect();
@@ -3076,7 +3096,13 @@ fn read_text(
         class.magic.sort_by_key(|m| m.order);
     }
     member_complexity(&mut reader.facts);
-    let named = module_tables(scoping, &line_starts, &parsed.program, &mut reader.facts);
+    let named = module_tables(
+        scoping,
+        &line_starts,
+        &parsed.program,
+        &namespaces,
+        &mut reader.facts,
+    );
     reader.facts.functions = crate::functions::collect(
         &parsed.program,
         &source,

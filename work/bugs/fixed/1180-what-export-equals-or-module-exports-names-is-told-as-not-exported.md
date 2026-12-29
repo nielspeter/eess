@@ -36,7 +36,7 @@ By reading: a name counted as exported where an `export { … }` or an `export d
 
 ## Fix
 
-One question for all readers (`native/crates/eess-ts-native/src/reader/exported_names.rs`): the names in `export { … }`, `export default` and `export =`, and in a JavaScript file with no import and no export those
+One question for the readers of what is exported (`native/crates/eess-ts-native/src/reader/exported_names.rs`): the names in `export { … }`, `export default` and `export =`, and in a JavaScript file with no import and no export those
 the CommonJS assignments name (`Read::named`, `reader/commonjs.rs`). The assignments are read as TypeScript's binder makes aliases of them:
 
 - `exports.a = g`, `module.exports.a = g`, each with a literal key in brackets too, `module.exports = K`, and `module.exports = { K, g }` where every property is shorthand; at any depth.
