@@ -1090,8 +1090,8 @@ fn text(request: &Map<String, Value>, key: &str) -> Option<String> {
 
 /// What a rule says about its filters (`ExecuteRuleContext`): `{"id"?, "reason"?, "suggestion"?,
 /// "docs"?, "describe"?, "exclusions": [{"text"} | {"regex", "flags"}…], "silent": [<index>…], "unstated":
-/// [<index>…]}` (the entries in `silent()` with a reason, and with none); what
-/// they find is said in the run's `words`. Its `"waiverFiles"?` are the source's ([`waiver_files`]).
+/// [<index>…], "expectEmpty"?: true}` (the entries in `silent()` with a reason, and with none; and whether the rule
+/// says it looks at nothing, which is said of an entry that matches none); what they find is said in the run's `words`. Its `"waiverFiles"?` are the source's ([`waiver_files`]).
 fn context_of(rule: &Value, words: &Words) -> Result<RuleContext, String> {
     let rule = rule.as_object().ok_or("a terminal with no rule")?;
     let mut exclusions = Vec::new();
@@ -2460,15 +2460,17 @@ mod tests {
         let rule = json!({ "id": "r", "exclusions": [{ "text": "gone" }] });
         assert_eq!(made(&nothing, rule.clone()), ["'gone'"]);
         // In `silent()` with no reason (`unstated`) it declares nothing, and is told that.
-        let told = |rule: &Value| {
+        let told = |rule: &Value, what: &str| {
             let asked = json!({ "cwd": "/", "rule": rule, "receipt": nothing });
-            violations_of(asked, &columns)
-                .to_string()
-                .contains("states no reason")
+            violations_of(asked, &columns).to_string().contains(what)
         };
         let mut unstated = rule.clone();
         unstated["unstated"] = json!([0]);
-        assert!(told(&unstated) && !told(&rule));
+        assert!(told(&unstated, "states no reason") && !told(&rule, "states no reason"));
+        // Of a rule that says it looks at nothing, that is what is said.
+        let mut empty = rule.clone();
+        empty["expectEmpty"] = json!(true);
+        assert!(told(&empty, "it looks at nothing") && !told(&rule, "it looks at nothing"));
     }
 
     /// A request of [`MANY_BYTES`] or more naming the kernel's terminal near its start, whose

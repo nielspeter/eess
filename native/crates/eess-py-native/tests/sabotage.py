@@ -273,6 +273,7 @@ ROWS = [
     ("a list: an entry in use not handed to the run by eess-ts", TS_SERVE, "        .chain(session.used_exclusions_relayed())\n", ""),
     ("a list: an entry in use not taken in by the run", f"{SEAM}/src/kernel.rs", "                session.exclusion_used(rule_id, entry);\n", "                let _ = (rule_id, entry);\n"),
     ("a list: silent() with no reason not read by the terminal", f"{SEAM}/src/kernel.rs", '        unstated: places("unstated"),', '        unstated: places("unstate"),'),
+    ("a list: that its rule looks at nothing not read by the terminal", f"{SEAM}/src/kernel.rs", '        expect_empty: rule.get("expectEmpty") == Some(&Value::Bool(true)),', "        expect_empty: false,"),
     ("a list: silent() read as a plain entry by the family's reader", READER, "            (&args[0], Silence::stated(args[1].as_str()))", "            (&args[0], Silence::Plain)"),
     ("a list: silent() read as a plain entry by eess-md", f"{MD}/judge.rs", "        Some(args) => (&args[0], Silence::stated(args[1].as_str())),", "        Some(args) => (&args[0], Silence::Plain),"),
     ("a list: silent() read as a plain entry by eess-ts", TS_WAIVERS, "(given.first().unwrap_or(pattern), Silence::stated(reason))", "(given.first().unwrap_or(pattern), if reason.is_some() { Silence::Plain } else { Silence::Plain })"),

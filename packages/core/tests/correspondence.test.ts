@@ -359,6 +359,17 @@ describe('correspondence()', () => {
       expect(v.declaredEmpty).toBe(true)
     })
 
+    it('an entry of .excluding() beside expectEmpty() is told as one of a check that reads nothing (bug 1124)', () => {
+      const v = correspondence({ left: empty(), right: one(), keyBy })
+        .should()
+        .beComplete({ direction: 'left-to-right' })
+        .excluding('Gone')
+        .expectEmpty()
+        .violations()
+      expect(v.map((x) => x.element)).toEqual(["'Gone'"])
+      expect(v[0]?.message).toContain('The rule says by .expectEmpty() that it looks at nothing')
+    })
+
     it('a one-way beComplete() over an empty checked side, declaring nothing, passes as an absence assertion', () => {
       const v = correspondence({ left: empty(), right: one(), keyBy })
         .should()

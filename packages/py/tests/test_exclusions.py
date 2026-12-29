@@ -88,6 +88,14 @@ def test_the_finding_names_the_entry_as_written_and_says_what_to_do(app: pathlib
     assert "matches no finding of this rule" in nameless.message and "shares the id" not in (nameless.suggestion or "")
 
 
+def test_an_entry_of_a_rule_that_looks_at_nothing_is_said_in_words_true_of_it(app: pathlib.Path) -> None:
+    nothing = modules(project()).that().reside_in("app/**").do_not_reside_in("app/a.py").should().not_import(stdlib())
+    assert nothing.expect_empty().violations() == []
+    [found] = nothing.excluding("app.gone").expect_empty().violations()
+    assert found.element == '"app.gone"' and "that it looks at nothing" in found.message, found.message
+    assert found.suggestion is not None and "once it looks at something" in found.suggestion, found.suggestion
+
+
 def test_an_entry_whose_finding_another_entry_takes_is_in_use(app: pathlib.Path) -> None:
     assert said(excluding("app.a", pattern(r"^app\.a$"))) == ([], 0)
     assert said(excluding(pattern(r"^app\.a$"), "app.a")) == ([], 0)

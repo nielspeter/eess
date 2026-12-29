@@ -133,6 +133,8 @@ was rightly green and turns red. In short:
   entry spent by the edit that the watch saw was passed in silence. The review of 2026-12-29 found it;
 - every package whose rules take `.excluding()` exports `silent` on Node, where eess-md, eess-gherkin and eess-crossvalidate did
   not. The same review found it: this change's own test in eess-md imported it from the kernel;
+- an entry of a rule that says by `.expectEmpty()` that it looks at nothing is told as that. No finding of such a rule is gone, and
+  no other spelling of the entry would match, so the words for the other rules would send its author looking for both.
 
 **What it found here.** Two lists in `packages/ts/tests/archunit/arch-rules.test.ts` held 19 entries, 16 of which excused nothing; they are
 deleted. The rule files of the gates held none. The rule `md/rules-ledger-engine-edge-is-current` is deleted: it pinned an

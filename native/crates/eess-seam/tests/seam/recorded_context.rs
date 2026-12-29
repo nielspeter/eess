@@ -181,7 +181,11 @@ fn what_it_says_is_in_its_hosts_words_and_a_host_that_is_none_is_refused() {
             said(&engine, &request)
         };
         let python = json!({ "language": "python", "spelling": { "expectEmpty": "expect_empty" } });
-        let told = judged(python).to_string();
+        let mut told = judged(python);
+        // That the rule says it looks at nothing is handed on beside its list, under the wire's own name: data, and no words.
+        let declared = told["rule"].as_object_mut().unwrap().remove("expectEmpty");
+        assert_eq!(declared, Some(json!(true)), "{told}");
+        let told = told.to_string();
         assert!(
             told.contains(".expect_empty()") && !told.contains("expectEmpty"),
             "{told}"
