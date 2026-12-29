@@ -1025,6 +1025,8 @@ SOURCES = (".pyi", ".pyc", ".py")
 #: Why a root is one, as whoever asks the engine of what this evaluates says it of each, for an import that turns on two roots
 #: names them with it: the cases' runner (`crates/eess-py-native/tests/rule_cases.rs`), and the random and the wide comparison.
 ROOT_REASON = "the case's"
+#: The page that says what undoes a root, and when that is wrong, which the finding of an import that turns on two roots names.
+ROOTS_PAGE = "https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in"
 
 
 # Runs in the interpreter being recorded: whether a source serves names by a module-level `__getattr__` (`null`), and else each
@@ -2264,9 +2266,9 @@ class Project:
         return row["line"], f"what `{written}` imports is not known: {self.turns_on_the_roots(every)}", True
 
     def turns_on_the_roots(self, every: list) -> str:
-        """Which files it may be, and the roots they lie under, each with why it is one (bug 1080). What makes a folder no root
-        is the host's to say of what it derived (bug 1081), and a case's roots are given, so nothing is said to take one away: to
-        judge one folder alone would judge another project, and is said no more."""
+        """Which files it may be, and the roots they lie under, each with why it is one (bug 1080); and what is right however the
+        code is run, with the page that says what undoes a root and when that is wrong. How to undo one is not said here: it
+        depends on how the code is run (bugs 1081 and 1127)."""
         files = sorted({self.lies(named) for named in every})
         which = (f"what {files[0]} gives by that name turns on which root comes first" if len(files) == 1
                  else f"it is {' or '.join(files)}, by which root comes first" if len(files) <= 4
@@ -2274,7 +2276,7 @@ class Project:
         roots = sorted({root for named in every for root in [self.root_under(named)] if root is not None})
         # One root says nothing of an order.
         named = ": " + " or ".join(f"`{root}` ({ROOT_REASON})" for root in roots) if len(roots) > 1 else ""
-        return f"{which}{named}; give the modules names of their own"
+        return f"{which}{named}; give the modules names of their own. {ROOTS_PAGE} says what undoes a root, and when not to"
 
     def root_under(self, named: dict):
         """The root under which one reading of an import finds the file that `lies` names, as a finding names it: from the working

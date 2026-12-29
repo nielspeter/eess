@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-29, on `fix-eess-py-roots-are-said`, with [bug 1080](./1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md): the `Fix:` is "Give the modules names of their own" and no more, and the page the run names says what undoes a root and when that is wrong. Reproduced first on eess-py 1.0.0 as released (from PyPI, Python 3.13), on an invented project.
+- **State:** Fixed — 2026-12-29, on `fix-eess-py-roots-are-said`, with [bug 1080](./1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md): the `Fix:` is "Give the modules names of their own", with the page that says what undoes a root and when that is wrong. Reproduced first on eess-py 1.0.0 as released (from PyPI, Python 3.13), on an invented project.
 - **Severity:** Low. Words only: the finding is right, red and unsuppressable. Its `Fix:` line sends the author to look for an option that is not there, and leaves out the one thing that cleared the finding.
 - **Origin:** inbound · the trial of eess-py 1.0.0 on a second Python adopter, 2026-12-28; verified here on an invented project
 - **Reported:** 2026-12-28
@@ -70,14 +70,17 @@ condition, and the reviews of the pull request found each unsafe in some layout,
 
 Whether it is right to undo a root depends on how the code is run, which no file says and eess-py does not know. So it is said
 where it can be said with its "when not to": a table in "Which folders an import is looked up in" in `docs/python.md` has why
-a folder is a root, what undoes it, and when that is wrong, and the note of the roots names that page. The reasons are the
+a folder is a root, what undoes it, and when that is wrong, and the `Fix:` names that page. A run without such a finding names none. The reasons are the
 host's words, as before (`packages/py/src/eess_py/_roots.py`); a folder that is a root for two reasons says both.
 
 On the reproduction, with a wheel of this branch:
 
 ```
-  Fix: Give the modules names of their own. No waiver applies to this.
+  Fix: Give the modules names of their own. https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in says what undoes a root, and when not to. No waiver applies to this.
 ```
+
+The page stands in the words of the `Fix:`: a cause's `docs` is the link the rule's author gives, and the kernel has no other
+place for one.
 
 The same words about a folder that holds no Python are another path, in a file this fix stayed out of:
 [bug 1093](../1093-the-fix-of-an-import-of-a-folder-that-holds-no-python-says-to-leave-it-out-of-the-roots.md). Two other
@@ -93,6 +96,6 @@ itself leave a derived root out is
 - [x] No finding says how to undo a root, in the four layouts where it was wrong: `test_a_finding_says_why_a_folder_is_a_root_and_never_how_to_undo_it` (the script that is run, a hidden folder in `script_dirs` and on `pythonpath`, a folder that is a root for two reasons). The first and the last are red on a wheel of the third writing. What the `Fix:` does say, done, clears the finding and leaves the violation in the folder found.
 - [x] The engine alone: `an_import_that_turns_on_the_roots_names_them_and_says_to_undo_none` in `native/crates/eess-py-native/tests/rests.rs`, and the rows of the sabotage matrix named "roots said: …", each red, one of them that a finding says to undo a root.
 - [x] The page's example is run by `native/ci/docs_python.py`, `testpaths` in a project where it is right among it.
-- [x] The recorded cases whose words move are re-recorded by their oracle, none by hand: the evaluator (`native/conformance/record/py/rules.py`) on CPython 3.12 to 3.15; `cycles`, `identity`, `remedies` and `workspace` moved, in a finding's `message` and `suggestion` alone.
+- [x] The recorded cases whose words move are re-recorded by their oracle, none by hand: the evaluator (`native/conformance/record/py/rules.py`) on CPython 3.12 to 3.15; `cycles`, `identity`, `remedies` and `workspace` moved, in a finding's `message` and `suggestion` alone; the page's link then moved 276 of their suggestions and nothing else.
 
 Deferred: none

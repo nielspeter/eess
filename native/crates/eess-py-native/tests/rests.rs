@@ -108,7 +108,7 @@ fn a_green_says_what_was_read_and_in_which_environment() {
             // `app` is the project's, `os` Python's own, and `held` installed.
             "imports resolved as Python 3.12 does, with the packages in `site/site-packages`: nothing holds 2 of the 5 modules the files import (`gone`, `absent`): run the rules where their packages are installed".to_owned(),
             // Where the project's own are looked up, and why there (bug 1080).
-            format!("the project's modules are imported from 1 folder (its roots): `.` (the test's){PAGE}"),
+            "the project's modules are imported from 1 folder (its roots): `.` (the test's)".to_owned(),
             "`calls should not call 'os.environ.get', 'print'` looked at the only call, in 1 of the 2 Python files read".to_owned(),
             "not checked, so that a misspelling would pass: whether `os.environ` has a `get`".to_owned(),
         ]
@@ -232,10 +232,8 @@ fn every_module_is_said_to_be_found_only_where_each_is() {
     assert_eq!(
         none[1..],
         [
-            format!(
-                "the project's modules are imported from 1 folder (its roots): `.` (the test's){PAGE}"
-            ),
-            "`modules should be free of cycles` looked at the only Python file read".to_owned()
+            "the project's modules are imported from 1 folder (its roots): `.` (the test's)",
+            "`modules should be free of cycles` looked at the only Python file read"
         ]
     );
 }
@@ -1556,9 +1554,6 @@ fn a_file_that_does_not_parse_is_not_among_those_a_filter_was_asked_of() {
     );
 }
 
-/// How the note of the roots ends: the page that says what undoes a root, and when that is wrong.
-const PAGE: &str = "; what undoes one, and when not to: https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in";
-
 /// The project a second Python adopter met (bugs 1080 and 1081): a script folder that a bare pytest would collect from, so
 /// that it is a root, beside a package of the name of one of its scripts. `name`: the test's own, for tests run side by side.
 fn a_folder_pytest_collects_from(name: &str) -> (PathBuf, Value) {
@@ -1618,11 +1613,11 @@ fn a_run_says_its_roots_and_why_each_is_one() {
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(
         one_run,
-        "the project's modules are imported from 3 folders (its roots): `.` (the project folder), `jobs` (pytest's prepend rule), `tests` (pytest's prepend rule)".to_owned() + PAGE
+        "the project's modules are imported from 3 folders (its roots): `.` (the project folder), `jobs` (pytest's prepend rule), `tests` (pytest's prepend rule)"
     );
     assert_eq!(
         three_runs,
-        "the project's modules are imported from 1 folder (its roots): `.` (the project folder); each run of pytest adds its own for the files it collects, 2 folders: `tests` (its tests), `jobs` (its tests)".to_owned() + PAGE
+        "the project's modules are imported from 1 folder (its roots): `.` (the project folder); each run of pytest adds its own for the files it collects, 2 folders: `tests` (its tests), `jobs` (its tests)"
     );
     assert_eq!(
         none,
@@ -1644,9 +1639,10 @@ fn an_import_that_turns_on_the_roots_names_them_and_says_to_undo_none() {
         found[0]["message"],
         "what `from catalog import titles` imports is not known: it is `catalog/titles.py` or `jobs/catalog.py` (which binds no `titles`), by which root comes first: `.` (the project folder: nothing installs it) or `jobs` (pytest's prepend rule: the first folder up from `jobs/load_test.py`, pytest collects it)"
     );
+    // The page has a space after it, so that no full stop is taken for the end of the link.
     let to_do = found[0]["suggestion"].as_str().unwrap();
     assert!(
-        to_do.starts_with("Give the modules names of their own. "),
+        to_do.starts_with("Give the modules names of their own. https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in says what undoes a root, and when not to. "),
         "{to_do}"
     );
 }
@@ -1794,7 +1790,7 @@ fn the_note_of_the_roots_is_bounded_and_says_each_reason_in_short() {
     assert_eq!(
         *said,
         format!(
-            "the project's modules are imported from 20 folders (its roots): {}, and 12 more; each run of pytest adds its own for the files it collects, 20 folders: {}, and 17 more{PAGE}",
+            "the project's modules are imported from 20 folders (its roots): {}, and 12 more; each run of pytest adds its own for the files it collects, 20 folders: {}, and 17 more",
             shared.join(", "),
             added.join(", ")
         )

@@ -155,17 +155,17 @@ Architecture Violation [1 of 1]
   what `from catalog import titles` imports is not known: it is `catalog/titles.py` or `jobs/catalog.py` (which binds no `titles`), by which root comes first: `.` (the project folder: nothing installs the project, so it runs from here (`python -m`)) or `jobs` (pytest's prepend rule, run from `.`, for `jobs/load_test.py`: the first folder up from it without `__init__.py`)
   tests/test_titles.py:2 — test_titles
 …
-  Fix: Give the modules names of their own. No waiver applies to this.
+  Fix: Give the modules names of their own. https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in says what undoes a root, and when not to. No waiver applies to this.
 
 ✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (111ms)
 …
-  the project's modules are imported from 3 folders (its roots): `.` (the project folder), `jobs` (pytest's prepend rule, run from `.`, for `jobs/load_test.py`), `tests` (pytest's prepend rule, run from `.`, for `tests/test_titles.py`); what undoes one, and when not to: https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in
+  the project's modules are imported from 3 folders (its roots): `.` (the project folder), `jobs` (pytest's prepend rule, run from `.`, for `jobs/load_test.py`), `tests` (pytest's prepend rule, run from `.`, for `tests/test_titles.py`)
 …
 ```
 
-A bare `pytest` would collect `jobs/load_test.py`, and to import it puts `jobs` first on the path, where `catalog` is the script. The finding names the two roots and why each is one. Its `Fix:` is what is right however your code is run: a name of its own for one of the two modules.
+A bare `pytest` would collect `jobs/load_test.py`, and to import it puts `jobs` first on the path, where `catalog` is the script. The finding names the two roots and why each is one. Its `Fix:` is what is right however your code is run, a name of its own for one of the two modules, and it names this page for the rest.
 
-A folder can also be made no root, where it became one; no option of a rule file does it. The finding does not say so, for it depends on how your code is run, which eess-py does not know. Done where it is wrong, a test no longer runs, or a rule judges another import than the one Python makes, and passes:
+A folder can also be made no root, where it became one; no option of a rule file does it. The finding does not say how, for whether it is right depends on how your code is run, which eess-py does not know. Done where it is wrong, a test no longer runs, or a rule judges another import than the one Python makes, and passes:
 
 | The folder is a root because                                          | What undoes it                                                                                               | When that is wrong                                                                                                                                                          |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -191,7 +191,7 @@ eess check rules.py
 ```
 ✓ eess — 1 rule across 1 file · 0 failing (93ms)
 …
-  the project's modules are imported from 2 folders (its roots): `.` (the project folder), `tests` (pytest's prepend rule, run from `.`, for `tests/test_titles.py`); what undoes one, and when not to: https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in
+  the project's modules are imported from 2 folders (its roots): `.` (the project folder), `tests` (pytest's prepend rule, run from `.`, for `tests/test_titles.py`)
 …
 ```
 

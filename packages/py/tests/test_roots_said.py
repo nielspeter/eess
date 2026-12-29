@@ -17,10 +17,10 @@ import pytest
 PREPEND = "pytest's prepend rule, run from `.`, for `{}`: the first folder up from it without `__init__.py`"
 #: What a run's note says of such a root: its reason up to the first `: `.
 SHORT = "pytest's prepend rule, run from `.`, for `{}`"
-#: How a run's note ends: the page that says what undoes a root, and when that is wrong.
-PAGE = "; what undoes one, and when not to: https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in"
-#: The one thing a finding that turns on the roots says to do.
-FIX = "Give the modules names of their own. No waiver applies to this."
+#: The page that says what undoes a root, and when that is wrong: named by the finding that turns on the roots, and by no run without it.
+PAGE = "https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in"
+#: The one thing such a finding says to do, with that page.
+FIX = f"Give the modules names of their own. {PAGE} says what undoes a root, and when not to. No waiver applies to this."
 NOTHING_INSTALLS = "the project folder: nothing installs the project, so it runs from here (`python -m`)"
 RULES = '''
     from eess_py import calls, modules, modules_named, project
@@ -84,7 +84,7 @@ def test_a_run_names_the_root_a_bare_pytest_gives_and_why(library_project: pathl
     jobs = PREPEND.format("jobs/load_test.py")
     assert roots_said(ran.stderr) == (
         "  the project's modules are imported from 3 folders (its roots): `.` (the project folder), "
-        f"`jobs` ({SHORT.format('jobs/load_test.py')}), `tests` ({SHORT.format('tests/test_titles.py')}){PAGE}"
+        f"`jobs` ({SHORT.format('jobs/load_test.py')}), `tests` ({SHORT.format('tests/test_titles.py')})"
     )
     # The finding that turns on which of them comes first names the two it is about, each with why it is a root.
     message = (
@@ -110,6 +110,7 @@ def test_what_the_finding_says_to_do_clears_it_and_a_green_says_its_roots_too(li
     ran = check(library_project)
     assert ran.returncode == 0, ran.stderr
     assert "`jobs` (pytest's prepend rule, run from `.`" in roots_said(ran.stderr), ran.stderr
+    assert "https://" not in ran.stderr, ran.stderr
 
 
 @pytest.mark.parametrize(
@@ -152,7 +153,7 @@ def test_a_finding_says_why_a_folder_is_a_root_and_never_how_to_undo_it(tmp_path
     (tmp_path / folder / "catalog.py").rename(tmp_path / folder / "rebuild.py")
     (tmp_path / folder / "load_test.py").write_text("from rebuild import connect\n\nconnect('books')\n", encoding="utf-8")
     ran = check(tmp_path)
-    assert ran.returncode == 1 and "2 of 2 rules failing" in ran.stderr and "not known" not in ran.stderr, ran.stderr
+    assert ran.returncode == 1 and "2 of 2 rules failing" in ran.stderr and "not known" not in ran.stderr and PAGE not in ran.stderr, ran.stderr
 
 
 def test_too_many_roots_to_try_are_never_undone_by_setting_the_project_to_one(tmp_path: pathlib.Path) -> None:

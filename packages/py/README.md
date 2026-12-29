@@ -316,7 +316,7 @@ A rule can pass because the code is right, or because the rule saw little of it.
 ✓ eess — 2 rules across 1 file · 0 failing (31ms)
   read 489 Python files under `/work/shop`; left out `.nox` (a hidden folder, 12 Python files)
   imports resolved as Python 3.13 does, with the packages in `.venv/lib/python3.13/site-packages`: every module the files import is found (214)
-  the project's modules are imported from 2 folders (its roots): `src` (`pyproject.toml`'s build backend, hatchling, finds `shop` under `src`), `tests` (pytest's prepend rule, run from `.`, for `tests/conftest.py`); what undoes one, and when not to: https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in
+  the project's modules are imported from 2 folders (its roots): `src` (`pyproject.toml`'s build backend, hatchling, finds `shop` under `src`), `tests` (pytest's prepend rule, run from `.`, for `tests/conftest.py`)
   the rule that looked at least: `one-config`, 10 of the 489 Python files read
   not checked, so that a misspelling would pass: whether `datetime.datetime` has a `utcnow`
 ```

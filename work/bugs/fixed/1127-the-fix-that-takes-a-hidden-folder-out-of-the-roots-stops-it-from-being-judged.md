@@ -72,7 +72,7 @@ import is looked up in", `docs/python.md`, under when it is wrong.
 
 ## Verification
 
-- [x] The two reproductions above, `.ci` in `script_dirs` and `.ci` on `pythonpath`, are cases of `test_a_finding_says_why_a_folder_is_a_root_and_never_how_to_undo_it` in `packages/py/tests/test_roots_said.py`, through `eess check`: the `Fix:` is "Give the modules names of their own" and no more, nothing in the report says to take a name away, and what the `Fix:` does say, done, leaves the violation in the folder found. The same was seen red first on a wheel of the branch before either mend.
+- [x] The two reproductions above, `.ci` in `script_dirs` and `.ci` on `pythonpath`, are cases of `test_a_finding_says_why_a_folder_is_a_root_and_never_how_to_undo_it` in `packages/py/tests/test_roots_said.py`, through `eess check`: the `Fix:` is "Give the modules names of their own" and the page that has the rest, nothing in the report says to take a name away, and what the `Fix:` does say, done, leaves the violation in the folder found. The same was seen red first on a wheel of the branch before either mend.
 - [x] The words come back in no other finding of the kind: the row "roots said: a finding says to undo a root" of the sabotage matrix, red in the engine's tests.
 
 Deferred: none

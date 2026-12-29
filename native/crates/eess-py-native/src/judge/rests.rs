@@ -14,10 +14,6 @@ use crate::modules::Modules;
 use crate::project::{self, Left, Marker, Project, Read, from_cwd, named, normal};
 use crate::resolve::{Decline, Environment, Found, Root};
 
-/// How the note of the roots ends: where it is said what undoes a root, and when that is wrong. It depends on how the code is
-/// run, which nothing here knows, so no finding says it (bug 1127).
-const UNDOING: &str = "; what undoes one, and when not to: https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in";
-
 /// How many of the names that are no package's to give a note says, the rest of them counted.
 const OTHERS: usize = 3;
 
@@ -114,11 +110,6 @@ pub(super) fn roots(project: &Project, runs: &[&[Root]]) -> Note {
             each(&shared)
         ),
     };
-    let page = if shared.is_empty() && added.is_empty() {
-        ""
-    } else {
-        UNDOING
-    };
     let added = match added.len() {
         0 => String::new(),
         count => format!(
@@ -129,7 +120,7 @@ pub(super) fn roots(project: &Project, runs: &[&[Root]]) -> Note {
     };
     Note {
         project: Some(named(&normal(&project.root_path))),
-        ..Note::says(format!("{own}{added}{page}"))
+        ..Note::says(format!("{own}{added}"))
     }
 }
 

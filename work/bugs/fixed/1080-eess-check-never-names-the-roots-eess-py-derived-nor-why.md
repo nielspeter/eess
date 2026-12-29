@@ -111,7 +111,7 @@ Built as the direction said, in the notes' own mechanism (`eess_kernel::notes`),
   `native/crates/eess-py-native/src/judge/rests.rs`): "the project's modules are imported from 3 folders (its roots):
   `.` (…), `jobs` (…), `tests` (…)", each root from the working directory with the reason the host sent, up to its first
   `: ` (what the root is; how that is so is said whole by the finding that turns on it). The project's own folder is
-  named too, and at its end the note names the page that says what undoes a root. Where a request has several runs of pytest, what every run has is said first and what each adds after it.
+  named too. Where a request has several runs of pytest, what every run has is said first and what each adds after it.
   The note is bounded as its neighbours are: eight of what every run has and three of what the runs add, the rest
   counted, so a workspace of twenty members is one line a reader can take in. `--format json` has it among `notes`,
   before the notes of the single rules.
@@ -129,7 +129,7 @@ On the reproduction above, with a wheel of this branch:
 ```
   what `from catalog import titles` imports is not known: it is `catalog/titles.py` or `jobs/catalog.py` (which binds no `titles`), by which root comes first: `.` (the project folder: nothing installs the project, so it runs from here (`python -m`)) or `jobs` (pytest's prepend rule, run from `.`, for `jobs/load_test.py`: the first folder up from it without `__init__.py`)
 …
-  the project's modules are imported from 3 folders (its roots): `.` (the project folder), `jobs` (pytest's prepend rule, run from `.`, for `jobs/load_test.py`), `tests` (pytest's prepend rule, run from `.`, for `tests/test_titles.py`); what undoes one, and when not to: https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in
+  the project's modules are imported from 3 folders (its roots): `.` (the project folder), `jobs` (pytest's prepend rule, run from `.`, for `jobs/load_test.py`), `tests` (pytest's prepend rule, run from `.`, for `tests/test_titles.py`)
 ```
 
 The recorded cases send each root with the reason `the case's`, so the evaluator

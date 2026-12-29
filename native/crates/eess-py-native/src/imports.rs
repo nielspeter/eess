@@ -1033,9 +1033,13 @@ pub(crate) fn declaration_fault(
 /// Why an import of one name under too many roots is not known.
 pub(crate) const TOO_MANY: &str = "too many roots hold modules of one name to try every order of them, and the first decides; give the modules names of their own";
 
+/// Where it is said what undoes a root, and when that is wrong.
+const ROOTS_PAGE: &str = "https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in";
+
 /// Why what an import names is not known where its `readings`, under the orders of the roots, differ: which files it may be,
-/// the roots they lie under, each with why it is one (bug 1080), and what is right however the code is run. What would undo a root
-/// is not said: to take away the folder of a script that is run passes over what Python imports there (bugs 1081 and 1127).
+/// the roots they lie under, each with why it is one (bug 1080), what is right however the code is run, and the page that has the
+/// rest. What would undo a root is not said here: to take away the folder of a script that is run passes over what Python
+/// imports there (bugs 1081 and 1127).
 pub(crate) fn turns_on_the_roots(modules: &Modules<'_>, readings: &[Named]) -> String {
     let lies: BTreeSet<String> = readings.iter().map(|named| lies(modules, named)).collect();
     let lies: Vec<String> = lies.into_iter().collect();
@@ -1066,7 +1070,9 @@ pub(crate) fn turns_on_the_roots(modules: &Modules<'_>, readings: &[Named]) -> S
     } else {
         format!(": {}", named.join(" or "))
     };
-    format!("{which}{named}; give the modules names of their own")
+    format!(
+        "{which}{named}; give the modules names of their own. {ROOTS_PAGE} says what undoes a root, and when not to"
+    )
 }
 
 /// A host's words as a cause holds them: what parts a cause into why and what to do parts nothing within them.
