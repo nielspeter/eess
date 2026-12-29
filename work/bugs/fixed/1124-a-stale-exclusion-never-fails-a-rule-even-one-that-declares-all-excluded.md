@@ -212,6 +212,17 @@ judged was changed for it. The words were:
 - The trial's other finding is about a waiver comment, and is in [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 7: a rule checked alone speaks of the comments in the
   files it examined.
 
+**The review of that change (2026-12-29) found two things in this half:**
+
+- **In Python a call of `silent()` without a reason stopped the whole rule file,** in use or not: a `TypeError`, and no rule judged. The
+  upgrade text could not be followed there, and the error told an agent to write the reasons first. The type asks for the reason now,
+  as in TypeScript, and the call runs. The test through `eess check` was red first: an entry in use, a dead one, and a second rule
+  of the file that must still be judged.
+- **The finding's first advice was wrong where the thing itself is gone.** A rule that ends in `.notExist()` examines nothing once the
+  function is renamed, and "see that the rule still selects it" sent its author to mend a rule that was right. Slices, `crossLayer`, `crossProject` and
+  the smells have no `.that()` to look at. The words ask first whether the thing is still in the code, and name what each kind of rule
+  selects by. A test follows both ways to green.
+
 ## Verification
 
 - [x] Red test written first, through `eess-ts check` and the API: `packages/ts/tests/cli/an-exclusion-that-excludes-nothing.test.ts` and
@@ -228,5 +239,7 @@ judged was changed for it. The words were:
       hands back the rule's own finding alone). The other three were one case in three formats, pinned with 11 subjects for a rule whose
       folder holds 4 files. The number in "it examined N" is counted in the case and not taken from the engine; 6 answers call the filter
       with no rule and have none.
+- [x] The 30 answers on entries moved once more with the reworded first advice, by a script that put the words in place and nothing else;
+      the whole comparison and the five replays through the Node host then differed in nothing.
 
 Deferred: none

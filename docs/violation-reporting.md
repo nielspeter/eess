@@ -251,10 +251,12 @@ This exclusion excludes nothing: 'legacy-bridge.ts' matches no finding of 'app/n
 
 It comes about in one of five ways:
 
-- **The rule does not look any more at what the entry is for.** Ask this first: the finding says how many subjects the rule
-  examined, and a number that is too low means that its `.that()` has stopped to match, after a rename, say. Mend the
-  selection and keep the entry, which is what showed it.
-- **The violation it was written for is gone.** Take the entry out with the fix.
+- **What the entry is for is still in the code, and the rule does not look at it any more.** See this first: the finding says
+  how many subjects the rule examined, and a number that is too low means that what it selects (its `.that()`, or the folders,
+  slices or sides it was given) has stopped to match, after a move, say. Mend the selection and keep the entry, which is what
+  showed it.
+- **The violation it was written for is gone**, mended or with the code it was in. Take the entry out. A rule that ends in
+  `.notExist()` then examines 0 subjects, which is what it asks for.
 - **It is not written as the violation names itself.** A string must be the whole of the violation's element, its file or its
   message, and a violation's file is an absolute path. So `'src/legacy-bridge.ts'` matches nothing. Write the end of the
   path as a pattern: `/\/src\/legacy-bridge\.ts$/`.
@@ -280,7 +282,7 @@ functions(p)
   .check()
 ```
 
-`silent()` needs the reason: without one it declares nothing, and the entry is judged like any other. No run can tell you
+`silent()` needs the reason: a type checker asks for it, and a run judges an entry without one like any other. No run can tell you
 that such an entry matches nothing _anywhere_, nor that its reason is no longer true, so read those when you read the list
 ([bug 1200](../work/bugs/1200-a-silent-entry-is-quiet-for-ever-whatever-its-reason-says.md)). Before you write a reason, run the
 rule with the entry as a plain one: if it fails in every project, delete the entry.

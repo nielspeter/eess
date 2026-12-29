@@ -347,10 +347,11 @@ annotation. A rule that fails or warns says them after its report. `.violations(
   regular expression with its flags, as in every language a rule is written in, so not a compiled `re.Pattern`. What Python's
   `re` reads otherwise (`(?P<name>…)`, `(?i)`, `\Z`, a backreference) is refused where it is written, with what to write, and
   `\d`, `\w` and `\b` know ASCII alone. An exclusion that matches no finding fails the rule,
-  for it would waive the next finding it matches. The rule may no longer look at what it is for (the finding says how much
-  it examined): mend the rule then, and keep the exclusion. Else take it out with the fix. Where it is in use for another rule of the same id,
+  for it would waive the next finding it matches. What it is for may still be in the code, and the rule no longer look at it
+  (the finding says how much it examined): mend the rule then, and keep the exclusion. Else take it out. Where it is in use for another rule of the same id,
   `eess check` sees both and says nothing; where only some projects have the finding, declare it with the reason:
-  `silent("app.worker", "only the api has a worker")`. A rule whose every finding is waived so fails, unless it says
+  `silent("app.worker", "only the api has a worker")`. Without the reason, which mypy and pyright ask for, it is judged as
+  any other. A rule whose every finding is waived so fails, unless it says
   `.expect_all_excluded()`.
 
 ## What it cannot judge
