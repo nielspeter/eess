@@ -602,28 +602,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
 
     /// The end of the token before `start`: TypeScript's `pos` of a node starting there.
     fn pos_before(&self, start: u32) -> u32 {
-        let mut at = start;
-        loop {
-            let before = at;
-            while at > 0 {
-                let prev = self.source[..at as usize].chars().next_back();
-                match prev {
-                    Some(c) if is_js_whitespace(c) || c == '\u{85}' => at -= c.len_utf8() as u32,
-                    _ => break,
-                }
-            }
-            // A line comment may end in spaces: they are the comment's, and `at` lies in it now.
-            let i = self.comments.partition_point(|c| c.1 < at);
-            if let Some(c) = self.comments.get(i)
-                && c.0 < at
-                && c.1 <= before
-            {
-                at = c.0;
-            }
-            if at == before {
-                return at;
-            }
-        }
+        file::back_over_trivia(self.source, &self.comments, start)
     }
 
     /// [`Self::pos_before`] inside a JSDoc type: a line's leading `*` is trivia too, but for one

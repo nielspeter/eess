@@ -1169,6 +1169,32 @@ impl Tree {
     }
 }
 
+/// The end of the token before `at` in `source`: back over whitespace and `comments`. A line comment
+/// may end in spaces, which are its own: past them `from` lies in it, and it is passed over whole.
+/// The one function that steps back, for the walk and for a finding's place alike (bug 1151).
+pub(super) fn back_over_trivia(source: &str, comments: &[(u32, u32)], from: u32) -> u32 {
+    let mut at = from;
+    loop {
+        let before = at;
+        while at > 0 {
+            match source[..at as usize].chars().next_back() {
+                Some(c) if is_js_whitespace(c) || c == '\u{85}' => at -= c.len_utf8() as u32,
+                _ => break,
+            }
+        }
+        let i = comments.partition_point(|c| c.1 < at);
+        if let Some(c) = comments.get(i)
+            && c.0 < at
+            && c.1 <= before
+        {
+            at = c.0;
+        }
+        if at == before {
+            return at;
+        }
+    }
+}
+
 /// A file's comments, read by position as the compiler's comment-range scans read them, with no
 /// walk: `source`, its comments in order (a shebang first, as one), and where a shebang ends.
 pub struct Trivia<'a> {
@@ -1263,25 +1289,8 @@ impl Trivia<'_> {
     }
 
     /// The end of the token before `at`: back over whitespace and comments.
-    pub fn back(&self, mut at: u32) -> u32 {
-        loop {
-            let before = at;
-            while at > 0 {
-                match self.source[..at as usize].chars().next_back() {
-                    Some(c) if is_js_whitespace(c) || c == '\u{85}' => at -= c.len_utf8() as u32,
-                    _ => break,
-                }
-            }
-            let i = self.comments.partition_point(|c| c.1 < at);
-            if let Some(c) = self.comments.get(i)
-                && c.1 == at
-            {
-                at = c.0;
-            }
-            if at == before {
-                return at;
-            }
-        }
+    pub fn back(&self, at: u32) -> u32 {
+        back_over_trivia(self.source, self.comments, at)
     }
 
     /// The comments a search from the node spanning `start` to `end` finds on the node itself
