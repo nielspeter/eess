@@ -714,14 +714,20 @@ def test_ids_that_answer_a_number_are_refused_by_the_host_before_the_engine_read
 
 def aliased(aliases: Callable[[str], Any], fragment: str) -> Rule:
     """A link to `#fragment`, under a rule whose ids are `h0` and `h1`."""
-    rule = {"name": "mine", "ids": lambda headings: [f"h{at}" for at, _ in enumerate(headings)], "aliases": aliases, "keeps_html_anchor": lambda element, attribute: False}
-    return links(corpus_from_text({"a.md": f"# A\n\n## Two Words\n\n[x](#{fragment})\n"})).should().resolve(anchor_rule=rule)
+    c = corpus_from_text({"a.md": f"# A\n\n## Two Words\n\n[x](#{fragment})\n"})
+    return links(c).should().resolve(anchor_rule={
+        "name": "mine", "ids": lambda headings: [f"h{at}" for at, _ in enumerate(headings)], "aliases": aliases, "keeps_html_anchor": lambda element, attribute: False})
 
 
 def test_aliases_that_answer_a_list_or_none_are_the_other_fragments_of_an_id() -> None:
     assert [len(aliased(lambda name: [f"p-{name}"], to).violations()) for to in ("p-h1", "q-h1")] == [0, 1]
-    for none in ([], (), None):
-        assert [len(aliased(lambda name, none=none: none, to).violations()) for to in ("h1", "p-h1")] == [0, 1]  # type: ignore[misc]
+    nones: list[object] = [[], (), None]
+    for none in nones:
+
+        def aliases(name: str, none: object = none) -> object:
+            return none
+
+        assert [len(aliased(aliases, to).violations()) for to in ("h1", "p-h1")] == [0, 1]
 
 
 @pytest.mark.parametrize(("answer", "fragment", "shown"), [
