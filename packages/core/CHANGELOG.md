@@ -5,6 +5,8 @@
 ### Patch Changes
 
 - a32982b: The package holds its `CHANGELOG.md`, so what a release asks of you can be read in `node_modules` (bug 1166).
+- **This version brings engine 1.3.0. If you use `@nielspeter/eess-ts`, upgrade it to 1.2.0 with it.** An older eess-ts takes the new engine as well, and then refuses a project with a file it cannot read to its end, which its own changelog does not say: see the 1.2.0 entry of eess-ts.
+
 - Updated dependencies [d8a2e62]
 - Updated dependencies [a32982b]
 - Updated dependencies [58863ee]
