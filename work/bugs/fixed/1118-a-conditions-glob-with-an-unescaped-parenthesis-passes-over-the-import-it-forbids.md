@@ -130,14 +130,32 @@ have left picomatch's language, which the engine ports line for line.
 **The rule.** A glob is misread where, with a level of it read as the text it is and every other level as the glob
 it is, it names a path that exists, and the glob as written does not match that path. A level can be read as text
 only where it does not match its own text (so `[slug]`, `@slot`, every ordinary level and every escaped one are never
-asked). What exists is asked of the project's files first, then of the disk under the repository root, through the
-walk the dead-glob finding already reads. A path has the names the engine reads the glob by: from the folder of any
-project of a workspace, and from the repository's root for a `**/` glob.
+asked). A path has the names the engine reads the glob by: from the folder of any project of a workspace, and from the
+repository's root for a `**/` glob.
+
+**The property has a second half: an import that is there.** An import is matched by its specifier as well as by its
+file, so `notImportFrom('@/app/(staff)/**')` passed over `import … from '@/app/(staff)/layout'`, and no path is called
+that. Where the literal reading names an import the step reads, by any name the engine matches it by, and the glob as
+written matches it by none, the rule has passed over the import it is written for. That is the false pass itself. The
+finding names the import with its file and line, and no alias has to be known.
+
+**What an import glob is asked of, in order:** the project's own files; one direct look at the place on disk it names
+when read as text, where every level before the misread name is there by its own text; and the imports the rule
+examines (a predicate's, those of every module). **An import condition asks no bounded instrument, so there is nothing
+to run out and no pass by exhaustion** ([ADR-016](../../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md),
+clauses 1 and 6). An earlier state of the branch asked the walk of the disk, and failed the rule where the walk gave
+up. A repository beside a large data folder would then have been red for every import glob that holds a group or
+braces. Falling back to the imports where the walk gave up is what clause 1 forbids: one rule red just under the
+budget and green, with nothing said, just over it.
+
+**What that gives up:** a glob that starts with a wildcard (`'**/apps/(old)/**'`), over a folder that is outside every
+project and that no examined module imports, is silent. No import is passed over there; the early warning is lost, in
+a repository of any size alike.
 
 - **In an import condition** (`notImportFrom`, `notImportFromWithOptions`, `onlyHaveTypeImportsFrom`,
   `onlyImportFrom` and its options form, `dependOn`, `onlyBeImportedVia`): one finding of the rule itself for each
-  such glob, before anything is judged, unsuppressable. It says what was written, how it is read, the folder that is
-  there, what to write, and what to write where the pattern is meant. Each way of writing the name that is offered
+  such glob, in place of the rule's own, unsuppressable. It says what was written, how it is read, the folder or the
+  import that is there, what to write, and what to write where the pattern is meant. Each way of writing the name that is offered
   was matched against the path first: for `{a,b}` the class form does not match, and only the `\` form is given.
 - **In an import predicate** (`importFrom`, `notImportFrom`, under a `not`, `and` or `or` too): the same finding.
   `that().importFrom('src/app/(staff)/**').should().satisfy(notExist())` passed on 1.0.7 while a module imported
@@ -152,16 +170,13 @@ project of a workspace, and from the repository's root for a `**/` glob.
   found 0") while the folder held two modules, which the escaped form finds. It is now the dead-glob finding too, by
   the same question asked of the same function; the finding is the one such a rule already gets where the disk
   contradicts it.
-- **Where the walk of the disk gave up** and the project's own paths do not settle it, the rule is neither passed
-  nor blamed by guess: it is the disk walk's own finding
-  ([ADR-016](../../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md)). A glob with no level
-  that can be misread, which is every escaped one, is never asked of the disk.
+  A selector asks the walk of the disk, as its dead-glob finding does. Where the walk gave up, a rule of absence is the
+  walk's own finding, as before, and is not passed.
 - A folder that is not there is left alone: a rule of absence over code that is gone still passes
   ([ADR-018](../../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md) clause 3).
 
-**Not covered.** A glob over an import's alias (`'@/app/(staff)/**'`) and a level that is a pattern over such names
-(`'{(staff),(admin)}'`) still pass, and are
-[bug 1131](../1131-an-import-glob-written-with-an-alias-still-passes-over-a-folder-whose-name-it-misreads.md). A
+**Not covered.** Braces or a group around such names (`'src/app/{(staff),(admin)}/**'`) still pass over them:
+[bug 1131](../1131-an-import-glob-with-braces-around-route-groups-passes-over-them.md). A
 glob written from the repository's root over a project in a folder of it (`'apps/web/src/app/(staff)/**'`) names
 nothing in an import condition, with or without a parenthesis and escaped or not, so nothing is said of it here. A
 condition that is `resideInFolder` fails the safe way. Rules over slices and layers were not looked at.
@@ -176,7 +191,8 @@ with the fix, none of them different.
 - [x] The same for `notImportFromWithOptions`, `onlyHaveTypeImportsFrom`, `onlyImportFrom`, `dependOn` and `onlyBeImportedVia`: the engine's `a_condition_s_glob_that_misreads_a_folder_s_name_fails_the_rule`, each condition; the predicates: `a_predicate_s_glob_that_misreads_a_folder_s_name_fails_the_rule`.
 - [x] A rule of absence over a folder that is not there, with no such literal name on the disk, still passes; a group that is meant as one is left alone.
 - [x] Each escaped form the finding gives finds the import, in the same tests.
-- [x] A walk of the disk that gave up is the walk's finding, never a pass and never this finding: `a_folder_on_disk_alone_is_asked_of_the_walk_and_a_walk_that_gave_up_is_said`.
+- [x] A glob over an alias fails the rule and names the import it passed over (reported as part of [bug 1131](../1131-an-import-glob-with-braces-around-route-groups-passes-over-them.md), closed here): `names the import a glob over an alias passes over, by what the module wrote (bug 1131)` in the same file, red on the branch before this half was built ("examined 1", no finding), green with it.
+- [x] An import glob never asks the walk of the disk, and a walk's budget changes none of its answers: `an_import_s_glob_looks_at_one_place_on_disk_and_never_walks_it`.
 - [x] The branches that decide are held by tests: the engine of eess-ts has no sabotage matrix, so each of 17 deciding branches was broken on its own and the engine's tests run against it: 17 of 17 red.
 - [x] The reproduction above, run on a build of the branch, fails `notImportFrom`, `notImportFromWithOptions` and `onlyHaveTypeImportsFrom` with the finding, and `eess-ts check` over one such rule exits 1.
 
