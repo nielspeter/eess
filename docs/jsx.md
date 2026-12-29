@@ -246,6 +246,9 @@ jsxElements(p)
 
 eess-ts warns when exclusions become stale (the violation was fixed but the exclusion remains).
 
+To waive one element where it stands, write the comment in braces on the line above it:
+`{/* eess-exclude <rule-id>: <reason> */}` ([Inline exclusion comments](./violation-reporting.md#inline-exclusion-comments)).
+
 ## Known Limitations
 
 - **Spread attributes are opaque** — `{...props}` cannot be analyzed statically
