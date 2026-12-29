@@ -172,13 +172,53 @@ describe('an entry of .excluding() that matches no finding of its rule is an err
     // The rule may have stopped to look at it: said first, with how much it looks at, for the entry is what shows that.
     expect(text?.message).toContain('it examined 2 subjects;')
     expect(fix).toMatch(
-      /^First see that the rule still selects what the entry is for, in its `\.that\(\)`: .* keep the entry, .* Else take it out of this rule's exclusions, or correct it/,
+      /^First see whether what the entry is for is still in the code: where it is .* mend what the rule selects \(its `\.that\(\)`, .* keep the entry, .* Else take it out of this rule's exclusions, or correct it/,
     )
     // The three ways an entry is in use elsewhere, each with its way out: none of them is to delete it there.
     expect(fix).toContain('give each rule the entries it uses')
     expect(fix).toContain(`If another rule shares the id '${ID}'`)
     expect(fix).toContain("silent('Gone.ts', '<why it may match nothing here>')")
     expect(pattern?.suggestion).toContain("silent(/Old$/, '<why it may match nothing here>')")
+  })
+
+  it('each way it names ends green where it applies: the thing is gone, or the rule no longer looks at it', () => {
+    /** No function of `folder` is named `legacy…`, but for `list`. */
+    const noLegacy = (tsconfig: string, folder: string, list: readonly string[]) =>
+      functions(project(tsconfig))
+        .that()
+        .resideInFolder(`**/${folder}`)
+        .and()
+        .haveNameMatching(/^legacy/)
+        .should()
+        .notExist()
+        .excluding(...list)
+        .expectAllExcluded()
+        .rule({ id: ID })
+    const stands = 'export function legacyOne(): void {}\n'
+    const before = app({ 'src/a.ts': stands }).tsconfig
+    expect(said(() => noLegacy(before, 'src', ['legacyOne']).check()).stale).toEqual([])
+
+    // Renamed: the rule looks at nothing, as it should. Taken out, it is green.
+    const renamed = app({ 'src/a.ts': stands.replace('legacyOne', 'current') }).tsconfig
+    const [left, ...others] = noLegacy(renamed, 'src', ['legacyOne']).violations()
+    expect(others).toEqual([])
+    expect(left?.message).toContain('it examined 0 subjects;')
+    expect(left?.suggestion).toMatch(
+      /^First see whether what the entry is for is still in the code: .* Else take it out/,
+    )
+    expect(said(() => noLegacy(renamed, 'src', []).check())).toMatchObject({
+      stale: [],
+      others: [],
+    })
+
+    // Moved to a folder the rule does not select: still in the code, so the rule is mended and the entry kept.
+    const moved = app({ 'src/b.ts': 'export {}\n', 'tools/a.ts': stands }).tsconfig
+    const list = ['legacyOne']
+    expect(said(() => noLegacy(moved, 'src', list).check()).stale).toEqual(["'legacyOne'"])
+    expect(said(() => noLegacy(moved, 'tools', list).check())).toMatchObject({
+      stale: [],
+      others: [],
+    })
   })
 
   it('a rule with no id is named by its sentence', () => {

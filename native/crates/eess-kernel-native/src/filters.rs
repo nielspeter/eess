@@ -2027,7 +2027,8 @@ pub fn stale_waiver_violation(
 /// look at what the entry is for (`examined` says at how much it looks), or the entry is left over, written otherwise than the
 /// finding names itself, or in use for a rule or a run it does not see, so the remedy is one for each, and none of them is to
 /// delete what another uses. The first comes before the word to take it out, which would remove the one sign of a rule gone
-/// nearly blind. A configuration finding, as every finding about a rule is.
+/// nearly blind, and asks for a look at the code: a rule that ends in `.notExist()` rightly examines nothing once the function
+/// is renamed. A configuration finding, as every finding about a rule is.
 pub(crate) fn unused_exclusion_violation(
     ctx: &RuleContext,
     examined: Option<i64>,
@@ -2107,7 +2108,7 @@ pub(crate) fn unused_exclusion_violation(
             ),
             "",
             format!(
-                "First see that the rule still selects what the entry is for, in its `.{that}()`: where it does not, mend that and keep the entry, which is what shows it. Else take it out of this rule's exclusions, or correct it;"
+                "First see whether what the entry is for is still in the code: where it is and the rule no longer looks at it, mend what the rule selects (its `.{that}()`, or the folders, slices or sides it was given) and keep the entry, which is what shows it. Else take it out of this rule's exclusions, or correct it;"
             ),
         )
     };
@@ -2716,7 +2717,7 @@ mod tests {
             "{said}"
         );
         for part in [
-            "First see that the rule still selects what the entry is for, in its `.that()`: where it does not, mend that and keep the entry",
+            "First see whether what the entry is for is still in the code: where it is and the rule no longer looks at it, mend what the rule selects (its `.that()`, or the folders, slices or sides it was given) and keep the entry",
             "Else take it out of this rule's exclusions, or correct it",
             "give each rule the entries it uses, for another may use this one",
             "If another rule shares the id 'r' and uses it, check the two together (`checkAll()`",

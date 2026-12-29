@@ -1426,7 +1426,7 @@ fn an_exclusion_that_waives_nothing_says_to_remove_it() {
     let fix = one["suggestion"].as_str().unwrap();
     assert!(
         fix.starts_with(
-            "First see that the rule still selects what the entry is for, in its `.that()`:"
+            "First see whether what the entry is for is still in the code: where it is and the rule no longer looks at it, mend what the rule selects (its `.that()`,"
         ),
         "{fix}"
     );

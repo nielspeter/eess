@@ -1239,7 +1239,7 @@ mod tests {
             let row = "\n1 exclusion(s) could NOT be baselined — each excludes nothing, so it excuses the next finding it matches. Fix these:\n  - rules.ts: r: This exclusion excludes nothing: 'gone' matches";
             assert_eq!(said.contains(row), !used, "{said}");
             assert_eq!(
-                said.contains("\n    Fix: First see that the rule still selects"),
+                said.contains("\n    Fix: First see whether what the entry is for"),
                 !used,
                 "{said}"
             );

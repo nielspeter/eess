@@ -247,7 +247,7 @@ describe('eess-ts: an entry of .excluding() that matches no finding (bug 1124)',
     expect(r.status).toBe(1)
     expect(r.out).toContain('2 exclusion(s) could NOT be baselined')
     expect(r.out).toMatch(/ {2}- arch\.rules\.ts: demo\/no-forbidden-call: .*'Gone\.tsx'/)
-    expect(r.out.match(/ {4}Fix: First see that the rule still selects/g)).toHaveLength(2)
+    expect(r.out.match(/ {4}Fix: First see whether what the entry is for/g)).toHaveLength(2)
     expect(r.out).not.toContain('a rule whose verdict cannot be checked')
     // The run is as red with the baseline as without it.
     const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && f.includes('baseline'))

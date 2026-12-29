@@ -251,7 +251,8 @@ ROWS = [
     ("alone: a document said to hold no subject read as one that does", f"{SEAM}/src/kernel.rs", '            text(o, "file").map(|file| (file, false))', '            text(o, "file").map(|file| (file, true))'),
     ("alone: a document said to hold no subject left out of what a run reads", f"{SEAM}/src/kernel.rs", "            held.map(|held| held.into_iter().map(|(file, _)| file).collect());", "            held.map(|held| held.into_iter().filter(|(_, at)| *at).map(|(file, _)| file).collect());"),
     ("a list: how much the rule examined not said", FILTERS, "            examined: evidence.map(|e| e.examined),", "            examined: None,"),
-    ("a list: told to take the entry out before the rule is looked at", FILTERS, "First see that the rule still selects what the entry is for, in its `.{that}()`", "See too what the rule selects, in its `.{that}()`"),
+    ("a list: told to take the entry out before the rule is looked at", FILTERS, "First see whether what the entry is for is still in the code: where it is and the rule no longer looks at it, mend what the rule selects (its `.{that}()`", "See too what the rule selects (its `.{that}()`"),
+    ("a list: told to mend a step its rule does not have", FILTERS, "(its `.{that}()`, or the folders, slices or sides it was given)", "(its `.{that}()`)"),
     # An entry of `.excluding()` that matches no finding is a finding of its rule, in the kernel's two copies of the filter (clause 6).
     ("a list: an entry that matches nothing not said, in a rule that finds nothing", FILTERS, "        let mut kept = unused;", "        let mut kept = unused;\n        kept.clear();"),
     ("a list: an entry that matches nothing not said, beside a finding", FILTERS, "    result.extend(unused);\n", "    drop(unused);\n"),

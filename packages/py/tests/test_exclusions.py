@@ -76,7 +76,8 @@ def test_the_finding_names_the_entry_as_written_and_says_what_to_do(app: pathlib
     assert held.element == r'pattern(r"_pb2\.py$", "i")'
     assert text.suggestion is not None and held.suggestion is not None
     for part in (
-        "First see that the rule still selects what the entry is for, in its `.that()`: where it does not, mend that and keep the entry",
+        "First see whether what the entry is for is still in the code: where it is and the rule no longer looks at it, mend what the rule selects (its `.that()`, or the "
+        "folders, slices or sides it was given) and keep the entry",
         "Else take it out of this rule's exclusions, or correct it",
         "give each rule the entries it uses",
         f"If another rule shares the id '{ID}' and uses it, check the two together (one rule file under `eess check`)",
@@ -148,7 +149,7 @@ def test_an_entry_that_a_rule_of_its_id_uses_is_in_use_wherever_the_whole_run_is
     assert ran.returncode == 1 and [(v["element"], v["file"]) for v in found] == [('"app.gone"', "arch_rules.py")], found
     ran = eess(app, "baseline", "arch_rules.py", "--output", "known.json")
     assert ran.returncode == 1 and "1 exclusion(s) could NOT be baselined" in ran.stdout, ran.stdout + ran.stderr
-    assert "  - arch_rules.py: app/no-stdlib: " in ran.stdout and "    Fix: First see that the rule still selects" in ran.stdout, ran.stdout
+    assert "  - arch_rules.py: app/no-stdlib: " in ran.stdout and "    Fix: First see whether what the entry is for" in ran.stdout, ran.stdout
 
 
 def test_rules_of_different_ids_are_each_told_of_what_they_do_not_use(app: pathlib.Path) -> None:
