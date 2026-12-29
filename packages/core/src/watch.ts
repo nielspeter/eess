@@ -35,8 +35,14 @@ export interface WatchOptions {
   watchFiles: string[]
   /** Which filenames inside `watchDirs` count as a change. */
   watchedFileRe: RegExp
-  /** Runs on a debounced change. */
+  /** Runs on a debounced change, and before any where `runFirst` asks for it. */
   onChangeDetected: () => Promise<void>
+  /**
+   * Make the first run here too, once every watcher is set, so that a change during it is run again
+   * for as it is during any other run (bug 1177). A caller that has run already leaves it out; what
+   * changed while it ran, no run sees.
+   */
+  runFirst?: boolean
   /** Debounce window in ms. Default: 250. */
   debounceMs?: number
 }
@@ -85,6 +91,14 @@ export class RunScheduler {
     return this.running
   }
 
+  /**
+   * The first run, which no change asked for: nothing is cleared and no change is named. One that
+   * comes meanwhile is remembered, as in every run.
+   */
+  runFirst(): Promise<void> {
+    return this.run('(first run)')
+  }
+
   /** Debounce a change on `trigger`, coalescing bursts into a single re-run. */
   schedule(trigger: string): void {
     if (this.debounceTimer) clearTimeout(this.debounceTimer)
@@ -98,12 +112,16 @@ export class RunScheduler {
   }
 
   private executeRun(trigger: string): void {
+    process.stdout.write('\x1B[2J\x1B[H') // clear screen, preserve scrollback
+    process.stdout.write(`Change detected: ${trigger}\n\n`)
+    void this.run(trigger)
+  }
+
+  private run(trigger: string): Promise<void> {
     this.running = true
     this._pendingRerun = false
     this.#runCount++
-    process.stdout.write('\x1B[2J\x1B[H') // clear screen, preserve scrollback
-    process.stdout.write(`Change detected: ${trigger}\n\n`)
-    this.onRun(trigger)
+    return this.onRun(trigger)
       .catch((err: unknown) => {
         // A refusal is printed, or ends the watch where no edit cures it (finding 6112).
         if (watchRefused(err)) return
@@ -130,8 +148,8 @@ export class RunScheduler {
  * it and every later run would be refused the same: the watch ends as `exitOnRefusal` ends a
  * command line's run, `Error: ` and its text on stderr, exit 1. Any other refusal is printed as a
  * watch prints a run's error, its message on stderr, and the watch goes on: an edit to the rule
- * file can cure it. A dialect's first run, which its own `catch` ends, answers through this too:
- * before, that `catch` dropped the refusal unprinted and the watch looked green.
+ * file can cure it. A dialect that makes its first run itself, as each did before bug 1177, answers
+ * through this in its own `catch`: before, that `catch` dropped the refusal and the watch looked green.
  */
 export function watchRefused(error: unknown): boolean {
   if (!isRefusal(error)) return false
@@ -143,16 +161,21 @@ export function watchRefused(error: unknown): boolean {
   return true
 }
 
-/** Consume one watcher, scheduling on each qualifying event. */
+/**
+ * Consume one watcher, scheduling on each qualifying event. What a watcher fails with is said after
+ * `firstRun`, below what that run says, and not at all where the run ends the watch.
+ */
 function consume(
   watcher: AsyncIterable<FileChangeInfo<string>>,
   label: string,
   onEvent: (event: FileChangeInfo<string>) => void,
+  firstRun: () => Promise<void>,
 ): void {
   void (async () => {
     try {
       for await (const event of watcher) onEvent(event)
     } catch (err: unknown) {
+      await firstRun()
       if (err instanceof Error && err.message !== ABORTED) {
         console.error(`Watcher error on ${label}: ${err.message}`)
       }
@@ -199,6 +222,10 @@ function folderCameOrWent(root: string, name: string, folders: Set<string>): boo
  * into, out of or within a watched directory is a change (bug 0676), and a
  * watched file is watched through its folder, so a save that renames a new file
  * over it (as many editors save) is seen, and every save after it.
+ *
+ * With `runFirst` the first run is made here, after the watchers are set, which they are as soon as
+ * they are made. Until it ends, Ctrl-C ends the process itself, as it does without a watch: a run
+ * that is one long call lets no handler in.
  */
 export function watchAndRerun(options: WatchOptions): void {
   const {
@@ -210,37 +237,46 @@ export function watchAndRerun(options: WatchOptions): void {
   } = options
   const scheduler = new RunScheduler(onChangeDetected, debounceMs)
   const watchers: Array<AsyncIterable<FileChangeInfo<string>>> = []
+  let first = Promise.resolve()
+  const firstRun = (): Promise<void> => first
 
   for (const dir of watchDirs) {
     const root = path.resolve(dir)
     const folders = new Set(existsSync(root) ? foldersUnder(root) : [])
     const watcher = watch(root, { recursive: true })
     watchers.push(watcher)
-    consume(watcher, dir, (event) => {
+    const onEvent = (event: FileChangeInfo<string>): void => {
       const name = event.filename
       if (!name) return
       if (watchedFileRe.test(name) || folderCameOrWent(root, name, folders)) {
         scheduler.schedule(name)
       }
-    })
+    }
+    consume(watcher, dir, onEvent, firstRun)
   }
 
   for (const file of watchFiles) {
     const target = path.resolve(file)
     const watcher = watch(path.dirname(target))
     watchers.push(watcher)
-    consume(watcher, file, (event) => {
+    const onEvent = (event: FileChangeInfo<string>): void => {
       if (event.filename === path.basename(target)) scheduler.schedule(path.basename(file))
-    })
+    }
+    consume(watcher, file, onEvent, firstRun)
   }
 
   // Graceful shutdown — close all watchers on SIGINT.
-  process.on('SIGINT', () => {
-    for (const w of watchers) {
-      if ('return' in w && isNullaryCallable(w.return)) {
-        void w.return()
+  const closeOnInterrupt = (): void => {
+    process.on('SIGINT', () => {
+      for (const w of watchers) {
+        if ('return' in w && isNullaryCallable(w.return)) {
+          void w.return()
+        }
       }
-    }
-    process.exit(0)
-  })
+      process.exit(0)
+    })
+  }
+  if (options.runFirst !== true) return closeOnInterrupt()
+  first = scheduler.runFirst()
+  void first.then(closeOnInterrupt)
 }
