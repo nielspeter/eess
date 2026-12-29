@@ -732,3 +732,46 @@ def test_a_split_that_answers_no_list_refuses_the_rule_and_never_stands_in_the_v
         with pytest.raises(Refused, match=re.escape(says)) as refused:
             judge()
         assert refused.value.reason == "value-not-data"
+
+
+# ---- `mentions(resolve=)` under an anchor rule of the author's (bug 1136) ----------------------------------------------------------
+
+
+def over_the_target(ids: Callable[[list[str]], Any], handed: list[str]) -> list[Rule]:
+    """A rule by a predicate over a mention's target, and one by a condition; the link's fragment is GitHub's id of the heading it means."""
+    c = corpus_from_text({"a.md": "# A\n\n## Two Words\n\nSee [plan 1](#two-words).\n"})
+    every = mentions(c, pattern=pattern(r"plan \d"), resolve={"anchor_rule": {"name": "mine", "ids": ids, "keeps_html_anchor": lambda element, attribute: False}})
+
+    def hits(mention: MdMention) -> bool:
+        assert mention.link is not None and mention.link.target.kind == "self" and mention.link.target.fragment is not None
+        handed.append(mention.link.target.fragment.kind)
+        return handed[-1] == "found"
+
+    return [
+        every.that().satisfy(define_predicate("link to no anchor", lambda mention: not hits(mention))).should().not_exist(),
+        every.should().satisfy(define_condition("link to an anchor", each(hits, "links to no anchor"))),
+    ]
+
+
+@pytest.mark.parametrize(("ids", "fragment", "count"), [(["h0", "h1"], "absent", 1), (["a", "two-words"], "found", 0)])
+def test_a_mentions_target_is_read_by_the_authors_own_anchor_rule(ids: list[str], fragment: str, count: int) -> None:
+    handed: list[str] = []
+    for rule in over_the_target(lambda headings: ids, handed):
+        assert len(rule.violations()) == count
+        assert set(handed) == {fragment}
+        handed.clear()
+
+
+@pytest.mark.parametrize(("answer", "says"), [
+    (False, "(value-not-data): `ids` of the mine anchor rule (`anchor_rule`) answered `False` for the 2 headings of a.md."),
+    (None, "(value-not-data): `ids` of the mine anchor rule (`anchor_rule`) answered `None` for the 2 headings of a.md."),
+    (["a", None], "(value-not-data): `ids` of the mine anchor rule (`anchor_rule`) answered a list that holds `None` for the 2 headings of a.md."),
+    (["h0"], "anchors: the mine rule gave 1 ids for the 2 headings of a.md; it must give one id per heading, in order."),
+])
+def test_ids_that_break_their_contract_refuse_a_rule_over_mentions_and_hand_it_no_target(answer: object, says: str) -> None:
+    handed: list[str] = []
+    for rule in over_the_target(lambda headings: answer, handed):
+        for judge in (rule.check, rule.warn, rule.violations):
+            with pytest.raises(ArchConfigError, match=re.escape(says)):
+                judge()
+    assert handed == []

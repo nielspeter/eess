@@ -608,6 +608,7 @@ pub fn throw_reading(kind: &str, member: &str) {
 fn note(outcome: Outcome) {
     FRAMES.with(|f| {
         if let Some(frame) = f.borrow_mut().last_mut() {
+            frame.unsettled += 1;
             frame.outcome.get_or_insert(outcome);
         }
     });
@@ -687,6 +688,10 @@ struct Frame {
     /// a condition over the selection is not called meanwhile (its selection may not be the one
     /// eess-md hands it).
     pending: bool,
+    /// How often this judgement's readings met an answer the host has not given yet, or noted what
+    /// they must end in: what a reading makes meanwhile is made of a stand-in, or has a refusal
+    /// that only making it again notes again ([`kept`]).
+    unsettled: usize,
     /// This reading asked for a value read in order ([`HostCall::want_in_order`]): it moved on by
     /// one value of a list the rule declares, so the judgement does not count it against its
     /// rounds (finding 5460).
@@ -703,9 +708,24 @@ struct Frame {
     writes: writes::Writes,
 }
 
+impl Frame {
+    /// This reading waits for an answer the host has not given.
+    fn wait(&mut self) {
+        self.pending = true;
+        self.unsettled += 1;
+    }
+}
+
 /// What `make` makes, made once per judgement: a rule read again for each layer of its host's
 /// answers reads the same corpus the same way (finding 4861: every mention's view, each round).
 /// `key` names everything it is made of. Outside a judgement it is made each time.
+///
+/// Not kept: what was made while it asked for an answer the host has not given yet, or noted what
+/// the reading must end in ([`Outcome`]). The first is made of the reader's stand-in, which would
+/// then be served for good once the answer is there, and nothing would read the answer (bug 1136);
+/// the second would leave the next reading, which starts with no outcome, without its refusal. Such
+/// a value is made again by the next reading: once more for each reading it asked in, and no more.
+/// What a reading asks for beside it changes nothing here.
 pub fn kept<T: 'static, E>(
     key: String,
     make: impl FnOnce() -> Result<T, E>,
@@ -719,14 +739,22 @@ pub fn kept<T: 'static, E>(
     if let Some(v) = found {
         return Ok(v);
     }
+    let before = unsettled();
     let v = std::rc::Rc::new(make()?);
     FRAMES.with(|f| {
-        if let Some(frame) = f.borrow_mut().last_mut() {
+        if let Some(frame) = f.borrow_mut().last_mut()
+            && frame.unsettled == before
+        {
             let any: std::rc::Rc<dyn std::any::Any> = v.clone();
             frame.kept.insert(key, any);
         }
     });
     Ok(v)
+}
+
+/// [`Frame::unsettled`] of the judgement on this thread.
+fn unsettled() -> usize {
+    FRAMES.with(|f| f.borrow().last().map_or(0, |frame| frame.unsettled))
 }
 
 thread_local! {
@@ -768,7 +796,11 @@ pub fn asked_in_order() -> bool {
 
 /// Marks this reading as waiting for an answer the host has not given.
 fn mark_pending() {
-    set_pending(true);
+    FRAMES.with(|f| {
+        if let Some(frame) = f.borrow_mut().last_mut() {
+            frame.wait();
+        }
+    });
 }
 
 fn set_pending(pending: bool) {
@@ -813,7 +845,7 @@ impl Drop for Apart {
 }
 
 /// Whether this reading already ends in an [`Outcome`] (finding 5849).
-fn ends() -> bool {
+pub(crate) fn ends() -> bool {
     FRAMES.with(|f| {
         f.borrow()
             .last()
@@ -1562,6 +1594,8 @@ pub fn globs_of(v: &Value) -> Option<crate::corpus_rule::GlobTree> {
 mod tests;
 #[cfg(test)]
 mod tests_answers_of_another_kind;
+#[cfg(test)]
+mod tests_kept;
 #[cfg(test)]
 mod tests_reads;
 #[cfg(test)]

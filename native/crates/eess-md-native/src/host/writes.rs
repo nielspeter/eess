@@ -77,7 +77,7 @@ pub fn write_member(v: &Value, how: Writing) -> Wrote {
         }
         frame.writes.wanted.push(asked);
         frame.writes.waits = true;
-        frame.pending = true;
+        frame.wait();
         Wrote::Waiting
     })
 }

@@ -209,6 +209,12 @@ pub fn close_rules() -> Option<String> {
     HOST_RULES.with(|r| r.borrow_mut().pop().and_then(|f| f.refusal))
 }
 
+/// Whether a caller's anchor rule broke its contract in this judgement, which then ends in that
+/// refusal ([`close_rules`]).
+pub(crate) fn rules_refused() -> bool {
+    HOST_RULES.with(|r| r.borrow().last().is_some_and(|f| f.refusal.is_some()))
+}
+
 /// Registers a caller's anchor rule for this judgement; `None` outside a judgement, where no host
 /// can answer it.
 pub fn host_rule(rule: HostRule) -> Option<Rule> {
@@ -417,8 +423,9 @@ impl Rule {
                         github_ids(headings)
                     }
                     // An answer of another kind is never GitHub's ids for good (bug 1122): the
-                    // reading ends declined. That holds where each reading makes the anchors anew,
-                    // as the link conditions do; a mention's kept view does not (bug 1136).
+                    // reading ends declined. A reading that reads it again notes that again, as each
+                    // makes the anchors anew: a mention's view, kept between them, is not kept where
+                    // this was noted (`host::kept`, bug 1136).
                     Err(answered) => {
                         crate::host::decline(format!(
                             "value-not-data: `ids` of the {name} anchor rule (`{step}`) answered {answered} for the {n} headings of {rel}. It answers a list of texts, one id for each heading, in order. An answer of another kind is not read as GitHub's ids, since the links would be judged by a rule their author did not write: correct the function.",

@@ -164,7 +164,7 @@ fn a_link_to_what_a_member_that_is_no_text_writes_out_as_does_not_pass() {
 
 /// The refusal stands where the rule is read again for what its other functions answer: each
 /// reading of a link condition makes the document's anchors anew, and reads what `ids` answered
-/// again. `mentions({ resolve })` does not (bug 1136).
+/// again.
 #[test]
 fn ids_of_another_kind_is_declined_where_another_function_is_asked_too() {
     // An element of HTML with an id, so `keepsHtmlAnchor` is asked too.
