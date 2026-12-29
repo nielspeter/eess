@@ -94,10 +94,8 @@ configuration finding (it is stale; the ratchet has closed and the exclusion mus
 exclusions should work". So this is not a defect against a binding decision. It is the decision that ADR is waiting
 for, met by an adopter.
 
-**The comment half of that rule was decided on 2026-12-28.** A decision record that is not yet on this branch (numbered
-028, Proposed, on the branch `warn-a-waiver-that-waives-nothing`, being reworked; it is linked here when it lands) takes
-up a waiver comment that waives nothing, and says of itself that it decides "the comment half of rule 1" of that same
-ADR, "which never bound". The owner's direction for it is that such a thing is an error, in the words quoted above.
+**The comment half of that rule was decided on 2026-12-28.** [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) (Proposed) takes up a waiver comment that
+waives nothing, and says of itself that it decides "the comment half of rule 1" of that same ADR, "which never bound". The owner's direction for it is that such a thing is an error, in the words quoted above.
 **Whether a stale `.excluding()` is an error too is the owner's question, asked with that record.**
 
 **It has been weighed once, and not ruled.** The review of that ADR's research
@@ -119,9 +117,53 @@ unsuppressably, in every dialect and host, and a release says so as a break
 being brought back to the family's note). If it stays a note: `.expectAllExcluded()`, or a declaration beside it, is
 the author's way to ask for it.
 
+### What the same error would be, for the owner to decide with [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)
+
+Written 2026-12-29, half a page and no code. [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s first question to the owner is a `major` for the comment; this
+is the other half of one weakness, so that there is one such upgrade and not two.
+
+**The finding.** An entry of `.excluding()` that matches no finding of its rule is a finding of that rule, an error that
+nothing removes but taking the entry out. It has no line in the code: it names the rule and the entry as written, and
+the rule file. Two things carry over from [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) as they are:
+
+- **A rule that did not judge says nothing of its entries** (its clause 1). A misspelt glob must not tell an author to
+  delete a list that is in use.
+- **The fold** (its clause 7). Where the run is seen, an entry that any rule of the same id spent is in use, told by the
+  rule's id and the entry's text; a rule checked alone says it, with the way out.
+
+**A list shared by several rules** ([spike 0386](../spikes/0386-strings-that-name-code.md)'s first case). Answered in part.
+
+- _Several rules of one id:_ the fold settles it, with nothing for the author to do.
+- _Several rules of different ids:_ the fold by id does not reach it. Each rule has entries that only the others need, and
+  the remedy is to give each rule the entries it needs, which an author can do. Folding by the entry's text alone would
+  spare them that, and hide the case this record is about: an entry spent in rule A and in use in rule B still excuses
+  A's next finding. So the fold should stay by id, and this is a red to be told of in the release. This repository
+  has one such list, shared by two rules (`arch.internal.rules.ts`), and each of its entries is in use in both; none of
+  the six `.excluding()` in its two rule files has a spent entry today.
+- _One rule file run over several workspaces_ (`docs/recipes.md`, "Shared exclusions across workspaces"): each run is a run
+  of its own, so no fold can see that another workspace used the entry. That is what `silent()` is for.
+
+**`silent()`** (the second case). Answered, with one hole left.
+
+- It stays, and means what its name says: the author declares that this entry may match nothing here, so no finding is made of it.
+  That is the declaration an unsuppressable error needs to have a way out, as `.expectEmpty()` is for a selection.
+- **Not answered:** an entry in `silent()` that matches nothing in any workspace. No run can know it, and it excuses the
+  next finding in each. It can be said, not judged: the run's summary could name the silent entries that matched
+  nothing, as it names what comments waived. Whether that is enough is part of the decision.
+
+**What turns red,** besides an entry left over: a list shared by rules of different ids; a list copied whole from a page
+(`docs/recipes.md` shows `.excluding('index.ts', 'main.ts', 'config.ts', /\.d\.ts$/)`, and a project without a
+`config.ts` has a spent entry on the first day, so that recipe is rewritten with the change); one rule under two
+interpreters or two tsconfigs. **What stays green:** an entry left over that a new finding already uses, as with a
+comment; the page's advice to read the list of what was excused is for both, and `.excluding()` has no such list today.
+Not measured: how many entries adopters have, and of which kind.
+
+**If it is not decided with [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md),** a rule can still ask for it: a declaration beside `.expectAllExcluded()` that the
+list is exact.
+
 ## Verification
 
-- [ ] Red test written first, by the owner's answer (which this record waits for before it is Ready, with a link to the waiver comment's decision record), through `eess-ts check` and `eess check`: the runs above.
+- [ ] Red test written first, by the owner's answer (which this record waits for before it is Ready, with a link to the waiver comment's decision record, [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)), through `eess-ts check` and `eess check`: the runs above.
 - [ ] A list of exclusions shared by two rules, and one marked `silent()`, each do what the answer says.
 
 Deferred: none

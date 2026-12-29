@@ -337,6 +337,9 @@ annotation. A rule that fails or warns says them after its report. `.violations(
   project: it would excuse the next finding written under it. Take the comment out with the fix. Two rules that share one id
   are judged together by `eess check`, where a waiver that one of them uses is in use for the other; under pytest each rule
   is judged alone and says that the other's waives nothing: give each an id of its own there, and do not delete the comment.
+  Nor where the finding is there under one Python and not under another: run the rules in one job of a test matrix. A
+  comment left over that hides a finding already is not said: read the run's list of what comments waived once, for a
+  finding nobody decided to waive.
 - **In the rule:** `.excluding("app.legacy")` waives the findings whose element, file or message is exactly that text. A module
   is written by its dotted name. `.excluding(pattern(r"_pb2\.py$", "i"))` waives those that hold the pattern: an ECMAScript
   regular expression with its flags, as in every language a rule is written in, so not a compiled `re.Pattern`. What Python's

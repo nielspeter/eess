@@ -139,7 +139,8 @@ carries that placeholder. Leave `root` unset otherwise: a root names one text pe
 A waiver directive (`<!-- eess-exclude … -->`) in a text corpus applies exactly as it would on disk:
 the corpus registers its texts with the kernel, which reads a violating document's waivers from them
 and never from the disk ([ADR-024](../adr/024-a-claimed-files-waivers-are-read-from-its-registered-text.md)). A waiver with no reason, and one that waives nothing, is a finding
-of the rule it names, and a directive inside a fenced block is text, all as on disk. A rule that
+of the rule it names, and a directive shown in backticks or in a fenced block is text, all as on disk
+([where a fence is not enough](#showing-a-directive-without-meaning-it)). A rule that
 reports a document by its `relPath` instead of its `file` is not covered: the kernel reads that
 relative path from the working directory ([bug 0633](../work/bugs/0633-a-correspondence-reports-a-document-by-its-relative-path.md)).
 
@@ -241,6 +242,16 @@ which is coarser than the one row you meant. There is no finer instrument today.
 The second: an exclusion matches a finding **by rule id**, so a chain that never
 calls `.rule({ id })` has nothing to match and no directive can apply to it. eess
 says so, and names the file and lines it found directives on.
+
+### Showing a directive without meaning it
+
+A page that teaches the syntax holds directives that are examples. In backticks, in a fenced block and in
+an indented one they are text. In three places the kernel does not see that they are
+([bug 0291](../work/bugs/0291-the-markdown-masker-honours-a-directive-inside-code.md)): a fence inside a blockquote or an alert (`> [!NOTE]`), a value in
+front matter, and `// eess-exclude …` written in a sentence. There an example with the id of a rule you
+have is read as a waiver: it is an error where it waives nothing, and it waives a finding on the line
+under it. Write it in backticks, which holds in all three, or with an id no rule holds, such as
+`your/rule`.
 
 ## Documents, links, pointers, and task items
 

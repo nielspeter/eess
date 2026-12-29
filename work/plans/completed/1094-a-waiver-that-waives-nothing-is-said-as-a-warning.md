@@ -118,7 +118,7 @@ Each is [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-fin
 2. **"The files a rule read" are the files of the rule's project** (its handle, its corpus, its feature set), not
    the files its selectors chose (here). A waiver in a file the rule does not select today waives the day a selector
    widens or the file is unfrozen, and a source is built for a project, not for a rule. They are the project's own
-   files, those under its own folder (decision 12). Kept on 2026-12-28 by
+   files, those it takes in itself (decision 12). Kept on 2026-12-28 by
    the coordinator, under the owner's delegation, against a narrower scan of the files a rule selects: a waiver in a
    file its rule does not judge is an error, since its author can remove it and it is [bug 0836](../../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)'s own shape the day
    the file comes into reach.
@@ -146,12 +146,10 @@ Each is [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-fin
    request 2 (eess-md names its files) and go in this one (the coordinator's decision of 2026-12-28); neither file is
    one of the pinned records of `scripts/lib/record-mention.mjs`. The three accidental directives in records name ids no rule holds, so they are
    not this finding ([ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 5) and are left as they are.
-10. **The version is the owner's to say** ([ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s list for the owner, item 4). The changeset is written as a `minor`,
-    not marked breaking, which RELEASING.md's rule gives for a comment left over ("A fix that makes a wrongly green run
-    red is not a break"); it says "A check that was green can turn red", for whom, and the remedy (delete the comment).
-    Two rules of one id checked apart were rightly green, so that rule does not cover them; the changeset says so in a
-    paragraph of its own, with the way out.
-
+10. **The version is the owner's to say** ([ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s list for the owner, item 1): a `major`, or a wider rule in
+    RELEASING.md. The changeset is a `major` with the marker, and names the kernel's dependents. It was a `minor` until
+    2026-12-29, on the reading that a run with a comment left over was wrongly green; the enforcement review showed that
+    it was right about the code, for it is green again when the comment alone is deleted.
 11. **Two rules that share one id** ([ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 7; the coordinator's decision of 2026-12-28 under the owner's
     delegation). Each rule makes its finding; the end of a run drops one whose comment a rule of that id spent, by the
     family's fold (the per-rule finding settled at run level, as `dedupe_config_findings` does): a suppression
@@ -162,11 +160,12 @@ Each is [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-fin
     is judged by `eess-ts check`, `scripts/check-corpus.mjs`'s by `finishPreset`, and no waiver of either is in the tree but a test's.
     One preset of the family runs two rules of one id, eess-crossvalidate's `embeddedDiagramsMatchCode`, and its end folds
     them; stock gave the finding for a comment with no reason once by each, and it is given once now.
-12. **"The project's own files" are those under the project's own folder** (clause 2; the coordinator's decision of
-    2026-12-29, on the review's measurement of two packages that share an id, one importing the other's sources: a right
-    green turned red, and the remedy would have broken the neighbour). For eess-ts the nearest folder, at or above the
-    `tsconfig.json`'s, that holds a `package.json`, else the `tsconfig.json`'s; for eess-py the project's root, outside
-    which it reads nothing. A file outside it is read for waivers where the rule has a finding in it, as before.
+12. **"The project's own files" are those the project itself takes in** (clause 2; the coordinator's decision of
+    2026-12-29, on the review's second round). For eess-ts the files its `tsconfig.json` takes in with `files` and
+    `include`; for eess-py the Python files under the root that `project()` does not leave out; for eess-md the corpus's
+    documents. A file that only an import brought in is read for waivers where the rule has a finding in it, as before.
+    The first round's line, a folder with a `package.json`, was wrong both ways: a package of rules whose tsconfig
+    includes the others was silent over a waiver left over, and packages under one manifest were red for each other's.
 13. **A rule that did not judge says nothing of its waivers** (clause 1; the coordinator's decision of 2026-12-29, on the
     review's finding that a misspelt glob told the author to delete waivers in use). In the rule: none where its findings
     hold a configuration finding, but for those the filters make of a waiver. At a run's end: none for an id of which a
@@ -275,9 +274,9 @@ when the terminal is asked; and that eess-gherkin's builders go the same way on 
 
 ## Breaking, by RELEASING.md's words
 
-A passing build that holds a waiver that waives nothing goes red. RELEASING.md: "A fix that makes a wrongly green run
-red is not a break": the run rested on a comment that claimed a finding the code does not have. A `minor`, with the
-changeset of decision 10.
+A passing build that holds a waiver that waives nothing goes red. RELEASING.md's exception, "A fix that makes a wrongly
+green run red is not a break", does not cover it: the run was right about the code, and what was wrong was the comment. So by that rule as it
+stands it is a break, and a break is a `major` (decision 10). [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) lists each run that was right and turns red.
 
 ## Out of scope
 
@@ -324,6 +323,12 @@ wrong: three runners stop at the unlisted cases before they name a changed pin
 comments apart, each with its line and what to do; `collectViolations` (the kernel's and eess-ts's) folds as a run does;
 what `dispatchRule` writes of a warning rule leaves the comment to the preset's end; the message names a fourth way, an
 `.excluding()` that takes the finding first; [bug 1105](../../bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md)'s scope measured and corrected.
+
+**2026-12-29, after its second round:** decision 12 drawn anew, by what the tsconfig takes in; a project taken in hand (a
+ts-morph project the caller holds) tells what an import brought in from what the caller made; the version a `major`; the
+owner's list holds every run that was right and turns red, each with its way out, the two interpreters measured. And of
+its own finding, in the same words: a comment that names several rules is no longer said to be removed whole, for it may
+be in use for the others.
 
 **2026-12-29, the sabotage rows** (task 7): 26 rows named "stale waivers: …", each run red once against the tests its file
 is routed to. Two survived first and mended their test: the end of a run folds what a rule's own gate cannot, a waiver

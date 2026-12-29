@@ -303,30 +303,49 @@ rule selects that file ([ADR-028](../adr/028-a-waiver-comment-that-waives-nothin
   move it there, or put `eess-exclude-start`/`-end` around a region. (What "the next line" means in a
   format where one physical line holds several logical ones, a markdown table row, say, is the
   dialect's business: see [Markdown](./markdown.md));
-- the rule does not judge this file;
-- the rule has an `.excluding()` that takes the finding first.
+- the rule does not judge this file: a document moved to a frozen folder with its waiver, say, where the
+  rule reads live documents. Take the comment out as you close the document;
+- the rule has an `.excluding()` that takes the finding first: keep one of the two.
 
 Removing the comment clears it, and nothing else does: not `.warn()`, not `.excluding()`, not another
-waiver, not a baseline, not a diff-aware run. `eess-ts baseline` lists each one, with its line.
+waiver, not a baseline, not a diff-aware run. `eess-ts baseline` lists each one, with its line. A comment
+that names several rules loses the one id, and is kept for the others.
 
-- **"The rule's project"** is the files under the project's own folder. For eess-ts that is the nearest
-  folder, at or above the `tsconfig.json`'s, that holds a `package.json`; for eess-py the project's
-  root; for eess-md every document of the corpus, frozen ones too. A dependency's source, or a
-  neighbouring package's that an import brought in, is not searched: a waiver there is that package's
-  rules' to answer for. eess-gherkin and eess-mermaid have none to search: no directive is read in a
-  `.feature` or `.mmd` file.
+**When the comment is in use, and only this run does not know it,** do not delete it:
+
 - **Two rules that share one id.** Where eess sees both (`eess-ts check`, `eess check`, their
   `baseline`, `checkAll()`, `collectViolations()`, a preset), a waiver that one of them uses is in use
   for the other. A rule checked on its own (`.check()`, `.warn()`, `.violations()`) is taken as the only
-  one of its id, and says that the other's waiver waives nothing. Do not delete that comment: check the
-  two together, or give each an id of its own.
+  one of its id, and says that the other's waiver waives nothing. Check the two together, or give each an
+  id of its own.
+- **Two `tsconfig.json`s that both take the file in,** with a rule of one id for each: the same, and the
+  same ways out; or let one of the two take the file in.
+- **One rule under two interpreters,** in a test matrix: a module that Python 3.12 has and a package
+  supplies on 3.13 is a finding under one of them only. Run the rules in one job of the matrix.
+
+**Which files are the rule's project:**
+
+- For eess-ts, the files its `tsconfig.json` takes in with `files` and `include`, wherever they lie; for
+  eess-py, the Python files under the project's root that `project()` does not leave out; for eess-md,
+  every document of the corpus, frozen ones too. eess-gherkin and eess-mermaid have none: no directive is
+  read in a `.feature` or `.mmd` file.
+- A file that only an import brought in is not searched, and neither is a dependency's under
+  `node_modules`: a waiver there is for the project that takes the file in to answer for. So under a
+  `tsconfig.json` whose `files` names an entry alone, no other file is searched: use `include`.
+
+**What is not said:**
+
+- **A violation that a comment left over hides already.** The comment waives something then. Find those
+  by reading the run's own list once, "N findings suppressed by inline … eess-exclude comments", which
+  names each finding a comment waived: a line there that nobody decided to waive is a comment left over
+  that took something new.
 - **A rule that could not judge** (a selector that matches nothing, a condition that threw) says nothing
   of its waivers, and neither does another rule of its id in that run. Mend that finding first; what is
   left over is said then.
-- **What is not said:** a waiver of an id no rule of the run holds, mistyped or removed
-  ([bug 0836](../work/bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)); and one in a file where the rule has no finding, where the rule is a builder of your
-  own that extends `TerminalBuilder`, or a binding of two dialects, for it hands eess its findings and
-  no files ([bug 1105](../work/bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md)).
+- A waiver of an id no rule of the run holds, mistyped or removed ([bug 0836](../work/bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)).
+- One in a file where the rule has no finding, where the rule is a builder of your own that extends
+  `TerminalBuilder`, or a binding of two dialects, for it hands eess its findings and no files
+  ([bug 1105](../work/bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md)).
 
 **A rule with no id says that no waiver can apply to it.** A comment matches by rule id, so a chain
 without `.rule({ id })` has nothing to match. eess prints the file and the directive lines it found

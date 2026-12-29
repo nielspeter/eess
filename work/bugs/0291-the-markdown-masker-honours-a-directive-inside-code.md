@@ -23,6 +23,13 @@ That masker finds fences with a line loop, which gets code wrong in two ways:
 
 A directive on a line that CommonMark calls code, but the loop calls prose, is honoured. So is a directive inside `<pre>`.
 
+**Since [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) it is a wrong red as well** (2026-12-29, from the enforcement review of its pull request). An example that is
+read as a waiver and waives nothing is an error of the rule whose id it shows, in any document of the corpus. Measured on
+that change's build, with the id of a rule of the run: read as a waiver in a fence inside a blockquote or an alert, in an
+indented block inside a blockquote, in a front matter value, and as `// eess-exclude …` in a sentence; text in a fence, in a fence in
+a list, in an indented block, and in backticks anywhere, a quote and front matter included. The finding and
+`docs/markdown.md` say the way out: backticks, or an id no rule holds. The masker is not mended there.
+
 ## Reproduce
 
 Each document puts a pointer to a missing file on its last line, beside a document with one live pointer. The rule is `pointers(c).that().areLive().should().resolve().rule({ id: 'corpus/pointers-resolve' }).violations()`, on `main` at `2a2a503`.
