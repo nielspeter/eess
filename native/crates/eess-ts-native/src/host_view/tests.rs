@@ -1225,8 +1225,13 @@ fn a_selection_in_a_file_the_walk_does_not_rebuild_is_handed_by_span() {
     let declined = handed(&candidate, &source, &mut Sent::default()).unwrap_err();
     assert_eq!(
         declined,
-        "the native view of /p/n.ts is not built: a directive in a module block"
+        not_viewed("/p/n.ts", "a directive in a module block")
     );
+    assert!(declined.starts_with(
+        "the native view of /p/n.ts is not built: a directive in a module block\nFix: "
+    ));
+    // A body search, which asks for the file's walk itself, is refused by the same words.
+    assert_eq!(unwalked("/p/n.ts", unbuilt), declined);
 }
 
 /// A hand-written function called back with an element of a file whose view is not built (a

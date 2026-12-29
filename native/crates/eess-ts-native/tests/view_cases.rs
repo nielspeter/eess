@@ -1,10 +1,11 @@
 //! The native view a hand-written eess-ts function reads (decision record 4340,
 //! `eess_ts_native::host_view`) against ts-morph's own answers, as recorded in
-//! `native/conformance/cases/ts-view/views.json` (`node proto/conformance/record/ts-view.mjs`): each
-//! node's kind, `getPos()`, `getStart()` and `getEnd()` in UTF-16 code units, the node whose
-//! `getChildren()` holds it, every accessor the view answers from a role (the children that fill
-//! the role, through syntax lists, comments left out, as the host's `native-view.ts` reads them),
-//! and each literal's text. A kind the view reads no roles of is refused by the host by name: not
+//! `native/conformance/cases/ts-view/views.json` (by the lab's recorder, which stayed there) and
+//! `names-ending-in-a-dot.json` (`node native/conformance/record/ts-view.mjs`, which answers every
+//! file of the first as it was recorded): each node's kind, `getPos()`, `getStart()` and `getEnd()`
+//! in UTF-16 code units, the node whose `getChildren()` holds it, every accessor the view answers
+//! from a role (the children that fill the role, through syntax lists, comments left out, as the
+//! host's `native-view.ts` reads them), and each literal's text. A kind the view reads no roles of is refused by the host by name: not
 //! compared, counted. `EESS_VIEW_CASES=<file>` replays another recording made by the same recorder
 //! (`--out`), kept outside this repository.
 
@@ -99,12 +100,15 @@ struct Counts {
     literals_without_text: usize,
 }
 
-fn cases_path() -> PathBuf {
+/// The recordings read: the lab's, and the JSDoc names that end in a dot (bug 1132).
+fn cases_paths() -> Vec<PathBuf> {
+    let cases = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/cases/ts-view");
     match std::env::var_os("EESS_VIEW_CASES") {
-        Some(p) => PathBuf::from(p),
-        None => {
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/cases/ts-view/views.json")
-        }
+        Some(p) => vec![PathBuf::from(p)],
+        None => vec![
+            cases.join("views.json"),
+            cases.join("names-ending-in-a-dot.json"),
+        ],
     }
 }
 
@@ -118,9 +122,20 @@ fn the_view_answers_as_ts_morph_answers() {
             .map(|x| x.as_i64().unwrap())
             .collect()
     };
-    let text = std::fs::read_to_string(cases_path()).expect("the recorded views");
-    let recorded: Value = serde_json::from_str(&text).expect("JSON");
-    let methods: Vec<&str> = recorded["methods"]
+    let recorded: Vec<Value> = cases_paths()
+        .iter()
+        .map(|path| {
+            let text = std::fs::read_to_string(path).expect("the recorded views");
+            serde_json::from_str(&text).expect("JSON")
+        })
+        .collect();
+    assert!(
+        recorded
+            .iter()
+            .all(|r| r["methods"] == recorded[0]["methods"]),
+        "each recording asks the same accessors, by the same index"
+    );
+    let methods: Vec<&str> = recorded[0]["methods"]
         .as_array()
         .unwrap()
         .iter()
@@ -136,11 +151,14 @@ fn the_view_answers_as_ts_morph_answers() {
     let mut walks_used: std::collections::BTreeSet<&str> = Default::default();
     let mut roles_used: std::collections::BTreeSet<(&str, &str)> = Default::default();
     let mut untexted: std::collections::BTreeMap<String, usize> = Default::default();
-    for file in recorded["files"].as_array().unwrap() {
+    for file in recorded.iter().flat_map(|r| r["files"].as_array().unwrap()) {
         c.files += 1;
         let name = file["name"].as_str().unwrap();
         let source = file["text"].as_str().unwrap();
-        let path = if name.ends_with('x') { "f.tsx" } else { "f.ts" };
+        let path = [("f.d.ts", ".d.ts"), ("f.tsx", "x")]
+            .iter()
+            .find(|(_, ending)| name.ends_with(ending))
+            .map_or("f.ts", |(path, _)| path);
         let view = match file_view(path, source) {
             Ok(v) => v,
             Err(reason) => {
