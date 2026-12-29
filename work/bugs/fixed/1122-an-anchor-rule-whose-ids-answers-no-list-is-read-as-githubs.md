@@ -5,7 +5,7 @@
 - **State:** Fixed — 2026-12-28, on `fix-eess-md-anchor-ids-answer`: an anchor rule's `ids` that answers anything but
   a list of texts, and a field's `split` that answers no list, refuse the rule by name (`value-not-data`), in the
   engine, so in both hosts, wherever a link or a field condition reads them. `mentions({ resolve })` does not
-  read what `ids` answers and is [bug 1136](../1136-mentions-reads-a-link-under-githubs-ids-whatever-the-callers-anchor-rule-answers.md).
+  read what `ids` answers and is [bug 1136](./1136-mentions-reads-a-link-under-githubs-ids-whatever-the-callers-anchor-rule-answers.md).
   Before that: Draft. `ids` and `split` were each measured through the released packages
   (`@nielspeter/eess-md` 1.0.6 from npm, Node 24; `eess-md` 1.0.6 from PyPI, Python 3.12) and through stock eess
   8595143, all run, on an invented corpus.
@@ -141,13 +141,13 @@ The places where eess-md reads a caller's answer that
 [bug 1112](./1112-a-row-function-that-answers-no-list-passes-every-row.md)'s ledger asked to be read, each where a link,
 row or field condition reads it: `row`, `ids` and `split` refuse; `aliases` that answers no list, and
 `keepsHtmlAnchor`, read another kind as none and false, which is a finding and no pass, measured; a field's `value`, a
-`normalize` and a key take what they are given as a value. That does not close the class. Two false passes are open,
-found by the review of this fix:
+`normalize` and a key take what they are given as a value. That did not close the class. The review of this fix found
+two false passes beside it, fixed after it:
 
 - `mentions(c, { pattern, resolve: { anchorRule } })` reads no answer of `ids` at all, an honest one neither:
-  [bug 1136](../1136-mentions-reads-a-link-under-githubs-ids-whatever-the-callers-anchor-rule-answers.md).
+  [bug 1136](./1136-mentions-reads-a-link-under-githubs-ids-whatever-the-callers-anchor-rule-answers.md).
 - `aliases` that answers a list writes out a member that is no text, so `[1]` makes a link to `#1` resolve, where stock
-  threw: [bug 1137](../1137-an-anchor-rules-aliases-that-answers-a-list-of-no-texts-is-written-out-and-a-link-passes.md).
+  threw: [bug 1137](./1137-an-anchor-rules-aliases-that-answers-a-list-of-no-texts-is-written-out-and-a-link-passes.md).
 
 That stock kept an
 anchor where `keepsHtmlAnchor` answers a truthy value, and 1.0.6 does not, is a false red, recorded and not built here:
@@ -166,7 +166,7 @@ anchor where `keepsHtmlAnchor` answers a truthy value, and 1.0.6 does not, is a 
       `split`; of the seam's 2, both.
 - [x] `aliases` measured against stock: no pass where it answers no list, left as it is; a list of no texts is a pass,
       recorded:
-      [bug 1137](../1137-an-anchor-rules-aliases-that-answers-a-list-of-no-texts-is-written-out-and-a-link-passes.md).
+      [bug 1137](./1137-an-anchor-rules-aliases-that-answers-a-list-of-no-texts-is-written-out-and-a-link-passes.md).
       `split` measured: the same false pass, mended here.
 - [x] The recorded cases of eess-md and the seam do not move, in the engine's replays with stock and in both hosts'; no
       recorded case is declined by the new refusals.

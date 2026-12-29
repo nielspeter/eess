@@ -107,6 +107,8 @@ fn a_green_says_what_was_read_and_in_which_environment() {
             ),
             // `app` is the project's, `os` Python's own, and `held` installed.
             "imports resolved as Python 3.12 does, with the packages in `site/site-packages`: nothing holds 2 of the 5 modules the files import (`gone`, `absent`): run the rules where their packages are installed".to_owned(),
+            // Where the project's own are looked up, and why there (bug 1080).
+            "the project's modules are imported from 1 folder (its roots): `.` (the test's)".to_owned(),
             "`calls should not call 'os.environ.get', 'print'` looked at the only call, in 1 of the 2 Python files read".to_owned(),
             "not checked, so that a misspelling would pass: whether `os.environ` has a `get`".to_owned(),
         ]
@@ -116,7 +118,7 @@ fn a_green_says_what_was_read_and_in_which_environment() {
         notes(&none)[0],
         format!("read 2 Python files under `{}`", dir.join("app").display())
     );
-    assert_eq!(notes(&none).len(), 3, "{:?}", notes(&none));
+    assert_eq!(notes(&none).len(), 4, "{:?}", notes(&none));
 }
 
 /// A relative import names no package: `near` is asked of no environment.
@@ -229,7 +231,10 @@ fn every_module_is_said_to_be_found_only_where_each_is() {
     let none = of("none", "from . import b\n");
     assert_eq!(
         none[1..],
-        ["`modules should be free of cycles` looked at the only Python file read"]
+        [
+            "the project's modules are imported from 1 folder (its roots): `.` (the test's)",
+            "`modules should be free of cycles` looked at the only Python file read"
+        ]
     );
 }
 
@@ -427,7 +432,7 @@ fn a_name_no_source_tells_of_is_disclosed_and_no_finding() {
     );
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(
-        notes(&answer)[2],
+        notes(&answer)[3],
         "not checked, so that a misspelling would pass: whether `fast` has a `dumps`, which its source alone does not say"
     );
     // The rule examined no read, which is the kernel's to say; the name is no finding of its own.
@@ -455,7 +460,7 @@ fn what_is_asked_past_a_builtins_name_is_disclosed() {
     );
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(
-        notes(&answer)[2],
+        notes(&answer)[3],
         "not checked, so that a misspelling would pass: whether `print` has a `nothing`; whether `print` has a `deep`"
     );
 }
@@ -493,7 +498,7 @@ fn a_rule_says_of_how_many_variables_it_asks_no_hint() {
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(answer.said["findings"], json!([]), "{}", answer.said);
     assert_eq!(
-        notes(&answer)[2..],
+        notes(&answer)[3..],
         [
             "`app/hints` looked at all 4 variables, in the Python file read",
             "`app/hints` asks no hint of 3 of the 4 variables it examined: members of an enumeration, types a call declares, `_`, and names like `__all__`",
@@ -577,8 +582,8 @@ fn a_source_that_loaded_nothing_says_what_the_walk_left_out() {
     );
     // A rule that fails says what it rests on after its report.
     let last = said["writes"].as_array().unwrap().last().unwrap();
-    // No file, so no import, and nothing a rule looked at.
-    let read = format!("  {}\n", answer.notes[0].text);
+    // No file, so no import, and nothing a rule looked at: what was read, and where modules would be looked up.
+    let read = format!("  {}\n  {}\n", answer.notes[0].text, answer.notes[1].text);
     assert!(last[1].as_str().unwrap().ends_with(&read), "{said}");
     assert!(read.starts_with("  read 0 Python files under "), "{read}");
 }
@@ -1177,7 +1182,7 @@ fn a_declaration_that_a_module_is_missing_expires_where_it_is_there() {
     for (at, (rule, gone, from)) in of.into_iter().enumerate() {
         let (_, _, notes) = told(&format!("missing-{at}"), &files, rule);
         assert_eq!(
-            notes[3],
+            notes[4],
             format!(
                 "not checked, so that a misspelling would pass: `{gone}`, which the rule declares missing from `{from}`"
             )
@@ -1189,7 +1194,7 @@ fn a_declaration_that_a_module_is_missing_expires_where_it_is_there() {
     for (at, gone) in ["gone", "google.gone"].into_iter().enumerate() {
         let (_, _, notes) = told(&format!("missing-none-{at}"), &files, imports(gone));
         let of_all = format!("pass: `{gone}`, which the rule declares missing");
-        assert!(notes[3].ends_with(&of_all), "{notes:?}");
+        assert!(notes[4].ends_with(&of_all), "{notes:?}");
     }
 }
 
@@ -1546,5 +1551,248 @@ fn a_file_that_does_not_parse_is_not_among_those_a_filter_was_asked_of() {
             "the only function in the 1 Python file read is not one that passes `areAsync()`"
         ),
         "{said}"
+    );
+}
+
+/// The project a second Python adopter met (bugs 1080 and 1081): a script folder that a bare pytest would collect from, so
+/// that it is a root, beside a package of the name of one of its scripts. `name`: the test's own, for tests run side by side.
+fn a_folder_pytest_collects_from(name: &str) -> (PathBuf, Value) {
+    let dir = project(
+        name,
+        &[
+            ("catalog/__init__.py", ""),
+            (
+                "catalog/titles.py",
+                "def of(book):\n    return book.title()\n",
+            ),
+            ("jobs/catalog.py", "print('rebuilt')\n"),
+            ("jobs/load_test.py", "print('fast')\n"),
+            ("tests/test_titles.py", "from catalog import titles\n"),
+        ],
+    );
+    let target = json!([{ "chain": [{ "name": "modulesNamed", "args": ["os"] }] }]);
+    let steps = that(json!([["resideIn", ["tests/**"]]]), "notImport", target);
+    let mut request = the_request(&dir, "modules", json!({ "root": "." }), steps);
+    request["roots"] =
+        json!([{ "path": ".", "reason": "the project folder: nothing installs it" }]);
+    request["runs"] = json!([{ "folder": ".", "reason": "the project's tests", "roots": [
+        { "path": "jobs", "reason": "pytest's prepend rule: the first folder up from `jobs/load_test.py`; pytest collects it" },
+        { "path": "tests", "reason": "pytest's prepend rule: the first folder up from `tests/test_titles.py`" },
+    ] }]);
+    (dir, request)
+}
+
+/// A run says the folders the project's modules are imported from, each with why it is one, in the host's words: a folder that
+/// nobody named may be one, and a green rests on them as a red does (ADR-026 clause 2; bug 1080).
+#[test]
+fn a_run_says_its_roots_and_why_each_is_one() {
+    let (dir, mut request) = a_folder_pytest_collects_from("roots-said");
+    let said = |request: &Value| {
+        let answer =
+            rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap();
+        assert_eq!(answer.said["judged"], true, "{}", answer.said);
+        let notes = notes(&answer);
+        let of: Vec<&String> = (notes.iter())
+            .filter(|note| note.starts_with("the project's modules are imported from"))
+            .collect();
+        assert_eq!(of.len(), 1, "{notes:?}");
+        of[0].clone()
+    };
+    let one_run = said(&request);
+    // Two runs: what both have is said once, and what each adds apart.
+    request["runs"] = json!([
+        { "folder": "tests", "reason": "`tests`'s own", "roots": [{ "path": "tests", "reason": "its tests" }] },
+        { "folder": "jobs", "reason": "`jobs`'s own", "roots": [{ "path": "jobs", "reason": "its tests" }] },
+        { "folder": ".", "reason": "the rest", "roots": [] },
+    ]);
+    let three_runs = said(&request);
+    // No root at all is said too: a project whose installation puts no folder on the path.
+    request["roots"] = json!([]);
+    request.as_object_mut().unwrap().remove("runs");
+    let none = said(&request);
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(
+        one_run,
+        "the project's modules are imported from 3 folders (its roots): `.` (the project folder), `jobs` (pytest's prepend rule), `tests` (pytest's prepend rule)"
+    );
+    assert_eq!(
+        three_runs,
+        "the project's modules are imported from 1 folder (its roots): `.` (the project folder); each run of pytest adds its own for the files it collects, 2 folders: `tests` (its tests), `jobs` (its tests)"
+    );
+    assert_eq!(
+        none,
+        "the project's modules are imported from no folder of its own: no root is given"
+    );
+}
+
+/// An import that is one file or another by which root comes first names the two roots, each with why it is one, whole; a `; ` in
+/// the host's words parts nothing of the cause. What to do is what is right however the code is run, and what would undo a root
+/// is never said: to take away the folder of a script that is run would pass over what Python imports there (bugs 1081 and 1127).
+#[test]
+fn an_import_that_turns_on_the_roots_names_them_and_says_to_undo_none() {
+    let (dir, request) = a_folder_pytest_collects_from("roots-named");
+    let answer = rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    let found = answer.said["findings"].as_array().unwrap();
+    assert_eq!(found.len(), 1, "{}", answer.said);
+    assert_eq!(
+        found[0]["message"],
+        "what `from catalog import titles` imports is not known: it is `catalog/titles.py` or `jobs/catalog.py` (which binds no `titles`), by which root comes first: `.` (the project folder: nothing installs it) or `jobs` (pytest's prepend rule: the first folder up from `jobs/load_test.py`, pytest collects it)"
+    );
+    // The page has a space after it, so that no full stop is taken for the end of the link.
+    let to_do = found[0]["suggestion"].as_str().unwrap();
+    assert!(
+        to_do.starts_with("Give the modules names of their own. https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in says what undoes a root, and when not to. "),
+        "{to_do}"
+    );
+}
+
+/// Too many roots to try every order of, and a file that no order of them loads, say what is right however the code is run, and
+/// not to set the project to one of the folders: that judges another project, whose run was a green with the violation still there
+/// (bug 1138).
+#[test]
+fn no_finding_about_the_roots_says_to_set_the_project_to_one_folder() {
+    let to_do = |name: &str, files: &[(&str, &str)], roots: &[&str], glob: &str| {
+        let dir = project(name, files);
+        let target = json!([{ "chain": [{ "name": "modulesNamed", "args": ["os"] }] }]);
+        let steps = that(json!([["resideIn", [glob]]]), "notImport", target);
+        let mut request = the_request(&dir, "modules", json!({ "root": "." }), steps);
+        let named = |root: &&str| json!({ "path": root, "reason": "named" });
+        request["roots"] = json!(roots.iter().map(named).collect::<Vec<_>>());
+        let answer =
+            rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+        let found = answer.said["findings"].as_array().unwrap();
+        assert_eq!(found.len(), 1, "{}", answer.said);
+        ["message", "suggestion"].map(|key| found[0][key].as_str().unwrap().to_owned())
+    };
+    let many = to_do(
+        "too-many-roots",
+        &[
+            ("r0/m0.py", "def f(): ...\n"),
+            ("r1/m0.py", "from m1 import *\n"),
+            ("r2/m1.py", "def f(): ...\n"),
+            ("r3/m1.py", "from m2 import *\n"),
+            ("r4/m2.py", "def f(): ...\n"),
+            ("r5/m2.py", "import os as f\n"),
+            ("r0/u.py", "from m0 import f\n"),
+        ],
+        &["r0", "r1", "r2", "r3", "r4", "r5"],
+        "r0/u.py",
+    );
+    assert!(
+        many[0].contains("too many roots hold modules of one name"),
+        "{many:?}"
+    );
+    assert!(
+        many[1].starts_with("Give the modules names of their own. "),
+        "{many:?}"
+    );
+    let none = to_do(
+        "no-order-loads",
+        &[
+            ("a/shade/x.py", "from . import y\n"),
+            ("a/shade/y.py", ""),
+            ("b/shade/__init__.py", ""),
+        ],
+        &["a", "b"],
+        "a/shade/x.py",
+    );
+    assert!(
+        none[0].contains("no order of the roots loads this file"),
+        "{none:?}"
+    );
+    assert!(
+        none[1].starts_with("Give its package a name of its own. "),
+        "{none:?}"
+    );
+}
+
+/// The root that is named is the one the import finds the file under, by the module's name there: a root further down that
+/// holds the file too gives it another name, and is not what the import turns on.
+#[test]
+fn the_root_named_is_the_one_the_file_has_the_imports_name_under() {
+    let dir = project(
+        "root-by-name",
+        &[
+            ("app.py", "from pack.inner.k import one\n"),
+            ("pack/__init__.py", ""),
+            ("pack/inner/__init__.py", ""),
+            ("pack/inner/k.py", "one = 1\n"),
+            ("other/pack/__init__.py", ""),
+            ("other/pack/inner/__init__.py", ""),
+            ("other/pack/inner/k.py", ""),
+        ],
+    );
+    let target = json!([{ "chain": [{ "name": "modulesNamed", "args": ["os"] }] }]);
+    let steps = that(json!([["resideIn", ["app.py"]]]), "notImport", target);
+    let mut request = the_request(&dir, "modules", json!({ "root": "." }), steps);
+    request["roots"] = json!([
+        { "path": ".", "reason": "the project's" },
+        { "path": "pack/inner", "reason": "a folder of tests" },
+        { "path": "other", "reason": "another" },
+    ]);
+    let answer = rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    let found = answer.said["findings"].as_array().unwrap();
+    assert_eq!(found.len(), 1, "{}", answer.said);
+    assert_eq!(
+        found[0]["message"],
+        "what `from pack.inner.k import one` imports is not known: it is `other/pack/inner/k.py` (which binds no `one`) or `pack/inner/k.py`, by which root comes first: `.` (the project's) or `other` (another)"
+    );
+}
+
+/// A note is read beside every run, so the roots are bounded as its neighbours are: eight of what every run has and three of
+/// what the runs add, the rest counted, each with its reason up to the first `: ` that no quoted name holds. A workspace of
+/// twenty members is one line a reader can take in (the review of #504).
+#[test]
+fn the_note_of_the_roots_is_bounded_and_says_each_reason_in_short() {
+    let members: Vec<String> = (10..30).map(|n| format!("m{n}")).collect();
+    let files: Vec<(String, &str)> = members
+        .iter()
+        .flat_map(|m| {
+            [
+                (format!("{m}/src/a{m}.py"), ""),
+                (format!("{m}/tests/test_{m}.py"), ""),
+            ]
+        })
+        .collect();
+    let files: Vec<(&str, &str)> = files
+        .iter()
+        .map(|(file, text)| (file.as_str(), *text))
+        .collect();
+    let dir = project("roots-bounded", &files);
+    let mut request = the_request(
+        &dir,
+        "modules",
+        json!({ "root": "." }),
+        should("beFreeOfCycles", json!([])),
+    );
+    let installed = |m: &String| json!({ "path": format!("{m}/src"), "reason": format!("`{m}/pyproject.toml`'s build backend, named `a: b`: it installs `src`") });
+    request["roots"] = json!(members.iter().map(installed).collect::<Vec<_>>());
+    request["runs"] = json!(members.iter().map(|m| json!({ "folder": m, "reason": "its own", "roots": [
+        { "path": format!("{m}/tests"), "reason": format!("pytest's prepend rule, for `{m}/tests/test_{m}.py`: the first folder up from it") },
+    ] })).collect::<Vec<_>>());
+    let answer = rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(answer.said["judged"], true, "{}", answer.said);
+    let notes = notes(&answer);
+    let said = notes
+        .iter()
+        .find(|note| note.starts_with("the project's modules"))
+        .unwrap();
+    let shared: Vec<String> = (10..18)
+        .map(|n| format!("`m{n}/src` (`m{n}/pyproject.toml`'s build backend, named `a: b`)"))
+        .collect();
+    let added: Vec<String> = (10..13)
+        .map(|n| format!("`m{n}/tests` (pytest's prepend rule, for `m{n}/tests/test_m{n}.py`)"))
+        .collect();
+    assert_eq!(
+        *said,
+        format!(
+            "the project's modules are imported from 20 folders (its roots): {}, and 12 more; each run of pytest adds its own for the files it collects, 20 folders: {}, and 17 more",
+            shared.join(", "),
+            added.join(", ")
+        )
     );
 }

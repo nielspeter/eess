@@ -436,7 +436,8 @@ fn viewed(
 
 /// Each mention's view, as a host's function reads it, and its text: made once per judgement
 /// (`host::kept`), as the mentions of a corpus and a pattern are the same in every reading of the
-/// rule. `what` names which of the rule's mentions these are (read or unread).
+/// rule, and their targets are once the caller's anchor rule has answered. `what` names which of
+/// the rule's mentions these are (read or unread).
 pub fn add_views(
     rule: &MentionRule,
     c: &MdCorpus,
@@ -513,15 +514,22 @@ fn collect_mentions(
 
 /// A rule that calls a host's function on mentions: each mention's view, the keys the rule binds
 /// itself, and the view texts its hand-written predicates are asked about.
+///
+/// `false`: a caller's anchor rule has not answered yet, or its answer ends the rule, so the
+/// targets are made of GitHub's stand-in ids. None is handed to a function of the author's, whose
+/// rule made no such target, and the reading stops here, as a selection that waits does (bug 1136).
 pub(crate) fn bind_views(
     rule: &MentionRule,
     c: &MdCorpus,
     elements: &mut [Mn],
     unread: &mut [Mn],
     host: Option<&crate::host::Host>,
-) -> Result<(), RunError> {
+) -> Result<bool, RunError> {
     add_views(rule, c, elements, "read")?;
     add_views(rule, c, unread, "unread")?;
+    if crate::host::pending() || crate::host::ends() || crate::resolve::rules_refused() {
+        return Ok(false);
+    }
     let both: Vec<Mn> = elements.iter().chain(unread.iter()).cloned().collect();
     bind_self_keys(rule, c, &both, host)?;
     crate::host::bind_view_texts(
@@ -534,7 +542,8 @@ pub(crate) fn bind_views(
             _ => None,
         },
         |m| m.view_text().to_string(),
-    )
+    )?;
+    Ok(true)
 }
 
 /// `{rel}:{line}`: a mention's element.
@@ -884,8 +893,8 @@ pub fn violations_with(
     }
     let pattern = Pattern::new(&rule.source, &rule.flags).map_err(RunError::Config)?;
     let (mut elements, mut unread) = collect_mentions(rule, c, &pattern)?;
-    if reads_views(rule) {
-        bind_views(rule, c, &mut elements, &mut unread, host)?;
+    if reads_views(rule) && !bind_views(rule, c, &mut elements, &mut unread, host)? {
+        return Ok(Receipt::default());
     }
     let failed: std::cell::RefCell<Option<RunError>> = std::cell::RefCell::new(None);
     let locate = |e: &Mn| (e.d, e.line);

@@ -177,6 +177,29 @@ pub struct HostRule {
     pub words: eess_kernel::words::Words,
 }
 
+impl HostRule {
+    /// What the caller's `aliases` answered for `id`: the other fragments it answers to. None where
+    /// the rule has no `aliases`, where it answered `null` or nothing, as eess-md reads it (`?? []`),
+    /// and while it has not answered yet (the rule is read again).
+    fn aliases_of(&self, id: &str) -> Vec<String> {
+        let asked = serde_json::Value::String(id.to_string());
+        let answer = match self.aliases.as_ref().and_then(|a| a.want(&asked)) {
+            None | Some(serde_json::Value::Null) => return Vec::new(),
+            Some(answer) => answer,
+        };
+        // An answer of another kind is never a text its author did not write (bug 1137): `[1]`
+        // written out made a link to `#1` resolve.
+        crate::host::list_of_texts(&answer, self.words.language()).unwrap_or_else(|answered| {
+            crate::host::decline(format!(
+                "value-not-data: `aliases` of the {name} anchor rule (`{step}`) answered {answered} for the id {asked}. It answers a list of texts, the other fragments the id answers to, and an empty list for none. An answer of another kind is not read as no alias, nor a member of it as the text it is written out as, since the links would be judged by aliases their author did not write: correct the function.",
+                name = self.name,
+                step = self.words.step("anchorRule"),
+            ));
+            Vec::new()
+        })
+    }
+}
+
 /// One judgement's caller's anchor rules, and the configuration error one broke its contract with
 /// (`anchors`' refusal), for the judgement to throw once the run is over.
 #[derive(Default)]
@@ -209,6 +232,12 @@ pub fn close_rules() -> Option<String> {
     HOST_RULES.with(|r| r.borrow_mut().pop().and_then(|f| f.refusal))
 }
 
+/// Whether a caller's anchor rule broke its contract in this judgement, which then ends in that
+/// refusal ([`close_rules`]).
+pub(crate) fn rules_refused() -> bool {
+    HOST_RULES.with(|r| r.borrow().last().is_some_and(|f| f.refusal.is_some()))
+}
+
 /// Registers a caller's anchor rule for this judgement; `None` outside a judgement, where no host
 /// can answer it.
 pub fn host_rule(rule: HostRule) -> Option<Rule> {
@@ -230,20 +259,6 @@ fn refuse_with(message: String) {
             f.refusal.get_or_insert(message);
         }
     });
-}
-
-fn text_list(v: Option<serde_json::Value>) -> Option<Vec<String>> {
-    match v? {
-        serde_json::Value::Array(a) => Some(
-            a.iter()
-                .map(|x| match x {
-                    serde_json::Value::String(s) => s.clone(),
-                    other => other.to_string(),
-                })
-                .collect(),
-        ),
-        _ => None,
-    }
 }
 
 thread_local! {
@@ -417,8 +432,9 @@ impl Rule {
                         github_ids(headings)
                     }
                     // An answer of another kind is never GitHub's ids for good (bug 1122): the
-                    // reading ends declined. That holds where each reading makes the anchors anew,
-                    // as the link conditions do; a mention's kept view does not (bug 1136).
+                    // reading ends declined. A reading that reads it again notes that again, as each
+                    // makes the anchors anew: a mention's view, kept between them, is not kept where
+                    // this was noted (`host::kept`, bug 1136).
                     Err(answered) => {
                         crate::host::decline(format!(
                             "value-not-data: `ids` of the {name} anchor rule (`{step}`) answered {answered} for the {n} headings of {rel}. It answers a list of texts, one id for each heading, in order. An answer of another kind is not read as GitHub's ids, since the links would be judged by a rule their author did not write: correct the function.",
@@ -436,10 +452,7 @@ impl Rule {
         match self {
             Rule::GitHub => vec![format!("user-content-{id}")],
             Rule::VitePress => Vec::new(),
-            Rule::Host(i) => host_rule_at(i)
-                .and_then(|r| r.aliases.clone())
-                .and_then(|a| text_list(a.want(&serde_json::Value::String(id.to_string()))))
-                .unwrap_or_default(),
+            Rule::Host(i) => host_rule_at(i).map_or_else(Vec::new, |r| r.aliases_of(id)),
         }
     }
     fn keeps(self, element: &str, attribute: &str) -> bool {

@@ -67,7 +67,9 @@ class RootsNotRead(ArchConfigError, ValueError):
 @dataclass(frozen=True)
 class Root:
     """A folder on the path, relative to the project folder as `/`-separated parts (`.` for the folder
-    itself), and why it is there."""
+    itself), and why it is there: what a run's note says of it is the reason up to its first `: `, and a
+    finding says it whole. A folder that is a root for two reasons says both. What would make it no root is
+    never said: whether that is right depends on how the code is run, which nothing here knows (bug 1127)."""
 
     path: str
     reason: str
@@ -152,7 +154,7 @@ def roots(
     for given in script_dirs:
         if not _is_dir(folder / given):
             raise RootsNotRead(f"`script_dirs` names {given!r}, which is no folder of {folder}")
-        shared.append(Root(_rel(folder, folder / given), "given: a folder scripts are run from (`script_dirs`)"))
+        shared.append(Root(_rel(folder, folder / given), "named in `script_dirs`: a folder scripts are run from"))
     if _workspace(folder) is None and not _builds(folder):
         shared.insert(0, Root(".", "the project folder: nothing installs the project, so it runs from here (`python -m`)"))
     others = [m for m in members if m != "."]
@@ -858,8 +860,12 @@ def _run(project: Path, folder: str, members: Sequence[str], why: str, keep: boo
     ]
     mode = _mode(config)
     if mode in ("prepend", "append"):
+        # Each folder the rule puts on the path, by the first of the files that put it there.
+        by: dict[Path, Path] = {}
         for file in collected:
-            roots.append(_root(project, _basedir(file), f"pytest's {mode} rule, run from `{folder}`: the first folder up from `{_rel(project, file)}` without `__init__.py`"))
+            by.setdefault(_basedir(file), file)
+        for base, file in by.items():
+            roots.append(_root(project, base, f"pytest's {mode} rule, run from `{folder}`, for `{_rel(project, file)}`: the first folder up from it without `__init__.py`"))
     if not collected and not keep:
         return None
     return Run(folder, why, mode, tuple(_unique(roots)))
@@ -878,13 +884,15 @@ def _root(project: Path, path: Path, reason: str) -> Root:
 
 
 def _unique(roots: Iterable[Root]) -> list[Root]:
-    seen: set[str] = set()
-    out: list[Root] = []
+    """Each folder once, in the order met. One that is a root for two reasons says both."""
+    out: dict[str, Root] = {}
     for root in roots:
-        if root.path not in seen:
-            seen.add(root.path)
-            out.append(root)
-    return out
+        first = out.get(root.path)
+        if first is None:
+            out[root.path] = root
+        elif root.reason not in first.reason:
+            out[root.path] = Root(root.path, f"{first.reason}, and {root.reason}")
+    return list(out.values())
 
 
 def _unique_str(values: Iterable[str]) -> list[str]:
