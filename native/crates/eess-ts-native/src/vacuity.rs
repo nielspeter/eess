@@ -29,7 +29,7 @@ impl Kind {
     /// A glob at a site of this kind, as the engine reads it there.
     fn compile(self, glob: &str) -> Result<PathGlob, String> {
         match self {
-            Kind::FilePath => PathGlob::new(glob),
+            Kind::FilePath => PathGlob::file(glob),
             Kind::ParentDir => PathGlob::folder(glob),
             Kind::Other => PathGlob::import(glob),
         }
@@ -536,7 +536,7 @@ impl Disk {
         if !self.determined {
             return false;
         }
-        let (Ok(of_file), Ok(of_folder)) = (PathGlob::new(glob), PathGlob::folder(glob)) else {
+        let (Ok(of_file), Ok(of_folder)) = (PathGlob::file(glob), PathGlob::folder(glob)) else {
             return false;
         };
         let hits = |matcher: &PathGlob, list: &[String]| {
@@ -555,9 +555,9 @@ impl Disk {
         let of_folder = if kind == Kind::ParentDir {
             PathGlob::folder(glob)
         } else {
-            PathGlob::new(glob)
+            PathGlob::file(glob)
         };
-        let (Ok(of_file), Ok(of_folder)) = (PathGlob::new(glob), of_folder) else {
+        let (Ok(of_file), Ok(of_folder)) = (PathGlob::file(glob), of_folder) else {
             return OnDisk::NotDetermined;
         };
         let files = self.every_file.iter().map(|file| (&of_file, file));
@@ -967,7 +967,7 @@ impl Ground {
         // The paths of the other kind are read by the names the dead-site check reads (finding
         // 6140): a `!` negates over all of them, so `!src/**` over a project whose files are all
         // under `src/` names no file, where stock, reading the absolute names only, said it did.
-        let Ok(matcher) = PathGlob::new(&site.glob) else {
+        let Ok(matcher) = PathGlob::file(&site.glob) else {
             return (Fault::NoMatch, Some(OnDisk::NotDetermined));
         };
         let any = |list: &[String]| list.iter().any(|path| self.holds(&matcher, path));

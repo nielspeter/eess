@@ -106,14 +106,25 @@ describe('a folder glob whose last level ends in a star (bug 1126)', () => {
 })
 
 /**
- * Every place of the public API that takes a path glob, from its description
- * (`native/api/eess-ts.json`), and what the glob is asked of. A new one fails this test until it is
- * placed here: one that is asked of a folder goes through `PathGlob::folder` of the kernel
- * (`native/crates/eess-kernel-native/src/path_universe.rs`), as every other does, and is shown
- * above to select the files directly in the folder it names.
+ * The places of eess-ts's and eess-crossvalidate's public API that take a path glob, by what the
+ * glob is asked of. The list is held against their descriptions (`native/api/*.json`): a parameter
+ * or an option that is a text or a list of texts, and whose name holds one of the words of `NAMED`,
+ * fails this test until it is placed here. One whose name holds none of them is not seen.
+ *
+ * One that is asked of a folder goes through `PathGlob::folder` of the kernel
+ * (`native/crates/eess-kernel-native/src/path_universe.rs`), as every other does, and is shown to
+ * select the files directly in the folder it names: above, or in eess-crossvalidate's
+ * `a-scope-names-its-own-folders.test.ts`.
  */
+const NAMED =
+  /glob|folder|path|dir|layer|include|exclude|ignore|scope|files|src|repositor|shared|definition|allowed|restricted|pattern/i
 const ASKED_OF = {
-  folder: ['conditionResideInFolder(glob)', 'resideInFolder(glob)'],
+  folder: [
+    'DiagramMatchesCodeOptions.scope',
+    'EmbeddedDiagramsMatchCodeOptions.scope',
+    'conditionResideInFolder(glob)',
+    'resideInFolder(glob)',
+  ],
   // A preset's option that becomes `resideInFolder`, some of them other steps too.
   'folder, by a preset': [
     'DataLayerIsolationOptions.repositories',
@@ -124,8 +135,13 @@ const ASKED_OF = {
     'StrictBoundariesOptions.shared',
   ],
   file: [
+    'AdrCitationsResolveOptions.dir',
+    'AgentGuardrailsOptions.ruleFiles',
     'AgentGuardrailsOptions.src',
+    'FilesOptions.glob',
+    'FilesOptions.ignore',
     'RecommendedOptions.include',
+    'ScenarioCitationsResolveOptions.dir',
     'assignedFrom(definition)',
     'conditionResideInFile(glob)',
     'havePathMatching(glob)',
@@ -156,8 +172,13 @@ const ASKED_OF = {
     'typeOnlyFrom(globs)',
   ],
   'no path, or no glob': [
+    'ArchViolation.relatedFiles',
     'CliConfig.watchDirs',
     'DeclaredGlob.glob',
+    'ExtractedCitation.path',
+    'ExtractedTestCitation.path',
+    'FileEntry.absPath',
+    'FileEntry.path',
     'Layer.pattern',
     'LayerPair.leftLayer',
     'LayerPair.rightLayer',
@@ -179,33 +200,36 @@ const ASKED_OF = {
   ],
 }
 
-/** The parameters and options of the API that are texts and named as a path or a glob is. */
+/** The parameters and options of both descriptions that are texts and named as `NAMED` says. */
 function namedAsPaths(): string[] {
   const found = new Set<string>()
-  const named =
-    /glob|folder|path|dir|layer|include|src|repositor|shared|definition|allowed|restricted|pattern/i
-  const text = /^(string|string\[\]|Record<string, string(\[\])?>|SliceDefinition)( \| undefined)?$/
+  const oneText = /^(string( \| (readonly )?string\[\])?|SliceDefinition)$/
+  const manyTexts = /^((readonly )?string\[\]|Record<string, string(\[\])?>)$/
+  const isText = (type: string) => {
+    const given = type.replace(/ \| undefined$/, '')
+    return oneText.test(given) || manyTexts.test(given)
+  }
   const visit = (value: unknown, owner: string): void => {
     if (Array.isArray(value)) value.forEach((part: unknown) => visit(part, owner))
     if (typeof value !== 'object' || value === null || Array.isArray(value)) return
     const of = 'name' in value && typeof value.name === 'string' ? value.name : owner
     if ('type' in value && typeof value.type === 'object' && value.type !== null) {
       const type = 'ts' in value.type ? value.type.ts : undefined
-      if (typeof type === 'string' && text.test(type) && named.test(of)) found.add(`${owner} ${of}`)
+      if (typeof type === 'string' && isText(type) && NAMED.test(of)) found.add(`${owner} ${of}`)
     }
     for (const [key, part] of Object.entries(value)) {
       if (key === 'params' || key === 'methods' || Array.isArray(part)) visit(part, of)
     }
   }
-  const api: unknown = JSON.parse(
-    readFileSync(path.resolve(import.meta.dirname, '../../../../native/api/eess-ts.json'), 'utf8'),
-  )
-  visit(api, '')
+  for (const dialect of ['eess-ts', 'eess-crossvalidate']) {
+    const file = path.resolve(import.meta.dirname, `../../../../native/api/${dialect}.json`)
+    visit(JSON.parse(readFileSync(file, 'utf8')), '')
+  }
   return [...found].sort()
 }
 
-describe('every place that takes a path glob', () => {
-  it('is placed by what its glob is asked of', () => {
+describe('the places that take a path glob', () => {
+  it('are each placed by what the glob is asked of', () => {
     const placed = Object.values(ASKED_OF)
       .flat()
       .map((place) => place.replace(/[.(]/, ' ').replace(')', ''))

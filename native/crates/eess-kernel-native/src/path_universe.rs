@@ -97,8 +97,9 @@ pub struct PathGlob {
 }
 
 impl PathGlob {
-    /// The glob as written, `!`s included; an error names a glob this reader cannot compile.
-    pub fn new(text: &str) -> Result<PathGlob, String> {
+    /// A glob asked of a file's path, as written, `!`s included; an error names a glob this reader
+    /// cannot compile. One asked of the folder a file lies in is made by [`PathGlob::folder`].
+    pub fn file(text: &str) -> Result<PathGlob, String> {
         let (positive, negated) = crate::glob::negation(text);
         let relative_segment = positive.starts_with("./")
             || positive.starts_with("../")
@@ -115,7 +116,8 @@ impl PathGlob {
             repo: !relative_segment && globstar_led,
         })
     }
-    /// A glob asked of a folder, and not of a file's path: every one of the family is compiled here.
+    /// A glob asked of a folder, and not of a file's path: `resideInFolder`'s, on every subject and in
+    /// the presets, `strictBoundaries`' `folders`, and the `scope` of eess-crossvalidate's diagrams.
     ///
     /// `x/**` reads "everything under `x`", and a file directly in `x` lies in the folder `x`, so the
     /// glob holds for that folder as well as for those below it. picomatch lets a closing `/**` name
@@ -125,7 +127,7 @@ impl PathGlob {
     /// asked of the folder that the glob names without its closing `/**`, never of the file's own
     /// path, which `src/core/!(text)/**` would take `src/core/root.ts` by.
     pub fn folder(text: &str) -> Result<PathGlob, String> {
-        let mut glob = PathGlob::new(text)?;
+        let mut glob = PathGlob::file(text)?;
         let positive = crate::glob::negation(text).0;
         if crate::glob::final_globstar_needs_separator(positive)
             && let Some(named) = positive.strip_suffix("/**")
@@ -140,7 +142,7 @@ impl PathGlob {
     }
     /// An import target's glob as written (`importTargetMatcher`: `dot: true`, eess bug 0349).
     pub fn import(text: &str) -> Result<PathGlob, String> {
-        let mut glob = PathGlob::new(text)?;
+        let mut glob = PathGlob::file(text)?;
         glob.glob = crate::glob::Glob::new(crate::glob::negation(text).0, true)?;
         Ok(glob)
     }
@@ -277,7 +279,7 @@ mod tests {
         let holds = |glob: &str, folder: &str| {
             let read = |glob: PathGlob| glob.holds(&format!("/w/p/{folder}"), Some(folder), None);
             let asked_of = |glob: &str| {
-                let (folder, file) = (PathGlob::folder(glob), PathGlob::new(glob));
+                let (folder, file) = (PathGlob::folder(glob), PathGlob::file(glob));
                 (read(folder.unwrap()), read(file.unwrap()))
             };
             let (as_folder, as_file) = asked_of(glob);
@@ -320,7 +322,7 @@ mod tests {
     /// at both, where stock, negating each name alone, kept it under the dot folder (finding 6138).
     #[test]
     fn a_negated_glob_answers_the_same_wherever_the_project_sits() {
-        let glob = PathGlob::new("!**/deep/**").unwrap();
+        let glob = PathGlob::file("!**/deep/**").unwrap();
         for checkout in ["/w/plain/repo", "/w/.cache/repo"] {
             let dir = format!("{checkout}/src/deep/nested");
             assert!(
@@ -339,7 +341,7 @@ mod tests {
     /// name, never `src/…`, kept every path.
     #[test]
     fn a_negated_project_relative_glob_leaves_out_what_it_names() {
-        let glob = PathGlob::new("!src/**").unwrap();
+        let glob = PathGlob::file("!src/**").unwrap();
         assert!(!glob.holds("/w/p/src/a", Some("src/a"), None));
         assert!(glob.holds("/w/p/test/a", Some("test/a"), None));
         assert!(glob.holds("/elsewhere/src/a", None, None));
@@ -351,7 +353,7 @@ mod tests {
     /// folder; a path outside both roots keeps its absolute name, and an absolute glob reads it.
     #[test]
     fn the_folders_above_the_checkout_are_no_name_of_its_files() {
-        let test = PathGlob::new("**/test/**").unwrap();
+        let test = PathGlob::file("**/test/**").unwrap();
         assert!(!test.holds(
             "/home/u/test/app/src/a.ts",
             Some("src/a.ts"),
@@ -364,7 +366,7 @@ mod tests {
             Some("test/a.ts")
         ));
         assert!(test.holds("/elsewhere/test/a.ts", None, None));
-        let own = PathGlob::new("**/app/**").unwrap();
+        let own = PathGlob::file("**/app/**").unwrap();
         assert!(own.holds(
             "/home/u/test/app/src/a.ts",
             Some("src/a.ts"),
@@ -372,17 +374,17 @@ mod tests {
         ));
         assert!(own.holds("/home/u/test/app", Some(""), Some("")));
         assert!(
-            !PathGlob::new("app/**")
+            !PathGlob::file("app/**")
                 .unwrap()
                 .holds("/w/app/src/a", Some("src/a"), None)
         );
-        let absolute = PathGlob::new("/home/u/test/**").unwrap();
+        let absolute = PathGlob::file("/home/u/test/**").unwrap();
         assert!(absolute.holds(
             "/home/u/test/app/src/a.ts",
             Some("src/a.ts"),
             Some("src/a.ts")
         ));
-        let negated = PathGlob::new("!**/test/**").unwrap();
+        let negated = PathGlob::file("!**/test/**").unwrap();
         assert!(negated.holds("/home/u/test/app/src/a.ts", Some("src/a.ts"), None));
         assert_eq!(super::name_under("/w/p", "/w/p"), Some(""));
         assert_eq!(super::name_under("/w/p", "/w/p/a"), Some("a"));
@@ -448,7 +450,7 @@ mod tests {
     /// never by its absolute name, even where the glob could match that (`{/w/p,x}/**`).
     #[test]
     fn a_project_relative_glob_never_reads_the_absolute_name_inside_the_root() {
-        let glob = PathGlob::new("{/w/p,x}/**").unwrap();
+        let glob = PathGlob::file("{/w/p,x}/**").unwrap();
         assert!(glob.reads_root());
         assert!(!glob.holds("/w/p/a", Some("a"), None));
         assert!(glob.holds("/w/p/x/a", Some("x/a"), None));
@@ -464,11 +466,11 @@ mod tests {
     /// the name of `/x/a` from that root.
     #[test]
     fn a_root_at_the_top_has_no_own_folder_name() {
-        let glob = PathGlob::new("**//x/**").unwrap();
+        let glob = PathGlob::file("**//x/**").unwrap();
         assert!(!glob.holds("/x/a", Some("x/a"), Some("x/a")));
         assert!(glob.holds("/x/a", None, None), "outside: the absolute name");
         // A root's own folder is named from its own name, not from the separator before it.
-        let own = PathGlob::new("**//app/**").unwrap();
+        let own = PathGlob::file("**//app/**").unwrap();
         assert!(!own.holds("/w/app/src/a", Some("src/a"), Some("src/a")));
     }
 
@@ -477,10 +479,10 @@ mod tests {
     /// folder whatever the spelling ([`PathGlob::holds_any`]).
     #[test]
     fn the_disk_set_and_the_dead_glob_diagnosis_read_their_own_names() {
-        let project = PathGlob::new("apps/api/**").unwrap();
+        let project = PathGlob::file("apps/api/**").unwrap();
         assert!(!project.holds("/r/.w/apps/api/a", Some("a"), Some("apps/api/a")));
         assert!(project.holds_named("/r/.w/apps/api/a", Some("a"), Some("apps/api/a")));
-        let segment = PathGlob::new("*/x/**").unwrap();
+        let segment = PathGlob::file("*/x/**").unwrap();
         assert!(!segment.holds("/abs/q/x/a", Some("q/x/a"), None));
         assert!(segment.holds_any("/abs/q/x/a", Some("q/x/a"), None));
     }
@@ -489,16 +491,16 @@ mod tests {
     /// project-relative or `**/`-led glob, the repository's for a `**/`-led one only.
     #[test]
     fn each_spelling_reads_its_own_names() {
-        let absolute = PathGlob::new("/w/p/src/**").unwrap();
+        let absolute = PathGlob::file("/w/p/src/**").unwrap();
         assert!(!absolute.reads_root());
         assert!(absolute.holds("/w/p/src/a", None, None));
-        let project = PathGlob::new("apps/api/**").unwrap();
+        let project = PathGlob::file("apps/api/**").unwrap();
         assert!(project.reads_root());
         assert!(!project.holds("/r/.w/apps/api/a", Some("a"), Some("apps/api/a")));
-        let anywhere = PathGlob::new("**/apps/api/**").unwrap();
+        let anywhere = PathGlob::file("**/apps/api/**").unwrap();
         assert!(anywhere.holds("/r/.w/apps/api/a", Some("a"), Some("apps/api/a")));
-        assert!(!PathGlob::new("*/x/**").unwrap().reads_root());
-        assert!(!PathGlob::new("../x/**").unwrap().reads_root());
-        assert!(PathGlob::new("!(x)/**").unwrap().reads_root());
+        assert!(!PathGlob::file("*/x/**").unwrap().reads_root());
+        assert!(!PathGlob::file("../x/**").unwrap().reads_root());
+        assert!(PathGlob::file("!(x)/**").unwrap().reads_root());
     }
 }

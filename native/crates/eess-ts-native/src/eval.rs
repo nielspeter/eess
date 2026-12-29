@@ -222,7 +222,7 @@ pub struct PathGlob {
 /// `picomatch(glob)`: a leading `!` negates it (finding 5655), over every name of the path it
 /// reads (finding 6138). Asked of a file's path; one asked of a folder is [`folder_glob`]'s.
 pub(crate) fn path_glob(text: &str) -> Result<PathGlob, String> {
-    let path = eess_kernel::path_universe::PathGlob::new(text)?;
+    let path = eess_kernel::path_universe::PathGlob::file(text)?;
     Ok(PathGlob {
         path,
         fault: text_fault(text),

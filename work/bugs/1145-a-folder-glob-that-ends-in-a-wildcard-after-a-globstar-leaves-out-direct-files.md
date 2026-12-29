@@ -18,6 +18,7 @@ Over `src/core/root.ts`, `src/core/db/pool.ts`, `src/core/http/backend.ts`, `src
 | `src/core/**/*`         | pool, backend, client, trim | those and `root`            |
 | `src/core/*/**/*`       | **client**                  | pool, backend, client, trim |
 | `src/core/http/**/*.ts` | none, and the rule says so  | backend, client             |
+| `src/core/*/**/**`      | **client**                  | pool, backend, client, trim |
 
 It happens after a plain name too, where `src/core/http/**` is right.
 

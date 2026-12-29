@@ -6,7 +6,7 @@
 - **Severity:** High — **false green**, in released code. `resideInFolder('src/core/*/**')` reads as "everything under each folder of `src/core`" and selects only what lies a level deeper: the files directly in `src/core/http` are not subjects. A rule over that selector is green while one of them breaks it, its count of examined is one where the author believes three, and nothing says so. Graded by [bug 0685](./0685-overlapping-slice-globs-silently-empty-a-slice.md) (High: globs that silently leave files out of what a rule judges), which is the nearest earlier case of a selection narrower than it reads; [bug 0174](../0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) is why the author cannot see it, since no run of eess-ts prints what a rule examined. The form is not a slip: `'src/features/*/**'` is how a rule names "each feature".
 - **Origin:** self-found · measuring [bug 1119](../1119-the-dead-glob-findings-remedy-for-a-parenthesis-leaves-a-folders-own-files-out.md), 2026-12-28, whose remedy leads into it
 - **Reported:** 2026-12-28 · **Fixed:** 2026-12-29
-- **Scope:** eess-ts's `resideInFolder` as a selector, on every subject. eess-py's `reside_in` and eess-md's `reside_in_folder` do not share it (one run each, below).
+- **Scope:** eess-ts's `resideInFolder` as a selector, on every subject, and the `scope` of eess-crossvalidate's `diagramMatchesCode` and `embeddedDiagramsMatchCode`, found in the review of the fix. eess-py's `reside_in` and eess-md's `reside_in_folder` do not share it (one run each, below).
 
 ## Symptom
 
@@ -46,6 +46,9 @@ The first is green over `backend.ts`, which imports what the rule forbids.
   right.
 - eess-py's `reside_in("depot/core/*/**")` examines the same two modules as `"depot/core/http/**"`; eess-md's
   `reside_in_folder("docs/*/**")` examines the same two documents as `"docs/guides/**"`. Neither shares it.
+- The `scope` of eess-crossvalidate, which is `resideInFolder` over the project's classes: shares it. With
+  `scope: 'src/core/*/**'` a diagram that holds the class of `generated/client.ts` alone agreed with the code, and one that
+  held each class was told that two of them have "no matching TS class".
 
 ## Reproduction
 
@@ -107,10 +110,17 @@ names before that as well, whatever that level ends in. So "under each folder of
 selects, as eess-py's `reside_in` and eess-md's `reside_in_folder` read it already.
 
 - **One constructor** in the kernel, `PathGlob::folder` (`native/crates/eess-kernel-native/src/path_universe.rs`), is asked
-  by every site that matches a folder: `resideInFolder` as a selector and as a condition, on every subject; the presets'
-  options that become one; `strictBoundaries`' `folders`; and the checks of a dead glob, in the project and on disk, which
-  must read as the selector does, or a live one would be called dead. The matcher of
+  by every site that asks the folder a file lies in: `resideInFolder` as a selector and as a condition, on every subject; the
+  presets' options that become one; `strictBoundaries`' `folders`; the `scope` of eess-crossvalidate's diagrams; and the
+  checks of a dead glob, in the project and on disk, which must read as the selector does, or a live one would be called
+  dead. The matcher of
   [bug 1118](./1118-a-conditions-glob-with-an-unescaped-parenthesis-passes-over-the-import-it-forbids.md) is one of them.
+- **The choice has a name.** The constructor beside it was `PathGlob::new`, which says nothing of what the glob is asked
+  of, and the first fix left the `scope` with it. It is `PathGlob::file` now, for a file's path, and there is no other but
+  `PathGlob::import`.
+- **How the sites were found, the second time:** each place in the engines of the family that compiles a glob, by the
+  constructors of `PathGlob` and of the kernel's `Glob`, read for what it is matched against. Outside eess-ts and `scope`, all are
+  asked of a file's own path, or of one name in it, but one: the `fromFolders` of eess-md's `vocabulary`, below.
 - **It is asked of the folder, not of the file's own path,** which was the first direction: `src/core/!(text)/**` would then
   have taken `src/core/root.ts` for a folder of `core` that is not `text`.
 - **An exclusion reads the same,** and this is what it costs. `not(resideInFolder('src/core/*/**'))` and
@@ -127,8 +137,11 @@ In the same branch, for they are asked at the same sites: one glob of `or(…)`,
 folder's name beside a live one, which [bug 1131](../1131-braces-around-names-that-a-glob-misreads-pass-over-those-folders.md)
 held.
 
-**Not covered:** a glob that ends in `/**/*`
-([bug 1145](../1145-a-folder-glob-that-ends-in-a-wildcard-after-a-globstar-leaves-out-direct-files.md)).
+**Not covered:** a glob that ends in `/**/*` or in `/**/**`
+([bug 1145](../1145-a-folder-glob-that-ends-in-a-wildcard-after-a-globstar-leaves-out-direct-files.md)). And
+`vocabulary({ fromFolders: 'docs/*/**' })` of eess-md, which lists folders by their names and selects no file: it gives the
+names of the folders inside each folder of `docs`, and not of those themselves. A name it lacks is a finding, and no pass;
+its guide writes `'src/contexts/*'`.
 
 ## The branches that decide, and what holds them
 
@@ -153,6 +166,7 @@ held.
 | a leading ./ is a level of the glob                       | `a_leading_dot_segment_and_a_class_of_one_letter_are_read_as_an_import_s_glob_is` |
 | a way to write it loses its ./                            | `a_leading_dot_segment_and_a_class_of_one_letter_are_read_as_an_import_s_glob_is` |
 | a selection led by ./ is told of a way that is dead       | `a_misread_glob_beside_a_live_one_is_said`                                        |
+| the `scope` of a diagram asks the folder as a file        | `a-scope-names-its-own-folders.test.ts` of eess-crossvalidate, all three          |
 | a class of one letter is read as that letter              | `a_leading_dot_segment_and_a_class_of_one_letter_are_read_as_an_import_s_glob_is` |
 
 ## Verification
@@ -161,8 +175,9 @@ held.
 - [x] Red test written first, through `rule.violations()`: `packages/ts/tests/core/a-folder-glob-names-its-own-files.test.ts`; 10 of its 15 cases red on the released engine, all green with the fix. The other five say what must not change, and list the places.
 - [x] The condition `resideInFolder('src/core/*/**')` says nothing of `backend.ts`: it resides there.
 - [x] `not(…)` and `'!…'` leave out what the selection holds, in the same test.
-- [x] Every place of the public API that takes a path glob is listed in that file by what its glob is asked of, and the list is compared with `native/api/eess-ts.json`: a new one fails until it is placed.
-- [x] done-otherwise: eess-ts's engine has no sabotage matrix, so each deciding branch was broken on its own and the tests of the two crates run against it: 20 of 20 red here, and the 40 that [bug 1142](./1142-a-slice-or-layer-whose-glob-misreads-a-folders-name-is-empty-and-says-nothing.md) lists still are.
+- [x] The `scope` of a diagram, through `diagramMatchesCode` and `embeddedDiagramsMatchCode`: `packages/crossvalidate/tests/a-scope-names-its-own-folders.test.ts`, 3 of 3 red before `scope` was asked as a folder.
+- [x] The places of eess-ts's and eess-crossvalidate's public API that take a path glob are listed in the first file by what the glob is asked of, and the list is compared with `native/api/eess-ts.json` and `native/api/eess-crossvalidate.json`. A new one that is a text or a list of texts, with a name such as `glob`, `folder`, `scope`, `ignore` or `exclude`, fails until it is placed; one of another name is not seen.
+- [x] done-otherwise: eess-ts's engine has no sabotage matrix, so each deciding branch was broken on its own and the tests of the two crates run against it: 20 of 20 red here, `scope` by the run before its fix, and the 40 that [bug 1142](./1142-a-slice-or-layer-whose-glob-misreads-a-folders-name-is-empty-and-says-nothing.md) lists still are.
 - [x] done-otherwise: no recorded case moved, so no decided answer was written; the difference from stock is held by the engine's and the package's tests.
 
 Deferred: 1 — [bug 1145](../1145-a-folder-glob-that-ends-in-a-wildcard-after-a-globstar-leaves-out-direct-files.md).

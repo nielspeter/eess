@@ -240,7 +240,7 @@ fn names_glob(glob: &str, kind: GlobKind) -> Result<PathGlob, String> {
     if kind == GlobKind::ParentDir {
         PathGlob::folder(glob)
     } else {
-        PathGlob::new(glob)
+        PathGlob::file(glob)
     }
     .map_err(|e| format!("the glob {glob:?} is not read: {e}"))
 }
