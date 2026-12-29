@@ -3,7 +3,7 @@
 //! and its parts are denied any other way to the disk.
 #![cfg_attr(not(test), deny(clippy::disallowed_methods, clippy::disallowed_types))]
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
 use oxc_resolver::{ResolveOptions, ResolverGeneric};
@@ -183,8 +183,10 @@ pub struct Project {
     /// ([`resolve`], finding 5540).
     pub takes_js: TakesJs,
     pub roots: Vec<String>,
-    /// The folders whose files are the project's own ([`own_folder`]), one for each of `roots`.
-    pub own_folders: Vec<PathBuf>,
+    /// The files the project holds that none of its tsconfigs takes in (`files`, `include`): an import or
+    /// a reference brought each in, from a neighbouring package or from the package's other tsconfig. A
+    /// waiver in one is for the project that takes the file in to answer for (ADR-028 clause 2).
+    pub brought_in: Arc<HashSet<String>>,
     pub files: Vec<File>,
     /// A project the host holds ([`crate::held`]): how its program reaches a file outside the
     /// files it selects. `None` for a project read from its tsconfig, whose program is the disk.
@@ -219,22 +221,11 @@ impl Project {
     }
 }
 
-/// The folder whose files are a project's own (ADR-028 clause 2): the nearest at or above `root`, its
-/// tsconfig's folder, where the disk or the host `holds` a `package.json`, else `root` itself. A
-/// tsconfig over a whole repository therefore has every package of it, and one of a package has that
-/// package alone. Asked as the project is read, so that a read that is kept is read again where the
-/// answer changes.
-fn own_folder(root: &str, holds: &dyn Fn(&Path) -> bool) -> PathBuf {
-    let root = Path::new(root);
-    root.ancestors()
-        .find(|folder| holds(&folder.join("package.json")))
-        .unwrap_or(root)
-        .to_path_buf()
-}
-
-/// [`own_folder`] of each of a project's `roots`.
-pub(crate) fn own_folders(roots: &[String], holds: &dyn Fn(&Path) -> bool) -> Vec<PathBuf> {
-    roots.iter().map(|root| own_folder(root, holds)).collect()
+/// The files of a project that none of its tsconfigs takes in ([`Project::brought_in`]).
+fn brought_in(configs: &[Config], files: &[File]) -> Arc<HashSet<String>> {
+    let taken: HashSet<&String> = configs.iter().flat_map(|c| &c.files).collect();
+    let paths = files.iter().map(|f| &f.path);
+    Arc::new(paths.filter(|p| !taken.contains(p)).cloned().collect())
 }
 
 /// Name `project`'s read by its content: its files' paths in order, each file's text, and
@@ -1157,7 +1148,7 @@ pub fn with_matchers(project: &Project, matchers: reader::Matchers) -> Project {
         maps_paths: project.maps_paths,
         takes_js: project.takes_js.clone(),
         roots: project.roots.clone(),
-        own_folders: project.own_folders.clone(),
+        brought_in: Arc::clone(&project.brought_in),
         held: project.held.clone(),
         exports: OnceLock::new(),
         type_packages: project.type_packages.clone(),
@@ -1286,18 +1277,18 @@ pub fn load_through(
         &dependencies,
         &files,
     ));
-    let roots: Vec<String> = configs.iter().map(|c| c.root.clone()).collect();
+    let files: Vec<File> = ordered
+        .into_iter()
+        .filter_map(|path| files.remove(&path))
+        .collect();
     Ok(Project {
         config_path: primary.path.clone(),
         custom_conditions: primary.custom_conditions.clone(),
         maps_paths: primary.maps_paths,
         takes_js,
-        own_folders: own_folders(&roots, &|path| door.is_file(path)),
-        roots,
-        files: ordered
-            .into_iter()
-            .filter_map(|path| files.remove(&path))
-            .collect(),
+        roots: configs.iter().map(|c| c.root.clone()).collect(),
+        brought_in: brought_in(configs, &files),
+        files,
         held: None,
         exports: OnceLock::new(),
         type_packages: Some(type_packages_of(&automatic)),

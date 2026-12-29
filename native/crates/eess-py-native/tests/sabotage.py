@@ -134,6 +134,7 @@ REPORT = "crates/eess-kernel-native/src/report.rs"
 ROWS_FILTERED = "crates/eess-kernel-native/src/rows.rs"
 TS_WAIVERS = "crates/eess-ts-native/src/eval.rs"
 TS_PROJECT = "crates/eess-ts-native/src/project.rs"
+TS_HELD = "crates/eess-ts-native/src/held.rs"
 
 # (what the row breaks, file, the text, its replacement)
 ROWS = [
@@ -200,8 +201,10 @@ ROWS = [
     ("stale waivers: eess-ts's source names no file", TS_WAIVERS, "        eess_kernel::filters::ReadFiles::Named(own.map(|f| f.path.clone()).collect())", "        eess_kernel::filters::ReadFiles::Named(own.take(0).map(|f| f.path.clone()).collect())"),
     ("stale waivers: eess-ts's source names only its first file", TS_WAIVERS, "        eess_kernel::filters::ReadFiles::Named(own.map(|f| f.path.clone()).collect())", "        eess_kernel::filters::ReadFiles::Named(own.take(1).map(|f| f.path.clone()).collect())"),
     ("stale waivers: a dependency's source named", TS_WAIVERS, 'any(|part| part == "node_modules")\n', 'any(|part| part == "node_modules" && part.is_empty())\n'),
-    ("stale waivers: a neighbouring package's source named", TS_WAIVERS, "                    .any(|folder| std::path::Path::new(&f.path).starts_with(folder))", "                    .any(|folder| !folder.as_os_str().is_empty())"),
-    ("stale waivers: only the files under the tsconfig's own folder named", TS_PROJECT, '        .find(|folder| holds(&folder.join("package.json")))', '        .find(|folder| holds(&folder.join("package.jsonc")))'),
+    ("stale waivers: a neighbouring package's source named", TS_WAIVERS, "                && !self.project.brought_in.contains(&f.path)", "                && !self.project.brought_in.contains(&f.path[..0])"),
+    ("stale waivers: no file that a tsconfig takes in named", TS_PROJECT, "    Arc::new(paths.filter(|p| !taken.contains(p)).cloned().collect())", "    Arc::new(paths.filter(|p| taken.len() < 1 || !p.is_empty()).cloned().collect())"),
+    ("stale waivers: a file made in a project taken in hand read as an imported one", TS_HELD, "        .filter(|p| !taken.contains(p) && led_to.contains(p))", "        .filter(|p| !taken.contains(p) || led_to.is_empty())"),
+    ("stale waivers: an imported file of a project taken in hand read as its own", TS_HELD, "        .filter(|p| !taken.contains(p) && led_to.contains(p))", "        .filter(|p| taken.contains(p) && led_to.is_empty())"),
     ("stale waivers: said by a rule that did not judge", FILTERS, "    let judged = !result.iter().any(|v| v.bypass_filters);", "    let judged = !result.iter().any(|v| v.bypass_filters && v.line > 9999);"),
     ("stale waivers: every file read for a rule that did not judge", FILTERS, "    let named = judged.then(|| named_files(ctx, source)).flatten();", "    let named = named_files(ctx, source);"),
     ("stale waivers: said at a run's end of an id of which a rule did not judge", FILTERS, "            out.ids.extend(v.rule_id.clone());", "            out.ids.extend(v.rule_id.clone().filter(String::is_empty));"),
@@ -213,6 +216,8 @@ ROWS = [
     ("stale waivers: a file whose waivers were not read taken for a rule that did not judge", FILTERS, "let of_a_waiver = [WAIVES_NOTHING, STATES_NO_REASON, WAIVERS_NOT_READ];", "let of_a_waiver = [WAIVES_NOTHING, STATES_NO_REASON];"),
     ("stale waivers: the one a rule file stopped at not said", FILTERS, "        if !stopped_at && not_judged.holds(", "        if (!stopped_at || stopped_at) && not_judged.holds("),
     ("stale waivers: an exclusion that takes the finding first not named", FILTERS, "    let (left, excluded) = if ctx.exclusions.is_empty() {", "    let (left, excluded) = if ctx.exclusions.len() < 99 {"),
+    ("stale waivers: told to remove a comment that names other rules too", FILTERS, "        c.rule_id != waiver.rule_id && (&c.file, c.line) == (&waiver.file, waiver.line)", "        c.rule_id == waiver.rule_id && (&c.file, c.line) != (&waiver.file, waiver.line)"),
+    ("stale waivers: the way out of an example in a page not said", FILTERS, "    if crate::exclusion_comments::is_markdown_like(file) {", "    if crate::exclusion_comments::is_code_like(file) {"),
     ("stale waivers: a baseline's list without the comment's line", CLI, "let (file, line, rule) = (&v.file, v.line, &v.rule);", "let (file, line, rule) = (&v.file, v.line.min(1), &v.rule);"),
     ("stale waivers: written by a preset's warning rule", REPORT, "        .filter(|v| crate::filters::stale_waiver_of(v).is_none())", "        .filter(|v| crate::filters::stale_waiver_of(v).is_none() || v.line > 0)"),
     ("stale waivers: a warning rule's write of them asked of nobody", f"{SEAM}/src/kernel.rs", "    let written = eess_kernel::report::warned_written(given);", "    let written = given.to_vec();"),
@@ -2194,7 +2199,7 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
     that breaks which finding the seam names as listed or in use, its tests of that alone, which no other test asks. For one that
     breaks how a receipt handed as columns is filtered, the seam's tests, which hand one; for one that
     breaks how a run, a baseline, a fix or a preset ends over its waivers, the kernel's tests of that, and for one that
-    breaks which files eess-ts's source of waivers names, or which folder is a project's own, that crate's test of it."""
+    breaks which files eess-ts's source of waivers names, or which an import alone brought in, that crate's tests of it."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
     if broken in (GHERKIN, MERMAID, CROSSVALIDATE):
         return subprocess.run(
@@ -2212,9 +2217,9 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
             ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "seam", "named_corpora"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
-    if broken in (TS_WAIVERS, TS_PROJECT):
+    if broken in (TS_WAIVERS, TS_PROJECT, TS_HELD):
         return subprocess.run(
-            ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-ts-native", "--lib", "a_waiver_that_waives_nothing_is_found"],
+            ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-ts-native", "--lib", "--", "a_waiver_that_waives_nothing_is_found", "brought_into_a_project_taken_in_hand"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
     if broken in (CLI, REPORT, SESSION, FILTERS):

@@ -2984,36 +2984,32 @@ export function f() {}
         serde_json::json!({ "chain": chain })
     }
 
-    /// ADR-028 clause 2: a rule reads its waivers in every file of the project, one it does not select among them, and
-    /// in no dependency's; each that waives nothing is a finding of it, and no suppression.
+    /// ADR-028 clause 2: a rule reads its waivers in every file its tsconfig takes in, wherever that lies and whether or
+    /// not the rule selects it, in no dependency's, and in none that an import alone brought in; each that waives nothing
+    /// is a finding of it, and no suppression.
     #[test]
-    fn a_waiver_that_waives_nothing_is_found_in_every_file_of_the_project_but_a_dependencys_or_a_neighbours()
-     {
+    fn a_waiver_that_waives_nothing_is_found_in_every_file_the_tsconfig_takes_in_but_a_dependencys()
+    {
         let dir =
             std::env::temp_dir().join(format!("eess-ts-waives-nothing-{}", std::process::id()));
-        // The tsconfig is one of a package `app`, in a folder of its own: the package is the nearest `package.json`'s.
-        for folder in [
-            "app/config",
-            "app/src",
-            "app/tools",
-            "app/node_modules/dep",
-            "beside/src",
-        ] {
+        for folder in ["arch", "app/src", "app/node_modules/dep", "tools", "beside"] {
             std::fs::create_dir_all(dir.join(folder)).unwrap();
         }
-        // The dependency's folder is named: TypeScript's `**` goes into no `node_modules`.
-        let config = r#"{ "include": ["../src", "../tools", "../node_modules/dep/**/*.ts", "../../beside/src"], "exclude": [] }"#;
-        std::fs::write(dir.join("app/config/tsconfig.json"), config).unwrap();
-        for package in ["package.json", "app/package.json", "beside/package.json"] {
+        // A package of rules, with a manifest of its own, takes in the files of others. The dependency's folder is named:
+        // TypeScript's `**` goes into no `node_modules`.
+        let config = r#"{ "include": ["../app/src", "../tools", "../app/node_modules/dep/**/*.ts"], "exclude": [] }"#;
+        std::fs::write(dir.join("arch/tsconfig.json"), config).unwrap();
+        for package in ["arch/package.json", "app/package.json"] {
             std::fs::write(dir.join(package), r#"{ "type": "module" }"#).unwrap();
         }
         let left_over = "// eess-exclude t/none: it was here once\n\nexport const a = 1\n";
+        let importing = format!("{left_over}export {{ a as b }} from '../../beside/index'\n");
         for (file, text) in [
-            ("app/src/a.ts", left_over),
+            ("app/src/a.ts", importing.as_str()),
             ("app/src/b.ts", left_over),
-            ("app/tools/c.ts", left_over),
+            ("tools/c.ts", left_over),
             ("app/node_modules/dep/index.ts", left_over),
-            ("beside/src/index.ts", left_over),
+            ("beside/index.ts", left_over),
         ] {
             std::fs::write(dir.join(file), text).unwrap();
         }
@@ -3022,7 +3018,7 @@ export function f() {}
         let mut found = |glob: &str| {
             let plan = serde_json::json!({ "chain": [
                 { "name": "modules", "from": "@nielspeter/eess-ts", "args": [{ "chain": [
-                    { "name": "project", "from": "@nielspeter/eess-ts", "args": ["app/config/tsconfig.json"] },
+                    { "name": "project", "from": "@nielspeter/eess-ts", "args": ["arch/tsconfig.json"] },
                 ] }] },
                 { "name": "that", "args": [] },
                 { "name": "resideInFile", "args": [glob] },
@@ -3046,22 +3042,15 @@ export function f() {}
             (places, said["terminal"]["run"]["suppressions"].clone())
         };
         let (places, waived) = found("**/src/a.ts");
-        let own = ["app/src/a.ts", "app/src/b.ts", "app/tools/c.ts"];
+        let own = ["app/src/a.ts", "app/src/b.ts", "tools/c.ts"];
         assert_eq!(places, own, "{waived}");
-        // The read is kept from one rule to the next; a manifest beside the tsconfig makes that folder the project's own.
-        let manifest = dir.join("app/config/package.json");
-        std::fs::write(&manifest, r#"{ "type": "module" }"#).unwrap();
-        assert!(found("**/src/a.ts").0.is_empty());
-        std::fs::remove_file(&manifest).unwrap();
-        assert_eq!(found("**/src/a.ts").0, own);
-        // The dependency's file and the neighbour's are the project's all the same, or the list above would show nothing of
+        // The dependency's file and the imported one are the project's all the same, or the list above would show nothing of
         // them.
-        let chain =
-            serde_json::json!([{ "name": "project", "args": ["app/config/tsconfig.json"] }]);
+        let chain = serde_json::json!([{ "name": "project", "args": ["arch/tsconfig.json"] }]);
         let run = Invocation::at(real.to_string_lossy());
         let project = crate::presets::load_project(&serde_json::json!({ "chain": chain }), &run);
         let files = project.unwrap().files;
-        for other in ["dep/index.ts", "beside/src/index.ts"] {
+        for other in ["dep/index.ts", "beside/index.ts"] {
             assert!(files.iter().any(|f| f.path.ends_with(other)), "{other}");
         }
         assert_eq!(waived, serde_json::json!([]));

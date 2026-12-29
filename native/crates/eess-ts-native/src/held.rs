@@ -5,7 +5,7 @@
 //! each import is resolved by this engine against those texts, and, for a project over the disk,
 //! against the disk beneath them, as TypeScript's program resolves it.
 //!
-//!   {"held": {"id", "roots"?, "tsConfigPath", "options", "files": [{"path", "text"}], "also"?: […],
+//!   {"held": {"id", "roots"?, "configs"?, "tsConfigPath", "options", "files": [{"path", "text"}], "also"?: […],
 //!             "disk"}}
 //!
 //! `also` holds the files of the ts-morph project the caller's `getSourceFiles()` leaves out: an
@@ -741,14 +741,21 @@ pub fn load_with(held: &Value, matchers: &reader::Matchers) -> Result<Project, S
         Value::Array(_) => strings(&held["roots"]),
         _ => root_of(&config_path).into_iter().collect(),
     };
-    let sent = |path: &Path| texts(&path.to_string_lossy()).is_some();
+    let made_of = match held["configs"] {
+        Value::Array(_) => strings(&held["configs"]),
+        _ => config_file.map(str::to_string).into_iter().collect(),
+    };
     Ok(Project {
         config_path: config_path.clone(),
         custom_conditions,
         maps_paths,
         takes_js: takes.clone(),
-        own_folders: project::own_folders(&roots, &sent),
         roots,
+        brought_in: Arc::new(if disk {
+            brought_in(&made_of, &read)
+        } else {
+            HashSet::new()
+        }),
         files: read,
         held: Some(Arc::new(Resolving {
             tsconfig,
@@ -767,6 +774,26 @@ pub fn load_with(held: &Value, matchers: &reader::Matchers) -> Result<Project, S
         content: String::new(),
         text_keys: Vec::new(),
     })
+}
+
+/// The files an import brought into a project over the disk that was made of the tsconfigs `made_of`
+/// ([`Project::brought_in`]). The caller's ts-morph project does not tell them from the files a tsconfig
+/// takes in, nor from one the caller made in it: so each is one that no tsconfig takes in and that another
+/// file of the project leads to. A project made of none, or of one that cannot be read now, has none.
+fn brought_in(made_of: &[String], files: &[File]) -> HashSet<String> {
+    let read: Result<Vec<_>, _> = made_of.iter().map(|p| crate::tsconfig::read(p)).collect();
+    let configs = read.unwrap_or_default();
+    if configs.is_empty() {
+        return HashSet::new();
+    }
+    let taken: HashSet<&String> = configs.iter().flat_map(|c| &c.files).collect();
+    let edges = files.iter().flat_map(|f| &f.edges);
+    let led_to: HashSet<&String> = edges.filter_map(|e| e.resolved_path.as_ref()).collect();
+    let paths = files.iter().map(|f| &f.path);
+    paths
+        .filter(|p| !taken.contains(p) && led_to.contains(p))
+        .cloned()
+        .collect()
 }
 
 /// The type packages a held project's program reads as automatic type directives (finding 5910):
@@ -841,6 +868,54 @@ mod tests {
             .iter()
             .map(|e| e.resolved_path.clone())
             .collect()
+    }
+
+    /// ADR-028 clause 2: a project taken in hand holds the files its tsconfig takes in, those the caller made in it and
+    /// those an import brought in, all alike. The last are the ones no tsconfig takes in that another file leads to. Of a
+    /// project in memory, or made of no tsconfig, every file is the caller's.
+    #[test]
+    fn what_an_import_brought_into_a_project_taken_in_hand_is_told_from_what_the_caller_made() {
+        let dir =
+            std::env::temp_dir().join(format!("eess-ts-held-brought-in-{}", std::process::id()));
+        for folder in ["a", "b"] {
+            std::fs::create_dir_all(dir.join(folder)).unwrap();
+        }
+        let dir = std::fs::canonicalize(&dir).unwrap();
+        let at = |file: &str| dir.join(file).to_string_lossy().into_owned();
+        let texts = [
+            ("a/f.ts", "import { x } from '../b/x'\nexport const y = x\n"),
+            ("b/x.ts", "export const x = 1\n"),
+        ];
+        for (file, text) in texts {
+            std::fs::write(at(file), text).unwrap();
+        }
+        std::fs::write(at("a/tsconfig.json"), r#"{ "include": ["*.ts"] }"#).unwrap();
+        let made = [texts.as_slice(), &[("a/made.ts", "export const z = 1\n")]].concat();
+        let files: Vec<Value> = made
+            .iter()
+            .map(|(file, text)| json!({ "path": at(file), "text": text }))
+            .collect();
+        let brought_in = |disk: bool, options: Value, configs: Value| {
+            let mut held = json!({ "id": 1, "tsConfigPath": at("a/tsconfig.json"), "options": options, "files": files, "disk": disk });
+            if configs.is_array() {
+                held["configs"] = configs;
+            }
+            let project = load(&held).unwrap();
+            assert_eq!(project.files.len(), 3);
+            let mut paths: Vec<String> = project.brought_in.iter().cloned().collect();
+            paths.sort_unstable();
+            paths
+        };
+        let config = at("a/tsconfig.json");
+        let imported = [at("b/x.ts")];
+        assert_eq!(brought_in(true, json!({}), json!([config])), imported);
+        assert_eq!(
+            brought_in(true, json!({ "configFilePath": config }), Value::Null),
+            imported
+        );
+        assert!(brought_in(true, json!({}), Value::Null).is_empty());
+        assert!(brought_in(false, json!({ "configFilePath": config }), Value::Null).is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

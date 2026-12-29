@@ -305,6 +305,129 @@ describe("a waiver in another package's file is that package's to answer for (AD
   })
 })
 
+describe("a project's own files are those its tsconfig takes in (ADR-028 clause 2)", () => {
+  const compilerOptions = {
+    strict: true,
+    module: 'Node16',
+    moduleResolution: 'Node16',
+    target: 'ES2022',
+    skipLibCheck: true,
+  }
+  const MANIFEST = '{"type":"module"}'
+  const taking = (...include: string[]) => JSON.stringify({ compilerOptions, include })
+  /** `ID`'s rule over the files under `folder`, of the project of `tsconfig` in `dir`. */
+  const over = (dir: string, tsconfig: string, folder: string) =>
+    functions(project(path.join(dir, tsconfig)))
+      .that()
+      .resideInFolder(folder)
+      .should()
+      .notContain(call('eval'))
+      .rule({ id: ID })
+  /** That the project of `tsconfig` holds `file`, or a test of its silence would show nothing. */
+  const holds = (dir: string, tsconfig: string, file: string) => {
+    const files = project(path.join(dir, tsconfig)).getSourceFiles()
+    expect(files.map((f) => path.relative(dir, f.getFilePath()))).toContain(file)
+  }
+
+  it('a rules package whose tsconfig includes the packages says it of them', () => {
+    const { dir } = app({
+      'tools/arch/package.json': MANIFEST,
+      'tools/arch/tsconfig.json': taking('../../packages/*/src/**/*.ts'),
+      'packages/c/package.json': MANIFEST,
+      'packages/c/src/k.ts': LEFT_OVER,
+      'packages/c/src/f.ts': 'export function f(): void {}\n',
+    })
+    const rule = over(dir, 'tools/arch/tsconfig.json', '**/packages/*/src')
+    expect(thrown(dir, () => rule.check())).toEqual([`packages/c/src/k.ts:1 ${WAIVES_NOTHING}`])
+  })
+
+  it('packages under one manifest, joined by a path alias, each answer for their own', () => {
+    const paths = { '@org/b': ['./packages/b/src/index.ts'] }
+    const { dir } = app({
+      'package.json': MANIFEST,
+      'tsconfig.base.json': JSON.stringify({
+        compilerOptions: { ...compilerOptions, baseUrl: '.', paths },
+      }),
+      ...Object.fromEntries(
+        ['a', 'b'].map((p) => [
+          `packages/${p}/tsconfig.json`,
+          JSON.stringify({ extends: '../../tsconfig.base.json', include: ['src/**/*.ts'] }),
+        ]),
+      ),
+      'packages/a/src/index.ts':
+        "import { run } from '@org/b'\nexport function a(): unknown {\n  return run()\n}\n",
+      'packages/b/src/index.ts': IN_USE,
+    })
+    holds(dir, 'packages/a/tsconfig.json', 'packages/b/src/index.ts')
+    const of = (p: string) => over(dir, `packages/${p}/tsconfig.json`, `**/${p}/src`)
+    expect(thrown(dir, () => of('a').check())).toEqual([])
+    expect(thrown(dir, () => of('b').check())).toEqual([])
+  })
+
+  /** A package with a tsconfig for `src` and one for `test`, which imports it and takes in `include`. */
+  const twoConfigs = (...include: string[]) =>
+    app({
+      'package.json': MANIFEST,
+      'tsconfig.src.json': taking('src/**/*.ts'),
+      'tsconfig.test.json': taking(...include),
+      'src/f.ts': IN_USE,
+      'test/f.test.ts': "import { run } from '../src/f.js'\nexport const t = () => run()\n",
+    }).dir
+  const halves = (dir: string) => [
+    over(dir, 'tsconfig.src.json', 'src'),
+    over(dir, 'tsconfig.test.json', 'test'),
+  ]
+
+  it('two tsconfigs of one package each answer for the files they take in', () => {
+    const dir = twoConfigs('test/**/*.ts')
+    holds(dir, 'tsconfig.test.json', 'src/f.ts')
+    for (const rule of halves(dir)) expect(thrown(dir, () => rule.check())).toEqual([])
+  })
+
+  it('…and where both take a file in, the rules of one id are checked together', () => {
+    const dir = twoConfigs('test/**/*.ts', 'src/**/*.ts')
+    const [, test] = halves(dir)
+    expect(thrown(dir, () => test?.check())).toEqual([`src/f.ts:1 ${WAIVES_NOTHING}`])
+    expect(
+      thrown(dir, () => {
+        checkAll(halves(dir))
+      }),
+    ).toEqual([])
+  })
+
+  it('what is left open: a tsconfig that names an entry alone takes in no other file', () => {
+    const { dir } = app({
+      'package.json': MANIFEST,
+      'tsconfig.entry.json': JSON.stringify({ compilerOptions, files: ['src/index.ts'] }),
+      'src/index.ts': "export { x } from './left.js'\nexport function f(): void {}\n",
+      'src/left.ts': LEFT_OVER,
+    })
+    holds(dir, 'tsconfig.entry.json', 'src/left.ts')
+    expect(thrown(dir, () => over(dir, 'tsconfig.entry.json', 'src').check())).toEqual([])
+  })
+
+  it('a project taken in hand: the files its tsconfig takes in and those made in it, not an imported one', () => {
+    const { dir } = app({
+      'package.json': MANIFEST,
+      'packages/a/tsconfig.json': taking('src/**/*.ts'),
+      'packages/a/src/f.ts': `import { run } from '../../b/src/f.js'\nexport const g = () => run()\n${LEFT_OVER}`,
+      'packages/b/src/f.ts': IN_USE,
+    })
+    const inHand = project(path.join(dir, 'packages/a/tsconfig.json'))
+    inHand._project.createSourceFile(path.join(dir, 'packages/a/src/made.ts'), LEFT_OVER)
+    const rule = functions(inHand)
+      .that()
+      .resideInFolder('**/a/src')
+      .should()
+      .notContain(call('eval'))
+      .rule({ id: ID })
+    expect(thrown(dir, () => rule.check()).sort()).toEqual([
+      `packages/a/src/f.ts:3 ${WAIVES_NOTHING}`,
+      `packages/a/src/made.ts:1 ${WAIVES_NOTHING}`,
+    ])
+  })
+})
+
 describe('what a waiver that waives nothing is told (ADR-028 clause 1)', () => {
   it('that an exclusion of the rule takes the finding under it first, where the rule has one', () => {
     const { tsconfig, dir } = app({
@@ -317,6 +440,20 @@ describe('what a waiver that waives nothing is told (ADR-028 clause 1)', () => {
     expect(found?.message).toContain('or an exclusion of the rule (`.excluding(…)`) takes it first')
     const [plain] = noEval(tsconfig, 'src').violations()
     expect(plain?.message).not.toContain('exclusion of the rule')
+  })
+
+  it('to take its id out of a comment that names other rules too, and not to remove the comment', () => {
+    const both = `// eess-exclude ${ID}, demo/no-alert: the tools may\nexport const run = () => eval('1')\n`
+    const { tsconfig, dir } = app({ 'tools/b.ts': both })
+    const alert = functions(project(tsconfig))
+      .should()
+      .notContain(call('alert'))
+      .rule({ id: 'demo/no-alert' })
+    expect(thrown(dir, () => noEval(tsconfig, 'tools').check())).toEqual([])
+    const [found] = alert.violations()
+    expect(found?.suggestion).toMatch(
+      /^Take 'demo\/no-alert' out of the comment, which names other rules too; or, /,
+    )
   })
 })
 
