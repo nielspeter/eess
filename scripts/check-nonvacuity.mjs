@@ -2892,13 +2892,17 @@ const WAIVER_FORMS = {
 }
 // The block form sits in a done folder: the ban reads every document, frozen ones included, since a
 // waiver in a closed record would hide that file's mentions as well as a live one's. The target form
-// waives the join, which takes no waiver either.
+// waives the join, which takes no waiver either. Each stands over a line where the rule it names finds
+// nothing, so that rule says of it as well that it waives nothing (ADR-028), in the done folder too.
 function gateRecordMentionWaiver(form) {
   const probe = form === 'block' ? PROBE_998_DONE : PROBE_998
   const id = form === 'target' ? 'corpus/record-mention-target' : 'corpus/record-mention-is-a-link'
   return mentionRedThenGreen({
     files: { [probe]: probeRecord(WAIVER_FORMS[form], form === 'block' ? 'Fixed' : 'Draft') },
-    expected: [['corpus/record-mention-waiver', probe, `waives ${id}, which takes no waiver here`]],
+    expected: [
+      ['corpus/record-mention-waiver', probe, `waives ${id}, which takes no waiver here`],
+      [id, probe, `This waiver waives nothing: '${id}' has no finding`],
+    ],
   })
 }
 
