@@ -96,7 +96,7 @@ pub(super) fn collect_functions(args: &[Value]) -> Result<Called, String> {
             program,
             &held.file.text,
             line_starts,
-            held.file.path.ends_with(".d.ts"),
+            crate::project::is_declaration_file(&held.file.path),
             &[],
         ))
     })?;
