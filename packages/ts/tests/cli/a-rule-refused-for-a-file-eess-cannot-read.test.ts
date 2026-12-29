@@ -22,7 +22,7 @@ const UNREAD =
 
 /** A rule file: `rules`, each a rule in the words of eess-ts. */
 const ruleFile = (...rules: string[]): string =>
-  "import { calls, classes, definePredicate, modules, project } from '@nielspeter/eess-ts'\n" +
+  "import { calls, classes, definePredicate, modules, project, smells } from '@nielspeter/eess-ts'\n" +
   "const p = project('tsconfig.json')\n" +
   "const importsAFile = definePredicate('import a file of the project', (f) =>\n" +
   '  f.getImportDeclarations().some((d) => d.getModuleSpecifierSourceFile() !== undefined))\n' +
@@ -118,10 +118,25 @@ describe('a rule refused for a file eess cannot read', () => {
     expect(remedy).not.toContain('import')
   })
 
+  it("says the same of eess's own rule over function bodies, which it cannot read either", () => {
+    const { said, remedy } = refusal(
+      "smells.duplicateBodies(p).minLines(1).rule({ id: 'own/bodies' })",
+    )
+    expect(said).toContain(`a directive in a module block (${path.join(dir, 'src/outer.ts')}:1)`)
+    expect(remedy).toContain('a limit of eess, not a fault of the rule')
+    expect(remedy).toContain('leave the file out of what the rule selects')
+  })
+
   it('is judged once the file is left out, as it is told', () => {
     const left =
       "calls(p).that().resideInFile('**/uses.ts').should().notHaveArgumentContaining(evil)"
     expect(check(`${left}.rule({ id: 'own/files' })`)).toEqual({ status: 0, findings: [] })
+    fs.writeFileSync(
+      path.join(dir, 'src/two.ts'),
+      'export function two(): number {\n  return 2\n}\n',
+    )
+    const bodies = "smells.duplicateBodies(p).minLines(1).ignorePaths('**/outer.ts')"
+    expect(check(`${bodies}.rule({ id: 'own/bodies' })`)).toEqual({ status: 0, findings: [] })
   })
 
   it('says to mend the file, where the file has a syntax error', () => {

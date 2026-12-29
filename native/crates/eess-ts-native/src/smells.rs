@@ -1078,9 +1078,12 @@ fn fingerprints<'p>(bodies: &[Body<'p>]) -> Result<Vec<Fingerprint<'p>>, String>
                     file.path
                 ));
             };
-            let items = items
-                .as_ref()
-                .map_err(|reason| format!("{reason} ({}:{})", file.path, body.function.line))?;
+            let items = items.as_ref().map_err(|reason| {
+                // A remedy of its own, as a file whose view is not built has (bugs 1133 and 1134).
+                let fix = crate::host_view::remedy(reason, crate::host_view::LEAVE_OUT);
+                let line = body.function.line;
+                format!("{reason} ({}:{line})\nFix: {fix}", file.path)
+            })?;
             let mut kinds = Vec::with_capacity(items.len());
             let mut texts = Vec::with_capacity(items.len());
             let mut vocabulary = Vec::new();
