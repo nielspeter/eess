@@ -3,7 +3,6 @@
 '@nielspeter/eess': minor
 '@nielspeter/eess-ts': minor
 '@nielspeter/eess-md': minor
-'@nielspeter/eess-gherkin': minor
 '@nielspeter/eess-crossvalidate': minor
 'eess-py': minor
 ---
