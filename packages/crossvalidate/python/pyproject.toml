@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "eess-crossvalidate"
-version = "1.1.0"
+version = "1.1.1"
 description = "Two dialects held to each other, written in Python and judged by eess's native engine (Beta)."
 readme = { content-type = "text/markdown", text = """
 Two dialects of [eess](https://github.com/nielspeter/eess) held to each other, written in Python and judged by its native engine: a story in
@@ -42,7 +42,7 @@ else.
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = ["eess>=1.1.0,<2", "eess-gherkin>=1.1.0", "eess-md>=1.1.0"]
+dependencies = ["eess>=1.1.1,<2", "eess-gherkin>=1.1.1", "eess-md>=1.1.1"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Programming Language :: Python :: 3 :: Only",

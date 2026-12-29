@@ -1,5 +1,13 @@
 # @nielspeter/eess-gherkin
 
+## 1.1.1
+
+### Patch Changes
+
+- a32982b: The package holds its `CHANGELOG.md`, so what a release asks of you can be read in `node_modules` (bug 1166).
+- Updated dependencies [a32982b]
+  - @nielspeter/eess@1.1.1
+
 ## 1.1.0
 
 ### Minor Changes
