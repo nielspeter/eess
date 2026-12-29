@@ -2,11 +2,13 @@
 
 ## Status
 
-- **State:** Draft — recorded 2026-10-18 from PR #243's enforcement review; not yet reproduced.
+- **State:** Fixed, 2026-12-29, on `a-stale-exclusion-is-an-error`, with [bug 1124](./1124-a-stale-exclusion-never-fails-a-rule-even-one-that-declares-all-excluded.md): a rule that holds a finding
+  nothing may suppress did not judge, and says nothing of its exclusions ([ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 1), so none is called stale.
+  Recorded 2026-10-18 from PR #243's enforcement review.
 - **Severity:** Low — the finding still fails the build; the warning beside it sends the author the
   wrong way.
 - **Origin:** self-found · PR #243's review, 2026-10-18.
-- **Reported:** 2026-10-18
+- **Reported:** 2026-10-18 · **Fixed:** 2026-12-29
 
 ## Symptom
 
@@ -23,12 +25,17 @@ it is stale renames or deletes it and learns nothing about why the finding stays
 
 ## Fix
 
-Count a pattern that matched a `bypassFilters` finding as matched-and-refused, and say that instead:
-the finding cannot be suppressed (`UNSUPPRESSABLE`).
+The note is gone, and the finding in its place is not made where the rule holds a finding nothing may suppress: what the rule left
+unread may be what the entry is for. The author is told of the cause alone, whose `Fix:` line is the one to follow. eess-ts adds,
+as it did, that the exclusion was refused.
 
 ## Verification
 
-- [ ] Red first: an exclusion naming an unsuppressable finding prints the "stale" warning
-- [ ] Green: it prints that the exclusion was refused, in both copies
+- [x] Red first, dropped on purpose: the "stale" note was not shown red by a test of its own. The recorded answers hold it: 25 of
+      eess-md's host cases have it beside a predicate's cause, and each is decided without it under
+      [bug 1124](./1124-a-stale-exclusion-never-fails-a-rule-even-one-that-declares-all-excluded.md).
+- [x] Green, done otherwise: `a_rule_that_did_not_judge_says_nothing_of_its_list` in `native/crates/eess-kernel-native/src/filters.rs`, in both
+      copies of the filters. That the kernel's copy, too, says the exclusion was refused is
+      [bug 0907](../0907-the-kernels-filters-leave-out-two-notices-of-a-broad-exclusion.md)'s first row.
 
 Deferred: none

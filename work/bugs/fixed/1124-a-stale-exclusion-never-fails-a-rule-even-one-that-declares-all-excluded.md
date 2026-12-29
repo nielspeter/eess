@@ -2,10 +2,13 @@
 
 ## Status
 
-- **State:** Draft, and waiting for the owner's answer before it can be Ready. Reproduced on `@nielspeter/eess-ts` 1.0.7 (from npm, Node 24) and on eess-py 1.0.0 (`eess` 1.0.6, from PyPI, Python 3.13), on invented projects; the cause read at the release's sources. **What it should be is the owner's to say** (below); this record holds the measurement and the question.
+- **State:** Fixed, 2026-12-29, on `a-stale-exclusion-is-an-error`: an entry of `.excluding()` that matches no finding of its rule is
+  an error of that rule, in every dialect and both hosts, by [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 6. The owner, asked whether leftover waiver comments and
+  leftover `.excluding()` entries should both be errors in a version 2.0, answered "why dont we just fix it?", which the
+  coordinator took as yes to both. Before that a Draft that waited for the answer. Reproduced on `@nielspeter/eess-ts` 1.0.7 (from npm, Node 24) and on eess-py 1.0.0 (`eess` 1.0.6, from PyPI, Python 3.13), on invented projects; the cause read at the release's sources.
 - **Severity:** Medium. An honesty gap, and the road to a false green: an exclusion that excuses nothing is told on stderr and the run exits 0, so a list of excused files "that only shrinks" is held by nobody. The entry then excuses the next finding of that name in silence. The owner's words of 2026-12-28, of the same weakness in a waiver comment: "a 'warning' can and will be ignored by a ai agent".
 - **Origin:** self-found · found by this repository's own agent while it answered a second Python adopter's question on holding a Next.js App Router site with eess-ts, 2026-12-28; reproduced here on an invented project, and the Python trial of the same day, which measured the same in eess-py
-- **Reported:** 2026-12-28
+- **Reported:** 2026-12-28 · **Fixed:** 2026-12-29
 - **Scope:** the kernel's filter, so every dialect and both hosts.
 
 ## Symptom
@@ -111,13 +114,24 @@ and eess-md, said that the objection "is about patterns in a rule file" and not 
 
 ## Fix
 
-Not designed here, and this record is not Ready until the owner has answered: it waits for that, not for a test. If an error: an exclusion that matches no finding fails its rule,
-unsuppressably, in every dialect and host, and a release says so as a break
-([bug 0789](./0789-eess-py-fails-a-rule-for-an-unused-exclusion.md) is the record of eess-py doing so once and
-being brought back to the family's note). If it stays a note: `.expectAllExcluded()`, or a declaration beside it, is
-the author's way to ask for it.
+The kernel's filters make a finding of each entry that matches none, in the place of the note (`unused_exclusion_violation`,
+`native/crates/eess-kernel-native/src/filters.rs`). [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 6 holds the decision, what it leaves open, and every run that
+was rightly green and turns red. In short:
 
-### What the same error would be, for the owner to decide with [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)
+- it is an error that nothing suppresses, at every door; a rule that did not judge says nothing of its list;
+- an entry is in use where it matches a finding, whichever entry of the list took that finding first;
+- where the whole run is seen, an entry that any rule of the same id used is in use: what a rule used travels to the run beside
+  what its comments waived. Rules of different ids are each told of what they do not use;
+- `silent(pattern, reason)` declares that an entry may match nothing. The reason is new and required, and without one it
+  declares nothing. eess-md, which refused `silent()`, reads it (that half of
+  [bug 0918](../0918-a-rule-of-eess-mds-is-refused-for-silent-and-for-imperative.md));
+- `.expectAllExcluded()` is unchanged, and a rule that declares it and passes has an exact list.
+
+**What it found here.** Two lists in `packages/ts/tests/archunit/arch-rules.test.ts` held 19 entries, 16 of which excused nothing; they are
+deleted. The rule files of the gates held none. The rule `md/rules-ledger-engine-edge-is-current` is deleted: it pinned an
+excluded edge only because a spent exclusion did not fail, and the exclusion fails its own rule now.
+
+### What the same error would be, as it was put to the owner with [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)
 
 Written 2026-12-29, half a page and no code. [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s first question to the owner is a `major` for the comment; this
 is the other half of one weakness, so that there is one such upgrade and not two.
@@ -164,9 +178,19 @@ Not measured: how many entries adopters have, and of which kind.
 **If it is not decided with [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md),** a rule can still ask for it: a declaration beside `.expectAllExcluded()` that the
 list is exact.
 
+**How the open parts of that half page were answered:** a list shared by rules of different ids is told to each, and not folded,
+for folding by the entry's text would hide this very bug; `silent()` is a declaration only with a reason; and an entry in it that
+matches nothing anywhere is known to no run, which the decision record says rather than a line in the run.
+
 ## Verification
 
-- [ ] Red test written first, by the owner's answer (which this record waits for before it is Ready, with a link to the waiver comment's decision record, [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)), through `eess-ts check` and `eess check`: the runs above.
-- [ ] A list of exclusions shared by two rules, and one marked `silent()`, each do what the answer says.
+- [x] Red test written first, through `eess-ts check` and the API: `packages/ts/tests/cli/an-exclusion-that-excludes-nothing.test.ts` and
+      `packages/ts/tests/integration/an-exclusion-that-excludes-nothing.test.ts`, 26 of 34 red before the fix. eess-py's
+      (`packages/py/tests/test_exclusions.py`, with `eess check`) and eess-md's
+      (`packages/md/tests/an-exclusion-that-excludes-nothing.test.ts`) were written with the fix, and not run before it.
+- [x] The reproduction above, on this tree's packages in the place of the released ones: both halves exit 1 and name each entry.
+- [x] A list of exclusions shared by two rules, and one marked `silent()`, each do what the answer says.
+- [x] The 67 recorded answers that moved are decided under this record. A script took the new findings out of each, with the counts
+      and the numbering that follow from them, and what was left equalled the answer pinned or recorded before; in 37 of them only the note is gone, 36 for a rule that did not judge and one for a terminal that the caller's own object ends.
 
 Deferred: none
