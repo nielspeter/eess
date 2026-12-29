@@ -106,6 +106,17 @@ describe('a waiver comment that waives nothing is an error of its rule (ADR-028)
     expect(thrown(dir, () => noEval(tsconfig, 'src').warn())).toEqual(each)
   })
 
+  it('in the hole of a template (bug 1176), and not on the line that names an interpreter, where it is none', () => {
+    const { tsconfig, dir } = app({
+      'src/hole.ts': `export const f = (a: string): string => \`\${\n  a // eess-exclude ${ID}: left over\n}\`\n`,
+      'src/bin.ts': `#!/usr/bin/env node // eess-exclude ${ID}: no comment\nexport function g(): void {}\n`,
+    })
+    const alone = [`src/hole.ts:2 ${WAIVES_NOTHING}`]
+    expect(thrown(dir, () => noEval(tsconfig, 'src').check())).toEqual(alone)
+    // The end of a run speaks of every file, and says no more.
+    expect(thrown(dir, () => checkAll([noEval(tsconfig, 'src')]))).toEqual(alone)
+  })
+
   it('not in the source of a dependency, which no author of the project can edit', () => {
     const { tsconfig, dir } = app({
       'src/f.ts': 'export function f(): void {}\n',

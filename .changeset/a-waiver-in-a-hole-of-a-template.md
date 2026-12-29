@@ -15,5 +15,3 @@
 - A waiver written behind `#!/usr/bin/env node` on the first line is none.
 
 **`.vue` and `.svelte` files moved too:** the kernel reads their waivers now, without TypeScript's parse, which cannot read a page. Of 11,878 waivers in the scripts of 242 `.vue` files none changed. On the page itself a glob or a lone backtick can still hide the waivers below it.
-
-The engine does this, so an eess-ts of version 1 that you do not update has it too, once its kernel is this one.

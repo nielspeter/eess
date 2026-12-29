@@ -208,6 +208,10 @@ Left open, said plainly:
   import is not one of the project's that takes it in.
 - **A file whose registered text cannot be consulted, or that cannot be read,** and that no finding names: its
   waivers are not judged (clause 2).
+- **A comment that is not read as a waiver:** in a code block of a Markdown page, on the line of `#!/usr/bin/env node`, or as `//` text
+  between two JSX tags. No run says that it waives nothing. It fails closed: it waives nothing there, so the finding under it is
+  red, and it can excuse no later one from where it stands
+  ([bug 1171](../work/bugs/fixed/1171-a-waiver-in-the-braces-of-jsx-is-not-read.md), [bug 1176](../work/bugs/fixed/1176-eess-ts-looks-for-comments-its-parser-has-already-found.md)).
 - **A fix and a new violation on the same line in one change.** The waiver is never without a finding at a run, and
   carries over to a violation it was not written for. Only a waiver bound to the identity of what it waived closes
   this; that waits for a finding's identity to be settled ([plan 0346](../work/plans/0346-a-finding-is-identified-by-the-code-it-matched.md)) and is asked for by a proposal.

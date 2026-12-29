@@ -35,7 +35,7 @@ Nothing else removes the error: not `.warn()`, not `.excluding()`, not another w
 - in eess-md, every document of the rule's corpus, frozen ones too, on disk and of texts;
 - whether or not the rule selects the file, where eess sees a run: `eess-ts check`, `eess check`, `checkAll()`, `collectViolations()`, a preset, and what `.violations()` hands you. **A rule checked on its own** (`.check()`, `.warn()`, `rules_test()`) speaks of the files where it examined something, so that rules of one id for one package each leave each other's comments alone. A project that only ever checks rules so is not told of a comment in a file no rule examines: make one run over all rules in CI. In any other file a comment is read only where the rule has a finding in that file, as before. So it is in a rule whose builder is your own class extending `TerminalBuilder`, and in a binding of eess-crossvalidate's, which hand eess no files. eess-gherkin and eess-mermaid read no comment in a `.feature` or `.mmd` file, as before.
 
-**A rule that could not judge** (a selector that matches nothing, a condition that threw) says nothing of its waivers, and neither does another rule of its id in the same run. Where eess-ts refuses a project for a file it cannot read, as it does from 1.2.0 on, no rule of that run does. Mend that finding first; what is left over is said then.
+**A rule that could not judge** (a selector that matches nothing, a condition that threw) says nothing of its waivers, and neither does another rule of its id in the same run. Where eess-ts refuses a project for a file it cannot read, as it does from its version 1.2.0 on, no rule of that run does. Mend that finding first; what is left over is said then.
 
 Beside it:
 
