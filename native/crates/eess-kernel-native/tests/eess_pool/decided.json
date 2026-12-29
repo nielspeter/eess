@@ -2,8 +2,8 @@
  "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
  "filters": {
   "20": {
-   "record": "finding 6092",
-   "cause": "eess bug 0233, fixed in the native release: the rule's .excluding() suppressed every finding it produced, which is a configuration finding unless the rule declares .expectAllExcluded(); eess 8595143 kept nothing and said nothing (finding 6092)",
+   "record": "bug 1124",
+   "cause": "bug 1124, fixed in this repository (ADR-028 clauses 1 and 6): a rule that holds a finding nothing may suppress did not judge, so nothing is said of its exclusions, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr, though the entry may be what the unread part needs. Pinned before under finding 6092, whose change this answer still holds: eess bug 0233, fixed in the native release: the rule's .excluding() suppressed every finding it produced, which is a configuration finding unless the rule declares .expectAllExcluded(); eess 8595143 kept nothing and said nothing (finding 6092)",
    "answer": {
     "kept": [
      [
@@ -45,17 +45,14 @@
       ]
      ]
     ],
-    "stderr": [
-     "[eess] Unused exclusion 'nothing' in rule 'r'. It matched zero violations — it may be stale after a rename.\n",
-     "[eess] Unused exclusion '/zz/g' in rule 'r'. It matched zero violations — it may be stale after a rename.\n"
-    ],
+    "stderr": [],
     "suppressions": [],
     "same": false
    }
   },
   "21": {
-   "record": "finding 6092",
-   "cause": "eess bug 0233, fixed in the native release: the rule's .excluding() suppressed every finding it produced, which is a configuration finding unless the rule declares .expectAllExcluded(); eess 8595143 kept nothing and said nothing (finding 6092)",
+   "record": "bug 1124",
+   "cause": "bug 1124, fixed in this repository (ADR-028 clauses 1 and 6): a rule that holds a finding nothing may suppress did not judge, so nothing is said of its exclusions, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr, though the entry may be what the unread part needs. Pinned before under finding 6092, whose change this answer still holds: eess bug 0233, fixed in the native release: the rule's .excluding() suppressed every finding it produced, which is a configuration finding unless the rule declares .expectAllExcluded(); eess 8595143 kept nothing and said nothing (finding 6092)",
    "answer": {
     "kept": [
      [
@@ -97,11 +94,311 @@
       ]
      ]
     ],
-    "stderr": [
-     "[eess] Unused exclusion 'nothing' in rule 'r'. It matched zero violations — it may be stale after a rename.\n",
-     "[eess] Unused exclusion '/zz/g' in rule 'r'. It matched zero violations — it may be stale after a rename.\n"
-    ],
+    "stderr": [],
     "suppressions": []
+   }
+  },
+  "22": {
+   "record": "bug 1124",
+   "cause": "bug 1124, fixed in this repository (ADR-028 clause 6): an entry of `.excluding()` that matches no finding of its rule is a finding of that rule, an error, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr and no finding.",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       "demo rule"
+      ],
+      [
+       "ruleId",
+       null
+      ],
+      [
+       "element",
+       "a"
+      ],
+      [
+       "file",
+       ""
+      ],
+      [
+       "line",
+       1
+      ],
+      [
+       "message",
+       "a is wrong"
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "suggestion",
+       null
+      ],
+      [
+       "docs",
+       null
+      ],
+      [
+       "codeFrame",
+       null
+      ]
+     ],
+     [
+      [
+       "rule",
+       "unnamed"
+      ],
+      [
+       "ruleId",
+       null
+      ],
+      [
+       "element",
+       "'nothing'"
+      ],
+      [
+       "file",
+       ""
+      ],
+      [
+       "line",
+       0
+      ],
+      [
+       "message",
+       "This exclusion excludes nothing: 'nothing' matches no finding of this rule. Either the finding it was written for is gone, or it is not written as the finding names itself: a text is compared whole with a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches."
+      ],
+      [
+       "suggestion",
+       "Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent('nothing', '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ]
+    ],
+    "stderr": [],
+    "suppressions": [],
+    "same": false
+   }
+  },
+  "23": {
+   "record": "bug 1124",
+   "cause": "bug 1124, fixed in this repository (ADR-028 clause 6): an entry of `.excluding()` that matches no finding of its rule is a finding of that rule, an error, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr and no finding.",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       "demo rule"
+      ],
+      [
+       "ruleId",
+       null
+      ],
+      [
+       "element",
+       "a"
+      ],
+      [
+       "file",
+       ""
+      ],
+      [
+       "line",
+       1
+      ],
+      [
+       "message",
+       "a is wrong"
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "suggestion",
+       null
+      ],
+      [
+       "docs",
+       null
+      ],
+      [
+       "codeFrame",
+       null
+      ]
+     ],
+     [
+      [
+       "rule",
+       "unnamed"
+      ],
+      [
+       "ruleId",
+       null
+      ],
+      [
+       "element",
+       "'nothing'"
+      ],
+      [
+       "file",
+       ""
+      ],
+      [
+       "line",
+       0
+      ],
+      [
+       "message",
+       "This exclusion excludes nothing: 'nothing' matches no finding of this rule. Either the finding it was written for is gone, or it is not written as the finding names itself: a text is compared whole with a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches."
+      ],
+      [
+       "suggestion",
+       "Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent('nothing', '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ]
+    ],
+    "stderr": [],
+    "suppressions": []
+   }
+  },
+  "26": {
+   "record": "bug 1124",
+   "cause": "bug 1124, fixed in this repository (ADR-028 clauses 1 and 6): a rule that holds a finding nothing may suppress did not judge, so nothing is said of its exclusions, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr, though the entry may be what the unread part needs.",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       "demo rule"
+      ],
+      [
+       "ruleId",
+       "r"
+      ],
+      [
+       "element",
+       "the rule"
+      ],
+      [
+       "file",
+       ""
+      ],
+      [
+       "line",
+       1
+      ],
+      [
+       "message",
+       "the rule is wrong"
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "suggestion",
+       null
+      ],
+      [
+       "docs",
+       null
+      ],
+      [
+       "codeFrame",
+       null
+      ],
+      [
+       "severity",
+       "error"
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ]
+    ],
+    "stderr": [],
+    "suppressions": [],
+    "same": false
+   }
+  },
+  "28": {
+   "record": "bug 1124",
+   "cause": "bug 1124, fixed in this repository (ADR-028 clauses 1 and 6): a rule that holds a finding nothing may suppress did not judge, so nothing is said of its exclusions, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr, though the entry may be what the unread part needs.",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       "demo rule"
+      ],
+      [
+       "ruleId",
+       null
+      ],
+      [
+       "element",
+       "the rule"
+      ],
+      [
+       "file",
+       ""
+      ],
+      [
+       "line",
+       1
+      ],
+      [
+       "message",
+       "the rule is wrong"
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "suggestion",
+       null
+      ],
+      [
+       "docs",
+       null
+      ],
+      [
+       "codeFrame",
+       null
+      ],
+      [
+       "severity",
+       "error"
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ]
+    ],
+    "stderr": [],
+    "suppressions": [],
+    "same": false
    }
   },
   "32": {
@@ -866,8 +1163,8 @@
    }
   },
   "56": {
-   "record": "bug 0836",
-   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. Here none is made: the rule has a finding no waiver may suppress, so it did not judge what that names, and a rule that did not judge says nothing of its waivers (ADR-028 clause 1). Of the file's comments at lines 3 and 7, stock's notices are gone; and the one at line 3 gives no reason, which stock made a finding that it \"is silently suppressing a real finding\", false of a comment with no finding under it (bug 0837).",
+   "record": "bug 1124",
+   "cause": "bug 1124, fixed in this repository (ADR-028 clauses 1 and 6): a rule that holds a finding nothing may suppress did not judge, so nothing is said of its exclusions, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr, though the entry may be what the unread part needs. Pinned before under bug 0836, whose change this answer still holds: bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. Here none is made: the rule has a finding no waiver may suppress, so it did not judge what that names, and a rule that did not judge says nothing of its waivers (ADR-028 clause 1). Of the file's comments at lines 3 and 7, stock's notices are gone; and the one at line 3 gives no reason, which stock made a finding that it \"is silently suppressing a real finding\", false of a comment with no finding under it (bug 0837).",
    "answer": {
     "kept": [
      [
@@ -921,9 +1218,7 @@
       ]
      ]
     ],
-    "stderr": [
-     "[eess] Unused exclusion 'nothing' in rule 'demo/rule'. It matched zero violations — it may be stale after a rename.\n"
-    ],
+    "stderr": [],
     "suppressions": [
      [
       "demo/rule",
@@ -934,8 +1229,8 @@
    }
   },
   "57": {
-   "record": "bug 0836",
-   "cause": "bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. Here none is made: the rule has a finding no waiver may suppress, so it did not judge what that names, and a rule that did not judge says nothing of its waivers (ADR-028 clause 1). Of the file's comments at lines 3 and 7, stock's notices are gone; and the one at line 3 gives no reason, which stock made a finding that it \"is silently suppressing a real finding\", false of a comment with no finding under it (bug 0837).",
+   "record": "bug 1124",
+   "cause": "bug 1124, fixed in this repository (ADR-028 clauses 1 and 6): a rule that holds a finding nothing may suppress did not judge, so nothing is said of its exclusions, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr, though the entry may be what the unread part needs. Pinned before under bug 0836, whose change this answer still holds: bug 0836, fixed in this repository (ADR-028): a waiver comment that names a rule and waives nothing is a finding of that rule, an error at the comment's line, where eess 8595143 wrote `Exclusion comment for '<id>' at <file>:<line> suppressed nothing` on stderr and no finding. Here none is made: the rule has a finding no waiver may suppress, so it did not judge what that names, and a rule that did not judge says nothing of its waivers (ADR-028 clause 1). Of the file's comments at lines 3 and 7, stock's notices are gone; and the one at line 3 gives no reason, which stock made a finding that it \"is silently suppressing a real finding\", false of a comment with no finding under it (bug 0837).",
    "answer": {
     "kept": [
      [
@@ -989,9 +1284,7 @@
       ]
      ]
     ],
-    "stderr": [
-     "[eess] Unused exclusion 'nothing' in rule 'demo/rule'. It matched zero violations — it may be stale after a rename.\n"
-    ],
+    "stderr": [],
     "suppressions": [
      [
       "demo/rule",

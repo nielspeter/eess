@@ -2,6 +2,104 @@
  "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
  "suites": {
   "gherkin": {
+   "gherkin · rule 164 violations [[\"excluding\",{\"regex\":\"SAME-TITLE\",\"flags\":\"i\"}],[\"excluding\",\"no such finding\"],[\"should\"],[\"haveUniqueTitles\"]]": {
+    "record": "bug 1124",
+    "cause": "bug 1124, fixed in this repository (ADR-028 clause 6): an entry of `.excluding()` that matches no finding of its rule is a finding of that rule, an error, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr and no finding.",
+    "answer": {
+     "exit": 0,
+     "answer": {
+      "receipt": {
+       "violations": [
+        {
+         "rule": "should be unique by title",
+         "element": "duplicate-titles.feature:2 › Same name",
+         "file": "packages/gherkin/tests/fixtures/duplicate-titles.feature",
+         "line": 2,
+         "message": "duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:4; titles must be unique within a feature file, or a citation of one is ambiguous"
+        },
+        {
+         "rule": "should be unique by title",
+         "element": "duplicate-titles.feature:4 › Same name",
+         "file": "packages/gherkin/tests/fixtures/duplicate-titles.feature",
+         "line": 4,
+         "message": "duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous"
+        },
+        {
+         "rule": "should be unique by title",
+         "element": "waiver-in-doc-string.feature:2 › Same title",
+         "file": "packages/gherkin/tests/fixtures/waiver-in-doc-string.feature",
+         "line": 2,
+         "message": "waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:7; titles must be unique within a feature file, or a citation of one is ambiguous"
+        },
+        {
+         "rule": "should be unique by title",
+         "element": "waiver-in-doc-string.feature:7 › Same title",
+         "file": "packages/gherkin/tests/fixtures/waiver-in-doc-string.feature",
+         "line": 7,
+         "message": "waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous"
+        },
+        {
+         "rule": "should be unique by title",
+         "element": "/SAME-TITLE/i",
+         "file": "",
+         "line": 0,
+         "message": "This exclusion excludes nothing: /SAME-TITLE/i matches no finding of this rule. Either the finding it was written for is gone, or it is not written as the finding names itself: a pattern is tested on a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches.",
+         "suggestion": "Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent(/SAME-TITLE/i, '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+         "bypassFilters": true
+        },
+        {
+         "rule": "should be unique by title",
+         "element": "'no such finding'",
+         "file": "",
+         "line": 0,
+         "message": "This exclusion excludes nothing: 'no such finding' matches no finding of this rule. Either the finding it was written for is gone, or it is not written as the finding names itself: a text is compared whole with a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches.",
+         "suggestion": "Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent('no such finding', '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+         "bypassFilters": true
+        }
+       ],
+       "examined": 12
+      },
+      "stdout": "",
+      "stderr": ""
+     }
+    }
+   },
+   "gherkin · rule 165 check [[\"excluding\",{\"regex\":\"SAME-TITLE\",\"flags\":\"i\"}],[\"excluding\",\"no such finding\"],[\"should\"],[\"haveUniqueTitles\"]]": {
+    "record": "bug 1124",
+    "cause": "bug 1124, fixed in this repository (ADR-028 clause 6): an entry of `.excluding()` that matches no finding of its rule is a finding of that rule, an error, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr and no finding.",
+    "answer": {
+     "exit": 0,
+     "answer": {
+      "thrown": "Architecture violations (6 found)",
+      "stdout": "",
+      "stderr": "Architecture Violation [1 of 6]\n\n  Rule: should be unique by title\n\n  duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:4; titles must be unique within a feature file, or a citation of one is ambiguous\n  packages/gherkin/tests/fixtures/duplicate-titles.feature:2 — duplicate-titles.feature:2 › Same name\n\nArchitecture Violation [2 of 6]\n\n  Rule: should be unique by title\n\n  duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous\n  packages/gherkin/tests/fixtures/duplicate-titles.feature:4 — duplicate-titles.feature:4 › Same name\n\nArchitecture Violation [3 of 6]\n\n  Rule: should be unique by title\n\n  waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:7; titles must be unique within a feature file, or a citation of one is ambiguous\n  packages/gherkin/tests/fixtures/waiver-in-doc-string.feature:2 — waiver-in-doc-string.feature:2 › Same title\n\nArchitecture Violation [4 of 6]\n\n  Rule: should be unique by title\n\n  waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous\n  packages/gherkin/tests/fixtures/waiver-in-doc-string.feature:7 — waiver-in-doc-string.feature:7 › Same title\n\nArchitecture Violation [5 of 6]\n\n  Rule: should be unique by title\n\n  This exclusion excludes nothing: /SAME-TITLE/i matches no finding of this rule. Either the finding it was written for is gone, or it is not written as the finding names itself: a pattern is tested on a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches.\n  Fix: Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent(/SAME-TITLE/i, '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n\nArchitecture Violation [6 of 6]\n\n  Rule: should be unique by title\n\n  This exclusion excludes nothing: 'no such finding' matches no finding of this rule. Either the finding it was written for is gone, or it is not written as the finding names itself: a text is compared whole with a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches.\n  Fix: Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent('no such finding', '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
+     }
+    }
+   },
+   "gherkin · rule 166 check json [[\"excluding\",{\"regex\":\"SAME-TITLE\",\"flags\":\"i\"}],[\"excluding\",\"no such finding\"],[\"should\"],[\"haveUniqueTitles\"]]": {
+    "record": "bug 1124",
+    "cause": "bug 1124, fixed in this repository (ADR-028 clause 6): an entry of `.excluding()` that matches no finding of its rule is a finding of that rule, an error, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr and no finding.",
+    "answer": {
+     "exit": 0,
+     "answer": {
+      "thrown": "Architecture violations (6 found)",
+      "stdout": "{\n  \"summary\": {\n    \"total\": 6,\n    \"errors\": 6,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": 12\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"should be unique by title\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"duplicate-titles.feature:2 › Same name\",\n      \"file\": \"packages/gherkin/tests/fixtures/duplicate-titles.feature\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:4; titles must be unique within a feature file, or a citation of one is ambiguous\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should be unique by title\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"duplicate-titles.feature:4 › Same name\",\n      \"file\": \"packages/gherkin/tests/fixtures/duplicate-titles.feature\",\n      \"line\": 4,\n      \"kind\": \"violation\",\n      \"message\": \"duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should be unique by title\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"waiver-in-doc-string.feature:2 › Same title\",\n      \"file\": \"packages/gherkin/tests/fixtures/waiver-in-doc-string.feature\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:7; titles must be unique within a feature file, or a citation of one is ambiguous\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should be unique by title\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"waiver-in-doc-string.feature:7 › Same title\",\n      \"file\": \"packages/gherkin/tests/fixtures/waiver-in-doc-string.feature\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should be unique by title\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"/SAME-TITLE/i\",\n      \"file\": null,\n      \"line\": null,\n      \"kind\": \"configuration\",\n      \"message\": \"This exclusion excludes nothing: /SAME-TITLE/i matches no finding of this rule. Either the finding it was written for is gone, or it is not written as the finding names itself: a pattern is tested on a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches.\",\n      \"because\": null,\n      \"suggestion\": \"Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent(/SAME-TITLE/i, '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should be unique by title\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"'no such finding'\",\n      \"file\": null,\n      \"line\": null,\n      \"kind\": \"configuration\",\n      \"message\": \"This exclusion excludes nothing: 'no such finding' matches no finding of this rule. Either the finding it was written for is gone, or it is not written as the finding names itself: a text is compared whole with a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches.\",\n      \"because\": null,\n      \"suggestion\": \"Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent('no such finding', '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+      "stderr": ""
+     }
+    }
+   },
+   "gherkin · rule 167 check github [[\"excluding\",{\"regex\":\"SAME-TITLE\",\"flags\":\"i\"}],[\"excluding\",\"no such finding\"],[\"should\"],[\"haveUniqueTitles\"]]": {
+    "record": "bug 1124",
+    "cause": "bug 1124, fixed in this repository (ADR-028 clause 6): an entry of `.excluding()` that matches no finding of its rule is a finding of that rule, an error, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr and no finding.",
+    "answer": {
+     "exit": 0,
+     "answer": {
+      "thrown": "Architecture violations (6 found)",
+      "stdout": "::error file=packages/gherkin/tests/fixtures/duplicate-titles.feature,line=2,title=Architecture Violation%3A should be unique by title::duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:4; titles must be unique within a feature file, or a citation of one is ambiguous\n::error file=packages/gherkin/tests/fixtures/duplicate-titles.feature,line=4,title=Architecture Violation%3A should be unique by title::duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous\n::error file=packages/gherkin/tests/fixtures/waiver-in-doc-string.feature,line=2,title=Architecture Violation%3A should be unique by title::waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:7; titles must be unique within a feature file, or a citation of one is ambiguous\n::error file=packages/gherkin/tests/fixtures/waiver-in-doc-string.feature,line=7,title=Architecture Violation%3A should be unique by title::waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous\n::error title=Architecture Violation%3A should be unique by title::This exclusion excludes nothing: /SAME-TITLE/i matches no finding of this rule. Either the finding it was written for is gone, or it is not written as the finding names itself: a pattern is tested on a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches. Fix: Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent(/SAME-TITLE/i, '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n::error title=Architecture Violation%3A should be unique by title::This exclusion excludes nothing: 'no such finding' matches no finding of this rule. Either the finding it was written for is gone, or it is not written as the finding names itself: a text is compared whole with a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches. Fix: Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent('no such finding', '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+      "stderr": ""
+     }
+    }
+   },
    "gherkin · rule 168 violations [[\"excluding\",{\"regex\":\".\",\"flags\":\"s\"}],[\"should\"],[\"haveUniqueTitles\"]]": {
     "record": "finding 6092",
     "cause": "intended (eess bug 0233, finding 6092): `.excluding(/./s)` suppresses every violation `haveUniqueTitles()` found (4), which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 kept nothing and said nothing",
@@ -59,6 +157,100 @@
      "answer": {
       "thrown": "Architecture violation (1 found)",
       "stdout": "::error title=Architecture Violation%3A should be unique by title::this rule found 4 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.\n",
+      "stderr": ""
+     }
+    }
+   },
+   "gherkin · rule 204 violations [[\"excluding\",\"no such finding\"],[\"should\"],[\"haveUniqueTitles\"]] id=unused/exclusion": {
+    "record": "bug 1124",
+    "cause": "bug 1124, fixed in this repository (ADR-028 clause 6): an entry of `.excluding()` that matches no finding of its rule is a finding of that rule, an error, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr and no finding.",
+    "answer": {
+     "exit": 0,
+     "answer": {
+      "receipt": {
+       "violations": [
+        {
+         "rule": "should be unique by title",
+         "ruleId": "unused/exclusion",
+         "element": "duplicate-titles.feature:2 › Same name",
+         "file": "packages/gherkin/tests/fixtures/duplicate-titles.feature",
+         "line": 2,
+         "message": "duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:4; titles must be unique within a feature file, or a citation of one is ambiguous"
+        },
+        {
+         "rule": "should be unique by title",
+         "ruleId": "unused/exclusion",
+         "element": "duplicate-titles.feature:4 › Same name",
+         "file": "packages/gherkin/tests/fixtures/duplicate-titles.feature",
+         "line": 4,
+         "message": "duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous"
+        },
+        {
+         "rule": "should be unique by title",
+         "ruleId": "unused/exclusion",
+         "element": "waiver-in-doc-string.feature:2 › Same title",
+         "file": "packages/gherkin/tests/fixtures/waiver-in-doc-string.feature",
+         "line": 2,
+         "message": "waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:7; titles must be unique within a feature file, or a citation of one is ambiguous"
+        },
+        {
+         "rule": "should be unique by title",
+         "ruleId": "unused/exclusion",
+         "element": "waiver-in-doc-string.feature:7 › Same title",
+         "file": "packages/gherkin/tests/fixtures/waiver-in-doc-string.feature",
+         "line": 7,
+         "message": "waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous"
+        },
+        {
+         "rule": "should be unique by title",
+         "ruleId": "unused/exclusion",
+         "element": "'no such finding'",
+         "file": "",
+         "line": 0,
+         "message": "This exclusion excludes nothing: 'no such finding' matches no finding of 'unused/exclusion'. Either the finding it was written for is gone, or it is not written as the finding names itself: a text is compared whole with a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches.",
+         "suggestion": "Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. If another rule shares the id 'unused/exclusion' and uses it, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent('no such finding', '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+         "bypassFilters": true
+        }
+       ],
+       "examined": 12
+      },
+      "stdout": "",
+      "stderr": ""
+     }
+    }
+   },
+   "gherkin · rule 205 check [[\"excluding\",\"no such finding\"],[\"should\"],[\"haveUniqueTitles\"]] id=unused/exclusion": {
+    "record": "bug 1124",
+    "cause": "bug 1124, fixed in this repository (ADR-028 clause 6): an entry of `.excluding()` that matches no finding of its rule is a finding of that rule, an error, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr and no finding.",
+    "answer": {
+     "exit": 0,
+     "answer": {
+      "thrown": "Architecture violations (5 found)",
+      "stdout": "",
+      "stderr": "Architecture Violation [1 of 5]\n\n  Rule: unused/exclusion — should be unique by title\n\n  duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:4; titles must be unique within a feature file, or a citation of one is ambiguous\n  packages/gherkin/tests/fixtures/duplicate-titles.feature:2 — duplicate-titles.feature:2 › Same name\n\nArchitecture Violation [2 of 5]\n\n  Rule: unused/exclusion — should be unique by title\n\n  duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous\n  packages/gherkin/tests/fixtures/duplicate-titles.feature:4 — duplicate-titles.feature:4 › Same name\n\nArchitecture Violation [3 of 5]\n\n  Rule: unused/exclusion — should be unique by title\n\n  waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:7; titles must be unique within a feature file, or a citation of one is ambiguous\n  packages/gherkin/tests/fixtures/waiver-in-doc-string.feature:2 — waiver-in-doc-string.feature:2 › Same title\n\nArchitecture Violation [4 of 5]\n\n  Rule: unused/exclusion — should be unique by title\n\n  waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous\n  packages/gherkin/tests/fixtures/waiver-in-doc-string.feature:7 — waiver-in-doc-string.feature:7 › Same title\n\nArchitecture Violation [5 of 5]\n\n  Rule: unused/exclusion — should be unique by title\n\n  This exclusion excludes nothing: 'no such finding' matches no finding of 'unused/exclusion'. Either the finding it was written for is gone, or it is not written as the finding names itself: a text is compared whole with a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches.\n  Fix: Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. If another rule shares the id 'unused/exclusion' and uses it, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent('no such finding', '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
+     }
+    }
+   },
+   "gherkin · rule 206 check json [[\"excluding\",\"no such finding\"],[\"should\"],[\"haveUniqueTitles\"]] id=unused/exclusion": {
+    "record": "bug 1124",
+    "cause": "bug 1124, fixed in this repository (ADR-028 clause 6): an entry of `.excluding()` that matches no finding of its rule is a finding of that rule, an error, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr and no finding.",
+    "answer": {
+     "exit": 0,
+     "answer": {
+      "thrown": "Architecture violations (5 found)",
+      "stdout": "{\n  \"summary\": {\n    \"total\": 5,\n    \"errors\": 5,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": 12\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"should be unique by title\",\n      \"ruleId\": \"unused/exclusion\",\n      \"severity\": \"error\",\n      \"element\": \"duplicate-titles.feature:2 › Same name\",\n      \"file\": \"packages/gherkin/tests/fixtures/duplicate-titles.feature\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:4; titles must be unique within a feature file, or a citation of one is ambiguous\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should be unique by title\",\n      \"ruleId\": \"unused/exclusion\",\n      \"severity\": \"error\",\n      \"element\": \"duplicate-titles.feature:4 › Same name\",\n      \"file\": \"packages/gherkin/tests/fixtures/duplicate-titles.feature\",\n      \"line\": 4,\n      \"kind\": \"violation\",\n      \"message\": \"duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should be unique by title\",\n      \"ruleId\": \"unused/exclusion\",\n      \"severity\": \"error\",\n      \"element\": \"waiver-in-doc-string.feature:2 › Same title\",\n      \"file\": \"packages/gherkin/tests/fixtures/waiver-in-doc-string.feature\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:7; titles must be unique within a feature file, or a citation of one is ambiguous\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should be unique by title\",\n      \"ruleId\": \"unused/exclusion\",\n      \"severity\": \"error\",\n      \"element\": \"waiver-in-doc-string.feature:7 › Same title\",\n      \"file\": \"packages/gherkin/tests/fixtures/waiver-in-doc-string.feature\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should be unique by title\",\n      \"ruleId\": \"unused/exclusion\",\n      \"severity\": \"error\",\n      \"element\": \"'no such finding'\",\n      \"file\": null,\n      \"line\": null,\n      \"kind\": \"configuration\",\n      \"message\": \"This exclusion excludes nothing: 'no such finding' matches no finding of 'unused/exclusion'. Either the finding it was written for is gone, or it is not written as the finding names itself: a text is compared whole with a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches.\",\n      \"because\": null,\n      \"suggestion\": \"Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. If another rule shares the id 'unused/exclusion' and uses it, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent('no such finding', '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+      "stderr": ""
+     }
+    }
+   },
+   "gherkin · rule 207 check github [[\"excluding\",\"no such finding\"],[\"should\"],[\"haveUniqueTitles\"]] id=unused/exclusion": {
+    "record": "bug 1124",
+    "cause": "bug 1124, fixed in this repository (ADR-028 clause 6): an entry of `.excluding()` that matches no finding of its rule is a finding of that rule, an error, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr and no finding.",
+    "answer": {
+     "exit": 0,
+     "answer": {
+      "thrown": "Architecture violations (5 found)",
+      "stdout": "::error file=packages/gherkin/tests/fixtures/duplicate-titles.feature,line=2,title=Architecture Violation%3A unused/exclusion::duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:4; titles must be unique within a feature file, or a citation of one is ambiguous\n::error file=packages/gherkin/tests/fixtures/duplicate-titles.feature,line=4,title=Architecture Violation%3A unused/exclusion::duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous\n::error file=packages/gherkin/tests/fixtures/waiver-in-doc-string.feature,line=2,title=Architecture Violation%3A unused/exclusion::waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:7; titles must be unique within a feature file, or a citation of one is ambiguous\n::error file=packages/gherkin/tests/fixtures/waiver-in-doc-string.feature,line=7,title=Architecture Violation%3A unused/exclusion::waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous\n::error title=Architecture Violation%3A unused/exclusion::This exclusion excludes nothing: 'no such finding' matches no finding of 'unused/exclusion'. Either the finding it was written for is gone, or it is not written as the finding names itself: a text is compared whole with a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches. Fix: Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. If another rule shares the id 'unused/exclusion' and uses it, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent('no such finding', '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
       "stderr": ""
      }
     }

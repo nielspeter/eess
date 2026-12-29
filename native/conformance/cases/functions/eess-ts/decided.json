@@ -1343,6 +1343,112 @@
      }
     ]
    }
+  },
+  "4730e9b0266b": {
+   "record": "bug 1124",
+   "cause": "bug 1124, fixed in this repository (ADR-028 clause 6): an entry of `.excluding()` that matches no finding of its rule is a finding of that rule, an error, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr and no finding.",
+   "answer": {
+    "stderr": "",
+    "value": [
+     {
+      "element": "CallExpression",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler",
+      "rule": "test rule",
+      "ruleId": "test-rule"
+     },
+     {
+      "bypassFilters": true,
+      "element": "/also-nonexistent/",
+      "file": "",
+      "line": 0,
+      "message": "This exclusion excludes nothing: /also-nonexistent/ matches no finding of 'test-rule'. Either the finding it was written for is gone, or it is not written as the finding names itself: a pattern is tested on a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches.",
+      "rule": "test-rule",
+      "ruleId": "test-rule",
+      "suggestion": "Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. If another rule shares the id 'test-rule' and uses it, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent(/also-nonexistent/, '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+     }
+    ]
+   }
+  },
+  "5514334a5d9f": {
+   "record": "bug 1124",
+   "cause": "bug 1124, fixed in this repository (ADR-028 clause 6): an entry of `.excluding()` that matches no finding of its rule is a finding of that rule, an error, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr and no finding.",
+   "answer": {
+    "stderr": "",
+    "value": [
+     {
+      "element": "CallExpression",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler",
+      "rule": "test rule",
+      "ruleId": "test-rule"
+     },
+     {
+      "bypassFilters": true,
+      "element": "/nonexistent/",
+      "file": "",
+      "line": 0,
+      "message": "This exclusion excludes nothing: /nonexistent/ matches no finding of 'test-rule'. Either the finding it was written for is gone, or it is not written as the finding names itself: a pattern is tested on a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches.",
+      "rule": "test-rule",
+      "ruleId": "test-rule",
+      "suggestion": "Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. If another rule shares the id 'test-rule' and uses it, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent(/nonexistent/, '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+     }
+    ]
+   }
+  },
+  "65a9936fc72d": {
+   "record": "bug 1124",
+   "cause": "bug 1124, fixed in this repository (ADR-028 clause 6): an entry of `.excluding()` that matches no finding of its rule is a finding of that rule, an error, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr and no finding.",
+   "answer": {
+    "stderr": "",
+    "value": [
+     {
+      "element": "AssetService.getAssetDisplayName",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "uses type assertion",
+      "rule": "test rule"
+     },
+     {
+      "bypassFilters": true,
+      "element": "'Service'",
+      "file": "",
+      "line": 0,
+      "message": "This exclusion excludes nothing: 'Service' matches no finding of this rule. Either the finding it was written for is gone, or it is not written as the finding names itself: a text is compared whole with a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches.",
+      "rule": "unnamed",
+      "suggestion": "Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent('Service', '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+     }
+    ]
+   }
+  },
+  "bcb7eb2f3962": {
+   "record": "bug 1124",
+   "cause": "bug 1124, fixed in this repository (ADR-028 clause 6): an entry of `.excluding()` that matches no finding of its rule is a finding of that rule, an error, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr and no finding.",
+   "answer": {
+    "stderr": "",
+    "value": [
+     {
+      "element": "CallExpression",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler",
+      "rule": "test rule",
+      "ruleId": "test-rule"
+     },
+     {
+      "bypassFilters": true,
+      "element": "/nonexistent/",
+      "file": "",
+      "line": 0,
+      "message": "This exclusion excludes nothing: /nonexistent/ matches no finding of 'test-rule'. Either the finding it was written for is gone, or it is not written as the finding names itself: a pattern is tested on a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches.",
+      "rule": "test-rule",
+      "ruleId": "test-rule",
+      "suggestion": "Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. If another rule shares the id 'test-rule' and uses it, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent(/nonexistent/, '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+     }
+    ]
+   }
   }
  }
 }

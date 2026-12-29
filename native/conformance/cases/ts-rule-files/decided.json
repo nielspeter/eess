@@ -145,12 +145,12 @@
   }
  },
  "integration__advanced-features.json#c4f4197da1ac": {
-  "record": "finding 6092",
-  "cause": "intended, fixed in the native release (eess bug 0233, tier 1 of finding 6076): the rule's .excluding() suppresses every violation it found, which is an unsuppressable configuration finding unless the rule declares .expectAllExcluded(); stock 8595143's check exits 0 with no finding, native's exits 1 with that one. eess's own copy of the test declares it (eess-8595143-stripped-6092.patch)",
+  "record": "bug 1124",
+  "cause": "bug 1124, fixed in this repository (ADR-028 clauses 1 and 6): a rule that holds a finding nothing may suppress did not judge, so nothing is said of its exclusions, where eess 8595143 wrote `Unused exclusion '<entry>' in rule '<id>'` on stderr, though the entry may be what the unread part needs. Pinned before under finding 6092, whose change this answer still holds: intended, fixed in the native release (eess bug 0233, tier 1 of finding 6076): the rule's .excluding() suppresses every violation it found, which is an unsuppressable configuration finding unless the rule declares .expectAllExcluded(); stock 8595143's check exits 0 with no finding, native's exits 1 with that one. eess's own copy of the test declares it (eess-8595143-stripped-6092.patch)",
   "answer": {
    "exit": 1,
    "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are abstract should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that are abstract should not exist\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.\",\n      \"because\": null,\n      \"suggestion\": \"this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
-   "stderr": "[eess] Unused exclusion 'NonExistent' in rule 'unnamed'. It matched zero violations — it may be stale after a rename.\n"
+   "stderr": ""
   }
  },
  "integration__baseline.json#364a2770ad59": {
