@@ -684,6 +684,10 @@ impl<'s, 'c> Emitter<'s, 'c> {
         let mut flagged = false;
         let mut ranges = Vec::new();
         let mut collecting = how == Docs::TrailingAndLeading || pos == 0;
+        // At the start of a file TypeScript finds those on its first line twice: as the comments after
+        // position 0, then as those before the node.
+        let mut twice = (how == Docs::TrailingAndLeading && pos == 0).then(Vec::new);
+        let mut first_line = Vec::new();
         let mut at = pos;
         while at < start {
             if let Some(c) = self.comment_at(at) {
@@ -692,6 +696,9 @@ impl<'s, 'c> Emitter<'s, 'c> {
                 flagged |= doc;
                 if collecting && doc && c.1 <= end {
                     ranges.push(c);
+                    if let Some(twice) = &mut twice {
+                        twice.push(c);
+                    }
                 }
                 at = c.1;
                 continue;
@@ -699,6 +706,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
             match self.char_at(at) {
                 Some('\n') | Some('\r') => {
                     collecting = true;
+                    first_line.extend(twice.take().unwrap_or_default());
                     at += 1;
                 }
                 Some(c) => at += c.len_utf8() as u32,
@@ -708,7 +716,13 @@ impl<'s, 'c> Emitter<'s, 'c> {
         if !flagged {
             return;
         }
-        for (s, e) in ranges {
+        first_line.extend(twice.unwrap_or_default());
+        // One found twice lies in itself by position: both are the node's.
+        let parent = self.frames.last().map(|f| f.at);
+        let parent = parent.filter(|_| !first_line.is_empty());
+        for (s, e) in first_line.into_iter().chain(ranges) {
+            self.placed
+                .extend(parent.map(|parent| (self.out.len(), parent)));
             self.jsdoc(s, e);
         }
     }
@@ -916,7 +930,12 @@ impl<'s, 'c> Emitter<'s, 'c> {
         match s {
             Statement::BlockStatement(b) => self.block(b),
             Statement::ExpressionStatement(x) => {
-                self.open_documented("ExpressionStatement", start, end, Docs::Leading);
+                self.open("ExpressionStatement", start);
+                // One that opens with a parenthesis has no comment of its own: the parenthesis has it
+                // (`parseExpressionOrLabeledStatement`).
+                if self.byte(start) != b'(' {
+                    self.docs(start, end, Docs::Leading);
+                }
                 self.expression(&x.expression);
                 self.close(end);
             }
