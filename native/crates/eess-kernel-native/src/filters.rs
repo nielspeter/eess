@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use crate::exclusion_comments::{
     Classified, ExclusionComment, ExclusionWarning, MaskNonComment, ParseResult, SLASHES,
     WarningKind, comment_covers_to, is_code_like, is_markdown_like, parse_classified,
-    parse_exclusion_comments,
+    parse_exclusion_comments, written,
 };
 use crate::js;
 use crate::jsre::JsRegex;
@@ -1340,6 +1340,7 @@ pub fn undocumented_violation_in(
     stamped_error: bool,
     words: &crate::words::Words,
 ) -> Violation {
+    let fix = written(introducer, &format!("eess-exclude {rule_id}: <why>"));
     Violation {
         rule: rule_id.to_string(),
         rule_id: Some(rule_id.to_string()),
@@ -1347,7 +1348,7 @@ pub fn undocumented_violation_in(
         file: file.to_string(),
         line,
         message: "This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding.".to_string(),
-        suggestion: Some(format!("Add a reason: {introducer} eess-exclude {rule_id}: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. {}", words.unsuppressable())),
+        suggestion: Some(format!("Add a reason: {fix}. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. {}", words.unsuppressable())),
         severity: stamped_error.then_some(Severity::Error),
         bypass_filters: true,
         // The kernel's literal writes `severity: 'error'`; eess-ts's writes none.

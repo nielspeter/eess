@@ -80,6 +80,10 @@ export interface ParseResult {
 
 // Block end: // eess-exclude-end
 
+// In braces — the same three as `{/* … */}` in a file that may hold JSX, whose one
+// comment between two tags it is (bug 1171). It covers the line after its braces
+// close. No other block comment is a directive.
+
 // HTML-comment forms — the same directives for text dialects whose sources
 // aren't `//`-commented (markdown corpora, and any future text dialect).
 // <!-- eess-exclude <rule-id>[, <rule-id>]: <reason> -->
@@ -92,6 +96,7 @@ export interface ParseResult {
  *   // eess-exclude-start <rule-id>: <reason>
  *   // eess-exclude-end
  *   // eess-exclude <rule-a>, <rule-b>: <reason>
+ *   {/* eess-exclude <rule-id>: <reason> *\/}      (between two JSX tags; -start and -end too)
  *   <!-- eess-exclude <rule-id>: <reason> -->      (markdown / text dialects)
  *   <!-- eess-exclude-start <rule-id>: <reason> --> / <!-- eess-exclude-end -->
  */
