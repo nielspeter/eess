@@ -20,6 +20,8 @@
 //!     With `"corpora": {"<id>": {"ticket", "key"}}` the request says itself what its plan's names
 //!     are, each a corpus the host loaded (`cmd::named`). With `"context": true` the answer is what
 //!     the kernel's `terminal` takes, `{"receipt", "rule"}` (`judge::terminal_json`).
+//!     Before its filters a rule with an id is said with the documents that hold a waiver of it
+//!     (`"waiverFiles"`: of the rule, or beside the findings), which that `terminal` reads (ADR-028).
 //!   {"op":"drop","id":"c1"} → {"ok":true}
 //!   {"op":"corpus","id":"c1","ticket":7} → as above: the corpus a host loaded (`load`, below)
 //!   {"op":"load", …}, {"op":"read", …}, {"op":"release", …}: a corpus held for the host by ticket,
