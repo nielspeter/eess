@@ -782,12 +782,12 @@ impl Ground {
         let matcher = |glob: &str| self.matcher(glob, kind);
         crate::misread::among(glob, reading, listed, matcher, seen)
     }
-    /// What an import's glob misreads (eess bug 1118): a path that exists, that the glob names when
-    /// a level of it is read as the text it is, and does not match as written. It is asked of the
-    /// project's files, and of the one place on disk the glob then names ([`Ground::look`]). The
-    /// disk is never walked for it: a walk can give up, and what a large repository leaves unknown
-    /// would then decide the rule (ADR-016 clauses 1 and 6).
-    pub fn misread_import(&self, glob: &str, reading: &Reading, kind: Kind) -> Option<Misread> {
+    /// What the glob of an import (eess bug 1118), a slice or a layer (bug 1142) misreads: a path that
+    /// exists, that the glob names when a level of it is read as the text it is, and does not match
+    /// as written. It is asked of the project's files, and of the one place on disk the glob then
+    /// names ([`Ground::look`]). The disk is never walked for it: a walk can give up, and what a
+    /// large repository leaves unknown would then decide the rule (ADR-016 clauses 1 and 6).
+    pub fn misread_path(&self, glob: &str, reading: &Reading, kind: Kind) -> Option<Misread> {
         self.misread_among(glob, kind, reading, self.files.iter(), |_| Seen::Path)
             .or_else(|| {
                 let looked = self.look(reading);
@@ -2088,17 +2088,26 @@ mod tests {
             modules_rule(&tsconfig, steps, "test/1118", None)
         };
         let import = |glob: &str| json!({ "name": "importFrom", "args": [glob] });
-        let negated = json!({ "name": "satisfy", "args": [{ "chain": [{ "name": "not", "from": "@nielspeter/eess-ts", "args": [{ "chain": [{ "name": "importFrom", "from": "@nielspeter/eess-ts", "args": ["src/(staff)/**"] }] }] }] }] });
+        // The predicate under a combinator: `satisfy(not(importFrom('src/(staff)/**')))`.
+        let under = |combinator: &str, more: &[serde_json::Value]| {
+            let call = |name: &str, args: serde_json::Value| json!({ "chain": [{ "name": name, "from": "@nielspeter/eess-ts", "args": args }] });
+            let mut parts = vec![call("importFrom", json!(["src/(staff)/**"]))];
+            parts.extend(
+                more.iter()
+                    .map(|glob| call("resideInFolder", json!([glob]))),
+            );
+            json!({ "name": "satisfy", "args": [call(combinator, json!(parts))] })
+        };
+        let no_legacy = json!({ "name": "notImportFrom", "args": ["src/legacy/**"] });
         for (predicate, condition) in [
             (import("src/(staff)/**"), absent.clone()),
             (
                 json!({ "name": "notImportFrom", "args": ["src/(staff)/**"] }),
-                json!({ "name": "notImportFrom", "args": ["src/legacy/**"] }),
+                no_legacy.clone(),
             ),
-            (
-                negated,
-                json!({ "name": "notImportFrom", "args": ["src/legacy/**"] }),
-            ),
+            (under("not", &[]), no_legacy.clone()),
+            (under("and", &[json!("src/**")]), no_legacy.clone()),
+            (under("or", &[json!("src/**")]), no_legacy.clone()),
         ] {
             let found = of(predicate.clone(), &condition);
             one_that_says(

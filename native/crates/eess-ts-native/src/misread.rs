@@ -12,9 +12,10 @@
 //! as a file is: a glob that names one of them when read as text, and matches none of them as
 //! written, passed over the import it is written for. `@/app/(staff)/**` is seen so (eess bug 1131),
 //! and no alias has to be known.
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use eess_kernel::glob::{Glob, negation};
+use eess_kernel::violation::UNSUPPRESSABLE;
 
 /// One level of a glob, between two `/`.
 enum Level {
@@ -206,22 +207,15 @@ impl Reading {
                 .zip(&self.written)
                 .enumerate()
                 .map(|(at, (level, written))| match level {
-                    Level::Part { text, .. } if read.iter().any(|(level, _)| *level == at) => text
-                        .chars()
-                        .map(|c| {
-                            if is_plain(c) {
-                                c.to_string()
-                            } else {
-                                escape(c)
-                            }
-                        })
-                        .collect(),
+                    Level::Part { text, .. } if read.iter().any(|(level, _)| *level == at) => {
+                        each_escaped(text, escape)
+                    }
                     _ => written.clone(),
                 })
                 .collect::<Vec<String>>()
                 .join("/")
         };
-        [with(|c| format!("\\{c}")), with(|c| format!("[{c}]"))]
+        [with(behind_a_backslash), with(|c| format!("[{c}]"))]
     }
 
     /// The level of the glob that was read as text last, as written.
@@ -230,6 +224,39 @@ impl Reading {
             .and_then(|(at, _)| self.written.get(*at))
             .map_or("", String::as_str)
     }
+}
+
+fn behind_a_backslash(c: char) -> String {
+    format!("\\{c}")
+}
+
+fn each_escaped(text: &str, escape: fn(char) -> String) -> String {
+    text.chars()
+        .map(|c| {
+            if is_plain(c) {
+                c.to_string()
+            } else {
+                escape(c)
+            }
+        })
+        .collect()
+}
+
+/// The path `path`, read from a project or the disk, as a glob that names it and nothing else: what
+/// a preset writes before `/**` where it makes a glob of a folder it found (eess bug 1143). A level
+/// with no character that a glob reads as syntax wherever it stands is left as it is: `@slot`,
+/// `+page` and `a,b` read as themselves.
+pub fn as_glob(path: &str) -> String {
+    path.split('/')
+        .map(|level| {
+            if level.contains(['*', '?', '[', ']', '{', '}', '(', ')', '|', '\\']) {
+                each_escaped(level, behind_a_backslash)
+            } else {
+                level.to_string()
+            }
+        })
+        .collect::<Vec<String>>()
+        .join("/")
 }
 
 /// A character no glob reads as syntax. What is not one is escaped when the remedy is written;
@@ -277,8 +304,20 @@ pub struct Misread {
 }
 
 impl Misread {
-    /// What the glob does, as the finding of an import rule opens: `A glob of … <this>: <cause>`.
-    pub fn does(&self) -> &'static str {
+    /// The finding of a rule that holds the glob, and what to do. `glob` is where the rule holds it
+    /// (`The glob of slice "staff"`); `meant` how the pattern is written there, where that is what
+    /// the author means.
+    pub fn finding(&self, glob: &str, meant: &str) -> (String, String) {
+        let remedy = format!("{} {meant}", self.remedy());
+        let (does, cause) = (self.does(), self.cause());
+        (
+            format!("{glob} {does}: {cause}. {remedy} {UNSUPPRESSABLE}"),
+            remedy,
+        )
+    }
+
+    /// What the glob does, as that finding opens.
+    fn does(&self) -> &'static str {
         match self.seen {
             Seen::Path | Seen::Place => "misses the path it is written like",
             Seen::Import(_) => "passes over the import it is written for",
@@ -350,23 +389,27 @@ pub fn among<'n, T: Copy, M: Fn(T) -> bool>(
     seen: impl Fn(T) -> Seen,
 ) -> Option<Misread> {
     let as_written = matcher(&reading.pattern);
-    let mut found: Option<(Misread, M)> = None;
+    // Each way to write the glob, compiled once whatever the number of things it is asked of: where
+    // no way names any of them, every one is asked.
+    let mut compiled: HashMap<String, M> = HashMap::new();
+    let mut found: Option<(Misread, String)> = None;
     for (thing, names) in things {
         if !names.iter().any(|name| reading.may_name(name)) || as_written(thing) {
             continue;
         }
-        if let Some((misread, as_text)) = &mut found {
-            misread.missed += usize::from(as_text(thing));
+        if let Some((misread, way)) = &mut found {
+            let named = compiled.get(way).is_some_and(|matches| matches(thing));
+            misread.missed += usize::from(named);
             continue;
         }
         found = names.iter().find_map(|name| {
             let read = reading.read(name)?;
-            let mut ways = reading
-                .escaped(&read)
-                .into_iter()
-                .map(|way| (format!("{}{way}", reading.negation), matcher(&way)))
-                .filter(|(_, matches)| matches(thing));
-            let (write, as_text) = ways.next()?;
+            let mut ways = reading.escaped(&read).into_iter().filter(|way| {
+                let matches = compiled.entry(way.clone()).or_insert_with(|| matcher(way));
+                matches(thing)
+            });
+            let way = ways.next()?;
+            let written = |way: &str| format!("{}{way}", reading.negation);
             Some((
                 Misread {
                     glob: glob.to_string(),
@@ -374,11 +417,11 @@ pub fn among<'n, T: Copy, M: Fn(T) -> bool>(
                     name: name.to_string(),
                     there: there(name, &read),
                     missed: 1,
-                    write,
-                    or: ways.next().map(|(way, _)| way),
+                    write: written(&way),
+                    or: ways.next().map(|way| written(&way)),
                     seen: seen(thing),
                 },
-                as_text,
+                way,
             ))
         });
     }
@@ -575,6 +618,54 @@ mod tests {
         let found = misread("**/(a|b)/**", &paths, NONE_REFUSED);
         // `a/…` is matched by the group: one path is missed, not two.
         assert_eq!(found.map(|m| m.cause().contains("1 path of")), Some(true));
+    }
+
+    /// Where no way to write a glob names any of the things it is asked of, as of one written from
+    /// the repository's root, each way was compiled again for each of them.
+    #[test]
+    fn each_way_to_write_a_glob_is_compiled_once() {
+        let glob = "apps/web/src/(staff)/**";
+        let paths: Vec<String> = (0..50)
+            .map(|i| format!("apps/web/src/(staff)/page{i}.ts"))
+            .collect();
+        let compiled = std::cell::Cell::new(0);
+        let found = Reading::of(glob).and_then(|reading| {
+            let listed = paths
+                .iter()
+                .map(|path| (path.as_str(), vec![path.as_str()]));
+            let matcher = |_: &str| {
+                compiled.set(compiled.get() + 1);
+                |_: &str| false
+            };
+            among(glob, &reading, listed, matcher, |_| Seen::Path)
+        });
+        assert!(found.is_none());
+        // The pattern as written, and the two ways to write it.
+        assert_eq!(compiled.get(), 3);
+    }
+
+    #[test]
+    fn a_path_from_the_disk_is_written_as_a_glob_that_names_it_alone() {
+        for (path, glob) in [
+            ("/w/src/(staff)", "/w/src/\\(staff\\)"),
+            ("/w/src/[slug]", "/w/src/\\[slug\\]"),
+            ("/w/src/[[...opt]]", "/w/src/\\[\\[...opt\\]\\]"),
+            ("/w/src/{a,b}", "/w/src/\\{a\\,b\\}"),
+            ("/w/a|b/@(x)", "/w/a\\|b/\\@\\(x\\)"),
+            // Read as themselves already, and left as they are.
+            ("/w/@scope/+page", "/w/@scope/+page"),
+            ("/w/!bang/a,b/$x/~y", "/w/!bang/a,b/$x/~y"),
+            ("/w/plain-name_1.x/é ø", "/w/plain-name_1.x/é ø"),
+        ] {
+            assert_eq!(as_glob(path), glob);
+            let matches = |name: &str| {
+                Glob::new(&format!("{glob}/**"), false).is_ok_and(|glob| glob.is_match(name))
+            };
+            assert!(matches(&format!("{path}/file.ts")), "{path}");
+            for other in ["/w/src/staff/f.ts", "/w/src/s/f.ts", "/w/src/a/f.ts"] {
+                assert!(!matches(other), "{glob} matches {other}");
+            }
+        }
     }
 
     #[test]
