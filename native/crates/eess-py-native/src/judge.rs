@@ -1704,9 +1704,11 @@ impl KeptRuns {
     ) -> Vec<Note> {
         let environment = || rests::environment(project, modules, environment, version, install);
         let environment = self.environment.get_or_init(environment);
+        let roots: Vec<&[Root]> = self.runs.iter().map(|run| run.resolver.roots()).collect();
         [rests::walked(project)]
             .into_iter()
             .chain(environment.clone())
+            .chain([rests::roots(project, &roots)])
             .collect()
     }
 

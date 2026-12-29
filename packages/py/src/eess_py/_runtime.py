@@ -201,7 +201,9 @@ class Project(Dialect, InPlan):
         self.fresh()
         roots = self.roots()
         written = self.written
-        shared = [{**root.request(), "path": written(root.path)} for root in roots.shared]
+        # A folder every run has that a run of pytest puts on the path too is a root for both reasons (`together()`).
+        both = {root.path: root for root in roots.together()}
+        shared = [{**both[root.path].request(), "path": written(root.path)} for root in roots.shared]
         request: dict[str, Any] = {
             "version": "eess-plan/1",
             "dialect": "eess-py",

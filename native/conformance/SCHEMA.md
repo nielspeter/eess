@@ -1500,7 +1500,9 @@ for that, what Python does as it runs (above), the laws that hold whatever the a
 
 The runner, `crates/eess-py-native/tests/rule_cases.rs`, sends each rule as the seam reads a rule
 request (`eess_py_native::judge::rule_request`: the plan, each interpreter's recorded `environment`,
-the case's roots), on a thread of 512 KiB, and compares the answer and the verdict of the kernel's
+the case's roots, each with the reason `the case's`, so that an import which turns on two
+roots names them so; what a host says of a root it derived, and what a run says of its roots, is held by the crate's
+`tests/rests.rs` and by `packages/py/tests/test_roots_said.py`, [bug 1080](../../work/bugs/fixed/1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md)), on a thread of 512 KiB, and compares the answer and the verdict of the kernel's
 `terminal::check` over the receipt behind it with the recording: the kernel's findings by the openings
 of its messages, a dead glob's whole (an assertion-less finding whose advice is none of the three is `unrecognised`), any
 other finding by its rule, rule id, file, element, line, message, reason, documentation, suggestion and whether nothing suppresses it against

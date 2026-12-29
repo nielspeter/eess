@@ -174,7 +174,7 @@ def test_script_folders_are_given(tmp_path: pathlib.Path) -> None:
     (tmp_path / "scripts").mkdir()
     found = _roots.roots(tmp_path, script_dirs=["scripts"])
     assert paths(found.shared) == [".", "scripts"]
-    assert found.shared[1].reason == "given: a folder scripts are run from (`script_dirs`)"
+    assert found.shared[1].reason == "named in `script_dirs`: a folder scripts are run from"
     with pytest.raises(_roots.RootsNotRead, match="names 'nope', which is no folder"):
         _roots.roots(tmp_path, script_dirs=["nope"])
 
@@ -249,8 +249,8 @@ def test_the_reasons_of_a_run(copy: pathlib.Path) -> None:
     (run,) = _roots.roots(copy / "pytest-ini").runs
     assert [(r.path, r.reason) for r in run.roots] == [
         ("lib", "pytest's `pythonpath` in `pytest.ini`"),
-        (".", "pytest's prepend rule, run from `.`: the first folder up from `conftest.py` without `__init__.py`"),
-        ("checks", "pytest's prepend rule, run from `.`: the first folder up from `checks/test_a.py` without `__init__.py`"),
+        (".", "pytest's prepend rule, run from `.`, for `conftest.py`: the first folder up from it without `__init__.py`"),
+        ("checks", "pytest's prepend rule, run from `.`, for `checks/test_a.py`: the first folder up from it without `__init__.py`"),
     ]
     (importlib,) = _roots.roots(copy / "tox-ini").runs
     assert importlib.mode == "importlib" and paths(importlib.roots) == ["lib"]
