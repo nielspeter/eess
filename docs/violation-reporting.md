@@ -282,7 +282,7 @@ functions(p)
 
 `silent()` needs the reason: without one it declares nothing, and the entry is judged like any other. No run can tell you
 that such an entry matches nothing _anywhere_, nor that its reason is no longer true, so read those when you read the list
-([bug 1177](../work/bugs/1177-a-silent-entry-is-quiet-for-ever-whatever-its-reason-says.md)). Before you write a reason, run the
+([bug 1189](../work/bugs/1189-a-silent-entry-is-quiet-for-ever-whatever-its-reason-says.md)). Before you write a reason, run the
 rule with the entry as a plain one: if it fails in every project, delete the entry.
 
 Nothing else removes the finding: not `.warn()`, not another exclusion, not a waiver comment, not a baseline, not a
@@ -297,11 +297,13 @@ Inline comments let you suppress a violation directly in the source file, right 
 Exclude at the code level -- the exclusion moves with the code:
 
 ```typescript
-// eess-exclude sdk/no-manual-urlsearchparams: builds image transform URL, not list pagination
 async getImageUrl() {
+  // eess-exclude sdk/no-manual-urlsearchparams: builds image transform URL, not list pagination
   const params = new URLSearchParams()  // <- not flagged
 }
 ```
+
+It covers the next line, so write it above the line the finding names, not above the method.
 
 Block exclusions cover a range of lines:
 
@@ -313,6 +315,20 @@ async getImageUrl() {
 }
 // eess-exclude-end
 ```
+
+Between two JSX tags, write it in braces, as every comment there:
+
+```tsx
+<Toolbar>
+  {/* eess-exclude ui/no-raw-button: the print dialog opens only from a native button */}
+  <button onClick={print}>Print</button>
+</Toolbar>
+```
+
+It covers the line after its braces close, so write it on a line of its own, above the element; its reason may run over several lines. A region goes from
+`{/* eess-exclude-start <id>: <reason> */}` to `{/* eess-exclude-end */}`. `// eess-exclude …` between
+two tags is text on the page, and waives nothing. Before an attribute, and before the first tag behind
+`return (`, write `//`: no other `/* … */` is read as a waiver, for it may only speak of one.
 
 Multiple rule IDs on one line:
 
@@ -371,7 +387,8 @@ that names several rules loses the one id, and is kept for the others.
   `baseline`, `checkAll()`, `collectViolations()`, a preset), a waiver that one of them uses is in use
   for the other. A rule checked on its own is taken as the only one of its id in the files it examines: of a
   file that both examine it says that the other's waiver waives nothing. Check the two together, or give each an
-  id of its own, or write an entry in the `.excluding()` of the rule that has the violation, in place of the comment.
+  id of its own, or write an entry in the `.excluding()` of the rule that has the violation, in place of the comment
+  (with `.expectAllExcluded()` where that is every violation the rule has).
   Rules of one id for one folder each, one per package, need none of this: each speaks of its own folder.
 - **Two `tsconfig.json`s that both take the file in,** with a rule of one id for each: the same, and the
   same ways out; or let one of the two take the file in.

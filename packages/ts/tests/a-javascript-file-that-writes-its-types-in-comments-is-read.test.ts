@@ -69,14 +69,24 @@ beforeAll(() => {
 afterAll(() => rmSync(dir, { recursive: true, force: true }))
 afterEach(() => resetProjectCache())
 
-/** Every node a function finds in a file: its kind, where it stands, its line and its text. */
+/** Every node a function finds in a file: its kind by name and by number, where it stands, its line and its text. */
 const nodesOf = (f: SourceFile): string[] =>
   f
     .getDescendants()
     .map(
       (n: Node) =>
-        `${n.getKindName()} ${String(n.getPos())}/${String(n.getStart())}-${String(n.getEnd())} line ${String(n.getStartLineNumber())} in ${String(n.getParent()?.getKindName())} ${JSON.stringify(n.getText())}`,
+        `${n.getKindName()} ${String(n.getKind())} ${String(n.getPos())}/${String(n.getStart())}-${String(n.getEnd())} line ${String(n.getStartLineNumber())} in ${String(n.getParent()?.getKindName())} ${JSON.stringify(n.getText())}`,
     )
+
+/** Each kind that stands in `f`, by its number, and where a search for it finds one. */
+const foundByKind = (f: SourceFile): string[] =>
+  [...new Set(f.getDescendants().map((n) => n.getKind()))].map(
+    (kind) =>
+      `${String(kind)}: ${f
+        .getDescendantsOfKind(kind)
+        .map((n) => `${String(n.getStart())}-${String(n.getEnd())}`)
+        .join(' ')}`,
+  )
 
 describe.each(Object.entries(FORMS))('a JavaScript file with %s', (form, comment) => {
   const opened = () => project(join(dir, form, 'tsconfig.json'))
@@ -86,15 +96,20 @@ describe.each(Object.entries(FORMS))('a JavaScript file with %s', (form, comment
 
   it('is read as ts-morph reads it by a predicate that walks to it', () => {
     let seen: string[] = []
+    let searched: string[] = []
     const walks = definePredicate<SourceFile>('import a file', (f) => {
       const to = reached(f)
-      if (to !== undefined) seen = nodesOf(to)
-      return to !== undefined
+      if (to === undefined) return false
+      seen = nodesOf(to)
+      searched = foundByKind(to)
+      return true
     })
     const found = modules(opened()).that().satisfy(walks).should().notImportFrom('**/shapes.js')
     expect(found.violations().map((v) => v.file)).toEqual([join(dir, form, 'src/uses.js')])
     const tsm = new Project({ useInMemoryFileSystem: true, compilerOptions: { allowJs: true } })
-    expect(seen).toEqual(nodesOf(tsm.createSourceFile('/f.js', fileOf(comment))))
+    const read = tsm.createSourceFile('/f.js', fileOf(comment))
+    expect(seen).toEqual(nodesOf(read))
+    expect(searched).toEqual(foundByKind(read))
   })
 
   it('is judged by a condition that walks to it, and by a matcher written by hand', () => {
@@ -116,5 +131,34 @@ describe.each(Object.entries(FORMS))('a JavaScript file with %s', (form, comment
     }
     const searched = modules(opened()).should().notContain(string).violations()
     expect(searched.map((v) => v.file)).toEqual([join(dir, form, shapes)])
+  })
+})
+
+// Bug 1170: the engine names the `*` that starts a line of an `@import` for an older eess-ts as a comment,
+// and says beside it what it is. This eess-ts reads the latter, by name and by number, there and back.
+describe('the `*` at the start of a line inside an @import', () => {
+  it('is found by its kind and reported, and is no comment', () => {
+    const at = (kind: SyntaxKind, says: string) =>
+      defineCondition<SourceFile>(`have no ${says}`, (files, ctx) =>
+        files.flatMap((f) =>
+          f.getDescendantsOfKind(kind).map((n) => createViolation(n, `has a ${says}`, ctx)),
+        ),
+      )
+    const p = project(join(dir, 'an @import over lines', 'tsconfig.json'))
+    const found = (kind: SyntaxKind, says: string): string[] =>
+      modules(p)
+        .should()
+        .satisfy(at(kind, says))
+        .violations()
+        .map((v) => `${v.message} on line ${String(v.line)}`)
+    const tsm = new Project({ useInMemoryFileSystem: true, compilerOptions: { allowJs: true } })
+    const read = tsm.createSourceFile('/f.js', fileOf(FORMS['an @import over lines'] ?? ''))
+    const stars = read.getDescendantsOfKind(SyntaxKind.AsteriskToken)
+    expect(stars.map((n) => n.getParentOrThrow().getKindName())).toContain('ImportSpecifier')
+    expect(found(SyntaxKind.AsteriskToken, 'star')).toEqual(
+      stars.map((n) => `has a star on line ${String(n.getStartLineNumber())}`),
+    )
+    expect(read.getDescendantsOfKind(SyntaxKind.MultiLineCommentTrivia)).toEqual([])
+    expect(found(SyntaxKind.MultiLineCommentTrivia, 'comment')).toEqual([])
   })
 })

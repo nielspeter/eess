@@ -23,6 +23,49 @@ fn role(view: &Value, i: usize) -> &str {
     ROLES[r]
 }
 
+/// eess-ts 1.0.0 to 1.1.0 on this engine (bug 1170): the `*` a comment's line starts with, inside a
+/// specifier of an `@import`, is told them as a piece of comment, which they pass over, where they
+/// would have read it as the name. What it is stands beside, for the host of today. No other kind is
+/// named otherwise, a `*` elsewhere in the file among them, and then nothing stands beside.
+#[test]
+fn the_star_in_an_imports_specifier_is_a_comment_to_an_older_host() {
+    let source = "/**\n * @import {\n *   A,\n *   B as C\n * } from './x.js'\n */\n\
+                  export function* f() {}\n/** @type {\n * A} */\nlet a\n";
+    let view = file_view("f.js", source).unwrap();
+    let names = |list: &Value| -> Vec<String> {
+        let ids = view["k"].as_array().unwrap().iter();
+        ids.map(|k| list[k.as_u64().unwrap() as usize].as_str().unwrap())
+            .map(str::to_string)
+            .collect()
+    };
+    let (shown, exact) = (names(&view["kinds"]), names(&view["exactKinds"]));
+    let otherwise: Vec<(&str, &str, &str)> = (0..shown.len())
+        .filter(|&i| shown[i] != exact[i])
+        .map(|i| {
+            let within = view["walk"][i].as_u64().unwrap() as usize;
+            (&*shown[i], &*exact[i], &*exact[within])
+        })
+        .collect();
+    let star = ("MultiLineCommentTrivia", "AsteriskToken", "ImportSpecifier");
+    assert_eq!(otherwise, [star, star]);
+    let kept: Vec<&str> = (0..shown.len())
+        .filter(|&i| shown[i] == "AsteriskToken")
+        .map(|i| &*shown[view["walk"][i].as_u64().unwrap() as usize])
+        .collect();
+    assert_eq!(
+        kept,
+        ["NamedImports", "FunctionDeclaration", "JSDocAllType"]
+    );
+    let text: Value = serde_json::from_str(&file_view_text("f.js", source).unwrap()).unwrap();
+    assert_eq!(text, view, "the two writers");
+    let plain = file_view(
+        "f.js",
+        "/** @import { A } from './x.js' */\nfunction* f() {}\n",
+    )
+    .unwrap();
+    assert!(plain.get("exactKinds").is_none(), "{plain}");
+}
+
 #[test]
 fn a_call_names_its_callee_and_its_arguments() {
     let view = file_view("f.ts", "foo.bar(1, 'a\\n', `x${y}z`)\n").unwrap();

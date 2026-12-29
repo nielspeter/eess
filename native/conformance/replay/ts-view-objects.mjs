@@ -2,7 +2,8 @@
 // gave in a recorded `ts-view` case file (record/ts-view.mjs), asked again of eess-ts's view objects
 // (`native-view.ts`) built over the engine's views of the same files (examples/view_dump.rs). An
 // answer is identical, refused by name (`EessViewError`: the view does not read it, never a guess),
-// or a difference, which fails the replay. Kinds, spans and `getChildren()` are compared per node.
+// or a difference, which fails the replay. Kinds (by name, and by the number the view searches by),
+// spans and `getChildren()` are compared per node.
 //
 //   cargo run --offline -p eess-ts-native --example view_dump -- <views.json> > <views.jsonl>
 //   node native/conformance/replay/ts-view-objects.mjs <native-view.js> <views.json> <views.jsonl>
@@ -54,11 +55,18 @@ cases.files.forEach((file, f) => {
     else if (differing.length < 40) differing.push(`${file.name}: ${what}`)
     else differing.length++
   }
+  // The number of each recorded kind: that of the first node named so. Another number, or one shared by two, differs.
+  const numbered = new Map()
+  const numberIs = (name, number) => {
+    if (!numbered.has(name) && ![...numbered.values()].includes(number)) numbered.set(name, number)
+    return numbered.get(name) === number
+  }
   for (let i = 0; i < file.k.length; i++) {
     n.nodes++
     const v = node(i)
     const walkOk =
       v.getKindName() === file.kinds[file.k[i]] &&
+      numberIs(file.kinds[file.k[i]], v.getKind()) &&
       v.getPos() === file.pos[i] &&
       v.getFullStart() === file.full[i] &&
       v.getStart() === file.start[i] &&

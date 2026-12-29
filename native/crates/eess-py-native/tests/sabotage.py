@@ -108,6 +108,8 @@ FILTERS = "crates/eess-kernel-native/src/filters.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
 BUDGET = "crates/eess-kernel-native/src/budget.rs"
 EXCLUSION = "crates/eess-kernel-native/src/exclusion_comments.rs"
+MASK = "crates/eess-kernel-native/src/mask.rs"
+TS_READER = "crates/eess-ts-native/src/reader.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
 PATTERNS = "crates/eess-kernel-native/src/jsre.rs"
 DERIVED = "crates/eess-kernel-native/src/derived.rs"
@@ -1470,11 +1472,11 @@ ROWS = [
     ("waivers: a directive read after `//`", WAIVERS, 'const HASH: &str = "#";', 'const HASH: &str = "//";'),
     ("waivers: a waiver's comment not kept by the facts", COMMENTS, '} else if comment.contains("eess-exclude") {', '} else if false {'),
     ("waivers: a lexed comment read after `//`", EXCLUSION, "                .strip_prefix(introducer)", "                .strip_prefix(SLASHES)"),
-    ("waivers: a lent text read from its first introducer anywhere", EXCLUSION, "scan_lines(comments.into_iter(), file_path, introducer, (false, true))", "scan_lines(comments.into_iter(), file_path, introducer, (false, false))"),
-    ("waivers: the HTML forms read in a lexed comment", EXCLUSION, "scan_lines(comments.into_iter(), file_path, introducer, (false, true))", "scan_lines(comments.into_iter(), file_path, introducer, (true, true))"),
-    ("waivers: a lexed waiver with no reason said with `//`", EXCLUSION, "— {introducer} {directive} {id}\\n  Fix: Add a reason — {introducer} {directive} {id}: <why>", "— // {directive} {id}\\n  Fix: Add a reason — // {directive} {id}: <why>"),
-    ("waivers: a lexed region with no id said with `//`", EXCLUSION, "Fix: write {introducer} eess-exclude-start", "Fix: write // eess-exclude-start"),
-    ("waivers: the finding of one with no reason says `//`", FILTERS, "Add a reason: {introducer} eess-exclude", "Add a reason: // eess-exclude"),
+    ("waivers: a lent text read from its first introducer anywhere", EXCLUSION, "scan_lines(lines, Vec::new(), file_path, introducer, (false, true))", "scan_lines(lines, Vec::new(), file_path, introducer, (false, false))"),
+    ("waivers: the HTML forms read in a lexed comment", EXCLUSION, "scan_lines(lines, Vec::new(), file_path, introducer, (false, true))", "scan_lines(lines, Vec::new(), file_path, introducer, (true, true))"),
+    ("waivers: a lexed waiver with no reason said with `//`", EXCLUSION, "let fix = written(introducer, &format!(\"{directive} {id}: <why>\"));", "let fix = written(SLASHES, &format!(\"{directive} {id}: <why>\"));"),
+    ("waivers: a lexed region with no id said with `//`", EXCLUSION, "written(self.introducer, \"eess-exclude-start <rule-id>: <why>\")", "written(SLASHES, \"eess-exclude-start <rule-id>: <why>\")"),
+    ("waivers: the finding of one with no reason says `//`", FILTERS, "written(introducer, &format!(\"eess-exclude {rule_id}: <why>\"))", "written(SLASHES, &format!(\"eess-exclude {rule_id}: <why>\"))"),
     ("waivers: what a literal holds read as a comment", FACTS, "if token.kind() != TokenKind::Comment {", "if !matches!(token.kind(), TokenKind::Comment | TokenKind::String | TokenKind::FStringMiddle) {"),
     ("waivers: a silent handler's fix says nothing of a waiver", HANDLERS, '    match id {\n', '    match id.filter(|_| false) {\n'),
     # What a verdict rests on (plan 0686, task 42): said beside a green, so that one over an empty environment, an empty
@@ -1727,7 +1729,27 @@ ROWS = [
     ("calls: a dotted name written over lines named so", WORDS, "parts.is_empty() || !written.contains(['\\n', '\\r'])", "true"),
     ("calls: a name on one line not named as it is written", WORDS, "parts.is_empty() || !written.contains(['\\n', '\\r'])", "parts.is_empty()"),
     ("cycles: an import by name written over lines named so", IMPORTS, "let written = on_one_line(&read.name, &read.parts);", "let written = read.name.clone();"),
-    ("waivers: one after another instruction dropped in silence", EXCLUSION, "            scan.not_read(body.unwrap_or_default(), line_num);\n", ""),
+    ("waivers: one after another instruction dropped in silence", EXCLUSION, "            self.not_read(body.unwrap_or_default(), line_num);\n", ""),
+    # What JSX has for a comment between two tags (bug 1171).
+    ("waivers in braces: read in a file that holds no JSX", EXCLUSION, "class.code && may_hold_jsx(file_path)", "class.code"),
+    ("waivers in braces: said with `//`", EXCLUSION, 'if introducer == BRACES { " */}" }', 'if false { " */}" }'),
+    ("waivers in braces: a comment that explains one read", MASK, '&& words.starts_with(b"eess-exclude"))', '&& words.windows(12).any(|w| w == b"eess-exclude"))'),
+    ("waivers in braces: one behind code read", MASK, '(bytes[..open].trim_ascii_end().ends_with(b"{")\n        && ', "("),
+    ("waivers in braces: one before code read", MASK, '        && after.starts_with(b"}")\n', ""),
+    ("waivers in braces: the line of its comment covered, not the line after its braces", MASK, "bytes[..ends].iter()", "bytes[..i].iter()"),
+    ("waivers in braces: one behind a closing tag lost", MASK, 'bytes[..at].ends_with(b"<")', "false"),
+    ("waivers in braces: one behind a tag that closes itself behind quotes lost", MASK, "Some(b'\"' | b'\\'') => ends,", "Some(b'\"' | b'\\'') => false,"),
+    ("waivers in braces: one behind a tag that closes itself behind braces lost", MASK, "Some(b'}') => ends && value,", "Some(b'}') => false,"),
+    ("waivers in braces: an expression behind a block taken for a tag's end", MASK, "Some(b'}') => ends && value,", "Some(b'}') => ends,"),
+    ("waivers in braces: every slash behind an attribute's value taken for a tag's", MASK, "let ends = bytes.get(at + 1) == Some(&b'>');", "let ends = true;"),
+    ("waivers in braces: a spread's braces taken for a block's", MASK, 'braces.push(spread || ', 'braces.push('),
+    ("waivers in braces: any brace closed taken for the value's", MASK, "value = braces.pop() == Some(true);", "value |= braces.pop() == Some(true);"),
+    # What eess-ts blanks before the kernel looks for comments (bugs 1171, 1174 and 1175).
+    ("eess-ts's mask: a glob in a line comment opens a block comment", TS_READER, 'Some(b\'/\') => from(&bytes, slash, b"\\n").unwrap_or(bytes.len()),', "Some(b'/') => slash + 1,"),
+    ("eess-ts's mask: block comments left to the kernel", TS_READER, "                    blank(&mut bytes, slash, close);", "                    blank(&mut bytes, slash, slash);"),
+    ("eess-ts's mask: the slash of a tag left", TS_READER, "blank(&mut bytes, slash, slash + 1);", "blank(&mut bytes, slash, slash);"),
+    ("eess-ts's mask: the slash of an id blanked in a file of another language", TS_READER, "                if code {\n", "                if true {\n"),
+    ("eess-ts's mask: a comment beside a literal taken for one alone in its braces", TS_READER, "jsx_waiver_ends(source.as_bytes(), slash, close)", "jsx_waiver_ends(&bytes, slash, close)"),
     ("waivers: another rule told of one that is not read", FILTERS, " && warning.rule_id != ctx.id {", " && false {"),
     ("undecided: what to do left out of a cause's fix", UNDECIDED, "u.advice.as_deref().map_or_else(", "None::<&str>.map_or_else("),
     ("undecided: `.select()` says no more what to do", UNDECIDED, "Some(advice) => format!(\"{}; {advice}\", first.message),", "Some(_) => first.message.clone(),"),
@@ -2263,7 +2285,8 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
     that breaks which finding the seam names as listed or in use, its tests of that alone, which no other test asks. For one that
     breaks how a receipt handed as columns is filtered, the seam's tests, which hand one; for one that
     breaks how a run, a baseline, a fix or a preset ends over its waivers, or how a rule's list is read and said, the kernel's tests of that, and for one that
-    breaks which files eess-ts's source of waivers names, or which an import alone brought in, that crate's tests of it."""
+    breaks which files eess-ts's source of waivers names, or which an import alone brought in, that crate's tests of it, and for one that
+    breaks what eess-ts blanks before its waivers are read, that crate's tests of its reader."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
     if broken in (GHERKIN, MERMAID, CROSSVALIDATE):
         return subprocess.run(
@@ -2279,6 +2302,11 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
             return held
         return subprocess.run(
             ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "seam", "named_corpora"],
+            cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
+        )
+    if broken == TS_READER:
+        return subprocess.run(
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-ts-native", "--lib", "reader::tests::"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
     if broken in (TS_WAIVERS, TS_SERVE, TS_PROJECT, TS_HELD):

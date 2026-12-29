@@ -701,8 +701,43 @@ pub(crate) fn resolve_through<Fs: oxc_resolver::FileSystem + 'static>(
         texts,
         door,
     };
-    found_in(resolver, &at, file, specifier)
-        .map(|found| named(resolver, specifier, takes_js, found))
+    let find = |name: &str| {
+        found_in(resolver, &at, file, name).map(|found| named(resolver, name, takes_js, found))
+    };
+    find(specifier).or_else(|| without_query(specifier).find_map(find))
+}
+
+/// What a bundler reads of a name with a query or a fragment in it: the name before the mark. TypeScript
+/// follows no such import, and a rule does: `./w?worker` is code that runs, and a layer that may not import
+/// `./w` may not import it so either. `./a.css?raw` leads to no source, as `./a.css` leads to none (bug 1168).
+fn without_query(specifier: &str) -> impl Iterator<Item = &str> {
+    ['?', '#'].into_iter().filter_map(|mark| {
+        let (at, _) = specifier
+            .char_indices()
+            .skip(1)
+            .find(|(_, letter)| *letter == mark)?;
+        specifier.get(..at)
+    })
+}
+
+/// The file `resolver` finds for `name` from `dir`, by the name as it is written: the one place that asks
+/// it. It drops what stands behind a `?`, and behind a `#` where no file has that in its name, and says so
+/// in its answer; to TypeScript both are letters of the name. What it found by dropping is no answer here:
+/// [`resolve_through`] asks for the shorter name itself, so every step sees the same one (bug 1168).
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the one place the resolver is asked"
+)]
+pub(crate) fn as_written(
+    resolver: &oxc_resolver::ResolverImpl,
+    dir: &Path,
+    name: &str,
+) -> Result<String, oxc_resolver::ResolveError> {
+    let found = resolver.resolve(dir, name)?;
+    if found.query().is_some() || found.fragment().is_some() {
+        return Err(oxc_resolver::ResolveError::NotFound(name.to_string()));
+    }
+    Ok(found.path().to_string_lossy().into_owned())
 }
 
 /// What one resolution is asked with beside its resolver, its file and its name.
@@ -802,10 +837,8 @@ fn found_in<Fs: oxc_resolver::FileSystem + 'static>(
         return settled.filter(|found| takes_js.keeps_arbitrary(file, specifier, found));
     }
     let any = || {
-        resolver
-            .resolve(dir, specifier)
+        as_written(resolver, dir, specifier)
             .ok()
-            .map(|found| found.path().to_string_lossy().into_owned())
             .or_else(|| past_own_name(resolver, dir, specifier, texts))
     };
     // A bare name no package declares is looked for in the type roots in the pass that takes
@@ -867,10 +900,8 @@ fn found_in<Fs: oxc_resolver::FileSystem + 'static>(
         Some(scoped) => scoped.replacen('/', "__", 1),
         None => specifier.to_string(),
     };
-    resolver
-        .resolve(dir, &format!("@types/{mangled}"))
+    as_written(resolver, dir, &format!("@types/{mangled}"))
         .ok()
-        .map(|found| found.path().to_string_lossy().into_owned())
         .and_then(|path| {
             if is_declared(&path) {
                 Some(path)
@@ -905,15 +936,12 @@ fn past_own_name<Fs: oxc_resolver::FileSystem + 'static>(
         .filter(|folder| folder.file_name().is_none_or(|n| n != "node_modules"))
         .find_map(|folder| {
             let modules = folder.join("node_modules").to_string_lossy().into_owned();
-            resolver
-                .clone_with_options(ResolveOptions {
-                    modules: vec![modules],
-                    tsconfig: None,
-                    ..resolver.options().clone()
-                })
-                .resolve(root, specifier)
-                .ok()
-                .map(|found| found.path().to_string_lossy().into_owned())
+            let level = resolver.clone_with_options(ResolveOptions {
+                modules: vec![modules],
+                tsconfig: None,
+                ..resolver.options().clone()
+            });
+            as_written(&level, root, specifier).ok()
         })
 }
 

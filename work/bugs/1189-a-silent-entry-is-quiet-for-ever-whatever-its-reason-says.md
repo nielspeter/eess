@@ -1,4 +1,4 @@
-# Bug 1177: a silent() entry is quiet for ever, whatever its reason says
+# Bug 1189: a silent() entry is quiet for ever, whatever its reason says
 
 ## Status
 

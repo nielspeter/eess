@@ -1,4 +1,4 @@
-import { requireRuleFiles, watchRefused } from '@nielspeter/eess/internal'
+import { requireRuleFiles } from '@nielspeter/eess/internal'
 import { parseArgs } from 'node:util'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -80,15 +80,11 @@ async function handleCheck(
     const checkArgs: CheckArgs = { ruleFiles, format, fresh: true }
 
     process.stdout.write('eess-mermaid — watching for changes\n\n')
-    // A refusal is printed, or ends the watch where no edit cures it (finding 6112).
-    await runCheck(checkArgs).catch((error: unknown) => {
-      watchRefused(error)
-    })
-    process.stdout.write('\nWatching for changes...\n')
-
+    // The first run is the watch's too, so an edit saved while it goes on is seen (bug 1177).
     const watchOptions: WatchOptions = {
       watchDirs,
       watchFiles: ruleFiles,
+      runFirst: true,
       onChangeDetected: async () => {
         await runCheck(checkArgs)
       },

@@ -9,7 +9,7 @@
 'eess-py': major
 ---
 
-**Breaking (@nielspeter/eess):** a waiver comment that waives nothing is now an error of the rule it names, so **a check that was green can turn red, though you changed nothing.** `// eess-exclude <rule id>: <why>` (in Python `# eess-exclude …`, in Markdown `<!-- eess-exclude … -->`, or a block from `eess-exclude-start` to `eess-exclude-end`) excuses a finding of that rule. Where the rule has no finding there, the comment claims something the code does not bear out, and it excuses the next violation written under it. Up to 1.1.1 (eess-ts 1.2.0) that was told to nobody, or by a line on stderr.
+**Breaking (@nielspeter/eess):** a waiver comment that waives nothing is now an error of the rule it names, so **a check that was green can turn red, though you changed nothing.** `// eess-exclude <rule id>: <why>` (in Python `# eess-exclude …`, in Markdown `<!-- eess-exclude … -->`, between two JSX tags `{/* eess-exclude … */}`, or a block from `eess-exclude-start` to `eess-exclude-end`) excuses a finding of that rule. Where the rule has no finding there, the comment claims something the code does not bear out, and it excuses the next violation written under it. Up to 1.1.1 (eess-ts 1.2.0) that was told to nobody, or by a line on stderr.
 
 **Upgrade the eess packages together.** `@nielspeter/eess-crossvalidate` 1.x accepts any later eess-ts, eess-md, eess-mermaid and eess-gherkin, so it installs beside the new major of one without a complaint. Your project then holds two kernels, and what a waiver waived in one is not known in the other.
 
@@ -17,7 +17,7 @@
 
 - **It is not:** the finding was mended, or the comment is no longer on the line above it, or the rule does not judge that file. Delete the comment, or move it back over what it waives. Your run was right about the code, and is green again with no code changed.
 - **It is, in a run other than this one.** Do not delete it:
-  - _two rules share one id, examine the same file and are checked apart_ (two `.check()` calls, one rule file of two under a command, and in Python each rule of `rules_test()`). Check them together, or give each an id of its own, or write an entry in the `.excluding()` of the rule that has the finding, in place of the comment. Wherever eess sees both, a waiver that one of them uses is in use for the other: `eess-ts check`, `eess check`, their `baseline`, `check --fix`, `checkAll()`, `collectViolations()`, a preset;
+  - _two rules share one id, examine the same file and are checked apart_ (two `.check()` calls, one rule file of two under a command, and in Python each rule of `rules_test()`). Check them together, or give each an id of its own, or write an entry in the `.excluding()` of the rule that has the finding, in place of the comment (with `.expectAllExcluded()` where that is the rule's every finding). Wherever eess sees both, a waiver that one of them uses is in use for the other: `eess-ts check`, `eess check`, their `baseline`, `check --fix`, `checkAll()`, `collectViolations()`, a preset;
   - _two `tsconfig.json`s both take the file in_, with a rule of one id for each that examines it: the same ways out, or let one of them take the file in;
   - _one rule runs under two Python versions_, and finds it under one of them only. Run the rules in one job of the matrix.
 - **You closed a document with its waiver:** it moved to a frozen folder, and the rule reads live documents. Delete the comment.

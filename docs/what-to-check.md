@@ -521,8 +521,10 @@ functions(p).should().notContain(newExpr('URLSearchParams'))
   .excluding('Asset.getImageUrl', 'Environment.sync').check()
 
 // Inline comment — in the source code (survives refactoring)
-// eess-exclude sdk/no-manual-urlsearchparams: image transform URL params
-async getImageUrl() { ... }
+async getImageUrl() {
+  // eess-exclude sdk/no-manual-urlsearchparams: image transform URL params
+  const params = new URLSearchParams()
+}
 ```
 
 ## Rich Violation Messages

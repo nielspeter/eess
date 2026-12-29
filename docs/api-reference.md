@@ -109,7 +109,7 @@ contradict.
 
 | Export                   | Signature                                                                              | Description                                              |
 | ------------------------ | -------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `parseExclusionComments` | `parseExclusionComments(source: string, file: string): ParseResult`                    | Parse `// eess-exclude` comments from source text.       |
+| `parseExclusionComments` | `parseExclusionComments(source: string, file: string): ParseResult`                    | Parse `eess-exclude` comments from source text.          |
 | `isExcludedByComment`    | `isExcludedByComment(violation: ArchViolation, comments: ExclusionComment[]): boolean` | Check if a violation is covered by an exclusion comment. |
 
 ### Types
