@@ -15,6 +15,9 @@ mod jsdoc;
 
 pub use file::{Tree, TreeNode, Trivia, file_tree, trivia_spans};
 
+/// Why no tree is built of a file with a syntax error: the one reason that is the file's.
+pub(crate) const DOES_NOT_PARSE: &str = "the file does not parse";
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::*;
 use oxc_span::GetSpan;
@@ -139,7 +142,8 @@ struct Emitter<'s, 'c> {
     out: Vec<Item>,
     frames: Vec<Frame>,
     err: Option<String>,
-    /// Each ts-morph comment node's start and full start (`getFullStart()`).
+    /// Each ts-morph comment node's start and full start (`getFullStart()`), and each name of a JSDoc tag's class,
+    /// whose full start is its start.
     full_starts: Vec<(u32, u32)>,
     /// Each node opened, by its place in `out`, and the node it was opened in.
     opened_in: Vec<(usize, usize)>,

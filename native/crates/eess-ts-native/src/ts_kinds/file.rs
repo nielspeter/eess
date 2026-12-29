@@ -49,7 +49,7 @@ pub fn file_tree(path: &str, source: &str) -> Result<Tree, String> {
         }
     };
     if !parsed.diagnostics.is_empty() {
-        return Err("the file does not parse".to_string());
+        return Err(super::DOES_NOT_PARSE.to_string());
     }
     let (comments, shebang_end) = trivia_spans(&parsed.program);
     let len = text.len() as u32;
@@ -659,7 +659,7 @@ impl Tree {
             let inside = |r: (u32, u32)| r.0 <= start && end <= r.1 && r.0 < r.1;
             if kind == "JSDoc" {
                 doc = (start, end);
-            } else if (kind == "JSDocTypeExpression" && e.byte(start) == b'{')
+            } else if (kind == "JSDocTypeExpression" && e.byte(e.skip_trivia(start)) == b'{')
                 || (kind == "ExpressionWithTypeArguments" && inside(doc))
             {
                 // A nested `@param` literal is no type written in braces: its tags are JSDoc's.
@@ -684,8 +684,11 @@ impl Tree {
                 // The type parser's full start (finding 4413): back over spaces and a line's
                 // leading `*`, never before the `{`. A token stops after a `*` the walk gives as
                 // a token; a node starts before it (the `*` is its first child); an identifier
-                // right after such a `*` starts where it stands.
-                let pos = if kind == "Identifier" && e.doc_asterisk_ends_at(e.pos_before(start)) {
+                // right after such a `*` starts where it stands, and so does a name of the class.
+                let pos = if kind == "Identifier"
+                    && (e.doc_asterisk_ends_at(e.pos_before(start))
+                        || e.full_starts.contains(&(start, start)))
+                {
                     start
                 } else if is_token(kind) {
                     e.pos_before_doc(start, &|at| asterisks.contains(&at))

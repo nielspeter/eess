@@ -3128,7 +3128,7 @@ fn host_match_candidates(
         let tree = match crate::ts_kinds::file_tree(&file.path, &file.facts.source) {
             Ok(tree) => tree,
             Err(reason) => {
-                return serde_json::json!({ "match": m.id, "declined": format!("the native view of {} is not built: {reason}", file.path) }).to_string();
+                return serde_json::json!({ "match": m.id, "declined": crate::host_view::not_viewed(&file.path, &reason) }).to_string();
             }
         };
         let mut seen: HashSet<usize> = HashSet::new();
@@ -3194,7 +3194,7 @@ fn host_search_candidates(
     let mut marker = crate::host_view::NodeMarker::new(key, search.id);
     for (file, picks) in selected {
         let Some(tree) = crate::match_identity::walk(&file.path, &file.facts.source) else {
-            return serde_json::json!({ key: search.id, "declined": format!("the native view of {} is not built", file.path) }).to_string();
+            return serde_json::json!({ key: search.id, "declined": crate::host_view::unwalked(&file.path, &file.facts.source) }).to_string();
         };
         let all_code = match reach {
             Reach::Module => {

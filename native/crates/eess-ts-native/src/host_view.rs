@@ -66,7 +66,7 @@ use oxc_ast::ast::{StringLiteral, TSTemplateLiteralType, TemplateLiteral};
 use oxc_ast_visit::Visit;
 use serde_json::{Value, json};
 
-use crate::ts_kinds::{Tree, file_tree};
+use crate::ts_kinds::{DOES_NOT_PARSE, Tree, file_tree};
 
 mod class_search;
 mod matched;
@@ -1059,6 +1059,44 @@ pub fn viewed(path: &str, source: &str) -> Result<Viewed, String> {
     })
 }
 
+/// The refusal of a rule for the file at `path`, one it selects, whose native view is not built, and
+/// why. It brings a remedy of its own, on a line that starts `Fix: `, which the command reports in
+/// place of "Fix the call to …" (bug 1133): what eess cannot read is no fault of the rule, and no
+/// edit of the rule file mends it.
+pub(crate) fn not_viewed(path: &str, reason: &str) -> String {
+    refused_for(path, reason, "leave the file out of what the rule selects")
+}
+
+/// [`not_viewed`] of a file the rule's own function reached from another.
+fn not_reached(path: &str, reason: &str) -> String {
+    refused_for(
+        path,
+        reason,
+        "keep the rule's own function from the file: one that walks imports can resolve only the project's own specifiers (`./`, `../` and the tsconfig's path aliases), so that it follows only the project and no installed package",
+    )
+}
+
+/// The words of both, `meanwhile` what has the rule judged without the file. A file with a syntax
+/// error is its author's to mend; any other is eess's own limit.
+fn refused_for(path: &str, reason: &str, meanwhile: &str) -> String {
+    let fix = if reason == DOES_NOT_PARSE {
+        format!(
+            "mend the syntax error in the file named above; TypeScript's compiler says where it is. The rule is not at fault. To have it judged meanwhile, {meanwhile}. If TypeScript's compiler finds no error there, report it with this message."
+        )
+    } else {
+        format!(
+            "this is a limit of eess, not a fault of the rule, which may be right as it is: eess could not read the file named above. Meanwhile, {meanwhile}. Where the file is yours, the form named above can be written another way. Please report it with this message."
+        )
+    };
+    format!("the native view of {path} is not built: {reason}\nFix: {fix}")
+}
+
+/// [`not_viewed`] of a file of the project whose walk was asked for and not given.
+pub(crate) fn unwalked(path: &str, source: &str) -> String {
+    let reason = file_tree(path, source).err().unwrap_or_default();
+    not_viewed(path, &reason)
+}
+
 /// The view of one file as the host receives it (`eess-plan/1`, `eess-ts-file-view`): the walk's
 /// kinds (each node's an index into `kinds`), its spans in UTF-16 code units, each node's parent
 /// (`-1` for none) and walk parent, its role, the kinds whose roles are read, and the literals.
@@ -1445,7 +1483,7 @@ impl Asking<'_, '_> {
                         unbuilt.push(path.to_string());
                     }
                     Err(reason) => {
-                        return Err(format!("the native view of {path} is not built: {reason}"));
+                        return Err(not_reached(path, &reason));
                     }
                 }
             }
@@ -2138,9 +2176,7 @@ fn handed_as(
             Some(found) => found,
             None => {
                 if tree_of.as_ref().is_none_or(|(of, _)| of != path) {
-                    let tree = file_tree(path, text).map_err(|reason| {
-                        format!("the native view of {path} is not built: {reason}")
-                    })?;
+                    let tree = file_tree(path, text).map_err(|reason| not_viewed(path, &reason))?;
                     tree_of = Some((path.to_string(), tree));
                 }
                 let tree = &tree_of.as_ref().ok_or("a tree just built")?.1;
@@ -2188,7 +2224,7 @@ pub(crate) fn spanned_element(
     reason: &str,
 ) -> Result<Value, String> {
     if e.get("node").is_some() {
-        return Err(format!("the native view of {path} is not built: {reason}"));
+        return Err(not_viewed(path, reason));
     }
     let at = |v: &Value, kinds: &[&str]| -> Result<Value, String> {
         let (start, end) = v

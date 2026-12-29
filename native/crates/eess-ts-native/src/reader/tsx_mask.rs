@@ -75,6 +75,12 @@ pub(super) fn name_end(text: &str, start: usize) -> Option<usize> {
     (scanner::identifier_or_keyword(kind) && scanner.start() == start).then(|| scanner.end())
 }
 
+/// Whether TypeScript's parser takes `word` for no identifier wherever it stands
+/// (`isReservedWord`: the keywords from `break` to `with`).
+pub(crate) fn reserved_word(word: &str) -> bool {
+    (scanner::BREAK..=scanner::WITH).contains(&Scanner::new(word).scan())
+}
+
 /// The literals of TypeScript's parse of `source` (with JSX or without), read by this module's
 /// mirror of it.
 fn recovered_literals(source: &str, jsx: bool) -> Result<Vec<(u32, u32)>, String> {
