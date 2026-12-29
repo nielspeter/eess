@@ -84,6 +84,49 @@ describe("an anchor rule's `ids`", () => {
   })
 })
 
+describe("an anchor rule's `aliases` (bug 1137)", () => {
+  type Aliases = NonNullable<AnchorRule['aliases']>
+  /** A link to `#to`, under a rule whose ids are `h0` and `h1`. */
+  const to = (fragment: string, aliases: Aliases) =>
+    links(corpusFromText({ 'a.md': `# A\n\n## Two Words\n\n[x](#${fragment})\n` }))
+      .should()
+      .resolve({
+        anchorRule: {
+          name: 'mine',
+          ids: (headings) => headings.map((_, i) => `h${i}`),
+          aliases,
+          keepsHtmlAnchor: () => false,
+        },
+      })
+
+  it('a list of texts is the other fragments an id answers to', () => {
+    expect(to('p-h1', (id) => [`p-${id}`]).violations()).toHaveLength(0)
+    expect(to('q-h1', (id) => [`p-${id}`]).violations()).toHaveLength(1)
+  })
+
+  it.each([
+    ['an empty list', []],
+    ['null', null],
+    ['undefined', undefined],
+  ])('%s is no alias', (_, answer) => {
+    const aliases = answering<Aliases>(answer)
+    expect(to('h1', aliases).violations()).toHaveLength(0)
+    expect(to('p-h1', aliases).violations()).toHaveLength(1)
+  })
+
+  it.each([
+    ['a list that holds a number', [1], '1', 'a list that holds the number 1'],
+    ['a list that holds null', [null], 'null', 'a list that holds `null`'],
+    ['false', false, 'h1', '`false`'],
+    ['a text', 'h1', 'h1', 'the text "h1"'],
+  ])('%s refuses the rule', (_, answer, fragment, shown) => {
+    const rule = to(fragment, answering<Aliases>(answer))
+    const refusal = `(value-not-data): \`aliases\` of the mine anchor rule (\`anchorRule\`) answered ${shown} for the id "h0". It answers a list of texts, the other fragments the id answers to, and an empty list for none. An answer of another kind is not read as no alias, nor a member of it as the text it is written out as, since the links would be judged by aliases their author did not write: correct the function.`
+    for (const door of [() => rule.violations(), () => rule.check(), () => rule.warn()])
+      expect(door).toThrow(refusal)
+  })
+})
+
 describe("a field's `split`", () => {
   type Split = (value: string) => readonly string[]
   /** The value "a, bad" satisfies `oneOf` whole; its part "bad" does not. */

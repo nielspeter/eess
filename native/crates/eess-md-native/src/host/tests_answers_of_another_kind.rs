@@ -1,5 +1,5 @@
-//! A caller's anchor rule whose `ids`, and a field's `split`, that answer anything but a list of
-//! texts (bug 1122): the rule is declined by name and never judged by the stand-in the reader uses
+//! A caller's anchor rule whose `ids` or `aliases`, and a field's `split`, that answer anything but
+//! a list of texts (bugs 1122 and 1137): the rule is declined by name and never judged by the stand-in the reader uses
 //! while it waits (GitHub's ids; the value unsplit).
 use std::cell::RefCell;
 
@@ -182,6 +182,94 @@ fn ids_of_another_kind_is_declined_where_another_function_is_asked_too() {
             .is_some_and(|r| r.starts_with("value-not-data: `ids` of the mine anchor rule")),
         "{said}"
     );
+}
+
+/// A link to `#fragment` under a rule whose ids are `h0` and `h1`, `aliases` answering `answer`.
+fn aliased(fragment: &str, host: Option<Value>, answer: &Value) -> Value {
+    let text = format!("# A\n\n## Two Words\n\n[x](#{fragment})\n");
+    let mut chain = links_under_my_rule();
+    chain[2]["args"][0]["anchorRule"]["aliases"] =
+        json!({ "host": 2, "as": FUNCTION, "description": "" });
+    judged(&[("a.md", &text)], chain, host, &|id, _| match id {
+        0 => json!(["h0", "h1"]),
+        2 => answer.clone(),
+        _ => json!(false),
+    })
+    .0
+}
+
+/// What stays of `aliases`: a list of texts is the other fragments of an id, and an empty list,
+/// `null` and nothing are none, as stock reads them.
+#[test]
+fn aliases_that_answer_a_list_or_nothing_are_read_as_they_were() {
+    for (answer, fragment, found) in [
+        (json!(["p"]), "p", 0),
+        (json!(["p"]), "q", 1),
+        (json!([]), "h1", 0),
+        (json!([]), "p", 1),
+        (json!(null), "h1", 0),
+        (json!(null), "null", 1),
+        (json!({ "$undefined": true }), "h1", 0),
+        (json!({ "$undefined": true }), "undefined", 1),
+    ] {
+        let said = aliased(fragment, None, &answer);
+        assert_eq!(said["judged"], true, "{answer} #{fragment}: {said}");
+        assert_eq!(
+            said["findings"].as_array().map(Vec::len),
+            Some(found),
+            "{answer} #{fragment}: {said}"
+        );
+    }
+}
+
+/// Bug 1137: `aliases` that answers anything but a list of texts, `null` or nothing declines the
+/// rule. A member that is no text was written out as JSON writes it, and a link to that text passed.
+#[test]
+fn aliases_of_another_kind_decline_the_rule_and_are_never_written_out() {
+    const TAKES: &str = "It answers a list of texts, the other fragments the id answers to, and an empty list for none. An answer of another kind is not read as no alias, nor a member of it as the text it is written out as, since the links would be judged by aliases their author did not write: correct the function.";
+    for (answer, fragment, host, shown, step) in [
+        (
+            json!([1]),
+            "1",
+            None,
+            "a list that holds the number 1",
+            "anchorRule",
+        ),
+        (
+            json!(["p", null]),
+            "null",
+            None,
+            "a list that holds `null`",
+            "anchorRule",
+        ),
+        (
+            json!([true]),
+            "true",
+            Some(python()),
+            "a list that holds `True`",
+            "anchor_rule",
+        ),
+        (json!(false), "h1", None, "`false`", "anchorRule"),
+        (json!("h1"), "h1", None, "the text \"h1\"", "anchorRule"),
+        (json!({}), "h1", None, "an object", "anchorRule"),
+        (
+            json!({ "a": 1 }),
+            "h1",
+            Some(python()),
+            "a dict",
+            "anchor_rule",
+        ),
+    ] {
+        let said = aliased(fragment, host, &answer);
+        assert_eq!(said["judged"], false, "{answer}: {said}");
+        assert_eq!(
+            said["reason"],
+            format!(
+                "value-not-data: `aliases` of the mine anchor rule (`{step}`) answered {shown} for the id \"h0\". {TAKES}"
+            ),
+            "{answer}"
+        );
+    }
 }
 
 /// `docs(c).should().haveField({ label: 'Tags', forms: ['bold'], split, oneOf })`: `split` is

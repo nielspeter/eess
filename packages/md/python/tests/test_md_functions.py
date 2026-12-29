@@ -712,6 +712,35 @@ def test_ids_that_answer_a_number_are_refused_by_the_host_before_the_engine_read
         assert refused.value.reason == "author-function-answered-no-data"
 
 
+def aliased(aliases: Callable[[str], Any], fragment: str) -> Rule:
+    """A link to `#fragment`, under a rule whose ids are `h0` and `h1`."""
+    rule = {"name": "mine", "ids": lambda headings: [f"h{at}" for at, _ in enumerate(headings)], "aliases": aliases, "keeps_html_anchor": lambda element, attribute: False}
+    return links(corpus_from_text({"a.md": f"# A\n\n## Two Words\n\n[x](#{fragment})\n"})).should().resolve(anchor_rule=rule)
+
+
+def test_aliases_that_answer_a_list_or_none_are_the_other_fragments_of_an_id() -> None:
+    assert [len(aliased(lambda name: [f"p-{name}"], to).violations()) for to in ("p-h1", "q-h1")] == [0, 1]
+    for none in ([], (), None):
+        assert [len(aliased(lambda name, none=none: none, to).violations()) for to in ("h1", "p-h1")] == [0, 1]  # type: ignore[misc]
+
+
+@pytest.mark.parametrize(("answer", "fragment", "shown"), [
+    ([None], "null", "a list that holds `None`"),
+    ([True], "true", "a list that holds `True`"),
+    (False, "h1", "`False`"),
+    ("h1", "h1", 'the text "h1"'),
+    ({"a": "b"}, "h1", "a dict"),
+])
+def test_aliases_that_answer_no_list_of_texts_refuse_the_rule(answer: object, fragment: str, shown: str) -> None:
+    rule = aliased(lambda name: answer, fragment)
+    says = (f'(value-not-data): `aliases` of the mine anchor rule (`anchor_rule`) answered {shown} for the id "h0". It answers a list of texts, '
+            "the other fragments the id answers to, and an empty list for none.")
+    for judge in (rule.check, rule.warn, rule.violations):
+        with pytest.raises(Refused, match=re.escape(says)) as refused:
+            judge()
+        assert refused.value.reason == "value-not-data"
+
+
 def tags(split: Callable[[str], Any]) -> Rule:
     """The value "a, bad" satisfies `one_of` whole; its part "bad" does not."""
     return docs(corpus_from_text({"n.md": "# N\n\n**Tags:** a, bad\n"})).should().have_field(label="Tags", forms=["bold"], split=split, one_of=pattern("^a(, bad)?$"))
