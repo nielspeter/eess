@@ -139,7 +139,8 @@ struct Emitter<'s, 'c> {
     out: Vec<Item>,
     frames: Vec<Frame>,
     err: Option<String>,
-    /// Each ts-morph comment node's start and full start (`getFullStart()`).
+    /// Each ts-morph comment node's start and full start (`getFullStart()`), and each name of a JSDoc tag's class,
+    /// whose full start is its start.
     full_starts: Vec<(u32, u32)>,
     /// Each node opened, by its place in `out`, and the node it was opened in.
     opened_in: Vec<(usize, usize)>,

@@ -1,6 +1,6 @@
 //! The native view a hand-written eess-ts function reads (decision record 4340,
 //! `eess_ts_native::host_view`) against ts-morph's own answers, as recorded in
-//! `native/conformance/cases/ts-view/views.json` (by the eess-rust lab's recorder) and
+//! `native/conformance/cases/ts-view/views.json` (by the lab's recorder, which stayed there) and
 //! `names-ending-in-a-dot.json` (`node native/conformance/record/ts-view.mjs`, which answers every
 //! file of the first as it was recorded): each node's kind, `getPos()`, `getStart()` and `getEnd()`
 //! in UTF-16 code units, the node whose `getChildren()` holds it, every accessor the view answers
