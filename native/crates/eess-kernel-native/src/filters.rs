@@ -2699,6 +2699,12 @@ mod tests {
         };
         let (kept, _) = listed(&ctx, Vec::new(), Flavor::KERNEL);
         assert_eq!(unused(&kept), ["'a'", "'c'"]);
+        // A second engine is handed both, by the places of the list.
+        let handed = ctx.said();
+        assert_eq!(
+            (&handed["silent"], &handed["unstated"]),
+            (&json!([1]), &json!([2]))
+        );
     }
 
     /// ADR-028 clause 1: a rule that did not judge says nothing of its list either, for what it left unread may be what an
