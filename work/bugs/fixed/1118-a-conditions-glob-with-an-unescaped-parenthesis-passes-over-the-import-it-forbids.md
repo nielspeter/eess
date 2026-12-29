@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-28, on the branch `fix-eess-ts-condition-glob-matches-no-file`. Reproduced first on `@nielspeter/eess-ts` 1.0.7 as released (`@nielspeter/eess` 1.0.6, `eess-binding` 1.1.0, from npm, TypeScript 5.9.3, Node 24), on the invented project below; the test through `rule.violations()` red on that release's engine (18 of its 22 cases), green with the fix.
+- **State:** Fixed — 2026-12-28, on the branch `fix-eess-ts-condition-glob-matches-no-file`. Reproduced first on `@nielspeter/eess-ts` 1.0.7 as released (`@nielspeter/eess` 1.0.6, `eess-binding` 1.1.0, from npm, TypeScript 5.9.3, Node 24), on the invented project below; the test through `rule.violations()` red on that release's engine (19 of its 23 cases), green with the fix.
 - **Severity:** High — **false green**, in released code. `notImportFrom('src/app/(staff)/**')` examines the module, finds nothing and passes while the module imports a file of that folder. The glob is not a slip of the hand: `(name)` is how a Next.js App Router project names a route group, and "the two route groups do not import each other" is the first rule such a project writes about them. Nothing in the run says the glob matched no file. Graded as the family grades a pass over what a rule forbids ([bug 1040](./1040-an-answer-of-another-kind-passes-a-document-or-a-line-over.md), [bug 1112](./1112-a-row-function-that-answers-no-list-passes-every-row.md)); [bug 1042](../1042-a-glob-whose-text-can-never-match-passes-a-rule-of-absence.md), its nearest kin, is Medium for texts that read as slips.
 - **Origin:** self-found · found by this repository's own agent while it answered a second Python adopter's question on holding a Next.js App Router site with eess-ts, 2026-12-28; reproduced here on an invented project
 - **Reported:** 2026-12-28 · **Fixed:** 2026-12-28
@@ -187,7 +187,7 @@ with the fix, none of them different.
 
 ## Verification
 
-- [x] Red test written first, through `rule.violations()`: `packages/ts/tests/core/a-glob-that-misreads-a-folders-name.test.ts`; 18 of its 22 cases red on the released engine (`eess-binding` 1.1.0), all green with the fix. The other four say what must not change.
+- [x] Red test written first, through `rule.violations()`: `packages/ts/tests/core/a-glob-that-misreads-a-folders-name.test.ts`; 19 of its 23 cases red on the released engine (`eess-binding` 1.1.0), all green with the fix. The other four say what must not change.
 - [x] The same for `notImportFromWithOptions`, `onlyHaveTypeImportsFrom`, `onlyImportFrom`, `dependOn` and `onlyBeImportedVia`: the engine's `a_condition_s_glob_that_misreads_a_folder_s_name_fails_the_rule`, each condition; the predicates: `a_predicate_s_glob_that_misreads_a_folder_s_name_fails_the_rule`.
 - [x] A rule of absence over a folder that is not there, with no such literal name on the disk, still passes; a group that is meant as one is left alone.
 - [x] Each escaped form the finding gives finds the import, in the same tests.
