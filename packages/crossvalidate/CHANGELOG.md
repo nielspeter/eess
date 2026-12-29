@@ -1,5 +1,17 @@
 # @nielspeter/eess-crossvalidate
 
+## 1.1.2
+
+### Patch Changes
+
+- 5c095b0: The peer ranges start at the `eess-ts` and `eess-mermaid` of this release, so that npm does not put an older one, with a kernel of its own, beside them. Nothing else changes.
+- Updated dependencies [4a0f468]
+- Updated dependencies [5cf0a98]
+- Updated dependencies [4891913]
+- Updated dependencies [16c7cea]
+- Updated dependencies [6fae4ab]
+  - @nielspeter/eess@1.2.0
+
 ## 1.1.1
 
 ### Patch Changes
