@@ -290,6 +290,13 @@ variants gives stock's own hash again. The first count of this plan's build was 
 wrong: three runners stop at the unlisted cases before they name a changed pin
 ([bug 1135](../bugs/1135-a-replay-that-stops-at-an-unlisted-case-names-no-pinned-answer-that-changed.md)).
 
+**2026-12-29, the sabotage rows** (task 7): 26 rows named "stale waivers: …", each run red once against the tests its file
+is routed to. Two survived first and mended their test: the end of a run folds what a rule's own gate cannot, a waiver
+spent after the first rule was judged, and the test had spent it before.
+
+**2026-12-28, what the fold missed when first built:** the `baseline` command on both hosts, `check --fix`, and eess-md's
+`adrEnforcement`, which told its host nothing of what its waivers had removed. Each has a test through its public door.
+
 **2026-12-28, the first build, for a warning.** Pull request 1 was built for the earlier decision (a warning on the
 receipt until a major release) and reviewed as doing what it said for eess-py. With the owner's decision the same day
 its machinery was taken out again on the same branch: the receipt's property, the session's channel, the terminals'
