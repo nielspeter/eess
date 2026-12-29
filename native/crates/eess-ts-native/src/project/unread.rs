@@ -51,11 +51,15 @@ type GivenUpOn = (String, usize, String);
 /// The files of a project the parser gave up on.
 pub(super) type GivenUp = Vec<GivenUpOn>;
 
-/// The facts of a file as read, or that the parser gave up on it. Only a file of a kind TypeScript reads can
-/// be given up on: an import can lead to a stylesheet, which no rule looks into.
-fn parsed(facts: reader::Facts) -> Result<reader::Facts, GivenUpOn> {
+/// The facts of a file as read, or that the parser gave up on it. Of the files only an import leads to, one
+/// of a kind TypeScript reads: a stylesheet can be such a file, which no rule looks into. One the project
+/// itself takes in (`taken_in`) is a source file whatever it is called: `files` can name `X.TS` or `bin/cli`.
+fn parsed(
+    facts: reader::Facts,
+    taken_in: impl FnOnce(&str) -> bool,
+) -> Result<reader::Facts, GivenUpOn> {
     match &facts.gave_up {
-        Some(gave_up) if reader::json::is_source(&facts.file) => {
+        Some(gave_up) if reader::json::is_source(&facts.file) || taken_in(&facts.file) => {
             let (line, said) = (gave_up.line(&facts.source), gave_up.said.clone());
             Err((facts.file, line, said))
         }
@@ -63,9 +67,10 @@ fn parsed(facts: reader::Facts) -> Result<reader::Facts, GivenUpOn> {
     }
 }
 
-/// [`parsed`], of a file of a project read from disk.
-pub(super) fn whole(facts: reader::Facts) -> Result<reader::Facts, Unread> {
-    parsed(facts).map_err(|(path, line, said)| Unread {
+/// [`parsed`], of a file of the project of `configs`, read from disk.
+pub(super) fn whole(facts: reader::Facts, configs: &[Config]) -> Result<reader::Facts, Unread> {
+    let taken_in = |path: &str| configs.iter().any(|c| c.files.iter().any(|f| f == path));
+    parsed(facts, taken_in).map_err(|(path, line, said)| Unread {
         path,
         why: Why::Parser(line, said),
     })
@@ -90,7 +95,7 @@ fn not_parsed(files: &[GivenUpOn], left_out: &str) -> String {
         n => (format!("{n} source files"), "them"),
     };
     format!(
-        "this project holds {these} that eess-ts could not parse. No rule was judged, since what a rule forbids may stand in {them}:\n{}\nFix: mend what stands there. TypeScript's compiler names the same place where it is an error to it; where it finds none, this is a limit of eess, so please report it with this message. To have the rules judged without {them}, {left_out}",
+        "this project holds {these} that eess-ts could not parse. No rule was judged, since what a rule forbids may stand in {them}:\n{}\nFix: mend what stands there. TypeScript's compiler names the same place where it is an error to it. Where it finds none, do what the line says; where that says nothing to do, this is a limit of eess, so please report it with this message. To have the rules judged without {them}, {left_out}",
         named.join("\n")
     )
 }
@@ -100,7 +105,8 @@ pub(crate) fn held_parsed(read: Vec<reader::Facts>) -> Result<Vec<reader::Facts>
     let mut whole = Vec::with_capacity(read.len());
     let mut given_up = Vec::new();
     for facts in read {
-        match parsed(facts) {
+        // What a caller put in by hand and what an import led to look alike here.
+        match parsed(facts, |_| false) {
             Ok(facts) => whole.push(facts),
             Err(gave_up) => given_up.push(gave_up),
         }
@@ -124,8 +130,22 @@ pub(super) fn all_parsed(given_up: &[GivenUpOn], configs: &[Config]) -> Result<(
     let taken_in = configs.iter().find(|c| c.files.contains(path));
     let config = &taken_in.unwrap_or(&configs[0]).path;
     let them = if given_up.len() == 1 { "it" } else { "them" };
+    // `exclude` takes nothing out of what `files` names.
+    let named = |path: &String| {
+        let mut listed = configs.iter().flat_map(|c| &c.files[..c.listed]);
+        listed.any(|file| file == path)
+    };
+    let how = match given_up.iter().filter(|(path, ..)| named(path)).count() {
+        0 => format!("by `exclude` in {config}"),
+        n if n == given_up.len() => {
+            format!("by taking {them} out of `files` in {config}, or in a tsconfig it extends")
+        }
+        _ => {
+            format!("by `exclude` in {config}, or out of `files` where a tsconfig names them there")
+        }
+    };
     let left_out = format!(
-        "leave {them} out of the project: by `exclude` in {config}, and by importing {them} from no file that stays in it."
+        "leave {them} out of the project: {how}, and by importing {them} from no file that stays in it."
     );
     Err(format!(
         "{SOURCE_FILE_NOT_READ}: {config}: {}",

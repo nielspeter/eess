@@ -53,6 +53,11 @@ A function of one's own was refused by name at such a file (`the file does not p
 **Of the 70 forms of JavaScript**, each after a call a rule forbids: 58 are judged, the call found. 12 refuse the project by name, none is silent. Eight of them TypeScript's parser refuses as well: `<T>(b) => b` and `<T>b`, five of
 Flow's own (`{| |}`, `import typeof`, `opaque type`, a cast, `+b`), and a broken regular expression. Four it reads and its checker refuses, as every JavaScript engine does: `a() = 1`, `a()++`, a rest parameter that is not last, `a?.b = 1`.
 
+**Flow.** What Flow and TypeScript write alike is read: annotations, `?string`, `import type`, `import { type A }`, the template a React Native project starts from. Flow's own is not, and refuses the project by name where 0.16.0 judged the file: `{| |}`, `{ ...A }` and `+a` in a type, a cast, `import typeof`, `opaque type`, `<T: Object>`, `Array<*>`, `component`, and
+`useState<?string>(null)`. Such a project leaves those files out with `exclude`; the changeset and `docs/core-concepts.md` say so.
+
+**`--watch` saw TypeScript files alone** (`TS_FILE_RE`, `packages/ts/src/cli/watch.ts`), so an edit of a JavaScript file left the last answer on the screen. It runs again now.
+
 ## Verification
 
 - [x] Red test written first, through the public door: `packages/ts/tests/a-javascript-file-is-read-as-typescript-reads-it.test.ts`: calls, functions, imports, a cycle and a function of one's own, over `.js`, `.mjs`, `.cjs`, a `.js` file with types and a `.jsx` file; the first four red on the engine before.
@@ -60,6 +65,7 @@ Flow's own (`{| |}`, `import typeof`, `opaque type`, a cast, `+b`), and a broken
 - [x] 400 pages of real projects, their types taken out by TypeScript and named `.js`: all 35,284 findings and 35,276 identities are 0.16.0's, and the view of each is ts-morph's, node by node (616,668 nodes, `ts-files.mjs`).
 - [x] `jsxElement()`, `call()`, `newExpr()`, `access()`, `comment()` and `jsxElements()` over functions, classes and modules, in `.js`, `.mjs`, `.cjs`, `.jsx` and `.tsx`: as 0.16.0 answers.
 - [x] 23 kinds of JSON file, broken ones among them, as 0.16.0 answers: none is refused.
+- [x] `--watch` on `.js`, `.jsx`, `.mjs` and `.cjs`: `packages/ts/tests/cli/watch.test.ts`.
 - [x] The setting and its second try in `a_javascript_file_is_read_with_jsx_and_with_types_where_it_needs_them`.
 
 Deferred: none

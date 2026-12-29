@@ -1211,7 +1211,7 @@ pub fn load_through(
     let mut seen_frontier: HashSet<String> = frontier.iter().cloned().collect();
     while !frontier.is_empty() {
         let read: Vec<Result<ReadModule, unread::Unread>> = crate::pool::map(&frontier, |path| {
-            read_module(path, matchers, &resolver, primary, verbatim_for(path), door)
+            read_module(path, matchers, &resolver, configs, verbatim_for(path), door)
         });
         let mut next: Vec<String> = Vec::new();
         for (facts, edges, followed, refused) in
@@ -1354,14 +1354,15 @@ fn read_module(
     path: &str,
     matchers: &reader::Matchers,
     resolver: &Resolver,
-    primary: &Config,
+    configs: &[Config],
     verbatim: bool,
     door: Door,
 ) -> Result<ReadModule, unread::Unread> {
+    let primary = &configs[0];
     let source = door
         .source_text(Path::new(path))
         .map_err(|error| unread::Unread::new(path, error))?;
-    let mut facts = unread::whole(reader::read_held(path, source, matchers))?;
+    let mut facts = unread::whole(reader::read_held(path, source, matchers), configs)?;
     let texts = |path: &str| door.text(path);
     facts.edges.sort_by_key(|e| e.pos);
     let mut followed: Vec<(String, Follow)> = Vec::new();

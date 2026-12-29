@@ -115,7 +115,7 @@
     "answer": {
      "exit": 1,
      "stdout": "",
-     "stderr": "eess-ts-native: source-file-not-read: <ROOT>/tsconfig.json: this project holds a source file that eess-ts could not parse. No rule was judged, since what a rule forbids may stand in it:\n  <ROOT>/src/broken.ts:3: Expected `,` or `)` but found `export`\nFix: mend what stands there. TypeScript's compiler names the same place where it is an error to it; where it finds none, this is a limit of eess, so please report it with this message. To have the rules judged without it, leave it out of the project: by `exclude` in <ROOT>/tsconfig.json, and by importing it from no file that stays in it.\n"
+     "stderr": "eess-ts-native: source-file-not-read: <ROOT>/tsconfig.json: this project holds a source file that eess-ts could not parse. No rule was judged, since what a rule forbids may stand in it:\n  <ROOT>/src/broken.ts:3: Expected `,` or `)` but found `export`\nFix: mend what stands there. TypeScript's compiler names the same place where it is an error to it. Where it finds none, do what the line says; where that says nothing to do, this is a limit of eess, so please report it with this message. To have the rules judged without it, leave it out of the project: by `exclude` in <ROOT>/tsconfig.json, and by importing it from no file that stays in it.\n"
     }
    },
    "waivers-after-a-syntax-error-of-the-file-s-own · check against eess-ts baseline": {
@@ -124,7 +124,7 @@
     "answer": {
      "exit": 1,
      "stdout": "",
-     "stderr": "eess-ts-native: source-file-not-read: <ROOT>/tsconfig.json: this project holds a source file that eess-ts could not parse. No rule was judged, since what a rule forbids may stand in it:\n  <ROOT>/src/broken.ts:3: Expected `,` or `)` but found `export`\nFix: mend what stands there. TypeScript's compiler names the same place where it is an error to it; where it finds none, this is a limit of eess, so please report it with this message. To have the rules judged without it, leave it out of the project: by `exclude` in <ROOT>/tsconfig.json, and by importing it from no file that stays in it.\n"
+     "stderr": "eess-ts-native: source-file-not-read: <ROOT>/tsconfig.json: this project holds a source file that eess-ts could not parse. No rule was judged, since what a rule forbids may stand in it:\n  <ROOT>/src/broken.ts:3: Expected `,` or `)` but found `export`\nFix: mend what stands there. TypeScript's compiler names the same place where it is an error to it. Where it finds none, do what the line says; where that says nothing to do, this is a limit of eess, so please report it with this message. To have the rules judged without it, leave it out of the project: by `exclude` in <ROOT>/tsconfig.json, and by importing it from no file that stays in it.\n"
     }
    },
    "waivers-behind-jsx-recovery-in-a-ts-file · check against eess-ts baseline": {

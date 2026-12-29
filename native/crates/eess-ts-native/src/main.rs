@@ -1,6 +1,6 @@
 //! eess-ts-native: the command line of the native eess-ts engine. It answers eess-ts's own commands
 //! (`check`, `baseline`, `explain`, `doctor`, `init`) and this program's own (`project`, `exports`,
-//! `glob`, `calls`, `spans`, `body-kinds`, `serve`).
+//! `glob`, `calls`, `spans`, `body-kinds`, `words`, `serve`).
 
 use eess_ts_native::{check, project, reader, serve, tsconfig, unused};
 
@@ -42,6 +42,7 @@ fn run() -> Result<ExitCode, Fail> {
         "calls",
         "spans",
         "body-kinds",
+        "words",
         "serve",
     ];
     if !args.first().is_some_and(|a| own.contains(&a.as_str()))
@@ -85,6 +86,10 @@ fn run() -> Result<ExitCode, Fail> {
         // eess-ts-native body-kinds <file>  ->  [[start, end, kinds | null, reason | null]]: the
         // syntax kinds of every function body, as `smells.duplicateBodies` fingerprints them
         Some("body-kinds") => body_kinds(operand(&args, "a file")?, &mut out)?,
+        // eess-ts-native words  ->  reads {"path", "text"} on each line of stdin (no text: the file's own),
+        // prints {"held": [[start, end]]}, where the names and the literals the engine reads in it stand, or
+        // {"refused": [line, why]}
+        Some("words") => words(&mut out)?,
         // One request per line on stdin, one answer per line on stdout; projects stay loaded
         // between requests (`eess_ts_native::serve`).
         Some("serve") => answer_lines(&mut out)?,
@@ -96,7 +101,7 @@ fn run() -> Result<ExitCode, Fail> {
             match check_command(command, &args[1..])? {}
         }
         _ => eprintln!(
-            "usage: eess-ts-native project|exports|glob|calls|spans|serve|check|baseline ..."
+            "usage: eess-ts-native project|exports|glob|calls|spans|words|serve|check|baseline ..."
         ),
     }
     out.flush().context("flush")?;
@@ -192,6 +197,28 @@ fn body_kinds(path: &str, out: &mut Out) -> Result<(), Fail> {
         })
         .collect();
     serde_json::to_writer(out, &rows).context("stdout")
+}
+
+/// `words`: where the names and the literals of each file named on stdin stand.
+fn words(out: &mut Out) -> Result<(), Fail> {
+    use std::io::BufRead;
+    for line in std::io::stdin().lock().lines() {
+        let asked: Value = serde_json::from_str(&line.context("stdin")?).context("a request")?;
+        let path = asked["path"].as_str().context("a path")?;
+        let text = match asked["text"].as_str() {
+            Some(text) => text.to_string(),
+            None => reader::source_text(path).context(path)?,
+        };
+        let answer = match reader::json::held_words(&text, path) {
+            Ok(held) => serde_json::json!({ "held": held }),
+            Err(gave_up) => {
+                serde_json::json!({ "refused": [gave_up.line(&text), gave_up.said] })
+            }
+        };
+        writeln!(out, "{answer}").context("stdout")?;
+        out.flush().context("flush")?;
+    }
+    Ok(())
 }
 
 /// `serve`: each request line answered on a line of its own, until stdin ends. A line that cannot

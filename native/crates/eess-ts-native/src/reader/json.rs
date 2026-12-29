@@ -24,7 +24,8 @@ pub fn is_json(path: &str) -> bool {
 }
 
 /// The source type a file is parsed with: TypeScript for a JSON file (neither JavaScript nor
-/// JSX, as `ScriptKind.JSON` is not), else as its extension names, a module by default.
+/// JSX, as `ScriptKind.JSON` is not), else as its extension names, and TypeScript where that names nothing
+/// (`ensureScriptKind`); a module by default.
 ///
 /// JavaScript is read with JSX, whatever its extension (`getLanguageVariant`): read as plain JavaScript,
 /// a `.js` file stopped the parser at its first tag (bug 1164).
@@ -32,7 +33,7 @@ pub fn source_type(path: &str) -> SourceType {
     if is_json(path) {
         return SourceType::ts();
     }
-    let kind = SourceType::from_path(path).unwrap_or_default();
+    let kind = by_extension(path).unwrap_or_else(SourceType::ts);
     if kind.is_javascript() {
         kind.with_jsx(true)
     } else {
@@ -40,10 +41,18 @@ pub fn source_type(path: &str) -> SourceType {
     }
 }
 
-/// Whether TypeScript reads the file at `path` as code or JSON, by its extension: a stylesheet an import
-/// leads to (`./a.css?raw`) is no source of the project, whatever the parser makes of it.
+/// The source type the extension of `path` names, in any case (`getScriptKindFromFileName`).
+fn by_extension(path: &str) -> Option<SourceType> {
+    let (_, name) = path.rsplit_once('/').unwrap_or(("", path));
+    SourceType::from_path(name.to_ascii_lowercase()).ok()
+}
+
+/// Whether the file at `path`, which an import led to, is code or JSON: a stylesheet (`./a.css?raw`) is no
+/// source of the project, whatever the parser makes of it. One with no extension is: no import leads to
+/// it, so it was named.
 pub fn is_source(path: &str) -> bool {
-    is_json(path) || SourceType::from_path(path).is_ok()
+    let (_, name) = path.rsplit_once('/').unwrap_or(("", path));
+    is_json(path) || by_extension(path).is_some() || !name.contains('.')
 }
 
 /// Why the parser gave up on a file, and where: it hands back a program with nothing in it then, which
@@ -77,10 +86,18 @@ impl GaveUp {
 /// What the parser made of a file, or why it gave up.
 type Read<T> = Result<T, GaveUp>;
 
-/// `parsed`, unless the parser gave up on it.
-fn read_whole(parsed: ParserReturn) -> Read<ParserReturn> {
+/// `parsed`, unless the parser gave up on `source` or left something of it out ([`whole::left_out`]);
+/// `words` is as there.
+fn read_whole<'a>(
+    parsed: ParserReturn<'a>,
+    source: &str,
+    words: impl FnOnce() -> Vec<whole::Word>,
+) -> Read<ParserReturn<'a>> {
     if !parsed.fatal_error {
-        return Ok(parsed);
+        return match whole::left_out(&parsed, source, words) {
+            Some(gave_up) => Err(gave_up),
+            None => Ok(parsed),
+        };
     }
     // It gives up where it can go no further, so of what it says the last place is the one.
     let stopped = parsed
@@ -89,24 +106,73 @@ fn read_whole(parsed: ParserReturn) -> Read<ParserReturn> {
         .map(|d| (d.labels.first().map_or(0, oxc_span::LabeledSpan::offset), d))
         .max_by_key(|(at, _)| *at);
     Err(GaveUp {
-        said: stopped.map_or_else(String::new, |(_, d)| d.message.to_string()),
+        said: stopped.map_or_else(String::new, |(_, d)| whole::on_one_line(&d.message)),
         at: stopped.map_or(0, |(at, _)| at),
     })
 }
 
+/// Why a file in UTF-16 is not read, whose text the engine and the host decode as UTF-8 (`reader::lossy`):
+/// both bytes of its mark are then a U+FFFD, and a NUL stands beside each plain letter. TypeScript's compiler
+/// decodes it.
+fn in_utf_16(source: &str) -> Option<GaveUp> {
+    let marked = source.starts_with("\u{fffd}\u{fffd}") && source.contains('\0');
+    marked.then(|| GaveUp {
+        said: "the file is written in UTF-16, which eess-ts does not read. Save it as UTF-8"
+            .to_string(),
+        at: 0,
+    })
+}
+
+/// `source` as the parser is given it. It reads a `#!` line only at the very start and stops at one that
+/// follows a byte order mark, where TypeScript has taken the mark off: so the line is given it first, and
+/// blanks for the bytes of the mark, every place in the text staying where it is.
+fn before_the_mark<'a>(allocator: &'a Allocator, source: &'a str) -> &'a str {
+    match source.strip_prefix("\u{feff}#!") {
+        Some(rest) => allocator.alloc_str(&format!("#!   {rest}")),
+        None => source,
+    }
+}
+
 mod recover;
+mod whole;
 
 /// The file parsed as TypeScript reads it: a JSON file as one value (`parse_value`), any other
 /// as a program of its source type; or why the parser gave up on it. The one place a file of a project is
 /// parsed: `oxc_parser::Parser` is a disallowed type elsewhere (`clippy.toml`).
 pub fn parse<'a>(allocator: &'a Allocator, source: &'a str, path: &str) -> Read<ParserReturn<'a>> {
+    if let Some(gave_up) = in_utf_16(source) {
+        return Err(gave_up);
+    }
     if is_json(path)
         && let Some((parsed, _)) = parse_value(allocator, source, false)
     {
-        return read_whole(parsed);
+        return Ok(parsed);
     }
-    let read = |kind| read_whole(Parser::new(allocator, source, kind).parse());
+    let text = before_the_mark(allocator, source);
+    let read = |kind| {
+        let parsed = Parser::new(allocator, text, kind).parse();
+        let mut parsed = read_whole(parsed, source, || {
+            words(&with_tokens(allocator, text, kind))
+        })?;
+        parsed.program.source_text = source;
+        Ok(parsed)
+    };
     with_types(source_type(path), read, |parsed| &parsed.program)
+}
+
+/// `text` parsed as `kind`, and its tokens.
+fn with_tokens<'a>(allocator: &'a Allocator, text: &'a str, kind: SourceType) -> ParserReturn<'a> {
+    Parser::new(allocator, text, kind)
+        .with_config(oxc_parser::config::TokensParserConfig)
+        .parse()
+}
+
+/// The names, the keywords and the literals of a text parsed with its tokens.
+fn words(parsed: &ParserReturn) -> Vec<whole::Word> {
+    let words = parsed.tokens.iter().filter(|t| whole::is_word(t.kind()));
+    words
+        .map(|t| (t.kind(), Span::new(t.start(), t.end())))
+        .collect()
 }
 
 /// What `read` makes of a file of `kind`; a JavaScript file it gives up on, read with types too. TypeScript's
@@ -126,6 +192,15 @@ fn with_types<'a, T>(
         Ok(typed) if !calls_with_types(program(&typed)) => Ok(typed),
         _ => Err(gave_up),
     }
+}
+
+/// Where the names and the literals the program of a file holds stand, or why the file is not read: for an
+/// instrument that knows from elsewhere which there are (`native/conformance/replay/whole-files.mjs`).
+pub fn held_words(source: &str, path: &str) -> Read<Vec<(u32, u32)>> {
+    let allocator = Allocator::default();
+    let parsed = parse(&allocator, source, path)?;
+    let held = whole::held(&parsed.program);
+    Ok(held.iter().map(|span| (span.start, span.end)).collect())
 }
 
 /// [`parse`], of a text a project's read has parsed before: one the parser gives up on refused the project
@@ -188,17 +263,20 @@ pub fn parse_with_tokens<'a>(
     source: &'a str,
     path: &str,
 ) -> Read<(ParserReturn<'a>, Vec<(u32, u32)>)> {
+    if let Some(gave_up) = in_utf_16(source) {
+        return Err(gave_up);
+    }
     if is_json(path)
         && let Some((parsed, tokens)) = parse_value(allocator, source, true)
     {
-        return read_whole(parsed).map(|parsed| (parsed, tokens));
+        return Ok((parsed, tokens));
     }
+    let text = before_the_mark(allocator, source);
     let read = |kind| {
-        let parser = Parser::new(allocator, source, kind);
-        let parsed = parser
-            .with_config(oxc_parser::config::TokensParserConfig)
-            .parse();
-        let parsed = read_whole(parsed)?;
+        let parsed = with_tokens(allocator, text, kind);
+        let given = words(&parsed);
+        let mut parsed = read_whole(parsed, source, || given)?;
+        parsed.program.source_text = source;
         let tokens = parsed.tokens.iter().map(|t| (t.start(), t.end())).collect();
         Ok((parsed, tokens))
     };
@@ -310,7 +388,10 @@ fn parse_wrapped<'a>(
     } else {
         parser.parse()
     };
-    if parsed.fatal_error || !parsed.diagnostics.is_empty() || parsed.program.body.len() != 1 {
+    let whole = !parsed.fatal_error
+        && parsed.diagnostics.is_empty()
+        && !parsed.program.comments.iter().any(whole::from_html);
+    if !whole || parsed.program.body.len() != 1 {
         return None;
     }
     let mut back = Back { len, recovered };
