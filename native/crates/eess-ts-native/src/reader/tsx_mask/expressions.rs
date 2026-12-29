@@ -42,6 +42,7 @@ impl Parser<'_> {
 
     /// `parseAssignmentExpressionOrHigher`.
     pub(super) fn parse_assignment(&mut self, allow_return_type: bool) -> Expr {
+        self.unread("an expression");
         if !self.enter() {
             return Expr::Other;
         }
@@ -371,6 +372,7 @@ impl Parser<'_> {
 
     /// `parseUnaryExpressionOrHigher`.
     pub(super) fn parse_unary(&mut self) -> Expr {
+        self.unread("an expression");
         if !self.enter() {
             return Expr::Other;
         }
@@ -515,10 +517,13 @@ impl Parser<'_> {
         {
             self.error();
             self.missing_name();
+            self.missing_node();
             return;
         }
         if self.at(PRIVATE_IDENTIFIER) {
+            // `createMissingNode`: the name read is no node.
             self.next_token();
+            self.missing_node();
             return;
         }
         if allow_identifier_names {

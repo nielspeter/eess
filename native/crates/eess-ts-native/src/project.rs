@@ -362,7 +362,7 @@ fn arbitrary_declaration(specifier: &str, found: &str) -> bool {
 
 /// `isDeclarationFileName`: a `.d.ts`, `.d.mts` or `.d.cts` file, or a `.ts` file whose name holds
 /// `.d.` (a declaration of an arbitrary extension).
-fn is_declaration_file(path: &str) -> bool {
+pub(crate) fn is_declaration_file(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
     [".d.ts", ".d.mts", ".d.cts"]
         .iter()

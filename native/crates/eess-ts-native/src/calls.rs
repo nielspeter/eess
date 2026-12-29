@@ -145,22 +145,6 @@ fn at(span: Span) -> (u32, u32) {
     (span.start, span.end)
 }
 
-fn key_name(source: &str, key: &PropertyKey) -> String {
-    let text = text_of(source, key.span());
-    let plain = matches!(
-        key,
-        PropertyKey::StaticIdentifier(_)
-            | PropertyKey::PrivateIdentifier(_)
-            | PropertyKey::StaticStringLiteral(_)
-            | PropertyKey::StaticNumericLiteral(_)
-    );
-    if plain {
-        text.to_string()
-    } else {
-        format!("[{text}]")
-    }
-}
-
 fn expression_kind(source: &str, expression: &Expression) -> ArgKind {
     match expression {
         Expression::StringLiteral(s) => {
@@ -175,7 +159,7 @@ fn expression_kind(source: &str, expression: &Expression) -> ArgKind {
                     ObjectPropertyKind::ObjectProperty(p)
                         if p.kind == PropertyKind::Init && !p.method =>
                     {
-                        Some(key_name(source, &p.key))
+                        Some(crate::computed_key::name_as_written(source, &p.key))
                     }
                     _ => None,
                 })

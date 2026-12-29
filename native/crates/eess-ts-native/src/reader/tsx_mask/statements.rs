@@ -234,6 +234,7 @@ impl Parser<'_> {
 
     /// `parseBlock`.
     pub(super) fn parse_block(&mut self, ignore_missing_open_brace: bool) {
+        self.unread("a block");
         let open = self.parse_expected(OPEN_BRACE);
         if open || ignore_missing_open_brace {
             self.parse_list(Context::BlockStatements, Parser::parse_statement);
@@ -461,31 +462,40 @@ impl Parser<'_> {
 
     /// `parseIdentifierOrPattern`: `false` where a name is missing.
     pub(super) fn parse_identifier_or_pattern(&mut self) -> bool {
+        let mark = self.mark();
         match self.token {
             OPEN_BRACKET => {
                 self.next_token();
                 self.with_context(DISALLOW_IN, false, |p| {
                     p.parse_delimited_list(Context::ArrayBindingElements, |p| {
-                        if !p.at(COMMA) {
+                        let element = p.mark();
+                        if p.at(COMMA) {
+                            p.hole_node();
+                        } else {
                             p.parse_optional(DOT_DOT_DOT);
                             p.parse_identifier_or_pattern();
                             p.parse_initializer();
+                            p.node("BindingElement", element);
                         }
                         true
                     })
                 });
                 self.parse_expected(CLOSE_BRACKET);
+                self.node("ArrayBindingPattern", mark);
                 true
             }
             OPEN_BRACE => {
                 self.next_token();
                 self.with_context(DISALLOW_IN, false, |p| {
                     p.parse_delimited_list(Context::ObjectBindingElements, |p| {
+                        let element = p.mark();
                         p.parse_object_binding_element();
+                        p.node("BindingElement", element);
                         true
                     })
                 });
                 self.parse_expected(CLOSE_BRACE);
+                self.node("ObjectBindingPattern", mark);
                 true
             }
             _ => self.parse_binding_identifier(),
@@ -735,6 +745,7 @@ impl Parser<'_> {
         permit_const: bool,
         stop_on_static_block: bool,
     ) -> Modifiers {
+        let mark = self.mark();
         let mut modifiers = Modifiers::default();
         let mut seen_static = false;
         if allow_decorators && self.at(AT) {
@@ -764,6 +775,9 @@ impl Parser<'_> {
                 modifiers.note(kind);
             }
         }
+        if modifiers.any {
+            self.node("SyntaxList", mark);
+        }
         modifiers
     }
 
@@ -772,6 +786,7 @@ impl Parser<'_> {
         if !self.parse_optional(AT) {
             return false;
         }
+        self.unread("a decorator");
         self.with_context(DECORATOR_CONTEXT, true, |p| {
             if p.in_context(AWAIT_CONTEXT) && p.at(AWAIT) {
                 p.parse_identifier();
@@ -793,6 +808,8 @@ impl Parser<'_> {
         stop_on_static_block: bool,
     ) -> Option<Kind> {
         let kind = self.token;
+        let saved = self.nodes.as_ref().map(|n| n.events.len());
+        self.keyword_node();
         let read = if kind == CONST && permit_const {
             self.try_parse_bool(Parser::next_is_on_same_line_and_can_follow_modifier)
         } else if kind == STATIC
@@ -803,6 +820,9 @@ impl Parser<'_> {
         } else {
             super::modifier_kind(kind) && self.try_parse_bool(Parser::next_can_follow_modifier)
         };
+        if !read && let (Some(nodes), Some(saved)) = (&mut self.nodes, saved) {
+            nodes.events.truncate(saved);
+        }
         read.then_some(kind)
     }
 
@@ -1043,22 +1063,33 @@ impl Parser<'_> {
 
     /// `parseImportAttributes`: `with`/`assert` (unless `skip_keyword`), then `{` attributes `}`.
     pub(super) fn parse_import_attributes(&mut self, skip_keyword: bool) {
+        let mark = self.mark();
         if !skip_keyword {
             self.next_token();
         }
         if self.parse_expected(OPEN_BRACE) {
             self.parse_delimited_list(Context::ImportAttributes, |p| {
+                let attribute = p.mark();
                 if identifier_or_keyword(p.token) {
                     p.parse_identifier_name();
                 } else {
                     p.parse_literal();
                 }
                 p.parse_expected(COLON);
-                p.parse_assignment(true);
+                // A string alone is the literal it is, written down where a type's nodes are.
+                if p.at(STRING) && p.look_ahead(|p| matches!(p.next_token(), COMMA | CLOSE_BRACE)) {
+                    p.parse_literal();
+                } else {
+                    p.parse_assignment(true);
+                }
+                p.node("ImportAttribute", attribute);
                 true
             });
             self.parse_expected(CLOSE_BRACE);
+        } else {
+            self.node_list(self.mark(), self.scanner.full_start());
         }
+        self.node("ImportAttributes", mark);
     }
 
     /// `parseImportDeclarationOrImportEqualsDeclaration` from its `import`.

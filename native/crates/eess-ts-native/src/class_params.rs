@@ -35,7 +35,7 @@ pub fn of_class(path: &str, source: &str, end: u32) -> Result<Vec<ClassParam>, S
     let mut found = Found {
         source,
         end,
-        declared: declaration_file(path),
+        declared: crate::project::is_declaration_file(path),
         ambient_depth: 0,
         params: None,
     };
@@ -104,19 +104,6 @@ pub fn function_params(
         .zip(spans)
         .map(|(p, s)| json!([p.name, s[0], s[1]]))
         .collect())
-}
-
-/// TypeScript's `isDeclarationFileName`: a declaration extension, or a `.ts` file whose base name
-/// holds `.d.`.
-fn declaration_file(path: &str) -> bool {
-    if [".d.ts", ".d.mts", ".d.cts"]
-        .iter()
-        .any(|e| path.ends_with(e))
-    {
-        return true;
-    }
-    let base = path.rsplit('/').next().unwrap_or(path);
-    path.ends_with(".ts") && base.contains(".d.")
 }
 
 /// Where TypeScript's node of a parameter is: from its first decorator (or modifier) to its end.

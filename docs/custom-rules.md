@@ -65,8 +65,9 @@ the files `p.getSourceFiles()` lists. Two `project()`s over the same file hand y
 
 **One exception: a file eess builds no view of.** What your function reaches from it (a file, a class, a type) is another
 object there than elsewhere, and so is that file itself in `p.getSourceFiles()`. Keep what they say instead, which is right
-everywhere: `file.getFilePath()`, for a class its file's path and its name, for a type `getText()`. Such a file is rare in TypeScript; in JavaScript it is
-one with a `@typedef`, `@callback`, `@overload` or `@import` in a comment.
+everywhere: `file.getFilePath()`, for a class its file's path and its name, for a type `getText()`. Such a file is rare. It is one whose
+JSDoc comment holds a form TypeScript itself reads with an error or that few write: a `//` comment inside a type, the word `@import` in prose, a
+quote in a type that nothing closes. A matcher written by hand, run over all your modules, is refused for such a file, and names it and the form.
 
 The view holds no TypeScript compiler objects, so ts-morph's `type.compilerType`,
 `symbol.compilerSymbol`, a comment range's `compilerObject` and what a node's `compilerNode` holds are

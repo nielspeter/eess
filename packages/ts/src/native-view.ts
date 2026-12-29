@@ -1077,17 +1077,20 @@ class NodeImports extends NodeCore {
       ? []
       : this.syntaxKids(list).filter((j) => this._file.kindName(j) !== 'CommaToken')
   }
-  /** A specifier's names: its `propertyName` then its `name`, or its `name` alone. */
+  /** A specifier's names: its `propertyName` then its `name`, or its `name` alone; no keyword, nor the `*` its line starts with in a comment. */
   private specifierNames(): number[] {
     return this.syntaxKids().filter((j) => !SPECIFIER_KEYWORDS.has(this._file.kindName(j)))
   }
   /**
    * ts-morph's `isTypeOnly()` of an import or export declaration, clause or specifier, or an
    * `import … = require()`: whether it is written with `type` (an import declaration: its clause).
+   * The clause of a comment's `@import` is type-only whatever it says.
    */
   isTypeOnly(): boolean {
     const kind = this.getKindName()
     if (!TYPE_ONLY_KINDS.has(kind)) return this.refuse('isTypeOnly', `not a method of a ${kind}`)
+    const parent = this._file.data.parent[this._i] ?? -1
+    if (kind === 'ImportClause' && this._file.kindName(parent) === 'JSDocImportTag') return true
     const holder = kind === 'ImportDeclaration' ? this.kidOf(this._i, 'ImportClause') : this._i
     return holder !== undefined && this.kidOf(holder, 'TypeKeyword') !== undefined
   }
@@ -1136,7 +1139,10 @@ class NodeImports extends NodeCore {
         : this.syntaxKids().filter((j) => this._file.kindName(j) === 'Identifier')
     const first =
       kind === 'ImportSpecifier' || kind === 'ExportSpecifier' ? names[0] : names[names.length - 1]
-    return first === undefined ? undefined : this._file.node(first).getText()
+    if (first === undefined) return undefined
+    const name = this._file.node(first)
+    // `import { "a b" as x }`: the string's own text.
+    return name.getKindName() === 'StringLiteral' ? name.getLiteralText() : name.getText()
   }
   /**
    * ts-morph's `SourceFile.getImportStringLiterals()`: the module specifiers TypeScript's binder
@@ -1321,7 +1327,7 @@ class DescendantWalk {
 /** The walk's nodes that are no syntax of their parent: comments and JSDoc. */
 const NOT_SYNTAX = new Set(['JSDoc', 'SingleLineCommentTrivia', 'MultiLineCommentTrivia'])
 /** The keywords of a specifier that are none of its names: `type`, `as`. */
-const SPECIFIER_KEYWORDS = new Set(['TypeKeyword', 'AsKeyword'])
+const SPECIFIER_KEYWORDS = new Set(['TypeKeyword', 'AsKeyword', 'AsteriskToken'])
 
 /** The two module statements whose clauses a view reads. */
 type ModuleStatement = 'ImportDeclaration' | 'ExportDeclaration'

@@ -272,11 +272,12 @@ pub const COVERED: [(&str, &[&str]); 79] = [
 ];
 
 /// The kinds a declaration's name can be, as ts-morph's `getNameNode()` finds it.
-const NAME_KINDS: [&str; 8] = [
+const NAME_KINDS: [&str; 9] = [
     "Identifier",
     "PrivateIdentifier",
     "StringLiteral",
     "NumericLiteral",
+    "BigIntLiteral",
     "ComputedPropertyName",
     "NoSubstitutionTemplateLiteral",
     "ObjectBindingPattern",
@@ -372,6 +373,14 @@ fn roles(tree: &Tree, kids: &[Vec<usize>]) -> Vec<u8> {
         let first_of = |wanted: &str| k.iter().copied().find(|&c| kind(c) == wanted);
         let list_after =
             |token: &str| -> Vec<usize> { after(token).map(elements).unwrap_or_default() };
+        // The type arguments of a call or a class: the list that follows no `(`. Its `<` is no child
+        // where the first of them opens with one too (`Foo<<T>() => T>`: ts-morph scans `<<`).
+        let type_arguments = || -> Vec<usize> {
+            let list = (0..k.len()).find(|&at| {
+                kind(k[at]) == "SyntaxList" && (at == 0 || kind(k[at - 1]) != "OpenParenToken")
+            });
+            list.map(|at| elements(k[at])).unwrap_or_default()
+        };
         let first_name = || k.iter().copied().find(|&c| NAME_KINDS.contains(&kind(c)));
         match kind(i) {
             "SourceFile" => {
@@ -395,7 +404,7 @@ fn roles(tree: &Tree, kids: &[Vec<usize>]) -> Vec<u8> {
                 if let Some(c) = callee {
                     set(c, "expression");
                 }
-                for e in list_after("LessThanToken") {
+                for e in type_arguments() {
                     set(e, "typeArguments");
                 }
                 for e in list_after("OpenParenToken") {
@@ -417,13 +426,17 @@ fn roles(tree: &Tree, kids: &[Vec<usize>]) -> Vec<u8> {
                 }
             }
             "VariableDeclaration" | "PropertyDeclaration" | "PropertySignature" | "Parameter" => {
-                // A parameter of a JSDoc `function(string, number)` type is its type alone.
+                // A parameter of a JSDoc `function(string, number)` type is its type alone, but for
+                // `this` and `new`, which are names, with a colon after them or without.
                 let in_jsdoc_type = kind(i) == "Parameter"
                     && tree
                         .walk_parent(i)
                         .and_then(|list| tree.walk_parent(list))
                         .is_some_and(|f| kind(f) == "JSDocFunctionType");
-                if in_jsdoc_type && !k.iter().any(|&c| kind(c) == "ColonToken") {
+                if in_jsdoc_type {
+                    if let Some(&n) = k.iter().find(|&&c| kind(c) == "Identifier") {
+                        set(n, "name");
+                    }
                     if let Some(&t) = k.last() {
                         set(t, "type");
                     }
@@ -545,7 +558,7 @@ fn roles(tree: &Tree, kids: &[Vec<usize>]) -> Vec<u8> {
                 if let Some(&e) = k.first() {
                     set(e, "expression");
                 }
-                for e in list_after("LessThanToken") {
+                for e in type_arguments() {
                     set(e, "typeArguments");
                 }
             }
@@ -823,7 +836,7 @@ fn roles(tree: &Tree, kids: &[Vec<usize>]) -> Vec<u8> {
                 if let Some(&t) = k.first() {
                     set(t, "tag");
                 }
-                for e in list_after("LessThanToken") {
+                for e in type_arguments() {
                     set(e, "typeArguments");
                 }
                 if let Some(&t) = k.last() {
@@ -1029,8 +1042,17 @@ pub fn viewed(path: &str, source: &str) -> Result<Viewed, String> {
     found.pieces.sort_by_key(|p| p.0);
     let mut pieces = found.pieces.into_iter();
     let mut literals = Vec::new();
+    // The JSDoc comment being walked: its literals are none of the parse's.
+    let mut doc = 0..0;
     for (i, node) in tree.nodes.iter().enumerate() {
+        if node.kind == "JSDoc" {
+            doc = node.start..node.end;
+        }
         match node.kind {
+            _ if doc.contains(&node.start) => {
+                let text = literal_as_written(source, node);
+                literals.extend(text.map(|text| (i, Some(text))));
+            }
             "StringLiteral" => {
                 if let Some(v) = found.strings.get(&node.start) {
                     literals.push((i, v.clone()));
@@ -1057,6 +1079,19 @@ pub fn viewed(path: &str, source: &str) -> Result<Viewed, String> {
         role,
         literals,
     })
+}
+
+/// The text of a literal in a JSDoc comment (an `@import`'s module, a literal type) that holds no
+/// escape: as it is written. One that does has none here, and the host refuses to answer it.
+fn literal_as_written(source: &str, node: &crate::ts_kinds::TreeNode) -> Option<String> {
+    let text = source.get(node.start as usize..node.end as usize)?;
+    let (opens, closes) = match node.kind {
+        "StringLiteral" | "NoSubstitutionTemplateLiteral" | "TemplateTail" => (1, 1),
+        "TemplateHead" | "TemplateMiddle" => (1, 2),
+        _ => return None,
+    };
+    let inner = text.get(opens..text.len().checked_sub(closes)?)?;
+    (!inner.contains(['\\', '\r'])).then(|| inner.to_string())
 }
 
 /// The refusal of a rule for the file at `path`, one it selects, whose native view is not built, and
