@@ -11,6 +11,7 @@ use std::path::Path;
 use oxc_resolver::{EnforceExtension, FileSystem, ResolveOptions, ResolverGeneric};
 use serde_json::Value;
 
+use super::as_written;
 use super::classic::{self, Files, Kinds};
 
 /// Declarations alone, no extension added: `resolveFromTypeRoot`'s pass.
@@ -210,11 +211,8 @@ impl<Fs: FileSystem + 'static> Modules<'_, '_, Fs> {
     /// `loadModuleFromImports`: a `#` name by the `imports` of the package `dir` is in, found or
     /// not.
     fn mapped(&self, dir: &Path, name: &str) -> Option<String> {
-        self.resolver
-            .clone_with_options(self.options())
-            .resolve(dir, name)
-            .ok()
-            .map(|found| found.path().to_string_lossy().into_owned())
+        let resolver = self.resolver.clone_with_options(self.options());
+        as_written(&resolver, dir, name).ok()
     }
 
     /// `loadModuleFromSelfNameReference`: where the package `dir` is in has `exports` and a
@@ -323,11 +321,8 @@ impl<Fs: FileSystem + 'static> Modules<'_, '_, Fs> {
             .ancestors()
             .last()
             .unwrap_or(Path::new("/"));
-        self.resolver
-            .clone_with_options(options)
-            .resolve(from, name)
+        as_written(&self.resolver.clone_with_options(options), from, name)
             .ok()
-            .map(|found| found.path().to_string_lossy().into_owned())
             .filter(|path| of_kind(kinds, path))
     }
 }

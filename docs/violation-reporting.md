@@ -244,11 +244,13 @@ Inline comments let you suppress a violation directly in the source file, right 
 Exclude at the code level -- the exclusion moves with the code:
 
 ```typescript
-// eess-exclude sdk/no-manual-urlsearchparams: builds image transform URL, not list pagination
 async getImageUrl() {
+  // eess-exclude sdk/no-manual-urlsearchparams: builds image transform URL, not list pagination
   const params = new URLSearchParams()  // <- not flagged
 }
 ```
+
+It covers the next line, so write it above the line the finding names, not above the method.
 
 Block exclusions cover a range of lines:
 
@@ -260,6 +262,20 @@ async getImageUrl() {
 }
 // eess-exclude-end
 ```
+
+Between two JSX tags, write it in braces, as every comment there:
+
+```tsx
+<Toolbar>
+  {/* eess-exclude ui/no-raw-button: the print dialog opens only from a native button */}
+  <button onClick={print}>Print</button>
+</Toolbar>
+```
+
+It covers the line after its braces close, so write it on a line of its own, above the element; its reason may run over several lines. A region goes from
+`{/* eess-exclude-start <id>: <reason> */}` to `{/* eess-exclude-end */}`. `// eess-exclude …` between
+two tags is text on the page, and waives nothing. Before an attribute, and before the first tag behind
+`return (`, write `//`: no other `/* … */` is read as a waiver, for it may only speak of one.
 
 Multiple rule IDs on one line:
 

@@ -806,6 +806,7 @@ counted apart. The same runner replays, through the host's TypeScript checker, t
 over a hundred whole files, and compares every finding of `comment()` and `call()` and every baseline
 entry's identity (bug 1151). `replay/ts-findings.files.json` holds the files by their text: those written
 for a fault it has found, and installed ones by a hash, renewed with `--renew` when a dependency moves.
+What this tree answers otherwise on purpose is under `decided` there, by file ("Decided answers").
 
 eess-md's are `cases/host/eess-md.json` (findings 4991, 4992, 4993): the scenarios of
 `record/md-host-scenarios.mjs` (a caller's `normalize`, a preset's writes), recorded by
@@ -909,6 +910,8 @@ open gap, each with its record. It holds no intended change, and an entry it sha
 ```
 cases/<dir>/known-differences.json   the limits of the replay, by key, with the cause
 cases/<dir>/decided.json             the intended changes, keyed as the list beside it keys them
+replay/ts-findings.files.json        `decided`: the same, by listed file; the answer is every finding
+                                     and identity only one side has, by whose it is (`<this file>` its name)
 ```
 
 `decided.json` mirrors its list's sections: `cases` (and `outputs`, `corpora`), `suites.<suite>`,

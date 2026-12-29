@@ -11,7 +11,7 @@ use std::path::Path;
 
 use oxc_resolver::{EnforceExtension, FileSystem, ResolveOptions, ResolverGeneric};
 
-use super::classic;
+use super::{as_written, classic};
 
 /// `resolver`'s options for TypeScript's files and declarations alone: never a file of another
 /// kind by its exact name, and no `paths` (applied here, [`node10`]). A name written with one of
@@ -51,10 +51,8 @@ pub(super) fn node10<Fs: FileSystem + 'static>(
 ) -> Option<String> {
     let first = resolver.clone_with_options(options(resolver.options()));
     let found = |dir: &Path, name: &str| {
-        first
-            .resolve(dir, name)
+        as_written(&first, dir, name)
             .ok()
-            .map(|found| found.path().to_string_lossy().into_owned())
             .filter(|path| is_typescript(path))
     };
     if classic::is_relative_or_rooted(specifier) {
@@ -117,10 +115,12 @@ pub(super) fn package<Fs: FileSystem + 'static>(
         return found;
     }
     if is_typescript(&found)
-        && resolver
-            .clone_with_options(level_options(resolver.options(), None))
-            .resolve(dir, &types_name(specifier))
-            .is_err()
+        && as_written(
+            &resolver.clone_with_options(level_options(resolver.options(), None)),
+            dir,
+            &types_name(specifier),
+        )
+        .is_err()
     {
         return found;
     }
@@ -175,14 +175,12 @@ fn nearest_package<Fs: FileSystem + 'static>(
         let level =
             resolver.clone_with_options(level_options(resolver.options(), Some(modules.clone())));
         let resolved = |name: &str| {
-            level
-                .resolve(folder, name)
+            as_written(&level, folder, name)
                 .or_else(|error| match error {
                     oxc_resolver::ResolveError::NotFound(_) => Err(error),
-                    _ => level.resolve(root, name),
+                    _ => as_written(&level, root, name),
                 })
                 .ok()
-                .map(|found| found.path().to_string_lossy().into_owned())
                 .filter(|path| is_typescript(path))
         };
         resolved(specifier)

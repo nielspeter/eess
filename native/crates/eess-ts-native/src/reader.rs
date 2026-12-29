@@ -2441,9 +2441,13 @@ impl<'a> Visit<'a> for Literals {
     }
 }
 
-/// `maskTsLiterals(sourceText, filePath)`: the literals blanked, then every `/* … */` the text
-/// still shows. Line breaks stay.
-fn mask_ts_literals(source: &str, spans: &[(u32, u32)]) -> String {
+/// `maskTsLiterals(sourceText, filePath)`: the literals blanked, then every `/* … */` that is left, but a waiver in the
+/// braces of JSX, which the kernel reads (bug 1171). Line breaks stay. With the literals gone a slash begins a comment, or
+/// divides, or is a tag's. So a `//` comment is stepped over: a `/*` in it opens nothing (bug 1175). And in `code`,
+/// a text TypeScript reads, a slash alone is blanked, for the kernel, which knows no tag, would take it for the start of a
+/// regular expression and look for its end in the comment behind it (bug 1174). In any other text it may be a waiver's own,
+/// as in `<!-- eess-exclude a/b: … -->`, and stays.
+fn mask_ts_literals(source: &str, spans: &[(u32, u32)], code: bool) -> String {
     let mut bytes = source.as_bytes().to_vec();
     let blank = |bytes: &mut Vec<u8>, from: usize, to: usize| {
         for b in &mut bytes[from..to] {
@@ -2455,22 +2459,31 @@ fn mask_ts_literals(source: &str, spans: &[(u32, u32)]) -> String {
     for &(start, end) in spans {
         blank(&mut bytes, start as usize, (end as usize).min(source.len()));
     }
-    // `/\/\*[\s\S]*?\*\//g` over the text as it now is: wherever `/*` stands, a comment or not.
+    let from = |bytes: &[u8], at: usize, mark: &[u8]| {
+        let found = bytes[at..].windows(mark.len()).position(|w| w == mark);
+        found.map(|p| p + at)
+    };
     let mut at = 0;
-    while let Some(open) = bytes[at..]
-        .windows(2)
-        .position(|w| w == b"/*")
-        .map(|p| p + at)
-    {
-        let Some(close) = bytes[open + 2..]
-            .windows(2)
-            .position(|w| w == b"*/")
-            .map(|p| p + open + 2)
-        else {
-            break;
+    while let Some(slash) = from(&bytes, at, b"/") {
+        at = match bytes.get(slash + 1) {
+            Some(b'/') => from(&bytes, slash, b"\n").unwrap_or(bytes.len()),
+            Some(b'*') => {
+                let Some(close) = from(&bytes, slash + 2, b"*/").map(|p| p + 2) else {
+                    break;
+                };
+                // Asked of the text as written: a literal beside the comment is blank in the other.
+                if eess_kernel::mask::jsx_waiver_ends(source.as_bytes(), slash, close).is_none() {
+                    blank(&mut bytes, slash, close);
+                }
+                close
+            }
+            _ => {
+                if code {
+                    blank(&mut bytes, slash, slash + 1);
+                }
+                slash + 1
+            }
         };
-        blank(&mut bytes, open, close + 2);
-        at = close + 2;
     }
     // Only whole characters were blanked or ASCII left: the bytes are text again.
     String::from_utf8(bytes).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned())
@@ -2523,7 +2536,7 @@ fn masked_with(
     path: &str,
     spans: &[(u32, u32)],
 ) -> eess_kernel::exclusion_comments::ParseResult {
-    let mask = |text: &str, _file: &str| mask_ts_literals(text, spans);
+    let mask = |text: &str, _file: &str| mask_ts_literals(text, spans, json::is_code(path));
     eess_kernel::exclusion_comments::parse_exclusion_comments(source, path, Some(&mask))
 }
 

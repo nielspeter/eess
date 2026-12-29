@@ -1143,7 +1143,8 @@ pub(crate) fn unwalked(path: &str, source: &str) -> String {
 
 /// The view of one file as the host receives it (`eess-plan/1`, `eess-ts-file-view`): the walk's
 /// kinds (each node's an index into `kinds`), its spans in UTF-16 code units, each node's parent
-/// (`-1` for none) and walk parent, its role, the kinds whose roles are read, and the literals.
+/// (`-1` for none) and walk parent, its role, the kinds whose roles are read, and the literals;
+/// `exactKinds` beside `kinds` where one there is named for an older host ([`kind_shown`]).
 pub fn file_view(path: &str, source: &str) -> Result<Value, String> {
     let parts = view_parts(path, source)?;
     let covered: serde_json::Map<String, Value> = COVERED
@@ -1155,7 +1156,7 @@ pub fn file_view(path: &str, source: &str) -> Result<Value, String> {
         .into_iter()
         .map(|(i, v)| (i.to_string(), v.map_or(Value::Null, Value::String)))
         .collect();
-    Ok(json!({
+    let mut view = json!({
         "path": path,
         "text": source,
         "kinds": parts.kinds,
@@ -1169,7 +1170,11 @@ pub fn file_view(path: &str, source: &str) -> Result<Value, String> {
         "role": parts.role,
         "covered": covered,
         "lit": lit,
-    }))
+    });
+    if let Some(exact) = parts.exact {
+        view["exactKinds"] = json!(exact);
+    }
+    Ok(view)
 }
 
 /// [`file_view`] as the text the host is sent, written field by field: a file's view is about
@@ -1192,6 +1197,8 @@ pub fn file_view_text(path: &str, source: &str) -> Result<String, String> {
         role: &'a [u8],
         covered: Covered,
         lit: Literals<'a>,
+        #[serde(rename = "exactKinds", skip_serializing_if = "Option::is_none")]
+        exact: Option<&'a [&'static str]>,
     }
     /// [`COVERED`] as a map, in its order.
     struct Covered;
@@ -1222,13 +1229,17 @@ pub fn file_view_text(path: &str, source: &str) -> Result<String, String> {
         role: &parts.role,
         covered: Covered,
         lit: Literals(&parts.literals),
+        exact: parts.exact.as_deref(),
     })
     .map_err(|e| format!("the view of {path} is not written: {e}"))
 }
 
 /// What a file's view holds, before it is written: [`file_view`]'s fields.
 struct ViewParts {
+    /// Each kind as any host may read it ([`kind_shown`]).
     kinds: Vec<&'static str>,
+    /// The same list as the walk has it, where one of them differs.
+    exact: Option<Vec<&'static str>>,
     k: Vec<usize>,
     pos: Vec<u32>,
     start: Vec<u32>,
@@ -1237,6 +1248,24 @@ struct ViewParts {
     walk: Vec<i64>,
     role: Vec<u8>,
     literals: Vec<(usize, Option<String>)>,
+}
+
+/// What `kinds` names node `i`: its kind, as every host reads it, but for the `*` that starts a
+/// comment's line inside a specifier of an `@import`. eess-ts 1.0.0 to 1.1.0 take any later engine of
+/// version 1, know no such token there, and would read it as the specifier's name (bug 1170): a rule
+/// that looks for a name would find `*`, and pass. They are told it is a piece of comment, which they
+/// pass over as they do every other, and the host of today reads what it is from `exactKinds`.
+fn kind_shown(tree: &Tree, i: usize) -> &'static str {
+    let kind = tree.nodes[i].kind;
+    let in_specifier = || {
+        tree.walk_parent(i)
+            .is_some_and(|p| tree.nodes[p].kind == "ImportSpecifier")
+    };
+    if kind == "AsteriskToken" && in_specifier() {
+        "MultiLineCommentTrivia"
+    } else {
+        kind
+    }
 }
 
 fn view_parts(path: &str, source: &str) -> Result<ViewParts, String> {
@@ -1250,7 +1279,8 @@ fn view_parts(path: &str, source: &str) -> Result<ViewParts, String> {
             .unwrap_or_else(|| utf16.last().copied().unwrap_or(0))
     };
     let mut kinds: Vec<&'static str> = Vec::new();
-    let mut by_kind: HashMap<&str, usize> = HashMap::new();
+    let mut exact: Vec<&'static str> = Vec::new();
+    let mut by_kind: HashMap<(&str, &str), usize> = HashMap::new();
     let n = nodes.len();
     let (mut k, mut pos, mut start, mut end, mut parent, mut walk) = (
         Vec::with_capacity(n),
@@ -1262,9 +1292,11 @@ fn view_parts(path: &str, source: &str) -> Result<ViewParts, String> {
     );
     for (i, node) in nodes.iter().enumerate() {
         let next = by_kind.len();
-        let id = *by_kind.entry(node.kind).or_insert(next);
+        let shown = kind_shown(&viewed.tree, i);
+        let id = *by_kind.entry((node.kind, shown)).or_insert(next);
         if id == kinds.len() {
-            kinds.push(node.kind);
+            kinds.push(shown);
+            exact.push(node.kind);
         }
         k.push(id);
         pos.push(at(node.pos));
@@ -1274,6 +1306,7 @@ fn view_parts(path: &str, source: &str) -> Result<ViewParts, String> {
         walk.push(viewed.tree.walk_parent(i).map_or(-1, |p| p as i64));
     }
     Ok(ViewParts {
+        exact: (exact != kinds).then_some(exact),
         kinds,
         k,
         pos,

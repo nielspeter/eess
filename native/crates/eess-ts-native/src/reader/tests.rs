@@ -302,3 +302,113 @@ fn waivers_are_read_behind_a_parse_of_the_file_s_own_kind() {
     );
     assert!(facts.waivers_unread.is_none());
 }
+
+/// Bug 1171: the comment of JSX, `{/* … */}`, is left to the kernel, which reads a waiver in it. Every other block
+/// comment is blanked, and a tag's slash hides none.
+#[test]
+fn a_waiver_in_the_braces_of_jsx_is_left_to_the_kernel() {
+    let page = "const text = 'a'\nexport const Page = () => (\n  <p title=\"it's\">\n    don't <i>x</i> {/* eess-exclude my/rule: why */}\n    <b />\n  </p>\n)\n/* eess-exclude my/rule: none */\n";
+    for file in ["/p/page.tsx", "/p/page.jsx", "/p/page.js"] {
+        let read = super::waivers_read(page, file).unwrap();
+        let lines: Vec<_> = read.exclusions.iter().map(|c| c.line).collect();
+        assert_eq!(lines, [4], "{file}");
+    }
+    let block = "try {\n  a()\n} catch {/* eess-exclude my/rule: why */}\n";
+    assert!(
+        super::waivers_read(block, "/p/a.ts")
+            .unwrap()
+            .exclusions
+            .is_empty()
+    );
+}
+
+/// The lines of the waivers read of `text` as the file `path`: a line, or `(first, last)` of a region.
+fn waived(text: &str, path: &str) -> Vec<(u32, u32)> {
+    let read = super::waivers_read(text, path).unwrap();
+    let lines = |c: &eess_kernel::exclusion_comments::ExclusionComment| {
+        (c.line, c.end_line.unwrap_or(c.line))
+    };
+    read.exclusions.iter().map(lines).collect()
+}
+
+/// Bug 1175: a `/*` in a `//` comment opens nothing, so the marks below it are read, and two regions are two. A block
+/// comment is blanked all the same, whatever stands in it and before it: the kernel's own mask alone would take the
+/// division for the start of a regular expression that ends in the comment, and the quote in it for a string.
+#[test]
+fn a_glob_in_a_line_comment_hides_no_waiver() {
+    let two = "// eess-exclude-start r: a\nbad(1) // as src/*.ts does\n// eess-exclude-end\nbad(2)\n// eess-exclude-start r: b\nbad(3) /* c */\n// eess-exclude-end\n";
+    assert_eq!(waived(two, "/p/a.ts"), [(1, 3), (5, 7)]);
+    let page = "// eess-exclude-start r: a\nbad(1) // as src/*.ts does\n// eess-exclude-end\nconst a = <p>\n{/* eess-exclude-start r: b */}\n<i/>\n{/* eess-exclude-end */}\n</p>\n";
+    assert_eq!(waived(page, "/p/a.tsx"), [(1, 3), (5, 7)]);
+    let divided = "let i = 1\nconst half = i++ / 2 /* don`t */\n// eess-exclude r: why\nbad(half)\n/*\n// eess-exclude r: in a comment\n*/\n";
+    assert_eq!(waived(divided, "/p/a.ts"), [(3, 3)]);
+}
+
+/// Bug 1174: the slash of a tag, or of a division, hides no comment behind it on its line.
+#[test]
+fn a_tag_on_its_line_hides_no_waiver() {
+    for before in [
+        "const a = <i>x</i>",
+        "const a = <i a={1} />",
+        "const a = <i a=\"1\" />",
+        "const a = <></>",
+        "const a = i++ / 2",
+    ] {
+        let text = format!("let i = 1\n{before} // eess-exclude r: why\nbad(a)\n");
+        assert_eq!(waived(&text, "/p/a.tsx"), [(2, 2)], "{before}");
+    }
+}
+
+/// Bug 1171: a comment beside a literal in its braces is no comment of JSX, though the mask blanks the literal.
+#[test]
+fn a_comment_beside_a_literal_in_its_braces_is_no_waiver() {
+    for literal in ["'a'", "`a`", "/a/"] {
+        let text = format!("const a = <p>\n{{{literal} /* eess-exclude r: why */}}\n<b />\n</p>\n");
+        assert_eq!(waived(&text, "/p/a.tsx"), [], "{literal}");
+    }
+}
+
+/// An id with a slash in it is read whole, in each form of comment and each kind of file eess-ts hands the kernel. The
+/// first form of bug 1174's mend blanked the slash of an id in a Markdown file, whose waiver then named another rule.
+#[test]
+fn the_slash_of_an_id_is_no_tags() {
+    let named = |text: &str, path: &str| {
+        let read = super::waivers_read(text, path).unwrap();
+        assert_eq!(read.warnings, [], "{path}: {text}");
+        let ids = read.exclusions.iter().map(|c| c.rule_id.clone());
+        ids.collect::<Vec<_>>()
+    };
+    let html = "# A\n\n<!-- eess-exclude a/b: why -->\nsee c/d\n";
+    for path in ["/p/a.md", "/p/a.markdown", "/p/a.mdx"] {
+        assert_eq!(named(html, path), ["a/b"], "{path}");
+    }
+    let region = "<!-- eess-exclude-start a/b: why -->\nc/d\n<!-- eess-exclude-end -->\n";
+    assert_eq!(named(region, "/p/a.md"), ["a/b"]);
+    let line = "// eess-exclude a/b: why, as c/d\nbad(1)\n";
+    for path in ["/p/a.ts", "/p/a.tsx", "/p/a.cjs", "/p/a.md"] {
+        assert_eq!(named(line, path), ["a/b"], "{path}");
+    }
+    let page = "<script>\n// eess-exclude a/b: why\nbad(1)\n</script>\n";
+    for path in ["/p/a.vue", "/p/a.svelte"] {
+        assert_eq!(named(page, path), ["a/b"], "{path}");
+    }
+    let braces = "const a = <p>\n{/* eess-exclude a/b: why */}\n<i/>\n</p>\n";
+    for path in ["/p/a.tsx", "/p/a.jsx", "/p/a.js"] {
+        assert_eq!(named(braces, path), ["a/b"], "{path}");
+    }
+    // A text TypeScript cannot parse is read by its recovery, and a comment never closed runs to the end of the file.
+    let broken = "const a = <i>x</i> // eess-exclude a/b: why\nbad((\n";
+    assert_eq!(named(broken, "/p/a.tsx"), ["a/b"]);
+    let unclosed = "// eess-exclude a/b: why\nbad(1)\n/* c/d\n// eess-exclude e/f: why\n";
+    assert_eq!(named(unclosed, "/p/a.ts"), ["a/b"]);
+    // What the kernel cannot lex holds no waiver, whatever it is written in.
+    for (text, path) in [
+        ("# eess-exclude a/b: why\ntype A { b: C }\n", "/p/a.graphql"),
+        ("# eess-exclude a/b: why\na: b\n", "/p/a.yaml"),
+        ("<!-- eess-exclude a/b: why -->\n<p></p>\n", "/p/a.html"),
+        ("/* eess-exclude a/b: why */\np {}\n", "/p/a.css"),
+        ("{} // eess-exclude a/b: why\n", "/p/a.json"),
+    ] {
+        assert_eq!(named(text, path), Vec::<String>::new(), "{path}");
+    }
+}

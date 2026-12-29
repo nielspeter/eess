@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util'
-import { isRecord, requireRuleFiles, watchRefused } from '@nielspeter/eess/internal'
+import { isRecord, requireRuleFiles } from '@nielspeter/eess/internal'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -126,17 +126,11 @@ async function handleCheck(
     const checkArgs = { ruleFiles, baseline, changed, base, format, fresh: true }
 
     process.stdout.write('eess-ts — watching for changes\n\n')
-    resetProjectCache()
-    await runCheck(checkArgs).catch((error: unknown) => {
-      // Initial violations are printed by runCheck — don't exit. A refusal is not: it is printed,
-      // or ends the watch where no edit cures it (finding 6112).
-      watchRefused(error)
-    })
-    process.stdout.write('\nWatching for changes...\n')
-
+    // The first run is the watch's too, so an edit saved while it goes on is seen (bug 1177).
     watchAndRerun({
       watchDirs,
       watchFiles: ruleFiles,
+      runFirst: true,
       onChangeDetected: async () => {
         resetProjectCache()
         await runCheck(checkArgs)

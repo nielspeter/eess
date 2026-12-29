@@ -1897,7 +1897,7 @@
       }
     },
     "eess-ts-file-view": {
-      "description": "A file as a hand-written eess-ts condition reads it (decision record 4340): ts-morph's `getDescendants()` walk, the `SourceFile` first, rebuilt natively. Per node, by its index in the walk: its kind (`k`, an index into `kinds`, ts-morph's `getKindName()`), `getFullStart()` (`pos`), `getStart()`, `getEnd()` in UTF-16 code units, as ts-morph's positions are; `getParent()` (`parent`, -1 for none) and the node that walks it in `getChildren()` (`walk`, a syntax list included); its role in its parent (`role`, an index into `roles`: the property of TypeScript's node that holds it, 0 for none); `covered`, each kind whose roles the engine reads and the roles it can have; `lit`, the cooked text of each string or template literal by its index (`null`: none in UTF-8, a lone surrogate).",
+      "description": "A file as a hand-written eess-ts condition reads it (decision record 4340): ts-morph's `getDescendants()` walk, the `SourceFile` first, rebuilt natively. Per node, by its index in the walk: its kind (`k`, an index into `kinds`, ts-morph's `getKindName()`; into `exactKinds` where it is sent: `kinds` then names one otherwise, as an eess-ts from before that kind stood there reads the node aright, bug 1170), `getFullStart()` (`pos`), `getStart()`, `getEnd()` in UTF-16 code units, as ts-morph's positions are; `getParent()` (`parent`, -1 for none) and the node that walks it in `getChildren()` (`walk`, a syntax list included); its role in its parent (`role`, an index into `roles`: the property of TypeScript's node that holds it, 0 for none); `covered`, each kind whose roles the engine reads and the roles it can have; `lit`, the cooked text of each string or template literal by its index (`null`: none in UTF-8, a lone surrogate).",
       "type": "object",
       "required": ["path", "text", "kinds", "k", "pos", "start", "end", "parent", "walk", "roles", "role", "covered", "lit"],
       "additionalProperties": false,
@@ -1905,6 +1905,7 @@
         "path": { "type": "string" },
         "text": { "type": "string" },
         "kinds": { "type": "array", "items": { "type": "string" } },
+        "exactKinds": { "type": "array", "items": { "type": "string" } },
         "k": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
         "pos": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
         "start": { "type": "array", "items": { "type": "integer", "minimum": 0 } },

@@ -1969,7 +1969,9 @@ impl Context<'_> {
         matcher.path.holds(path, from_root, from_repo)
     }
     /// The names an import of `file` is matched by: its resolved file with its names from the
-    /// importing module's root and from the repository's, and its specifier unless that is a path.
+    /// importing module's root and from the repository's, and its specifier unless that is a path; one with
+    /// a query or a fragment is a path and more (`./w?worker`, `./w#one`), and a rule may name it by that
+    /// (bug 1168).
     fn import_names<'e>(&self, file: &str, edge: &'e ModuleEdge) -> ImportNames<'e> {
         use eess_kernel::path_universe::name_under;
         let resolved = edge.resolved_path.as_deref();
@@ -1981,8 +1983,11 @@ impl Context<'_> {
                 .and_then(|root| name_under(root, r))
         });
         ImportNames {
-            specifier: Some(edge.specifier.as_str())
-                .filter(|s| resolved.is_none() || !(s.starts_with('.') || s.starts_with('/'))),
+            specifier: Some(edge.specifier.as_str()).filter(|s| {
+                resolved.is_none()
+                    || !(s.starts_with('.') || s.starts_with('/'))
+                    || s.contains(['?', '#'])
+            }),
             resolved: resolved.map(|r| (r, from_root, from_repo)),
         }
     }

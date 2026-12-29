@@ -25,8 +25,8 @@
  * .getBaseClass()`, `TypeChecker.getTypeText()`'s default format), each recorded from ts-morph as
  * `ts-view` type cases.
  */
-import { readFileSync, readdirSync, realpathSync, statSync, type Dirent } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import type { ts as tsm } from 'ts-morph'
 import {
   described,
@@ -52,8 +52,13 @@ import {
 } from './native-view.js'
 import { CLASS_ASKED, guard, invalidOperation, memberNamed } from './native-guard.js'
 import { tsMorphProjectHeld, tsMorphWorkspaceHeld } from './core/project.js'
-import { writeStderr, nativeEnvironmentVariable } from '@nielspeter/eess/internal'
+import {
+  writeStderr,
+  nativeEnvironmentVariable,
+  registerCacheReset,
+} from '@nielspeter/eess/internal'
 import { member, callMethod, list } from './native-read.js'
+import { DiskRead } from './native-disk-read.js'
 
 type Ts = typeof tsm
 
@@ -62,6 +67,17 @@ export class ViewWanted extends Error {
   constructor(readonly path: string) {
     super(`the engine is asked for the view of ${path}`)
   }
+}
+
+/**
+ * A file of the project that TypeScript's program lacks: an import led there that TypeScript does not
+ * follow, `./w?worker` (bug 1168). Every rule that reads a type in it is refused, so the way out is said.
+ */
+function notInProgram(where: string, tsconfig: string): EessViewError {
+  return new EessViewError(
+    `${where}: the file is not in the program of ${tsconfig}: TypeScript follows no import that leads to it, ` +
+      "and never one with a query, such as './w?worker'. Name the file in the `files` or `include` of its tsconfig",
+  )
 }
 
 /** The kinds' names as ts-morph's `getKindName()` gives them: no `First…`/`Last…` alias. */
@@ -110,7 +126,7 @@ class CheckerProgram {
     this.typescript = typescript
     this.anchor = numbering.anchor
     this.ts = typescript.ts
-    this.program = shared ?? stockProgramOf([tsconfig], typescript.ts)
+    this.program = shared ?? stockProgramOf([tsconfig], typescript.ts, new DiskRead())
     this.checker = this.program.getTypeChecker()
     this.names = kindNames(this.ts)
     const ms = performance.now() - started
@@ -150,8 +166,7 @@ class CheckerProgram {
     const path = view._file.data.path
     const sf = this.program.getSourceFile(path)
     const where = `${method}() on a ${view.getKindName()} (${path}:${String(view.getStartLineNumber())})`
-    if (sf === undefined)
-      throw new EessViewError(`${where}: the file is not in the program of ${this.tsconfig}`)
+    if (sf === undefined) throw notInProgram(where, this.tsconfig)
     if (sf.text !== view._file.data.text)
       throw new EessViewError(`${where}: the file's text in the program differs from the view's`)
     if (view._i === 0) return sf
@@ -174,8 +189,7 @@ class CheckerProgram {
   ): tsm.Node {
     const sf = this.program.getSourceFile(path)
     const where = `${method}() on a node at ${path}:${String(at.start)}-${String(at.end)}`
-    if (sf === undefined)
-      throw new EessViewError(`${where}: the file is not in the program of ${this.tsconfig}`)
+    if (sf === undefined) throw notInProgram(where, this.tsconfig)
     const list = this.ts.SyntaxKind.SyntaxList
     const ofKind =
       at.kinds.length === 0
@@ -271,7 +285,9 @@ export class Checker extends CheckerProgram {
       views,
       ownProgram
         ? undefined
-        : keptProgram(tsconfig, () => stockProgramOf([tsconfig], typescript.ts)),
+        : keptProgram(tsconfig, typescript.ts, (disk) =>
+            stockProgramOf([tsconfig], typescript.ts, disk),
+          ),
     )
   }
 
@@ -301,12 +317,12 @@ export class Checker extends CheckerProgram {
       )
     // The workspace's TypeScript is its first tsconfig's project's, whose options it reads with.
     const typescript = readable(() => typescriptFor(primary))
-    const make = (): tsm.Program => stockProgramOf(tsconfigs, typescript.ts)
+    const make = (disk: DiskRead): tsm.Program => stockProgramOf(tsconfigs, typescript.ts, disk)
     return new Checker(
       { typescript, anchor: primary },
       name,
       views,
-      ownProgram ? make() : keptProgram(name, make),
+      ownProgram ? make(new DiskRead()) : keptProgram(name, typescript.ts, make),
     )
   }
 
@@ -567,12 +583,44 @@ const symbolViews = new WeakMap<tsm.Symbol, SymbolView>()
  * Each program a checker of its own was built over, by its tsconfig, while a checker holds it: the
  * checkers of two records of views (a handle's, for a rule's functions, and `project()`'s outside
  * any rule, finding 4345) read one program, as they read the one ts-morph project before.
+ *
+ * After `resetProjectCache()` a program is handed out again only where the disk is as it was made
+ * from (bug 1172): the reset promises a project read anew, and nothing else ends a program here but
+ * the garbage collector, whose time is its own. Asked rather than dropped, since a suite resets after
+ * each of its tests, most often with nothing changed, and TypeScript's lib files alone take it some
+ * 0.4 s to read again.
  */
 const programs = new Map<string, WeakRef<tsm.Program>>()
-function keptProgram(key: string, make: () => tsm.Program): tsm.Program {
+
+/** What a kept program was made from: with which TypeScript, from which folder, and its read of the disk. */
+interface MadeFrom {
+  readonly ts: Ts
+  readonly cwd: string
+  readonly read: DiskRead
+  /** Whether the project was reset since the disk was last known to be as the program has it. */
+  reset: boolean
+}
+const madeFrom = new WeakMap<tsm.Program, MadeFrom>()
+registerCacheReset(() => {
+  for (const [key, held] of programs) {
+    const program = held.deref()
+    const from = program === undefined ? undefined : madeFrom.get(program)
+    if (from === undefined) programs.delete(key)
+    else from.reset = true
+  }
+})
+
+function keptProgram(key: string, ts: Ts, make: (disk: DiskRead) => tsm.Program): tsm.Program {
+  const cwd = process.cwd()
   const kept = programs.get(key)?.deref()
-  if (kept !== undefined) return kept
-  const made = make()
+  const from = kept === undefined ? undefined : madeFrom.get(kept)
+  if (kept !== undefined && from !== undefined) {
+    if (from.reset && from.ts === ts && from.cwd === cwd && from.read.holds()) from.reset = false
+    if (!from.reset) return kept
+  }
+  const read = new DiskRead()
+  const made = make(read)
+  madeFrom.set(made, { ts, cwd, read, reset: false })
   programs.set(key, new WeakRef(made))
   return made
 }
@@ -597,63 +645,6 @@ function standardized(p: string): string {
   return resolve(p).replaceAll('\\', '/')
 }
 
-/** Whether `p` is a file on the disk (a link followed). */
-function isFile(p: string): boolean {
-  try {
-    return statSync(p).isFile()
-  } catch (error) {
-    void error // deliberate: what the disk does not hold is no file
-    return false
-  }
-}
-
-/** Whether `p` is a folder on the disk (a link followed). */
-function isFolder(p: string): boolean {
-  try {
-    return statSync(p).isDirectory()
-  } catch (error) {
-    void error // deliberate: what the disk does not hold is no folder
-    return false
-  }
-}
-
-/** `p` with its links resolved, or `p` where it cannot be (as ts-morph's `realpathSync` answers). */
-function realOf(p: string): string {
-  try {
-    return realpathSync(p)
-  } catch (error) {
-    void error // deliberate: a path that does not resolve stands for itself
-    return p
-  }
-}
-
-/** A folder's files and folders by name, each link read as what it names (ts-morph's `readDirSync`). */
-function entriesOf(dir: string): { files: string[]; directories: string[] } {
-  const files: string[] = []
-  const directories: string[] = []
-  let entries: Dirent[]
-  try {
-    entries = readdirSync(dir, { withFileTypes: true })
-  } catch (error) {
-    // A folder that is not there holds nothing, as ts-morph reads it; one it cannot read is thrown,
-    // as ts-morph throws it, never read as empty.
-    const code = member(error, 'code')
-    if (code === 'ENOENT' || code === 'ENOTDIR') return { files, directories }
-    throw error
-  }
-  for (const e of entries) {
-    const linked = e.isSymbolicLink()
-    if (linked ? isFile(join(dir, e.name)) : e.isFile()) files.push(e.name)
-    else if (linked ? isFolder(join(dir, e.name)) : e.isDirectory()) directories.push(e.name)
-  }
-  return { files, directories }
-}
-
-/** The text of `p` in `encoding`, `undefined` where the disk holds no such file. */
-function textOf(p: string, encoding: BufferEncoding): string | undefined {
-  return isFile(p) ? readFileSync(p, encoding) : undefined
-}
-
 /** A tsconfig's `charset`, as Node names an encoding; `utf-8` (ts-morph's default) for none or one Node does not read. */
 function encodingOf(options: tsm.CompilerOptions): BufferEncoding {
   const charset = options.charset ?? 'utf-8'
@@ -669,13 +660,15 @@ function isEncoding(s: string): s is BufferEncoding {
  * not case-sensitive); TypeScript's own `sys.readDirectory` where its `typescript` exports no
  * `matchFiles`.
  */
-function parseHost(ts: Ts): tsm.ParseConfigHost {
+function parseHost(ts: Ts, disk: DiskRead): tsm.ParseConfigHost {
   const matchFiles = member(ts, 'matchFiles')
   return {
     useCaseSensitiveFileNames: false,
     readDirectory: (rootDir, extensions, excludes, includes, depth) => {
-      if (typeof matchFiles !== 'function')
+      if (typeof matchFiles !== 'function') {
+        disk.unstamped()
         return ts.sys.readDirectory(rootDir, extensions, excludes, includes, depth)
+      }
       const found: unknown = Reflect.apply(matchFiles, undefined, [
         rootDir,
         extensions,
@@ -684,13 +677,13 @@ function parseHost(ts: Ts): tsm.ParseConfigHost {
         false,
         standardized(process.cwd()),
         depth,
-        (p: string) => entriesOf(standardized(p)),
-        (p: string) => realOf(standardized(p)),
+        (p: string) => disk.entriesOf(standardized(p)),
+        (p: string) => disk.realOf(standardized(p)),
       ])
       return list(found).filter((f): f is string => typeof f === 'string')
     },
-    fileExists: (p) => isFile(standardized(p)),
-    readFile: (p) => textOf(standardized(p), 'utf-8'),
+    fileExists: (p) => disk.isFile(standardized(p)),
+    readFile: (p) => disk.textOf(standardized(p), 'utf-8'),
   }
 }
 
@@ -701,12 +694,12 @@ interface Tsconfig {
   paths: string[]
 }
 
-/** {@link Tsconfig} of `tsconfig`, read with `ts`; a tsconfig TypeScript cannot read is refused by name. */
-function tsconfigOf(ts: Ts, tsconfig: string): Tsconfig {
+/** {@link Tsconfig} of `tsconfig`, read with `ts` through `disk`; a tsconfig TypeScript cannot read is refused by name. */
+function tsconfigOf(ts: Ts, tsconfig: string, disk: DiskRead): Tsconfig {
   const path = standardized(tsconfig)
   const unread = (why: string): EessViewError =>
     new EessViewError(`TypeScript could not read ${tsconfig}: ${why}`)
-  const text = textOf(path, 'utf-8')
+  const text = disk.textOf(path, 'utf-8')
   if (text === undefined) throw unread(`File not found: ${path}`)
   const json = ts.parseConfigFileTextToJson(path, text)
   if (json.error !== undefined)
@@ -715,7 +708,7 @@ function tsconfigOf(ts: Ts, tsconfig: string): Tsconfig {
   try {
     parsed = ts.parseJsonConfigFileContent(
       json.config,
-      parseHost(ts),
+      parseHost(ts, disk),
       dirname(path),
       undefined,
       path,
@@ -723,7 +716,7 @@ function tsconfigOf(ts: Ts, tsconfig: string): Tsconfig {
   } catch (error) {
     throw unread(error instanceof Error ? error.message : String(error))
   }
-  const paths = parsed.fileNames.map(standardized).filter(isFile)
+  const paths = parsed.fileNames.map(standardized).filter((p) => disk.isFile(p))
   return { options: parsed.options, errors: parsed.errors, paths: [...new Set(paths)] }
 }
 
@@ -734,17 +727,17 @@ function tsconfigOf(ts: Ts, tsconfig: string): Tsconfig {
  * its `TsConfigResolver` reads them ({@link tsconfigOf}); each file read once, by its standardized
  * path, its byte order mark dropped, and parsed as its `DocumentRegistry` parses it
  * (`createLanguageServiceSourceFile`, the options' `target`, parents set); its compiler host
- * (`createHosts`), which reads the disk; and the root files the project held when it made its
+ * (`createHosts`), which reads the disk (through `disk`, which stamps every path it asks of); and the root files the project held when it made its
  * program. The lib files are `ts`'s own, where `ts` finds them, as `tsc` reads them (ts-morph served
  * copies of its own from memory at `/node_modules/typescript/lib`). `project(tsconfig)`: the
  * tsconfig's files, the program resolving their dependencies. `workspace(tsconfigs)`: that program of
  * the first; each other tsconfig's files then added and, where one is new, a program of every file
  * the project holds, in the order it read them, made over the first, as its next read makes it.
  */
-function stockProgramOf(named: readonly string[], ts: Ts): tsm.Program {
+function stockProgramOf(named: readonly string[], ts: Ts, disk: DiskRead): tsm.Program {
   const [primary, ...rest] = sortedOf(named)
   if (primary === undefined) throw new EessViewError('a workspace of no tsconfig')
-  const first = tsconfigOf(ts, primary)
+  const first = tsconfigOf(ts, primary, disk)
   const options = first.options
   const encoding = encodingOf(options)
   // ts-morph's `CompilerFactory`: each file read once, by its standardized path, held in the order read.
@@ -753,7 +746,7 @@ function stockProgramOf(named: readonly string[], ts: Ts): tsm.Program {
   const addOrGet = (path: string): tsm.SourceFile | undefined => {
     const kept = files.get(path)
     if (kept !== undefined) return kept
-    const raw = textOf(path, encoding)
+    const raw = disk.textOf(path, encoding)
     if (raw === undefined) return undefined
     const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw
     const sf = ts.createLanguageServiceSourceFile(
@@ -774,19 +767,19 @@ function stockProgramOf(named: readonly string[], ts: Ts): tsm.Program {
       throw new EessViewError(`the checker's program does not write files (${fileName})`)
     },
     getCurrentDirectory: () => standardized(process.cwd()),
-    getDirectories: (p) => entriesOf(standardized(p)).directories,
-    fileExists: (p) => files.has(standardized(p)) || isFile(standardized(p)),
-    readFile: (p) => files.get(standardized(p))?.text ?? textOf(standardized(p), encoding),
+    getDirectories: (p) => disk.entriesOf(standardized(p)).directories,
+    fileExists: (p) => files.has(standardized(p)) || disk.isFile(standardized(p)),
+    readFile: (p) => files.get(standardized(p))?.text ?? disk.textOf(standardized(p), encoding),
     getCanonicalFileName: standardized,
     useCaseSensitiveFileNames: () => true,
     getNewLine: () => '\n',
-    directoryExists: (d) => dirs.has(standardized(d)) || isFolder(standardized(d)),
-    realpath: (p) => realOf(standardized(p)),
+    directoryExists: (d) => dirs.has(standardized(d)) || disk.isFolder(standardized(d)),
+    realpath: (p) => disk.realOf(standardized(p)),
   }
   for (const p of first.paths) addOrGet(p)
   const program = ts.createProgram([...files.keys()], options, host, undefined, first.errors)
   const held = files.size
-  for (const more of rest) for (const p of tsconfigOf(ts, more).paths) addOrGet(p)
+  for (const more of rest) for (const p of tsconfigOf(ts, more, disk).paths) addOrGet(p)
   // A file new to the project resets its program: its next read makes one of every file it holds.
   return files.size > held
     ? ts.createProgram([...files.keys()], options, host, program, first.errors)
@@ -799,6 +792,10 @@ function stockProgramOf(named: readonly string[], ts: Ts): tsm.Program {
  * options at each path would otherwise pay for each time.
  */
 const optionsByTsconfig = new Map<string, tsm.CompilerOptions>()
+// Its key holds the tsconfig's own text, not that of one it extends (bug 1172).
+registerCacheReset(() => {
+  optionsByTsconfig.clear()
+})
 
 /**
  * ts-morph's `Project.getCompilerOptions()` of a `project(tsconfig)` or a `workspace(tsconfigs)`
@@ -821,7 +818,7 @@ function compilerOptionsOf(tsconfigs: readonly string[]): tsm.CompilerOptions {
   const key = `${primary}\0${text}`
   let options = optionsByTsconfig.get(key)
   if (options === undefined) {
-    options = tsconfigOf(readable(() => typescriptFor(primary)).ts, primary).options
+    options = tsconfigOf(readable(() => typescriptFor(primary)).ts, primary, new DiskRead()).options
     optionsByTsconfig.set(key, options)
   }
   return { ...options }

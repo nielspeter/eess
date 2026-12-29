@@ -1,5 +1,5 @@
 import type { ArchProject } from './project.js'
-import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
+import { nativeCalled, nativePassed, registerCacheReset } from '@nielspeter/eess/internal'
 import { nativeTsCall } from '../native-call.js'
 import type { PathUniverse } from '@nielspeter/eess'
 import { nativeGlue } from './native-hooks.js' // prettier-ignore: one line, so eess's line numbers stay
@@ -17,7 +17,11 @@ import { nativeGlue } from './native-hooks.js' // prettier-ignore: one line, so 
  */
 export type { PathUniverse }
 
-const cache = new WeakMap<ArchProject, PathUniverse>()
+let cache = new WeakMap<ArchProject, PathUniverse>()
+// A caller may hold its project over a reset, so the project's identity does not end this (bug 1172).
+registerCacheReset(() => {
+  cache = new WeakMap<ArchProject, PathUniverse>()
+})
 
 /**
  * The project's path universe, computed once per project.

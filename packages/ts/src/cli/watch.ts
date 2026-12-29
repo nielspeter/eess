@@ -13,8 +13,10 @@ interface WatchOptions {
   watchDirs: string[]
   /** Additional files to watch (e.g., rule files) */
   watchFiles: string[]
-  /** Callback to run on detected changes */
+  /** Callback to run on detected changes, and first where `runFirst` asks for it */
   onChangeDetected: () => Promise<void>
+  /** Make the first run too, with the watchers set before it (bug 1177) */
+  runFirst?: boolean
   /** Debounce window in ms. Default: 250 */
   debounceMs?: number
 }

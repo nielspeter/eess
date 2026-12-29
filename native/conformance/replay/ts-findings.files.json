@@ -1,8 +1,8 @@
 {
- "about": "The files `ts-findings.mjs --fixed` compares with stock eess 8595143: `written`, by their text, one for each fault the comparison has found, and `installed`, by path and the hash of their text. `atLeast` is what a run must compare.",
+ "about": "The files `ts-findings.mjs --fixed` compares with stock eess 8595143: `written`, by their text, one for each fault the comparison has found, and `installed`, by path and the hash of their text. `atLeast` is what a run must compare. `decided`: what a listed file is answered otherwise than by stock on purpose, by its path, with the bug that decided it (SCHEMA.md \"Decided answers\").",
  "stock": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
  "atLeast": {
-  "files": 100,
+  "files": 101,
   "findings": 4000,
   "identities": 4000
  },
@@ -30,6 +30,24 @@
   "written/1164-types.js": {
    "fault": "bug 1164",
    "text": "import type { Props } from './props'\n// a page with types\nexport function Page(props: Props): number {\n  return run(props)\n}\n"
+  },
+  "written/1164-less-than-a-regular-expression.js": {
+   "fault": "bug 1164",
+   "text": "// a comparison with what a regular expression finds, and no element\nconst found = a </x>/.exec('x')\nrun(found)\n"
+  }
+ },
+ "decided": {
+  "written/1164-less-than-a-regular-expression.js": {
+   "record": "bug 1164",
+   "cause": "`a </x>/.exec('x')` is legal JavaScript, a comparison with what a regular expression finds. In a .js file TypeScript reads `</` as the end of an element, has three errors there and loses the call. The engine reads the comparison and finds it, as TypeScript itself does in a .ts file.",
+   "answer": {
+    "findings of this tree alone": [
+     "modules/call | <this file> contains call matching /./ at line 2"
+    ],
+    "identities of this tree alone": [
+     "should not contain call matching /./ | e37cb7fd916490df 174ce5c059486b10"
+    ]
+   }
   }
  },
  "installed": {
