@@ -3116,6 +3116,43 @@ pub(crate) fn whole_asserts_nothing(
     }
 }
 
+/// The findings of a slice rule's own globs, said before all else: each slice whose glob misreads a
+/// folder's name (eess bug 1142), and, of a rule with no file in any slice, that every one is
+/// `empty`. Each empty slice is then named once, by its own cause: a misread one is left out of the
+/// second, and the others are not, for once it is mended an empty slice among live ones is not said.
+fn misread_slices(
+    context: &Context,
+    rule: &Rule,
+    discovery: &Discovery,
+    empty: bool,
+) -> Vec<Finding> {
+    let told = |message: String, remedy: String| {
+        let docs = "https://github.com/nielspeter/eess/blob/main/docs/slices.md";
+        configuration(rule, message, Some(remedy), Some(docs.to_string()))
+    };
+    let nothing = |discovery: &Discovery| {
+        told(
+            empty_discovery(context, discovery),
+            "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.".to_string(),
+        )
+    };
+    let Discovery::Assigned(entries) = discovery else {
+        return empty.then(|| nothing(discovery)).into_iter().collect();
+    };
+    let mut found: Vec<Finding> = Vec::new();
+    let mut others: Vec<(String, String)> = Vec::new();
+    for (name, glob) in entries {
+        match misread_glob(context, glob, &format!("slice {}", json_text(name))) {
+            Some((message, remedy)) => found.push(told(message, remedy)),
+            None => others.push((name.clone(), glob.clone())),
+        }
+    }
+    if empty && (found.is_empty() || !others.is_empty()) {
+        found.push(nothing(&Discovery::Assigned(others)));
+    }
+    found
+}
+
 fn judge_slices(
     context: &Context,
     rule: &Rule,
@@ -3125,39 +3162,9 @@ fn judge_slices(
     let slices = resolve_slices(context, discovery);
     // `examinedUnits()`: the slices that hold at least one file.
     WHOLE_EXAMINED.with(|n| n.set(slices.iter().filter(|s| !s.files.is_empty()).count()));
-    // A slice whose glob misreads a folder's name, said before all else.
-    let docs = || Some("https://github.com/nielspeter/eess/blob/main/docs/slices.md".to_string());
-    let mut found: Vec<Finding> = Vec::new();
-    // The slices that are not misread: those of them that are empty are so for another reason.
-    let mut others: Vec<(String, String)> = Vec::new();
-    if let Discovery::Assigned(entries) = discovery {
-        for (name, glob) in entries {
-            match misread_glob(context, glob, &format!("slice {}", json_text(name))) {
-                Some((message, remedy)) => {
-                    found.push(configuration(rule, message, Some(remedy), docs()));
-                }
-                None => others.push((name.clone(), glob.clone())),
-            }
-        }
-    }
-    if slices.iter().all(|s| s.files.is_empty()) {
-        // Each empty slice is named once, by its own cause: a misread one above, the others here,
-        // for once the misread one is mended an empty slice among live ones is not said.
-        let message = if found.is_empty() {
-            Some(empty_discovery(context, discovery))
-        } else if others.is_empty() {
-            None
-        } else {
-            Some(empty_discovery(context, &Discovery::Assigned(others)))
-        };
-        found.extend(message.map(|message| {
-            configuration(
-                rule,
-                message,
-                Some("A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.".to_string()),
-                docs(),
-            )
-        }));
+    let empty = slices.iter().all(|s| s.files.is_empty());
+    let mut found = misread_slices(context, rule, discovery, empty);
+    if empty {
         return found;
     }
     let wording: Vec<String> = conds
