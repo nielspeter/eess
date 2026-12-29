@@ -3004,16 +3004,11 @@ export function f() {}
             silent(serde_json::json!(["b.ts", "only the api has one"])),
             silent(serde_json::json!(["c.ts"])),
         ]);
-        let plan = serde_json::json!({ "chain": [
-            { "name": "modules", "from": "@nielspeter/eess-ts", "args": [{ "chain": [
-                { "name": "project", "from": "@nielspeter/eess-ts", "args": ["tsconfig.json"] },
-            ] }] },
-            { "name": "should", "args": [] },
-            { "name": "notExist", "args": [] },
-            { "name": "excluding", "args": list },
-            { "name": "expectAllExcluded", "args": [] },
-            { "name": "rule", "args": [{ "id": "t/none" }] },
-        ] });
+        let plan = modules_should_not_exist(&[
+            serde_json::json!({ "name": "excluding", "args": list }),
+            serde_json::json!({ "name": "expectAllExcluded", "args": [] }),
+            serde_json::json!({ "name": "rule", "args": [{ "id": "t/none" }] }),
+        ]);
         let request = serde_json::json!({ "id": "t/none", "collect": true, "plan": plan, "terminal": "violations" });
         let said = link.answer(&request);
         let found = said["terminal"]["result"]["violations"].as_array();
