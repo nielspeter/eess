@@ -217,12 +217,7 @@ impl<'a> Door<'a> {
     /// no declarations. In a read, one resolver for the read, through its door; outside any, a
     /// resolver made for the call, so no manifest it read outlives it (bug 0721).
     pub fn types_only(self, dir: &Path, specifier: &str) -> Option<String> {
-        let found = |resolver: &Resolver| {
-            resolver
-                .resolve(dir, specifier)
-                .ok()
-                .map(|found| found.path().to_string_lossy().into_owned())
-        };
+        let found = |resolver: &Resolver| project::as_written(resolver, dir, specifier).ok();
         match self.0 {
             Inner::Read(reading) => found(
                 reading
@@ -438,6 +433,7 @@ mod tests {
             "eess_ts_native::judging::resolve",
             "eess_ts_native::judging::resolve_imported",
             "eess_ts_native::judging::resolve_imported_in",
+            "oxc_resolver::ResolverImpl::resolve",
         ] {
             assert!(
                 config.contains(&format!("path = \"{path}\"")),
