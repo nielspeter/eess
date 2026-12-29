@@ -94,7 +94,7 @@ and after, the mean of four runs each, on engines built alike. The heap keeps th
 
 ## Verification
 
-- [x] Red test written first, through the public door (`packages/ts/tests/a-node-kept-between-calls-is-the-same-node.test.ts`): COUNT were red on the code before: by a `Set`, a `Map` key, `===`, `includes` and a `WeakSet`; across two calls, a predicate and a condition, two matchers and two rules; for functions, calls and types; by each road to a file; and in a workspace. Two projects over one file stay two trees.
+- [x] Red test written first, through the public door (`packages/ts/tests/a-node-kept-between-calls-is-the-same-node.test.ts`): 29 of its 38 were red on the code before. By a `Set`, a `Map` key, `===`, `includes` and a `WeakSet`; across two calls, a predicate and a condition, two matchers and two rules; for functions, calls and types; by each road to a file; and in a workspace. Two projects over one file stay two trees.
 - [x] What a rule hands its functions is one object each in a project with a file eess builds no view of, too, and a file reached there is found by its path.
 
 Deferred: none
