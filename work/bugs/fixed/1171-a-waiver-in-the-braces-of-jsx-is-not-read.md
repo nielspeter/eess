@@ -45,8 +45,9 @@ The kernel reads a block comment that is all its braces hold and begins with a d
 Three things that follow from it:
 
 - **An empty block in such a file** (`catch {/* eess-exclude … */}`) is read too. Its text is a waiver, written as one.
-- **The slash of a tag** was taken for the start of a regular expression, which hid a comment behind `</p>`. It is not where the "expression" would end in `/*`. Behind such a tag a `//` waiver is still lost: [bug 1174](../1174-a-waiver-behind-a-jsx-tag-on-its-line-is-lost.md).
-- **A glob in a `//` comment above** can still hide one, as it hides every waiver: [bug 1175](../1175-a-glob-in-a-line-comment-hides-the-waivers-below-it.md).
+- **The slash of a tag** was taken for the start of a regular expression, which hid a comment behind `</p>`. It hid a `//` waiver as well: [bug 1174](./1174-a-waiver-behind-a-jsx-tag-on-its-line-is-lost.md), mended with this.
+- **A glob in a `//` comment above** hid one, as it hid every waiver, and with regions in braces it made a red run green: [bug 1175](./1175-a-glob-in-a-line-comment-hides-the-waivers-below-it.md), mended with this.
+- **The kernel's own mask,** which a rule built on the kernel alone meets, knows no attribute's text and no text of the page. It reads such a waiver in an attribute's text over two lines, and in a string behind an apostrophe on the page. A `//` waiver is misread there too. Through eess-ts both are text.
 
 [ADR-012](../../../adr/012-the-kernel-borrows-a-lexer-it-cannot-own.md) has it as its property 2 applied, with a row.
 
@@ -59,6 +60,7 @@ Three things that follow from it:
 - [x] Red test first, through `eess-ts check`: `packages/ts/tests/cli/a-waiver-in-jsx-braces.test.ts`, run against the released 1.2.0: the four on what is read were red, and the three on what is not were green, as they are now.
 - [x] What must not be read is not: a comment that speaks of a waiver, text on the page, a string, a template, a commented-out line, a block comment beside code in its braces, and the form in a `.ts`, `.vue`, `.svelte` or `.md` file.
 - [x] The engines' tests of the three crates that changed or read waivers (kernel, TypeScript, seam), the recorded cases of stock eess 8595143 among them: 1,112 passed, none failed, no recorded or decided answer moved. A first run without the stock copy linked was red in five of its answers; with the link they are green. Beside them 14 test files of eess-ts, 91 tests.
-- [x] Fourteen sabotage rows for what is read and what is not, each broken in place: thirteen turned a test red, and one, "a comment that explains one read", turned none, for the parser refuses such a comment too. The guard has its own test in `native/crates/eess-kernel-native/src/mask.rs` now, and the row is red.
+- [x] Thirteen sabotage rows, seven new and six written anew, each broken in place: twelve turned a test red, and one, "a comment that explains one read", turned none, for the parser refuses such a comment too. The guard has its own test in `native/crates/eess-kernel-native/src/mask.rs` now, and the row is red.
+- [x] eess-ts asks whether a comment is alone in its braces of the text as written, not of the one with its literals blanked, where `{'a' /* eess-exclude … */}` looks so. The review found that nothing held it: a test in `native/crates/eess-ts-native/src/reader/tests.rs` and a row do.
 
 Deferred: none

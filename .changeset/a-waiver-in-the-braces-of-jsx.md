@@ -8,6 +8,8 @@
 
 **To find yours:** `git grep -nE '/\* *eess-exclude'` lists those written on one line. Each names a rule by its id, and what it excuses is listed in the run, under "suppressed by inline … eess-exclude comments". One with no reason fails its rule, as a `//` waiver does.
 
+**And a run can turn red that was wrongly green.** Two waived regions of one rule in one file could be read as one, and a violation between them, which nobody had waived, was not said. It happened where a mark of a region was hidden: below a `//` comment that holds `/*`, as a glob does (`// as src/*.ts does`), with a block comment further down; or behind a JSX tag on its line (`</i> // eess-exclude-end`). Every mark is read now, so that violation is said. A waiver of one line hidden so did nothing, and does its work now.
+
 - A region goes from `{/* eess-exclude-start <rule-id>: <why> */}` to `{/* eess-exclude-end */}`, and the reason may run over several lines.
 - What eess says of such a waiver is written in braces too. `// eess-exclude …` between two tags is text on your page, not a comment.
 - Any other `/* … */` is still no waiver: before an attribute, or in plain code, write `//`.

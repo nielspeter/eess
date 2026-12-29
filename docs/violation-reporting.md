@@ -272,7 +272,7 @@ Between two JSX tags, write it in braces, as every comment there:
 </Toolbar>
 ```
 
-It covers the line after its braces close, so its reason may run over several lines. A region goes from
+It covers the line after its braces close, so write it on a line of its own, above the element; its reason may run over several lines. A region goes from
 `{/* eess-exclude-start <id>: <reason> */}` to `{/* eess-exclude-end */}`. `// eess-exclude …` between
 two tags is text on the page, and waives nothing. Before an attribute, and before the first tag behind
 `return (`, write `//`: no other `/* … */` is read as a waiver, for it may only speak of one.

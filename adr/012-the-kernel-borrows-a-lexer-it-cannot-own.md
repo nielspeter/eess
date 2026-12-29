@@ -307,7 +307,8 @@ one, in a file that may hold JSX (`.tsx`, and every JavaScript extension). This 
 not a new decision: `/*` and `*/` outside a literal are a comment, and one that begins with the
 directive does not explain it, which is what [bug 0154](../work/bugs/fixed/0154-a-directive-inside-a-string-literal-suppresses-a-real-violation.md)'s
 second mechanism holds for `//`. Every other block comment stays blanked: `//` can be written wherever one can.
-A dialect that blanks block comments itself leaves these to the kernel, as eess-ts does.
+A dialect that blanks block comments itself leaves these to the kernel, as eess-ts does. The owner has not been asked whether
+that reading of property 2 holds; if it does not, this section and its row go, and so does the form.
 
 ### A comment the kernel cannot lex, lent by its dialect, 2026-12-19 (proposed, not yet accepted)
 
