@@ -769,15 +769,10 @@ describe('Hygiene', () => {
 
   it('source functions must not throw generic Error', () => {
     gate(
-      functions(p)
-        .that()
-        .satisfy(inProjectSrc())
-        .should()
-        .satisfy(functionNoGenericErrors())
-        .rule({
-          id: 'quality/typed-errors-fn',
-          because: 'Use ArchRuleError or a specific Error subclass',
-        }),
+      functions(p).that().satisfy(inProjectSrc()).should().satisfy(functionNoGenericErrors()).rule({
+        id: 'quality/typed-errors-fn',
+        because: 'Use ArchRuleError or a specific Error subclass',
+      }),
     ).check()
   })
 
