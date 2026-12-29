@@ -1420,9 +1420,6 @@ impl Asking<'_, '_> {
     ) -> Result<String, String> {
         request["project"] = self.project.clone();
         request["content"] = self.content.clone();
-        if let Some(unviewed) = &self.sent.4 {
-            request["unviewed"] = unviewed.clone();
-        }
         // Told once, in the first round: a later round's views add to those the first handed.
         let mut forget = self.sent.take_forget();
         let viewless: Vec<String> = request["elements"]
@@ -1662,7 +1659,7 @@ pub const HOST_MARK: &str = "\u{0}host";
 /// a project is judged whose read holds another text of a file the host was sent, and told the
 /// host once, with the next call or answer that hands it views (`"forget": true`), before them.
 #[derive(Default)]
-pub struct Sent(HashMap<String, u64>, NodeCache, bool, bool, Option<Value>);
+pub struct Sent(HashMap<String, u64>, NodeCache, bool, bool);
 
 /// By file: the hash of the text its nodes were found in, and each element's node and
 /// function-like node, by what the marker asked.
@@ -1677,7 +1674,7 @@ pub(crate) fn text_key(text: &str) -> u64 {
 impl Sent {
     /// What a host that holds no views is handed: each element by its span.
     pub fn spans() -> Sent {
-        Sent(HashMap::new(), NodeCache::new(), true, false, None)
+        Sent(HashMap::new(), NodeCache::new(), true, false)
     }
 
     /// A project about to be judged for this host: where the read holds another text of a file
@@ -1705,13 +1702,6 @@ impl Sent {
     /// once ([`Sent::meet`]).
     pub fn take_forget(&mut self) -> bool {
         std::mem::take(&mut self.3)
-    }
-
-    /// The project about to be judged for this host holds a file no view is built of
-    /// ([`crate::project::Project::unviewed`]), or none: with one, every element of it is handed by its
-    /// span, the host's own ts-morph project's node (bug 1144), and each call says which file it is.
-    pub fn from_own_tree(&mut self, unviewed: Option<&crate::project::Unviewed>) {
-        self.4 = unviewed.map(unviewed_json);
     }
 
     fn wants(&self, path: &str, text: &str) -> Option<u64> {
@@ -1746,11 +1736,6 @@ impl Sent {
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
-}
-
-/// A file no view is built of, as a call or a file list names it to the host.
-pub(crate) fn unviewed_json(unviewed: &crate::project::Unviewed) -> Value {
-    json!({ "file": unviewed.path, "reason": unviewed.reason })
 }
 
 /// An element a host's condition is handed, as the engine names it in its marker: a module, or the
@@ -2138,23 +2123,17 @@ fn handed_as(
     // The file whose elements are handed now, its text and the text's hash: read and hashed once
     // for them, not once per element (finding 5152: 478,555 elements of 356 files took 2.4 s).
     let mut current: Option<(String, String, u64)> = None;
-    let mut candidates = Candidates(None);
     for e in marked {
         let path = e["file"].as_str().unwrap_or_default();
-        if let Some(node) = e["node"].as_u64().filter(|_| sent.4.is_some()) {
-            elements.push(candidates.handed(path, node, source)?);
-            continue;
-        }
         if let Some((_, utf16, reason)) = unbuilt.as_ref().filter(|(of, _, _)| of == path) {
             elements.push(spanned_element(path, e, utf16, reason)?);
             continue;
         }
-        if sent.2 || sent.4.is_some() {
-            // A host with no views (`Sent::spans`), or a project handed from the host's own tree
-            // (`Sent::from_own_tree`): every element by its span.
+        if sent.2 {
+            // A host with no views: every element by its span (`Sent::spans`).
             let text =
                 source(path).ok_or_else(|| format!("{path}: a file the project does not hold"))?;
-            let reason = "every element is handed by its span".to_string();
+            let reason = "the host holds no views".to_string();
             let utf16 = utf16_offsets(&text);
             elements.push(spanned_element(path, e, &utf16, &reason)?);
             unbuilt = Some((path.to_string(), utf16, reason));
@@ -2235,94 +2214,6 @@ fn handed_as(
         });
     }
     Ok(elements)
-}
-
-/// A matcher's candidates in a project handed from the host's own tree (bug 1144): the nodes of the
-/// file they are named in now, a file at a time.
-struct Candidates(Option<(String, NodeSpans)>);
-
-impl Candidates {
-    /// The candidate `node` of the walk of `path`, as the host receives it.
-    fn handed(
-        &mut self,
-        path: &str,
-        node: u64,
-        source: &dyn Fn(&str) -> Option<String>,
-    ) -> Result<Value, String> {
-        if self.0.as_ref().is_none_or(|(of, _)| of != path) {
-            let text =
-                source(path).ok_or_else(|| format!("{path}: a file the project does not hold"))?;
-            self.0 = Some((path.to_string(), NodeSpans::of(path, &text)?));
-        }
-        let (_, spans) = self.0.as_ref().ok_or("a tree just built")?;
-        Ok(json!({ "file": path, "at": spans.at(path, node)? }))
-    }
-}
-
-/// The nodes of a file's walk by what the host finds one by among its own source file's
-/// `getDescendants()`: its number in the walk, whose order is `getDescendants()`'s, the kind,
-/// `getPos()` and `getEnd()`, and which of those that share all three it is (a syntax list alone in
-/// another's place).
-struct NodeSpans {
-    tree: Tree,
-    utf16: Vec<u32>,
-    /// Which of the nodes of its place each node is, from 0.
-    nth: Vec<u32>,
-}
-
-impl NodeSpans {
-    fn of(path: &str, text: &str) -> Result<NodeSpans, String> {
-        let tree = file_tree(path, text).map_err(|reason| not_viewed(path, &reason))?;
-        let mut seen: HashMap<(&'static str, u32, u32), u32> = HashMap::new();
-        let nth = tree
-            .nodes
-            .iter()
-            .map(|n| {
-                let before = seen.entry((n.kind, NodeSpans::pos(n), n.end)).or_insert(0);
-                let nth = *before;
-                *before += 1;
-                nth
-            })
-            .collect();
-        Ok(NodeSpans {
-            tree,
-            utf16: utf16_offsets(text),
-            nth,
-        })
-    }
-
-    /// A node's `getPos()`: a comment's is where it starts, though the walk keeps its full start.
-    fn pos(n: &crate::ts_kinds::TreeNode) -> u32 {
-        match n.kind {
-            "SingleLineCommentTrivia" | "MultiLineCommentTrivia" => n.start,
-            _ => n.pos,
-        }
-    }
-
-    /// Where the host finds the walk's `node`.
-    fn at(&self, path: &str, node: u64) -> Result<Value, String> {
-        let (found, nth) = usize::try_from(node)
-            .ok()
-            .and_then(|i| self.tree.nodes.get(i).zip(self.nth.get(i)))
-            .ok_or_else(|| format!("{path}: node {node} is none of the walk's"))?;
-        let offset = |b: u32| {
-            usize::try_from(b)
-                .ok()
-                .and_then(|b| self.utf16.get(b).copied())
-                .ok_or_else(|| format!("{path}: a node past the end of the file"))
-        };
-        let mut at = json!({
-            "walk": node,
-            "pos": offset(NodeSpans::pos(found))?,
-            "start": offset(found.start)?,
-            "end": offset(found.end)?,
-            "kinds": [found.kind],
-        });
-        if *nth > 0 {
-            at["nth"] = json!(nth);
-        }
-        Ok(at)
-    }
 }
 
 /// An element of a file whose view is not built (finding 4923), as the host receives it: `"at"`,

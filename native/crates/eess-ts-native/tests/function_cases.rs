@@ -1020,7 +1020,6 @@ fn apply_filters_through_the_engines_disk() {
         read: 0,
         content: String::new(),
         text_keys: Vec::new(),
-        unviewed: std::sync::Arc::default(),
     };
     let index = std::collections::HashMap::new();
     // The cases answered otherwise on purpose: `known-differences.json`'s `cases`, as `function_cases`

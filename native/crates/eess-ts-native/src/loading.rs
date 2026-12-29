@@ -338,7 +338,6 @@ pub fn listed(tsconfigs: Vec<String>, workspace: bool) -> Result<List, String> {
         paths: project.files.iter().map(|f| f.path.clone()).collect(),
         read: project.read,
         content: project.content.clone(),
-        unviewed: project.unviewed().cloned(),
     };
     let mut registry = lock.lock().unwrap_or_else(PoisonError::into_inner);
     registry.clock += 1;
@@ -366,15 +365,12 @@ pub fn listed(tsconfigs: Vec<String>, workspace: bool) -> Result<List, String> {
 }
 
 /// A project's files as [`listed`] answers them: in its order, with the number of the read they
-/// came from ([`project::Project::read`]), its content ([`project::Project::content`]) and the file
-/// whose tree is not built, which has the host hand every file from its own ts-morph project.
+/// came from ([`project::Project::read`]) and its content ([`project::Project::content`]).
 #[derive(Clone)]
 pub struct List {
     pub paths: Arc<[String]>,
     pub read: u64,
     pub content: String,
-    /// The file of the project no view is built of, if there is one ([`project::Project::unviewed`]).
-    pub unviewed: Option<project::Unviewed>,
 }
 
 /// How many projects' lists [`listed`] keeps: as many as a handle keeps projects

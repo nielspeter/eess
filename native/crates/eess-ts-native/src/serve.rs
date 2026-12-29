@@ -79,15 +79,6 @@ fn listing(project: &project::Project) -> Value {
     serde_json::json!({ "diagnosed": true, "paths": paths, "content": content_of(project) })
 }
 
-/// `answer`, a project's file list, with the file no view is built of, if there is one: the host then
-/// hands every file from its own ts-morph project (bug 1144).
-fn with_unviewed(mut answer: Value, unviewed: Option<&project::Unviewed>) -> Value {
-    if let Some(unviewed) = unviewed {
-        answer["unviewed"] = crate::host_view::unviewed_json(unviewed);
-    }
-    answer
-}
-
 /// `project`'s read's content as an answer names it ([`project::Project::content`]): `null` for a
 /// project read for no one, one a host holds, or none.
 fn content_of(project: &project::Project) -> Value {
@@ -664,24 +655,22 @@ impl Link {
         // tells a list kept from one read again.
         if self.projects.contains_key(&kept) {
             let mut answer = self.paths(plan)?;
-            let project = self.projects.get(&kept);
-            answer["read"] = Value::from(project.map_or(0, |p| p.read));
-            return Ok(with_unviewed(answer, project.and_then(|p| p.unviewed())));
+            let read = self.projects.get(&kept).map_or(0, |p| p.read);
+            answer["read"] = Value::from(read);
+            return Ok(answer);
         }
         let Some((tsconfigs, workspace)) = crate::loading::tsconfigs_of(plan, &self.run.cwd)?
         else {
-            let project = shared(plan, &self.run.cwd)?;
-            return Ok(with_unviewed(listing(&project), project.unviewed()));
+            return Ok(listing(&*shared(plan, &self.run.cwd)?));
         };
         // The list kept while its read holds, judged as a rule's shared read is (bug 0705).
         let list = crate::loading::listed(tsconfigs, workspace)?;
-        let answer = serde_json::json!({
+        Ok(serde_json::json!({
             "diagnosed": true,
             "paths": *list.paths,
             "read": list.read,
             "content": if list.content.is_empty() { Value::Null } else { Value::from(list.content) },
-        });
-        Ok(with_unviewed(answer, list.unviewed.as_ref()))
+        }))
     }
 
     /// What a host's view reads of the disk and of a call back's project, outside the rule: `None`
@@ -957,11 +946,6 @@ impl Link {
         // Where the read holds another text of a file the host was sent, the host forgets its views
         // before this rule hands it any (spike 0726).
         self.sent.meet(project);
-        // Whether the rule's functions, and the caller of its elements, are handed the project's nodes
-        // from ts-morph's own tree, every one (bug 1144): asked only for a rule that hands any.
-        let hands = elements_of || (host.is_some() && eval::needs_host(&rule));
-        self.sent
-            .from_own_tree(if hands { project.unviewed() } else { None });
         let content = content_of(project);
         if eval::needs_exports(&rule) && !self.unused.contains_key(&kept) {
             self.unused.insert(kept.clone(), unused_by_file(project));
@@ -2240,34 +2224,6 @@ mod tests {
         let one = link.answer(&serde_json::json!({ "id": "(view)", "plan": {},
             "fileView": lib, "texts": { lib: text } }));
         assert_eq!(one["judged"], true, "{one}");
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    /// Bug 1144: a project's list names the file no view is built of, whether its read is kept or
-    /// not, and says nothing where every file has a view.
-    #[test]
-    fn a_projects_list_names_the_file_no_view_is_built_of() {
-        let dir = siblings_project("unviewed");
-        let at = |f: &str| dir.join(f).to_string_lossy().to_string();
-        crate::disk::settle();
-        let mut link = Link::new(Invocation::at(dir.to_string_lossy()));
-        let files = serde_json::json!({ "id": "(view)", "plan": {},
-            "projectFiles": { "tsconfig": at("tsconfig.json") } });
-        assert_eq!(link.answer(&files).get("unviewed"), None);
-        std::fs::write(
-            dir.join("src/f/s1.ts"),
-            "export function f() { namespace N { \"use strict\"; g() } }\nfunction g() {}\n",
-        )
-        .unwrap();
-        crate::disk::settle();
-        let named = serde_json::json!({ "file": at("src/f/s1.ts"), "reason": "a directive in a module block" });
-        let listed = link.answer(&files);
-        assert_eq!(listed["unviewed"], named, "{listed}");
-        assert!(link.projects.is_empty(), "not kept");
-        link.answer(&serde_json::json!({ "id": "(view)", "plan": {},
-            "exportedDeclarations": { "file": "src/f/s0.ts", "project": { "tsconfig": at("tsconfig.json") } } }));
-        assert_eq!(link.projects.len(), 1, "kept by the read that judges");
-        assert_eq!(link.answer(&files)["unviewed"], named);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

@@ -205,45 +205,9 @@ pub struct Project {
     /// Each file's text, hashed as the views sent to a host are keyed ([`crate::host_view::text_key`]),
     /// in the order of [`Project::files`]; empty where [`Project::content`] is.
     pub text_keys: Vec<u64>,
-    /// What [`Project::unviewed`] found, worked out the first time it is asked: shared with the
-    /// same read's project of a rule with a matcher ([`with_matchers`]).
-    pub unviewed: Arc<OnceLock<Option<Unviewed>>>,
-}
-
-/// A file this engine builds no view of (a form its walk refuses by name), and why.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Unviewed {
-    pub path: String,
-    pub reason: String,
 }
 
 impl Project {
-    /// The first file of the project this engine builds no view of (bug 1144). Such a file's nodes
-    /// are ts-morph's own, so the functions of the project's rules are handed every file's from
-    /// there: a file is one object to them, never a view beside ts-morph's node. The files are asked
-    /// side by side of the texts the read holds, once a read (some 60 ms for 773 files). `None` for
-    /// a project a host holds, whose nodes are the caller's own.
-    pub fn unviewed(&self) -> Option<&Unviewed> {
-        if self.held.is_some() {
-            return None;
-        }
-        self.unviewed
-            .get_or_init(|| {
-                crate::pool::map(&self.files, |f| {
-                    crate::ts_kinds::file_tree(&f.path, &f.facts.source).err()
-                })
-                .into_iter()
-                .zip(&self.files)
-                .find_map(|(reason, f)| {
-                    Some(Unviewed {
-                        path: f.path.clone(),
-                        reason: reason?,
-                    })
-                })
-            })
-            .as_ref()
-    }
-
     /// Each file's text as the read holds it, by its path.
     pub fn texts(&self) -> std::collections::HashMap<&str, &str> {
         self.files
@@ -1179,7 +1143,6 @@ pub fn with_matchers(project: &Project, matchers: reader::Matchers) -> Project {
         read: project.read,
         content: project.content.clone(),
         text_keys: project.text_keys.clone(),
-        unviewed: Arc::clone(&project.unviewed),
         files: project
             .files
             .iter()
@@ -1314,21 +1277,17 @@ pub fn load_through(
             .collect(),
         held: None,
         exports: OnceLock::new(),
-        type_packages: Some(packages_in(&automatic)),
+        type_packages: Some(
+            automatic
+                .iter()
+                .filter(|file| file.contains("/node_modules/"))
+                .cloned()
+                .collect(),
+        ),
         read: 0,
         content: String::new(),
         text_keys: Vec::new(),
-        unviewed: Arc::default(),
     })
-}
-
-/// Those of the `automatic` type directives that `node_modules` holds ([`Project::type_packages`]).
-fn packages_in(automatic: &[String]) -> Vec<String> {
-    automatic
-        .iter()
-        .filter(|file| file.contains("/node_modules/"))
-        .cloned()
-        .collect()
 }
 
 /// The type packages the program reads after the root files (automatic type directives, which

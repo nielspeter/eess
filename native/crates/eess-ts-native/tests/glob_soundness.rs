@@ -144,7 +144,6 @@ fn ground() -> Ground {
         read: 0,
         content: String::new(),
         text_keys: Vec::new(),
-        unviewed: std::sync::Arc::default(),
     })
 }
 

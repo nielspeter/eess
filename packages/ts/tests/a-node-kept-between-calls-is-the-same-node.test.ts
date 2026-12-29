@@ -1,8 +1,9 @@
 // What a rule's own function is handed is one object per project, file and node (bug 1144): a node
 // kept from one call is found by the next, across two elements, two functions of a rule and two
-// rules, by every way to compare objects and by every road to a node. A file eess builds no view of
-// (a directive in a namespace inside a function, `reader`'s refused form) puts its whole project in
-// ts-morph's own tree, so the same holds there. Judged as ts-morph's own tree judged it before 1.0.
+// rules, by every way to compare objects and by every road to a node. Judged as ts-morph's own tree
+// judged it before 1.0. In a project with a file eess builds no view of (a directive in a namespace
+// inside a function), what a rule is handed is one object too; a file reached both from that file and
+// from another is not (bug 1148), and is compared by its path.
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
@@ -86,19 +87,6 @@ for (const name of ['read', 'unread'] as const) {
     const opened = (): ArchProject => project(join(dir, name, 'tsconfig.json'))
 
     for (const [how, keeper] of Object.entries(KEEPERS)) {
-      it(`across two calls of a predicate, by ${how}: no file imports a file another one imports`, () => {
-        const { keep, kept } = keeper()
-        const again = definePredicate<SourceFile>('import a file another one imports', (f) => {
-          const to = imported(f)
-          if (to === undefined) return false
-          const seen = kept(to)
-          keep(to)
-          return seen
-        })
-        const found = modules(opened()).that().satisfy(again).should().notExist().violations()
-        expect(found.map((v) => basename(v.file))).toEqual(['b.ts'])
-      })
-
       it(`across a rule's predicate and its condition, by ${how}`, () => {
         const { keep, kept } = keeper()
         const note = definePredicate<SourceFile>('be noted', (f) => {
@@ -125,24 +113,6 @@ for (const name of ['read', 'unread'] as const) {
         expect(found.map((v) => v.element)).toEqual(['K'])
       })
     }
-
-    it('across two calls of a condition', () => {
-      const led = new Set<SourceFile>()
-      const once = defineCondition<SourceFile>('import what no other file imports', (fs, ctx) =>
-        fs.flatMap((f) => {
-          const to = imported(f)
-          if (to === undefined) return []
-          if (led.has(to)) return [createViolation(f, 'imported twice', ctx)]
-          led.add(to)
-          return []
-        }),
-      )
-      const p = opened()
-      const one = (file: string) =>
-        modules(p).that().resideInFile(`**/${file}`).should().satisfy(once).violations()
-      expect(one('a.ts')).toHaveLength(0)
-      expect(one('b.ts').map((v) => v.message)).toEqual(['imported twice'])
-    })
 
     it('across two matchers, and a matcher and a predicate', () => {
       const seen = new Set<Node>()
@@ -234,29 +204,6 @@ for (const name of ['read', 'unread'] as const) {
       }
     })
 
-    it('by every road to a file: a rule, an import, a parent, a declaration, getSourceFiles() before and after', () => {
-      const p = opened()
-      const before = p.getSourceFiles()
-      const roads: Record<string, SourceFile | undefined> = {}
-      let handed: SourceFile | undefined
-      const look = definePredicate<SourceFile>('be looked at', (f) => {
-        if (f.getBaseName() === 'p.ts') handed = f
-        if (f.getBaseName() !== 'b.ts') return true
-        roads['an import'] = imported(f)
-        const named = f.getImportDeclarations()[0]?.getNamedImports()[0]
-        const declared = named?.getSymbol()?.getAliasedSymbol()?.getDeclarations()[0]
-        roads['a declaration, through the checker'] = declared?.getSourceFile()
-        roads['the parents of a node'] = declared?.getFirstAncestorByKind(SyntaxKind.SourceFile)
-        return true
-      })
-      modules(p).that().satisfy(look).should().beImported().violations()
-      roads['getSourceFiles() before'] = before.find((f) => f.getBaseName() === 'p.ts')
-      roads['getSourceFiles() after'] = p.getSourceFiles().find((f) => f.getBaseName() === 'p.ts')
-      roads['a class of subjects()'] = classes(p).subjects()[0]?.getSourceFile()
-      expect(handed).toBeDefined()
-      for (const [road, file] of Object.entries(roads)) expect(file === handed, road).toBe(true)
-    })
-
     it("a node's comments, its symbol and its project are one object each, across two functions", () => {
       const asked: unknown[][] = [[], []]
       const ask = (into: unknown[]) =>
@@ -273,6 +220,18 @@ for (const name of ['read', 'unread'] as const) {
       expect(same).toEqual([true, true, true, true, true, true])
     })
 
+    it('across two calls, compared by its path, whichever files eess reads', () => {
+      const led = new Set<string>()
+      const again = definePredicate<SourceFile>('import a file another one imports', (f) => {
+        const to = imported(f)?.getFilePath()
+        const seen = to !== undefined && led.has(to)
+        if (to !== undefined) led.add(to)
+        return seen
+      })
+      const found = modules(opened()).that().satisfy(again).should().notExist().violations()
+      expect(found.map((v) => basename(v.file))).toEqual(['b.ts'])
+    })
+
     it('two projects over one file are two trees, as two ts-morph projects were', () => {
       const seen = new Set<SourceFile>()
       const fresh = definePredicate<SourceFile>('be new', (f) => {
@@ -286,50 +245,83 @@ for (const name of ['read', 'unread'] as const) {
         expect(found.map((v) => basename(v.file))).toEqual(['a.ts', 'b.ts', 'p.ts'])
       }
     })
-
-    it('in a workspace, whichever tsconfig is named first', () => {
-      const p = workspace([
-        join(dir, name, 'tsconfig.other.json'),
-        join(dir, name, 'tsconfig.json'),
-      ])
-      const seen = new Set<SourceFile>()
-      const again = definePredicate<SourceFile>('import a file another one imports', (f) => {
-        const to = imported(f)
-        const known = to !== undefined && seen.has(to)
-        if (to !== undefined) seen.add(to)
-        return known
-      })
-      const found = modules(p).that().satisfy(again).should().notExist().violations()
-      expect(found.map((v) => basename(v.file))).toEqual(['b.ts'])
-      const listed = p.getSourceFiles().filter((f) => seen.has(f))
-      expect(listed.map((f) => f.getBaseName())).toEqual(['p.ts'])
-    })
   })
 }
 
-it("a matcher that names no kind is asked of the same nodes in ts-morph's tree as in eess's", () => {
-  const asked = (name: 'read' | 'unread'): string[] => {
-    const nodes: string[] = []
-    const every: ExpressionMatcher = {
-      description: 'any node',
-      matches: (n) => {
-        nodes.push(
-          `${n.getKindName()} ${String(n.getPos())} ${String(n.getStart())}-${String(n.getEnd())} in ${String(n.getParent()?.getKindName())}`,
-        )
-        return false
-      },
-    }
-    const p = project(join(dir, name, 'tsconfig.json'))
-    modules(p).that().resideInFile('**/p.ts').should().notContain(every).violations()
-    return nodes
+// A file reached from another. Where eess builds no view of the file a walk starts in, that walk is in
+// ts-morph's own tree and the file it reaches is another object there than elsewhere (bug 1148).
+describe('one object per file reached, in a project eess reads whole', () => {
+  const name = 'read'
+  const opened = (): ArchProject => project(join(dir, name, 'tsconfig.json'))
+
+  for (const [how, keeper] of Object.entries(KEEPERS)) {
+    it(`across two calls of a predicate, by ${how}: no file imports a file another one imports`, () => {
+      const { keep, kept } = keeper()
+      const again = definePredicate<SourceFile>('import a file another one imports', (f) => {
+        const to = imported(f)
+        if (to === undefined) return false
+        const seen = kept(to)
+        keep(to)
+        return seen
+      })
+      const found = modules(opened()).that().satisfy(again).should().notExist().violations()
+      expect(found.map((v) => basename(v.file))).toEqual(['b.ts'])
+    })
   }
-  const read = asked('read')
-  expect(asked('unread')).toEqual(read)
-  // What a node cannot be told from by its span alone, or its start: a comment, a JSDoc comment, two lists at one place.
-  const counts = new Map<string, number>()
-  for (const n of read) counts.set(n, (counts.get(n) ?? 0) + 1)
-  expect(read.some((n) => n.startsWith('SingleLineCommentTrivia'))).toBe(true)
-  expect(read.some((n) => n.startsWith('JSDocParameterTag'))).toBe(true)
-  const places = read.map((n) => n.split(' in ')[0])
-  expect(new Set(places).size).toBeLessThan(places.length)
+
+  it('across two calls of a condition', () => {
+    const led = new Set<SourceFile>()
+    const once = defineCondition<SourceFile>('import what no other file imports', (fs, ctx) =>
+      fs.flatMap((f) => {
+        const to = imported(f)
+        if (to === undefined) return []
+        if (led.has(to)) return [createViolation(f, 'imported twice', ctx)]
+        led.add(to)
+        return []
+      }),
+    )
+    const p = opened()
+    const one = (file: string) =>
+      modules(p).that().resideInFile(`**/${file}`).should().satisfy(once).violations()
+    expect(one('a.ts')).toHaveLength(0)
+    expect(one('b.ts').map((v) => v.message)).toEqual(['imported twice'])
+  })
+
+  it('by every road to a file: a rule, an import, a parent, a declaration, getSourceFiles() before and after', () => {
+    const p = opened()
+    const before = p.getSourceFiles()
+    const roads: Record<string, SourceFile | undefined> = {}
+    let handed: SourceFile | undefined
+    const look = definePredicate<SourceFile>('be looked at', (f) => {
+      if (f.getBaseName() === 'p.ts') handed = f
+      if (f.getBaseName() !== 'b.ts') return true
+      roads['an import'] = imported(f)
+      const named = f.getImportDeclarations()[0]?.getNamedImports()[0]
+      const declared = named?.getSymbol()?.getAliasedSymbol()?.getDeclarations()[0]
+      roads['a declaration, through the checker'] = declared?.getSourceFile()
+      roads['the parents of a node'] = declared?.getFirstAncestorByKind(SyntaxKind.SourceFile)
+      return true
+    })
+    modules(p).that().satisfy(look).should().beImported().violations()
+    roads['getSourceFiles() before'] = before.find((f) => f.getBaseName() === 'p.ts')
+    roads['getSourceFiles() after'] = p.getSourceFiles().find((f) => f.getBaseName() === 'p.ts')
+    roads['a class of subjects()'] = classes(p).subjects()[0]?.getSourceFile()
+    expect(handed).toBeDefined()
+    for (const [road, file] of Object.entries(roads)) expect(file === handed, road).toBe(true)
+  })
+
+  it('in a workspace, whichever tsconfig is named first', () => {
+    const p = workspace([join(dir, name, 'tsconfig.other.json'), join(dir, name, 'tsconfig.json')])
+    const seen = new Set<SourceFile>()
+    const again = definePredicate<SourceFile>('import a file another one imports', (f) => {
+      const to = imported(f)
+      const known = to !== undefined && seen.has(to)
+      if (to !== undefined) seen.add(to)
+      return known
+    })
+    const found = modules(p).that().satisfy(again).should().notExist().violations()
+    expect(found.map((v) => basename(v.file))).toEqual(['b.ts'])
+    const listed = p.getSourceFiles().filter((f) => seen.has(f))
+    expect(listed.map((f) => f.getBaseName())).toEqual(['p.ts'])
+  })
 })

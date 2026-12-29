@@ -3143,12 +3143,7 @@ interface NativeProjectReads {
   files: (
     project: object,
     refuse: (why: string) => never,
-  ) => {
-    paths: string[]
-    content: string | undefined
-    /** The first file no view is built of, and why: every file of the project is then ts-morph's own (bug 1144). */
-    unviewed?: { file: string; reason: string } | undefined
-  }
+  ) => { paths: string[]; content: string | undefined }
 }
 
 /** ts-morph's `getExportedDeclarations()` of the file at `path`, as the engine answers it for `views`' handle, each declaration as its view. */
