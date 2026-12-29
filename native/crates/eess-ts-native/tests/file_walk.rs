@@ -102,10 +102,10 @@ fn every_recorded_file_walks_as_ts_morph_walks_it() {
     assert!(differing.is_empty(), "{} file(s) differ", differing.len());
 }
 
-/// What a JSDoc tag of a type holds that TypeScript reads with an error, or in a form this engine
-/// does not read, is declined by its name (bug 1140): never a walk with something missing.
+/// What a JSDoc tag holds that this engine does not read, most of it read by TypeScript with an
+/// error, is declined by its name (bug 1140): never a walk with something missing.
 #[test]
-fn a_jsdoc_type_tag_this_engine_does_not_read_is_declined_by_name() {
+fn a_jsdoc_tag_this_engine_does_not_read_is_declined_by_name() {
     const CLAUSE: &str = "a JSDoc @import whose clause is no import's";
     const MODULE: &str = "a JSDoc @import whose module is no string";
     const ATTRIBUTES: &str = "a JSDoc @import whose attributes are no import's";
@@ -157,12 +157,28 @@ fn a_jsdoc_type_tag_this_engine_does_not_read_is_declined_by_name() {
             "a JSDoc type with an unclosed literal in it",
         ),
         (
-            "@param {module:a/b} a",
-            "a JSDoc type with a module's name path in it",
+            "@param {(...a, @b c: A) => void} d",
+            "a JSDoc type with a decorator in it",
         ),
         (
-            "@param {{ ) a: string }} a",
+            "@param {(...a 'b': A) => void} c",
             "a JSDoc type with tokens TypeScript passes over in it",
+        ),
+        (
+            "@param {{ get a() { return 1 } }} b",
+            "a JSDoc type with a block in it",
+        ),
+        (
+            "@param {string} [a=<div>] b",
+            "a JSDoc parameter whose default reads otherwise as JSX",
+        ),
+        (
+            "@template [T] a",
+            "a bracketed JSDoc template parameter with no default",
+        ),
+        (
+            "@template [T=string a",
+            "a JSDoc template parameter whose `[` is not closed",
         ),
     ] {
         let text = format!("/** {comment} */\nexport const a = 1\n");

@@ -30,7 +30,9 @@ mod types;
 
 use scanner::{Kind, Scanner, State};
 
-pub(crate) use jsdoc_types::{JsDocType, TypeEvent, jsdoc_type, jsdoc_type_arguments};
+pub(crate) use jsdoc_types::{
+    JsDocType, TypeEvent, jsdoc_default, jsdoc_type, jsdoc_type_arguments, jsdoc_type_unbraced,
+};
 
 /// Why a file's waivers are not read as eess-ts reads them: a text nested deeper than this
 /// mirror of TypeScript's parser follows.
@@ -141,6 +143,10 @@ fn parse_literals(source: &str, jsx: bool) -> Result<Vec<(u32, u32)>, String> {
     }
     Ok(parser.spans)
 }
+
+/// `ParsingContext.JSDocComment`'s bit: a comment is a list any token goes on in
+/// (`isListElement`), so what is parsed in one passes over none.
+const JSDOC_COMMENT: u32 = 1 << 25;
 
 /// `ParsingContext`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -620,11 +626,7 @@ impl<'t> Parser<'t> {
             if !is_identifier {
                 self.error();
             }
-            self.token_node(if is_identifier {
-                "Identifier"
-            } else {
-                "PrivateIdentifier"
-            });
+            self.token_node("Identifier");
             self.next_token();
             return true;
         }
@@ -822,10 +824,11 @@ impl<'t> Parser<'t> {
 
     /// `isInSomeParsingContext`.
     fn in_some_parsing_context(&mut self) -> bool {
-        CONTEXTS.iter().any(|&kind| {
-            self.parsing_context & kind.bit() != 0
-                && (self.is_list_element(kind, true) || self.is_list_terminator(kind))
-        })
+        self.parsing_context & JSDOC_COMMENT != 0
+            || CONTEXTS.iter().any(|&kind| {
+                self.parsing_context & kind.bit() != 0
+                    && (self.is_list_element(kind, true) || self.is_list_terminator(kind))
+            })
     }
 
     /// `isListTerminator`.

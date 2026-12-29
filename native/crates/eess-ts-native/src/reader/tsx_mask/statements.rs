@@ -234,6 +234,7 @@ impl Parser<'_> {
 
     /// `parseBlock`.
     pub(super) fn parse_block(&mut self, ignore_missing_open_brace: bool) {
+        self.unread("a block");
         let open = self.parse_expected(OPEN_BRACE);
         if open || ignore_missing_open_brace {
             self.parse_list(Context::BlockStatements, Parser::parse_statement);
@@ -785,6 +786,7 @@ impl Parser<'_> {
         if !self.parse_optional(AT) {
             return false;
         }
+        self.unread("a decorator");
         self.with_context(DECORATOR_CONTEXT, true, |p| {
             if p.in_context(AWAIT_CONTEXT) && p.at(AWAIT) {
                 p.parse_identifier();
@@ -1084,6 +1086,8 @@ impl Parser<'_> {
                 true
             });
             self.parse_expected(CLOSE_BRACE);
+        } else {
+            self.node_list(self.mark(), self.scanner.full_start());
         }
         self.node("ImportAttributes", mark);
     }

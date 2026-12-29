@@ -1184,6 +1184,13 @@ impl<'t> Scanner<'t> {
         self.flags = 0;
     }
 
+    /// The token from `start` to `end`, which another scanner read, as the current one.
+    pub(super) fn stand_at(&mut self, token: Kind, start: usize, end: usize) {
+        self.reset(start);
+        self.pos = end;
+        self.token = token;
+    }
+
     /// `skipTrivia(text, at, false, stopAtComments)`: white space, line breaks and (unless
     /// `stop_at_comments`) comments.
     pub(super) fn skip_trivia(&self, mut at: usize, stop_at_comments: bool) -> usize {

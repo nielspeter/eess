@@ -2846,21 +2846,6 @@ impl<'s, 'c> Emitter<'s, 'c> {
                 self.import_type_parts(i);
                 self.close(end);
             }
-            // JSDoc's `?T`, `T?`, `!T`, `T!` and `?` inside a JSDoc type: their `?` or `!` a token.
-            TSType::JSDocNullableType(n) if self.in_jsdoc_type => {
-                self.open("JSDocNullableType", start);
-                self.ts_type(&n.type_annotation);
-                self.close(end);
-            }
-            TSType::JSDocNonNullableType(n) if self.in_jsdoc_type => {
-                self.open("JSDocNonNullableType", start);
-                self.ts_type(&n.type_annotation);
-                self.close(end);
-            }
-            TSType::JSDocUnknownType(_) if self.in_jsdoc_type => {
-                self.open("JSDocUnknownType", start);
-                self.close(end);
-            }
             _ => self.fail("a type kind this engine does not rebuild"),
         }
     }

@@ -26,8 +26,8 @@ mod module_kind;
 mod tsx_mask;
 pub(crate) use module_kind::is_external_module;
 pub(crate) use tsx_mask::{
-    JsDocType, OrdinaryToken, TypeEvent, jsdoc_type, jsdoc_type_arguments, ordinary_token,
-    reserved_word,
+    JsDocType, OrdinaryToken, TypeEvent, jsdoc_default, jsdoc_type, jsdoc_type_arguments,
+    jsdoc_type_unbraced, ordinary_token, reserved_word,
 };
 
 #[derive(Serialize, Clone)]

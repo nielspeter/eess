@@ -141,7 +141,7 @@ impl Parser<'_> {
 
     /// `parseJSDocTypeNameWithNamespace`: `Name`, or `NS.Inner.Name`, a namespace in a namespace.
     pub(super) fn name_with_namespace(&mut self) -> Parsed<Option<Node>> {
-        if self.tok != T::Ident {
+        if !matches!(self.tok, T::Ident | T::Private) {
             return Ok(None);
         }
         let name = (self.ts, self.pos);
@@ -251,7 +251,9 @@ impl Parser<'_> {
         self.next();
         let indent_text = self.skip_ws_or_asterisk();
         let kind = match (name, target) {
-            ("type", Target::Property) => return Ok(Some(Child::Type(self.braced_type(name)?))),
+            ("type", Target::Property) => {
+                return Ok(Some(Child::Type(self.type_with_or_without_braces(name)?)));
+            }
             ("template", _) => {
                 self.template_tag(start, margin, &indent_text)?;
                 return Ok(Some(Child::Template));

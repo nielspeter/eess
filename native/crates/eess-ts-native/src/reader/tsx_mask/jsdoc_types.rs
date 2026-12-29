@@ -4,7 +4,7 @@
 //! type TypeScript reads with an error is what its recovery makes of it: `{Mark~options}` is the type
 //! `Mark`, and the scanner stands at the `~`.
 use super::scanner::*;
-use super::{OrdinaryToken, Parser, UNFOLLOWED};
+use super::{JSDOC_COMMENT, OrdinaryToken, Parser, UNFOLLOWED};
 
 /// A step of a type's walk, in its order: a node opened at its first token, a token or a name read,
 /// a node closed. A list is a node of its own (`SyntaxList`); the tokens between nodes are not
@@ -44,6 +44,30 @@ pub(crate) fn jsdoc_type(text: &str, at: u32) -> Result<JsDocType, String> {
     read(text, at, |p| p.parse_jsdoc_type())
 }
 
+/// A type without its braces (`@type String`): its first token is the JSDoc scanner's, from `start`
+/// to `end` of `text`, and the ordinary scanner's follow it.
+pub(crate) fn jsdoc_type_unbraced(text: &str, start: u32, end: u32) -> Result<JsDocType, String> {
+    let (start, end) = (start as usize, end as usize);
+    let mut parser = Parser::new(text);
+    let token = jsdoc_token(text.get(start..end).unwrap_or_default());
+    parser.scanner.stand_at(token, start, end);
+    parser.token = token;
+    read_on(parser, |p| p.parse_jsdoc_type())
+}
+
+/// `scanJsDocToken`'s token of `text`: a name with its hyphens, or one character. What it has no
+/// token for (a quote, a digit) begins no type.
+fn jsdoc_token(text: &str) -> Kind {
+    let ordinary = Scanner::new(text).scan();
+    match text {
+        "" => EOF,
+        "*" | "@" | "[" | "]" | "(" | ")" | "<" | ">" | "=" | "," | "." | "}" => ordinary,
+        _ if !identifier_or_keyword(ordinary) || text.starts_with('#') => UNKNOWN,
+        _ if text.contains('-') => IDENTIFIER,
+        _ => ordinary,
+    }
+}
+
 /// `<T, U>` at `at` of `text` (`tryParseTypeArguments` of a class a JSDoc tag names).
 pub(crate) fn jsdoc_type_arguments(text: &str, at: u32) -> Result<JsDocType, String> {
     read(text, at, |p| {
@@ -53,15 +77,37 @@ pub(crate) fn jsdoc_type_arguments(text: &str, at: u32) -> Result<JsDocType, Str
     })
 }
 
+/// The default of a parameter's name, an expression (`[depth=1]`), at `at` of `text`: where it ends,
+/// with no nodes. What a `<` begins depends on the file's language, which is not known here.
+pub(crate) fn jsdoc_default(text: &str, at: u32) -> Result<JsDocType, String> {
+    let read = |jsx: bool| {
+        let mut parser = Parser::new(text);
+        parser.scanner.jsx = jsx;
+        parser.parsing_context = JSDOC_COMMENT;
+        parser.scanner.reset(at as usize);
+        parser.next_token();
+        parser.parse_expression();
+        stand(&parser, Vec::new())
+    };
+    let (jsx, plain) = (read(true)?, read(false)?);
+    if (jsx.end, jsx.next.start, jsx.next.end) != (plain.end, plain.next.start, plain.next.end) {
+        return Err("a JSDoc parameter whose default reads otherwise as JSX".to_string());
+    }
+    Ok(plain)
+}
+
 fn read(text: &str, at: u32, parse: fn(&mut Parser<'_>)) -> Result<JsDocType, String> {
     let mut parser = Parser::new(text);
-    parser.nodes = Some(Nodes::default());
     parser.scanner.reset(at as usize);
     parser.next_token();
+    read_on(parser, parse)
+}
+
+/// What `parse` reads from the token `parser` stands at.
+fn read_on(mut parser: Parser<'_>, parse: fn(&mut Parser<'_>)) -> Result<JsDocType, String> {
+    parser.nodes = Some(Nodes::default());
+    parser.parsing_context = JSDOC_COMMENT;
     parse(&mut parser);
-    if parser.too_deep {
-        return Err(UNFOLLOWED.to_string());
-    }
     let nodes = parser.nodes.take().unwrap_or_default();
     if parser.scanner.skipped_comment {
         return Err("a JSDoc type with a comment in it".to_string());
@@ -69,8 +115,16 @@ fn read(text: &str, at: u32, parse: fn(&mut Parser<'_>)) -> Result<JsDocType, St
     if let Some(what) = nodes.unread {
         return Err(format!("a JSDoc type with {what} in it"));
     }
+    stand(&parser, nodes.events)
+}
+
+/// Where `parser` stands, having written down `events`.
+fn stand(parser: &Parser<'_>, events: Vec<TypeEvent>) -> Result<JsDocType, String> {
+    if parser.too_deep {
+        return Err(UNFOLLOWED.to_string());
+    }
     Ok(JsDocType {
-        events: nodes.events,
+        events,
         end: offset(parser.scanner.full_start()),
         next: OrdinaryToken {
             start: offset(parser.scanner.start()),
@@ -211,11 +265,18 @@ impl Parser<'_> {
 
     /// `parseJSDocType`.
     pub(super) fn parse_jsdoc_type(&mut self) {
+        let mark = self.mark();
         if self.at(MODULE) {
-            self.unread("a module's name path");
+            self.parse_module_path();
+            // Its words are no children of it.
+            let end = offset(self.scanner.full_start());
+            if let Some(nodes) = &mut self.nodes {
+                let path = TypeEvent::Leaf("JSDocNamepathType", mark.start, end);
+                nodes.events.push(path);
+            }
+            return;
         }
         self.scanner.skip_asterisks += 1;
-        let mark = self.mark();
         let variadic = self.parse_optional(DOT_DOT_DOT);
         self.parse_type_or_type_predicate();
         self.scanner.skip_asterisks -= 1;
@@ -226,4 +287,39 @@ impl Parser<'_> {
             self.node("JSDocOptionalType", mark);
         }
     }
+
+    /// `module:name/path`: the word and all after it, up to a `}`, a `,`, a space or the end, read by
+    /// TypeScript's JSDoc scanner, for which a line break is no space.
+    fn parse_module_path(&mut self) {
+        self.next_token();
+        if matches!(self.token, CLOSE_BRACE | COMMA | EOF) {
+            return;
+        }
+        let text = self.scanner.text();
+        let next = |at: usize| text.get(at..).and_then(|rest| rest.chars().next());
+        let mut at = self.scanner.end();
+        while let Some(c) = next(at).filter(|c| !matches!(c, '}' | ',') && !jsdoc_space(*c)) {
+            at += c.len_utf8();
+        }
+        let mut end = at;
+        while let Some(c) = next(end).filter(|c| jsdoc_space(*c)) {
+            end += c.len_utf8();
+        }
+        let token = match next(at) {
+            None => EOF,
+            Some('}') => CLOSE_BRACE,
+            Some(',') => COMMA,
+            Some(_) => UNKNOWN,
+        };
+        if matches!(token, CLOSE_BRACE | COMMA) {
+            end = at + 1;
+        }
+        self.scanner.stand_at(token, at, end);
+        self.token = token;
+    }
+}
+
+/// White space the JSDoc scanner makes one token of: none of it a line break.
+fn jsdoc_space(c: char) -> bool {
+    white_space(c) && !line_break(c)
 }

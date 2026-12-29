@@ -659,16 +659,20 @@ impl Tree {
             let inside = |r: (u32, u32)| r.0 <= start && end <= r.1 && r.0 < r.1;
             if kind == "JSDoc" {
                 doc = (start, end);
-            } else if (kind == "JSDocTypeExpression" && e.typed.contains(&(start, end)))
-                || (kind == "ExpressionWithTypeArguments" && inside(doc))
-            {
+            } else if kind == "JSDocTypeExpression" && e.typed.contains(&(start, end)) {
                 // A nested `@param` literal is no type written in braces: its tags are JSDoc's.
-                // The class of an `@extends` or `@implements` tag is read by the type parser too.
                 type_expression = (start, end);
             } else if kind == "TypeParameter" && inside(doc) {
                 let default = e.typed.iter().find(|d| start <= d.0 && d.1 <= end);
                 type_expression = default.copied().unwrap_or(type_expression);
-            } else if matches!(kind, "ImportClause" | "ImportAttributes") && inside(doc) {
+            } else if inside(doc)
+                && matches!(
+                    kind,
+                    "ImportClause" | "ImportAttributes" | "ExpressionWithTypeArguments"
+                )
+            {
+                // The class of an `@extends` or `@implements` tag, and what an `@import` names, are
+                // read by TypeScript's own parser too.
                 let clause = e.typed.iter().find(|d| d.0 <= start && end <= d.1);
                 type_expression = clause.copied().unwrap_or((start, end));
             }
@@ -691,9 +695,9 @@ impl Tree {
                 // leading `*`, never before the `{`. A token stops after a `*` the walk gives as
                 // a token; a node starts before it (the `*` is its first child); an identifier
                 // right after such a `*` starts where it stands, and so does a name of the class.
-                let pos = if kind == "Identifier"
-                    && (e.doc_asterisk_ends_at(e.pos_before(start))
-                        || e.full_starts.contains(&(start, start)))
+                let pos = if (kind == "Identifier" && e.doc_asterisk_ends_at(e.pos_before(start)))
+                    || (matches!(kind, "Identifier" | "CloseBraceToken")
+                        && e.full_starts.contains(&(start, start)))
                 {
                     start
                 } else if is_token(kind) {
@@ -702,11 +706,22 @@ impl Tree {
                 } else {
                     e.pos_before_doc(start, &none).max(type_expression.0)
                 };
+                // JSDoc's own nodes skip no `*` of their line (`isJSDocNode`).
+                let start = if kind.starts_with("JSDoc") {
+                    e.skip_spaces(pos, end)
+                } else {
+                    start
+                };
                 (pos, start, end)
             } else if kind.starts_with("JSDoc") || (inside(doc) && !inside(type_expression)) {
                 // `getStart()` of a JSDoc node skips the spaces it starts with: all of them, where
                 // it is nothing else (the text between two links).
-                (start, e.skip_spaces(start, end), end)
+                let first = if kind == "TypeParameter" {
+                    e.skip_doc_trivia(start).min(end)
+                } else {
+                    e.skip_spaces(start, end)
+                };
+                (start, first, end)
             } else if matches!(kind, "SingleLineCommentTrivia" | "MultiLineCommentTrivia") {
                 let full = e
                     .full_starts
