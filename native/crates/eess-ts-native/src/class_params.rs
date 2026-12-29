@@ -31,7 +31,8 @@ pub struct ClassParam {
 /// The parameters of the class of `path` that ends at byte `end`, as ts-morph lists them.
 pub fn of_class(path: &str, source: &str, end: u32) -> Result<Vec<ClassParam>, String> {
     let allocator = oxc_allocator::Allocator::default();
-    let parsed = crate::reader::json::parse(&allocator, source, path);
+    let parsed = crate::reader::json::parse(&allocator, source, path)
+        .map_err(|gave_up| gave_up.of(path, source))?;
     let mut found = Found {
         source,
         end,

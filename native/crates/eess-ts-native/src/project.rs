@@ -20,6 +20,7 @@ mod type_directives;
 mod typescript_first;
 mod unread;
 pub use unread::SOURCE_FILE_NOT_READ;
+pub(crate) use unread::held_parsed;
 
 /// One module as read: its facts, its edges, the files it leads the compiler to, each with how,
 /// and why the project is refused, where something in it names a file this engine cannot follow
@@ -371,10 +372,13 @@ pub(crate) fn is_declaration_file(path: &str) -> bool {
 }
 
 /// Whether the file at `path`, whose text is `text`, is a module, as TypeScript reads it
-/// ([`reader::is_external_module`], finding 5790).
+/// ([`reader::is_external_module`], finding 5790); one the parser gives up on is one, as a file that
+/// cannot be read is ([`crate::disk::Door::is_module`]).
 pub fn is_module_text(path: &str, text: &str) -> bool {
     let allocator = oxc_allocator::Allocator::default();
-    let parsed = reader::json::parse(&allocator, text, path);
+    let Ok(parsed) = reader::json::parse(&allocator, text, path) else {
+        return true;
+    };
     reader::is_external_module(
         path,
         &parsed.program,
@@ -1203,6 +1207,7 @@ pub fn load_through(
     let (automatic, automatic_files) = automatic_of(primary, door)?;
     follows.extend(automatic_files.iter().cloned());
     let mut seen_frontier: HashSet<String> = HashSet::new();
+    let mut given_up = unread::GivenUp::new();
     let mut frontier: Vec<String> = Vec::new();
     for file in configs
         .iter()
@@ -1218,7 +1223,9 @@ pub fn load_through(
             read_module(path, matchers, &resolver, primary, verbatim_for(path), door)
         });
         let mut next: Vec<String> = Vec::new();
-        for (facts, edges, followed, refused) in unread::all_read(read, configs, door)? {
+        for (facts, edges, followed, refused) in
+            unread::all_read(read, configs, door, &mut given_up)?
+        {
             if let Some(why) = refused {
                 return Err(why);
             }
@@ -1245,6 +1252,7 @@ pub fn load_through(
         }
         frontier = next;
     }
+    unread::all_parsed(&given_up, configs)?;
     through_cache(
         configs,
         &automatic,
@@ -1354,7 +1362,7 @@ fn read_module(
     let source = door
         .source_text(Path::new(path))
         .map_err(|error| unread::Unread::new(path, error))?;
-    let mut facts = reader::read_held(path, source, matchers);
+    let mut facts = unread::parsed(reader::read_held(path, source, matchers))?;
     let texts = |path: &str| door.text(path);
     facts.edges.sort_by_key(|e| e.pos);
     let mut followed: Vec<(String, Follow)> = Vec::new();

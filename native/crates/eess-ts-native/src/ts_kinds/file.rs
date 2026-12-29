@@ -44,7 +44,8 @@ pub fn file_tree(path: &str, source: &str) -> Result<Tree, String> {
     let (parsed, text) = match &recovery {
         Some(r) => (&r.parsed, r.text),
         None => {
-            plain = crate::reader::json::parse(&allocator, source, path);
+            plain = crate::reader::json::parse(&allocator, source, path)
+                .map_err(|_| super::DOES_NOT_PARSE.to_string())?;
             (&plain, source)
         }
     };

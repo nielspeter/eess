@@ -160,6 +160,45 @@ fn own_remedy(message: &str) -> Option<(String, &str)> {
     Some((format!("{before}\n{after}").trim_end().to_string(), remedy))
 }
 
+/// The reason a rule is refused by where its project holds a file nobody could read, as a refusal names it.
+const SOURCE_FILE_NOT_READ: &str = " (source-file-not-read): ";
+
+/// Of the rules of a run refused because their project holds a file nobody could read, the first says which
+/// file, where and what to do, and each one after it names the first: with a rule for each of them, a run of
+/// fifty said fifty times what one mend clears (bug 1163). Each stays a finding of its own, so the counts are
+/// the rules'.
+pub fn said_once(found: &mut [(String, crate::cli::RuleFile)]) {
+    let mut said: Vec<(String, Option<String>, String)> = Vec::new();
+    let refused = found.iter_mut().filter_map(|(_, file)| match file {
+        crate::cli::RuleFile::Loaded(builders) => Some(builders),
+        crate::cli::RuleFile::Failed(_) => None,
+    });
+    for finding in refused.flatten().filter_map(|b| b.as_mut().err()).flatten() {
+        let Some((rule, why)) = finding.message.split_once(SOURCE_FILE_NOT_READ) else {
+            continue;
+        };
+        let Some((subject, _)) = rule.split_once(" could not be judged, ") else {
+            continue;
+        };
+        let first = said
+            .iter()
+            .find(|(reason, remedy, _)| reason == why && *remedy == finding.suggestion);
+        match first {
+            None => said.push((
+                why.to_string(),
+                finding.suggestion.clone(),
+                subject.to_string(),
+            )),
+            Some((_, _, first)) => {
+                finding.message = format!(
+                    "{subject} could not be judged either, so it enforced nothing in this run, for the reason said above of {first}."
+                );
+                finding.suggestion = Some(format!("do what is said above of {first}."));
+            }
+        }
+    }
+}
+
 /// `attributeToRuleFile(violations, file)`: a finding with no file of its own is given the rule
 /// file, at line 1.
 pub fn attribute_to_rule_file(violations: Vec<Violation>, file: &str) -> Vec<Violation> {

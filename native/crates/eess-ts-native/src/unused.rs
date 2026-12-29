@@ -740,8 +740,12 @@ fn member_names(facts: &Facts) -> HashSet<String> {
         }
     }
     let allocator = oxc_allocator::Allocator::default();
-    let parsed = crate::reader::json::parse(&allocator, &facts.source, &facts.file);
     let mut names = Names(HashSet::new());
+    // A file outside the project (one of it refused the project): a package's that cannot be read names
+    // nothing, as one that is not there (bug 0952).
+    let Ok(parsed) = crate::reader::json::parse(&allocator, &facts.source, &facts.file) else {
+        return names.0;
+    };
     names.visit_program(&parsed.program);
     names.0
 }

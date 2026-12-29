@@ -187,7 +187,8 @@ fn with_tree<T>(
     answer: impl FnOnce(&AstNodes) -> Result<T, String>,
 ) -> Result<T, String> {
     let allocator = Allocator::default();
-    let parsed = crate::reader::json::parse(&allocator, source, path);
+    let parsed = crate::reader::json::parse(&allocator, source, path)
+        .map_err(|gave_up| gave_up.of(path, source))?;
     let semantic = SemanticBuilder::new()
         .with_build_nodes(true)
         .build(&parsed.program)

@@ -1119,7 +1119,7 @@ pub fn search(
         jsx_texts: Vec::new(),
     };
     if matches!(matcher, Matcher::Expression(_) | Matcher::Comment(_)) {
-        let (parsed, tokens) = crate::reader::json::parse_with_tokens(&allocator, source, path);
+        let (parsed, tokens) = crate::reader::json::tokens_again(&allocator, source, path);
         pass.visit_program(&parsed.program);
         let mut tokens: Vec<(u32, u32)> = tokens.into_iter().filter(|(s, e)| e > s).collect();
         // `</` is one token to eess-ts.
@@ -1239,7 +1239,7 @@ pub fn search(
             }),
         };
     }
-    let parsed = crate::reader::json::parse(&allocator, source, path);
+    let parsed = crate::reader::json::parse_again(&allocator, source, path);
     pass.visit_program(&parsed.program);
     let mut hits = std::mem::take(&mut pass.hits);
     hits.sort_by_key(|h| (h.start, std::cmp::Reverse(h.end)));

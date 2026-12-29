@@ -79,7 +79,8 @@ fn run() -> Result<ExitCode, Fail> {
         // eess-ts-native spans <file>  ->  [[start, end, line, text]]: what `expression()` tests
         Some("spans") => {
             let file = operand(&args, "a file")?;
-            serde_json::to_writer(&mut out, &reader::spans(file)).context("stdout")?;
+            let spans = reader::spans(file)?;
+            serde_json::to_writer(&mut out, &spans).context("stdout")?;
         }
         // eess-ts-native body-kinds <file>  ->  [[start, end, kinds | null, reason | null]]: the
         // syntax kinds of every function body, as `smells.duplicateBodies` fingerprints them
