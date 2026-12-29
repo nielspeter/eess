@@ -29,5 +29,6 @@ selected fewer files than the folder holds.
 Where it is an import that was passed over, the finding names it with its file and line.
 
 A glob over a folder that is not there is left alone: "nothing imports `src/legacy/**`" still passes. Not covered
-yet: braces or a group around such names, `'src/app/{(staff),(admin)}/**'`. Write one glob for each folder, with the
-name escaped; see "A folder whose name holds glob characters" in `docs/core-concepts.md`.
+yet, so escape the name there yourself: braces or a group around such names (`'src/app/{(staff),(admin)}/**'`), a
+leading `./`, a name like `(.)[q]`, and one of several globs of `or(…)` or `inFolder(…)` beside a live one. See "A
+folder whose name holds glob characters" in `docs/core-concepts.md`.
