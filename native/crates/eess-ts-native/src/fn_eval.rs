@@ -4,7 +4,9 @@ use std::cell::Cell;
 
 use serde_json::Value;
 
-use crate::eval::{Context, PathGlob, args, code_lines_between, js_number, name, path_glob, steps};
+use crate::eval::{
+    Context, PathGlob, args, code_lines_between, folder_glob, js_number, name, path_glob, steps,
+};
 use crate::functions::{FnMatcher, FunctionFact, PropValue, Prune, STUB_SOURCE, TextPat};
 use crate::jsre::JsRegex;
 use crate::match_identity::NodeKind;
@@ -154,12 +156,12 @@ pub(crate) fn node_cond_of(step: &Value) -> Option<Result<NodeCond, String>> {
         return None;
     }
     let a = args(step);
-    let glob = || {
+    let glob = |read: fn(&str) -> Result<PathGlob, String>| {
         let glob = a
             .first()
             .and_then(Value::as_str)
             .ok_or_else(|| "a glob was expected".to_string())?;
-        Ok::<_, String>((path_glob(glob)?, glob.to_string()))
+        Ok::<_, String>((read(glob)?, glob.to_string()))
     };
     let cond = match name(step) {
         "notExist" => Ok(NodeCond::NotExist),
@@ -169,8 +171,10 @@ pub(crate) fn node_cond_of(step: &Value) -> Option<Result<NodeCond, String>> {
             .ok_or("a pattern was expected".to_string())
             .and_then(regex_of)
             .map(|(_, shown)| NodeCond::NameMatching(shown)),
-        "conditionResideInFile" => glob().map(|(g, shown)| NodeCond::InFile(g, shown)),
-        "conditionResideInFolder" => glob().map(|(g, shown)| NodeCond::InFolder(g, shown)),
+        "conditionResideInFile" => glob(path_glob).map(|(g, shown)| NodeCond::InFile(g, shown)),
+        "conditionResideInFolder" => {
+            glob(folder_glob).map(|(g, shown)| NodeCond::InFolder(g, shown))
+        }
         other => Err(format!("the structural condition `{other}` is not ported")),
     };
     Some(cond)
@@ -594,7 +598,7 @@ pub fn cond_of(step: &Value, registry: &mut Registry) -> Option<Result<FnCond, S
             .and_then(regex_of)
             .map(|(r, shown)| FnCond::NameMatching(r, shown)),
         "resideInFile" => glob().and_then(|g| Ok(FnCond::InFile(path_glob(&g)?, g))),
-        "resideInFolder" => glob().and_then(|g| Ok(FnCond::InFolder(path_glob(&g)?, g))),
+        "resideInFolder" => glob().and_then(|g| Ok(FnCond::InFolder(folder_glob(&g)?, g))),
         "contain" | "functionContain" => matcher(registry, 0).map(|(s, d)| FnCond::Contain(s, d)),
         "notContain" | "functionNotContain" => {
             matcher(registry, 0).map(|(s, d)| FnCond::NotContain(s, d))

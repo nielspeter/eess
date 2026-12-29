@@ -88,6 +88,9 @@ pub fn name_under<'p>(root: &str, path: &'p str) -> Option<&'p str> {
 /// (finding 6075: copied stock bugs are fixed in it).
 pub struct PathGlob {
     glob: crate::glob::Glob,
+    /// The glob without its closing `/**`, where it is asked of a folder and does not itself hold for
+    /// the folder that names ([`PathGlob::folder`]).
+    named: Option<crate::glob::Glob>,
     negated: bool,
     root: bool,
     repo: bool,
@@ -106,10 +109,34 @@ impl PathGlob {
             !crate::glob_syntax::is_anchored(positive) && !positive.starts_with("*/");
         Ok(PathGlob {
             glob: crate::glob::Glob::new(positive, false)?,
+            named: None,
             negated,
             root: !relative_segment && (project_relative || globstar_led),
             repo: !relative_segment && globstar_led,
         })
+    }
+    /// A glob asked of a folder, and not of a file's path: every one of the family is compiled here.
+    ///
+    /// `x/**` reads "everything under `x`", and a file directly in `x` lies in the folder `x`, so the
+    /// glob holds for that folder as well as for those below it. picomatch lets a closing `/**` name
+    /// the folder before it too, but not where that level ends in a star: `src/core/*/**` did not
+    /// hold for `src/core/http`, and left the files directly in each folder out of what a rule judged,
+    /// and of what an exclusion excluded (eess bug 1126, an intended difference from stock). It is
+    /// asked of the folder that the glob names without its closing `/**`, never of the file's own
+    /// path, which `src/core/!(text)/**` would take `src/core/root.ts` by.
+    pub fn folder(text: &str) -> Result<PathGlob, String> {
+        let mut glob = PathGlob::new(text)?;
+        let positive = crate::glob::negation(text).0;
+        if crate::glob::final_globstar_needs_separator(positive)
+            && let Some(named) = positive.strip_suffix("/**")
+        {
+            glob.named = Some(crate::glob::Glob::new(named, false)?);
+        }
+        Ok(glob)
+    }
+    /// Whether the glob, without its `!`, matches one name of a path.
+    fn is_match(&self, name: &str) -> bool {
+        self.glob.is_match(name) || self.named.as_ref().is_some_and(|glob| glob.is_match(name))
     }
     /// An import target's glob as written (`importTargetMatcher`: `dot: true`, eess bug 0349).
     pub fn import(text: &str) -> Result<PathGlob, String> {
@@ -129,19 +156,19 @@ impl PathGlob {
         resolved: Option<(&str, Option<&str>, Option<&str>)>,
         specifier: Option<&str>,
     ) -> Option<TargetName> {
-        let named = |name: &str| !name.is_empty() && self.glob.is_match(name);
+        let named = |name: &str| !name.is_empty() && self.is_match(name);
         let hit = match resolved {
             None => specifier.is_some_and(named).then_some(TargetName::Primary),
             Some((absolute, from_root, from_repo)) => {
                 let holds = ((!self.inside(from_root, from_repo) || self.reads_absolute())
-                    && self.glob.is_match(absolute))
+                    && self.is_match(absolute))
                     || from_root.is_some_and(named)
                     || (self.repo && from_repo.is_some_and(named))
                     || self.own_hit(absolute, from_root)
                     || self.own_hit(absolute, from_repo);
                 // Named as stock names it (its first candidate the glob matches) wherever the
                 // target holds; the resolved file where only a name stock lacks holds.
-                if holds && self.glob.is_match(absolute) {
+                if holds && self.is_match(absolute) {
                     Some(TargetName::Primary)
                 } else if specifier.is_some_and(named) {
                     Some(TargetName::Specifier)
@@ -213,9 +240,8 @@ impl PathGlob {
         root: bool,
         repo: bool,
     ) -> bool {
-        let named = |name: &str| !name.is_empty() && self.glob.is_match(name);
-        ((!self.inside(from_root, from_repo) || self.reads_absolute())
-            && self.glob.is_match(absolute))
+        let named = |name: &str| !name.is_empty() && self.is_match(name);
+        ((!self.inside(from_root, from_repo) || self.reads_absolute()) && self.is_match(absolute))
             || (root && from_root.is_some_and(named))
             || (repo && from_repo.is_some_and(named))
             || self.own_hit(absolute, from_root)
@@ -236,16 +262,59 @@ impl PathGlob {
         };
         let folder = head.strip_suffix('/').unwrap_or(head);
         let start = folder.rfind('/').map_or(0, |at| at + 1);
-        start < folder.len()
-            && absolute
-                .get(start..)
-                .is_some_and(|own| self.glob.is_match(own))
+        start < folder.len() && absolute.get(start..).is_some_and(|own| self.is_match(own))
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::PathGlob;
+
+    /// eess bug 1126: asked of a folder, a glob that closes in `/**` holds for the folder it names
+    /// before that, whatever the level ends in, and its negation for no more than the rest.
+    #[test]
+    fn a_folder_glob_holds_for_the_folder_it_names() {
+        let holds = |glob: &str, folder: &str| {
+            let read = |glob: PathGlob| glob.holds(&format!("/w/p/{folder}"), Some(folder), None);
+            let asked_of = |glob: &str| {
+                let (folder, file) = (PathGlob::folder(glob), PathGlob::new(glob));
+                (read(folder.unwrap()), read(file.unwrap()))
+            };
+            let (as_folder, as_file) = asked_of(glob);
+            assert_ne!(
+                asked_of(&format!("!{glob}")).0,
+                as_folder,
+                "!{glob} {folder}"
+            );
+            (as_folder, as_file)
+        };
+        // Held anew: the level before `/**` ends in a star.
+        for (glob, folder) in [
+            ("src/core/*/**", "src/core/http"),
+            ("src/core/h*/**", "src/core/http"),
+            ("src/*/*/**", "src/core/http"),
+            ("**/h*/**", "src/core/http"),
+        ] {
+            assert_eq!(holds(glob, folder), (true, false), "{glob} {folder}");
+        }
+        // Held as before, and not held as before: below the folder, above it, one of another name,
+        // one that opens with a dot, and a glob with no closing `/**`.
+        for (glob, folder, held) in [
+            ("src/core/*/**", "src/core/http/generated", true),
+            ("src/core/http/**", "src/core/http", true),
+            // By the root folder's own name, `p/src`.
+            ("**/*/**", "src", true),
+            ("src/core/*", "src/core/http", true),
+            ("src/core/*/**", "src/core", false),
+            ("src/core/h*/**", "src/core/db", false),
+            ("src/core/*/**", "src/core/.cache", false),
+            ("src/core/!(text)/**", "src/core", false),
+            ("src/core/*", "src/core/http/generated", false),
+            ("src/core/\\*/**", "src/core/http", false),
+        ] {
+            assert_eq!(holds(glob, folder), (held, held), "{glob} {folder}");
+        }
+    }
 
     /// The same project at a plain path and under a dot folder: `!**/deep/**` leaves `deep` out
     /// at both, where stock, negating each name alone, kept it under the dot folder (finding 6138).
