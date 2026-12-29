@@ -44,6 +44,10 @@ here hold such an error (`export = function f(): T;`), published by their packag
 oxc's parser hands back a program with nothing in it for a file it gives up on, and says so in a flag, `fatal_error`. The readers of a file took the program and not the flag, so each fact of the file was
 empty, and nothing carried that nobody had read it.
 
+It had been met once and filed as a limit: the known differences of the recorded cases held one of a file with a syntax error whose expressions "are not found" (finding 5140,
+`native/conformance/cases/ts-identity/`). They hold it no more: it is a decided answer under this record, the refusal. And one of eess-ts's own tests
+(`packages/ts/tests/helpers/comment-matcher-reports-every-hit.test.ts`) was green by it: what it left of a file did not parse, so no rule found anything in it. It leaves code now, and asks that a rule finds some.
+
 ## Fix
 
 **The project is refused**, as [bug 0910](./0910-a-source-file-eess-ts-cannot-read-is-passed-over-in-silence.md) decided for a file that cannot be opened, for the same reason in its words: read as a file with no code, every rule passed over it. The refusal names each
@@ -64,7 +68,7 @@ there is nothing to judge, and the file is named instead.
 ## Verification
 
 - [x] Red test written first, through the public door: `packages/ts/tests/a-file-no-one-could-parse-refuses-its-project.test.ts`: eight kinds of broken file by `modules()` and `functions()`, twelve at once, the way out as the refusal says it, a file an import brings back, a stylesheet, and a ts-morph project the caller made; red on the engine before.
-- [x] The fifteen files of the table: found or refused, none in silence.
+- [x] The fifteen files of the table: 13 refused by their line, 2 found. The 27,505 installed files as one project's own: refused by 8 of them, and TypeScript's parser finds an error in each of the 8.
 - [x] `--watch` over a file half written and whole again, `--changed`, and `baseline`, run by hand.
 
 Deferred: none

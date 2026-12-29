@@ -86,7 +86,7 @@ fn read_whole(parsed: ParserReturn) -> Read<ParserReturn> {
     let stopped = parsed
         .diagnostics
         .iter()
-        .map(|d| (d.labels.first().map_or(0, |label| label.offset()), d))
+        .map(|d| (d.labels.first().map_or(0, oxc_span::LabeledSpan::offset), d))
         .max_by_key(|(at, _)| *at);
     Err(GaveUp {
         said: stopped.map_or_else(String::new, |(_, d)| d.message.to_string()),

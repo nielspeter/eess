@@ -1206,18 +1206,9 @@ pub fn load_through(
 
     let (automatic, automatic_files) = automatic_of(primary, door)?;
     follows.extend(automatic_files.iter().cloned());
-    let mut seen_frontier: HashSet<String> = HashSet::new();
     let mut given_up = unread::GivenUp::new();
-    let mut frontier: Vec<String> = Vec::new();
-    for file in configs
-        .iter()
-        .flat_map(|c| &c.files)
-        .chain(&automatic_files)
-    {
-        if seen_frontier.insert(file.clone()) {
-            frontier.push(file.clone());
-        }
-    }
+    let mut frontier = first_read(configs, &automatic_files);
+    let mut seen_frontier: HashSet<String> = frontier.iter().cloned().collect();
     while !frontier.is_empty() {
         let read: Vec<Result<ReadModule, unread::Unread>> = crate::pool::map(&frontier, |path| {
             read_module(path, matchers, &resolver, primary, verbatim_for(path), door)
@@ -1296,6 +1287,14 @@ pub fn load_through(
         content: String::new(),
         text_keys: Vec::new(),
     })
+}
+
+/// The files the reading of a project starts from, each once: those its tsconfigs take in, then those of its
+/// type packages.
+fn first_read(configs: &[Config], automatic_files: &[String]) -> Vec<String> {
+    let mut seen: HashSet<&String> = HashSet::new();
+    let files = configs.iter().flat_map(|c| &c.files).chain(automatic_files);
+    files.filter(|file| seen.insert(file)).cloned().collect()
 }
 
 /// The type packages the program reads after the root files (automatic type directives, which

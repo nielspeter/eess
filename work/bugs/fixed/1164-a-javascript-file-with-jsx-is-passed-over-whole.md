@@ -46,6 +46,8 @@ It was known in three places and mended in each alone: a JSON file (finding 5755
 - **Types**: a JavaScript file the parser still gives up on is read with types too. Second and not first, because `f<A>(b)` is a call with types and two comparisons without, which is how TypeScript reads it in JavaScript. A file that needs types and holds such a call is given up on.
 - **The flag**: `reader::json::parse` answers a program or why the parser gave up, so no reader can take the one for the other. `oxc_parser::Parser` is a type clippy refuses everywhere else in the crate; four uses say why they may. What a project's file is given up on means is [bug 1163](./1163-a-file-with-a-syntax-error-is-passed-over-whole-and-nothing-says-so.md).
 
+A function of one's own was refused by name at such a file (`the file does not parse`), and is handed it now as ts-morph would hand it. A type of Flow's own (`?string`) still refuses there, by its name: the view does not rebuild it.
+
 `jsxElements()` holds the elements of `.jsx` and `.tsx` files alone, as its page says and 0.16.0 did.
 
 **Of the 70 forms of JavaScript**, each after a call a rule forbids: 58 are judged, the call found. 12 refuse the project by name, none is silent. Eight of them TypeScript's parser refuses as well: `<T>(b) => b` and `<T>b`, five of

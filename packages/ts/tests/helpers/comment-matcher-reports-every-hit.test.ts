@@ -83,15 +83,24 @@ describe('the comment matcher reports every hit, once, at the right line (bug 00
     // directive at line N" removes it, re-runs, and must not find a new one
     // that was there all along. This is the assertion that catches an
     // under-report without knowing what the right count is.
+    // A comment that ends on a later line goes with its line, for what is left
+    // of one is no code: read as an empty file, it cleared every rule, and this
+    // test with them (bug 1163).
     const kill = new Set(linesOf())
+    let within = false
     const remaining = fs
       .readFileSync(directivesPath, 'utf8')
       .split('\n')
-      .filter((_, i) => !kill.has(i + 1))
+      .filter((text, i) => {
+        const goes = within || kill.has(i + 1)
+        within = goes && !text.includes('*/') && (within || text.includes('/*'))
+        return !goes
+      })
       .join('\n')
     const scratch = new Project({ useInMemoryFileSystem: true })
     const cleaned = scratch.createSourceFile('/after-remedy.ts', remaining)
     expect(moduleNotContain(comment('@ts-ignore')).evaluate([cleaned], ctx)).toEqual([])
+    expect(moduleNotContain(expression('inner')).evaluate([cleaned], ctx)).not.toEqual([])
   })
 
   it('names the COMMENT line, exactly, not the line of the node it leads', () => {
