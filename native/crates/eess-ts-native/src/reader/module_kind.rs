@@ -48,6 +48,34 @@ pub(super) fn indicates_module(statement: &Statement) -> bool {
     }
 }
 
+/// Whether a declaration file exports each declaration at its top as if `export` stood before it (bug
+/// 1165), as TypeScript's binder has it (`setExportContextFlag`): the file is a module, and has no
+/// `export { … }`, no `export * from`, no `export =` and no `export default` of an expression. An
+/// `import x = N.y` is an alias, which only its own `export` exports.
+pub(crate) fn exports_what_it_declares(declaration_file: bool, program: &Program) -> bool {
+    declaration_file
+        && program.body.iter().any(indicates_module)
+        && !program.body.iter().any(says_what_is_exported)
+}
+
+/// An export declaration or an export assignment, as the binder tells them
+/// (`hasExportDeclarations`): not a declaration with `export` or `export default` before it.
+fn says_what_is_exported(statement: &Statement) -> bool {
+    match statement {
+        Statement::ExportNamedDeclaration(_)
+        | Statement::ExportFromDeclaration(_)
+        | Statement::ExportAllDeclaration(_)
+        | Statement::TSExportAssignment(_) => true,
+        Statement::ExportDefaultDeclaration(export) => !matches!(
+            export.declaration,
+            ExportDefaultDeclarationKind::FunctionDeclaration(_)
+                | ExportDefaultDeclarationKind::ClassDeclaration(_)
+                | ExportDefaultDeclarationKind::TSInterfaceDeclaration(_)
+        ),
+        _ => false,
+    }
+}
+
 /// Whether a JavaScript file has a CommonJS form (the binder's `setCommonJsModuleIndicator`).
 struct CommonJs(bool);
 
@@ -177,6 +205,51 @@ mod tests {
             ("a.js", "this.x = 1\n"),
         ] {
             assert!(!module(path, text), "{path}: {text}");
+        }
+    }
+
+    /// Bug 1165: the forms asked of TypeScript's checker (`getExportsOfModule`), each beside a
+    /// declaration without `export`.
+    #[test]
+    fn a_declaration_file_exports_what_it_declares_unless_it_says_what() {
+        let exports = |declaration_file: bool, text: &str| {
+            let allocator = oxc_allocator::Allocator::default();
+            let text = format!("{text}\ndeclare function g(): void\n");
+            let kind = oxc_span::SourceType::d_ts();
+            let parsed = oxc_parser::Parser::new(&allocator, &text, kind).parse();
+            exports_what_it_declares(declaration_file, &parsed.program)
+        };
+        for text in [
+            "export declare const z: 1",
+            "import { x } from './b.js'",
+            "import type { x } from './b.js'",
+            "import './b.js'",
+            "import b = require('./b.js')",
+            "export import q = N.x",
+            "export default function f(): void",
+            "export default class {}",
+            "export default interface I {}",
+            "export as namespace Lib\nexport declare const z: 1",
+        ] {
+            assert!(exports(true, text), "{text}");
+            assert!(!exports(false, text), "{text}");
+        }
+        for text in [
+            "",
+            "import q = N.x",
+            "export as namespace Lib",
+            "declare module 'x' { export const z: 1 }",
+            "export {}",
+            "export { g }",
+            "export { x } from './b.js'",
+            "export type { x } from './b.js'",
+            "export * from './b.js'",
+            "export * as ns from './b.js'",
+            "export = g",
+            "export default g",
+            "export declare const z: 1\nexport {}",
+        ] {
+            assert!(!exports(true, text), "{text}");
         }
     }
 }

@@ -1159,6 +1159,7 @@ struct Collector<'s> {
     line_starts: &'s [u32],
     facts: RestFacts,
     jsx: bool,
+    declaration_file: bool,
     depth: u32,
 }
 
@@ -1297,11 +1298,15 @@ impl<'a> Visit<'a> for Collector<'_> {
             u32::try_from(crate::eval::queries::first_token(self.source)).unwrap_or(u32::MAX)
         });
         self.facts.start_line = self.line(first);
+        let bare = crate::reader::exports_what_it_declares(self.declaration_file, it);
         for statement in &it.body {
             self.top(statement);
             match statement {
-                Statement::TSInterfaceDeclaration(i) => self.interface(i, i.span, false),
-                Statement::TSTypeAliasDeclaration(a) => self.alias(a, a.span, false),
+                Statement::TSInterfaceDeclaration(i) => self.interface(i, i.span, bare),
+                Statement::TSTypeAliasDeclaration(a) => self.alias(a, a.span, bare),
+                Statement::ClassDeclaration(class) if bare => {
+                    self.facts.exported_starts.push(class.span.start);
+                }
                 Statement::ExportDeclaration(export) => match &export.declaration {
                     Declaration::TSInterfaceDeclaration(i) => self.interface(i, export.span, true),
                     Declaration::TSTypeAliasDeclaration(a) => self.alias(a, export.span, true),
@@ -1399,6 +1404,7 @@ pub fn collect(program: &Program, source: &str, line_starts: &[u32], path: &str)
         line_starts,
         facts: RestFacts::default(),
         jsx: path.ends_with(".tsx") || path.ends_with(".jsx"),
+        declaration_file: crate::project::is_declaration_file(path),
         depth: 0,
     };
     collector.visit_program(program);

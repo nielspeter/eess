@@ -47,6 +47,11 @@ fn by_extension(path: &str) -> Option<SourceType> {
     SourceType::from_path(name.to_ascii_lowercase()).ok()
 }
 
+/// Whether TypeScript reads the file at `path` as TypeScript or JavaScript, by its extension.
+pub fn is_code(path: &str) -> bool {
+    !is_json(path) && by_extension(path).is_some()
+}
+
 /// Whether the file at `path`, which an import led to, is code or JSON: a stylesheet (`./a.css?raw`) is no
 /// source of the project, whatever the parser makes of it. One with no extension is: no import leads to
 /// it, so it was named.

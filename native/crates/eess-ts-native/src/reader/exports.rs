@@ -59,6 +59,8 @@ struct ExportCollector<'s> {
     javascript: bool,
     /// Names bound to a `require()` by an assignment, not a declaration (finding 5857).
     assigned_requires: Vec<u32>,
+    /// Whether a declaration at the file's top is exported with no `export` before it (bug 1165).
+    exports_what_it_declares: bool,
 }
 
 /// The module a binding's annotation says it is: `typeof import('s')` or a local alias of it, or
@@ -88,6 +90,48 @@ impl ExportCollector<'_> {
             declaration: true,
             written_mode: None,
         });
+    }
+    /// A declaration the file exports as its own, whose statement starts at `start`.
+    fn declaration(&mut self, declaration: &Declaration, start: u32) {
+        let start = match declaration {
+            Declaration::ClassDeclaration(c) => c
+                .decorators
+                .iter()
+                .map(|d| d.span.start)
+                .min()
+                .map_or(start, |d| d.min(start)),
+            _ => start,
+        };
+        self.statement = self.line(start);
+        match declaration {
+            Declaration::VariableDeclaration(v) => {
+                for declarator in &v.declarations {
+                    // A variable is anchored at its own declarator.
+                    self.statement = self.line(declarator.span.start);
+                    self.pattern(&declarator.id);
+                }
+            }
+            Declaration::FunctionDeclaration(f) => {
+                if let Some(id) = &f.id {
+                    self.local(id);
+                    if let Some(export) = self.exports.pop() {
+                        self.exports.insert(self.hoisted, export);
+                        self.hoisted += 1;
+                    }
+                }
+            }
+            Declaration::ClassDeclaration(c) => {
+                if let Some(id) = &c.id {
+                    self.local(id);
+                }
+            }
+            Declaration::TSTypeAliasDeclaration(t) => self.local(&t.id),
+            Declaration::TSInterfaceDeclaration(t) => self.local(&t.id),
+            Declaration::TSEnumDeclaration(t) => self.local(&t.id),
+            Declaration::TSNamespaceDeclaration(t) => self.local(&t.id),
+            Declaration::TSImportEqualsDeclaration(t) => self.local(&t.id),
+            _ => {}
+        }
     }
     fn pattern(&mut self, pattern: &BindingPattern) {
         match pattern {
@@ -397,47 +441,19 @@ fn literal_key(member: &ComputedMemberExpression) -> Option<String> {
 }
 
 impl<'a> Visit<'a> for ExportCollector<'_> {
+    fn visit_statement(&mut self, it: &Statement<'a>) {
+        if self.depth == 0
+            && self.exports_what_it_declares
+            && let Some(declaration) = it.as_declaration()
+            && !matches!(declaration, Declaration::TSImportEqualsDeclaration(_))
+        {
+            self.declaration(declaration, oxc_span::GetSpan::span(it).start);
+        }
+        walk::walk_statement(self, it);
+    }
     fn visit_export_declaration(&mut self, it: &ExportDeclaration<'a>) {
         if self.depth == 0 {
-            let start = match &it.declaration {
-                Declaration::ClassDeclaration(c) => c
-                    .decorators
-                    .iter()
-                    .map(|d| d.span.start)
-                    .min()
-                    .map_or(it.span.start, |d| d.min(it.span.start)),
-                _ => it.span.start,
-            };
-            self.statement = self.line(start);
-            match &it.declaration {
-                Declaration::VariableDeclaration(v) => {
-                    for declarator in &v.declarations {
-                        // A variable is anchored at its own declarator.
-                        self.statement = self.line(declarator.span.start);
-                        self.pattern(&declarator.id);
-                    }
-                }
-                Declaration::FunctionDeclaration(f) => {
-                    if let Some(id) = &f.id {
-                        self.local(id);
-                        if let Some(export) = self.exports.pop() {
-                            self.exports.insert(self.hoisted, export);
-                            self.hoisted += 1;
-                        }
-                    }
-                }
-                Declaration::ClassDeclaration(c) => {
-                    if let Some(id) = &c.id {
-                        self.local(id);
-                    }
-                }
-                Declaration::TSTypeAliasDeclaration(t) => self.local(&t.id),
-                Declaration::TSInterfaceDeclaration(t) => self.local(&t.id),
-                Declaration::TSEnumDeclaration(t) => self.local(&t.id),
-                Declaration::TSNamespaceDeclaration(t) => self.local(&t.id),
-                Declaration::TSImportEqualsDeclaration(t) => self.local(&t.id),
-                _ => {}
-            }
+            self.declaration(&it.declaration, it.span.start);
         }
         walk::walk_export_declaration(self, it);
     }
@@ -942,6 +958,11 @@ impl<'a> Visit<'a> for ExportCollector<'_> {
     fn visit_ts_namespace_declaration(&mut self, it: &TSNamespaceDeclaration<'a>) {
         self.depth += 1;
         walk::walk_ts_namespace_declaration(self, it);
+        self.depth -= 1;
+    }
+    fn visit_ts_global_declaration(&mut self, it: &TSGlobalDeclaration<'a>) {
+        self.depth += 1;
+        walk::walk_ts_global_declaration(self, it);
         self.depth -= 1;
     }
 }
@@ -1712,6 +1733,10 @@ pub(super) fn module_tables(
         entity_aliases: Vec::new(),
         destructured: Vec::new(),
         assigned_requires: Vec::new(),
+        exports_what_it_declares: super::exports_what_it_declares(
+            crate::project::is_declaration_file(&facts.file),
+            program,
+        ),
     };
     // A top-level alias of a module is known before the bindings that name it, wherever it is.
     for statement in &program.body {

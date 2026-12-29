@@ -149,7 +149,9 @@ npx @nielspeter/eess-ts check arch.rules.ts --watch
 - Debounces rapid saves (250ms window)
 - Clears screen between runs, preserving scrollback
 - Only triggers on changes of TypeScript and JavaScript files (`.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`)
-- Queues re-runs if a change arrives during an active check
+- Queues a re-run if a change arrives during a check, the first one included
+- Runs without end where a rule file, or a tool it starts, writes a watched file on every run: each run
+  is then the next one's change. Write the file only when its text differs, or outside `watchDirs`
 - Ends at once, exit 1, where no native library loads, printing the refusal as `check` does: no edit
   brings the library. A rule the engine refuses is reported in the run, and the watch goes on
 

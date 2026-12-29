@@ -1,5 +1,73 @@
 # @nielspeter/eess-binding
 
+## 1.4.0
+
+### Minor Changes
+
+- 4a0f468: **Findings about what a file exports can go quiet** (bug 1165), in declaration files and in a `declare global`. In a `.d.ts` file with an `import` or an `export`, TypeScript exports every declaration at the top, with the word `export` or without it. eess-ts took those without it for not exported:
+
+  ```ts
+  export function f(): number
+  declare function g(): void // exported too
+  ```
+
+  A finding of `areNotExported()` or `beExported()` on such a declaration goes, and so does one that says that a class does not extend a base it takes from such a file by `import * as`.
+
+  What stands in a `declare global { … }` is no export of its file, in a `.ts` file as in a `.d.ts`. `noUnusedExports()`, `haveMaxExports()` and `exportSymbolNamed()` took an `export interface Window` in one for such, and do no longer.
+
+  **A check that was green can turn red**, for the same declarations:
+  - Rules with `areExported()` or `exportSymbolNamed()` select them now.
+  - `noUnusedExports()` reports those that no other file uses, so also a type that only its own file reads, as an `interface Options` for the function below it. An `export {}` in the declaration file says that only what has the word is exported, and that finding goes.
+  - `haveMaxExports()` counts them, also in an ordinary `.ts` file with an `export * from` such a file.
+  - `that().extend('Base')` and `implement()` select a class they passed over, whose base comes from such a file by `import * as`, or under another name through a barrel.
+  - A rule with `areNotExported()` whose every subject was such a declaration has nothing left to judge, and says so ("examined 0 subjects").
+
+  Who is affected: a project with declaration files of its own among its source files (`.d.ts`, `.d.mts` or `.d.cts`), or with an `export` in a `declare global`. A file with an `export { … }`, an `export * from`, an `export =` or an `export default` of a name exports what it says, as before. In eess-ts since 1.0.0; the engine does this, so an eess-ts of version 1 that you do not update has it too, once its kernel is this one.
+
+- 5cf0a98: **A finding you had can go quiet: a waiver written in the braces of JSX is read now.** `{/* eess-exclude <rule-id>: <why> */}` is the one comment JSX has between two tags. eess read `//` alone, so such a waiver waived nothing, and nothing said so. It now waives the line after its braces close, in a `.tsx` file and in every JavaScript file.
+
+  **To find yours:** `git grep -nE '/\* *eess-exclude'` lists those written on one line. Each names a rule by its id, and what it excuses is listed in the run, under "suppressed by inline … eess-exclude comments". One with no reason fails its rule, as a `//` waiver does.
+
+  **And a run can turn red that was wrongly green.** Two waived regions of one rule in one file could be read as one, and a violation between them, which nobody had waived, was not said. It happened where a mark of a region was hidden: below a `//` comment that holds `/*`, as a glob does (`// as src/*.ts does`), with a block comment further down; or behind a JSX tag on its line (`</i> // eess-exclude-end`). A mark in either place is read now, so that violation is said. One inside a template's `${ … }` is still hidden (bug 1176): write it above the template. A waiver of one line hidden so did nothing, and does its work now.
+  - A region goes from `{/* eess-exclude-start <rule-id>: <why> */}` to `{/* eess-exclude-end */}`, and the reason may run over several lines.
+  - What eess says of such a waiver is written in braces too. `// eess-exclude …` between two tags is text on your page, not a comment.
+  - Any other `/* … */` is still no waiver: before an attribute, or in plain code, write `//`.
+  - The pages on waivers showed one above a method, which has not covered a finding inside it since 1.0. They show it above the line at fault.
+
+- 16c7cea: **A finding you had can go quiet, with an eess-ts up to 1.2.0 on this engine.** The `*` at the start of a line inside a name of an `@import` in a comment is a comment there, `MultiLineCommentTrivia`, where it was an `AsteriskToken`. That concerns a function of your own that walks a comment's tokens, and no other rule. One that looks for the `AsteriskToken` finds it there no more. One that reports that comment is refused by name (`operation-not-read`), so its rule turns red. From the next eess-ts on it is an `AsteriskToken` again, and is found and reported as one: upgrade eess-ts if you have such a function.
+
+  **eess-ts 1.0.0 to 1.1.0 read `*` as a name on the engine that came with kernel 1.1.1** (bug 1170). You have that pair if you installed or updated another eess package, or have no lockfile: every eess-ts of version 1 takes the newest kernel of version 1, and the kernel brings its engine.
+
+  Who is affected: a project with an eess-ts before 1.2.0, a rule with a function of your own that reads the names of an `@import` in a comment, and such an `@import` written over several lines:
+
+  ```js
+  /**
+   * @import {
+   *   Allowed,
+   *   Forbidden
+   * } from './types.js'
+   */
+  ```
+
+  `getName()` of each of the two answered `*`, so a rule that looks for `Forbidden` found nothing and passed. It answers the name again, and **a check that was green can turn red**.
+
+  Two answers stay wrong there, both about an `@import` in a comment and both right in eess-ts 1.2.0 and later: `isTypeOnly()` of its import clause answers false, and a name written as a string (`{ 'a b' as x }`) comes with its quotes. Upgrade eess-ts if a rule of yours reads one of them.
+
+- 6fae4ab: **A stylesheet, a text or an image imported with a query is judged no longer** (bug 1168). `import css from './a.css?raw'`, as Vite has it, made `a.css` a source file of the project, so a rule over `modules()` named it, or searched it for calls. `import './a.css'` never did. An import with a query (`?raw`, `?url`, `?worker`), or with a `#`, now leads where the same import leads without it: `./a.css?raw` to no file, `./w?worker` to `w.ts`, as before. An accepted finding on such a file can leave your baseline.
+
+  `onlyImportFrom('./w?worker')` allows that import now, where it reported it: the import is known by its text too.
+
+  **A check that was green can turn red**, in three places:
+  - **`notImportFrom('./w?worker')` finds the import.** From 1.0.0 to 1.2.0 a relative import with a `?` or a `#` in it was known by its file's path alone. It is found by both now, by `notImportFrom('**/w.ts')` as before. The same for the other rules on what a module imports.
+  - **Under `moduleResolution` `node16`, `nodenext` and `classic`, a file that is only imported with a query is judged.** `await import('./w.js?v=1')`, by which Node loads a module afresh, led to no file, so `w.ts` was passed over unless `files`, `include` or another import held it, and a rule on the path did not find the import.
+  - **A rule on types is refused where the project has such a file.** TypeScript follows no import with a query, so its program does not hold `w.ts`, and `haveReturnTypeMatching()` over it ends in "the file is not in the program". Under `bundler` and `node10` it was so already; under the three above it is new, where the rule judged the other files and said nothing of `w.ts`. Name the file in the `files` or `include` of your tsconfig. The refusal says so now.
+
+  **A known limit.** A mark in what a name leads to, and not in the import, leads to no file any more, as in TypeScript: `"imports": { "#w": "./src/w.ts?x" }` in `package.json`, or a target in `paths` such as `./src/w?worker` under `node10`. Write the target without the mark.
+
+  The engine does this, so an eess-ts of version 1 that you do not update has it too, once its kernel is this one.
+
+  eess-ts 0.16.0 followed no import with a query. A layer that may not import `./db/w` may not import `./db/w?worker`, so this one does.
+
 ## 1.3.0
 
 ### Minor Changes

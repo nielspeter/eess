@@ -781,9 +781,721 @@
     }
    }
   },
+  "corpus-32ca29dc48e1": {
+   "record": "bug 1174",
+   "cause": "intended (bug 1174): a directive that ends its line behind a JSX tag is read, line 11 behind `</>`; stock 8595143 took the slash of the tag for the start of a regular expression, which hid the comment. Every line stock read is read",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/c19825.tsx",
+       "line": 1,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c19825.tsx",
+       "line": 2,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c19825.tsx",
+       "line": 4,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c19825.tsx",
+       "line": 5,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c19825.tsx",
+       "line": 6,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c19825.tsx",
+       "line": 8,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c19825.tsx",
+       "line": 9,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c19825.tsx",
+       "line": 11,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c19825.tsx",
+       "line": 12,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c19825.tsx",
+       "line": 13,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c19825.tsx",
+       "line": 14,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c19825.tsx",
+       "line": 15,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c19825.tsx",
+       "line": 16,
+       "reason": "r",
+       "ruleId": "p/a"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "corpus-6c7f94eee612": {
+   "record": "bug 1174",
+   "cause": "intended (bug 1174): a directive that ends its line behind a JSX tag is read, lines 10, 68 and 89 behind `</h1>`; stock 8595143 took the slash of the tag for the start of a regular expression, which hid the comment. Every line stock read is read",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 1,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 2,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 3,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 4,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 5,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 6,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 7,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 8,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 9,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 10,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 11,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 12,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 13,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 14,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 15,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 16,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 17,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 18,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 19,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 20,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 21,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 22,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 23,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 24,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 25,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 26,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 27,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 28,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 29,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 30,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 31,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 32,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 33,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 34,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 35,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 36,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 37,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 38,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 39,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 40,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 41,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 42,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 43,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 44,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 45,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 46,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 47,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 48,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 49,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 50,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 51,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 52,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 53,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 54,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 55,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 56,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 57,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 58,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 59,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 60,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 61,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 62,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 63,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 64,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 65,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 66,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 67,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 68,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 69,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 70,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 71,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 72,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 73,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 74,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 75,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 76,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 77,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 78,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 79,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 80,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 81,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 82,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 83,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 84,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 85,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 86,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 87,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 88,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 89,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 90,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 91,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 92,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 93,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 94,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 95,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 96,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 97,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 98,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 99,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 100,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 101,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c15725.tsx",
+       "line": 102,
+       "reason": "r",
+       "ruleId": "p/a"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
   "corpus-ad5a491b912d": {
    "record": "finding 6096",
-   "cause": "intended (finding 6096, eess bug 0668, finding 0002): a `.ts` file's literals are masked from TypeScript's parse of it as TypeScript, where stock 8595143 parses it as TSX; in this mutated file (written/jsx-forms) the two parses read different spans as literals, so a directive stock masked is read or one it read is masked; the native answer is stock's with its mask parsing the file as its own kind",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): a `.ts` file's literals are masked from TypeScript's parse of it as TypeScript, where stock 8595143 parses it as TSX; in this mutated file (written/jsx-forms) the two parses read different spans as literals, so a directive stock masked is read or one it read is masked; the native answer is stock's with its mask parsing the file as its own kind; and the directive behind the tag on line 3 is read (bug 1174)",
    "answer": {
     "value": {
      "exclusions": [
@@ -796,6 +1508,12 @@
       {
        "file": "/probe/jsx-forms.ts",
        "line": 2,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/jsx-forms.ts",
+       "line": 3,
        "reason": "r",
        "ruleId": "p/a"
       },

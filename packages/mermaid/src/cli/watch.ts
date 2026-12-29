@@ -12,6 +12,8 @@ export interface WatchOptions {
   watchDirs: string[]
   watchFiles: string[]
   onChangeDetected: () => Promise<void>
+  /** Make the first run too, with the watchers set before it (bug 1177). */
+  runFirst?: boolean
   debounceMs?: number
 }
 
