@@ -4,9 +4,11 @@
   over-claims and contradicts [ADR-016](./016-a-bounded-instrument-limits-knowledge-never-the-verdict.md) and the kernel's position logic ([spike 0386](../work/spikes/0386-strings-that-name-code.md), Review). It
   is rewritten after the maintainer decides how exclusions should work. Nothing below binds.
 - **Narrowed (2026-12-28, and 2026-12-29):** the stale half of rule 1 is decided by [ADR-028](./028-a-waiver-comment-that-waives-nothing-is-a-finding.md), Proposed, for an
-  `eess-exclude` comment that waives nothing and for an exclusion that matches none of its rule's findings: that each is an
-  error is the owner's decision, and the clauses are the coordinator's under the owner's delegation, which the owner may
-  overrule. What is left here is rule 1's universal pattern, and rules 2 to 4.
+  `eess-exclude` comment that waives nothing and for an exclusion that matches none of its rule's findings. That such a comment
+  is an error is the owner's decision. That such an exclusion is one is how the coordinator took the owner's answer when asked
+  of both, "why dont we just fix it?" (that ADR's Status has the question). The clauses are the coordinator's under the owner's
+  delegation, and the owner, who has not read them, may overrule each. What is left here is rule 1's universal pattern, and
+  rules 2 to 4.
 - **Context:** [spike 0386](../work/spikes/0386-strings-that-name-code.md),
   [spike 0385](../work/spikes/0385-what-makes-an-exclusion-switch-a-rule-off.md),
   [bug 0233](../work/bugs/fixed/0233-an-exclusion-that-suppresses-every-violation-is-silent.md),

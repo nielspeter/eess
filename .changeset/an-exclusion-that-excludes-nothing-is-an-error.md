@@ -20,6 +20,8 @@
   - _two rules share one id and are checked apart_ (two `.check()` calls, one rule in a loop over packages, one rule file of two under a command, and in Python each rule of `rules_test()`): check them together, or give each an id of its own. Wherever eess sees both, an entry that one of them uses is in use for the other: `eess-ts check`, `eess check`, their `baseline`, `check --fix`, `checkAll()`, `collectViolations()`, a preset;
   - _one rule runs over several projects, or under two Python versions,_ and only some have the finding: declare the entry, with the reason: `silent('worker.ts', 'only the api workspace has a worker')`.
 
+**What the upgrade does not find:** an entry left over that already excuses a violation. It matches something, so it is in use, and the run stays green as before. Nothing lists what `.excluding()` took, so read your lists once: an entry whose reason nobody knows may be one.
+
 Nothing else removes the error: not `.warn()`, not another exclusion, not a waiver comment, not a baseline, not a diff-aware run. `eess-ts baseline` and `eess baseline` list each such entry with what to do. A rule that could not judge says nothing of its list: mend that first.
 
 **`silent(pattern, reason)`.** The reason is required. `silent('x')` no longer type-checks; where it still runs, it declares nothing, and the entry is judged like any other. In Python a call without the reason is a `TypeError`. Add the reason to each `silent()` you have. An entry in `silent()` that matches nothing in any of your projects is told to nobody, so read those when you read the list.
@@ -28,5 +30,5 @@ Beside it:
 
 - An entry that matches a finding another entry of the list takes first is in use. It was called unused.
 - An exclusion of a finding that nothing may suppress is no longer called stale.
-- eess-md reads `silent()`, which it refused.
+- eess-md reads `silent()`, which it refused. On Node, `silent` is now exported by each package whose rules take `.excluding()`; `@nielspeter/eess-md`, `@nielspeter/eess-gherkin` and the entries of `@nielspeter/eess-crossvalidate` that export `correspondence` did not.
 - `.expectAllExcluded()` is as it was. With this, a rule that declares it and passes has an exact list: every finding is excused, and every entry excuses one.

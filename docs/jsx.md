@@ -247,8 +247,6 @@ jsxElements(p)
 
 When the last `<input>` is gone, the run fails for `'<input>'`, which excludes nothing any more: take it out, and the rule holds the ground you won.
 
-eess-ts warns when exclusions become stale (the violation was fixed but the exclusion remains).
-
 ## Known Limitations
 
 - **Spread attributes are opaque** — `{...props}` cannot be analyzed statically
