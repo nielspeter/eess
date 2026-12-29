@@ -137,9 +137,9 @@ project's own folder where nothing installs it), those pytest puts there (its `p
 file and `conftest.py` that a bare `pytest` would collect, read from `testpaths` and the rest of pytest's configuration
 as pytest reads it), and those you name: where the program runs with another folder on its path, as a script does with
 its own, `project(".", script_dirs=["deploy"])`. `eess check` names the first of them under its summary, each with why
-it is one, and counts the rest. A folder you did not expect may be among them, and nothing in a rule file takes one away:
+it is one, and counts the rest. A folder you did not expect may be among them:
 [Which folders an import is looked up in](https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in)
-says what does, and when that is wrong.
+says what makes it none, and when that is wrong.
 
 `project(".", ignore=["app/generated/**"])` leaves files out, and then no rule sees them.
 
@@ -304,8 +304,9 @@ A rule can pass because the code is right, or because the rule saw little of it.
   project's source, more than 100000 entries, not counted)";
 - the environment the rules were judged in, and which of the modules the files import it does not hold. An import of a package
   that is not installed cannot always be judged, so run the rules where all of them are;
-- the folders the project's own modules are imported from, its roots, each with why it is one: a folder you did not
-  name may be among them, by how the project is installed or by what a bare `pytest` would collect;
+- the folders the project's own modules are imported from, its roots: the first of them each with why it is one, the
+  rest counted. A folder you did not name may be among them, by how the project is installed or by what a bare `pytest`
+  would collect;
 - the rule that looked at least, with how much it looked at. It is said on every run and is no warning: a rule about one
   module looks at 1 of the files read, and that is right. Read it against what the rule's globs should match: nothing, or
   fewer files than that, is a filter that is too narrow;

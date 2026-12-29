@@ -165,18 +165,24 @@ Architecture Violation [1 of 1]
 
 A bare `pytest` would collect `jobs/load_test.py`, and to import it puts `jobs` first on the path, where `catalog` is the script. The finding names the two roots and why each is one. Its `Fix:` is what is right however your code is run, a name of its own for one of the two modules, and it names this page for the rest.
 
-A folder can also be made no root, where it became one; no option of a rule file does it. The finding does not say how, for whether it is right depends on how your code is run, which eess-py does not know. Done where it is wrong, a test no longer runs, or a rule judges another import than the one Python makes, and passes:
+A folder can also be made no root, where it became one. The finding does not say how, for whether it is right depends on how your code is run, which eess-py does not know. Done where it is wrong, a test no longer runs, or a rule judges another import than the one Python makes, and passes.
 
-| The folder is a root because                                          | What undoes it                                                                                               | When that is wrong                                                                                                                                                          |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| pytest collects a test file or a `conftest.py` in it                  | Name the folders of your tests in pytest's `testpaths`, or give the file a name that pytest does not collect | It is a test, or holds what tests need: pytest no longer reads it. Or it is run as a script and imports a module beside it: Python still looks in the script's folder first |
-| pytest's `pythonpath` names it                                        | Take it out of `pythonpath`                                                                                  | A test imports from it. Or it is a hidden folder with no `__init__.py`, which is read only because it is named: no rule judges its files any more                           |
-| `script_dirs` names it                                                | Take it out of `script_dirs`                                                                                 | A script is run from it and imports a module beside it. Or it is such a hidden folder                                                                                       |
-| installing the project puts it there, or nothing installs the project | Nothing: it is how the project is laid out                                                                   |                                                                                                                                                                             |
+**It is wrong, whichever row below you follow, where:**
+
+- any file of the folder is run as a script and imports a module beside it, not only the file the finding names: Python looks in the script's own folder first, root or not, and the rules would then judge another module than the one it loads;
+- the folder is hidden, or inside a hidden one, and holds no `__init__.py`: it is read only because it is a root, and no rule judges its files any more. The run lists it as left out;
+- a test needs it: pytest no longer reads the test, or the test no longer finds what it imports.
+
+| The folder is a root because                                          | What undoes it                                                                                               |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| pytest collects a test file or a `conftest.py` in it                  | Name the folders of your tests in pytest's `testpaths`, or give the file a name that pytest does not collect |
+| pytest's `pythonpath` names it                                        | Take it out of `pythonpath`                                                                                  |
+| `script_dirs` in the rule file names it                               | Take it out of `script_dirs`                                                                                 |
+| installing the project puts it there, or nothing installs the project | Nothing: it is how the project is laid out                                                                   |
 
 A folder that is a root for two reasons is one until both are undone. A `conftest.py` over a folder in `testpaths` is loaded all the same, so its folder stays a root.
 
-Here `jobs/load_test.py` is no test and imports nothing, so to name the tests' folder is right:
+Here `jobs/load_test.py` is no test, and nothing in `jobs` imports a module beside it, so to name the tests' folder is right:
 
 ```toml
 # pyproject.toml

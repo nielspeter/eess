@@ -1374,7 +1374,7 @@ ROWS = [
     ("rests: a part of a module that is no package said to be missing", RESTS, 'Some(Found::File { package: false, .. }) => not_known = true,', 'Some(Found::File { package: false, .. }) => {}'),
     ("rests: what the project's own package lacks said to be missing", RESTS, '                    Some(found) if is_ours(&found, modules) => apart = Apart::Own,\n', ''),
     ("rests: what a file of the project bears said to be missing", RESTS, '        Held::No(Apart::No) if is_own() => Held::No(Apart::Own),\n', ''),
-    # A run says its roots, each with why it is one, and the page that says what undoes one; an import that turns on two of them names them and says to undo none (bugs 1080, 1081 and 1127).
+    # A run says its roots, each with why it is one; an import that turns on two of them names them and the page that says what undoes one, and says to undo none (bugs 1080, 1081 and 1127).
     ("roots said: a run does not say its roots", JUDGE, '            .chain([rests::roots(project, &roots)])\n', '            .chain([rests::roots(project, &roots)].into_iter().take(0))\n'),
     ("roots said: why a folder is a root is not said", RESTS, '        format!("`{shown}` ({})", in_short(&root.reason))\n', '        format!("`{shown}` ({})", "a root")\n'),
     ("roots said: a note says each reason whole", RESTS, '        format!("`{shown}` ({})", in_short(&root.reason))\n', '        format!("`{shown}` ({})", root.reason)\n'),
