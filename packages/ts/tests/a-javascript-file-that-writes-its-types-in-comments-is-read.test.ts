@@ -36,6 +36,8 @@ const FORMS: Record<string, string> = {
   'any type in a union and a list': '/** @param {string|*} a @param {*[]} b */',
   "JSDoc's function type in a union":
     '/** @param {Shape | function(string, number=): Shape} make */',
+  "JSDoc's function type of functions":
+    '/** @param {function(function(Shape), (string|number)): Shape} make */',
   'the name path of an inner type': '/** @param {Mark~options} [options] what to mark */',
   'a parameter with no name': '/** @param {Shape} */',
   'a @typedef in a namespace': "/** @typedef {import('./types.js').Shape} Types.Shape */",

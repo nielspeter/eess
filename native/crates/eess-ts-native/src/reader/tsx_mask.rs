@@ -32,6 +32,7 @@ use scanner::{Kind, Scanner, State};
 
 pub(crate) use jsdoc_types::{
     JsDocType, TypeEvent, jsdoc_default, jsdoc_type, jsdoc_type_arguments, jsdoc_type_unbraced,
+    modifier,
 };
 
 /// Why a file's waivers are not read as eess-ts reads them: a text nested deeper than this
@@ -168,6 +169,7 @@ enum Context {
     JsxChildren = 14,
     ArrayLiteralMembers = 15,
     Parameters = 16,
+    JsDocParameters = 17,
     TypeParameters = 19,
     TypeArguments = 20,
     TupleElementTypes = 21,
@@ -176,7 +178,7 @@ enum Context {
     ImportAttributes = 24,
 }
 
-const CONTEXTS: [Context; 23] = [
+const CONTEXTS: [Context; 24] = [
     Context::SourceElements,
     Context::BlockStatements,
     Context::SwitchClauses,
@@ -194,6 +196,7 @@ const CONTEXTS: [Context; 23] = [
     Context::JsxChildren,
     Context::ArrayLiteralMembers,
     Context::Parameters,
+    Context::JsDocParameters,
     Context::TypeParameters,
     Context::TypeArguments,
     Context::TupleElementTypes,
@@ -861,7 +864,9 @@ impl<'t> Parser<'t> {
             Context::ArrayLiteralMembers
             | Context::TupleElementTypes
             | Context::ArrayBindingElements => token == CLOSE_BRACKET,
-            Context::Parameters => matches!(token, CLOSE_PAREN | CLOSE_BRACKET),
+            Context::Parameters | Context::JsDocParameters => {
+                matches!(token, CLOSE_PAREN | CLOSE_BRACKET)
+            }
             Context::TypeArguments => token != COMMA,
             Context::HeritageClauses => matches!(token, OPEN_BRACE | CLOSE_BRACE),
             Context::JsxAttributes => matches!(token, GREATER_THAN | SLASH),
@@ -907,7 +912,8 @@ impl<'t> Parser<'t> {
             Context::ArrayLiteralMembers | Context::ArgumentExpressions => {
                 token == DOT_DOT_DOT || self.is_start_of_expression()
             }
-            Context::Parameters => self.is_start_of_parameter(),
+            Context::Parameters => self.is_start_of_parameter(false),
+            Context::JsDocParameters => self.is_start_of_parameter(true),
             Context::TypeArguments | Context::TupleElementTypes => {
                 token == COMMA || self.is_start_of_type(false)
             }

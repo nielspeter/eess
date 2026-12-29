@@ -104,7 +104,8 @@ struct Counts {
 /// comments and of accessors that were refused or placed otherwise (bug 1134), and the tags a
 /// JavaScript file writes its types in (bug 1140), the comment before a directive (bug 1150),
 /// a line comment that ends in a space (bug 1151), the comment before a parenthesis (bug 1152), and
-/// which nodes have a comment at all (bug 1153).
+/// which nodes have a comment at all (bug 1153); and comments made from JSDoc's grammar, every tag with
+/// every kind of type (`replay/ts-comment-grammar.mjs`, 900 by seed 1, those that are judged).
 fn cases_paths() -> Vec<PathBuf> {
     let cases = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/cases/ts-view");
     match std::env::var_os("EESS_VIEW_CASES") {
@@ -118,6 +119,7 @@ fn cases_paths() -> Vec<PathBuf> {
             cases.join("line-comments.json"),
             cases.join("parenthesis-comments.json"),
             cases.join("comments-before-nodes.json"),
+            cases.join("made-comments.json"),
         ],
     }
 }

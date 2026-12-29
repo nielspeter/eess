@@ -10,11 +10,13 @@
 // (each node's kind, positions, parents, role and text), or the reason it is refused.
 //
 //   node ts-comments.mjs collect <comments.json> <folder>...
+//   node ts-comments.mjs make <comments.json> [<count> [<seed>]]
 //   node ts-comments.mjs ask <engine> <comments.json> <answers.json>
 //   node ts-comments.mjs moved <comments.json> <before.json> <after.json> [<folder>]
 //   node ts-comments.mjs judged <comments.json> <answers.json> <folder>
 //
-// `ask`: `<engine>` is a built library (`eess-binding.<platform>.node`, another branch's for the answers
+// `make`: comments made from JSDoc's grammar (`ts-comment-grammar.mjs`), 20,000 by seed 1 unless told
+// otherwise: what nobody has written yet, or not here. `ask`: `<engine>` is a built library (`eess-binding.<platform>.node`, another branch's for the answers
 // before), or this tree's `view_dump` (`cargo build -p eess-ts-native --example view_dump`). `moved`: how
 // many comments went from judged to refused, from refused to judged, or are judged otherwise, each refused
 // one named; the others are written to `<folder>`, a file for each. `judged` writes every comment an engine
@@ -31,6 +33,7 @@ import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { scratch } from '../eess-root.mjs'
+import { made } from './ts-comment-grammar.mjs'
 
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
 const fileOf = (comment, name = 'f') => `${comment}\nexport function ${name}(label: string): string { return label }\n`
@@ -129,10 +132,15 @@ function judged(input, answersFile, folder) {
   console.log(`ts-comments: ${kept.length} judged comments in ${folder}`)
 }
 
+function make(out, count = '20000', seed = '1') {
+  writeFileSync(out, JSON.stringify(made(Number(count), Number(seed))))
+  console.log(`ts-comments: ${count} comments made by seed ${seed}`)
+}
+
 const [how, ...args] = process.argv.slice(2)
-const run = { collect: args.length >= 2 && collect, ask: args.length === 3 && ask, moved: args.length >= 3 && moved, judged: args.length === 3 && judged }[how]
+const run = { collect: args.length >= 2 && collect, make: args.length >= 1 && make, ask: args.length === 3 && ask, moved: args.length >= 3 && moved, judged: args.length === 3 && judged }[how]
 if (!run) {
-  console.error('usage: ts-comments.mjs collect <comments.json> <folder>... | ask <engine> <comments.json> <answers.json> | moved <comments.json> <before.json> <after.json> [<folder>] | judged <comments.json> <answers.json> <folder>')
+  console.error('usage: ts-comments.mjs collect <comments.json> <folder>... | make <comments.json> [<count> [<seed>]] | ask <engine> <comments.json> <answers.json> | moved <comments.json> <before.json> <after.json> [<folder>] | judged <comments.json> <answers.json> <folder>')
   process.exit(2)
 }
 await run(...args)

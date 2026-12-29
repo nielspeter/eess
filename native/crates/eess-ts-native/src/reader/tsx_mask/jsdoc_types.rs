@@ -55,6 +55,11 @@ pub(crate) fn jsdoc_type_unbraced(text: &str, start: u32, end: u32) -> Result<Js
     read_on(parser, Parser::parse_jsdoc_type)
 }
 
+/// Whether `word` is one a declaration can have before its name (`isModifierKind`).
+pub(crate) fn modifier(word: &str) -> bool {
+    super::modifier_kind(jsdoc_token(word))
+}
+
 /// `scanJsDocToken`'s token of `text`: a name with its hyphens, or one character. What it has no
 /// token for (a quote, a digit) begins no type.
 fn jsdoc_token(text: &str) -> Kind {
@@ -68,9 +73,15 @@ fn jsdoc_token(text: &str) -> Kind {
     }
 }
 
-/// `<T, U>` at `at` of `text` (`tryParseTypeArguments` of a class a JSDoc tag names).
+/// `<T, U>` at `at` of `text` (`tryParseTypeArguments` of a class a JSDoc tag names). Its `<` is the
+/// JSDoc scanner's, one character whatever follows (`Foo<<T>(a: T) => B>`).
 pub(crate) fn jsdoc_type_arguments(text: &str, at: u32) -> Result<JsDocType, String> {
-    read(text, at, |p| {
+    let mut parser = Parser::new(text);
+    parser
+        .scanner
+        .stand_at(LESS_THAN, at as usize, at as usize + 1);
+    parser.token = LESS_THAN;
+    read_on(parser, |p| {
         p.scanner.skip_asterisks += 1;
         p.try_parse_type_arguments();
         p.scanner.skip_asterisks -= 1;

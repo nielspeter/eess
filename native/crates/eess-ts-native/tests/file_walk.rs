@@ -173,6 +173,10 @@ fn a_jsdoc_tag_this_engine_does_not_read_is_declined_by_name() {
             "a JSDoc parameter whose default reads otherwise as JSX",
         ),
         (
+            "@template {A} static B a",
+            "a JSDoc template parameter with a modifier inside a body",
+        ),
+        (
             "@template [T] a",
             "a bracketed JSDoc template parameter with no default",
         ),

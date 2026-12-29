@@ -423,7 +423,7 @@ impl Parser<'_> {
         let mark = self.mark();
         if self.try_parse_bool(|p| p.next_token() == OPEN_PAREN) {
             self.parse_expected(OPEN_PAREN);
-            self.parse_delimited_list(Context::Parameters, |p| {
+            self.parse_delimited_list(Context::JsDocParameters, |p| {
                 let parameter = p.mark();
                 if p.at(THIS) || p.at(NEW) {
                     p.parse_identifier_name();
@@ -921,12 +921,12 @@ impl Parser<'_> {
     }
 
     /// `isStartOfParameter(false)`.
-    pub(super) fn is_start_of_parameter(&mut self) -> bool {
+    pub(super) fn is_start_of_parameter(&mut self, jsdoc: bool) -> bool {
         self.at(DOT_DOT_DOT)
             || self.is_binding_identifier_or_pattern()
             || super::modifier_kind(self.token)
             || self.at(AT)
-            || self.is_start_of_type(true)
+            || self.is_start_of_type(!jsdoc)
     }
 
     /// `isStartOfType`.
@@ -977,7 +977,9 @@ impl Parser<'_> {
                 !in_start_of_parameter
                     && self.look_ahead(|p| {
                         p.next_token();
-                        p.at(CLOSE_PAREN) || p.is_start_of_parameter() || p.is_start_of_type(false)
+                        p.at(CLOSE_PAREN)
+                            || p.is_start_of_parameter(false)
+                            || p.is_start_of_type(false)
                     })
             }
             _ => self.is_identifier(),

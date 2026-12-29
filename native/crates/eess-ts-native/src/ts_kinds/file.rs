@@ -646,7 +646,18 @@ impl Tree {
             .filter(|i| i.0 == "AsteriskToken")
             .map(|i| i.1)
             .collect();
+        // Where one is a type of its own (`*`, any type), which no node after it holds; and where a
+        // module's path ends, whose last line break is its own and nothing's trivia.
+        let ends_of = |kind: &str| -> std::collections::HashSet<u32> {
+            items.iter().filter(|i| i.0 == kind).map(|i| i.2).collect()
+        };
+        let (any_types, paths) = (ends_of("JSDocAllType"), ends_of("JSDocNamepathType"));
         let none = |_: u32| false;
+        // Whether a line's `*` was passed over before the token at `start` (`hasPrecedingJSDocLeadingAsterisks`).
+        let skips_asterisk = |start: u32| {
+            let at = e.pos_before(start);
+            e.doc_asterisk_ends_at(at) && !any_types.contains(&at)
+        };
         for (kind, start, end) in items {
             let pos_before = |at: u32| {
                 let pos = e.pos_before(at);
@@ -680,10 +691,13 @@ impl Tree {
             let (pos, start, end) = if kind == "SourceFile" {
                 (0, e.skip_trivia(0).min(end), end)
             } else if typed && kind == "SyntaxList" {
-                // A list in a JSDoc type holds its elements only: a line's leading `*` around
-                // them is trivia, or a token of the node around the list.
-                let pos = e.pos_before_doc(start, &none).max(type_expression.0);
-                let end = e.pos_before_doc(end, &none).max(pos);
+                // A list in a JSDoc type starts with the trivia of its first token, a line's leading
+                // `*` in it, and ends where the parser read that it does.
+                let pos = if paths.contains(&start) {
+                    start
+                } else {
+                    e.pos_before_doc(start, &none).max(type_expression.0)
+                };
                 let first = if pos == end {
                     pos
                 } else {
@@ -695,31 +709,36 @@ impl Tree {
                 // leading `*`, never before the `{`. A token stops after a `*` the walk gives as
                 // a token; a node starts before it (the `*` is its first child); an identifier
                 // right after such a `*` starts where it stands, and so does a name of the class.
-                let pos = if (kind == "Identifier" && e.doc_asterisk_ends_at(e.pos_before(start)))
-                    || (matches!(kind, "Identifier" | "CloseBraceToken")
-                        && e.full_starts.contains(&(start, start)))
+                let pos = if (kind == "Identifier"
+                    && (skips_asterisk(start) || e.full_starts.contains(&(start, start))))
+                    || paths.contains(&start)
                 {
                     start
                 } else if is_token(kind) {
                     e.pos_before_doc(start, &|at| asterisks.contains(&at))
                         .max(type_expression.0)
                 } else {
-                    e.pos_before_doc(start, &none).max(type_expression.0)
+                    e.pos_before_doc(start, &|at| any_types.contains(&(at + 1)))
+                        .max(type_expression.0)
                 };
-                // JSDoc's own nodes skip no `*` of their line (`isJSDocNode`).
+                // `getStart()` passes over one `*` a line starts with, whatever its first child is,
+                // but for JSDoc's own nodes (`isJSDocNode`); a node of no width starts where it is.
                 let start = if kind.starts_with("JSDoc") {
                     e.skip_spaces(pos, end)
-                } else {
+                } else if is_token(kind) || kind == "Identifier" || start == end {
                     start
+                } else {
+                    e.skip_doc_trivia(pos).min(end)
                 };
                 (pos, start, end)
             } else if kind.starts_with("JSDoc") || (inside(doc) && !inside(type_expression)) {
                 // `getStart()` of a JSDoc node skips the spaces it starts with: all of them, where
                 // it is nothing else (the text between two links).
+                // A comment's text can end before it starts, where its tag's first tag stands.
                 let first = if kind == "TypeParameter" {
                     e.skip_doc_trivia(start).min(end)
                 } else {
-                    e.skip_spaces(start, end)
+                    e.skip_spaces(start, if end < start { u32::MAX } else { end })
                 };
                 (start, first, end)
             } else if matches!(kind, "SingleLineCommentTrivia" | "MultiLineCommentTrivia") {

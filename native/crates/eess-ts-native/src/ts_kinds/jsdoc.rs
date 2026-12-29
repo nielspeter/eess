@@ -11,7 +11,7 @@
 use super::{Emitter, Frame};
 use crate::reader::{
     JsDocType, OrdinaryToken, TypeEvent, jsdoc_default, jsdoc_type, jsdoc_type_arguments,
-    jsdoc_type_unbraced, ordinary_token, reserved_word,
+    jsdoc_type_unbraced, modifier, ordinary_token, reserved_word,
 };
 
 mod import_tag;
@@ -968,7 +968,7 @@ impl<'s> Parser<'s> {
             }
             return Ok(None);
         }
-        if matches!(self.text(), "const" | "in" | "out") {
+        if modifier(self.text()) {
             return Err("a JSDoc template parameter with a modifier inside a body".to_string());
         }
         let name = (self.ts, self.pos);
@@ -1030,14 +1030,12 @@ impl<'s> Parser<'s> {
         if braced {
             self.next_ordinary()?;
         }
-        let full = self.full;
-        let mut start = self.ts;
+        let (full, start) = (self.full, self.ts);
         let mut names = vec![(self.ts, self.pos)];
         if matches!(self.tok, T::Ident | T::Private) {
             self.next();
         } else {
             names = vec![self.missing_name()];
-            start = self.full;
         }
         while self.text() == "." {
             names.push(self.jsdoc_name_after_dot()?);
@@ -1053,7 +1051,8 @@ impl<'s> Parser<'s> {
                 self.next_ordinary()?;
             }
         }
-        Ok(Node::Heritage((full, start), end, names, args))
+        // One of no width starts where it is.
+        Ok(Node::Heritage((full, start.min(end)), end, names, args))
     }
 
     /// `parseTrailingTagComments` where the scanner is.
@@ -1385,13 +1384,7 @@ impl Emitter<'_, '_> {
         for event in events {
             match *event {
                 TypeEvent::Open(kind, start) => self.open(kind, start),
-                TypeEvent::Leaf(kind, start, end) => {
-                    self.leaf(kind, start, end);
-                    if kind == "JSDocNamepathType" {
-                        // A line break is the path's own, and no trivia of the token after it.
-                        self.full_starts.push((end, end));
-                    }
-                }
+                TypeEvent::Leaf(kind, start, end) => self.leaf(kind, start, end),
                 TypeEvent::Close(end) => self.close(end),
             }
         }
