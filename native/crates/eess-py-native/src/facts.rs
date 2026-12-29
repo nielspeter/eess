@@ -27,6 +27,8 @@ use ruff_source_file::LineIndex;
 use ruff_text_size::{Ranged, TextRange, TextSize};
 use serde::Serialize;
 
+use crate::arguments::ArgumentAt;
+
 /// `import a.b as c`, or `from .x import y as z`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -170,6 +172,9 @@ pub struct Call {
     /// Whether it is a decorator that is a name alone (`@lru_cache`), at that name: Python calls it with what it decorates.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub decorator: bool,
+    /// What it is given, by where that is written ([`Call::arguments`], [`Facts::recorded`]): none for a decorator that is a name alone.
+    #[serde(skip)]
+    pub given: Box<[ArgumentAt]>,
     #[serde(flatten)]
     pub resolved: Resolution,
 }
@@ -1294,6 +1299,7 @@ impl<'a> Visitor<'a> for Collector<'_> {
                 as_import: by_name(call, &["name", "globals", "locals", "fromlist", "level"]),
                 as_import_module: by_name(call, &["name", "package"]),
                 decorator: false,
+                given: crate::arguments::of(call),
                 resolved,
             };
             self.facts.calls.push(call);
@@ -1368,6 +1374,7 @@ impl Collector<'_> {
             as_import: None,
             as_import_module: None,
             decorator: true,
+            given: Box::default(),
             resolved,
         };
         self.facts.calls.push(call);

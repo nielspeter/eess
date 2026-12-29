@@ -562,6 +562,14 @@ def segment(node):
     return "".join([head, *LINES[first + 1:last], tail])
 
 
+def arguments(call):
+    # What a call is given, in the order written, which `args` then `keywords` is not where a `*` follows a keyword.
+    given = [(arg, None, "var-positional", arg.value) if isinstance(arg, ast.Starred) else (arg, None, "positional", arg) for arg in call.args]
+    given += [(keyword, keyword.arg, "keyword" if keyword.arg is not None else "var-keyword", keyword.value) for keyword in call.keywords]
+    given.sort(key=lambda one: (one[0].lineno, one[0].col_offset))
+    return [{"name": name, "kind": kind, "value": segment(value)} for _, name, kind, value in given]
+
+
 def is_name(expr, name):
     return isinstance(expr, ast.Name) and expr.id == name
 
@@ -1005,7 +1013,7 @@ class Facts:
         parts = dotted_parts(node)
         if parts:
             self.calls.append({
-                "line": node.lineno, "col": node.col_offset, "callee": segment(node), "parts": parts, "text": None, "decorator": True,
+                "line": node.lineno, "col": node.col_offset, "callee": segment(node), "parts": parts, "text": None, "decorator": True, "arguments": [],
                 **self.resolution(parts, first_name(node), (node.lineno, node.col_offset)),
             })
 
@@ -1278,7 +1286,7 @@ class Facts:
                 "line": node.lineno, "col": node.col_offset, "callee": segment(node.func), "parts": parts,
                 "text": node.args[0].value if len(node.args) == 1 and not node.keywords and isinstance(node.args[0], ast.Constant)
                 and isinstance(node.args[0].value, str) and not any(c == "\ufffd" or "\ud800" <= c <= "\udfff" for c in node.args[0].value) else None,
-                **by_name,
+                "arguments": arguments(node), **by_name,
                 **self.resolution(parts, first_name(node.func), (node.lineno, node.col_offset)),
             })
         if isinstance(node, ast.Lambda):

@@ -47,13 +47,13 @@ fn main() {
 fn read(source: Vec<u8>, version: PyVersion) -> Value {
     std::thread::Builder::new()
         .stack_size(STACK)
-        .spawn(
-            move || match text(&source, version).and_then(|source| facts(source, version)) {
-                Ok(facts) => serde_json::to_value(facts).expect("the facts serialise"),
+        .spawn(move || {
+            match text(&source, version).and_then(|source| Ok((source, facts(source, version)?))) {
+                Ok((source, facts)) => facts.recorded(source).expect("the facts serialise"),
                 Err(Parse::Declined { reason }) => json!({ "declined": reason.code() }),
                 Err(answer) => json!({ "not read": format!("{answer:?}") }),
-            },
-        )
+            }
+        })
         .expect("a thread")
         .join()
         .expect("the thread ends")

@@ -56,7 +56,7 @@ fn facts_on_small_stack(source: Vec<u8>, version: PyVersion) -> Value {
         .stack_size(STACK)
         .spawn(move || {
             match text(&source, version).map(|source| (source, facts(source, version))) {
-                Ok((_, Ok(facts))) => serde_json::to_value(facts).unwrap(),
+                Ok((source, Ok(facts))) => facts.recorded(source).unwrap(),
                 Ok((source, Err(Parse::SyntaxError { message, offset }))) => {
                     let (line, column) = place(source, offset);
                     json!({ "message": message, "lineno": line, "offset": column })
@@ -613,6 +613,13 @@ fn check_the_set_reaches_each_kind(name: &str, doc: &Value) {
         });
         if !reached {
             missing.push(format!("a {kind} parameter"));
+        }
+    }
+    for kind in ["positional", "keyword", "var-positional", "var-keyword"] {
+        let given = |call: &Value| call["arguments"].as_array().cloned().unwrap_or_default();
+        let is = |argument: &Value| argument["kind"] == kind;
+        if !facts("calls").into_iter().flat_map(given).any(|a| is(&a)) {
+            missing.push(format!("a {kind} argument"));
         }
     }
     let any = |list: &str, test: &dyn Fn(&Value) -> bool| facts(list).into_iter().any(test);
