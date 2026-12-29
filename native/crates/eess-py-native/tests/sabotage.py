@@ -2263,7 +2263,7 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
         )
     if broken in (CLI, REPORT, SESSION, FILTERS, KERNEL_WORDS, READER):
         ends = subprocess.run(
-            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-kernel-native", "--lib", "--", "waiver", "did_not_judge", "takes_the_finding_first", "entry", "exclusion_in_use", "silent_declares", "the_shared_steps_are_read", "a_pattern_is_written"],
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-kernel-native", "--lib", "--", "waiver", "did_not_judge", "takes_the_finding_first", "entry", "exclusion_in_use", "exclusions_that_suppress", "silent_declares", "the_shared_steps_are_read", "a_pattern_is_written"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
         if ends.returncode != 0 or broken in (CLI, REPORT, KERNEL_WORDS):

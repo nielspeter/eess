@@ -2457,7 +2457,17 @@ mod tests {
         }
         let nothing = json!({ "violations": [], "evidence": evidence });
         let rule = json!({ "id": "r", "exclusions": [{ "text": "gone" }] });
-        assert_eq!(made(&nothing, rule), ["'gone'"]);
+        assert_eq!(made(&nothing, rule.clone()), ["'gone'"]);
+        // In `silent()` with no reason (`unstated`) it declares nothing, and is told that.
+        let told = |rule: &Value| {
+            let asked = json!({ "cwd": "/", "rule": rule, "receipt": nothing });
+            violations_of(asked, &columns)
+                .to_string()
+                .contains("states no reason")
+        };
+        let mut unstated = rule.clone();
+        unstated["unstated"] = json!([0]);
+        assert!(told(&unstated) && !told(&rule));
     }
 
     /// A request of [`MANY_BYTES`] or more naming the kernel's terminal near its start, whose

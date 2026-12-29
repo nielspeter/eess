@@ -1073,14 +1073,16 @@ mod tests {
                 failed_rules: 0,
                 rule_spans: Vec::new(),
             };
-            check.rule_file(&mut ran, "rules.ts", vec![receipt(), receipt()]);
+            // Beside a rule that fails, so that the line counts the failing ones: the two folded are not among them.
+            let failing = CollectResult::new(vec![v("/r/a.ts")], Evidence::examined(1));
+            check.rule_file(&mut ran, "rules.ts", vec![receipt(), receipt(), failing]);
             let code = check.finish(&mut ran, 5);
             let said = &ran.stderr;
-            assert_eq!(code, i32::from(!used), "{said}");
+            assert_eq!(code, 1, "{said}");
             let failing = if used {
-                "0 failing"
+                "1 of 3 rules failing"
             } else {
-                "2 of 2 rules failing"
+                "3 of 3 rules failing"
             };
             assert!(said.contains(failing), "{said}");
             assert_eq!(said.contains("rules.ts:1"), !used, "{said}");

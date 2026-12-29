@@ -1040,13 +1040,17 @@ mod tests {
     fn an_exclusion_in_use_is_kept_once_for_the_run() {
         let mut apart = Session::new("/r");
         apart.exclusion_used("a/rule", "'x'");
+        apart.exclusion_used("a/rule", "/y/");
         let mut run = Session::new("/r");
         run.exclusion_used("a/rule", "'x'");
         run.append(apart);
         let relayed: Vec<serde_json::Value> = run.used_exclusions_relayed().collect();
         assert_eq!(
             relayed,
-            [serde_json::json!({ "ruleId": "a/rule", "excluded": "'x'" })]
+            [
+                serde_json::json!({ "ruleId": "a/rule", "excluded": "'x'" }),
+                serde_json::json!({ "ruleId": "a/rule", "excluded": "/y/" })
+            ]
         );
         assert!(run.was_used("a/rule", "'x'"));
         assert!(!run.was_used("b/rule", "'x'") && !run.was_used("a/rule", "/x/"));
