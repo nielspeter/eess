@@ -164,10 +164,11 @@ jobs:
   # is dropped, stops waiting for the shards, or can be skipped or softened.
   nonvacuity-shard:
     runs-on: ubuntu-latest
-    # A hung fixture must not hold four runners for the 6 h default. What each shard took, and which
-    # rows cost most, is on the `shard times` line of every run's `nonvacuity` job: read it there. When
-    # a shard comes near this limit, divide the row that is far dearer than the rest, as the examples'
-    # load-bearing check is divided (bug 0552); do not raise the limit.
+    # A hung fixture must not hold four runners for the 6 h default. The limit is on the whole job. What
+    # a shard's rows took, and which cost most, is on the `shard times` line of every run's `nonvacuity`
+    # job; the set-up is not in it and comes on top, longest where no cache holds the library and the
+    # shard builds it. When a job comes near the limit, divide the row that is far dearer than the rest,
+    # as the examples' load-bearing check is divided (bug 0552); do not raise the limit.
     timeout-minutes: 20
     strategy:
       fail-fast: false
