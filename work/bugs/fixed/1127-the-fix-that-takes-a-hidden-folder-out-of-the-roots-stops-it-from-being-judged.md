@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-28, on `fix-eess-py-roots-are-said`, the branch that brought the words, before it was merged: the finding says no remedy of a folder that the walk reads only because it is named. Reproduced first on a wheel of that branch (Python 3.13), on an invented project.
+- **State:** Fixed — 2026-12-29, on `fix-eess-py-roots-are-said`, the branch that brought the words, before it was merged: the finding no longer says how to undo a root, of any folder. Reproduced first on a wheel of that branch (Python 3.13), on an invented project.
 - **Severity:** Medium. No verdict was wrong, and the run that followed said which folder it left out. But the `Fix:` of a red, done as it was written, turned a violation in that folder into a green, and did not say so: an agent does what a `Fix:` says. Never released in these words; eess-py 1.0.0 said to "leave the other folders that hold one out of the roots", of any folder.
 - **Origin:** self-found · while finishing [bug 1080](./1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md) and [bug 1081](./1081-the-fix-of-an-import-that-turns-on-the-roots-names-a-remedy-no-option-gives.md): each remedy a `Fix:` can name was done on a wheel, and this one takes files out of what is judged
 - **Reported:** 2026-12-28
@@ -54,38 +54,25 @@ leaves the folder out.
 
 ## Root cause
 
-The host words a remedy by where the root came from (`script_dirs` at `packages/py/src/eess_py/_roots.py:164`,
-`pythonpath` at `packages/py/src/eess_py/_roots.py:866`), and knows nothing of the walk's markers. The engine knows them
-(`leave_out`, `native/crates/eess-py-native/src/project.rs:530`; a folder the rule names outranks its marker, `Named` in
-the same file) and said the host's words without asking (`turns_on_the_roots`,
-`native/crates/eess-py-native/src/imports.rs:1069`).
+The host worded a remedy by where the root came from, `script_dirs` or `pythonpath`, and knew nothing of what else the name
+did: a folder the rule names outranks the marker that would leave it out (`Named`,
+`native/crates/eess-py-native/src/project.rs`), so to take the name away is also to stop reading the folder.
 
 ## Fix
 
-A remedy whose doing would leave the folder's files unread is not said, as none is of a folder that a `conftest.py` puts
-on the path: a remedy that would make things worse is worse than none. "Give the modules names of their own" stays, and
-the message still says why the folder is a root.
+First mended by a condition: the engine asked the walk whether it would read the folder without its name, and said no remedy
+where it would not. The next review then found a script beside the module it imports, where another of the remedies did the
+same harm for another reason ([bug 1081](./1081-the-fix-of-an-import-that-turns-on-the-roots-names-a-remedy-no-option-gives.md), "Fix"). The conditions
+were cut, and the remedies with them: whether it is right to undo a root depends on how the code is run, which eess-py does
+not know. The finding says which roots, why each is one, and "Give the modules names of their own", which is right however
+that is. The question to the walk went with them.
 
-It is decided by the property, asked of the walk's own rule, with no list of names and no test for a leading dot
-(`Project::read_as_named`, `native/crates/eess-py-native/src/project.rs:367`): with this folder's name gone and the others
-kept, what does the walk decide of each folder on the way to it, of the folder, and of what lies in it (`Named::decide`
-and `Named::beside_the_way`, the two the walk itself asks). So:
-
-- `.ci`, `node_modules` and `.github/scripts` (the marker is of the folder over it) have no remedy;
-- nor has `.ci` where `.ci/tools` is a root too: the walk would then pass through `.ci` and read nothing in it;
-- `jobs` keeps its remedy, and so does a hidden folder with an `__init__.py`, which the walk reads without a name;
-- the project's own folder is always read, whatever lies in it, a venv's marker among that.
-
-It holds for whatever made the folder a root, pytest's prepend rule among them, for the engine asks nothing of the host's
-words. The schema (`eess-py-root`), the host's `Root` and "Which folders an import is looked up in" in `docs/python.md`
-say it.
+That a hidden folder is read only because it is named is said where undoing a root is: in the table of "Which folders an
+import is looked up in", `docs/python.md`, under when it is wrong.
 
 ## Verification
 
-- [x] Red test written first, through `eess check`: `test_a_folder_that_is_read_only_as_it_is_named_is_never_said_to_be_taken_out` in `packages/py/tests/test_roots_said.py`, the project above with `.ci` and with `.github/scripts`, in `script_dirs` and on `pythonpath`: four red on a wheel of the branch without the change, green with it. The `Fix:` is "Give the modules names of their own" and no more, which done clears the finding and leaves the one of the `import sqlite3`.
-- [x] A folder with no marker keeps its remedy, and done, what is wrong in it is still found: `test_a_folder_the_walk_reads_whether_it_is_named_or_not_keeps_its_remedy`, both ways of naming it, green before the change and after.
-- [x] The engine alone: `what_would_leave_a_folder_unread_is_no_remedy` in `native/crates/eess-py-native/tests/rests.rs`, each case of the list above, the test red without the change; four rows of the sabotage matrix ("roots said: what leaves a folder's files unread said to be done", and one for each thing asked), each red.
-- [x] The recorded cases do not move: a case's root has no remedy (`native/conformance/SCHEMA.md`).
-- [x] The sentences that said the case say the new behaviour: `Root` in `packages/py/src/eess_py/_roots.py`, `eess-py-root` in `native/conformance/eess-plan-1.schema.json`, `docs/python.md`, `packages/py/README.md`, the changeset and [bug 1081](./1081-the-fix-of-an-import-that-turns-on-the-roots-names-a-remedy-no-option-gives.md).
+- [x] The two reproductions above, `.ci` in `script_dirs` and `.ci` on `pythonpath`, are cases of `test_a_finding_says_why_a_folder_is_a_root_and_never_how_to_undo_it` in `packages/py/tests/test_roots_said.py`, through `eess check`: the `Fix:` is "Give the modules names of their own" and no more, nothing in the report says to take a name away, and what the `Fix:` does say, done, leaves the violation in the folder found. The same was seen red first on a wheel of the branch before either mend.
+- [x] The words come back in no other finding of the kind: the row "roots said: a finding says to undo a root" of the sabotage matrix, red in the engine's tests.
 
 Deferred: none

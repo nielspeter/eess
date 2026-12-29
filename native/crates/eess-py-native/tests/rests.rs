@@ -108,7 +108,7 @@ fn a_green_says_what_was_read_and_in_which_environment() {
             // `app` is the project's, `os` Python's own, and `held` installed.
             "imports resolved as Python 3.12 does, with the packages in `site/site-packages`: nothing holds 2 of the 5 modules the files import (`gone`, `absent`): run the rules where their packages are installed".to_owned(),
             // Where the project's own are looked up, and why there (bug 1080).
-            "the project's modules are imported from 1 folder (its roots): `.` (the test's)".to_owned(),
+            format!("the project's modules are imported from 1 folder (its roots): `.` (the test's){PAGE}"),
             "`calls should not call 'os.environ.get', 'print'` looked at the only call, in 1 of the 2 Python files read".to_owned(),
             "not checked, so that a misspelling would pass: whether `os.environ` has a `get`".to_owned(),
         ]
@@ -232,8 +232,10 @@ fn every_module_is_said_to_be_found_only_where_each_is() {
     assert_eq!(
         none[1..],
         [
-            "the project's modules are imported from 1 folder (its roots): `.` (the test's)",
-            "`modules should be free of cycles` looked at the only Python file read"
+            format!(
+                "the project's modules are imported from 1 folder (its roots): `.` (the test's){PAGE}"
+            ),
+            "`modules should be free of cycles` looked at the only Python file read".to_owned()
         ]
     );
 }
@@ -1554,6 +1556,9 @@ fn a_file_that_does_not_parse_is_not_among_those_a_filter_was_asked_of() {
     );
 }
 
+/// How the note of the roots ends: the page that says what undoes a root, and when that is wrong.
+const PAGE: &str = "; what undoes one, and when not to: https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in";
+
 /// The project a second Python adopter met (bugs 1080 and 1081): a script folder that a bare pytest would collect from, so
 /// that it is a root, beside a package of the name of one of its scripts. `name`: the test's own, for tests run side by side.
 fn a_folder_pytest_collects_from(name: &str) -> (PathBuf, Value) {
@@ -1576,8 +1581,7 @@ fn a_folder_pytest_collects_from(name: &str) -> (PathBuf, Value) {
     request["roots"] =
         json!([{ "path": ".", "reason": "the project folder: nothing installs it" }]);
     request["runs"] = json!([{ "folder": ".", "reason": "the project's tests", "roots": [
-        { "path": "jobs", "reason": "pytest's prepend rule: the first folder up from `jobs/load_test.py`",
-          "remedy": "say what pytest collects in `testpaths`; or rename `jobs/load_test.py`" },
+        { "path": "jobs", "reason": "pytest's prepend rule: the first folder up from `jobs/load_test.py`; pytest collects it" },
         { "path": "tests", "reason": "pytest's prepend rule: the first folder up from `tests/test_titles.py`" },
     ] }]);
     (dir, request)
@@ -1614,11 +1618,11 @@ fn a_run_says_its_roots_and_why_each_is_one() {
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(
         one_run,
-        "the project's modules are imported from 3 folders (its roots): `.` (the project folder), `jobs` (pytest's prepend rule), `tests` (pytest's prepend rule)"
+        "the project's modules are imported from 3 folders (its roots): `.` (the project folder), `jobs` (pytest's prepend rule), `tests` (pytest's prepend rule)".to_owned() + PAGE
     );
     assert_eq!(
         three_runs,
-        "the project's modules are imported from 1 folder (its roots): `.` (the project folder); each run of pytest adds its own for the files it collects, 2 folders: `tests` (its tests), `jobs` (its tests)"
+        "the project's modules are imported from 1 folder (its roots): `.` (the project folder); each run of pytest adds its own for the files it collects, 2 folders: `tests` (its tests), `jobs` (its tests)".to_owned() + PAGE
     );
     assert_eq!(
         none,
@@ -1626,91 +1630,25 @@ fn a_run_says_its_roots_and_why_each_is_one() {
     );
 }
 
-/// An import that is one file or another by which root comes first names the two roots, each with why it is one; and what to
-/// do is what makes a folder no root, in the host's words, where the host knows of something that does: no option of a rule
-/// file takes a root away, and nothing here says one does (bug 1081). A `; ` in the host's words parts nothing of the cause.
+/// An import that is one file or another by which root comes first names the two roots, each with why it is one, whole; a `; ` in
+/// the host's words parts nothing of the cause. What to do is what is right however the code is run, and what would undo a root
+/// is never said: to take away the folder of a script that is run would pass over what Python imports there (bugs 1081 and 1127).
 #[test]
-fn an_import_that_turns_on_the_roots_names_them_and_what_makes_one_no_root() {
-    let (dir, mut request) = a_folder_pytest_collects_from("roots-named");
-    let found = |request: &Value| {
-        let answer =
-            rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap();
-        let found = answer.said["findings"].as_array().unwrap();
-        assert_eq!(found.len(), 1, "{}", answer.said);
-        ["message", "suggestion"].map(|key| found[0][key].as_str().unwrap().to_owned())
-    };
-    let derived = found(&request);
-    // No root of the two says what makes it none: nothing is said to take one away.
-    request["runs"][0]["roots"][0]
-        .as_object_mut()
-        .unwrap()
-        .remove("remedy");
-    let given = found(&request);
-    // A remedy that is no text is no request.
-    request["runs"][0]["roots"][0]["remedy"] = json!(1);
-    let refused = rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy());
+fn an_import_that_turns_on_the_roots_names_them_and_says_to_undo_none() {
+    let (dir, request) = a_folder_pytest_collects_from("roots-named");
+    let answer = rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap();
     std::fs::remove_dir_all(&dir).unwrap();
+    let found = answer.said["findings"].as_array().unwrap();
+    assert_eq!(found.len(), 1, "{}", answer.said);
     assert_eq!(
-        derived[0],
-        "what `from catalog import titles` imports is not known: it is `catalog/titles.py` or `jobs/catalog.py` (which binds no `titles`), by which root comes first: `.` (the project folder: nothing installs it) or `jobs` (pytest's prepend rule: the first folder up from `jobs/load_test.py`)"
+        found[0]["message"],
+        "what `from catalog import titles` imports is not known: it is `catalog/titles.py` or `jobs/catalog.py` (which binds no `titles`), by which root comes first: `.` (the project folder: nothing installs it) or `jobs` (pytest's prepend rule: the first folder up from `jobs/load_test.py`, pytest collects it)"
     );
-    let to_do = "Give the modules names of their own, or for `jobs` to be no root, say what pytest collects in `testpaths`, or rename `jobs/load_test.py`. ";
-    assert!(derived[1].starts_with(to_do), "{derived:?}");
-    assert_eq!(given[0], derived[0]);
-    // To judge one folder alone would judge another project: it is said no more.
+    let to_do = found[0]["suggestion"].as_str().unwrap();
     assert!(
-        given[1].starts_with("Give the modules names of their own. "),
-        "{given:?}"
+        to_do.starts_with("Give the modules names of their own. "),
+        "{to_do}"
     );
-    assert_eq!(refused.unwrap_err(), "a root whose `remedy` is not a text");
-}
-
-/// What would leave a folder's files unread is no remedy (bug 1127): the walk reads a root whatever its marker, so to take away
-/// the name that alone has it read would silence what is wrong there. Asked of the walk's own rule with the name gone: by the
-/// folder's marker, by the marker of one over it, and where another root further down has the walk only pass through. How a folder
-/// is called decides nothing (a hidden one that is a package is read without a name), and the project's own is always read.
-#[test]
-fn what_would_leave_a_folder_unread_is_no_remedy() {
-    let to_do = |folder: &str, beside: &[(&str, &str)], further: &[&str]| {
-        let at = format!("{folder}/catalog.py");
-        let mut files = vec![
-            ("catalog/__init__.py", ""),
-            ("catalog/titles.py", ""),
-            ("app.py", "from catalog import titles\n"),
-            (at.as_str(), ""),
-        ];
-        files.extend(beside);
-        let dir = project("unread-root", &files);
-        let target = json!([{ "chain": [{ "name": "modulesNamed", "args": ["os"] }] }]);
-        let steps = that(json!([["resideIn", ["app.py"]]]), "notImport", target);
-        let mut request = the_request(&dir, "modules", json!({ "root": "." }), steps);
-        let mut roots = vec![
-            json!({ "path": ".", "reason": "the project's", "remedy": "move it" }),
-            json!({ "path": folder, "reason": "named", "remedy": "take the name away" }),
-        ];
-        roots.extend((further.iter()).map(|root| json!({ "path": root, "reason": "another" })));
-        request["roots"] = json!(roots);
-        let answer =
-            rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap();
-        std::fs::remove_dir_all(&dir).unwrap();
-        let found = answer.said["findings"].as_array().unwrap();
-        assert_eq!(found.len(), 1, "{}", answer.said);
-        let said = found[0]["suggestion"].as_str().unwrap();
-        said.split(". ").next().unwrap().to_owned()
-    };
-    let none = "Give the modules names of their own, or for `.` to be no root, move it";
-    let taken_out =
-        |folder: &str| format!("{none}, or for `{folder}` to be no root, take the name away");
-    assert_eq!(to_do("jobs", &[], &[]), taken_out("jobs"));
-    let package = [(".jobs/__init__.py", "")];
-    assert_eq!(to_do(".jobs", &package, &[]), taken_out(".jobs"));
-    assert_eq!(to_do(".ci", &[], &[]), none);
-    assert_eq!(to_do("node_modules", &[], &[]), none);
-    assert_eq!(to_do(".github/scripts", &[], &[]), none);
-    let venv = [("pyvenv.cfg", "")];
-    assert_eq!(to_do("jobs", &venv, &[]), taken_out("jobs"));
-    let tools = [(".ci/tools/t.py", "")];
-    assert_eq!(to_do(".ci", &tools, &[".ci/tools"]), none);
 }
 
 /// The root that is named is the one the import finds the file under, by the module's name there: a root further down that
@@ -1795,7 +1733,7 @@ fn the_note_of_the_roots_is_bounded_and_says_each_reason_in_short() {
     assert_eq!(
         *said,
         format!(
-            "the project's modules are imported from 20 folders (its roots): {}, and 12 more; each run of pytest adds its own for the files it collects, 20 folders: {}, and 17 more",
+            "the project's modules are imported from 20 folders (its roots): {}, and 12 more; each run of pytest adds its own for the files it collects, 20 folders: {}, and 17 more{PAGE}",
             shared.join(", "),
             added.join(", ")
         )

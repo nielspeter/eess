@@ -35,7 +35,6 @@ pub(crate) fn over<T>(
     let roots = [Root {
         path: dir.clone(),
         reason: "the test's".to_owned(),
-        remedy: None,
     }];
     let version = PyVersion::Py312;
     let cwd = dir.to_string_lossy();

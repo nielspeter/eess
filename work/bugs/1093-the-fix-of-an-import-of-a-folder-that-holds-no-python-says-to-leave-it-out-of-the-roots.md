@@ -55,10 +55,9 @@ evaluator of the recorded cases writes the same (`native/conformance/record/py/r
 ## Fix
 
 Not built; the direction only. Say what can be done: install the package the name means, or give the folder a name that
-no import has, or keep it where no root holds it. Where the root that holds it is one the host says how to take away
-(`remedy` of a root, [bug 1081](./fixed/1081-the-fix-of-an-import-that-turns-on-the-roots-names-a-remedy-no-option-gives.md)),
-that may be said as it is of an import that turns on two roots. The recorded cases whose words move are recorded again by
-their oracle.
+no import has, or keep it where no root holds it. How to take the root away is not said, as it is not of an import that turns
+on two roots ([bug 1081](./fixed/1081-the-fix-of-an-import-that-turns-on-the-roots-names-a-remedy-no-option-gives.md)). The
+recorded cases whose words move are recorded again by their oracle.
 
 ## Verification
 

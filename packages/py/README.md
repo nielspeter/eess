@@ -136,12 +136,10 @@ roots are the folders that installing the project puts on the path (its build ba
 project's own folder where nothing installs it), those pytest puts there (its `pythonpath`, and the folder of each test
 file and `conftest.py` that a bare `pytest` would collect, read from `testpaths` and the rest of pytest's configuration
 as pytest reads it), and those you name: where the program runs with another folder on its path, as a script does with
-its own, `project(".", script_dirs=["deploy"])`. `eess check` names each root under its summary, with why it is one. A
-folder you did not expect there is taken out where it came from (`testpaths`, `pythonpath`, `script_dirs`), and the
-finding that turns on it says which, where that silences no test and leaves no file unread; nothing in a rule file takes
-a root away.
+its own, `project(".", script_dirs=["deploy"])`. `eess check` names the first of them under its summary, each with why
+it is one, and counts the rest. A folder you did not expect may be among them, and nothing in a rule file takes one away:
 [Which folders an import is looked up in](https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in)
-has an example.
+says what does, and when that is wrong.
 
 `project(".", ignore=["app/generated/**"])` leaves files out, and then no rule sees them.
 
@@ -318,7 +316,7 @@ A rule can pass because the code is right, or because the rule saw little of it.
 ✓ eess — 2 rules across 1 file · 0 failing (31ms)
   read 489 Python files under `/work/shop`; left out `.nox` (a hidden folder, 12 Python files)
   imports resolved as Python 3.13 does, with the packages in `.venv/lib/python3.13/site-packages`: every module the files import is found (214)
-  the project's modules are imported from 2 folders (its roots): `src` (`pyproject.toml`'s build backend, hatchling, finds `shop` under `src`), `tests` (pytest's prepend rule, run from `.`, for `tests/conftest.py`)
+  the project's modules are imported from 2 folders (its roots): `src` (`pyproject.toml`'s build backend, hatchling, finds `shop` under `src`), `tests` (pytest's prepend rule, run from `.`, for `tests/conftest.py`); what undoes one, and when not to: https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in
   the rule that looked at least: `one-config`, 10 of the 489 Python files read
   not checked, so that a misspelling would pass: whether `datetime.datetime` has a `utcnow`
 ```

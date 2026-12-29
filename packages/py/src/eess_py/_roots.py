@@ -67,22 +67,16 @@ class RootsNotRead(ArchConfigError, ValueError):
 @dataclass(frozen=True)
 class Root:
     """A folder on the path, relative to the project folder as `/`-separated parts (`.` for the folder
-    itself), and why it is there: what a run's note says of it is the reason up to its first `: `, and a finding says it
-    whole. `remedy`: what the project's author does so that it is not, where something here derives it from what the author
-    can say otherwise and doing it stops no test from being collected (a file pytest would collect that is no test, pytest's
-    `pythonpath`, `script_dirs`); none for what installing the project gives, for a folder a `conftest.py` puts on the path,
-    or for one `testpaths` names. A finding that turns on which root comes first says it (bug 1081), for no option of a rule
-    file takes a root away. A folder that is a root for two reasons has both, and what undoes each. The engine
-    says no remedy of a folder it reads only because it is named, a hidden one: done, its files would be unread (bug 1127)."""
+    itself), and why it is there: what a run's note says of it is the reason up to its first `: `, and a
+    finding says it whole. A folder that is a root for two reasons says both. What would make it no root is
+    never said: whether that is right depends on how the code is run, which nothing here knows (bug 1127)."""
 
     path: str
     reason: str
-    remedy: str | None = None
 
     def request(self) -> dict[str, str]:
         """As a request carries it (`eess-py-root` of `eess-plan-1.schema.json`)."""
-        said = {"path": self.path, "reason": self.reason}
-        return said if self.remedy is None else {**said, "remedy": self.remedy}
+        return {"path": self.path, "reason": self.reason}
 
 
 @dataclass(frozen=True)
@@ -160,8 +154,7 @@ def roots(
     for given in script_dirs:
         if not _is_dir(folder / given):
             raise RootsNotRead(f"`script_dirs` names {given!r}, which is no folder of {folder}")
-        shared.append(Root(_rel(folder, folder / given), "named in `script_dirs`: a folder scripts are run from",
-                           "take it out of `script_dirs`, where no script is run from it"))
+        shared.append(Root(_rel(folder, folder / given), "named in `script_dirs`: a folder scripts are run from"))
     if _workspace(folder) is None and not _builds(folder):
         shared.insert(0, Root(".", "the project folder: nothing installs the project, so it runs from here (`python -m`)"))
     others = [m for m in members if m != "."]
@@ -862,48 +855,20 @@ def _run(project: Path, folder: str, members: Sequence[str], why: str, keep: boo
     config, collected = _gathered(project, folder, members)
     where = _rel(project, config.file) if config.file is not None else None
     roots = [
-        _root(project, config.folder / p, f"pytest's `pythonpath` in `{where}`",
-              f"take it out of `pythonpath` in `{where}`, where no test imports from it")
+        _root(project, config.folder / p, f"pytest's `pythonpath` in `{where}`")
         for p in config.paths("pythonpath")
     ]
     mode = _mode(config)
     if mode in ("prepend", "append"):
-        # Each folder the rule puts on the path, with every file that puts it there: all of them are what makes it a root.
-        by: dict[Path, list[Path]] = {}
+        # Each folder the rule puts on the path, by the first of the files that put it there.
+        by: dict[Path, Path] = {}
         for file in collected:
-            by.setdefault(_basedir(file), []).append(file)
-        for base, files in by.items():
-            reason = f"pytest's {mode} rule, run from `{folder}`, for `{_rel(project, files[0])}`: the first folder up from it without `__init__.py`"
-            roots.append(_root(project, base, reason, _uncollected(project, project / folder, config, files)))
+            by.setdefault(_basedir(file), file)
+        for base, file in by.items():
+            roots.append(_root(project, base, f"pytest's {mode} rule, run from `{folder}`, for `{_rel(project, file)}`: the first folder up from it without `__init__.py`"))
     if not collected and not keep:
         return None
     return Run(folder, why, mode, tuple(_unique(roots)))
-
-
-def _uncollected(project: Path, run: Path, config: _Config, files: Sequence[Path]) -> str | None:
-    """What makes a folder that pytest's prepend rule puts on the path no root, where there is something that would not
-    stop pytest from collecting what it is meant to: that pytest no longer collects the `files` that put it there,
-    where they are no tests. None where a `conftest.py` is among them (it says the folder is pytest's, and one above
-    where collecting starts is loaded whatever `testpaths` says), and none where `testpaths` is read and set: every file
-    is then one the project says pytest collects, and to rename it would silence a test (the review of #504).
-    `testpaths` is read only where the run's folder is the rootdir (`_starts`), so it is offered only where it would
-    be read: in the configuration the run has, or, where it has none, in one made in its folder."""
-    reads_testpaths = config.file is None or config.folder == run
-    if any(file.name == "conftest.py" for file in files) or (reads_testpaths and config.paths("testpaths")):
-        return None
-    first = f"`{_rel(project, files[0])}`"
-    if len(files) == 1:
-        no_tests, renamed = f"where {first} is no test", "give it a name pytest does not collect"
-    else:
-        no_tests = f"where the {len(files)} files pytest would collect for it ({first} and {len(files) - 1} more) are no tests"
-        renamed = "give them names pytest does not collect"
-    if config.file is None:
-        where = f"`[tool.pytest.ini_options]` in `{_rel(project, run / 'pyproject.toml')}`"
-    elif reads_testpaths:
-        where = f"`{_rel(project, config.file)}`"
-    else:
-        return f"{no_tests}, {renamed}"
-    return f"{no_tests}, name the folders pytest does collect from in `testpaths` ({where}), or {renamed}"
 
 
 # ---- paths ---------------------------------------------------------------------------------------------------------
@@ -914,21 +879,19 @@ def _rel(project: Path, path: Path) -> str:
     return PurePosixPath(*Path(rel).parts).as_posix() if rel != "." else "."
 
 
-def _root(project: Path, path: Path, reason: str, remedy: str | None = None) -> Root:
-    return Root(_rel(project, Path(os.path.normpath(path))), reason, remedy)
+def _root(project: Path, path: Path, reason: str) -> Root:
+    return Root(_rel(project, Path(os.path.normpath(path))), reason)
 
 
 def _unique(roots: Iterable[Root]) -> list[Root]:
-    """Each folder once, in the order met. One that is a root for two reasons says both, and what undoes each, for
-    undoing one leaves it a root by the other; where one of them has nothing that undoes it, nothing makes it no root."""
+    """Each folder once, in the order met. One that is a root for two reasons says both."""
     out: dict[str, Root] = {}
     for root in roots:
         first = out.get(root.path)
         if first is None:
             out[root.path] = root
         elif root.reason not in first.reason:
-            both = None if first.remedy is None or root.remedy is None else f"{first.remedy}, and also {root.remedy}"
-            out[root.path] = Root(root.path, f"{first.reason}, and {root.reason}", both)
+            out[root.path] = Root(root.path, f"{first.reason}, and {root.reason}")
     return list(out.values())
 
 

@@ -50,7 +50,6 @@ fn resolver_of(roots: &[PathBuf], environment: Environment) -> Resolver {
             .map(|path| Root {
                 path: path.clone(),
                 reason: "given".to_owned(),
-                remedy: None,
             })
             .collect(),
         PyVersion::Py312,

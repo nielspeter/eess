@@ -68,9 +68,6 @@ pub struct Environment {
 pub struct Root {
     pub path: PathBuf,
     pub reason: String,
-    /// What makes the folder no root, in the host's words, where the host knows of something that does (bug 1081): the
-    /// engine reads no configuration, so it cannot say what a root was derived from but in the words it is given.
-    pub remedy: Option<String>,
 }
 
 /// What a module name is found as.
@@ -340,7 +337,6 @@ impl Resolver {
         roots.push(Root {
             path: folder.to_path_buf(),
             reason: String::new(),
-            remedy: None,
         });
         let reading = Arc::clone(&self.reading);
         let with = Resolver {

@@ -138,8 +138,9 @@ smaller design.
 
 - One option or three. And whether it belongs on `project()` (it changes what every rule sees) or on a rule.
 - Is ask 1 an option at all, or is it enough that the run names the derived root and its reason
-  ([bug 1080](../bugs/fixed/1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md)) and the `Fix:` names
-  `testpaths` ([bug 1081](../bugs/fixed/1081-the-fix-of-an-import-that-turns-on-the-roots-names-a-remedy-no-option-gives.md))?
+  ([bug 1080](../bugs/fixed/1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md)) and the page it names says
+  what `testpaths` does to it, and when that is wrong
+  ([bug 1081](../bugs/fixed/1081-the-fix-of-an-import-that-turns-on-the-roots-names-a-remedy-no-option-gives.md))?
   The trial's author would have been served by the two bugs alone.
 - May a rule pass where the orders of the roots differ and no order breaks it (ask 2's last alternative)? That would
   remove most of ask 2 without an option, and is a change to what "not known" means.

@@ -55,7 +55,8 @@ def test_a_green_run_says_once_what_it_rests_on(app: pathlib.Path) -> None:
     assert notes[1].endswith(": nothing holds 1 of the 2 modules the files import (`nobodys_package`): run the rules where their packages are installed")
     assert notes[2:] == [
         # Where the project's own modules are looked up, and why there (bug 1080).
-        "the project's modules are imported from 1 folder (its roots): `app` (the project folder)",
+        "the project's modules are imported from 1 folder (its roots): `app` (the project folder); what undoes one, and when not to: "
+        "https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in",
         "`app/no-cycles` looked at the only Python file read",
         "not checked, so that a misspelling would pass: whether `os.environ` has a `get`; whether `os.environ` has a `pop`",
     ]

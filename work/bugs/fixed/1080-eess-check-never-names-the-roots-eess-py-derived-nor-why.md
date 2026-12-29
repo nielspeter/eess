@@ -111,7 +111,7 @@ Built as the direction said, in the notes' own mechanism (`eess_kernel::notes`),
   `native/crates/eess-py-native/src/judge/rests.rs`): "the project's modules are imported from 3 folders (its roots):
   `.` (…), `jobs` (…), `tests` (…)", each root from the working directory with the reason the host sent, up to its first
   `: ` (what the root is; how that is so is said whole by the finding that turns on it). The project's own folder is
-  named too. Where a request has several runs of pytest, what every run has is said first and what each adds after it.
+  named too, and at its end the note names the page that says what undoes a root. Where a request has several runs of pytest, what every run has is said first and what each adds after it.
   The note is bounded as its neighbours are: eight of what every run has and three of what the runs add, the rest
   counted, so a workspace of twenty members is one line a reader can take in. `--format json` has it among `notes`,
   before the notes of the single rules.
@@ -120,15 +120,16 @@ Built as the direction said, in the notes' own mechanism (`eess_kernel::notes`),
   each with its reason. The root of a file is the one under which it has the module's name
   (`Resolver::root_of_module`, `native/crates/eess-py-native/src/resolve.rs`). One root alone is not named: it says
   nothing of an order.
-- **The documents say what the roots are derived from**: "Which folders an import is looked up in" in `docs/python.md`,
-  with the project above, run by `native/ci/docs_python.py` in a folder of its own, and `packages/py/README.md`.
+- **The documents say what the roots are derived from**, what undoes one and when that is wrong: "Which folders an import is
+  looked up in" in `docs/python.md`, with the project above, run by `native/ci/docs_python.py` in a folder of its own, and
+  `packages/py/README.md`.
 
 On the reproduction above, with a wheel of this branch:
 
 ```
   what `from catalog import titles` imports is not known: it is `catalog/titles.py` or `jobs/catalog.py` (which binds no `titles`), by which root comes first: `.` (the project folder: nothing installs the project, so it runs from here (`python -m`)) or `jobs` (pytest's prepend rule, run from `.`, for `jobs/load_test.py`: the first folder up from it without `__init__.py`)
 …
-  the project's modules are imported from 3 folders (its roots): `.` (the project folder), `jobs` (pytest's prepend rule, run from `.`, for `jobs/load_test.py`), `tests` (pytest's prepend rule, run from `.`, for `tests/test_titles.py`)
+  the project's modules are imported from 3 folders (its roots): `.` (the project folder), `jobs` (pytest's prepend rule, run from `.`, for `jobs/load_test.py`), `tests` (pytest's prepend rule, run from `.`, for `tests/test_titles.py`); what undoes one, and when not to: https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in
 ```
 
 The recorded cases send each root with the reason `the case's`, so the evaluator
@@ -144,7 +145,7 @@ of the finding is [bug 1081](./1081-the-fix-of-an-import-that-turns-on-the-roots
 
 ## Verification
 
-- [x] Red test written first, through `eess check`: `packages/py/tests/test_roots_said.py`, the project above. Run against eess-py 1.0.0 as released, 10 of its 11 tests are red (the eleventh gives a module a name of its own, which cleared the finding before too); all green on a wheel of this branch. The reproduction above, run as written against that wheel, says the root `jobs` and its reason twice: in the finding and under the summary.
+- [x] Red test written first, through `eess check`: `packages/py/tests/test_roots_said.py`, the project above. As first written and run against eess-py 1.0.0 as released, 10 of its 11 tests were red (the eleventh gives a module a name of its own, which cleared the finding before too); all green on a wheel of this branch. The reproduction above, run as written against that wheel, says the root `jobs` and its reason twice: in the finding and under the summary.
 - [x] `--format json` holds the same: `test_a_report_for_a_program_holds_the_roots_too`.
 - [x] The engine alone: `a_run_says_its_roots_and_why_each_is_one` (one run, three, and no root), `the_root_named_is_the_one_the_file_has_the_imports_name_under` and `the_note_of_the_roots_is_bounded_and_says_each_reason_in_short` (twenty members) in `native/crates/eess-py-native/tests/rests.rs`; the rows of the sabotage matrix named "roots said: …", each red.
 - [x] `packages/py/README.md` and `docs/python.md` say that pytest's collection gives roots and that `testpaths` bounds it; the page's example is run by `native/ci/docs_python.py`.

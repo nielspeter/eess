@@ -62,7 +62,6 @@ fn resolver(tree: &Path, environment: &Value, version: PyVersion) -> Resolver {
             .map(|root| Root {
                 path: tree.join(root),
                 reason: "the fixture's".to_owned(),
-                remedy: None,
             })
             .collect(),
         version,

@@ -1034,8 +1034,8 @@ pub(crate) fn declaration_fault(
 pub(crate) const TOO_MANY: &str = "too many roots hold modules of one name to try every order of them, and the first decides; give the modules names of their own, or set project(root=…) to a folder that holds fewer";
 
 /// Why what an import names is not known where its `readings`, under the orders of the roots, differ: which files it may be,
-/// the roots they lie under, each with why it is one (bug 1080), and what to do. Of that, what makes a folder no root is said
-/// in the host's words, where the host knows of something that does (bug 1081): nothing else takes a root away.
+/// the roots they lie under, each with why it is one (bug 1080), and what is right however the code is run. What would undo a root
+/// is not said: to take away the folder of a script that is run passes over what Python imports there (bugs 1081 and 1127).
 pub(crate) fn turns_on_the_roots(modules: &Modules<'_>, readings: &[Named]) -> String {
     let lies: BTreeSet<String> = readings.iter().map(|named| lies(modules, named)).collect();
     let lies: Vec<String> = lies.into_iter().collect();
@@ -1066,21 +1066,7 @@ pub(crate) fn turns_on_the_roots(modules: &Modules<'_>, readings: &[Named]) -> S
     } else {
         format!(": {}", named.join(" or "))
     };
-    let remedies: Vec<String> = roots
-        .iter()
-        .filter_map(|(shown, root)| {
-            let remedy = in_a_cause(root.remedy.as_deref()?);
-            // What would leave the folder's files unread is no remedy: what is wrong in them would be a green (bug 1127).
-            let unread = (modules.project).read_as_named(modules.resolver.reading(), root);
-            (!unread).then(|| format!("for `{shown}` to be no root, {remedy}"))
-        })
-        .collect();
-    // Where nothing is said of either root, nothing takes one away that would not stop something from being judged.
-    let or_else: String = remedies
-        .iter()
-        .map(|remedy| format!(", or {remedy}"))
-        .collect();
-    format!("{which}{named}; give the modules names of their own{or_else}")
+    format!("{which}{named}; give the modules names of their own")
 }
 
 /// A host's words as a cause holds them: what parts a cause into why and what to do parts nothing within them.

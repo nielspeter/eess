@@ -137,21 +137,10 @@ pub fn roots(roots: Option<&Value>, cwd: &Path) -> Result<Vec<Root>, String> {
         .map(|root| {
             let path = root.get("path").and_then(Value::as_str);
             let reason = root.get("reason").and_then(Value::as_str);
-            // What makes it no root, where the host says: a text, or the request is none.
-            let remedy = match root.get("remedy") {
-                None => None,
-                Some(remedy) => Some(
-                    remedy
-                        .as_str()
-                        .ok_or_else(|| "a root whose `remedy` is not a text".to_owned())?
-                        .to_owned(),
-                ),
-            };
             match (path, reason) {
                 (Some(path), Some(reason)) => Ok(Root {
                     path: cwd.join(path),
                     reason: reason.to_owned(),
-                    remedy,
                 }),
                 _ => Err("a root that is not `{\"path\", \"reason\"}`".to_owned()),
             }

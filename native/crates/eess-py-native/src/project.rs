@@ -357,22 +357,9 @@ pub struct Project {
     pub links: Vec<(String, std::path::PathBuf)>,
     /// How much of a folder left out is read ([`Bounds`]).
     pub bounds: Bounds,
-    /// The folders the rule names, which the walk read whatever their markers.
-    named: Named,
 }
 
 impl Project {
-    /// Whether the files of `root`'s folder are read only because the rule names it: a remedy that takes the name away would
-    /// leave them unread, and what is wrong in them unsaid (bug 1127).
-    pub(crate) fn read_as_named(&self, reading: &Reading, root: &Root) -> bool {
-        let relative = from_root(&normal(&root.path), &normal(&self.root_path));
-        let named = relative.filter(|relative| self.named.is_named(relative));
-        named.is_some_and(|relative| {
-            self.named
-                .unread_without(reading, &self.root_path, &relative)
-        })
-    }
-
     /// What the walk did not walk, each path with why, and the count of its Python files where they are
     /// the project's; a folder that cannot be read is also a cause of the rules that may select what it
     /// holds.
@@ -912,19 +899,6 @@ impl Named {
         None
     }
 
-    /// Whether the walk would not read the files of the folder `relative` were it not named and the others were: by what the
-    /// walk decides then of each folder on the way to it, of the folder, and of what lies in it.
-    fn unread_without(&self, reading: &Reading, root: &Path, relative: &str) -> bool {
-        let others = self.0.iter().filter(|name| *name != relative);
-        let others = Named(others.cloned().collect());
-        let on_the_way = relative.match_indices('/').map(|(at, _)| &relative[..at]);
-        let mut folders = on_the_way.chain([relative]);
-        let left_out = |folder| others.decide(reading, root, &root.join(folder), folder);
-        let within = format!("{relative}/");
-        folders.any(|folder| left_out(folder).is_some())
-            || others.beside_the_way(reading, root, &within).is_some()
-    }
-
     /// A folder the rule names is walked, or the rule is refused by name: never only disclosed.
     fn reached(&self, walked: &Walked, call: &ProjectCall) -> Result<(), String> {
         for name in &self.0 {
@@ -1097,7 +1071,6 @@ pub fn load_within(
             more_than: None,
             what: Left::Ignored,
         }));
-    project.named = named;
     Ok(project)
 }
 
@@ -1336,7 +1309,6 @@ mod tests {
         let root = |path: &str| Root {
             path: dir.join(path),
             reason: "the test's".to_owned(),
-            remedy: None,
         };
         let call = |script_dirs: &[&str]| ProjectCall {
             root: ".".to_owned(),
@@ -1412,7 +1384,6 @@ mod tests {
                 Root {
                     path: through.clone(),
                     reason: "the test's".to_owned(),
-                    remedy: None,
                 },
                 root("lib"),
             ],
