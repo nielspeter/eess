@@ -712,6 +712,53 @@ def test_ids_that_answer_a_number_are_refused_by_the_host_before_the_engine_read
         assert refused.value.reason == "author-function-answered-no-data"
 
 
+def aliased(aliases: Callable[[str], Any], fragment: str) -> Rule:
+    """A link to `#fragment`, under a rule whose ids are `h0` and `h1`."""
+    c = corpus_from_text({"a.md": f"# A\n\n## Two Words\n\n[x](#{fragment})\n"})
+    return links(c).should().resolve(anchor_rule={
+        "name": "mine", "ids": lambda headings: [f"h{at}" for at, _ in enumerate(headings)], "aliases": aliases, "keeps_html_anchor": lambda element, attribute: False})
+
+
+def test_aliases_that_answer_a_list_or_none_are_the_other_fragments_of_an_id() -> None:
+    assert [len(aliased(lambda name: [f"p-{name}"], to).violations()) for to in ("p-h1", "q-h1")] == [0, 1]
+    nones: list[object] = [[], (), None]
+    for none in nones:
+
+        def aliases(name: str, none: object = none) -> object:
+            return none
+
+        assert [len(aliased(aliases, to).violations()) for to in ("h1", "p-h1")] == [0, 1]
+
+
+@pytest.mark.parametrize(("answer", "fragment", "shown"), [
+    ([None], "null", "a list that holds `None`"),
+    ([True], "true", "a list that holds `True`"),
+    (False, "h1", "`False`"),
+    ("h1", "h1", 'the text "h1"'),
+    ({"a": "b"}, "h1", "a dict"),
+])
+def test_aliases_that_answer_no_list_of_texts_refuse_the_rule(answer: object, fragment: str, shown: str) -> None:
+    rule = aliased(lambda name: answer, fragment)
+    says = (f'(value-not-data): `aliases` of the mine anchor rule (`anchor_rule`) answered {shown} for the id "h0". It answers a list of texts, '
+            "the other fragments the id answers to, and an empty list for none.")
+    for judge in (rule.check, rule.warn, rule.violations):
+        with pytest.raises(Refused, match=re.escape(says)) as refused:
+            judge()
+        assert refused.value.reason == "value-not-data"
+
+
+def test_aliases_that_answer_a_set_or_a_number_are_refused_by_the_host_before_the_engine_reads_them() -> None:
+    answers: list[object] = [{"p-h1"}, [1], 1]
+    for answer in answers:
+
+        def aliases(name: str, answer: object = answer) -> object:
+            return answer
+
+        with pytest.raises(ArchConfigError, match="which is no data that a rule takes there, so the rule judged nothing") as refused:
+            aliased(aliases, "p-h1").violations()
+        assert refused.value.reason == "author-function-answered-no-data"
+
+
 def tags(split: Callable[[str], Any]) -> Rule:
     """The value "a, bad" satisfies `one_of` whole; its part "bad" does not."""
     return docs(corpus_from_text({"n.md": "# N\n\n**Tags:** a, bad\n"})).should().have_field(label="Tags", forms=["bold"], split=split, one_of=pattern("^a(, bad)?$"))
@@ -732,3 +779,60 @@ def test_a_split_that_answers_no_list_refuses_the_rule_and_never_stands_in_the_v
         with pytest.raises(Refused, match=re.escape(says)) as refused:
             judge()
         assert refused.value.reason == "value-not-data"
+
+
+# ---- `mentions(resolve=)` under an anchor rule of the author's (bug 1136) ----------------------------------------------------------
+
+
+def over_the_target(ids: Callable[[list[str]], Any], handed: list[str], to: str = "#two-words", *, keeps: bool = False, aliases: Callable[[str], list[str]] = lambda name: []) -> list[Rule]:
+    """A rule by a predicate over a mention's target, and one by a condition; the link's fragment is, by default, GitHub's id of the heading it means."""
+    c = corpus_from_text({"a.md": f'# A\n\n<a id="kept"></a>\n\n## Two Words\n\nSee [plan 1]({to}).\n'})
+    every = mentions(c, pattern=pattern(r"plan \d"), resolve={"anchor_rule": {
+        "name": "mine", "ids": ids, "aliases": aliases, "keeps_html_anchor": lambda element, attribute: keeps}})
+
+    def hits(mention: MdMention) -> bool:
+        assert mention.link is not None and mention.link.target.kind == "self" and mention.link.target.fragment is not None
+        handed.append(mention.link.target.fragment.kind)
+        return handed[-1] == "found"
+
+    return [
+        every.that().satisfy(define_predicate("link to no anchor", lambda mention: not hits(mention))).should().not_exist(),
+        every.should().satisfy(define_condition("link to an anchor", each(hits, "links to no anchor"))),
+    ]
+
+
+@pytest.mark.parametrize(("ids", "fragment", "count"), [(["h0", "h1"], "absent", 1), (["a", "two-words"], "found", 0)])
+def test_a_mentions_target_is_read_by_the_authors_own_anchor_rule(ids: list[str], fragment: str, count: int) -> None:
+    handed: list[str] = []
+    for rule in over_the_target(lambda headings: ids, handed):
+        assert len(rule.violations()) == count
+        assert set(handed) == {fragment}
+        handed.clear()
+
+
+@pytest.mark.parametrize(("answer", "says"), [
+    (False, "(value-not-data): `ids` of the mine anchor rule (`anchor_rule`) answered `False` for the 2 headings of a.md."),
+    (None, "(value-not-data): `ids` of the mine anchor rule (`anchor_rule`) answered `None` for the 2 headings of a.md."),
+    (["a", None], "(value-not-data): `ids` of the mine anchor rule (`anchor_rule`) answered a list that holds `None` for the 2 headings of a.md."),
+    (["h0"], "anchors: the mine rule gave 1 ids for the 2 headings of a.md; it must give one id per heading, in order."),
+])
+def test_ids_that_break_their_contract_refuse_a_rule_over_mentions_and_hand_it_no_target(answer: object, says: str) -> None:
+    handed: list[str] = []
+    for rule in over_the_target(lambda headings: answer, handed):
+        for judge in (rule.check, rule.warn, rule.violations):
+            with pytest.raises(ArchConfigError, match=re.escape(says)):
+                judge()
+    assert handed == []
+
+
+def test_a_mentions_target_is_read_by_the_authors_aliases_and_kept_anchors_too() -> None:
+    def ids(headings: list[str]) -> list[str]:
+        return [f"h{at}" for at, _ in enumerate(headings)]
+
+    handed: list[str] = []
+    for with_it, without in zip(over_the_target(ids, handed, "#p-h1", aliases=lambda name: [f"p-{name}"]), over_the_target(ids, handed, "#p-h1"), strict=True):
+        assert (len(with_it.violations()), len(without.violations()), handed) == (0, 1, ["found", "absent"])
+        handed.clear()
+    for with_it, without in zip(over_the_target(ids, handed, "#kept", keeps=True), over_the_target(ids, handed, "#kept"), strict=True):
+        assert (len(with_it.violations()), len(without.violations()), handed) == (0, 1, ["found", "absent"])
+        handed.clear()

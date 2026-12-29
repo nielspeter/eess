@@ -9,7 +9,7 @@
 
 ## Symptom
 
-The project of [bug 1080](./1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md): two roots, `.` and `jobs`,
+The project of [bug 1080](./fixed/1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md): two roots, `.` and `jobs`,
 hold a module `catalog` (the package `catalog/`, and the script `jobs/catalog.py`). One cause, two rules, two accounts:
 
 ```
@@ -28,7 +28,7 @@ right. In the trial 135 findings read the second way.
 
 ## Reproduction
 
-The commands of [bug 1080](./1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md). The second finding is
+The commands of [bug 1080](./fixed/1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md). The second finding is
 the one above.
 
 ## Root cause

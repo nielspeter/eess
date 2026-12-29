@@ -19,6 +19,7 @@ mod kernel;
 mod kernel_cases;
 mod loaded;
 mod md_words;
+mod mentions_resolve;
 mod mermaid_verdicts;
 mod mutants;
 mod named_corpora;

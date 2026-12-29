@@ -359,9 +359,10 @@ anchors nor lines), an anchor on a text file that is
 not Markdown, a directory with no such page, a file that cannot be read, or a hand-built link from
 a document the corpus did not load — is not judged, and says so: one `md/fragment-not-judged` finding (`FRAGMENT_NOT_JUDGED`)
 per target file and cause, naming the links it covers, which `.excluding()`, `.warn()`, an
-exclusion comment and a baseline cannot hide. Only `.resolve()`
-reads the fragment: `haveLiveTargets()`, `beLinkedBack()` and `mentions()` ask about
-the target and ignore it.
+exclusion comment and a baseline cannot hide. Of the steps here only `.resolve()`
+reads the fragment: `haveLiveTargets()`, `beLinkedBack()` and `mentions()`' own steps ask about
+the target and ignore it. A function of your own over a mention is handed the verdict, as
+`link.target.fragment`, under the anchor rule you give `mentions(c, { pattern, resolve })`.
 
 `pointers()`'s elements are `MdPointer` — every `path.ext:line[-end]` citation
 in prose (fenced/indented code is excluded, per "What it checks" above).

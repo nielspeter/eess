@@ -1,5 +1,5 @@
-//! A caller's anchor rule whose `ids`, and a field's `split`, that answer no list of texts, through
-//! the seam (bug 1122): the rule is left unjudged by `value-not-data`, in the words of the
+//! A caller's anchor rule whose `ids` or `aliases`, and a field's `split`, that answer no list of
+//! texts, through the seam (bugs 1122 and 1137): the rule is left unjudged by `value-not-data`, in the words of the
 //! request's host, and is never judged by GitHub's ids or by the value unsplit.
 use eess_seam::Engine;
 use serde_json::{Value, json};
@@ -97,6 +97,49 @@ fn ids_of_another_kind_leaves_the_rule_unjudged_by_name() {
                 "value-not-data: `ids` of the mine anchor rule {says} for the 2 headings of a.md. It answers a list of texts, one id for each heading, in order. An answer of another kind is not read as GitHub's ids, since the links would be judged by a rule their author did not write: correct the function."
             ),
             "{answer}"
+        );
+    }
+}
+
+#[test]
+fn aliases_of_another_kind_leave_the_rule_unjudged_by_name() {
+    let chain = json!([
+        { "name": "links", "args": [{ "corpus": "c0" }] },
+        { "name": "should", "args": [] },
+        { "name": "resolve", "args": [{ "anchorRule": { "name": "mine", "ids": function(0),
+            "keepsHtmlAnchor": function(1), "aliases": function(2) } }] },
+    ]);
+    let texts = json!({ "a.md": "# A\n\n## Two Words\n\n[x](#1)\n" });
+    for (host, answer, says) in [
+        (None, json!(["1"]), None),
+        (
+            None,
+            json!([1]),
+            Some("(`anchorRule`) answered a list that holds the number 1"),
+        ),
+        (
+            Some(python()),
+            json!(false),
+            Some("(`anchor_rule`) answered `False`"),
+        ),
+    ] {
+        let said = judged(texts.clone(), chain.clone(), host, &|id| match id {
+            0 => json!(["h0", "h1"]),
+            2 => answer.clone(),
+            _ => json!(false),
+        });
+        let Some(says) = says else {
+            assert_eq!(said["findings"], json!([]), "{answer}: {said}");
+            continue;
+        };
+        assert_eq!(said["judged"], false, "{answer}: {said}");
+        let opens =
+            format!("value-not-data: `aliases` of the mine anchor rule {says} for the id \"h0\".");
+        assert!(
+            said["reason"]
+                .as_str()
+                .is_some_and(|reason| reason.starts_with(&opens)),
+            "{answer}: {said}"
         );
     }
 }

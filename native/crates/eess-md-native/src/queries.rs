@@ -1524,8 +1524,10 @@ fn mentions(
         RunError::Config(m) => Stop::Refused(m),
         RunError::Unsupported(why) => unsupported("mentions", &why).into(),
     };
-    if views_wanted {
-        crate::mentions_rule::bind_views(&r, c, &mut all, &mut unread, host).map_err(bound)?;
+    if views_wanted
+        && !crate::mentions_rule::bind_views(&r, c, &mut all, &mut unread, host).map_err(bound)?
+    {
+        return Ok(Vec::new());
     }
     let reached = reached_unread(c, &r, &unread);
     if !reached.is_empty() {

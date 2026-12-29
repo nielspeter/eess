@@ -20,7 +20,7 @@ use crate::modules::{
 };
 use crate::names::{self, Meant, Names};
 use crate::project;
-use crate::resolve::{Decline, Found, ModuleOrigin, first_name};
+use crate::resolve::{Decline, Found, ModuleOrigin, Root, first_name};
 use crate::targets::Target;
 use crate::words::{on_its_path, on_one_line, or_else, or_its_folder, parted, scripts_in};
 
@@ -1031,9 +1031,15 @@ pub(crate) fn declaration_fault(
 }
 
 /// Why an import of one name under too many roots is not known.
-pub(crate) const TOO_MANY: &str = "too many roots hold modules of one name to try every order of them, and the first decides; give the modules names of their own, or set project(root=…) to a folder that holds fewer";
+pub(crate) const TOO_MANY: &str = "too many roots hold modules of one name to try every order of them, and the first decides; give the modules names of their own";
 
-/// Why what an import names is not known where its `readings`, under the orders of the roots, differ.
+/// Where it is said what undoes a root, and when that is wrong.
+const ROOTS_PAGE: &str = "https://github.com/NielsPeter/eess/blob/main/docs/python.md#which-folders-an-import-is-looked-up-in";
+
+/// Why what an import names is not known where its `readings`, under the orders of the roots, differ: which files it may be,
+/// the roots they lie under, each with why it is one (bug 1080), what is right however the code is run, and the page that has the
+/// rest. What would undo a root is not said here: to take away the folder of a script that is run passes over what Python
+/// imports there (bugs 1081 and 1127).
 pub(crate) fn turns_on_the_roots(modules: &Modules<'_>, readings: &[Named]) -> String {
     let lies: BTreeSet<String> = readings.iter().map(|named| lies(modules, named)).collect();
     let lies: Vec<String> = lies.into_iter().collect();
@@ -1047,9 +1053,47 @@ pub(crate) fn turns_on_the_roots(modules: &Modules<'_>, readings: &[Named]) -> S
         ),
         all => format!("it is {}, by which root comes first", all.join(" or ")),
     };
+    let roots: BTreeMap<String, &Root> = readings
+        .iter()
+        .filter_map(|named| root_of(modules, named))
+        .map(|root| (project::root_shown(modules.project, root), root))
+        .collect();
+    // One root says nothing of an order.
+    let roots: Vec<(&String, &Root)> = roots.iter().map(|(shown, root)| (shown, *root)).collect();
+    let roots = if roots.len() > 1 { roots } else { Vec::new() };
+    let named: Vec<String> = roots
+        .iter()
+        .map(|(shown, root)| format!("`{shown}` ({})", in_a_cause(&root.reason)))
+        .collect();
+    let named = if named.is_empty() {
+        String::new()
+    } else {
+        format!(": {}", named.join(" or "))
+    };
     format!(
-        "{which}; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one"
+        "{which}{named}; give the modules names of their own. {ROOTS_PAGE} says what undoes a root, and when not to"
     )
+}
+
+/// A host's words as a cause holds them: what parts a cause into why and what to do parts nothing within them.
+fn in_a_cause(said: &str) -> String {
+    said.replace("; ", ", ")
+}
+
+/// The root under which one reading of an import finds the file that [`lies`] names, where it names a file of the project.
+fn root_of<'m>(modules: &Modules<'m>, named: &Named) -> Option<&'m Root> {
+    let thing = named
+        .others
+        .first()
+        .map_or(&named.module, |other| &other.thing);
+    let module = match (thing, &named.module, named.runs().last()) {
+        (Thing::Module(module), _, _) | (_, Thing::Module(module), _) => module,
+        (Thing::Unplaced { .. }, _, Some(Thing::Module(ran))) => ran,
+        _ => return None,
+    };
+    let path = module.places.first()?.paths.first()?;
+    let file = project::normal(&modules.project.root_path.join(path));
+    modules.resolver.root_of_module(&file, &module.name)
 }
 
 /// A path of the project as a finding writes it.

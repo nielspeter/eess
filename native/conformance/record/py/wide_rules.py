@@ -240,7 +240,7 @@ def packages_as_projects(cache: pathlib.Path, python: str, minor: str) -> dict:
             packages.append(name)
             requests.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(project),
                              "plan": imports(f"{name}/**", "notImport", made("files", "nobody_imports.py")),
-                             "environment": {**environment, "sys_path": [str(beside), *library]}, "roots": [{"path": ".", "reason": "wide"}]})
+                             "environment": {**environment, "sys_path": [str(beside), *library]}, "roots": [{"path": ".", "reason": rules.ROOT_REASON}]})
         more = cycles("**")["no import cycle, deferred imports left out"], names("**")["no name of seven parts"], elements("**")["no silent broad handler"]
         answers = wide_resolve.native([{**request, "plan": plan or request["plan"]} for plan in (None, *more) for request in requests])
         answers, of_cycles, of_long, of_handlers = (answers[at:at + len(requests)] for at in range(0, len(answers), len(requests)))
@@ -276,7 +276,7 @@ def judged(cache: pathlib.Path, python: str, minor: str, project: str, spec: tup
     say, resolutions = out["lines"].append, {}
     for name, plan in {**RULES[project], **named_as_installed(at["where"], at["environment"])}.items():
         request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(at["where"]), "plan": plan,
-                   "environment": at["environment"], "roots": [{"path": r, "reason": "wide"} for r in at["roots"]]}
+                   "environment": at["environment"], "roots": [{"path": r, "reason": rules.ROOT_REASON} for r in at["roots"]]}
         started = time.time()
         said = wide_resolve.native([request])[0]
         took = time.time() - started
