@@ -747,6 +747,18 @@ def test_aliases_that_answer_no_list_of_texts_refuse_the_rule(answer: object, fr
         assert refused.value.reason == "value-not-data"
 
 
+def test_aliases_that_answer_a_set_or_a_number_are_refused_by_the_host_before_the_engine_reads_them() -> None:
+    answers: list[object] = [{"p-h1"}, [1], 1]
+    for answer in answers:
+
+        def aliases(name: str, answer: object = answer) -> object:
+            return answer
+
+        with pytest.raises(ArchConfigError, match="which is no data that a rule takes there, so the rule judged nothing") as refused:
+            aliased(aliases, "p-h1").violations()
+        assert refused.value.reason == "author-function-answered-no-data"
+
+
 def tags(split: Callable[[str], Any]) -> Rule:
     """The value "a, bad" satisfies `one_of` whole; its part "bad" does not."""
     return docs(corpus_from_text({"n.md": "# N\n\n**Tags:** a, bad\n"})).should().have_field(label="Tags", forms=["bold"], split=split, one_of=pattern("^a(, bad)?$"))
@@ -772,10 +784,11 @@ def test_a_split_that_answers_no_list_refuses_the_rule_and_never_stands_in_the_v
 # ---- `mentions(resolve=)` under an anchor rule of the author's (bug 1136) ----------------------------------------------------------
 
 
-def over_the_target(ids: Callable[[list[str]], Any], handed: list[str]) -> list[Rule]:
-    """A rule by a predicate over a mention's target, and one by a condition; the link's fragment is GitHub's id of the heading it means."""
-    c = corpus_from_text({"a.md": "# A\n\n## Two Words\n\nSee [plan 1](#two-words).\n"})
-    every = mentions(c, pattern=pattern(r"plan \d"), resolve={"anchor_rule": {"name": "mine", "ids": ids, "keeps_html_anchor": lambda element, attribute: False}})
+def over_the_target(ids: Callable[[list[str]], Any], handed: list[str], to: str = "#two-words", *, keeps: bool = False, aliases: Callable[[str], list[str]] = lambda name: []) -> list[Rule]:
+    """A rule by a predicate over a mention's target, and one by a condition; the link's fragment is, by default, GitHub's id of the heading it means."""
+    c = corpus_from_text({"a.md": f'# A\n\n<a id="kept"></a>\n\n## Two Words\n\nSee [plan 1]({to}).\n'})
+    every = mentions(c, pattern=pattern(r"plan \d"), resolve={"anchor_rule": {
+        "name": "mine", "ids": ids, "aliases": aliases, "keeps_html_anchor": lambda element, attribute: keeps}})
 
     def hits(mention: MdMention) -> bool:
         assert mention.link is not None and mention.link.target.kind == "self" and mention.link.target.fragment is not None
@@ -810,3 +823,16 @@ def test_ids_that_break_their_contract_refuse_a_rule_over_mentions_and_hand_it_n
             with pytest.raises(ArchConfigError, match=re.escape(says)):
                 judge()
     assert handed == []
+
+
+def test_a_mentions_target_is_read_by_the_authors_aliases_and_kept_anchors_too() -> None:
+    def ids(headings: list[str]) -> list[str]:
+        return [f"h{at}" for at, _ in enumerate(headings)]
+
+    handed: list[str] = []
+    for with_it, without in zip(over_the_target(ids, handed, "#p-h1", aliases=lambda name: [f"p-{name}"]), over_the_target(ids, handed, "#p-h1"), strict=True):
+        assert (len(with_it.violations()), len(without.violations()), handed) == (0, 1, ["found", "absent"])
+        handed.clear()
+    for with_it, without in zip(over_the_target(ids, handed, "#kept", keeps=True), over_the_target(ids, handed, "#kept"), strict=True):
+        assert (len(with_it.violations()), len(without.violations()), handed) == (0, 1, ["found", "absent"])
+        handed.clear()

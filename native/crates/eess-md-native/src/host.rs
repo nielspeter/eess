@@ -726,6 +726,12 @@ impl Frame {
 /// the second would leave the next reading, which starts with no outcome, without its refusal. Such
 /// a value is made again by the next reading: once more for each reading it asked in, and no more.
 /// What a reading asks for beside it changes nothing here.
+///
+/// The count is moved by what asks. Three readers give a stand-in without asking where the reading
+/// waits already, and do not move it: a cause's member the host writes ([`write_member`]), a value
+/// `agreeWithFolder` normalizes (`agree_rule`'s `norm`) and a vocabulary's term (`terms_rule`'s
+/// `has`). No value kept today is made through one of them; one that were, in a reading that waited
+/// before, would be kept as the stand-in.
 pub fn kept<T: 'static, E>(
     key: String,
     make: impl FnOnce() -> Result<T, E>,

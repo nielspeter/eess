@@ -8,12 +8,14 @@ import { corpusFromText, links, mentions, type AnchorRule, type MdMention } from
  * while `ids` had not been answered yet, and kept.
  */
 
-/** The link's fragment is GitHub's id of the heading it means. */
-const linked = () =>
-  corpusFromText({ 'a.md': '# A\n\n## Two Words\n\nSee [plan 1](#two-words).\n' })
+/** A mention linked to `to`: by default GitHub's id of the heading it means. */
+const linked = (to = '#two-words') =>
+  corpusFromText({
+    'a.md': `# A\n\n<a id="kept"></a>\n\n## Two Words\n\nSee [plan 1](${to}).\n`,
+  })
 
-const under = (ids: AnchorRule['ids']) => ({
-  anchorRule: { name: 'mine', ids, keepsHtmlAnchor: () => false },
+const under = (ids: AnchorRule['ids'], more: Partial<AnchorRule> = {}) => ({
+  anchorRule: { name: 'mine', ids, keepsHtmlAnchor: () => false, ...more },
 })
 
 /** The fragment of the mention's target, as an author's function reads it. */
@@ -23,14 +25,14 @@ function fragmentOf(m: MdMention): string {
 }
 
 /** A rule by a predicate over the target, one by a condition, and the fragments each was handed. */
-function rules(ids: AnchorRule['ids']) {
+function rules(ids: AnchorRule['ids'], more: Partial<AnchorRule> = {}, to?: string) {
   const handed: string[] = []
   const missed = (m: MdMention): boolean => {
     const fragment = fragmentOf(m)
     handed.push(fragment)
     return fragment !== 'found'
   }
-  const all = () => mentions(linked(), { pattern: /plan \d/g, resolve: under(ids) })
+  const all = () => mentions(linked(to), { pattern: /plan \d/g, resolve: under(ids, more) })
   const predicate = all()
     .that()
     .satisfy({ description: 'link to no anchor', test: missed })
@@ -68,6 +70,24 @@ describe.each(['predicate', 'condition'] as const)("a %s over a mention's target
     expect(new Set(r.handed)).toEqual(new Set([fragment]))
     // The same question to the same option of `links()`, which the guide says it is.
     expect(links(linked()).should().resolve(under(ids)).violations()).toHaveLength(found)
+  })
+
+  // Each is asked once `ids` has answered: the targets are made of all the rule's answers, or not handed on.
+  it.each<[string, string, Partial<AnchorRule>]>([
+    ['an alias of an id', '#p-h1', { aliases: (id) => [`p-${id}`] }],
+    ['an HTML anchor the renderer keeps', '#kept', { keepsHtmlAnchor: () => true }],
+  ])('is handed it as found for %s, and as absent without', (_, to, more) => {
+    const ids: AnchorRule['ids'] = (headings) => headings.map((_, i) => `h${i}`)
+    for (const [answers, fragment, found] of [
+      [more, 'found', 0],
+      [{}, 'absent', 1],
+    ] as const) {
+      const r = rules(ids, answers, to)
+      expect(r.rules[kind].violations()).toHaveLength(found)
+      expect(r.handed).toEqual([fragment])
+      const same = links(linked(to)).should().resolve(under(ids, answers))
+      expect(same.violations()).toHaveLength(found)
+    }
   })
 
   it.each([

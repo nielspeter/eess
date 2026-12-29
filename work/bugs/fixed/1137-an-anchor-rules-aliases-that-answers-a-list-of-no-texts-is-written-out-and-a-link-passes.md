@@ -71,8 +71,8 @@ the decision. Python's host refuses a number, and a list that holds one, before 
 ## Verification
 
 - [x] A red test first, through `links(c).should().resolve({ anchorRule })` in each host, on the released engine:
-      `packages/md/tests/an-answer-of-another-kind.test.ts`, 4 of its 8 new rows red, and
-      `packages/md/python/tests/test_md_functions.py`, 5 of 6. The engine's
+      `packages/md/tests/an-answer-of-another-kind.test.ts`, 5 of its 9 new rows red, and
+      `packages/md/python/tests/test_md_functions.py`, 5 of 7. The engine's
       (`native/crates/eess-md-native/src/host/tests_answers_of_another_kind.rs`), 1 of 2, and the seam's
       (`native/crates/eess-seam/tests/seam/answers_of_another_kind.rs`), 1 of 1. The rows that were green say what stays.
 - [x] A list that holds a member that is no text refuses the rule; a list of texts, an empty one, `null` and nothing read

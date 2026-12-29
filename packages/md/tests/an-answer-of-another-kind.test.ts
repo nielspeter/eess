@@ -119,6 +119,7 @@ describe("an anchor rule's `aliases` (bug 1137)", () => {
     ['a list that holds null', [null], 'null', 'a list that holds `null`'],
     ['false', false, 'h1', '`false`'],
     ['a text', 'h1', 'h1', 'the text "h1"'],
+    ['a Set of texts', new Set(['p-h1']), 'p-h1', 'an object'],
   ])('%s refuses the rule', (_, answer, fragment, shown) => {
     const rule = to(fragment, answering<Aliases>(answer))
     const refusal = `(value-not-data): \`aliases\` of the mine anchor rule (\`anchorRule\`) answered ${shown} for the id "h0". It answers a list of texts, the other fragments the id answers to, and an empty list for none. An answer of another kind is not read as no alias, nor a member of it as the text it is written out as, since the links would be judged by aliases their author did not write: correct the function.`

@@ -87,6 +87,9 @@ noted what they must end in, and what was made while that count moved is not kep
 - **A refusal that was noted.** The next reading starts with none, so a value served from before would lose it. No rule
   reaches this today, since the reading ends there (below); the door is closed for the next caller of `kept`.
 - **What the reading asks beside it** changes nothing: only what is asked while the value is made counts.
+- **What gives a stand-in without asking** does not count. Three readers do so where the reading waits already (a cause's
+  member the host writes, `agreeWithFolder`'s `normalize`, a vocabulary's); no kept value is made through one of them, and
+  `kept`'s comment says so.
 
 And in `bind_views` (`native/crates/eess-md-native/src/mentions_rule.rs`), for a rule and for `select()`: where the targets
 are made of the stand-in, or the anchor rule's answer ends the rule, the reading stops before any function of the
@@ -122,8 +125,8 @@ written: each row of the Symptom's table is stock's answer now, or
 ## Verification
 
 - [x] A red test first, through `mentions(c, { pattern, resolve: { anchorRule } })` in each host, for a predicate and a
-      condition over the target, and `select()`: `packages/md/tests/mentions-under-an-anchor-rule.test.ts`, 11 of 13 red on
-      the released engine, and `packages/md/python/tests/test_md_functions.py`, 5 of its 6 new rows red on the released
+      condition over the target, and `select()`: `packages/md/tests/mentions-under-an-anchor-rule.test.ts`, 15 of 17 red on
+      the released engine, and `packages/md/python/tests/test_md_functions.py`, 6 of its 7 new rows red on the released
       wheels. The rows that were green say what stays.
 - [x] The engine's tests (`native/crates/eess-md-native/src/host/tests_kept.rs`), 4 of 5 red before the fix, the fifth
       being the cost's guard; the count of makings was written with the fix. The seam's
