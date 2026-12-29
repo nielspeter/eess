@@ -666,8 +666,11 @@ impl Tree {
                 // The class of an `@extends` or `@implements` tag is read by the type parser too.
                 type_expression = (start, end);
             } else if kind == "TypeParameter" && inside(doc) {
-                let default = e.defaults.iter().find(|d| start <= d.0 && d.1 <= end);
+                let default = e.typed.iter().find(|d| start <= d.0 && d.1 <= end);
                 type_expression = default.copied().unwrap_or(type_expression);
+            } else if matches!(kind, "ImportClause" | "ImportAttributes") && inside(doc) {
+                let clause = e.typed.iter().find(|d| d.0 <= start && end <= d.1);
+                type_expression = clause.copied().unwrap_or((start, end));
             }
             let typed = inside(type_expression) && kind != "JSDocTypeExpression";
             let (pos, start, end) = if kind == "SourceFile" {

@@ -150,9 +150,9 @@ struct Emitter<'s, 'c> {
     /// Each ts-morph comment node's start and full start (`getFullStart()`), and each name of a JSDoc tag's class,
     /// whose full start is its start.
     full_starts: Vec<(u32, u32)>,
-    /// Each type a JSDoc type parameter defaults to (`@template [T=string]`), which the type
-    /// parser reads.
-    defaults: Vec<(u32, u32)>,
+    /// What a JSDoc comment holds that TypeScript's own parser reads, out of a type's braces: the type a
+    /// type parameter defaults to (`@template [T=string]`), an `@import`'s clause and attributes.
+    typed: Vec<(u32, u32)>,
     /// Each node opened, by its place in `out`, and the node it was opened in.
     opened_in: Vec<(usize, usize)>,
 }
@@ -363,7 +363,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
             frames: Vec::new(),
             err: None,
             full_starts: Vec::new(),
-            defaults: Vec::new(),
+            typed: Vec::new(),
             opened_in: Vec::new(),
         }
     }

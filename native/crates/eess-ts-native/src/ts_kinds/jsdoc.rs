@@ -11,6 +11,8 @@
 use super::{Emitter, Frame};
 use crate::reader::{ordinary_token, reserved_word};
 
+mod import_tag;
+
 /// A JSDoc token (`scanJsDocToken`), or comment text (`scanJSDocCommentTextToken`).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum T {
@@ -65,6 +67,9 @@ pub(super) enum Node {
     /// `@implements`/`@augments`' class: its span, the dotted names, and the type arguments
     /// (from `<` to after `>`).
     Heritage(u32, u32, Vec<(u32, u32)>, Option<(u32, u32)>),
+    /// `@import`'s clause and its attributes.
+    Clause(import_tag::Clause),
+    Attributes(import_tag::Attributes),
 }
 
 /// A tag's comment: nothing, plain text, or text split by links.
@@ -133,6 +138,8 @@ pub(super) struct Parser<'s> {
     full: u32,
     /// The current token came from TypeScript's ordinary scanner after a line break.
     newline_before: bool,
+    /// The ordinary scanner passes over a line's leading `*` (`setSkipJsDocLeadingAsterisks`).
+    skip_asterisks: bool,
 }
 
 impl<'s> Parser<'s> {
@@ -146,6 +153,7 @@ impl<'s> Parser<'s> {
             ts: start + 3,
             full: start + 3,
             newline_before: false,
+            skip_asterisks: false,
         }
     }
 
@@ -249,7 +257,14 @@ impl<'s> Parser<'s> {
     /// hyphen, a string or a template whole. A comment there, which it skips too, is not followed.
     fn next_ordinary(&mut self) -> Parsed<T> {
         let text = self.src.get(..self.end as usize).unwrap_or(self.src);
-        let token = ordinary_token(text, self.pos);
+        let mut token = ordinary_token(text, self.pos);
+        if self.skip_asterisks
+            && token.newline_before
+            && &text[token.start as usize..token.end as usize] == "*"
+        {
+            token = ordinary_token(text, token.end);
+            token.newline_before = true;
+        }
         if text[self.pos as usize..token.start as usize].contains('/') {
             return Err(
                 "a JSDoc name followed by what TypeScript's scanner reads as a comment".to_string(),
@@ -577,7 +592,8 @@ impl<'s> Parser<'s> {
             "author" | "implements" | "augments" | "extends" | "this" | "enum" | "arg"
             | "argument" | "param" | "return" | "returns" | "template" | "type" | "satisfies"
             | "see" | "exception" | "throws" => None,
-            "typedef" | "callback" | "overload" | "import" => {
+            "import" => None,
+            "typedef" | "callback" | "overload" => {
                 return Err(format!("a JSDoc @{name} tag inside a body"));
             }
             _ => Some("JSDocTag"),
@@ -660,6 +676,11 @@ impl<'s> Parser<'s> {
                 }
                 children.extend(self.trailing(start, margin, &indent_text)?.nodes());
                 "JSDocSeeTag"
+            }
+            (None, "import") => {
+                children.extend(self.import_tag()?);
+                children.extend(self.trailing(start, margin, &indent_text)?.nodes());
+                "JSDocImportTag"
             }
             (None, _) => {
                 // `implements`, `augments`, `extends`.
@@ -1254,6 +1275,8 @@ impl Emitter<'_, '_> {
                     | Node::TypeExpr(s, _, _)
                     | Node::TypeParam(s, _, _, _)
                     | Node::Heritage(s, _, _, _) => *s,
+                    Node::Clause(clause) => clause.start(),
+                    Node::Attributes(attributes) => attributes.start(),
                     _ => 0,
                 };
                 self.frames.push(Frame {
@@ -1311,7 +1334,7 @@ impl Emitter<'_, '_> {
                 self.open("TypeParameter", *start);
                 self.leaf("Identifier", name.0, name.1);
                 if let Some((s, e)) = default {
-                    self.defaults.push((*s, *e));
+                    self.typed.push((*s, *e));
                     self.gap(*s);
                     self.in_jsdoc_name = false;
                     self.in_jsdoc_type = true;
@@ -1342,6 +1365,16 @@ impl Emitter<'_, '_> {
                     self.in_jsdoc_type = false;
                 }
                 self.close(*end);
+            }
+            Node::Clause(clause) => {
+                self.in_jsdoc_type = true;
+                self.import_clause_tag(clause);
+                self.in_jsdoc_type = false;
+            }
+            Node::Attributes(attributes) => {
+                self.in_jsdoc_type = true;
+                self.import_attributes_tag(attributes);
+                self.in_jsdoc_type = false;
             }
             Node::Doc(..) => self.fail("a JSDoc node inside an ordinary one"),
         }
