@@ -50,6 +50,7 @@ function collect(out, ...folders) {
     }
   }
   folders.forEach(walk)
+  if (seen.size === 0) throw new Error(`no JSDoc comment in the ${files} source files of ${folders.join(', ')}`)
   writeFileSync(out, JSON.stringify([...seen].map(([comment, at]) => ({ at, comment }))))
   console.log(`ts-comments: ${seen.size} comments of ${files} files`)
 }
@@ -94,6 +95,9 @@ async function ask(engine, input, out) {
 
 function moved(input, beforeFile, afterFile, folder) {
   const [comments, before, after] = [read(input), read(beforeFile), read(afterFile)]
+  if (comments.length === 0 || before.length !== comments.length || after.length !== comments.length)
+    throw new Error(`nothing is compared: ${comments.length} comments, ${before.length} answers before and ${after.length} after`)
+  console.log(`compared: ${comments.length} comments`)
   const groups = { 'judged before, refused now': [], 'refused before, judged now': [], 'judged otherwise': [], 'refused otherwise': [] }
   comments.forEach((_, i) => {
     if (before[i] === after[i]) return
