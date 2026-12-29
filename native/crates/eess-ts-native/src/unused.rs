@@ -482,30 +482,11 @@ impl Program<'_> {
                 out.push((export.name.clone(), export.line));
             }
         }
-        // A CommonJS module's exports, in the binder's order (finding 5826); an `export *` of it
-        // forwards none of what `module.exports` assigns (finding 5857: stock forwards `export=`).
         let forwarded = seen.len() > 1;
         out.extend(
             self.facts(file)
-                .commonjs
-                .iter()
-                .filter(|e| {
-                    !forwarded
-                        || !matches!(
-                            e.form,
-                            reader::CommonJsForm::Expando | reader::CommonJsForm::Static { .. }
-                        )
-                })
-                .map(|e| (e.name.clone(), e.line)),
-        );
-        // A JavaScript module's JSDoc types, bound after its declarations (finding 5793).
-        out.extend(self.facts(file).typedefs.iter().cloned());
-        // The members of the namespace it exports as `export =` (finding 5792).
-        out.extend(
-            self.facts(file)
-                .assigned_members
-                .iter()
-                .map(|(name, _, line)| (name.clone(), *line)),
+                .names_without_export(!forwarded)
+                .map(|(name, line)| (name.to_string(), line)),
         );
     }
 }

@@ -27,7 +27,7 @@ A file that declares `class K { m() {} }`, `function g() {}`, `const c = () => 1
 
 A UMD bundle declares its classes inside a function, and `exports.K = K` in it exports the class; 0.16.0 says so, and 1.2.0 did not.
 
-The names a module exports, which `haveMaxExports()` counts, are another bug: [bug 1186](../1186-the-names-a-commonjs-module-exports-are-not-counted.md).
+The names a module exports, which `haveMaxExports()` counts, are another bug: [bug 1186](./1186-the-names-a-commonjs-module-exports-are-not-counted.md).
 
 ## Root cause
 
@@ -50,7 +50,7 @@ The arrow function in `const c = () => 1` is not told as exported by any name, n
 - [x] Red test written first, through the public door: `packages/ts/tests/what-export-equals-names-is-exported.test.ts`, 34 tests against ts-morph's own `isExported()`; 23 were red.
 - [x] 202 forms beside 0.16.0: none differs, but for an ES module in a `.cjs` file, which eess-ts refuses to read, as before.
 - [x] 3,000 CommonJS files of packages at hand: 3,602 selections in 1,323 files differed from 0.16.0 before, none now, and no answer changed that agreed before.
-- [x] 6,251 installed declaration files: 100 declarations in 64 files that were told as not exported are now, each as in 0.16.0 but the one below, and none the other way. 68 files still count fewer names: [bug 1186](../1186-the-names-a-commonjs-module-exports-are-not-counted.md).
+- [x] 6,251 installed declaration files: 100 declarations in 64 files that were told as not exported are now, each as in 0.16.0 but the one below, and none the other way. The names these files export were counted wrong too: [bug 1186](./1186-the-names-a-commonjs-module-exports-are-not-counted.md).
 
 One answer differs from 0.16.0 on purpose: where another file adds to the module (`declare module 'dayjs'`), 0.16.0 tells the first overload of the function that `export =` names as not exported, and the others as
 exported. Without the other file it tells all three as exported, as eess-ts does now in both cases.

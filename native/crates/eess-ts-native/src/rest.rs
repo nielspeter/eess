@@ -1920,6 +1920,11 @@ impl<'p> World<'p> {
                 out.push(export.name.clone());
             }
         }
+        for (name, _) in at.facts().names_without_export(!forwarded) {
+            if !out.iter().any(|n| n == name) {
+                out.push(name.to_string());
+            }
+        }
         if !forwarded {
             return;
         }

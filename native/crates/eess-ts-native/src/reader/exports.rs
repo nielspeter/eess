@@ -1626,9 +1626,14 @@ fn led_by(
 }
 
 /// Where the file is `export = m` and `m` a namespace it declares, the members the module exports
-/// (as stock lists them, finding 5792): every declaration of an ambient namespace, the exported
-/// ones of another, its functions first (`bindEachFunctionsFirst`), each at its own line.
-fn assigned_members(program: &Program, line_starts: &[u32]) -> Vec<(String, u32, u32)> {
+/// (as stock lists them, finding 5792): every declaration of an ambient namespace, unless it says what
+/// it exports (`export { … }`) as a declaration file does, the exported ones of another, its functions
+/// first (`bindEachFunctionsFirst`), each at its own line.
+fn assigned_members(
+    program: &Program,
+    scoping: &oxc_semantic::Scoping,
+    line_starts: &[u32],
+) -> Vec<(String, u32, u32)> {
     let Some(name) = program.body.iter().find_map(|s| match s {
         Statement::TSExportAssignment(assignment) => match &assignment.expression {
             Expression::Identifier(id) => Some(id.name.as_str()),
@@ -1651,11 +1656,30 @@ fn assigned_members(program: &Program, line_starts: &[u32]) -> Vec<(String, u32,
         if namespace.id.name != name {
             continue;
         }
+        let every = namespace.declare
+            && !block
+                .body
+                .iter()
+                .any(super::module_kind::says_what_is_exported);
         for member in &block.body {
             let (declaration, exported) = match member {
                 Statement::ExportDeclaration(export) => (&export.declaration, true),
+                Statement::ExportNamedDeclaration(export) => {
+                    others.extend(export.specifiers.iter().filter_map(|specifier| {
+                        let ModuleExportName::IdentifierReference(local) = &specifier.local else {
+                            return None;
+                        };
+                        let symbol = scoping.get_reference(local.reference_id()).symbol_id()?;
+                        Some((
+                            export_name(&specifier.exported),
+                            symbol_number(symbol),
+                            line(specifier.span.start),
+                        ))
+                    }));
+                    continue;
+                }
                 other => match other.as_declaration() {
-                    Some(declaration) => (declaration, namespace.declare),
+                    Some(declaration) => (declaration, every),
                     None => continue,
                 },
             };
@@ -1797,7 +1821,7 @@ pub(super) fn module_tables(
         .body
         .iter()
         .any(|s| matches!(s, Statement::TSNamespaceExportDeclaration(_)));
-    facts.assigned_members = assigned_members(program, line_starts);
+    facts.assigned_members = assigned_members(program, scoping, line_starts);
     facts.entity_aliases = tables.entity_aliases;
     facts.destructured = tables.destructured;
     facts.escaped_aliases = tables.escaped_aliases;

@@ -1652,7 +1652,11 @@ pub(crate) fn judge(
                     }
                 }
                 RestCond::DefaultExport(wanted) => {
-                    let has = file.facts.exports.iter().any(|e| e.name == "default");
+                    let has = file.facts.exports.iter().any(|e| e.name == "default")
+                        || file
+                            .facts
+                            .names_without_export(false)
+                            .any(|(name, _)| name == "default");
                     if has && !wanted {
                         push(file, base, 1, format!("{base} has a default export"));
                     } else if !has && *wanted {

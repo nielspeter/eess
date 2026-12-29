@@ -15,7 +15,7 @@ use exports::{module_tables, symbol_number};
 mod commonjs;
 /// Whether a module's first name, or a member of it, is declared (finding 5858).
 mod declared;
-/// The declarations a file exports by naming them.
+/// What a file exports with no `export` before it.
 mod exported_names;
 /// The modules a JavaScript file's JSDoc comments name.
 mod jsdoc;
