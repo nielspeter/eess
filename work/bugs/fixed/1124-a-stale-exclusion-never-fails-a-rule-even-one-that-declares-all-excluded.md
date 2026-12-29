@@ -126,6 +126,9 @@ was rightly green and turns red. In short:
   declares nothing. eess-md, which refused `silent()`, reads it (that half of
   [bug 0918](../0918-a-rule-of-eess-mds-is-refused-for-silent-and-for-imperative.md));
 - `.expectAllExcluded()` is unchanged, and a rule that declares it and passes has an exact list.
+- the summary counts a rule whose finding the run folded as not failing, also where two rules said the same thing of one entry, or of
+  one waiver comment. It counted both: a run with one failing rule of four read `4 of 4 rules failing · 1 violation`. The exit code and
+  the findings were right. A sabotage row that stayed green showed it;
 
 **What it found here.** Two lists in `packages/ts/tests/archunit/arch-rules.test.ts` held 19 entries, 16 of which excused nothing; they are
 deleted. The rule files of the gates held none. The rule `md/rules-ledger-engine-edge-is-current` is deleted: it pinned an
