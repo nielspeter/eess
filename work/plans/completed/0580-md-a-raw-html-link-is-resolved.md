@@ -474,7 +474,7 @@ that changes one reds it (line 573's divergence included).
   `html`-node detector reds it). Plus D10's gate row, as `arch/one-code-block-tag-comparison` has
   one (`scripts/check-nonvacuity.mjs:859`): a fixture writes `/href/` into a file under
   `packages/md/src` outside the owner and expects `md/one-html-attribute-reader`.
-  [Bug 0552](../../bugs/0552-nonvacuity-shard-3-runs-near-its-timeout.md)'s shard is near its timeout,
+  [Bug 0552](../../bugs/fixed/0552-nonvacuity-shard-3-runs-near-its-timeout.md)'s shard is near its timeout,
   so the build measures the four rows' cost and says which shard takes them.
 
 ## Out of scope
@@ -668,7 +668,7 @@ Built as frozen, except where noted:
   so the compiler holds every caller to not writing them.
 - **Shards:** `corpus/links/html` runs in shard 4 and `arch/md-one-html-attribute-reader` in shard 2
   (position mod 4, read from a full run's order), not
-  [bug 0552](../../bugs/0552-nonvacuity-shard-3-runs-near-its-timeout.md)'s shard 3.
+  [bug 0552](../../bugs/fixed/0552-nonvacuity-shard-3-runs-near-its-timeout.md)'s shard 3.
 - **The baseline row** of the inventory is the `bypassFilters` assertion: a baseline keys on that
   field, and the kernel's own tests pin it, as for `mentions()`.
 - **`.warn()`** on a rule with an unread link throws, as a terminal escalates an unsuppressable

@@ -603,7 +603,7 @@ fails the build` and `accepts a repository that extends the base through an inte
   rule takes a waiver.
 - **The rows.** The 13 base-era rows are replaced one for one, in place, so no other fixture changes
   shard (round-robin by position), and three more are appended, one each on shards 1, 2 and 3 of
-  four: `key-shared` adds two corpus runs to shard 3, [bug 0552](../../bugs/0552-nonvacuity-shard-3-runs-near-its-timeout.md)'s slowest, whose time this PR's CI
+  four: `key-shared` adds two corpus runs to shard 3, [bug 0552](../../bugs/fixed/0552-nonvacuity-shard-3-runs-near-its-timeout.md)'s slowest, whose time this PR's CI
   run records. Each red half asserts the exact set of the rule's findings and, but for the empty side's JSON-only
   run, that the terminal prints each; where a row checks a remedy it also asserts the suggestion's text (the plain mention
   and its code span, both no-record branches, the in-range branch, the done folder; the join's
