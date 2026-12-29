@@ -1002,7 +1002,7 @@ pub(crate) fn resolve_options(args: &[Value], words: &Words) -> Result<ResolveOp
                 o.anchor_rule = if call_of(r).is_some_and(|(n, _)| n == "githubAnchors") {
                     None
                 } else {
-                    Some(crate::link_rule::host_anchor_rule(r).ok_or_else(|| {
+                    Some(crate::link_rule::host_anchor_rule(r, words).ok_or_else(|| {
                         format!(
                             "the resolve option `{step}`",
                             step = words.step("anchorRule")

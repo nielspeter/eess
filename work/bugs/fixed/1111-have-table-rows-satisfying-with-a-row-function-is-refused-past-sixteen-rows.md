@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-28, on `fix-eess-md-row-function`, with [bug 1112](./1112-a-row-function-that-answers-no-list-passes-every-row.md): a reading asks of every row whose answer it lacks, so a rule is read twice whatever the number of its rows. Before that: Draft, reproduced on the released packages, in Python (eess-md 1.0.6, `eess` 1.0.6, `eess-binding` 1.1.0, from PyPI, Python 3.12) and in Node (`@nielspeter/eess-md` 1.0.6 from npm, Node 24), on an invented corpus. The cause is read from the code and not proven by a changed build.
+- **State:** Fixed — 2026-12-28, on `fix-eess-md-row-function`, with [bug 1112](./1112-a-row-function-that-answers-no-list-passes-every-row.md): a reading asks of every row whose answer it lacks, so a rule is read twice whatever the number of its rows. Before that: Draft, reproduced on the released packages, in Python (eess-md 1.0.6, `eess` 1.0.6, `eess-binding` 1.1.0, from PyPI, Python 3.12) and in Node (`@nielspeter/eess-md` 1.0.6 from npm, Node 24), on an invented corpus. The cause was then read from the code; the fix proved it by a changed build (Root cause).
 - **Severity:** Medium. A false red, and a missing capability: it fails closed (a refusal, which fails the run), so nothing passes by it. The building block the guide names for "each row of this table" judges a corpus whose tables hold 16 rows between them and refuses one that holds 17, and the refusal names neither the cause nor what to write instead.
 - **Origin:** inbound · a second Python adopter's rule over the rows of a table in nine of its records, 2026-12-28, which was refused; reproduced here on an invented corpus
 - **Reported:** 2026-12-28 · **Fixed:** 2026-12-28

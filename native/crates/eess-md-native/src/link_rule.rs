@@ -646,7 +646,7 @@ pub struct ResolveOptions {
 
 /// A caller's `AnchorRule` as a plan names it (`{ name, ids, keepsHtmlAnchor, aliases?,
 /// directoryPages? }`, its functions the host's): registered for this judgement.
-pub fn host_anchor_rule(v: &serde_json::Value) -> Option<resolve::Rule> {
+pub fn host_anchor_rule(v: &serde_json::Value, words: &Words) -> Option<resolve::Rule> {
     let o = v.as_object()?;
     if o.keys().any(|k| {
         ![
@@ -694,6 +694,7 @@ pub fn host_anchor_rule(v: &serde_json::Value) -> Option<resolve::Rule> {
         aliases,
         keeps: call("keepsHtmlAnchor")?,
         pages,
+        words: words.clone(),
     })
 }
 

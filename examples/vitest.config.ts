@@ -15,6 +15,12 @@ export default defineConfig({
     // scope question, which this does not settle.
     // `md/*`: the document-shape examples, top level only; a nested one is a finding of
     // check:nonvacuity's load-bearing row, built from eess-md's public blocks only (plan 0458).
-    include: ['cross-dialect.*.test.ts', 'public-surface.test.ts', 'md/*.test.ts'],
+    // `api-contract.test.ts` runs the rule file beside it through `eess-ts check`.
+    include: [
+      'cross-dialect.*.test.ts',
+      'api-contract.test.ts',
+      'public-surface.test.ts',
+      'md/*.test.ts',
+    ],
   },
 })

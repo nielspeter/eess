@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-12-29T02:34:47.302Z",
+  "hashVersion": 5,
+  "root": "../../../../..",
+  "count": 1,
+  "violations": [
+    {
+      "rule": "that reside in folder matching \"/repo/packages/ts/tests/fixtures/folder-names/src/routes/[slug]/**\" should only import from \"/repo/packages/ts/tests/fixtures/folder-names/src/routes/[slug]/**\"",
+      "file": "packages/ts/tests/fixtures/folder-names/src/routes/[slug]/page.ts",
+      "line": 1,
+      "hash": "3c61b30a9d82d4cd",
+      "subject": "2a016e5e95f8705b"
+    }
+  ]
+}

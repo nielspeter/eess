@@ -29,14 +29,14 @@ by name). What is missing is a way for the author to state it, as `script_dirs` 
 
 Measured 2026-12-28 on eess-py 1.0.0 (from PyPI, Python 3.13).
 
-**Ask 1.** The project of [bug 1080](../bugs/1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md):
+**Ask 1.** The project of [bug 1080](../bugs/fixed/1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md):
 `jobs/load_test.py` makes `jobs` a root, `jobs/catalog.py` then stands beside the package `catalog`, and two rules over
 `tests/**` are not judged. Tried from the rule file: `project(".", ignore=["jobs/catalog.py"])`, which changes nothing
 (the file is still on the disk). What cleared it was outside the rule file: `[tool.pytest.ini_options]
 testpaths = ["tests"]` in `pyproject.toml`. That line changes what a bare `pytest` collects for everyone who works on
 the project, to suit a tool that was being tried; the trial's agent could not run the project's tests to see what it
 moved. The finding's `Fix:` names a remedy that does not exist
-([bug 1081](../bugs/1081-the-fix-of-an-import-that-turns-on-the-roots-names-a-remedy-no-option-gives.md)).
+([bug 1081](../bugs/fixed/1081-the-fix-of-an-import-that-turns-on-the-roots-names-a-remedy-no-option-gives.md)).
 
 **Ask 2.** The same project with `testpaths` set, and one more script:
 
@@ -120,7 +120,7 @@ smaller design.
 
 ## Acceptance criteria
 
-- **Ask 1:** with the statement, the project of [bug 1080](../bugs/1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md) is judged and both rules pass; a forbidden import planted in
+- **Ask 1:** with the statement, the project of [bug 1080](../bugs/fixed/1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md) is judged and both rules pass; a forbidden import planted in
   `tests/test_titles.py` is found. Break class: the statement takes away a root that a file of the selection needs,
   and an import that then resolves nowhere passes: it must be "not known", as today.
 - **Ask 2:** with the statement, `jobs/report.py`'s import is the package, and a rule that forbids the package finds
@@ -131,15 +131,16 @@ smaller design.
   `.expect_missing()` expires. Break class: a statement that outlives the file it was written for and silently widens
   what resolves.
 - **The run says it:** every stated path is in the report beside the derived roots
-  ([bug 1080](../bugs/1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md)), so a green that rests on a
+  ([bug 1080](../bugs/fixed/1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md)), so a green that rests on a
   statement shows the statement.
 
 ## Open questions
 
 - One option or three. And whether it belongs on `project()` (it changes what every rule sees) or on a rule.
 - Is ask 1 an option at all, or is it enough that the run names the derived root and its reason
-  ([bug 1080](../bugs/1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md)) and the `Fix:` names
-  `testpaths` ([bug 1081](../bugs/1081-the-fix-of-an-import-that-turns-on-the-roots-names-a-remedy-no-option-gives.md))?
+  ([bug 1080](../bugs/fixed/1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md)) and the page its finding names says
+  what `testpaths` does to it, and when that is wrong
+  ([bug 1081](../bugs/fixed/1081-the-fix-of-an-import-that-turns-on-the-roots-names-a-remedy-no-option-gives.md))?
   The trial's author would have been served by the two bugs alone.
 - May a rule pass where the orders of the roots differ and no order breaks it (ask 2's last alternative)? That would
   remove most of ask 2 without an option, and is a change to what "not known" means.
