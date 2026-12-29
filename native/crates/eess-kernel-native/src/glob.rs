@@ -646,7 +646,7 @@ fn segment(text: &str, dot: bool, first: bool, last: bool, one_char: &str, out: 
 /// match `a/b` (finding 2900). A `**` segment before it is a globstar picomatch folds into the
 /// final one; a star escaped, in a class or inside a brace or an extglob is not the token before.
 /// Read on the glob as written, before braces are expanded: `a/{b,c*}/**` ends in a brace.
-fn final_globstar_needs_separator(pattern: &str) -> bool {
+pub(crate) fn final_globstar_needs_separator(pattern: &str) -> bool {
     let Some(head) = pattern.strip_suffix("/**") else {
         return false;
     };

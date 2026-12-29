@@ -1239,7 +1239,7 @@ impl<'c> Expander<'c, '_> {
         let project = self.project.ok_or(
             "strictBoundaries discovers its boundaries in the project, which was not loaded",
         )?;
-        let matcher = Discovery::new(project, folders)?;
+        let matcher = Discovery::new(project, crate::eval::folder_glob(folders)?);
         let mut boundaries: Vec<String> = Vec::new();
         for file in &project.files {
             let dir = match file.path.rfind('/') {
@@ -1273,7 +1273,7 @@ impl<'c> Expander<'c, '_> {
             ),
         );
         for glob in &shared {
-            let matcher = Discovery::new(project, glob)?;
+            let matcher = Discovery::new(project, path_glob(glob)?);
             let found = project
                 .files
                 .iter()
@@ -1422,15 +1422,15 @@ struct Discovery<'p> {
 }
 
 impl<'p> Discovery<'p> {
-    fn new(project: &'p Project, glob: &str) -> Result<Discovery<'p>, String> {
+    fn new(project: &'p Project, glob: crate::eval::PathGlob) -> Discovery<'p> {
         let primary = project.roots.first().cloned().unwrap_or_default();
-        Ok(Discovery {
-            glob: path_glob(glob)?,
+        Discovery {
+            glob,
             project,
             repo_root: std::path::Path::new(&primary)
                 .is_absolute()
                 .then(|| crate::vacuity::identity_root(std::path::Path::new(&primary))),
-        })
+        }
     }
     fn matches(&self, file: &str, path: &str) -> bool {
         let glob = &self.glob.path;
@@ -1646,21 +1646,33 @@ mod tests {
         expand(&call, None)
     }
 
-    /// eess bug 1143: every glob `strictBoundaries` makes of a folder it found names that folder,
-    /// whatever characters its name holds, and a slice keeps the name as it is.
-    #[test]
-    fn strict_boundaries_writes_a_folder_s_name_as_a_glob_of_it() {
-        let files: Vec<Value> = ["(staff)", "(shop)"]
-            .map(|dir| json!({ "path": format!("/p/src/app/{dir}/a.test.ts"), "text": "export {}\n" }))
-            .into();
+    /// What `strictBoundaries(p, options)` builds over a project of these files.
+    fn boundaries_of(files: &[&str], options: Value) -> Vec<Built> {
+        let files: Vec<Value> = files
+            .iter()
+            .map(|path| json!({ "path": path, "text": "export {}\n" }))
+            .collect();
         let held = json!({ "held": { "tsConfigPath": "/p/tsconfig.json", "options": {}, "files": files } });
         let project = crate::loading::load(&held, &crate::reader::Matchers::none(), "/").unwrap();
         let plan = json!({ "chain": [{ "name": "strictBoundaries", "from": PRESETS_ENTRY, "args": [
             { "chain": [{ "name": "project", "from": ENTRY, "args": ["/p/tsconfig.json"] }] },
-            { "folders": "src/app/*", "shared": ["src/app/**"], "isolateTests": true, "report": "return" },
+            options,
         ] }] });
         let call = call_of(&plan).unwrap().unwrap();
-        let built = expand(&call, Some(&project)).unwrap().built;
+        expand(&call, Some(&project)).unwrap().built
+    }
+
+    /// eess bug 1143: every glob `strictBoundaries` makes of a folder it found names that folder,
+    /// whatever characters its name holds, and a slice keeps the name as it is.
+    #[test]
+    fn strict_boundaries_writes_a_folder_s_name_as_a_glob_of_it() {
+        let built = boundaries_of(
+            &[
+                "/p/src/app/(staff)/a.test.ts",
+                "/p/src/app/(shop)/a.test.ts",
+            ],
+            json!({ "folders": "src/app/*", "shared": ["src/app/**"], "isolateTests": true, "report": "return" }),
+        );
         let rules: Vec<String> = built
             .iter()
             .filter_map(|b| match b {
@@ -1675,6 +1687,15 @@ mod tests {
             assert!(!rule.contains("/p/src/app/(s"), "{rule}");
         }
         assert!(rules[0].contains(r#""(staff)":"/p/src/app/\\(staff\\)/**""#));
+    }
+
+    /// eess bug 1126: `folders` is asked of folders, and `src/app/s*/**` names `src/app/shop` itself.
+    #[test]
+    fn strict_boundaries_finds_the_folder_its_glob_names() {
+        let options = json!({ "folders": "src/app/s*/**", "report": "return" });
+        let built = boundaries_of(&["/p/src/app/shop/a.ts"], options);
+        assert!(built.iter().all(|b| matches!(b, Built::Rule(_))));
+        assert!(!built.is_empty());
     }
 
     /// `agentGuardrails` reads `src` only where it builds a rule with it: a call that enables no

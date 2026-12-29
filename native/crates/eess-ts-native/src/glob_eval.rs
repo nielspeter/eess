@@ -231,13 +231,18 @@ pub fn is_dead_site(site: &GlobSite, universe: &PathUniverse) -> Result<bool, St
     if syntactic_fault(&site.glob, site.kind, site.base).is_some() {
         return Ok(true);
     }
-    let glob = names_glob(&site.glob)?;
+    let glob = names_glob(&site.glob, site.kind)?;
     Ok(!views.any_holds(&glob))
 }
 
-/// A path glob and the names of a path it reads (finding 6138).
-fn names_glob(glob: &str) -> Result<PathGlob, String> {
-    PathGlob::new(glob).map_err(|e| format!("the glob {glob:?} is not read: {e}"))
+/// A path glob and the names of a path it reads (finding 6138), asked of the paths of `kind`.
+fn names_glob(glob: &str, kind: GlobKind) -> Result<PathGlob, String> {
+    if kind == GlobKind::ParentDir {
+        PathGlob::folder(glob)
+    } else {
+        PathGlob::file(glob)
+    }
+    .map_err(|e| format!("the glob {glob:?} is not read: {e}"))
 }
 
 /// The views of a universe a path glob of one kind is matched against (`viewsFor`), path by path,
@@ -431,7 +436,7 @@ pub fn diagnose_glob(site: &GlobSite, universe: &PathUniverse) -> Result<GlobDia
     }
     // The paths of the other kind, by the names `isDeadSite` reads them by, a `!` negating over all
     // of them (finding 6140); stock read their absolute names only, so `!src/**` named a file.
-    let glob = names_glob(&site.glob)?;
+    let glob = names_glob(&site.glob, GlobKind::FilePath)?;
     let other = match site.kind {
         GlobKind::ParentDir => Views::of(universe, GlobKind::FilePath),
         GlobKind::FilePath => Views::of(universe, GlobKind::ParentDir),
@@ -481,6 +486,24 @@ mod tests {
         assert_eq!(fault("!src/**"), GlobFault::NoMatch);
         assert_eq!(fault("**/src/a.ts"), GlobFault::FileNotFolder);
         assert_eq!(fault("src/a.ts"), GlobFault::FileNotFolder);
+    }
+
+    /// eess bug 1126: a folder glob is not dead where a folder of the name before its `/**` holds a
+    /// file, whatever that level ends in; a file's glob of the same text is asked of the file.
+    #[test]
+    fn a_folder_glob_is_alive_by_the_folder_it_names() {
+        let universe = PathUniverse::of_paths(
+            vec!["/w/p/src/core/http/a.ts".to_string()],
+            "/w/p/tsconfig.json",
+        );
+        let dead = |glob: &str, kind: &str| {
+            let site = json!({ "glob": glob, "kind": kind, "base": "tsconfig-relative" });
+            is_dead_glob_tree(&GlobTree::read(&site).unwrap(), &universe)
+        };
+        assert_eq!(dead("src/core/*/**", "parent-dir"), Ok(false));
+        assert_eq!(dead("src/core/x*/**", "parent-dir"), Ok(true));
+        assert_eq!(dead("src/core/*/**", "file-path"), Ok(false));
+        assert_eq!(dead("src/core/*/*/**", "parent-dir"), Ok(true));
     }
 
     #[test]

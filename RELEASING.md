@@ -197,6 +197,11 @@ the owner's delegation; 1.0.3 shipped one as a patch). It is a `patch`: it fails
 closed, hides nothing, and writing the baseline again clears it. Its changeset
 says whose entries, and to look at what is reported before writing it again.
 
+**A fix by which a finding goes quiet is at least a `minor`** (decided 2026-12-29,
+with bug 1126), and its changeset says so in its first lines, before anything
+else: which files, imports or calls are judged no longer, and how an adopter
+finds theirs. A run that turns red is seen; one that says less is not.
+
 Before 1.0 the rule was the other way round: on a `0.x` package a break was a
 `minor`, because `^0.x` ranges do not take a minor and `major` would have taken
 the package to `1.0.0`, a permanent stability claim. The native release made that

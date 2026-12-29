@@ -1,6 +1,15 @@
 import path from 'node:path'
 import { describe, it, expect } from 'vitest'
-import { dependOn, modules, project, workspace } from '../../src/index.js'
+import {
+  call,
+  dependOn,
+  modules,
+  or,
+  project,
+  resideInFolder,
+  smells,
+  workspace,
+} from '../../src/index.js'
 import type { ArchViolation } from '@nielspeter/eess'
 import { notExist } from '../../src/conditions/structural.js'
 
@@ -79,6 +88,8 @@ describe("a glob that reads a folder's real name as syntax (bug 1118)", () => {
     ['src/app/[[...opt]]/**', 'src/app/[[...opt]]'],
     ['src/app/{a,b}/**', 'src/app/{a,b}'],
     ['src/app/(.)photo/**', 'src/app/(.)photo'],
+    ['src/app/(.)[q]/**', 'src/app/(.)[q]'],
+    ['./src/app/(.)photo/**', 'src/app/(.)photo'],
   ])('fails %s, a folder name the glob language reads otherwise', (glob, folder) => {
     const message = misread(probe().notImportFrom(glob).violations(), glob, folder)
     // The way to write it that the finding gives is one that finds the import.
@@ -198,6 +209,46 @@ describe("a glob that reads a folder's real name as syntax (bug 1118)", () => {
     // An alias over a folder no module it judges imports is a rule of absence, and passes.
     expect(alias().notImportFrom('@/app/(gone)/**').violations()).toHaveLength(0)
     expect(probe().notImportFrom(glob).violations()).toHaveLength(0)
+  })
+
+  it('asks each glob of a selection by itself, whatever the others match', () => {
+    const shop = 'src/app/\\(shop\\)/**'
+    const either = (staff: string) =>
+      modules(p)
+        .that()
+        .satisfy(or(resideInFolder(shop), resideInFolder(staff)))
+        .should()
+    const found = either('src/app/(staff)/**').satisfy(notExist()).violations()
+    const message = misread(found, 'src/app/(staff)/**', 'src/app/(staff)')
+    expect(message).toContain("A glob of this rule's selection misses the path")
+    // Written so, the modules of both are judged; and a folder that is gone is let be.
+    const judged = (staff: string) =>
+      either(staff)
+        .satisfy(notExist())
+        .violations()
+        .map((v) => path.basename(v.file))
+        .sort()
+    const ofShop = ['layout.ts', 'page.ts']
+    expect(judged('src/app/\\(staff\\)/**')).toEqual([...ofShop, ...ofShop].sort())
+    expect(judged('src/app/(gone)/**')).toEqual(ofShop)
+  })
+
+  it('asks each folder of a detector by itself, for repeated calls are one or', () => {
+    const staff = 'src/app/(staff)/**'
+    const bodies = smells.duplicateBodies(p).minLines(1)
+    const siblings = smells.inconsistentSiblings(p).forPattern(call('nothing'))
+    const live = 'src/app/\\(shop\\)/**'
+    for (const detector of [
+      bodies.inFolder(staff),
+      bodies.inFolder(live).inFolder(staff),
+      siblings.inFolder(staff),
+      siblings.inFolder(live).inFolder(staff),
+    ]) {
+      const message = misread(detector.violations(), staff, 'src/app/(staff)')
+      expect(message).toContain('A glob of inFolder() misses the path')
+    }
+    const both = bodies.inFolder('src/app/(shop)/**').inFolder(staff).violations()
+    expect(both.map((v) => v.element)).toEqual(['src/app/(shop)/**', staff])
   })
 
   it('leaves a group that is meant as one alone', () => {

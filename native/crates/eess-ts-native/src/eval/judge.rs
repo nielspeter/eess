@@ -194,6 +194,10 @@ fn judge_duplicates(
     context: &Context,
     counted: &Cell<Counted>,
 ) -> Vec<Finding> {
+    let misread = crate::smells::misread_folders(context, rule, &duplicates.folders);
+    if !misread.is_empty() {
+        return misread;
+    }
     // `cannot_judge` declined the rule before it is judged where the detector cannot answer.
     let (found, examined) =
         crate::smells::detect_duplicates(context, rule, duplicates).unwrap_or_default();
@@ -256,6 +260,10 @@ fn judge_siblings(
     // A project that loaded nothing is answered below, as for every rule.
     if context.project.files.is_empty() {
         return None;
+    }
+    let misread = crate::smells::misread_folders(context, rule, &siblings.folders);
+    if !misread.is_empty() {
+        return Some(misread);
     }
     // `cannot_judge` declined the rule before it is judged where the detector cannot answer.
     let (mut found, examined) = crate::smells::detect(context, rule, siblings).unwrap_or_default();
@@ -665,7 +673,7 @@ fn misread_imports(
         };
         let (message, remedy) = misread.finding(
             &format!("A glob of this rule's import {step}"),
-            "If the pattern is what you mean, write one glob for each path it stands for (\"src/a/**\" and \"src/b/**\" for \"src/(a|b)/**\").",
+            crate::misread::ONE_GLOB_EACH,
         );
         found.push(vacuity(rule, &rule.id, held.glob, message, remedy));
     }
@@ -717,6 +725,49 @@ impl Selection<'_> {
     }
 }
 
+/// What is said of a rule's own globs before anything is selected, the first of these that finds
+/// something. Not for a query, which eess-ts reads off its selection with no gate before it
+/// (finding 5852).
+fn of_its_globs(rule: &Rule, context: &Context, imports: &[ImportGlob]) -> Vec<Finding> {
+    if rule.queried {
+        return Vec::new();
+    }
+    let ground = context.world.ground();
+    // A selector glob that can never match: the rule has no subjects, and the finding names the
+    // glob and why.
+    if !rule.conds.is_empty() && !asserts_absence(rule) && !rule.trees.is_empty() {
+        let found = crate::vacuity::dead_selectors(&rule.trees, ground);
+        if !found.is_empty() {
+            return dead(rule, found);
+        }
+    }
+    // One glob of several that misreads a folder's name beside one that matches: the selection is
+    // live, and leaves out the files that glob was written for (eess bug 1131).
+    let found = crate::vacuity::misread_beside_a_live_one(&rule.trees, ground);
+    if !found.is_empty() {
+        return dead(rule, found);
+    }
+    // A glob of what a module imports that reads the name of a folder that is there as syntax
+    // passes over it, and says so (eess bug 1118). A predicate is asked of every module, so what it
+    // passes over among their imports is known here too.
+    let found = misread_imports(rule, imports, |held| {
+        held.misread_path(ground).or_else(|| {
+            (held.step == ImportStep::Predicate)
+                .then(|| held.misread_edge(context, context.project.files.iter()))?
+        })
+    });
+    if !found.is_empty() {
+        return found;
+    }
+    // `resolvers(p, glob)`: a discovery glob that can never match.
+    if rule.conds.is_empty() {
+        return Vec::new();
+    }
+    crate::graphql::dead_discovery(rule, ground)
+        .into_iter()
+        .collect()
+}
+
 /// A rule that reads a project's subjects: the globs that can never match first, then the
 /// subjects selected, what the host must answer about them, and the conditions over them.
 fn judge_selected(
@@ -725,40 +776,11 @@ fn judge_selected(
     context: &Context,
     counted: &Cell<Counted>,
 ) -> Vec<Finding> {
-    let world = context.world;
     let cardinal = asserts_absence(rule);
-    // A selector glob that can never match is said before anything is selected: the rule has
-    // no subjects, and the finding names the glob and why. Not for a query, which eess-ts reads
-    // off its selection with no gate before it (finding 5852).
-    if !rule.conds.is_empty() && !cardinal && !rule.trees.is_empty() && !rule.queried {
-        let found = crate::vacuity::dead_selectors(&rule.trees, world.ground());
-        if !found.is_empty() {
-            return dead(rule, found);
-        }
-    }
-    // A glob of what a module imports that reads the name of a folder that is there as syntax
-    // passes over it, and says so (eess bug 1118). A predicate is asked of every module, so what it
-    // passes over among their imports is known here too.
-    let globs = if rule.queried {
-        Vec::new()
-    } else {
-        import_globs(rule)
-    };
-    let found = misread_imports(rule, &globs, |held| {
-        held.misread_path(world.ground()).or_else(|| {
-            (held.step == ImportStep::Predicate)
-                .then(|| held.misread_edge(context, context.project.files.iter()))?
-        })
-    });
+    let globs = import_globs(rule);
+    let found = of_its_globs(rule, context, &globs);
     if !found.is_empty() {
         return found;
-    }
-    // `resolvers(p, glob)`: a discovery glob that can never match, said before anything is selected.
-    if !rule.conds.is_empty()
-        && !rule.queried
-        && let Some(finding) = crate::graphql::dead_discovery(rule, world.ground())
-    {
-        return vec![finding];
     }
     // The selection's reads of TypeScript's checker first (finding 5876): the checker answers them,
     // so each predicate written by hand after one is asked of what eess-ts's read lets through.
