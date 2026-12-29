@@ -104,11 +104,11 @@ slices(p).matching('packages/*/').should().beFreeOfCycles().check()
 
 Some rules should apply to most files in a folder but skip specific ones — aggregator `index.ts` files that re-export or install hooks, generated code, or test fixtures. eess-ts offers three exclusion mechanisms, each answering a different question:
 
-| When you want to say…                                                                 | Use                                                       | Why                                                                                                                   |
-| ------------------------------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| _"This specific line is a known exception, annotated at the call site"_               | Inline `// eess-exclude` comment                          | The code author owns the justification; the comment stays next to the code it excuses.                                |
-| _"These violations are expected — drop them, and fail if they disappear"_             | `.excluding(pattern)` after `.should()`                   | The list stays honest: if the excluded code is renamed or deleted, the next run fails until the entry is taken out.   |
-| _"This file is not part of what I'm testing at all — don't even evaluate against it"_ | `.and().satisfy(not(<predicate>))` in the `.that()` chain | The rule never walks the file. Use when the exclusion is a structural property, not a suppressed violation.           |
+| When you want to say…                                                                 | Use                                                       | Why                                                                                                                 |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| _"This specific line is a known exception, annotated at the call site"_               | Inline `// eess-exclude` comment                          | The code author owns the justification; the comment stays next to the code it excuses.                              |
+| _"These violations are expected — drop them, and fail if they disappear"_             | `.excluding(pattern)` after `.should()`                   | The list stays honest: if the excluded code is renamed or deleted, the next run fails until the entry is taken out. |
+| _"This file is not part of what I'm testing at all — don't even evaluate against it"_ | `.and().satisfy(not(<predicate>))` in the `.that()` chain | The rule never walks the file. Use when the exclusion is a structural property, not a suppressed violation.         |
 
 ### Excluding a file from a rule's scope (predicate-phase)
 

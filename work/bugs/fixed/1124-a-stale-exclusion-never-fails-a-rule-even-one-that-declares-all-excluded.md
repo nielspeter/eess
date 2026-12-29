@@ -87,23 +87,23 @@ The kernel's filter writes the unused exclusion to stderr and goes on
 (`native/crates/eess-kernel-native/src/filters.rs:627`); `expect_all_excluded` is read in one place, to let a rule pass
 whose every finding was excluded (`native/crates/eess-kernel-native/src/filters.rs:598`).
 
-**It is [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md)'s first rule, not
+**It is [ADR-018](../../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md)'s first rule, not
 built.** Its clause 1: "An exclusion is resolved against the rule's own violations. One that matches none is a
 configuration finding (it is stale; the ratchet has closed and the exclusion must go)." That ADR is Proposed since
 2026-10-05, "not ready to rule", and "nothing below binds"; it "is rewritten after the maintainer decides how
 exclusions should work". So this is not a defect against a binding decision. It is the decision that ADR is waiting
 for, met by an adopter.
 
-**The comment half of that rule was decided on 2026-12-28.** [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) (Proposed) takes up a waiver comment that
+**The comment half of that rule was decided on 2026-12-28.** [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) (Proposed) takes up a waiver comment that
 waives nothing, and says of itself that it decides "the comment half of rule 1" of that same ADR, "which never bound". The owner's direction for it is that such a thing is an error, in the words quoted above.
 **Whether a stale `.excluding()` is an error too is the owner's question, asked with that record.**
 
 **It has been weighed once, and not ruled.** The review of that ADR's research
-([spike 0386](../spikes/0386-strings-that-name-code.md), "Review") objected to exactly this half: an exclusion that
+([spike 0386](../../spikes/0386-strings-that-name-code.md), "Review") objected to exactly this half: an exclusion that
 matches nothing was "remedy-optional and never a fault" by a recorded decision, `silent()` exists for exclusion lists
 shared across workspaces, and "an unsuppressable stale finding with `silent()` exempting nothing removes that public
 API and gives the shared-list recipe no achievable remedy"; this repository has the shape too, two lists shared by two
-rules each. [Spike 1092](../spikes/1092-what-a-waiver-left-over-a-clean-line-excuses-and-what-saying-so-costs.md),
+rules each. [Spike 1092](../../spikes/1092-what-a-waiver-left-over-a-clean-line-excuses-and-what-saying-so-costs.md),
 which prepared the waiver comment's decision, measured the same note and exit 0 for `.excluding()` in eess-py, eess-ts
 and eess-md, said that the objection "is about patterns in a rule file" and not about a comment, and left
 `.excluding()` to that review's ruling. So an answer has to say what a list shared by several rules does, and what
@@ -113,26 +113,26 @@ and eess-md, said that the objection "is about patterns in a rule file" and not 
 
 Not designed here, and this record is not Ready until the owner has answered: it waits for that, not for a test. If an error: an exclusion that matches no finding fails its rule,
 unsuppressably, in every dialect and host, and a release says so as a break
-([bug 0789](./fixed/0789-eess-py-fails-a-rule-for-an-unused-exclusion.md) is the record of eess-py doing so once and
+([bug 0789](./0789-eess-py-fails-a-rule-for-an-unused-exclusion.md) is the record of eess-py doing so once and
 being brought back to the family's note). If it stays a note: `.expectAllExcluded()`, or a declaration beside it, is
 the author's way to ask for it.
 
-### What the same error would be, for the owner to decide with [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)
+### What the same error would be, for the owner to decide with [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)
 
-Written 2026-12-29, half a page and no code. [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s first question to the owner is a `major` for the comment; this
+Written 2026-12-29, half a page and no code. [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s first question to the owner is a `major` for the comment; this
 is the other half of one weakness, so that there is one such upgrade and not two.
 
 **The finding.** An entry of `.excluding()` that matches no finding of its rule is a finding of that rule, an error that
 nothing removes but taking the entry out. It has no line in the code: it names the rule and the entry as written, and
 under a command the rule file too. A rule checked on its own (`.check()`, a test) does not know its file, so there the
-rule's id and the entry are what an author searches for. Two things carry over from [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) as they are:
+rule's id and the entry are what an author searches for. Two things carry over from [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) as they are:
 
 - **A rule that did not judge says nothing of its entries** (its clause 1). A misspelt glob must not tell an author to
   delete a list that is in use.
 - **The fold** (its clause 7). Where the run is seen, an entry that any rule of the same id spent is in use, told by the
   rule's id and the entry's text; a rule checked alone says it, with the way out.
 
-**A list shared by several rules** ([spike 0386](../spikes/0386-strings-that-name-code.md)'s first case). Answered in part.
+**A list shared by several rules** ([spike 0386](../../spikes/0386-strings-that-name-code.md)'s first case). Answered in part.
 
 - _Several rules of one id:_ the fold settles it, with nothing for the author to do.
 - _Several rules of different ids:_ the fold by id does not reach it. Each rule has entries that only the others need, and
@@ -146,7 +146,7 @@ rule's id and the entry are what an author searches for. Two things carry over f
 
 **`silent()`** (the second case). Answered, with one hole left.
 
-- **This reverses a sentence of [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md),** whose rule 1 ends "Both are unsuppressable, and `silent()` exempts neither".
+- **This reverses a sentence of [ADR-018](../../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md),** whose rule 1 ends "Both are unsuppressable, and `silent()` exempts neither".
   For a spent entry `silent()` would exempt it. That ADR is Proposed and binds nothing; whoever decides this amends it.
 - It stays, and means what its name says: the author declares that this entry may match nothing here, so no finding is made of it.
   That is the declaration an unsuppressable error needs to have a way out, as `.expectEmpty()` is for a selection.
@@ -161,12 +161,12 @@ interpreters or two tsconfigs. **What stays green:** an entry left over that a n
 comment; the page's advice to read the list of what was excused is for both, and `.excluding()` has no such list today.
 Not measured: how many entries adopters have, and of which kind.
 
-**If it is not decided with [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md),** a rule can still ask for it: a declaration beside `.expectAllExcluded()` that the
+**If it is not decided with [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md),** a rule can still ask for it: a declaration beside `.expectAllExcluded()` that the
 list is exact.
 
 ## Verification
 
-- [ ] Red test written first, by the owner's answer (which this record waits for before it is Ready, with a link to the waiver comment's decision record, [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)), through `eess-ts check` and `eess check`: the runs above.
+- [ ] Red test written first, by the owner's answer (which this record waits for before it is Ready, with a link to the waiver comment's decision record, [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)), through `eess-ts check` and `eess check`: the runs above.
 - [ ] A list of exclusions shared by two rules, and one marked `silent()`, each do what the answer says.
 
 Deferred: none

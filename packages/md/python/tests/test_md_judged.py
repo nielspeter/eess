@@ -125,21 +125,22 @@ def test_an_exclusion_is_the_judges_and_the_reports(docs_folder: pathlib.Path) -
     for judge in (rule.excluding(pattern(".")).check, rule.excluding(pattern("c.md"), pattern("d.md")).check):
         with pytest.raises(ArchRuleError, match="suppressed every one of them"):
             judge()
-    with pytest.raises(ArchRuleError, match=r"(?s)Unused exclusion 'gone\.md' in rule 'docs/links'.*\[2 of 2\]"):
+    # One that matches no finding is a finding of the rule (ADR-028 clause 6), but where `silent()` says why it may (bug 0918).
+    with pytest.raises(ArchRuleError, match=r"(?s)\[3 of 3\].*This exclusion excludes nothing: \"gone\.md\" matches no finding of 'docs/links'"):
         rule.excluding("gone.md").check()
-    with pytest.warns(ArchWarning, match="Unused exclusion 'gone.md'"):
-        assert len(rule.excluding("gone.md").violations()) == 2
+    assert [one.element for one in rule.excluding("gone.md").violations()][2:] == ['"gone.md"']
+    assert len(rule.excluding(silent("gone.md", "only one of the corpora has it")).violations()) == 2
 
 
-def test_an_exclusion_the_judge_refuses_is_never_reported_as_taken(docs_folder: pathlib.Path) -> None:
-    rule = links(corpus(roots=["docs/**"])).should().resolve().excluding(silent("c.md")).rule(id="docs/links")
+def test_a_rule_the_judge_refuses_is_never_reported_as_judged(docs_folder: pathlib.Path) -> None:
+    rule = links(corpus(roots=["docs/**"])).should().resolve().excluding("c.md").rule(id="docs/links", imperative="Mend the link")
     for judge in (rule.check, rule.warn, rule.violations):
-        with pytest.raises(Refused, match=r"silent\(\)") as refused:
+        with pytest.raises(Refused, match="`imperative`") as refused:
             judge()
         assert refused.value.subject == "docs/links"
     # A later `rule()` without an id takes the first one's away, from the refusal as from the findings.
-    with pytest.raises(Refused, match=r"silent\(\)") as refused:
-        rule.rule(because="a reader follows them").check()
+    with pytest.raises(Refused, match="`imperative`") as refused:
+        rule.rule(because="a reader follows them", imperative="Mend the link").check()
     assert refused.value.subject == "(no id)"
 
 
@@ -149,7 +150,7 @@ def test_a_rule_with_no_id_is_named_by_its_sentence(docs_folder: pathlib.Path) -
         links(c).that().are_internal().should().resolve().check()
     assert failed.value.violations[0].rule == "that are internal should resolve to an existing file"
     with pytest.raises(Refused) as refused:
-        links(c).that().are_internal().should().resolve().excluding(silent("x")).check()
+        links(c).that().are_internal().should().resolve().rule(because="a reader follows them", imperative="Mend it").check()
     assert refused.value.subject == "(no id)", "the engine gives no sentence of a chain it does not take"
 
 
@@ -350,7 +351,7 @@ def test_a_file_is_named_by_its_own_corpus_and_not_by_one_whose_words_a_rule_rea
     assert [one.file for one in rule.violations()] == [file]
     rule.excluding(file).expect_all_excluded().check()
     for other in {"docs/b.md", "./docs/b.md", f"{docs_folder}/docs/b.md"} - {file}:
-        with pytest.raises(ArchRuleError, match=f"(?s)Unused exclusion '{re.escape(other)}'.*'Nope'"):
+        with pytest.raises(ArchRuleError, match=f"(?s)'Nope'.*This exclusion excludes nothing: \"{re.escape(other)}\""):
             rule.excluding(other).expect_all_excluded().check()
 
 

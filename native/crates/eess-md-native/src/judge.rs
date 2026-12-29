@@ -2959,6 +2959,39 @@ fn adr_options(v: &Value, finishing: bool) -> Result<AdrOptions, String> {
 mod written_tests {
     use super::*;
 
+    /// An argument of `.excluding(…)` is read as the kernel's own readers read one, `silent(…)` among them (bug 0918): with a
+    /// reason it declares, and with none it does not. What is neither a text nor a pattern is refused.
+    #[test]
+    fn an_exclusion_is_read_with_what_silent_says_of_it() {
+        let silent = |args: Value| json!({ "chain": [{ "name": "silent", "args": args }] });
+        for (given, read) in [
+            (json!("a.md"), Silence::Plain),
+            (json!({ "regex": "^a", "flags": "i" }), Silence::Plain),
+            (
+                silent(json!(["a.md", "the release writes it"])),
+                Silence::Stated,
+            ),
+            (
+                silent(json!([{ "regex": "^a", "flags": "" }, "why"])),
+                Silence::Stated,
+            ),
+            (silent(json!(["a.md"])), Silence::Unstated),
+        ] {
+            assert_eq!(
+                excluded(&given).map(|(_, silence)| silence),
+                Ok(read),
+                "{given}"
+            );
+        }
+        for given in [
+            json!(1),
+            silent(json!([])),
+            json!({ "chain": [{ "name": "loud", "args": ["a"] }] }),
+        ] {
+            assert!(excluded(&given).is_err(), "{given}");
+        }
+    }
+
     /// What a judgement wrote, and what its waivers removed, go to the host beside the receipt; nothing is said of what is not there.
     #[test]
     fn what_a_judgement_wrote_and_waived_is_beside_its_receipt() {

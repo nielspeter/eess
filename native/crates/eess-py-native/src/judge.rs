@@ -4372,6 +4372,20 @@ mod tests {
             !stale["writes"].to_string().contains("Unused exclusion"),
             "{stale}"
         );
+        // The entry in use goes to the run with what comments waived, for another rule of its id.
+        let nameless = json!([]);
+        assert_eq!(
+            waived["suppressions"], nameless,
+            "a rule with no id shares it with none"
+        );
+        let named = asked(json!([
+            step("excluding", json!(["tools/check.py"])),
+            step("expectAllExcluded", json!([])),
+            step("rule", json!([{ "id": "t/r" }])),
+        ]))
+        .0;
+        let used = json!([{ "ruleId": "t/r", "excluded": "'tools/check.py'" }]);
+        assert_eq!(named["suppressions"], used, "{named}");
         // A rule that passed returned, and its answer says so: a host takes none that says neither for a pass (task 82).
         assert!(waived["threw"].is_null(), "{waived}");
         assert_eq!(

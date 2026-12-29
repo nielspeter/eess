@@ -38,7 +38,7 @@ four violations; after `.excluding('index.ts', 'main.ts')`, only `src/orphan.ts`
 **Seen again, 2026-12-28, on `@nielspeter/eess-ts` 1.0.7** (an invented Next.js App Router project). A finding of a rule
 over modules has the file's base name as its element, and `.excluding('OrderForm.tsx')` excused it where the path from
 the project's root, which the guide shows, matched nothing
-([bug 1120](./1120-the-guides-allow-list-example-excludes-by-a-path-that-matches-no-finding.md)). In such a project the
+([bug 1120](./fixed/1120-the-guides-allow-list-example-excludes-by-a-path-that-matches-no-finding.md)). In such a project the
 base names are `page.tsx` and `layout.tsx`, dozens of each: the one string that works there excuses every route's.
 
 ## Fix

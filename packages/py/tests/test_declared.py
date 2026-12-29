@@ -18,7 +18,7 @@ from collections.abc import Callable, Mapping
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, ArchWarning, ModulesRule, files, modules, modules_named, project, stdlib, third_party
+from eess_py import ArchRuleError, ModulesRule, files, modules, modules_named, project, stdlib, third_party
 from eess_py._runtime import Made, Project
 
 
@@ -148,8 +148,7 @@ def test_a_declaration_that_declares_nothing_is_a_finding_that_nothing_lowers_an
         assert (of_itself[0].suggestion or "").startswith("Remove the declaration.") and "No waiver applies to this" in (of_itself[0].suggestion or "")
     # It settles nothing: what the rule says of the module is what it says without the declaration.
     assert sorted(each.message for each in declared.violations() if each.line != 0) == undeclared
-    with pytest.warns(ArchWarning, match="Unused exclusion"):
-        kept = declared.excluding(of_itself[0].message).violations()
+    kept = declared.excluding(of_itself[0].message).violations()
     assert of_itself[0].message in [each.message for each in kept]
 
 

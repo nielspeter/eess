@@ -179,7 +179,7 @@ class Rule(Terminals):
         return self._step("rule", _RuleMetadata.some("rule", id=id, because=because, suggestion=suggestion, docs=docs, imperative=imperative))
 
     def excluding(self, *patterns: str | Pattern | SilentExclusion) -> Self:
-        """Waives the findings whose element, file or message is one of these texts, or holds one of these patterns (`pattern`), as the kernel matches them (a file by the absolute path a finding names); one that waives nothing is noted, `Unused exclusion`, as in every dialect, unless it is `silent()`. To waive what is found in one file, write the end of its path as a pattern, `pattern(r"/docs/index\\.md$")`: a text is the whole of what it waives, and that of a file is its absolute path."""
+        """Waives the findings whose element, file or message is one of these texts, or holds one of these patterns (`pattern`), as the kernel matches them (a file by the absolute path a finding names); one that matches no finding of the rule fails it, for it would waive the next it matches, unless it is `silent(…, reason)`. To waive what is found in one file, write the end of its path as a pattern, `pattern(r"/docs/index\\.md$")`: a text is the whole of what it waives, and that of a file is its absolute path."""
         return self._step("excluding", *[_Takes(value=(Pattern, SilentExclusion), text=True)("patterns", each) for each in patterns])
 
 
@@ -240,6 +240,6 @@ def or_[T](first: Predicate[T], /, *predicates: Predicate[T]) -> Predicate[T]:
     return Predicate(_Made("or", (_Takes(value=Predicate)("first", first), *[_Takes(value=Predicate)("predicates", each) for each in predicates],), "@nielspeter/eess"))
 
 
-def silent(pattern: str | Pattern, /) -> SilentExclusion:
-    """An exclusion that may waive nothing without a notice, for one that is broad on purpose."""
-    return SilentExclusion(_Made("silent", (_Takes(value=Pattern, text=True)("pattern", pattern),), "@nielspeter/eess"))
+def silent(pattern: str | Pattern, reason: str, /) -> SilentExclusion:
+    """An exclusion that may waive nothing, and why: for one that is in use in some runs of the rule and not in others, such as a list that several projects share."""
+    return SilentExclusion(_Made("silent", (_Takes(value=Pattern, text=True)("pattern", pattern), _TEXT("reason", reason),), "@nielspeter/eess"))

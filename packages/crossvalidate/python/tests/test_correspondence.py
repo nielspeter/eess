@@ -541,12 +541,12 @@ def test_what_a_rule_excludes_is_waived_and_what_waives_nothing_is_said() -> Non
     waived = rule.excluding("003", pattern(r"^adr/004")).expect_all_excluded()
     assert waived.violations() == []
     waived.check()
-    # Every finding waived without the declaration is a finding of its own, and an exclusion that waives nothing is told.
+    # Every finding waived without the declaration is a finding of its own, and so is an exclusion that waives nothing.
     with pytest.raises(ArchRuleError):
         rule.excluding("003", pattern(r"^adr/004")).check()
-    with pytest.warns(Warning, match="Unused exclusion"):
-        assert len(rule.excluding("003", "no such element").violations()) == 1
-    assert len(rule.excluding("003", silent("no such element")).violations()) == 1
+    left, unused = rule.excluding("003", "no such element").violations()
+    assert left.element != unused.element == '"no such element"' and unused.message.startswith("This exclusion excludes nothing: ")
+    assert len(rule.excluding("003", silent("no such element", "only one of the corpora has it")).violations()) == 1
 
 
 def test_a_rule_keeps_the_elements_it_was_given_and_a_chain_starts_several() -> None:

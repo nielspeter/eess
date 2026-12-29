@@ -2424,6 +2424,42 @@ mod tests {
         let _ = std::fs::remove_dir_all(&base);
     }
 
+    /// ADR-028 clause 6 of a receipt handed as columns, as of one handed as findings: an entry of `.excluding()` that matches
+    /// none is a finding, beside one that stays and where the rule found nothing; one another entry took the finding of is
+    /// not, nor is one in `silent()` with its reason; and beside a list that takes every finding undeclared, that is said alone.
+    #[test]
+    fn an_exclusion_that_matches_nothing_is_a_finding_of_a_receipt_in_columns_too() {
+        let evidence = json!({ "examined": 2 });
+        let finding = |element: &str| json!({ "rule": "r", "element": element, "file": "a.md", "line": 2, "message": "m" });
+        let two = json!([finding("one"), finding("two")]);
+        let columns = json!({ "n": 2, "rule": ["r"], "element": ["one", "two"], "file": ["a.md"], "line": [2, 2], "message": ["m"] });
+        let made = |receipt: &Value, rule: Value| -> Vec<String> {
+            let asked = json!({ "cwd": "/", "rule": rule, "receipt": receipt });
+            let said = violations_of(asked, &columns);
+            let left = said["result"]["violations"].as_array();
+            let left = left.unwrap_or_else(|| panic!("{said}")).iter();
+            left.filter_map(|v| v["violation"]["element"].as_str().map(str::to_owned))
+                .collect()
+        };
+        for receipt in [
+            json!({ "violations": two, "evidence": evidence }),
+            json!({ "columns": { "n": 2 }, "ask": true, "evidence": evidence }),
+        ] {
+            let list = json!([{ "text": "one" }, { "regex": "^on", "flags": "" }, { "text": "gone" }, { "text": "far" }]);
+            let rule = json!({ "id": "r", "exclusions": list, "silent": [3] });
+            assert_eq!(made(&receipt, rule), ["'gone'"], "{receipt}");
+            let list = json!([{ "regex": ".", "flags": "" }, { "text": "gone" }]);
+            let all = json!({ "id": "r", "exclusions": list });
+            assert_eq!(made(&receipt, all.clone()), ["r"], "{receipt}");
+            let mut declared = all;
+            declared["expectAllExcluded"] = json!(true);
+            assert_eq!(made(&receipt, declared), ["'gone'"], "{receipt}");
+        }
+        let nothing = json!({ "violations": [], "evidence": evidence });
+        let rule = json!({ "id": "r", "exclusions": [{ "text": "gone" }] });
+        assert_eq!(made(&nothing, rule), ["'gone'"]);
+    }
+
     /// A request of [`MANY_BYTES`] or more naming the kernel's terminal near its start, whose
     /// findings are plain, is read straight ([`plain_terminal`]); a small one, one whose findings
     /// a host holds members of or that bypass the filters, one nested deeper than [`SHALLOW`],

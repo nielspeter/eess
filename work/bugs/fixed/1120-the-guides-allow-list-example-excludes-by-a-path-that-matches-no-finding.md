@@ -34,7 +34,7 @@ Measured, with one finding in `src/components/OrderForm.tsx`:
 | `/\/src\/components\/OrderForm\.tsx$/`         | excused                                                         |
 
 The one string that works is the base name, which excuses every file of that name:
-[bug 0387](./0387-a-basename-exclusion-waives-every-file-with-that-name.md), which has this run as dated evidence. So
+[bug 0387](../0387-a-basename-exclusion-waives-every-file-with-that-name.md), which has this run as dated evidence. So
 the guide's form does nothing, and the form an author falls back to reaches too far; the pattern is the only one of the
 three that says what is meant.
 
@@ -82,7 +82,7 @@ The example was written for what an exclusion reads as, a file's path, and not f
 
 Not written. Both pages show a form that works and says what is meant: a pattern anchored at the file's path. They say
 in one sentence what a string is compared with for a module. Whether a string should also match a path from the
-project's root is [bug 0387](./0387-a-basename-exclusion-waives-every-file-with-that-name.md)'s question, not this
+project's root is [bug 0387](../0387-a-basename-exclusion-waives-every-file-with-that-name.md)'s question, not this
 record's.
 
 ## Verification

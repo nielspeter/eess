@@ -634,6 +634,31 @@ mod tests {
         }
     }
 
+    /// The same of an entry of `.excluding()` a rule judged apart used (`excluded`): another rule's finding that it matches
+    /// nothing is dropped at the run's end, the run counts no comment for it, and one that is none is refused.
+    #[test]
+    fn an_exclusion_used_in_a_terminal_apart_is_in_use_at_the_end_of_the_run() {
+        let unused = json!({ "rule": "a/b", "ruleId": "a/b", "element": "'x'", "file": "", "line": 0,
+            "message": "This exclusion excludes nothing: 'x' matches no finding of 'a/b'.", "bypassFilters": true });
+        for (entry, thrown) in [("'x'", 0), ("'y'", 1)] {
+            for handles in both() {
+                let used = json!({ "ruleId": "a/b", "excluded": entry });
+                let counted = kernel(&handles, json!({ "op": "state", "record": [used] }));
+                assert_eq!(counted["suppressions"], json!([]), "{counted}");
+                let ended = kernel(
+                    &handles,
+                    json!({ "op": "run", "run": "checkAll", "env": {}, "aggregating": false,
+                    "receipt": { "violations": [unused], "evidence": { "examined": 1 } } }),
+                );
+                let left = ended["threw"]["violations"].as_array().map_or(0, Vec::len);
+                assert_eq!(left, thrown, "{entry}: {ended}");
+                let none = json!({ "ruleId": "a/b", "excluded": 1 });
+                let refused = kernel(&handles, json!({ "op": "state", "record": [none] }));
+                assert_ne!(refused["judged"], true, "{refused}");
+            }
+        }
+    }
+
     /// ADR-028 clause 7 at the two calls that see several rules' findings and end no run: `collectViolations`' fold keeps, by
     /// its place, all but a waiver a rule of the run spent, or one of an id of which a rule did not judge; and what
     /// `dispatchRule` writes of a `'warn'` rule leaves such a waiver to the preset's end, whose finding it keeps.

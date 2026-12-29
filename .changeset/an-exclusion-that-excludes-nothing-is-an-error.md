@@ -1,0 +1,32 @@
+---
+'@nielspeter/eess-binding': minor
+'@nielspeter/eess': major
+'@nielspeter/eess-ts': major
+'@nielspeter/eess-md': major
+'@nielspeter/eess-mermaid': major
+'@nielspeter/eess-gherkin': major
+'@nielspeter/eess-crossvalidate': major
+'eess-py': major
+---
+
+**Breaking (@nielspeter/eess):** an entry of `.excluding()` that matches no finding of its rule is now an error of that rule, and `silent()` takes a reason. So **a check that was green can turn red, though you changed nothing.** An entry says that a finding is accepted. Where there is none, it excuses the next finding it matches. Until now that was a line on stderr, `Unused exclusion '…'`, and the run passed.
+
+**What to do when a run turns red.** The error names the rule and the entry as you wrote it, and under a command the rule file. First ask whether the entry is still in use:
+
+- **It is not:** its finding was mended. Take it out of the list. Your run was right about the code, and is green again with no code changed.
+- **It never matched.** A text is compared whole with a finding's element, its file and its message, and a file is an absolute path, so `'src/legacy.ts'` matches nothing. Write the end of the path as a pattern: `/\/src\/legacy\.ts$/`, in Python `pattern(r"/src/legacy\.py$")`.
+- **It is in use, but not by this rule or not in this run.** Do not delete it there:
+  - _one list is given to rules of different ids:_ give each rule the entries it uses;
+  - _two rules share one id and are checked apart_ (two `.check()` calls, one rule in a loop over packages, one rule file of two under a command, and in Python each rule of `rules_test()`): check them together, or give each an id of its own. Wherever eess sees both, an entry that one of them uses is in use for the other: `eess-ts check`, `eess check`, their `baseline`, `check --fix`, `checkAll()`, `collectViolations()`, a preset;
+  - _one rule runs over several projects, or under two Python versions,_ and only some have the finding: declare the entry, with the reason: `silent('worker.ts', 'only the api workspace has a worker')`.
+
+Nothing else removes the error: not `.warn()`, not another exclusion, not a waiver comment, not a baseline, not a diff-aware run. `eess-ts baseline` and `eess baseline` list each such entry with what to do. A rule that could not judge says nothing of its list: mend that first.
+
+**`silent(pattern, reason)`.** The reason is required. `silent('x')` no longer type-checks; where it still runs, it declares nothing, and the entry is judged like any other. In Python a call without the reason is a `TypeError`. Add the reason to each `silent()` you have. An entry in `silent()` that matches nothing in any of your projects is told to nobody, so read those when you read the list.
+
+Beside it:
+
+- An entry that matches a finding another entry of the list takes first is in use. It was called unused.
+- An exclusion of a finding that nothing may suppress is no longer called stale.
+- eess-md reads `silent()`, which it refused.
+- `.expectAllExcluded()` is as it was. With this, a rule that declares it and passes has an exact list: every finding is excused, and every entry excuses one.

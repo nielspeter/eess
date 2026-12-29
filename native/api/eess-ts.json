@@ -3719,7 +3719,7 @@
     },
     {
      "name": "excluding",
-     "doc": "Exclude specific violations from reporting by matching against\nthe violation's `element`, `file`, or `message` fields.\n\nMatched violations are silently suppressed. Use for permanent,\nintentional exceptions — not for temporary violations (use baseline for those).\n\nPatterns are matched against all three fields. Prefer anchored regexes\nor full string matches over short substrings, especially for `message`\nmatching, to avoid accidentally suppressing unrelated violations whose\nmessages happen to contain the same text.\n\nEmits a warning if an exclusion matches zero violations — so renamed\nor deleted exceptions don't silently stay in the rule.\n\nA configuration meta-finding — one that reports the rule enforces\nnothing — is never excludable, and an exclusion that would have matched\none is reported as refused rather than as stale.\n\nFor narrowing a rule's scope at the predicate phase (so the rule never\nevaluates the excluded element), use `satisfy(not(<predicate>))` instead.\nSee the \"Excluding a file from a rule's scope\" recipe in docs/recipes.md.",
+     "doc": "Exclude specific violations from reporting by matching against\nthe violation's `element`, `file`, or `message` fields.\n\nMatched violations are silently suppressed. Use for permanent,\nintentional exceptions — not for temporary violations (use baseline for those).\n\nPatterns are matched against all three fields. Prefer anchored regexes\nor full string matches over short substrings, especially for `message`\nmatching, to avoid accidentally suppressing unrelated violations whose\nmessages happen to contain the same text.\n\nAn entry that matches no violation of the rule is an error, which nothing\nsuppresses: left in the list, it excuses the next violation it matches. One\nthat may match nothing says so, with the reason: `silent(pattern, reason)`.\n\nA configuration meta-finding — one that reports the rule enforces\nnothing — is never excludable, and an exclusion that would have matched\none is reported as refused rather than as stale.\n\nFor narrowing a rule's scope at the predicate phase (so the rule never\nevaluates the excluded element), use `satisfy(not(<predicate>))` instead.\nSee the \"Excluding a file from a rule's scope\" recipe in docs/recipes.md.",
      "role": "step",
      "kind": "exclusion",
      "params": [
@@ -5958,7 +5958,7 @@
   },
   {
    "name": "beImported",
-   "doc": "Module must be imported by at least one other file in the project.\n\nDetects dead/orphaned modules that nobody references.\nUse `.excluding('index.ts', 'main.ts')` to skip entry points.\n\n**A module referenced by any kind of edge is not dead**, including\n`export … from`, `import()`, a type-only reference, and `require()` in either\nspelling. Since v0.28.0 that means **fewer** false orphans than before — if\nyou carry `.excluding()` entries for modules only reachable via `require()` or\na re-export, they are no longer needed.\n\nTwo shapes are still invisible and will be falsely reported: a computed\nspecifier (`import('./' + name)`), and a module referenced only from a\n`declare module './rel.js'` augmentation.",
+   "doc": "Module must be imported by at least one other file in the project.\n\nDetects dead/orphaned modules that nobody references.\nUse `.excluding('main.ts')` to skip an entry point the project has.\n\n**A module referenced by any kind of edge is not dead**, including\n`export … from`, `import()`, a type-only reference, and `require()` in either\nspelling. Since v0.28.0 that means **fewer** false orphans than before — if\nyou carry `.excluding()` entries for modules only reachable via `require()` or\na re-export, they are no longer needed, and fail the rule until they are taken out.\n\nTwo shapes are still invisible and will be falsely reported: a computed\nspecifier (`import('./' + name)`), and a module referenced only from a\n`declare module './rel.js'` augmentation.",
    "role": "value",
    "file": "packages/ts/src/conditions/reverse-dependency.ts",
    "entryPoints": [
@@ -12628,7 +12628,7 @@
   },
   {
    "name": "noDeadModules",
-   "doc": "Module must be imported by at least one other module.\nDetects dead/orphaned files that nobody references.\n\nExclude entry points (index.ts, main.ts) via .excluding().",
+   "doc": "Module must be imported by at least one other module.\nDetects dead/orphaned files that nobody references.\n\nExclude the entry points the project has via .excluding(): an entry that matches nothing is an error.",
    "role": "value",
    "file": "packages/ts/src/rules/hygiene.ts",
    "entryPoints": [

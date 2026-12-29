@@ -132,7 +132,9 @@ SESSION = "crates/eess-kernel-native/src/session.rs"
 CLI = "crates/eess-kernel-native/src/cli.rs"
 REPORT = "crates/eess-kernel-native/src/report.rs"
 ROWS_FILTERED = "crates/eess-kernel-native/src/rows.rs"
+KERNEL_WORDS = "crates/eess-kernel-native/src/words.rs"
 TS_WAIVERS = "crates/eess-ts-native/src/eval.rs"
+TS_SERVE = "crates/eess-ts-native/src/serve.rs"
 TS_PROJECT = "crates/eess-ts-native/src/project.rs"
 TS_HELD = "crates/eess-ts-native/src/held.rs"
 
@@ -171,10 +173,10 @@ ROWS = [
     ("context: a rule without its reason", FILTERS, '            ("reason", &self.reason),\n', ""),
     ("context: a rule without what it excludes", FILTERS, "        let exclusions = self.exclusions.iter().map(Exclusion::said).collect();", "        let exclusions = self.exclusions.iter().take(0).map(Exclusion::said).collect();"),
     ("context: a pattern without its flags", FILTERS, 'json!({ "regex": source, "flags": flags })', 'json!({ "regex": source, "flags": &flags[..0] })'),
-    ("context: a silent exclusion told as stale", FILTERS, "        if !silent.is_empty() {\n            silent.sort", "        if silent.len() > 9 {\n            silent.sort"),
+    ("context: a silent exclusion told as stale", FILTERS, "            if !places.is_empty() {\n                places.sort", "            if places.len() > 9 {\n                places.sort"),
     ("context: a rule that says all may be excluded, unheard", FILTERS, 'json!(self.expect_all_excluded)', "json!(false)"),
     # A waiver that waives nothing is a finding of its rule, an error, wherever the rule's project read the file (ADR-028, plan 1094).
-    ("stale waivers: a rule with no finding reads none, as before ADR-028", FILTERS, "        let stale = stale_elsewhere(session, ctx, (&named, &HashSet::new()), source, flavor);", "        let stale = stale_elsewhere(session, ctx, (&None, &HashSet::new()), source, flavor);"),
+    ("stale waivers: a rule with no finding reads none, as before ADR-028", FILTERS, "        kept.extend(stale_elsewhere(\n            session,\n            ctx,\n            (&named, &read),", "        kept.extend(stale_elsewhere(\n            session,\n            ctx,\n            (&None, &read),"),
     ("stale waivers: only the files the findings name are read", FILTERS, "    let elsewhere = stale_elsewhere(session, ctx, (&named, &of_findings), source, flavor);", "    let elsewhere = stale_elsewhere(session, ctx, (&None, &of_findings), source, flavor);"),
     ("stale waivers: beside a finding, none is a finding", FILTERS, "        result.extend(stale);\n    }\n    Filtered {", "        drop(stale);\n    }\n    Filtered {"),
     ("stale waivers: a refused lookup read from the disk", FILTERS, "                Lookup::Finding { .. } => continue,", "                Lookup::Finding { .. } => source.waivers(file),"),
@@ -205,21 +207,21 @@ ROWS = [
     ("stale waivers: no file that a tsconfig takes in named", TS_PROJECT, "    Arc::new(paths.filter(|p| !taken.contains(p)).cloned().collect())", "    Arc::new(paths.filter(|p| taken.len() < 1 || !p.is_empty()).cloned().collect())"),
     ("stale waivers: a file made in a project taken in hand read as an imported one", TS_HELD, "        .filter(|p| !taken.contains(p) && led_to.contains(p))", "        .filter(|p| !taken.contains(p) || led_to.is_empty())"),
     ("stale waivers: an imported file of a project taken in hand read as its own", TS_HELD, "        .filter(|p| !taken.contains(p) && led_to.contains(p))", "        .filter(|p| taken.contains(p) && led_to.is_empty())"),
-    ("stale waivers: said by a rule that did not judge", FILTERS, "    let judged = !result.iter().any(|v| v.bypass_filters);", "    let judged = !result.iter().any(|v| v.bypass_filters && v.line > 9999);"),
+    ("stale waivers: said by a rule that did not judge", FILTERS, "    let judged = !result.iter().any(|v| v.bypass_filters);\n    let named", "    let judged = !result.iter().any(|v| v.bypass_filters && v.line > 9999);\n    let named"),
     ("stale waivers: every file read for a rule that did not judge", FILTERS, "    let named = judged.then(|| named_files(ctx, source)).flatten();", "    let named = named_files(ctx, source);"),
     ("stale waivers: said at a run's end of an id of which a rule did not judge", FILTERS, "            out.ids.extend(v.rule_id.clone());", "            out.ids.extend(v.rule_id.clone().filter(String::is_empty));"),
     ("stale waivers: a rule that gives its id as its rule alone not heard", FILTERS, "            out.ids.insert(v.rule.clone());", ""),
     ("stale waivers: a rule file that did not load not heard", FILTERS, "crate::emitter::is_emitter_finding(v) || crate::rule_file::is_of_a_rule_file(v);", "crate::emitter::is_emitter_finding(v);"),
     ("stale waivers: a receipt with no evidence not heard", FILTERS, "crate::emitter::is_emitter_finding(v) || crate::rule_file::is_of_a_rule_file(v);", "crate::rule_file::is_of_a_rule_file(v);"),
     ("stale waivers: a rule file that did not load not heard by --fix", CLI, "without_waivers_in_use_beside(session, accepted, &refused);", "without_waivers_in_use_beside(session, accepted, &[]);"),
-    ("stale waivers: a waiver with no reason read as a rule that did not judge", FILTERS, "let of_a_waiver = [WAIVES_NOTHING, STATES_NO_REASON, WAIVERS_NOT_READ];", "let of_a_waiver = [WAIVES_NOTHING, WAIVERS_NOT_READ];"),
-    ("stale waivers: a file whose waivers were not read taken for a rule that did not judge", FILTERS, "let of_a_waiver = [WAIVES_NOTHING, STATES_NO_REASON, WAIVERS_NOT_READ];", "let of_a_waiver = [WAIVES_NOTHING, STATES_NO_REASON];"),
+    ("stale waivers: a waiver with no reason read as a rule that did not judge", FILTERS, "        EXCLUDES_NOTHING,\n        STATES_NO_REASON,\n        WAIVERS_NOT_READ,", "        EXCLUDES_NOTHING,\n        WAIVERS_NOT_READ,"),
+    ("stale waivers: a file whose waivers were not read taken for a rule that did not judge", FILTERS, "        EXCLUDES_NOTHING,\n        STATES_NO_REASON,\n        WAIVERS_NOT_READ,", "        EXCLUDES_NOTHING,\n        STATES_NO_REASON,"),
     ("stale waivers: the one a rule file stopped at not said", FILTERS, "        if !stopped_at && not_judged.holds(", "        if (!stopped_at || stopped_at) && not_judged.holds("),
     ("stale waivers: an exclusion that takes the finding first not named", FILTERS, "    let (left, excluded) = if ctx.exclusions.is_empty() {", "    let (left, excluded) = if ctx.exclusions.len() < 99 {"),
     ("stale waivers: told to remove a comment that names other rules too", FILTERS, "        c.rule_id != waiver.rule_id && (&c.file, c.line) == (&waiver.file, waiver.line)", "        c.rule_id == waiver.rule_id && (&c.file, c.line) != (&waiver.file, waiver.line)"),
     ("stale waivers: the way out of an example in a page not said", FILTERS, "    if crate::exclusion_comments::is_markdown_like(file) {", "    if crate::exclusion_comments::is_code_like(file) {"),
     ("stale waivers: a baseline's list without the comment's line", CLI, "let (file, line, rule) = (&v.file, v.line, &v.rule);", "let (file, line, rule) = (&v.file, v.line.min(1), &v.rule);"),
-    ("stale waivers: written by a preset's warning rule", REPORT, "        .filter(|v| crate::filters::stale_waiver_of(v).is_none())", "        .filter(|v| crate::filters::stale_waiver_of(v).is_none() || v.line > 0)"),
+    ("stale waivers: written by a preset's warning rule", REPORT, "        .filter(|v| !crate::filters::settled_at_the_runs_end(v))", "        .filter(|v| crate::filters::unused_exclusion_of(v).is_none())"),
     ("stale waivers: a warning rule's write of them asked of nobody", f"{SEAM}/src/kernel.rs", "    let written = eess_kernel::report::warned_written(given);", "    let written = given.to_vec();"),
     ("stale waivers: a warning rule's write of them asked of nobody, of eess-md's preset", f"{MD}/adr_rule.rs", "    let violations = eess_kernel::report::warned_written(violations);", "    let violations = violations.to_vec();"),
     ("stale waivers: eess-md's corpus names no document", f"{MD}/builder.rs", "        ReadFiles::Named(self.id.map_or_else(Vec::new, files))", "        ReadFiles::Named(self.id.filter(|id| id.is_empty()).map_or_else(Vec::new, files))"),
@@ -232,6 +234,41 @@ ROWS = [
     ("stale waivers: only the files its findings name read of a receipt in columns", ROWS_FILTERED, "        named_files(ctx, source)\n    };", "        named_files(ctx, source).filter(Vec::is_empty)\n    };"),
     ("stale waivers: said of a receipt in columns whose rule did not judge", ROWS_FILTERED, "    let named = if result.iter().any(made) {", "    let named = if result.iter().skip(9999).any(made) {"),
     ("stale waivers: one in use handed on by collectViolations", f"{SEAM}/src/kernel/calls.rs", "            let kept = eess_kernel::filters::without_waivers_in_use(session, given.clone());", "            let kept = given.clone();"),
+    # An entry of `.excluding()` that matches no finding is a finding of its rule, in the kernel's two copies of the filter (clause 6).
+    ("a list: an entry that matches nothing not said, in a rule that finds nothing", FILTERS, "        let mut kept = unused;", "        let mut kept = unused;\n        kept.clear();"),
+    ("a list: an entry that matches nothing not said, beside a finding", FILTERS, "    result.extend(unused);\n", "    drop(unused);\n"),
+    ("a list: an entry another took the finding of called stale", FILTERS, "    for at in (0..ctx.exclusions.len()).filter(rest).collect::<Vec<_>>() {", "    for at in (0..ctx.exclusions.len()).filter(rest).take(0).collect::<Vec<_>>() {"),
+    ("a list: silent() with its reason not heard", FILTERS, "    let unused = |at: &usize| !matched.contains(at) && !ctx.silent.contains(at);", "    let unused = |at: &usize| !matched.contains(at);"),
+    ("a list: silent() with no reason taken for a declaration", FILTERS, "        if reason.is_some_and(|why| !js::trim(why).is_empty()) {", "        if reason.is_none_or(|why| why.len() < 9999) {"),
+    ("a list: silent() with no reason not told what is missing", FILTERS, "    let unstated = ctx.unstated.contains(&at);", "    let unstated = ctx.unstated.contains(&usize::MAX);"),
+    ("a list: said by a rule that did not judge", FILTERS, "    let judged = !result.iter().any(|v| v.bypass_filters);\n    let found", "    let judged = result.len() < 9999;\n    let found"),
+    ("a list: said beside one that takes every finding undeclared", FILTERS, "    let unused: Vec<usize> = if judged && !all {", "    let unused: Vec<usize> = if judged {"),
+    ("a list: an entry that matches nothing read as a rule that did not judge", FILTERS, "        WAIVES_NOTHING,\n        EXCLUDES_NOTHING,\n", "        WAIVES_NOTHING,\n"),
+    ("a list: told only to delete the entry", FILTERS, "where several rules are given one list, give each rule the entries it uses, for another may use this one.{sibling}", "nothing else.{sibling}"),
+    ("a list: the way out of a shared id not said", FILTERS, "    let sibling = ctx.id.as_ref().map_or_else(String::new, |id| {", "    let sibling = ctx.id.as_ref().filter(|id| id.is_empty()).map_or_else(String::new, |id| {"),
+    ("a list: one in use not kept for the run", FILTERS, "            session.exclusion_used(id, &entry.shown(&ctx.words));", "            let _ = (id, entry);"),
+    ("a list: one in use by a rule of its id said at a run's end", FILTERS, "                && !session.was_used(id, entry)\n", ""),
+    ("a list: said at a run's end of an id of which a rule did not judge", FILTERS, "            return (stopped_at || !not_judged.holds(Some(id)))", "            return (stopped_at || !not_judged.holds(Some(id)) || !id.is_empty())"),
+    ("a list: that of a rule with no id not said beside a rule file that did not load", FILTERS, "            let Some(id) = id else { return true };", "            let Some(id) = id else { return !not_judged.unknown };"),
+    ("a list: one left over in two rule files said of the first alone", FILTERS, 'format!("{entry}\\0{}", v.file)', "entry.to_owned()"),
+    ("a list: one in use by a rule of another id", SESSION, "            .any(|used| used.rule_id == rule_id && used.entry == entry)", "            .any(|used| used.entry == entry)"),
+    ("a list: one in use by another entry of the rule", SESSION, "            .any(|used| used.rule_id == rule_id && used.entry == entry)", "            .any(|used| used.rule_id == rule_id)"),
+    ("a list: one in use kept into the next run", SESSION, "        self.used_exclusions.clear();", ""),
+    ("a list: one in use in a stretch run apart forgotten", SESSION, "        for used in other.used_exclusions {", "        for used in other.used_exclusions.into_iter().take(0) {"),
+    ("a list: written by a preset's warning rule", REPORT, "        .filter(|v| !crate::filters::settled_at_the_runs_end(v))", "        .filter(|v| crate::filters::stale_waiver_of(v).is_none())"),
+    ("a list: a rule folded counted as failing", CLI, "            .any(crate::filters::settled_at_the_runs_end);", "            .any(|v| crate::filters::stale_waiver_of(v).is_some());"),
+    ("a list: listed by a baseline among the rules that cannot be checked", CLI, "        .partition(|v| crate::filters::unused_exclusion_of(v).is_some());", "        .partition(|v| crate::filters::stale_waiver_of(v).is_some());"),
+    ("a list: held by a baseline, which passes", CLI, "    let mended = refused.is_empty() && waivers.is_empty() && unused.is_empty();", "    let mended = refused.is_empty() && waivers.is_empty();"),
+    ("a list: an entry in use not handed to the run by eess-py", JUDGE, "            .chain(session.used_exclusions_relayed()).collect::<Vec<_>>(),", "            .collect::<Vec<_>>(),"),
+    ("a list: an entry in use not handed to the run by eess-ts", TS_SERVE, "        .chain(session.used_exclusions_relayed())\n", ""),
+    ("a list: an entry in use not taken in by the run", f"{SEAM}/src/kernel.rs", "                session.exclusion_used(rule_id, entry);\n", "                let _ = (rule_id, entry);\n"),
+    ("a list: silent() with no reason not read by the terminal", f"{SEAM}/src/kernel.rs", '        unstated: places("unstated"),', '        unstated: places("unstate"),'),
+    ("a list: silent() read as a plain entry by the family's reader", READER, "            (&args[0], Silence::stated(args[1].as_str()))", "            (&args[0], Silence::Plain)"),
+    ("a list: silent() read as a plain entry by eess-md", f"{MD}/judge.rs", "        Some(args) => (&args[0], Silence::stated(args[1].as_str())),", "        Some(args) => (&args[0], Silence::Plain),"),
+    ("a list: silent() read as a plain entry by eess-ts", TS_WAIVERS, "(given.first().unwrap_or(pattern), Silence::stated(reason))", "(given.first().unwrap_or(pattern), if reason.is_some() { Silence::Plain } else { Silence::Plain })"),
+    ("a list: an entry that matches nothing not said of a receipt in columns", ROWS_FILTERED, "    said.unused\n}", "    let _ = said.unused;\n    Vec::new()\n}"),
+    ("a list: an entry another took the finding of called stale, of a receipt in columns", ROWS_FILTERED, "            if taken.iter().any(|k| entry.matches_texts(texts(*k))) {", "            if taken.iter().take(0).any(|k| entry.matches_texts(texts(*k))) {"),
+    ("a list: a pattern not written as Python writes one", KERNEL_WORDS, "        if self.language == Language::TypeScript {\n            return display.to_owned();", "        if !display.is_empty() || flags.is_empty() {\n            return display.to_owned();"),
     ("waivers: a relative file read where the process stands", FILTERS, "(self.mask, self.folder.join(file))", "(self.mask, std::path::PathBuf::from(file))"),
     ("waivers: a rule's not read from the request's folder", f"{SEAM}/src/kernel.rs", "            disk: DiskWaivers::in_folder(folder),", "            disk: DiskWaivers::in_folder(&folder[..0]),"),
     ("context: a rule's receipt as TypeScript's host takes it", READER, '    if request.get("context") == Some(&Value::Bool(true)) {', '    if request.get("context") == Some(&Value::Bool(false)) {'),
@@ -1357,10 +1394,8 @@ ROWS = [
     ("runs: a finding two runs give said twice", JUDGE, "if !violations[..said_before].contains(&violation) {", "if !(violation.file.is_empty() && violations[..said_before].contains(&violation)) {"),
     ("runs: a file judged in its own run alone, the law", JUDGE, "folder.is_some_and(|folder| {", "folder.is_some_and(|folder| false && {"),
     ("runs: a root that holds a member collects it", JUDGE, ".any(|root| root.starts_with(&folder) && path.starts_with(root))", ".any(|root| path.starts_with(root))"),
-    # An unused `.excluding()` is the kernel's notice, as in every dialect, and no finding of eess-py's own.
     ("terminal: a path shown from the project's folder wherever its reader stands", JUDGE, "        Some(Value::String(from)) if std::path::Path::new(from).is_absolute() => Ok(from),", "        Some(Value::String(from)) if std::path::Path::new(from).is_absolute() => Ok(cwd),"),
     ("terminal: a path shown from a folder that is none", JUDGE, "        Some(Value::String(from)) if std::path::Path::new(from).is_absolute() => Ok(from),", "        Some(Value::String(from)) => Ok(from),"),
-    ("terminal: an unused exclusion noted nowhere", FILTERS, "        } else if !matched.contains(&index) && !ctx.silent.contains(&index) {", "        } else if false {"),
     # A finding names its file by its absolute path, as the family's do, so the kernel's diff filter keeps it (bug 0788).
     ("rule: a finding names its file from the working directory", PROJECT, "        named(&self.absolute)\n", "        self.file.clone()\n"),
     # And by a normal path, for the diff filter compares it string to string: the runners see it (the review of bug 0788, F3).
@@ -1370,7 +1405,7 @@ ROWS = [
     ("pattern: a refusal that names no step", JUDGE, "            Stopped::Refused(why) => Stopped::Refused(why_refused(plan, given.words, why)),", "            Stopped::Refused(why) => Stopped::Refused(why),"),
     ("pattern: a refusal that names the plan's step", PATTERNS, "format!(\"{}(): {why}\", words.step(step))", "format!(\"{step}(): {why}\")"),
     ("pattern: a waiver by a pattern read without its flags", READER, "=> Exclusion::pattern(source, flags)?,", "=> Exclusion::pattern(source, \"\").and(Exclusion::pattern(source, flags)).and(Exclusion::pattern(source, \"\"))?,"),
-    ("pattern: `silent()` not read", READER, 'if made["name"] == "silent" => (&made["args"][0], true),', 'if made["name"] == "silent" => (&made["args"][0], false),'),
+    ("pattern: `silent()` not read", READER, 'if made["name"] == "silent" => {', 'if made["name"] == "loud" => {'),
     ("pattern: any call read as `silent()`", READER, 'Some([made]) if made["name"] == "silent" =>', "Some([made]) =>"),
     ("pattern: a flag ECMAScript lacks passed over", PATTERNS, 'if !"dgimsuvy".contains(flag) {', "if false {"),
     ("pattern: a flag written twice taken", PATTERNS, "if flags[..at].contains(flag) {", "if false {"),
@@ -1538,7 +1573,6 @@ ROWS = [
     ("waivers: the file of a notice by its whole path", SESSION, "            crate::words::Language::Python => self.relative(file),", "            crate::words::Language::Python => file.to_owned(),"),
     ("waivers: the file of what is wrong with one by its whole path", WAIVERS, "parse_lexed_comments(lexed, shown, HASH);", "parse_lexed_comments(lexed, if shown.is_empty() { shown } else { file }, HASH);"),
     ("waivers: the line of what was waived not kept", FILTERS, "(comment, w.line));", "(comment, 0));"),
-    ("exclusions: what to do about one that waives nothing not said", FILTERS, "                Language::Python => \" Remove it, or correct it.\",", "                Language::Python => \"\","),
     ("declared empty: told twice where it has expired", TERMINAL, "            && !expired\n", ""),
     # `notExist`, the condition that nothing is selected (plan 0686, task 94): what it finds, on which subjects, which rule asserts
     # cardinality, and which selector that selects nothing is at fault, the kernel's finding of which outranks every declaration.
@@ -2198,7 +2232,7 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
     breaks how eess-md names a corpus, that crate's and the seam's of it: no other crate's reach it. For one
     that breaks which finding the seam names as listed or in use, its tests of that alone, which no other test asks. For one that
     breaks how a receipt handed as columns is filtered, the seam's tests, which hand one; for one that
-    breaks how a run, a baseline, a fix or a preset ends over its waivers, the kernel's tests of that, and for one that
+    breaks how a run, a baseline, a fix or a preset ends over its waivers, or how a rule's list is read and said, the kernel's tests of that, and for one that
     breaks which files eess-ts's source of waivers names, or which an import alone brought in, that crate's tests of it."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
     if broken in (GHERKIN, MERMAID, CROSSVALIDATE):
@@ -2217,17 +2251,17 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
             ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "seam", "named_corpora"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
-    if broken in (TS_WAIVERS, TS_PROJECT, TS_HELD):
+    if broken in (TS_WAIVERS, TS_SERVE, TS_PROJECT, TS_HELD):
         return subprocess.run(
             ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-ts-native", "--lib", "--", "a_waiver_that_waives_nothing_is_found", "brought_into_a_project_taken_in_hand"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
-    if broken in (CLI, REPORT, SESSION, FILTERS):
+    if broken in (CLI, REPORT, SESSION, FILTERS, KERNEL_WORDS, READER):
         ends = subprocess.run(
-            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-kernel-native", "--lib", "--", "waiver", "did_not_judge", "takes_the_finding_first"],
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-kernel-native", "--lib", "--", "waiver", "did_not_judge", "takes_the_finding_first", "entry", "exclusion_in_use", "silent_declares", "the_shared_steps_are_read", "a_pattern_is_written"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
-        if ends.returncode != 0 or broken in (CLI, REPORT):
+        if ends.returncode != 0 or broken in (CLI, REPORT, KERNEL_WORDS):
             return ends
     if broken == CALLS:
         return subprocess.run(
@@ -2294,6 +2328,8 @@ FLOOR = 1500
 RETIRED: list[tuple[str, str]] = [
     ("waivers: a rule's over columns not read from the request's folder", "a receipt in columns and one as it comes read their waivers in one place since plan 1094 (`Sources`), which the row \"waivers: a rule's not read from the request's folder\" breaks for both"),
     ('waivers: what to do about a stale one not said', "by the owner's decision of 2026-12-28 (ADR-028): a waiver that waives nothing is a finding and no longer the notice whose remedy for a Python author this row broke; the finding's remedy is held by the rows `stale waivers: …`"),
+    ("exclusions: what to do about one that waives nothing not said", "the notice whose remedy for a Python author it broke is a finding now (ADR-028 clause 6, bug 1124): \"a list: told only to delete the entry\" breaks its words"),
+    ("terminal: an unused exclusion noted nowhere", "an entry of `.excluding()` that matches no finding is a finding and no longer a notice (ADR-028 clause 6, bug 1124): the rows \"a list: …\" break it"),
     ('targets: a stale declaration taken', 'renamed: targets: a stale declaration is no finding'),
     ('defined: a module given by importlib.import_module gives itself nothing', "out of scope by the owner's ruling of 2026-12-23 (ADR-026, amended): the guess that a module may give itself names (`may_add`) is gone with its readers; the row broke it so that a module given by importlib.import_module gives itself nothing"),
     ('binds: a name a module may give itself and binds nowhere is taken as not bound', "out of scope by the owner's ruling of 2026-12-23 (ADR-026, amended): the guess that a module may give itself names (`may_add`) is gone with its readers; the row broke it so that a name a module may give itself and binds nowhere is taken as not bound"),

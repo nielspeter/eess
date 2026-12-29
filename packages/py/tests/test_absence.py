@@ -18,7 +18,7 @@ from collections.abc import Callable, Mapping
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, ArchWarning, Rule, calls, comments, except_handlers, functions, modules, project, references, variables
+from eess_py import ArchRuleError, Rule, calls, comments, except_handlers, functions, modules, project, references, variables
 from eess_py._runtime import Project
 
 
@@ -134,9 +134,8 @@ def test_a_selector_at_fault_is_no_absence_whatever_the_rule_declares(at: Write,
     (found,) = failed.value.violations
     assert found.message == BROKEN.format(glob, why), found.message
     assert found.suggestion == f"Correct the glob, so that the rule looks through the files it is about. {UNSUPPRESSABLE}"
-    # Nothing waives it, and the receipt claims no emptiness declared.
-    with pytest.warns(ArchWarning, match="Unused exclusion"):
-        receipt = rule.excluding(found.message).violations()
+    # Nothing waives it, nothing is said of the list of a rule that did not judge, and the receipt claims no emptiness declared.
+    receipt = rule.excluding(found.message).violations()
     assert [f.message for f in receipt] == [found.message] and "declaredEmpty" not in receipt.evidence, receipt.evidence
     # Written as the finding says, it finds what was planted.
     with pytest.raises(ArchRuleError) as failed:

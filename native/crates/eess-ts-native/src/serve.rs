@@ -2986,6 +2986,60 @@ export function f() {}
         serde_json::json!({ "chain": chain })
     }
 
+    /// ADR-028 clauses 6 and 7: an entry of `.excluding()` that matches no finding is a finding of the rule, but in `silent()`
+    /// with a reason; and the entries that matched one go to the host's run, beside what comments waived.
+    #[test]
+    fn a_waiver_that_waives_nothing_is_found_in_a_rules_own_list() {
+        let dir = std::env::temp_dir().join(format!("eess-ts-list-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("src")).unwrap();
+        std::fs::write(dir.join("src/a.ts"), "export const a = 1\n").unwrap();
+        std::fs::write(dir.join("tsconfig.json"), r#"{ "include": ["src"] }"#).unwrap();
+        let real = std::fs::canonicalize(&dir).unwrap();
+        let mut link = Link::new(Invocation::at(real.to_string_lossy()));
+        let silent =
+            |args: Value| serde_json::json!({ "chain": [{ "name": "silent", "args": args }] });
+        let list = serde_json::json!([
+            "a.ts",
+            { "regex": "Old", "flags": "i" },
+            silent(serde_json::json!(["b.ts", "only the api has one"])),
+            silent(serde_json::json!(["c.ts"])),
+        ]);
+        let plan = serde_json::json!({ "chain": [
+            { "name": "modules", "from": "@nielspeter/eess-ts", "args": [{ "chain": [
+                { "name": "project", "from": "@nielspeter/eess-ts", "args": ["tsconfig.json"] },
+            ] }] },
+            { "name": "should", "args": [] },
+            { "name": "notExist", "args": [] },
+            { "name": "excluding", "args": list },
+            { "name": "expectAllExcluded", "args": [] },
+            { "name": "rule", "args": [{ "id": "t/none" }] },
+        ] });
+        let request = serde_json::json!({ "id": "t/none", "collect": true, "plan": plan, "terminal": "violations" });
+        let said = link.answer(&request);
+        let found = said["terminal"]["result"]["violations"].as_array();
+        let found = found.unwrap_or_else(|| panic!("{said}")).iter();
+        let found: Vec<(&str, bool)> = found
+            .map(|v| {
+                let message = v["message"].as_str().unwrap_or_default();
+                assert!(
+                    message.starts_with("This exclusion excludes nothing: "),
+                    "{v}"
+                );
+                (
+                    v["element"].as_str().unwrap_or_default(),
+                    message.contains("states no reason"),
+                )
+            })
+            .collect();
+        assert_eq!(found, [("/Old/i", false), ("'c.ts'", true)]);
+        assert_eq!(
+            said["terminal"]["run"]["suppressions"],
+            serde_json::json!([{ "ruleId": "t/none", "excluded": "'a.ts'" }]),
+            "{said}"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     /// ADR-028 clause 2: a rule reads its waivers in every file its tsconfig takes in, wherever that lies and whether or
     /// not the rule selects it, in no dependency's, and in none that an import alone brought in; each that waives nothing
     /// is a finding of it, and no suppression.
