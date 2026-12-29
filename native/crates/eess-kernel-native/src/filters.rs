@@ -1713,7 +1713,9 @@ fn taken_out(waiver: &ExclusionComment, among: &[ExclusionComment]) -> String {
     };
     if among.iter().any(beside) {
         let id = &waiver.rule_id;
-        format!("Take '{id}' out of the comment, which names other rules too")
+        format!(
+            "Take '{id}' out of the comment, which names other rules too, and remove the comment if none is left"
+        )
     } else {
         "Remove the comment".to_string()
     }
@@ -2847,7 +2849,7 @@ mod tests {
             assert_eq!(fixes.len(), 3, "{fixes:?}");
             assert!(
                 fixes[0]
-                    .starts_with("Take 'r' out of the comment, which names other rules too; or, "),
+                    .starts_with("Take 'r' out of the comment, which names other rules too, and remove the comment if none is left; or, "),
                 "{}",
                 fixes[0]
             );

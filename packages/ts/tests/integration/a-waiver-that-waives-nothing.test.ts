@@ -452,7 +452,7 @@ describe('what a waiver that waives nothing is told (ADR-028 clause 1)', () => {
     expect(thrown(dir, () => noEval(tsconfig, 'tools').check())).toEqual([])
     const [found] = alert.violations()
     expect(found?.suggestion).toMatch(
-      /^Take 'demo\/no-alert' out of the comment, which names other rules too; or, /,
+      /^Take 'demo\/no-alert' out of the comment, which names other rules too, and remove the comment if none is left; or, /,
     )
   })
 })

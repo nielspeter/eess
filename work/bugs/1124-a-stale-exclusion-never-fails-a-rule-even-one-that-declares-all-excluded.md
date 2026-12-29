@@ -124,7 +124,8 @@ is the other half of one weakness, so that there is one such upgrade and not two
 
 **The finding.** An entry of `.excluding()` that matches no finding of its rule is a finding of that rule, an error that
 nothing removes but taking the entry out. It has no line in the code: it names the rule and the entry as written, and
-the rule file. Two things carry over from [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) as they are:
+under a command the rule file too. A rule checked on its own (`.check()`, a test) does not know its file, so there the
+rule's id and the entry are what an author searches for. Two things carry over from [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) as they are:
 
 - **A rule that did not judge says nothing of its entries** (its clause 1). A misspelt glob must not tell an author to
   delete a list that is in use.
@@ -145,6 +146,8 @@ the rule file. Two things carry over from [ADR-028](../../adr/028-a-waiver-comme
 
 **`silent()`** (the second case). Answered, with one hole left.
 
+- **This reverses a sentence of [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md),** whose rule 1 ends "Both are unsuppressable, and `silent()` exempts neither".
+  For a spent entry `silent()` would exempt it. That ADR is Proposed and binds nothing; whoever decides this amends it.
 - It stays, and means what its name says: the author declares that this entry may match nothing here, so no finding is made of it.
   That is the declaration an unsuppressable error needs to have a way out, as `.expectEmpty()` is for a selection.
 - **Not answered:** an entry in `silent()` that matches nothing in any workspace. No run can know it, and it excuses the

@@ -11,6 +11,8 @@
 
 **Breaking (@nielspeter/eess):** a waiver comment that waives nothing is now an error of the rule it names, so **a check that was green can turn red, though you changed nothing.** `// eess-exclude <rule id>: <why>` (in Python `# eess-exclude …`, in Markdown `<!-- eess-exclude … -->`, or a block from `eess-exclude-start` to `eess-exclude-end`) excuses a finding of that rule. Where the rule has no finding there, the comment claims something the code does not bear out, and it excuses the next violation written under it. Until now that was told to nobody, or by a line on stderr.
 
+**Upgrade the eess packages together.** `@nielspeter/eess-crossvalidate` 1.x accepts any later eess-ts, eess-md, eess-mermaid and eess-gherkin, so it installs beside the new major of one without a complaint. Your project then holds two kernels, and what a waiver waived in one is not known in the other.
+
 **What to do when a run turns red.** The error names the comment's file and line. First ask whether the comment is still in use:
 
 - **It is not:** the finding was mended, or the comment is no longer on the line above it, or the rule does not judge that file. Delete the comment, or move it back over what it waives. Your run was right about the code, and is green again with no code changed.
