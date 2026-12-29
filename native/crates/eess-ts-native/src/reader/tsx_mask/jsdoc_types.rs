@@ -41,7 +41,7 @@ pub(crate) struct JsDocType {
 
 /// The type at `at` of `text`, which ends where its comment does.
 pub(crate) fn jsdoc_type(text: &str, at: u32) -> Result<JsDocType, String> {
-    read(text, at, |p| p.parse_jsdoc_type())
+    read(text, at, Parser::parse_jsdoc_type)
 }
 
 /// A type without its braces (`@type String`): its first token is the JSDoc scanner's, from `start`
@@ -52,7 +52,7 @@ pub(crate) fn jsdoc_type_unbraced(text: &str, start: u32, end: u32) -> Result<Js
     let token = jsdoc_token(text.get(start..end).unwrap_or_default());
     parser.scanner.stand_at(token, start, end);
     parser.token = token;
-    read_on(parser, |p| p.parse_jsdoc_type())
+    read_on(parser, Parser::parse_jsdoc_type)
 }
 
 /// `scanJsDocToken`'s token of `text`: a name with its hyphens, or one character. What it has no
@@ -96,7 +96,7 @@ pub(crate) fn jsdoc_default(text: &str, at: u32) -> Result<JsDocType, String> {
     Ok(plain)
 }
 
-fn read(text: &str, at: u32, parse: fn(&mut Parser<'_>)) -> Result<JsDocType, String> {
+fn read<'t>(text: &'t str, at: u32, parse: fn(&mut Parser<'t>)) -> Result<JsDocType, String> {
     let mut parser = Parser::new(text);
     parser.scanner.reset(at as usize);
     parser.next_token();
@@ -104,7 +104,7 @@ fn read(text: &str, at: u32, parse: fn(&mut Parser<'_>)) -> Result<JsDocType, St
 }
 
 /// What `parse` reads from the token `parser` stands at.
-fn read_on(mut parser: Parser<'_>, parse: fn(&mut Parser<'_>)) -> Result<JsDocType, String> {
+fn read_on<'t>(mut parser: Parser<'t>, parse: fn(&mut Parser<'t>)) -> Result<JsDocType, String> {
     parser.nodes = Some(Nodes::default());
     parser.parsing_context = JSDOC_COMMENT;
     parse(&mut parser);

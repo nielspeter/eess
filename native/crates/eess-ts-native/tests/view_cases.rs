@@ -103,7 +103,8 @@ struct Counts {
 /// The recordings read: the lab's, the JSDoc names that end in a dot (bug 1132), and the forms of
 /// comments and of accessors that were refused or placed otherwise (bug 1134), and the tags a
 /// JavaScript file writes its types in (bug 1140), the comment before a directive (bug 1150),
-/// a line comment that ends in a space (bug 1151), and the comment before a parenthesis (bug 1152).
+/// a line comment that ends in a space (bug 1151), the comment before a parenthesis (bug 1152), and
+/// which nodes have a comment at all (bug 1153).
 fn cases_paths() -> Vec<PathBuf> {
     let cases = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/cases/ts-view");
     match std::env::var_os("EESS_VIEW_CASES") {
@@ -116,6 +117,7 @@ fn cases_paths() -> Vec<PathBuf> {
             cases.join("directive-comments.json"),
             cases.join("line-comments.json"),
             cases.join("parenthesis-comments.json"),
+            cases.join("comments-before-nodes.json"),
         ],
     }
 }
