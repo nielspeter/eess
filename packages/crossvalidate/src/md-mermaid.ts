@@ -13,7 +13,8 @@ export { finishPreset, collectResult } from '@nielspeter/eess'
 // The receipt type is this module's public return type, so a standalone
 // consumer must be able to name it without a second kernel install (plan 0089).
 export type { CollectResult } from '@nielspeter/eess'
-export { correspondence } from '@nielspeter/eess'
+export { correspondence, silent } from '@nielspeter/eess'
+export type { SilentExclusion } from '@nielspeter/eess'
 export type { ArchViolation, Direction, PresetReportOptions } from '@nielspeter/eess'
 
 // A fence's language tag says it is Mermaid; it does not say which DIAGRAM it

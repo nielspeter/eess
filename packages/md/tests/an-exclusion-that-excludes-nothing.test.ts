@@ -1,8 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
-import { finishPreset, isArchRuleError, mergeCollectResults, silent } from '@nielspeter/eess'
-import type { SilentExclusion } from '@nielspeter/eess'
+import { finishPreset, isArchRuleError, mergeCollectResults } from '@nielspeter/eess'
 import { resetCommentSuppression } from '@nielspeter/eess/internal'
-import { corpusFromText, docs, links, type Corpus } from '../src/index.js'
+import {
+  corpusFromText,
+  docs,
+  links,
+  silent,
+  type Corpus,
+  type SilentExclusion,
+} from '../src/index.js'
 
 /**
  * ADR-028 clause 6 in eess-md (bug 1124): an entry of `.excluding()` that matches no finding of its
