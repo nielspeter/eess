@@ -10,6 +10,10 @@
 //!
 //! `also` holds the files of the ts-morph project the caller's `getSourceFiles()` leaves out: an
 //! import resolves to them, and no rule selects them.
+#![expect(
+    clippy::disallowed_types,
+    reason = "the host's own disk beneath the texts it sent, for a ts-morph project over the disk"
+)]
 use std::collections::{HashMap, HashSet};
 use std::io;
 use std::path::{Path, PathBuf};
@@ -595,9 +599,12 @@ fn read_selected(
     verbatim: bool,
     texts: &(dyn Fn(&str) -> Option<String> + Sync),
     resolve: Resolve,
-) -> Vec<File> {
-    crate::pool::map_owned(files, |(path, text)| {
-        let mut facts = reader::read_held(&path, text, matchers);
+) -> Result<Vec<File>, String> {
+    let read = crate::pool::map_owned(files, |(path, text)| {
+        reader::read_held(&path, text, matchers)
+    });
+    let modules = crate::pool::map_owned(project::held_parsed(read)?, |mut facts| {
+        let path = facts.file.clone();
         facts.edges.sort_by_key(|e| e.pos);
         // A JavaScript file the program does not take has no imports: the program collects
         // a file's module references (`imports`, which eess-ts's edges read) only for the
@@ -615,7 +622,8 @@ fn read_selected(
             &|s, mode| resolve(&path, s, mode),
         );
         File::read(path, edges, facts)
-    })
+    });
+    Ok(modules)
 }
 
 /// The edges of the files read as the program answers them: through its module resolution cache
@@ -723,7 +731,7 @@ pub fn load_with(held: &Value, matchers: &reader::Matchers) -> Result<Project, S
         crate::judging::resolve_imported_in(&resolver, path, s, &takes, mode, &texts)
             .filter(|t| !((no_resolve || takes.wants_jsx(t)) && !held_paths.contains(t.as_str())))
     });
-    let mut read = read_selected(files, matchers, &takes, verbatim, &texts, &resolve);
+    let mut read = read_selected(files, matchers, &takes, verbatim, &texts, &resolve)?;
     through_the_program(
         &mut read,
         held,

@@ -8,6 +8,7 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_span::{GetSpan, Span};
 use serde::Serialize;
 
+use crate::computed_key::{computed_span, name_as_written, plain_key};
 use crate::jsre::JsRegex;
 use crate::words::{Lowered, Words};
 
@@ -173,17 +174,6 @@ fn empty_body(body: Option<&FunctionBody>) -> bool {
     body.is_some_and(|b| b.statements.is_empty() && b.directives.is_empty())
 }
 
-pub(crate) fn plain_key(key: &PropertyKey) -> bool {
-    matches!(
-        key,
-        PropertyKey::StaticIdentifier(_)
-            | PropertyKey::PrivateIdentifier(_)
-            | PropertyKey::StaticStringLiteral(_)
-            | PropertyKey::StaticNumericLiteral(_)
-            | PropertyKey::StaticBigIntLiteral(_)
-    )
-}
-
 fn pair(span: Span) -> (u32, u32) {
     (span.start, span.end)
 }
@@ -291,7 +281,8 @@ struct Member {
 struct Collector<'s> {
     source: &'s str,
     line_starts: &'s [u32],
-    comments: &'s [Comment],
+    /// The file's comments, a shebang first, and where that ends (`trivia_spans`).
+    comments: (Vec<(u32, u32)>, u32),
     declaration_file: bool,
     /// The comment matchers, in the order their lines are kept per function.
     comment_matchers: Vec<&'s TextPat>,
@@ -322,43 +313,25 @@ impl<'s> Collector<'s> {
         &self.source[span.start as usize..span.end as usize]
     }
     fn key(&self, key: &PropertyKey) -> String {
-        let text = self.text(key.span());
-        if plain_key(key) {
-            text.to_string()
-        } else {
-            format!("[{text}]")
-        }
+        name_as_written(self.source, key)
     }
-    /// The comments a function owns that a matcher matches: those inside the root, those leading
-    /// it, and one trailing it on its last line.
+    /// The comments a function owns that a matcher matches: those inside the root, and those that
+    /// lead it or trail it on its last line (`triviaMatches` asks the root first).
     fn comment_lines(&self, root: Span, pattern: &TextPat) -> Vec<(u32, u32, u32)> {
-        let mut found: Vec<(u32, u32)> = Vec::new();
-        for comment in self.comments {
-            let span = comment.span;
-            let inside = span.start >= root.start && span.end <= root.end;
-            let line_start = self.line_starts[self.line(span.start) as usize - 1] as usize;
-            let after_code = !self.source[line_start..span.start as usize]
-                .trim()
-                .is_empty();
-            let leading =
-                comment.attached_to == root.start && span.end <= root.start && !after_code;
-            let trailing = span.start >= root.end
-                && self.line(span.start) == self.line(root.end.saturating_sub(1))
-                && self.source[root.end as usize..span.start as usize]
-                    .trim()
-                    .is_empty();
-            if !(inside || leading || trailing) {
-                continue;
-            }
-            if pattern.within(self.text(span)) {
-                found.push((span.start, span.end));
-            }
+        let (comments, shebang_end) = &self.comments;
+        let own = crate::ts_kinds::Trivia {
+            source: self.source,
+            comments,
+            shebang_end: *shebang_end,
         }
-        found.sort_unstable();
-        found.dedup();
-        found
-            .into_iter()
-            .map(|(start, end)| (self.line(start), start, end))
+        .own(root.start, root.end);
+        comments
+            .iter()
+            .filter(|(start, end)| {
+                (*start >= root.start && *end <= root.end) || own.contains(start)
+            })
+            .filter(|(start, end)| pattern.within(self.text(Span::new(*start, *end))))
+            .map(|&(start, end)| (self.line(start), start, end))
             .collect()
     }
     fn add(&mut self, member: Member, callable: Option<Callable>) {
@@ -969,7 +942,7 @@ pub fn collect(
     let mut collector = Collector {
         source,
         line_starts,
-        comments: &program.comments,
+        comments: crate::ts_kinds::trivia_spans(program),
         declaration_file,
         comment_matchers,
         exported_names,
@@ -1095,7 +1068,7 @@ pub fn callbacks(
     let collector = Collector {
         source,
         line_starts,
-        comments: &program.comments,
+        comments: crate::ts_kinds::trivia_spans(program),
         declaration_file: false,
         comment_matchers,
         exported_names: HashSet::new(),
@@ -1551,18 +1524,7 @@ impl Spans<'_> {
     }
     /// `[key]`: the compiler's computed property name, brackets included.
     fn computed(&mut self, key: &PropertyKey) {
-        if plain_key(key) {
-            return;
-        }
-        let span = key.span();
-        let before = self.source[..span.start as usize].trim_end();
-        let after = &self.source[span.end as usize..];
-        if before.ends_with('[')
-            && let Some(close) = after.find(']')
-        {
-            self.out
-                .push((before.len() as u32 - 1, span.end + close as u32 + 1));
-        }
+        self.out.extend(computed_span(self.source, key).map(pair));
     }
     fn template(&mut self, span: Span, quasis: &[TemplateElement], holes: &[Span]) {
         if holes.is_empty() || quasis.len() != holes.len() + 1 {

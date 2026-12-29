@@ -1771,6 +1771,57 @@ pub mod dialect {
         option_root: Option<&str>,
         identity: Identity,
     ) -> Result<Delta, GenerateError> {
+        draft(session, violations, output_path, option_root, identity)?.write()
+    }
+
+    /// A baseline as it would be written, and what it would change ([`generate_baseline_as`]).
+    pub struct Draft {
+        /// Of this file against the one it would replace.
+        pub delta: Delta,
+        path: String,
+        dir: String,
+        file: Value,
+    }
+
+    impl Draft {
+        /// How many entries of the file it would replace it does not hold, where that file's entries still
+        /// name findings: one of another identity format names none, whatever is written over it.
+        pub fn loses(&self) -> usize {
+            match self.delta.prior_hash_version {
+                Some(version) if version == f64::from(HASH_VERSION) => self.delta.removed,
+                _ => 0,
+            }
+        }
+
+        pub fn write(self) -> Result<Delta, GenerateError> {
+            std::fs::create_dir_all(&self.dir).map_err(|error| {
+                GenerateError::Fs(FsError {
+                    error,
+                    syscall: "mkdir",
+                    path: Some(self.dir.clone()),
+                })
+            })?;
+            std::fs::write(&self.path, format!("{}\n", js::json_pretty(&self.file))).map_err(
+                |error| {
+                    GenerateError::Fs(FsError {
+                        error,
+                        syscall: "open",
+                        path: Some(self.path.clone()),
+                    })
+                },
+            )?;
+            Ok(self.delta)
+        }
+    }
+
+    /// What [`generate_baseline_as`] writes, not written yet.
+    pub fn draft(
+        session: &Session,
+        violations: &[Violation],
+        output_path: &str,
+        option_root: Option<&str>,
+        identity: Identity,
+    ) -> Result<Draft, GenerateError> {
         let resolved = paths::resolve(&session.cwd, output_path);
         let dir = paths::dirname(&resolved).to_string();
         let root = match option_root {
@@ -1826,23 +1877,9 @@ pub mod dialect {
         });
         file["count"] = json!(entries.len());
         file["violations"] = json!(entries);
-        std::fs::create_dir_all(&dir).map_err(|error| {
-            GenerateError::Fs(FsError {
-                error,
-                syscall: "mkdir",
-                path: Some(dir.clone()),
-            })
-        })?;
-        std::fs::write(&resolved, format!("{}\n", js::json_pretty(&file))).map_err(|error| {
-            GenerateError::Fs(FsError {
-                error,
-                syscall: "open",
-                path: Some(resolved.clone()),
-            })
-        })?;
         let after = entries.len();
         let written = identity.told_apart(hashes);
-        Ok(match prior {
+        let delta = match prior {
             None => Delta {
                 before: None,
                 after,
@@ -1859,6 +1896,12 @@ pub mod dialect {
                 prior_hash_version: version,
                 prior_unreadable: unreadable,
             },
+        };
+        Ok(Draft {
+            delta,
+            path: resolved,
+            dir,
+            file,
         })
     }
 

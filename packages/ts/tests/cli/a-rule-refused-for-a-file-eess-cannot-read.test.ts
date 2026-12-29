@@ -141,6 +141,16 @@ describe('a rule refused for a file eess cannot read', () => {
 
   it('says to mend the file, where the file has a syntax error', () => {
     fs.writeFileSync(path.join(dir, 'src/outer.ts'), 'export const outer = (1 +\n')
+    // Its project is refused, whatever the rule reads (bug 1163).
+    const { said, remedy } = refusal(FOLLOWS_AN_IMPORT)
+    expect(said).toContain(`${path.join(dir, 'src/outer.ts')}:2: `)
+    expect(remedy).toMatch(/^mend what stands there\./)
+    expect(remedy).toContain(`by \`exclude\` in ${path.join(dir, 'tsconfig.json')}`)
+  })
+
+  it('says to mend the file, where the parser finds an error and reads on', () => {
+    // eess's own rules judge such a file; of one with an error in it it builds no view.
+    fs.writeFileSync(path.join(dir, 'src/outer.ts'), 'export const outer = 1\nreturn 1\n')
     const { said, remedy } = refusal(FOLLOWS_AN_IMPORT)
     expect(said).toContain(`${notViewed()}: the file does not parse`)
     expect(remedy).toContain('mend the syntax error in the file named above')

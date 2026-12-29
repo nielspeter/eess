@@ -301,6 +301,7 @@ fn rule_files(
         };
         found.push((file.to_string(), one));
     }
+    eess_kernel::rule_file::said_once(&mut found);
     Ok(found)
 }
 

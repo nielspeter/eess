@@ -3,7 +3,7 @@
 //! say what was checked, and exit on the errors. The dialect supplies its name and the receipts.
 use crate::apply_fixes::{Fix, FsError, apply_fixes_in};
 use crate::baseline::dialect::{
-    Baseline, GenerateError, Identity, format_baseline_delta, generate_baseline_as,
+    Baseline, Draft, GenerateError, Identity, draft, format_baseline_delta,
 };
 use crate::collect_result::{CollectResult, Evidence};
 use crate::dedupe::dedupe_config_findings;
@@ -682,6 +682,10 @@ pub fn run_baseline_found(
 /// a rule file that loaded none a finding, the baseline written, its delta said, and the findings
 /// that could not be baselined listed. Returns `runBaseline`'s value, or what writing the file
 /// threw (a host throws it, as `generateBaseline` threw it, after the writes made before it).
+///
+/// Nothing is written where every rule was refused, or where something was not judged and the file would
+/// lose entries: they may be missing for that alone, as all of them are where a project is refused for one
+/// file half written (bug 1163).
 pub fn baseline_found(
     session: &mut Session,
     tool: &str,
@@ -701,54 +705,98 @@ pub fn baseline_found_as(
     identity: Identity,
 ) -> Result<i32, GenerateError> {
     let mut violations: Vec<Violation> = Vec::new();
+    let mut answers = Answers::default();
     for (file, found) in rule_files {
         let builders = match found {
             RuleFile::Failed(findings) => {
+                // What stands in the file after that did not run.
+                answers.not_all = true;
+                answers.some |= judged(&findings);
                 violations.extend(findings);
                 continue;
             }
             RuleFile::Loaded(builders) => builders,
         };
         if builders.is_empty() {
+            answers.not_all = true;
             violations.push(said(tool, session).contributed_no_rules(&file));
             continue;
         }
         for builder in builders {
             match builder {
-                Ok(receipt) => violations.extend(gated(session, receipt, &file)),
-                Err(thrown) => violations.extend(thrown),
+                Ok(receipt) => {
+                    answers.receipt(receipt.evidence.as_ref());
+                    violations.extend(gated(session, receipt, &file));
+                }
+                Err(findings) => {
+                    answers.thrown(&findings);
+                    violations.extend(findings);
+                }
             }
         }
     }
     // A waiver that a rule of the run spent is in use here as at the end of `check` (ADR-028): not one to be mended.
     let violations = crate::filters::without_waivers_in_use(session, violations);
-    let delta = generate_baseline_as(session, &violations, output, None, identity)?;
+    let draft = draft(session, &violations, output, None, identity)?;
+    let refused = Refused::of(&violations);
+    if let Some(kept) = kept(&draft, output, &answers) {
+        session.write_stdout(&format!(
+            "{kept} Fix what is listed here, then write the baseline again:\n"
+        ));
+        list(session, &refused.rules, true);
+        refused.say_waivers(session);
+        return Ok(1);
+    }
+    let delta = draft.write()?;
     session.write_stdout(&format!(
         "{}\nWritten to: {output}\n",
         format_baseline_delta(&delta)
     ));
-    let own = violations.iter().filter(|v| v.bypass_filters);
-    let (waivers, own): (Vec<&Violation>, Vec<&Violation>) =
-        own.partition(|v| crate::filters::stale_waiver_of(v).is_some());
-    let (unused, refused): (Vec<&Violation>, Vec<&Violation>) = own
-        .into_iter()
-        .partition(|v| crate::filters::unused_exclusion_of(v).is_some());
-    if !refused.is_empty() {
-        session.write_stdout(&format!("\n{} finding(s) could NOT be baselined — each reports a rule whose verdict cannot be checked, so accepting it would hide the gap. Fix these:\n", refused.len()));
-        for v in &refused {
-            let at = if v.file.is_empty() {
-                String::new()
-            } else {
-                format!("{}: ", v.file)
-            };
-            session.write_stdout(&format!("  - {at}{}: {}\n", v.rule, v.message));
+    if !refused.rules.is_empty() {
+        session.write_stdout(&format!("\n{} finding(s) could NOT be baselined — each reports a rule whose verdict cannot be checked, so accepting it would hide the gap. Fix these:\n", refused.rules.len()));
+        list(session, &refused.rules, false);
+    }
+    refused.say_waivers(session);
+    Ok(i32::from(!refused.is_empty()))
+}
+
+/// What a run found that no baseline accepts, by what there is to mend.
+struct Refused<'v> {
+    /// Each reports a rule whose verdict cannot be checked.
+    rules: Vec<&'v Violation>,
+    /// Waiver comments that waive nothing (ADR-028).
+    waivers: Vec<&'v Violation>,
+    /// Entries of `.excluding()` that exclude nothing (ADR-028 clause 6).
+    exclusions: Vec<&'v Violation>,
+}
+
+impl<'v> Refused<'v> {
+    fn of(violations: &'v [Violation]) -> Self {
+        let own = violations.iter().filter(|v| v.bypass_filters);
+        let (waivers, own): (Vec<&Violation>, Vec<&Violation>) =
+            own.partition(|v| crate::filters::stale_waiver_of(v).is_some());
+        let (exclusions, rules) = own
+            .into_iter()
+            .partition(|v| crate::filters::unused_exclusion_of(v).is_some());
+        Self {
+            rules,
+            waivers,
+            exclusions,
         }
     }
-    // Apart, for nothing is wrong with the rule's verdict: the remedy is an edit at the comment, so each has its line and
-    // what to do (ADR-028), and no two are the same row.
-    if !waivers.is_empty() {
-        session.write_stdout(&format!("\n{} waiver comment(s) could NOT be baselined — each waives nothing, so it excuses the next violation written there. Fix these:\n", waivers.len()));
-        for v in &waivers {
+
+    fn is_empty(&self) -> bool {
+        self.rules.is_empty() && self.waivers.is_empty() && self.exclusions.is_empty()
+    }
+
+    /// The waivers and the entries, each kind apart, for nothing is wrong with the rule's verdict: the remedy is an edit at the
+    /// comment or in the rule file, at the entry the message names, so each has its place and what to do, and no two are the
+    /// same row.
+    fn say_waivers(&self, session: &mut Session) {
+        if !self.waivers.is_empty() {
+            session.write_stdout(&format!("\n{} waiver comment(s) could NOT be baselined — each waives nothing, so it excuses the next violation written there. Fix these:\n", self.waivers.len()));
+        }
+        for v in &self.waivers {
             let fix = v.suggestion.as_deref().unwrap_or_default();
             let (file, line, rule) = (&v.file, v.line, &v.rule);
             session.write_stdout(&format!(
@@ -756,11 +804,10 @@ pub fn baseline_found_as(
                 v.message
             ));
         }
-    }
-    // The same of an entry of `.excluding()`: the edit is in the rule file, at the entry its message names.
-    if !unused.is_empty() {
-        session.write_stdout(&format!("\n{} exclusion(s) could NOT be baselined — each excludes nothing, so it excuses the next finding it matches. Fix these:\n", unused.len()));
-        for v in &unused {
+        if !self.exclusions.is_empty() {
+            session.write_stdout(&format!("\n{} exclusion(s) could NOT be baselined — each excludes nothing, so it excuses the next finding it matches. Fix these:\n", self.exclusions.len()));
+        }
+        for v in &self.exclusions {
             let fix = v.suggestion.as_deref().unwrap_or_default();
             let named = v.rule_id.as_deref().unwrap_or(&v.rule);
             session.write_stdout(&format!(
@@ -769,8 +816,76 @@ pub fn baseline_found_as(
             ));
         }
     }
-    let mended = refused.is_empty() && waivers.is_empty() && unused.is_empty();
-    Ok(i32::from(!mended))
+}
+
+/// What the rules of a `baseline` run answered.
+#[derive(Default)]
+struct Answers {
+    /// One was judged.
+    some: bool,
+    /// One was refused: its project, or the rule itself.
+    declined: bool,
+    /// Not everything was judged. A finding no baseline accepts does not say so by itself: a waiver that
+    /// states no reason is one, of a rule that was judged.
+    not_all: bool,
+}
+
+/// Whether what a rule threw is what it found, and not only why it could not be judged.
+fn judged(thrown: &[Violation]) -> bool {
+    thrown.iter().any(|v| !v.bypass_filters)
+}
+
+impl Answers {
+    fn thrown(&mut self, findings: &[Violation]) {
+        let judged = judged(findings);
+        self.some |= judged;
+        self.declined |= !judged;
+        self.not_all |= !judged;
+    }
+
+    fn receipt(&mut self, evidence: Option<&Evidence>) {
+        self.some = true;
+        self.not_all |= evidence.is_none_or(|e| {
+            e.undecided > 0 || (e.examined == 0 && !e.declared_empty && !e.not_run)
+        });
+    }
+}
+
+/// Why the baseline at `output` is left as it is; `None` where `draft` is to be written.
+fn kept(draft: &Draft, output: &str, answers: &Answers) -> Option<String> {
+    let before = draft.delta.before.unwrap_or(0);
+    let entries = if before == 1 { "entry" } else { "entries" };
+    let as_it_was = format!("Baseline NOT written: {output} is as it was, {before} {entries}.");
+    if answers.declined && !answers.some {
+        let said = if draft.delta.before.is_some() {
+            as_it_was
+        } else {
+            "Baseline NOT written.".to_string()
+        };
+        return Some(format!(
+            "{said} No rule was judged, so nobody knows what there is to accept."
+        ));
+    }
+    let loses = draft.loses();
+    (answers.not_all && loses > 0).then(|| {
+        format!(
+            "{as_it_was} This run did not find {loses} of what it accepts, and something could not be judged, so they may be missing for that alone."
+        )
+    })
+}
+
+/// The findings no baseline accepts, each with its place and, where asked for, its remedy.
+fn list(session: &mut Session, refused: &[&Violation], remedies: bool) {
+    for v in refused {
+        let at = if v.file.is_empty() {
+            String::new()
+        } else {
+            format!("{}: ", v.file)
+        };
+        let fix = v.suggestion.as_ref().filter(|_| remedies);
+        let fix = fix.map_or_else(String::new, |fix| format!("\n    Fix: {fix}"));
+        session.write_stdout(&format!("  - {at}{}: {}{fix}\n", v.rule, v.message));
+    }
 }
 
 /// `runFix` (`check --fix [--apply]`, plan 0066), over rule files as they were found: three
@@ -1836,6 +1951,84 @@ mod tests {
             "{}",
             session.stdout
         );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Bug 1163: a run that could not judge every rule leaves a baseline that would lose entries as it is,
+    /// and makes none where it judged nothing. It said "1 → 0 entries", and the accepted finding was gone.
+    #[test]
+    fn a_baseline_is_not_written_over_what_a_run_could_not_judge() {
+        let dir = own_dir("baseline-kept");
+        let cwd = dir.to_string_lossy().into_owned();
+        let found = |name: &str| v(&format!("{cwd}/{name}"));
+        let refusal = || Violation {
+            message: "not judged".to_string(),
+            suggestion: Some("mend a.ts".to_string()),
+            bypass_filters: true,
+            ..Violation::default()
+        };
+        let judged =
+            |findings: Vec<Violation>| Ok(CollectResult::new(findings, Evidence::examined(1)));
+        let run = |builders: Vec<Result<CollectResult, Vec<Violation>>>| {
+            let mut session = Session::new(cwd.as_str());
+            let files = vec![("r.ts".to_string(), RuleFile::Loaded(builders))];
+            let code = run_baseline_found(&mut session, "eess-ts", files, "b.json");
+            let held = std::fs::read_to_string(dir.join("b.json")).ok();
+            let count = held.map(|text| {
+                let file: serde_json::Value = serde_json::from_str(&text).unwrap();
+                file["count"].as_u64().unwrap()
+            });
+            (code, session.stdout, count)
+        };
+
+        let (code, said, count) = run(vec![Err(vec![refusal()])]);
+        assert_eq!((code, count), (1, None), "{said}");
+        assert!(
+            said.starts_with("Baseline NOT written. No rule was judged"),
+            "{said}"
+        );
+        assert!(said.contains("not judged\n    Fix: mend a.ts\n"), "{said}");
+
+        assert_eq!(run(vec![judged(vec![found("a.ts")])]).2, Some(1));
+        let (code, said, count) = run(vec![Err(vec![refusal()])]);
+        assert_eq!((code, count), (1, Some(1)), "{said}");
+        assert!(
+            said.starts_with("Baseline NOT written: b.json is as it was, 1 entry. No rule"),
+            "{said}"
+        );
+        let (code, said, count) = run(vec![judged(Vec::new()), Err(vec![refusal()])]);
+        assert_eq!((code, count), (1, Some(1)), "{said}");
+        assert!(said.contains("did not find 1 of what it accepts"), "{said}");
+
+        // Nothing is lost, so what the other rules found is written (bug 0025); and what was mended is let go.
+        let both = || {
+            vec![
+                found("a.ts"),
+                Violation {
+                    element: "g".to_string(),
+                    ..found("c.ts")
+                },
+            ]
+        };
+        let (code, said, count) = run(vec![judged(both()), Err(vec![refusal()])]);
+        assert_eq!((code, count), (1, Some(2)), "{said}");
+        assert!(said.contains("could NOT be baselined"), "{said}");
+        let waiver = || Violation {
+            message: "states no reason".to_string(),
+            ..refusal()
+        };
+        let (code, said, count) = run(vec![judged(vec![found("a.ts"), waiver()])]);
+        assert_eq!((code, count), (1, Some(1)), "{said}");
+        let undecided = Evidence {
+            undecided: 1,
+            ..Evidence::examined(2)
+        };
+        let part = CollectResult::new(vec![refusal()], undecided);
+        let (code, said, count) = run(vec![Ok(part)]);
+        assert_eq!((code, count), (1, Some(1)), "{said}");
+        assert!(said.contains("did not find 1 of what it accepts"), "{said}");
+        let (code, said, count) = run(vec![judged(Vec::new())]);
+        assert_eq!((code, count), (0, Some(0)), "{said}");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

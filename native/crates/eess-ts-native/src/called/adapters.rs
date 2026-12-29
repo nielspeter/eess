@@ -68,12 +68,7 @@ impl Facts<'_> {
 
     /// `getName()` of a member named by `key`: the key as written; a computed one in brackets.
     fn key(&self, key: &PropertyKey) -> String {
-        let text = self.text(key.span());
-        if crate::functions::plain_key(key) {
-            text.to_string()
-        } else {
-            format!("[{text}]")
-        }
+        crate::computed_key::name_as_written(self.source, key)
     }
 
     /// `isExported()` of a declaration starting at `start` named `name`: written with `export`,
@@ -299,7 +294,9 @@ impl<'a> Visit<'a> for Facts<'_> {
                 PropertyKey::StaticStringLiteral(s) => {
                     Some(s.value.as_str().unwrap_or_default().to_string())
                 }
-                key if crate::functions::plain_key(key) => Some(self.text(key.span()).to_string()),
+                key if crate::computed_key::plain_key(key) => {
+                    Some(self.text(key.span()).to_string())
+                }
                 _ => None,
             };
             self.binding = Some((c.span.start, name));

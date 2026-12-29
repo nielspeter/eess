@@ -1,6 +1,6 @@
 {
   "name": "@nielspeter/eess-mermaid",
-  "version": "1.0.2",
+  "version": "1.1.1",
   "description": "Architecture testing for Mermaid class diagrams — the Mermaid dialect of the eess family (formerly mermaidunit)",
   "type": "module",
   "exports": {
@@ -15,6 +15,7 @@
   "files": [
     "dist",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "engines": {
@@ -55,7 +56,7 @@
     "eess"
   ],
   "dependencies": {
-    "@nielspeter/eess": "^1.0.6",
+    "@nielspeter/eess": "^1.1.1",
     "jiti": "^2.7.0"
   },
   "devDependencies": {

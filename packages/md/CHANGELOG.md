@@ -1,5 +1,81 @@
 # @nielspeter/eess-md
 
+## 1.1.1
+
+### Patch Changes
+
+- a32982b: The package holds its `CHANGELOG.md`, so what a release asks of you can be read in `node_modules` (bug 1166).
+- Updated dependencies [a32982b]
+  - @nielspeter/eess@1.1.1
+
+## 1.1.0
+
+### Minor Changes
+
+- 6ed8b5d: `correspondence()` and `files()` in Python (plan 1075). The kernel's own rule is written in Python as it reads
+  in TypeScript: `correspondence(left=, right=, key_by=, match_by=, suggest=)` with `be_complete()` and
+  `preserve_relations()`, each side a selection (`SelectionDict`: its `elements`, its `label` and `identify`), and
+  eess-crossvalidate's `files()` makes a selection of the files a glob names. It is a rule like any other, judged
+  by `check()`, `warn()`, `violations()` and `eess check`. A function of the author's in it answers of every
+  element it is asked about: what it raises, `CannotJudge` too, and an answer of another kind refuse the rule by
+  name, and no element is passed over for it.
+
+  A side may be what a rule selects: `select(label=, identify=)` among the filters of eess-md's, eess-gherkin's and
+  eess-mermaid's rules hands back the elements they admit, each the dialect's own record, and refuses by name where
+  a filter cannot judge one.
+
+  Nothing of the npm packages changes: the builders are Python's. The versions move because a Python
+  distribution has the version of the npm package it belongs to: `eess` gains the rule, `eess-crossvalidate`
+  gains `files()`, eess-md, eess-gherkin and eess-mermaid gain `select()`, and each dialect hands the kernel's new names on (`SelectionDict` and `ElementInfo` are
+  `eess`'s now, where eess-md had its own of the same shape), so each needs the kernel that has them.
+
+### Patch Changes
+
+- 45c886a: `haveTableRowsSatisfying` (Python: `have_table_rows_satisfying`) with a `row` function of your own: two faults mended (bugs 1111 and 1112).
+
+  **A check that was green can turn red, though you changed nothing.** A `row` function that answered anything but a list made every row pass: `false`, `true`, `null`, a text, an object, and in JavaScript a number or nothing at all (a function that ends without a `return`), in Python `False`, `True`, `None`, a text or a dict. The rule examined its documents, found nothing and was green, whatever the rows held. Who is affected: a rule file in Python or JavaScript whose `row` answers so, most likely one written as a test that answers true or false, as the function given to `each()` does. In TypeScript the compiler refuses these answers unless the value is typed `any`. The rule is now refused, naming what was answered, of which row, and what to answer:
+
+  ```
+  eess-native declined rule "…" (value-not-data): have_table_rows_satisfying()'s `row` answered `False` for row 1 of the table in notes/001.md. It answers a list of texts, one for each fault of the row, and an empty list for a row that is as it should be. An answer of another kind is not read as no fault, since the row would pass without having been judged: correct the function.
+  ```
+
+  What to write: `row` answers a list of texts, one for each thing wrong with the row, and `[]` for a row that is as it should be (in Python a tuple does too). That has not changed: `[]` is still a good row, and each text is still a finding at the row. A list that holds anything but texts (`[1]`, `[null]`) is refused too; before, each such member became a finding whose message was the value written out, so that rule was already red. The engine before 1.0 threw a `TypeError` for an answer that was no list. In Python a `row` that answers a number is refused as before, by `author-function-answered-no-data`.
+
+  **A rule that was refused is now judged.** With a `row` function the rule was refused as soon as the tables it judged held more than 16 rows between them: `(rule-kind-not-ported): a hand-written function whose arguments did not settle in 16 rounds`. The engine asked your function about one row for each time it read the rule, and stopped after 16. It now asks about every row at once, so the number of rows no longer matters. Nothing in your rule needs to change.
+
+- 7e2d428: Your own anchor rule is read wherever you give it, and an anchor rule or a field's `split` whose function answers no list of texts no longer passes a rule (bugs 1122, 1136 and 1137).
+
+  **A check that was green can turn red, though you changed nothing.**
+
+  **Judged by your own anchor rule now, not by GitHub's:** `mentions(c, { pattern, resolve: { anchorRule } })` (in Python `mentions(c, pattern=…, resolve={"anchor_rule": …})`). A predicate, a condition or a `select()` over a mention's `link.target.fragment` was handed what GitHub's ids make of the link, whatever your `ids` answered, though your function was right. A link that your renderer breaks was `found`. It is now what `links(c).should().resolve({ anchorRule })` says of the same link. Who is affected: a rule over `mentions()` that gives `resolve` an anchor rule and reads the fragment. Nothing in your rule needs to change; a finding that appears is a link your anchor rule does not make.
+
+  Two things follow there. An `ids` that answers another number of ids than the document has headings now ends the rule in the configuration error `links()` gives (`anchors: the mine rule gave 1 ids for the 2 headings of a.md; …`), where `mentions()` said nothing before. And a finding can disappear: a link to an HTML anchor that your `keepsHtmlAnchor` keeps, or to one of your `aliases`, was handed to your function as broken, and is `found` now.
+
+  **Refused now, where the answer was passed over:**
+  - `ids` of an anchor rule (`resolve({ anchorRule })`, `haveLiveTargets({ anchorRule })`, `mentions({ resolve: { anchorRule } })`): an answer that was `false`, `true`, `null`, nothing at all (a function that ends without a `return`), a text, a number or an object left every fragment judged by GitHub's ids instead of yours. A link that GitHub's rule accepts and your renderer does not was green. A list that held something other than texts was written out, so `[1, 2]` made a link to `#2` resolve.
+  - `aliases` of an anchor rule: a list that held something other than texts was written out, so `[1]` made a link to `#1` resolve. An answer that was no list was read as no alias, so a link to the alias was a finding that did not say why. `null` and nothing at all are still no alias.
+  - `split` of a field (`haveField({ split })`, in Python `have_field(split=…)`): an answer that was no list left the value unsplit. A value that satisfies `oneOf` as a whole passed, though one of its parts does not.
+
+  Who is affected: a rule file in Python or JavaScript whose function answers so; in TypeScript the compiler refuses these answers unless the value is typed `any`. In Python a number was already refused, by `author-function-answered-no-data`, and still is. The rule is now refused, naming the function, what it answered and what to answer:
+
+  ```
+  eess-native declined rule "…" (value-not-data): `ids` of the mine anchor rule (`anchorRule`) answered `false` for the 2 headings of a.md. It answers a list of texts, one id for each heading, in order. An answer of another kind is not read as GitHub's ids, since the links would be judged by a rule their author did not write: correct the function.
+  ```
+
+  What to write: `ids` answers a list of texts, one id for each heading, in order, with `''` for a heading your renderer gives no id; `aliases` answers a list of texts, the other fragments the id answers to, and `[]` for none; `split` answers a list of texts, the values the one value holds. Nothing an honest answer means to `links()` or `haveField()` has changed: a list of another length than the headings is still the configuration error it was, and `split` answering `[]` is still a field with no value the rule can read.
+
+  The engine before 1.0 threw for most of these answers. It judged three kinds that are refused now. A text was read letter by letter, by `aliases` always and by `ids` where it had as many letters as the document has headings. A `Set` that `aliases` answered was read as a list: spread it, `[...set]`. And a list that held a member that is no text, such as `['a', null]`, threw only where a link missed: where every link hit an id or an alias that is a text the rule was green, before 1.0 and since.
+
+- 846b76b: eess-py's README says what an adopter of 1.0.0 needed and did not find: which command installs it in a project that uv keeps from a lock (`uv add --dev eess-py`, or `uv add --group test eess-py` where CI installs that group; the next `uv sync` removes what `uv pip install` put there), that `.rule()` takes `docs=` and where it is shown, that a glob takes alternatives in braces (`do_not_reside_in("app/{db,migrations}.py")`), what the line "the rule that looked at least" is for, and what a waiver with no reason and a waiver left over a clean line do. The package's code is unchanged. It is a `patch` and not `none` because the README is the page PyPI shows, and it is the page that misled the first adopter: with `none` it would stay up until something else shipped.
+
+  The Python packages say what "Beta" promises, where they said "in the making: what a rule says may still change": a fix can turn a run that was wrongly green red in any release, and each such change is named in the changelog; anything else that changes what a rule says is a major version. That is on the pages PyPI shows for `eess-py`, `eess-md`, `eess-gherkin`, `eess-mermaid` and `eess-crossvalidate`, and each one's summary line says "Beta". Nothing an npm consumer of the four `@nielspeter` packages can observe changes: the bump is for their Python pages.
+
+- Updated dependencies [3bb8523]
+- Updated dependencies [6ed8b5d]
+- Updated dependencies [06cc653]
+- Updated dependencies [d1a1ad4]
+  - @nielspeter/eess@1.1.0
+
 ## 1.0.6
 
 ### Patch Changes
@@ -1423,7 +1499,7 @@ json` output that `docs/agent-integration.md` teaches.
   repo's scripts, not in a test. Measured before removal — the only occurrence of
   `presetConstructsNothingViolation(` in the workspace was its own definition. It
   was a constructor for a finding nothing constructed, which is
-  [bug 0190](https://github.com/nielspeter/eess/blob/main/work/bugs/0190-the-preset-constructs-nothing-finding-cannot-fire.md):
+  [bug 0190](https://github.com/nielspeter/eess/blob/main/work/bugs/fixed/0190-the-preset-constructs-nothing-finding-cannot-fire.md):
   an id with no producer reads as coverage while certifying nothing.
 
   **Deleted rather than wired**, and that is the decision worth naming. The obvious

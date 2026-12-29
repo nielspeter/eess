@@ -1,12 +1,16 @@
 //! The TypeScript dialect of eess, native: the project a tsconfig loads, each file's facts, and
 //! the engine that judges recorded rules, and the request handling of `serve`, `check` and `baseline`
 //! (finding 4152). The binary (`main.rs`) is the command line over it.
+// Only `reader::json` parses a file (`oxc_parser::Parser` in `clippy.toml`): the parser hands back an empty
+// program for one it gives up on, and each place that took it for the file passed over what is in it.
+#![cfg_attr(not(test), deny(clippy::disallowed_types))]
 pub mod at_import;
 pub mod called;
 pub mod calls;
 pub mod check;
 pub mod class_params;
 pub mod cli_args;
+mod computed_key;
 pub mod cross_project;
 pub mod deferred;
 pub mod disk;

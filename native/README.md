@@ -18,7 +18,7 @@ eess-py (`../packages/py`) calls it through `eess-binding`, a Python wheel built
 | `api/`                                           | each dialect's rule-writing API as data (`eess-api/1`), from which every host's builders are generated: `npm run generate:api`, held by `npm run check:api` |
 | `conformance/`                                   | eess's own tests recorded as data: the regression suite (below)                                            |
 | `ci/`                                            | the checks of a built library: what it needs from the machine, and the load-and-judge smoke tests         |
-| `code-quality/`, `code-coverage/`                | the ratchets: curated lints and duplication, and coverage, each against a baseline                         |
+| `code-quality/`, `code-coverage/`                | the ratchets: curated lints and duplication, and coverage, each against a baseline; CI divides the coverage run over machines (`code-coverage/parts.mjs`) |
 
 The toolchain (`rust-toolchain.toml`), the denied lints (`[workspace.lints]` in `Cargo.toml`,
 test allowances in `clippy.toml`) and the licence policy (`deny.toml`) are this folder's; the rules

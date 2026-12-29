@@ -34,7 +34,13 @@ pub type Bodies = Vec<((u32, u32), Result<Vec<Item>, String>)>;
 pub fn file_bodies(path: &str, source: &str, spans: Option<&[(u32, u32)]>) -> Bodies {
     let allocator = Allocator::default();
     let source_type = crate::reader::json::source_type(path);
-    let parsed = crate::reader::json::parse(&allocator, source, path);
+    let parsed = match crate::reader::json::parse(&allocator, source, path) {
+        Ok(parsed) => parsed,
+        Err(gave_up) => {
+            let why = |&span: &(u32, u32)| (span, Err(gave_up.of(path, source)));
+            return spans.unwrap_or(&[(0, 0)]).iter().map(why).collect();
+        }
+    };
     let comments: Vec<(u32, u32)> = parsed
         .program
         .comments
@@ -150,11 +156,13 @@ struct Emitter<'s, 'c> {
     /// Each ts-morph comment node's start and full start (`getFullStart()`), and each name of a JSDoc tag's class,
     /// whose full start is its start.
     full_starts: Vec<(u32, u32)>,
-    /// Each type a JSDoc type parameter defaults to (`@template [T=string]`), which the type
-    /// parser reads.
-    defaults: Vec<(u32, u32)>,
+    /// What a JSDoc comment holds that TypeScript's own parser reads, out of a type's braces: the type a
+    /// type parameter defaults to (`@template [T=string]`), an `@import`'s clause and attributes.
+    typed: Vec<(u32, u32)>,
     /// Each node opened, by its place in `out`, and the node it was opened in.
     opened_in: Vec<(usize, usize)>,
+    /// Each child of a JSDoc node, by its place in `out`, and that node's: its parent wherever it lies.
+    placed: Vec<(usize, usize)>,
 }
 
 /// How a node's JSDoc comments are found: TypeScript reads a parameter's, a variable
@@ -182,7 +190,7 @@ pub(crate) fn is_js_whitespace(c: char) -> bool {
 }
 
 /// The kind TypeScript's scanner gives a keyword; `None` for an identifier.
-fn keyword(word: &str) -> Option<&'static str> {
+pub(crate) fn keyword(word: &str) -> Option<&'static str> {
     Some(match word {
         "abstract" => "AbstractKeyword",
         "accessor" => "AccessorKeyword",
@@ -363,8 +371,9 @@ impl<'s, 'c> Emitter<'s, 'c> {
             frames: Vec::new(),
             err: None,
             full_starts: Vec::new(),
-            defaults: Vec::new(),
+            typed: Vec::new(),
             opened_in: Vec::new(),
+            placed: Vec::new(),
         }
     }
 
@@ -599,26 +608,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
 
     /// The end of the token before `start`: TypeScript's `pos` of a node starting there.
     fn pos_before(&self, start: u32) -> u32 {
-        let mut at = start;
-        loop {
-            let before = at;
-            while at > 0 {
-                let prev = self.source[..at as usize].chars().next_back();
-                match prev {
-                    Some(c) if is_js_whitespace(c) || c == '\u{85}' => at -= c.len_utf8() as u32,
-                    _ => break,
-                }
-            }
-            let i = self.comments.partition_point(|c| c.1 < at);
-            if let Some(c) = self.comments.get(i)
-                && c.1 == at
-            {
-                at = c.0;
-            }
-            if at == before {
-                return at;
-            }
-        }
+        file::back_over_trivia(self.source, self.comments, start)
     }
 
     /// [`Self::pos_before`] inside a JSDoc type: a line's leading `*` is trivia too, but for one
@@ -679,6 +669,10 @@ impl<'s, 'c> Emitter<'s, 'c> {
         let mut flagged = false;
         let mut ranges = Vec::new();
         let mut collecting = how == Docs::TrailingAndLeading || pos == 0;
+        // At the start of a file TypeScript finds those on its first line twice: as the comments after
+        // position 0, then as those before the node.
+        let mut twice = (how == Docs::TrailingAndLeading && pos == 0).then(Vec::new);
+        let mut first_line = Vec::new();
         let mut at = pos;
         while at < start {
             if let Some(c) = self.comment_at(at) {
@@ -687,6 +681,9 @@ impl<'s, 'c> Emitter<'s, 'c> {
                 flagged |= doc;
                 if collecting && doc && c.1 <= end {
                     ranges.push(c);
+                    if let Some(twice) = &mut twice {
+                        twice.push(c);
+                    }
                 }
                 at = c.1;
                 continue;
@@ -694,6 +691,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
             match self.char_at(at) {
                 Some('\n') | Some('\r') => {
                     collecting = true;
+                    first_line.extend(twice.take().unwrap_or_default());
                     at += 1;
                 }
                 Some(c) => at += c.len_utf8() as u32,
@@ -703,7 +701,13 @@ impl<'s, 'c> Emitter<'s, 'c> {
         if !flagged {
             return;
         }
-        for (s, e) in ranges {
+        first_line.extend(twice.unwrap_or_default());
+        // One found twice lies in itself by position: both are the node's.
+        let parent = self.frames.last().map(|f| f.at);
+        let parent = parent.filter(|_| !first_line.is_empty());
+        for (s, e) in first_line.into_iter().chain(ranges) {
+            self.placed
+                .extend(parent.map(|parent| (self.out.len(), parent)));
             self.jsdoc(s, e);
         }
     }
@@ -847,7 +851,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
 
     fn function_body(&mut self, body: &FunctionBody) {
         let (start, end) = (body.span.start, body.span.end);
-        self.open("Block", start);
+        self.open_documented("Block", start, end, Docs::Leading);
         self.leaf("OpenBraceToken", start, start + 1);
         let mut children: Vec<(u32, u32)> = body
             .directives
@@ -861,8 +865,8 @@ impl<'s, 'c> Emitter<'s, 'c> {
         );
         self.open_container_list(start + 1, &children);
         for d in &body.directives {
-            self.docs(d.span.start, d.span.end, Docs::Leading);
-            self.open("ExpressionStatement", d.span.start);
+            let (start, end) = (d.span.start, d.span.end);
+            self.open_documented("ExpressionStatement", start, end, Docs::Leading);
             self.leaf(
                 "StringLiteral",
                 d.expression.span.start,
@@ -911,7 +915,12 @@ impl<'s, 'c> Emitter<'s, 'c> {
         match s {
             Statement::BlockStatement(b) => self.block(b),
             Statement::ExpressionStatement(x) => {
-                self.open_documented("ExpressionStatement", start, end, Docs::Leading);
+                self.open("ExpressionStatement", start);
+                // One that opens with a parenthesis has no comment of its own: the parenthesis has it
+                // (`parseExpressionOrLabeledStatement`).
+                if self.byte(start) != b'(' {
+                    self.docs(start, end, Docs::Leading);
+                }
                 self.expression(&x.expression);
                 self.close(end);
             }
@@ -1169,12 +1178,11 @@ impl<'s, 'c> Emitter<'s, 'c> {
 
     fn case(&mut self, case: &SwitchCase) {
         let (start, end) = (case.span.start, case.span.end);
-        let kind = if case.test.is_some() {
-            "CaseClause"
+        if case.test.is_some() {
+            self.open_documented("CaseClause", start, end, Docs::Leading);
         } else {
-            "DefaultClause"
-        };
-        self.open_documented(kind, start, end, Docs::Leading);
+            self.open("DefaultClause", start);
+        }
         if let Some(t) = &case.test {
             self.expression(t);
         }
@@ -1319,7 +1327,12 @@ impl<'s, 'c> Emitter<'s, 'c> {
         }
         for p in &params.items {
             let (ps, pe) = (p.span.start, p.span.end);
-            self.open_documented("Parameter", ps, pe, Docs::TrailingAndLeading);
+            if parenthesized {
+                self.open_documented("Parameter", ps, pe, Docs::TrailingAndLeading);
+            } else {
+                // The comment before `x => 1` is the arrow function's alone.
+                self.open("Parameter", ps);
+            }
             if !p.decorators.is_empty() {
                 // Decorators and modifier keywords, in one list before the name.
                 let name = p.pattern.span().start;
@@ -1550,7 +1563,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
             }
             AssignmentTarget::ObjectAssignmentTarget(o) => {
                 let (start, end) = (o.span.start, o.span.end);
-                self.open_documented("ObjectLiteralExpression", start, end, Docs::Leading);
+                self.open("ObjectLiteralExpression", start);
                 let mut children: Vec<(u32, u32)> = o
                     .properties
                     .iter()
@@ -2090,7 +2103,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
 
     fn object(&mut self, o: &ObjectExpression) {
         let (start, end) = (o.span.start, o.span.end);
-        self.open_documented("ObjectLiteralExpression", start, end, Docs::Leading);
+        self.open("ObjectLiteralExpression", start);
         self.leaf("OpenBraceToken", start, start + 1);
         let children: Vec<(u32, u32)> = o
             .properties
@@ -2415,7 +2428,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
             ClassElement::StaticBlock(b) => {
                 self.open_documented("ClassStaticBlockDeclaration", start, end, Docs::Leading);
                 let brace = self.find(start, "OpenBraceToken");
-                self.open("Block", brace);
+                self.open_documented("Block", brace, end, Docs::Leading);
                 self.leaf("OpenBraceToken", brace, brace + 1);
                 let children: Vec<(u32, u32)> = b
                     .body
@@ -2820,21 +2833,6 @@ impl<'s, 'c> Emitter<'s, 'c> {
             TSType::TSImportType(i) => {
                 self.open("ImportType", start);
                 self.import_type_parts(i);
-                self.close(end);
-            }
-            // JSDoc's `?T`, `T?`, `!T`, `T!` and `?` inside a JSDoc type: their `?` or `!` a token.
-            TSType::JSDocNullableType(n) if self.in_jsdoc_type => {
-                self.open("JSDocNullableType", start);
-                self.ts_type(&n.type_annotation);
-                self.close(end);
-            }
-            TSType::JSDocNonNullableType(n) if self.in_jsdoc_type => {
-                self.open("JSDocNonNullableType", start);
-                self.ts_type(&n.type_annotation);
-                self.close(end);
-            }
-            TSType::JSDocUnknownType(_) if self.in_jsdoc_type => {
-                self.open("JSDocUnknownType", start);
                 self.close(end);
             }
             _ => self.fail("a type kind this engine does not rebuild"),

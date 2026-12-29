@@ -9,7 +9,15 @@
 //! TypeScript switches to its ordinary scanner (a dotted name, a bracketed parameter name), the
 //! switch is followed for what it changes. What this port does not read is declined by name.
 use super::{Emitter, Frame};
-use crate::reader::{ordinary_token, reserved_word};
+use crate::reader::{
+    JsDocType, OrdinaryToken, TypeEvent, jsdoc_default, jsdoc_type, jsdoc_type_arguments,
+    jsdoc_type_unbraced, modifier, ordinary_token, reserved_word,
+};
+
+mod import_tag;
+mod type_tags;
+
+use type_tags::Target;
 
 /// A JSDoc token (`scanJsDocToken`), or comment text (`scanJSDocCommentTextToken`).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -42,6 +50,7 @@ enum State {
 }
 
 /// A node of the comment.
+#[derive(Clone)]
 pub(super) enum Node {
     /// A JSDoc node, whose children `getChildren()` takes from `forEachChild` alone (no tokens).
     Doc(&'static str, u32, u32, Vec<Node>),
@@ -59,12 +68,35 @@ pub(super) enum Node {
     Reference(Box<Node>, u32, u32),
     /// `{type}`: from its brace, or the spaces the ordinary scanner passed before it (`[name] {type}`),
     /// to after the closing one, and the type between.
-    TypeExpr(u32, u32, (u32, u32)),
-    /// `@template`'s type parameter: its span, its name, its default type.
-    TypeParam(u32, u32, (u32, u32), Option<(u32, u32)>),
-    /// `@implements`/`@augments`' class: its span, the dotted names, and the type arguments
-    /// (from `<` to after `>`).
-    Heritage(u32, u32, Vec<(u32, u32)>, Option<(u32, u32)>),
+    TypeExpr(u32, u32, Vec<TypeEvent>),
+    /// `@template`'s type parameter: its span, its name, its default type and where that starts.
+    TypeParam(u32, u32, (u32, u32), Option<(u32, Vec<TypeEvent>)>),
+    /// `@implements`/`@augments`' class: where its trivia and it start, its end, the dotted names, and
+    /// the type arguments.
+    Heritage((u32, u32), u32, Vec<(u32, u32)>, Vec<TypeEvent>),
+    /// `@typedef NS.Inner.Name`: a namespace's name, what it holds, its end.
+    Namespace((u32, u32), Option<Box<Node>>, u32),
+    /// `@import`'s clause and its attributes.
+    Clause(import_tag::Clause),
+    Attributes(import_tag::Attributes),
+}
+
+impl Node {
+    fn end(&self) -> u32 {
+        match self {
+            Node::Doc(_, _, end, _)
+            | Node::Ident(_, end)
+            | Node::Qualified { end, .. }
+            | Node::Member(_, _, _, end)
+            | Node::Reference(_, _, end)
+            | Node::TypeExpr(_, end, _)
+            | Node::TypeParam(_, end, _, _)
+            | Node::Heritage(_, end, _, _)
+            | Node::Namespace(_, _, end) => *end,
+            Node::Clause(clause) => clause.end(),
+            Node::Attributes(attributes) => attributes.end(),
+        }
+    }
 }
 
 /// A tag's comment: nothing, plain text, or text split by links.
@@ -109,15 +141,6 @@ fn utf16(text: &str) -> i64 {
 
 type Parsed<X> = Result<X, String>;
 
-/// `isObjectOrObjectArrayTypeReference`: `Object` or `object`, or an array of either.
-fn object_type(text: &str) -> bool {
-    let mut text = text.trim();
-    while let Some(element) = text.strip_suffix("[]") {
-        text = element.trim_end();
-    }
-    matches!(text, "Object" | "object")
-}
-
 pub(super) struct Parser<'s> {
     src: &'s str,
     /// The comment's own start (`/**`).
@@ -133,6 +156,8 @@ pub(super) struct Parser<'s> {
     full: u32,
     /// The current token came from TypeScript's ordinary scanner after a line break.
     newline_before: bool,
+    /// The ordinary scanner passes over a line's leading `*` (`setSkipJsDocLeadingAsterisks`).
+    skip_asterisks: bool,
 }
 
 impl<'s> Parser<'s> {
@@ -146,6 +171,7 @@ impl<'s> Parser<'s> {
             ts: start + 3,
             full: start + 3,
             newline_before: false,
+            skip_asterisks: false,
         }
     }
 
@@ -249,13 +275,25 @@ impl<'s> Parser<'s> {
     /// hyphen, a string or a template whole. A comment there, which it skips too, is not followed.
     fn next_ordinary(&mut self) -> Parsed<T> {
         let text = self.src.get(..self.end as usize).unwrap_or(self.src);
-        let token = ordinary_token(text, self.pos);
+        let mut token = ordinary_token(text, self.pos);
+        if self.skip_asterisks
+            && token.newline_before
+            && &text[token.start as usize..token.end as usize] == "*"
+        {
+            token = ordinary_token(text, token.end);
+            token.newline_before = true;
+        }
         if text[self.pos as usize..token.start as usize].contains('/') {
             return Err(
                 "a JSDoc name followed by what TypeScript's scanner reads as a comment".to_string(),
             );
         }
-        self.full = self.pos;
+        Ok(self.at_token(self.pos, &token))
+    }
+
+    /// The scanner at a token the ordinary scanner read, its trivia from `full`.
+    fn at_token(&mut self, full: u32, token: &OrdinaryToken) -> T {
+        self.full = full;
         (self.ts, self.pos) = (token.start, token.end);
         self.newline_before = token.newline_before;
         self.tok = match self.text() {
@@ -270,9 +308,11 @@ impl<'s> Parser<'s> {
             "]" => T::RBracket,
             "," => T::Comma,
             "=" => T::Eq,
+            // Only a module's path ends at a space, which the JSDoc scanner read.
+            text if text.trim().is_empty() => T::Ws,
             _ => T::Other,
         };
-        Ok(self.tok)
+        self.tok
     }
 
     /// The identifier TypeScript makes where the current token is no name (`createMissingNode`;
@@ -285,7 +325,7 @@ impl<'s> Parser<'s> {
     /// `parseIdentifierName`: the name, the spaces the ordinary scanner passed before it its trivia,
     /// and that scanner's next token read; or a missing one.
     fn identifier_name(&mut self) -> Parsed<(u32, u32)> {
-        if self.tok != T::Ident {
+        if !matches!(self.tok, T::Ident | T::Private) {
             return Ok(self.missing_name());
         }
         let name = (self.full, self.pos);
@@ -534,11 +574,16 @@ impl<'s> Parser<'s> {
             let (s, e) = self.identifier_name()?;
             let mut name = Node::Ident(s, e);
             while self.text() == "." {
-                self.next_ordinary()?;
+                // `#name` is none after a dot, and stays to be read as a member.
+                let part = if self.next_ordinary()? == T::Private {
+                    self.missing_name()
+                } else {
+                    self.identifier_name()?
+                };
                 name = Node::Qualified {
                     left: Box::new(name),
                     start: from,
-                    name: self.identifier_name()?,
+                    name: part,
                     end: self.full,
                 };
             }
@@ -577,11 +622,11 @@ impl<'s> Parser<'s> {
             "author" | "implements" | "augments" | "extends" | "this" | "enum" | "arg"
             | "argument" | "param" | "return" | "returns" | "template" | "type" | "satisfies"
             | "see" | "exception" | "throws" => None,
-            "typedef" | "callback" | "overload" | "import" => {
-                return Err(format!("a JSDoc @{name} tag inside a body"));
-            }
+            "import" | "typedef" | "callback" | "overload" => None,
             _ => Some("JSDocTag"),
         };
+        let mut end = None;
+        let tag_end = tag_name.end();
         let mut children = vec![tag_name];
         let kind = match (simple, name) {
             (Some(kind), _) => {
@@ -589,7 +634,7 @@ impl<'s> Parser<'s> {
                 kind
             }
             (None, "param" | "arg" | "argument") => {
-                children.extend(self.parameter_tag(start, margin)?);
+                children.extend(self.parameter_tag(Target::Parameter, start, margin)?.1);
                 "JSDocParameterTag"
             }
             (None, "return" | "returns" | "exception" | "throws") => {
@@ -602,14 +647,7 @@ impl<'s> Parser<'s> {
                 }
             }
             (None, "type" | "this" | "enum" | "satisfies") => {
-                if self.tok != T::LBrace {
-                    return Err(format!("a JSDoc @{name} type without braces inside a body"));
-                }
-                children.push(self.type_expr()?);
-                if name != "type" && name != "satisfies" {
-                    self.skip_ws();
-                }
-                children.extend(self.trailing(start, margin, &indent_text)?.nodes());
+                children.extend(self.typed_tag(name, start, margin, &indent_text)?);
                 match name {
                     "type" => "JSDocTypeTag",
                     "this" => "JSDocThisTag",
@@ -618,22 +656,7 @@ impl<'s> Parser<'s> {
                 }
             }
             (None, "template") => {
-                if self.tok == T::LBrace {
-                    children.push(self.type_expr()?);
-                }
-                loop {
-                    self.skip_ws();
-                    if let Some(param) = self.type_parameter()? {
-                        children.push(param);
-                    }
-                    self.skip_ws_or_asterisk();
-                    if self.tok == T::Comma {
-                        self.next();
-                    } else {
-                        break;
-                    }
-                }
-                children.extend(self.trailing(start, margin, &indent_text)?.nodes());
+                children.extend(self.template_tag(start, margin, &indent_text)?);
                 "JSDocTemplateTag"
             }
             (None, "author") => {
@@ -654,12 +677,39 @@ impl<'s> Parser<'s> {
                 "JSDocAuthorTag"
             }
             (None, "see") => {
-                let markdown_or_link = self.tok == T::LBracket || self.link_ahead();
+                // TypeScript asks what follows the token, whichever it is (`!@link x`).
+                let saved = self.save();
+                let link = self.next() == T::At && self.link_word();
+                self.restore(saved);
+                let markdown_or_link = self.tok == T::LBracket || link;
                 if !markdown_or_link {
                     children.push(self.name_reference()?);
                 }
                 children.extend(self.trailing(start, margin, &indent_text)?.nodes());
                 "JSDocSeeTag"
+            }
+            (None, "typedef") => {
+                let (rest, ends) = self.typedef_tag((start, tag_end), margin, &indent_text)?;
+                children.extend(rest);
+                end = Some(ends);
+                "JSDocTypedefTag"
+            }
+            (None, "callback" | "overload") => {
+                let kind = if name == "callback" {
+                    children.extend(self.name_with_namespace()?);
+                    "JSDocCallbackTag"
+                } else {
+                    "JSDocOverloadTag"
+                };
+                let (rest, ends) = self.signature_tag(start, margin, &indent_text)?;
+                children.extend(rest);
+                end = Some(ends);
+                kind
+            }
+            (None, "import") => {
+                children.extend(self.import_tag()?);
+                children.extend(self.trailing(start, margin, &indent_text)?.nodes());
+                "JSDocImportTag"
             }
             (None, _) => {
                 // `implements`, `augments`, `extends`.
@@ -673,14 +723,74 @@ impl<'s> Parser<'s> {
             }
         };
         // `finishNode`: at the full start of the token the tag's comment stopped at.
-        Ok(Node::Doc(kind, start, self.full, children))
+        Ok(Node::Doc(kind, start, end.unwrap_or(self.full), children))
     }
 
-    /// `parseParameterOrPropertyTag` for `@param`, after the tag's name: the tag's children after
-    /// its name (the name and the type in the order written, then the comment). A type that is
-    /// `Object` or `object` (or an array of them) is replaced by the `@param` tags that follow
+    /// `parseJSDocTypeExpression` where TypeScript reads a type without its braces too: it is the
+    /// tokens that make one, over a line break as well, and the rest is the tag's comment
+    /// (`@type String the words`). With none there it is a type with a missing name.
+    fn type_with_or_without_braces(&mut self, tag: &str) -> Parsed<Node> {
+        if self.tok == T::LBrace {
+            return self.type_expr();
+        }
+        let start = self.full;
+        let read = jsdoc_type_unbraced(&self.src[..self.end as usize], self.ts, self.pos)?;
+        // Where nothing was read, the token is still the JSDoc scanner's: a backtick opens code.
+        if read.next.start != self.ts {
+            self.at_token(read.end, &read.next);
+        }
+        // `@satisfies` asks for both braces, and goes on without the one that is not there.
+        if tag == "satisfies" && self.tok == T::RBrace {
+            self.next();
+        }
+        Ok(Node::TypeExpr(start, self.full, read.events))
+    }
+
+    /// `@type`, `@this`, `@enum` and `@satisfies`, after the tag's name.
+    fn typed_tag(
+        &mut self,
+        tag: &str,
+        start: u32,
+        margin: i64,
+        indent_text: &str,
+    ) -> Parsed<Vec<Node>> {
+        let mut children = vec![self.type_with_or_without_braces(tag)?];
+        if tag != "type" && tag != "satisfies" {
+            self.skip_ws();
+        }
+        children.extend(self.trailing(start, margin, indent_text)?.nodes());
+        Ok(children)
+    }
+
+    /// `parseTemplateTag`, after the tag's name.
+    fn template_tag(&mut self, start: u32, margin: i64, indent_text: &str) -> Parsed<Vec<Node>> {
+        let mut children = Vec::new();
+        if self.tok == T::LBrace {
+            children.push(self.type_expr()?);
+        }
+        loop {
+            self.skip_ws();
+            children.extend(self.type_parameter()?);
+            self.skip_ws_or_asterisk();
+            if self.tok != T::Comma {
+                break;
+            }
+            self.next();
+        }
+        children.extend(self.trailing(start, margin, indent_text)?.nodes());
+        Ok(children)
+    }
+
+    /// `parseParameterOrPropertyTag`, after the tag's name: its own name, and the tag's children
+    /// after the tag's name (the name and the type in the order written, then the comment). A type
+    /// that is `Object` or `object` (or an array of them) is replaced by the tags that follow
     /// and name a member of it (`parseNestedTypeLiteral`), and then the name comes first.
-    fn parameter_tag(&mut self, start: u32, margin: i64) -> Parsed<Vec<Node>> {
+    fn parameter_tag(
+        &mut self,
+        target: Target,
+        start: u32,
+        margin: i64,
+    ) -> Parsed<(Node, Vec<Node>)> {
         let mut ty = self.try_type()?;
         let mut name_first = ty.is_none();
         self.skip_ws_or_asterisk();
@@ -690,106 +800,22 @@ impl<'s> Parser<'s> {
             ty = self.try_type()?;
         }
         let comment = self.trailing(start, margin, &indent_text)?;
-        if let Some(Node::TypeExpr(_, _, inner)) = &ty
-            && object_type(&self.src[inner.0 as usize..inner.1 as usize])
-            && let Some(literal) = self.nested_literal(&name, margin)?
+        if let Some(own) = &ty
+            && let Some(literal) = self.nested_literal(own, &name, target, margin)?
         {
             ty = Some(literal);
             name_first = true;
         }
         let mut children = Vec::new();
         if name_first {
-            children.push(name);
+            children.push(name.clone());
             children.extend(ty);
         } else {
             children.extend(ty);
-            children.push(name);
+            children.push(name.clone());
         }
         children.extend(comment.nodes());
-        Ok(children)
-    }
-
-    /// The source text of a parameter tag's name.
-    fn name_text(&self, name: &Node) -> &'s str {
-        let (s, e) = match name {
-            Node::Ident(s, e) => (*s, *e),
-            Node::Qualified { start, name, .. } => (*start, name.1),
-            _ => (0, 0),
-        };
-        self.src.get(s as usize..e as usize).unwrap_or_default()
-    }
-
-    /// `parseNestedTypeLiteral`: the `@param` tags right after a tag whose type is `Object`, as
-    /// long as each names a member of `parent` (`parent.x`); `None` when none does. The literal
-    /// and its type expression run from the first of them to where the last ends.
-    fn nested_literal(&mut self, parent: &Node, margin: i64) -> Parsed<Option<Node>> {
-        let parent = self.name_text(parent).to_string();
-        let pos = self.full;
-        let mut children = Vec::new();
-        loop {
-            let saved = self.save();
-            match self.child_parameter(&parent, margin)? {
-                Some(child) => children.push(child),
-                None => {
-                    self.restore(saved);
-                    break;
-                }
-            }
-        }
-        if children.is_empty() {
-            return Ok(None);
-        }
-        let end = self.full;
-        Ok(Some(Node::Doc(
-            "JSDocTypeExpression",
-            pos,
-            end,
-            vec![Node::Doc("JSDocTypeLiteral", pos, end, children)],
-        )))
-    }
-
-    /// `parseChildParameterOrPropertyTag` with `tryParseChildTag`, where the comment before
-    /// stopped: at the next tag's `@` (or the comment's end). A `@param` whose name is
-    /// `parent.<member>` is a member; any other tag ends the members (`None`).
-    fn child_parameter(&mut self, parent: &str, margin: i64) -> Parsed<Option<Node>> {
-        if self.next() != T::At {
-            return Ok(None);
-        }
-        let start = self.ts;
-        // `parseJSDocIdentifierName`: a missing name (`@>`, `@ x`) is empty, which is no tag
-        // `tryParseChildTag` knows: the members end (finding 5490).
-        if self.next() != T::Ident {
-            return Ok(None);
-        }
-        let tag_name = Node::Ident(self.ts, self.pos);
-        match self.text() {
-            "param" | "arg" | "argument" => {}
-            "template" | "this" => {
-                return Err(
-                    "a JSDoc @template or @this tag among the members of a @param of type Object"
-                        .to_string(),
-                );
-            }
-            _ => return Ok(None),
-        }
-        self.next();
-        self.skip_ws_or_asterisk();
-        let rest = self.parameter_tag(start, margin)?;
-        let member = rest.iter().any(|n| match n {
-            Node::Qualified { left, .. } => self.name_text(left) == parent,
-            _ => false,
-        });
-        if !member {
-            return Ok(None);
-        }
-        let mut children = vec![tag_name];
-        children.extend(rest);
-        Ok(Some(Node::Doc(
-            "JSDocParameterTag",
-            start,
-            self.full,
-            children,
-        )))
+        Ok((name, children))
     }
 
     /// `parseAuthorNameAndEmail`: the author's name, to the line's end, an `@` outside the
@@ -818,12 +844,14 @@ impl<'s> Parser<'s> {
     fn link_ahead(&mut self) -> bool {
         let saved = self.save();
         self.skip_ws_or_asterisk();
-        let found = self.tok == T::LBrace
-            && self.next() == T::At
-            && self.next() == T::Ident
-            && matches!(self.text(), "link" | "linkcode" | "linkplain");
+        let found = self.tok == T::LBrace && self.next() == T::At && self.link_word();
         self.restore(saved);
         found
+    }
+
+    /// `isJSDocLinkTag` of the word after an `@`.
+    fn link_word(&mut self) -> bool {
+        self.next() == T::Ident && matches!(self.text(), "link" | "linkcode" | "linkplain")
     }
 
     /// `tryParseTypeExpression`.
@@ -836,57 +864,26 @@ impl<'s> Parser<'s> {
         }
     }
 
-    /// `parseJSDocTypeExpression` at its `{`: the type is what lies to the matching `}`.
+    /// `parseJSDocTypeExpression` at its `{`. Where TypeScript finds no `}` after the type, the
+    /// expression ends before the token that is there, which is the tag's next (`{Mark~options}`).
     fn type_expr(&mut self) -> Parsed<Node> {
-        let (full, open) = (self.full, self.ts);
-        let close = self.matching(open + 1, b'}')?;
-        // The token after the brace is scanned before a line's leading `*` is skipped: a type
-        // that starts on a later line starts with that `*` (a `JSDocAllType`, and an error).
-        let first = self.src[open as usize + 1..close as usize]
-            .find(|c: char| !matches!(c, ' ' | '\t'))
-            .map(|i| self.src.as_bytes()[open as usize + 1 + i]);
-        if matches!(first, Some(b'\n' | b'\r')) {
-            return Err("a JSDoc type that starts on the line after its brace".to_string());
+        let start = self.full;
+        let events = self.read_type(jsdoc_type, self.ts + 1)?;
+        if self.tok == T::RBrace {
+            self.next();
         }
-        self.pos = close + 1;
-        self.next();
-        Ok(Node::TypeExpr(full, close + 1, (open + 1, close)))
+        Ok(Node::TypeExpr(start, self.full, events))
     }
 
-    /// The `close` that ends what opened before `from`, over brackets of every kind and past
-    /// quoted text.
-    fn matching(&self, from: u32, close: u8) -> Parsed<u32> {
-        let bytes = self.src.as_bytes();
-        let mut depth = 0i32;
-        let mut at = from;
-        while at < self.end {
-            let b = bytes[at as usize];
-            match b {
-                b'\'' | b'"' | b'`' => {
-                    let quote = b;
-                    at += 1;
-                    while at < self.end && bytes[at as usize] != quote {
-                        if matches!(bytes[at as usize], b'\n' | b'\r') {
-                            return Err("a JSDoc type with a string over several lines".to_string());
-                        }
-                        at += 1;
-                    }
-                }
-                b'{' | b'[' | b'(' => depth += 1,
-                // Type arguments nest too, when they are what is closed (`=>` is no bracket).
-                b'<' if close == b'>' => depth += 1,
-                b'>' if close == b'>' && at > 0 && bytes[at as usize - 1] == b'=' => {}
-                b'}' | b']' | b')' if depth > 0 => depth -= 1,
-                b'>' if close == b'>' && depth > 0 => depth -= 1,
-                _ if b == close && depth == 0 => return Ok(at),
-                b'}' | b']' | b')' => {
-                    return Err("a JSDoc type whose brackets do not match".to_string());
-                }
-                _ => {}
-            }
-            at += 1;
-        }
-        Err("an unclosed JSDoc type inside a body".to_string())
+    /// What `read` finds at `at`, in the comment; the scanner at the token after it.
+    fn read_type(
+        &mut self,
+        read: fn(&str, u32) -> Result<JsDocType, String>,
+        at: u32,
+    ) -> Parsed<Vec<TypeEvent>> {
+        let read = read(&self.src[..self.end as usize], at)?;
+        self.at_token(read.end, &read.next);
+        Ok(read.events)
     }
 
     /// `parseBracketNameInPropertyAndParamTag`: the name, an `Identifier` or a `QualifiedName`.
@@ -901,24 +898,19 @@ impl<'s> Parser<'s> {
             self.next();
         }
         let name = self.entity_name()?;
-        if backquoted {
-            if self.tok != T::Backtick {
-                return Err("a JSDoc parameter name with an unclosed backtick".to_string());
-            }
+        if backquoted && self.tok == T::Backtick {
             self.next();
         }
         if bracketed {
             self.skip_ws();
             if self.tok == T::Eq {
-                // The default, an expression TypeScript parses and drops, to the `]`.
-                let close = self.matching(self.pos, b']')?;
-                self.pos = close;
-                self.next();
+                // The default, an expression TypeScript parses and drops.
+                let read = jsdoc_default(&self.src[..self.end as usize], self.pos)?;
+                self.at_token(read.end, &read.next);
             }
-            if self.tok != T::RBracket {
-                return Err("a JSDoc parameter name whose `[` is not closed".to_string());
+            if self.tok == T::RBracket {
+                self.next_ordinary()?;
             }
-            self.next_ordinary()?;
         }
         Ok(name)
     }
@@ -926,22 +918,20 @@ impl<'s> Parser<'s> {
     /// `parseJSDocEntityName`.
     ///
     /// A name that is not there (`parseJSDocIdentifierName` before a token that is no name) is a
-    /// missing identifier, with no width: read here before a dot (a rest parameter written
-    /// `...name`: three dots, each a dot of a qualified name) and after one (`label.`, bug 1132).
+    /// missing identifier, with no width: before a dot (a rest parameter written `...name`: three
+    /// dots, each a dot of a qualified name), after one (`label.`, bug 1132), or alone (`@param {string}`).
     fn entity_name(&mut self) -> Parsed<Node> {
         let dot = |me: &Self| me.text() == "." && me.tok == T::Other;
-        if self.tok != T::Ident && !dot(self) {
-            return Err("a JSDoc parameter with no name inside a body".to_string());
-        }
-        let start = self.ts;
-        let mut name = if self.tok == T::Ident {
-            let ident = Node::Ident(self.ts, self.pos);
+        let ident = if matches!(self.tok, T::Ident | T::Private) {
+            let ident = (self.ts, self.pos);
             self.next();
-            self.empty_brackets()?;
             ident
         } else {
-            Node::Ident(self.ts, self.ts)
+            self.missing_name()
         };
+        self.empty_brackets()?;
+        let start = ident.0;
+        let mut name = Node::Ident(ident.0, ident.1);
         while dot(self) {
             let part = self.jsdoc_name_after_dot()?;
             self.empty_brackets()?;
@@ -955,12 +945,10 @@ impl<'s> Parser<'s> {
         Ok(name)
     }
 
-    /// `[]` after a name (`parseOptional(OpenBracket)`, then `parseExpected(CloseBracket)`).
+    /// `[]` after a name (`parseOptional(OpenBracket)`, then `parseExpected(CloseBracket)`, which
+    /// reads nothing where another token stands: `list [the words]`).
     fn empty_brackets(&mut self) -> Parsed<()> {
-        if self.tok == T::LBracket {
-            if self.next_ordinary()? != T::RBracket {
-                return Err("a JSDoc name with `[` not followed by `]`".to_string());
-            }
+        if self.tok == T::LBracket && self.next_ordinary()? == T::RBracket {
             self.next_ordinary()?;
         }
         Ok(())
@@ -968,19 +956,19 @@ impl<'s> Parser<'s> {
 
     /// `parseTemplateTagTypeParameter`.
     fn type_parameter(&mut self) -> Parsed<Option<Node>> {
-        let start = self.ts;
+        let start = self.full;
         let bracketed = self.tok == T::LBracket;
         if bracketed {
             self.next();
             self.skip_ws();
         }
-        if self.tok != T::Ident {
+        if !matches!(self.tok, T::Ident | T::Private) {
             if bracketed {
                 return Err("a JSDoc template parameter with no name inside a body".to_string());
             }
             return Ok(None);
         }
-        if matches!(self.text(), "const" | "in" | "out") {
+        if modifier(self.text()) {
             return Err("a JSDoc template parameter with a modifier inside a body".to_string());
         }
         let name = (self.ts, self.pos);
@@ -991,12 +979,13 @@ impl<'s> Parser<'s> {
             if self.tok != T::Eq {
                 return Err("a bracketed JSDoc template parameter with no default".to_string());
             }
-            let close = self.matching(self.pos, b']')?;
-            default = Some((self.pos, close));
-            self.pos = close + 1;
-            let end = self.pos;
+            let from = self.pos;
+            default = Some((from, self.read_type(jsdoc_type, from)?));
+            if self.tok != T::RBracket {
+                return Err("a JSDoc template parameter whose `[` is not closed".to_string());
+            }
             self.next_ordinary()?;
-            return Ok(Some(Node::TypeParam(start, end, name, default)));
+            return Ok(Some(Node::TypeParam(start, self.full, name, default)));
         }
         Ok(Some(Node::TypeParam(start, name.1, name, default)))
     }
@@ -1007,9 +996,6 @@ impl<'s> Parser<'s> {
         let braced = self.tok == T::LBrace;
         if braced {
             self.next_ordinary()?;
-        }
-        if self.tok != T::Ident {
-            return Err("a JSDoc @see with no name inside a body".to_string());
         }
         // The first name out of braces is the JSDoc scanner's, hyphens and all (`@see
         // route-permissions.ts`); any other is the ordinary scanner's, which ends at a hyphen.
@@ -1044,43 +1030,59 @@ impl<'s> Parser<'s> {
         if braced {
             self.next_ordinary()?;
         }
-        if self.tok != T::Ident || self.text().contains('-') {
-            return Err("a JSDoc heritage tag with no class name inside a body".to_string());
-        }
-        let start = self.ts;
+        let (full, start) = (self.full, self.ts);
         let mut names = vec![(self.ts, self.pos)];
-        self.next();
+        if matches!(self.tok, T::Ident | T::Private) {
+            self.next();
+        } else {
+            names = vec![self.missing_name()];
+        }
         while self.text() == "." {
             names.push(self.jsdoc_name_after_dot()?);
         }
-        let mut end = self.full;
-        let mut args = None;
+        let mut args = Vec::new();
         if self.text() == "<" {
-            let open = self.ts;
-            let close = self.matching(open + 1, b'>')?;
-            args = Some((open, close + 1));
-            end = close + 1;
-            self.pos = end;
-            self.next_ordinary()?;
+            args = self.read_type(jsdoc_type_arguments, self.ts)?;
         }
+        let end = self.full;
         if braced {
             self.skip_ws();
-            if self.tok != T::RBrace {
-                return Err("a JSDoc heritage tag whose brace is not closed".to_string());
+            if self.tok == T::RBrace {
+                self.next_ordinary()?;
             }
-            self.next_ordinary()?;
         }
-        Ok(Node::Heritage(start, end, names, args))
+        // One of no width starts where it is.
+        Ok(Node::Heritage((full, start.min(end)), end, names, args))
     }
 
-    /// `parseTrailingTagComments`.
+    /// `parseTrailingTagComments` where the scanner is.
     fn trailing(&mut self, tag_start: u32, margin: i64, indent_text: &str) -> Parsed<Comment> {
+        self.trailing_from(tag_start, self.ts, margin, indent_text)
+    }
+
+    /// `parseTrailingTagComments`, the tag so far ending at `end`.
+    fn trailing_from(
+        &mut self,
+        tag_start: u32,
+        end: u32,
+        margin: i64,
+        indent_text: &str,
+    ) -> Parsed<Comment> {
         let mut margin = margin;
         if indent_text.is_empty() {
-            margin += i64::from(self.ts) - i64::from(tag_start);
+            margin += i64::from(end) - i64::from(tag_start);
         }
         let initial = slice16(indent_text, margin);
         self.tag_comment(margin, Some(initial))
+    }
+
+    /// `resetTokenState(getTokenEnd() - 1)` at an `@`: the next token is that `@` again. A tag whose
+    /// comment is asked for twice (`@typedef`, `@callback`) steps back twice, to the character before
+    /// it, and a character that is no space makes the `@` text (`{A@b`).
+    fn step_back(&mut self) {
+        let before = self.src[..self.pos as usize].chars().next_back();
+        self.pos -= before.map_or(0, |c| u32::try_from(c.len_utf8()).unwrap_or(0));
+        (self.ts, self.full) = (self.pos, self.pos);
     }
 
     /// `parseTagComments(indent, initialMargin)`: a tag's comment, to the next tag.
@@ -1113,10 +1115,7 @@ impl<'s> Parser<'s> {
                     indent = 0;
                 }
                 T::At => {
-                    // `resetTokenState` before the `@`: the next token is that `@` again, its full
-                    // start where it starts.
-                    self.pos = self.ts;
-                    self.full = self.ts;
+                    self.step_back();
                     break;
                 }
                 T::Eof => break,
@@ -1227,9 +1226,17 @@ impl Emitter<'_, '_> {
             Ok(nodes) => nodes,
             Err(reason) => return self.fail(reason),
         };
+        let at = self.out.len();
         self.out.push(("JSDoc", s, e));
-        for node in &nodes {
-            self.jsdoc_node(node);
+        self.jsdoc_children(at, &nodes);
+    }
+
+    /// The children of the JSDoc node at `at`, each placed in it: by position alone one lies in
+    /// another where a literal spans its whole tag, or in none where a comment runs past its tag.
+    fn jsdoc_children(&mut self, at: usize, children: &[Node]) {
+        for child in children {
+            self.placed.push((self.out.len(), at));
+            self.jsdoc_node(child);
             if self.err.is_some() {
                 return;
             }
@@ -1239,10 +1246,9 @@ impl Emitter<'_, '_> {
     fn jsdoc_node(&mut self, node: &Node) {
         match node {
             Node::Doc(kind, start, end, children) => {
+                let at = self.out.len();
                 self.out.push((kind, *start, *end));
-                for child in children {
-                    self.jsdoc_node(child);
-                }
+                self.jsdoc_children(at, children);
             }
             Node::Ident(s, e) => self.out.push(("Identifier", *s, *e)),
             other => {
@@ -1253,7 +1259,10 @@ impl Emitter<'_, '_> {
                     | Node::Reference(_, s, _)
                     | Node::TypeExpr(s, _, _)
                     | Node::TypeParam(s, _, _, _)
-                    | Node::Heritage(s, _, _, _) => *s,
+                    | Node::Heritage((_, s), _, _, _) => *s,
+                    Node::Namespace((s, _), _, _) => *s,
+                    Node::Clause(clause) => clause.start(),
+                    Node::Attributes(attributes) => attributes.start(),
                     _ => 0,
                 };
                 self.frames.push(Frame {
@@ -1267,6 +1276,7 @@ impl Emitter<'_, '_> {
                         | Node::Member(..)
                         | Node::Reference(..)
                         | Node::TypeParam(..)
+                        | Node::Namespace(..)
                 );
                 self.ordinary(other);
                 self.in_jsdoc_name = false;
@@ -1300,28 +1310,34 @@ impl Emitter<'_, '_> {
                 self.ordinary(name);
                 self.close(*end);
             }
-            Node::TypeExpr(start, end, inner) => {
+            Node::TypeExpr(start, end, events) => {
+                self.typed.push((*start, *end));
                 self.open("JSDocTypeExpression", *start);
                 self.in_jsdoc_type = true;
-                self.jsdoc_type(inner.0, inner.1);
+                self.type_events(events);
                 self.close(*end);
                 self.in_jsdoc_type = false;
             }
             Node::TypeParam(start, end, name, default) => {
                 self.open("TypeParameter", *start);
                 self.leaf("Identifier", name.0, name.1);
-                if let Some((s, e)) = default {
-                    self.defaults.push((*s, *e));
-                    self.gap(*s);
+                if let Some((from, events)) = default {
+                    let type_end = match events.last() {
+                        Some(TypeEvent::Close(end) | TypeEvent::Leaf(_, _, end)) => *end,
+                        _ => *end,
+                    };
+                    self.typed.push((*from, type_end));
+                    self.gap(*from);
                     self.in_jsdoc_name = false;
                     self.in_jsdoc_type = true;
-                    self.jsdoc_type(*s, *e);
+                    self.type_events(events);
                     self.in_jsdoc_type = false;
                     self.in_jsdoc_name = true;
                 }
                 self.close(*end);
             }
-            Node::Heritage(start, end, names, args) => {
+            Node::Heritage((full, start), end, names, args) => {
+                self.typed.push((*full, *end));
                 self.open("ExpressionWithTypeArguments", *start);
                 // `a.b.c`: property accesses, the outermost first.
                 for _ in 1..names.len() {
@@ -1336,418 +1352,41 @@ impl Emitter<'_, '_> {
                         self.close(*e);
                     }
                 }
-                if let Some((s, e)) = args {
-                    self.in_jsdoc_type = true;
-                    self.type_arguments_at(*s, *e);
-                    self.in_jsdoc_type = false;
+                self.in_jsdoc_type = true;
+                self.type_events(args);
+                self.close(*end);
+                self.in_jsdoc_type = false;
+            }
+            Node::Namespace(name, body, end) => {
+                self.open("ModuleDeclaration", name.0);
+                self.leaf("Identifier", name.0, name.1);
+                if let Some(body) = body {
+                    self.ordinary(body);
                 }
                 self.close(*end);
+            }
+            Node::Clause(clause) => {
+                self.in_jsdoc_type = true;
+                self.import_clause_tag(clause);
+                self.in_jsdoc_type = false;
+            }
+            Node::Attributes(attributes) => {
+                self.in_jsdoc_type = true;
+                self.import_attributes_tag(attributes);
+                self.in_jsdoc_type = false;
             }
             Node::Doc(..) => self.fail("a JSDoc node inside an ordinary one"),
         }
     }
 
-    /// A type in a JSDoc type expression (`parseJSDocType`), with JSDoc's own forms: `...T`,
-    /// `T=`, `?T`, `T?`, `!T`, `T!`, `*`, `?` and `function(…): T`, at the top of the type; inside
-    /// it an ordinary TypeScript type (`Array.<T>` read as `Array<T>`, its dot a token).
-    fn jsdoc_type(&mut self, start: u32, end: u32) {
-        let (start, end) = self.trimmed(start, end);
-        if start >= end {
-            return self.fail("an empty JSDoc type inside a body");
-        }
-        let text = &self.source[start as usize..end as usize];
-        if text.ends_with('=') && !text.ends_with("=>") {
-            self.open("JSDocOptionalType", start);
-            self.jsdoc_type(start, end - 1);
-            return self.close(end);
-        }
-        if text.starts_with("...") {
-            self.open("JSDocVariadicType", start);
-            self.jsdoc_operand(start + 3, end);
-            return self.close(end);
-        }
-        self.jsdoc_operand(start, end)
-    }
-
-    fn jsdoc_operand(&mut self, start: u32, end: u32) {
-        let (start, end) = self.trimmed(start, end);
-        let text = &self.source[start as usize..end as usize];
-        let top = top_level(text);
-        match text {
-            "*" => {
-                self.open("JSDocAllType", start);
-                return self.close(end);
+    /// The nodes of a type, as TypeScript's parser made them.
+    fn type_events(&mut self, events: &[TypeEvent]) {
+        for event in events {
+            match *event {
+                TypeEvent::Open(kind, start) => self.open(kind, start),
+                TypeEvent::Leaf(kind, start, end) => self.leaf(kind, start, end),
+                TypeEvent::Close(end) => self.close(end),
             }
-            "?" => {
-                self.open("JSDocUnknownType", start);
-                return self.close(end);
-            }
-            _ => {}
-        }
-        if text.starts_with('?') {
-            self.open("JSDocNullableType", start);
-            self.jsdoc_operand(start + 1, end);
-            return self.close(end);
-        }
-        if text.starts_with('!') {
-            if top.union || top.bracket {
-                return self.fail("a JSDoc `!` type over a union or an array inside a body");
-            }
-            self.open("JSDocNonNullableType", start);
-            self.jsdoc_operand(start + 1, end);
-            return self.close(end);
-        }
-        if (text.ends_with('?') || text.ends_with('!')) && text.len() > 1 {
-            if top.union {
-                return self.fail("a JSDoc postfix `?` or `!` on a union member inside a body");
-            }
-            let kind = if text.ends_with('?') {
-                "JSDocNullableType"
-            } else {
-                "JSDocNonNullableType"
-            };
-            self.open(kind, start);
-            self.jsdoc_operand(start, end - 1);
-            return self.close(end);
-        }
-        if let Some(rest) = text.strip_prefix("function")
-            && rest.trim_start().starts_with('(')
-        {
-            return self.jsdoc_function(start, end);
-        }
-        self.plain_type(start, end);
-    }
-
-    /// `function(T, U): R`: its parameters are types (or `this: T`, `new: T`).
-    fn jsdoc_function(&mut self, start: u32, end: u32) {
-        let source = self.source;
-        let paren = start + source[start as usize..end as usize].find('(').unwrap_or(0) as u32;
-        let parser = Parser::new(source, 0, end + 2);
-        let close = match parser.matching(paren + 1, b')') {
-            Ok(close) => close,
-            Err(reason) => return self.fail(reason),
-        };
-        self.open("JSDocFunctionType", start);
-        self.open("SyntaxList", paren + 1);
-        for (s, e) in split_top(source, paren + 1, close) {
-            let (s, e) = self.trimmed(s, e);
-            if s >= e {
-                continue;
-            }
-            self.open("Parameter", s);
-            let param = &source[s as usize..e as usize];
-            let named = ["this", "new"].iter().find_map(|w| {
-                param
-                    .strip_prefix(w)
-                    .filter(|r| r.trim_start().starts_with(':'))
-                    .map(|_| w.len() as u32)
-            });
-            let type_start = match named {
-                Some(len) => {
-                    self.leaf("Identifier", s, s + len);
-                    s + param.find(':').unwrap_or(0) as u32 + 1
-                }
-                None => s,
-            };
-            self.jsdoc_type(type_start, e);
-            self.close(e);
-        }
-        let list_end = self
-            .frames
-            .last()
-            .map_or(paren + 1, |f| f.cursor.max(paren + 1));
-        self.close(list_end);
-        let after = &source[close as usize + 1..end as usize];
-        if let Some(colon) = after.find(':') {
-            let ret = close + 1 + colon as u32 + 1;
-            self.jsdoc_type(ret, end);
-        } else if !after.trim().is_empty() {
-            return self.fail("a JSDoc function type with text after its parameters");
-        }
-        self.close(end);
-    }
-
-    /// `start..end` without the spaces around it, nor a line's leading `*` within a JSDoc.
-    fn trimmed(&self, mut start: u32, mut end: u32) -> (u32, u32) {
-        while start < end
-            && (is_space_byte(self.byte(start))
-                || (self.byte(start) == b'*' && self.line_leading(start)))
-        {
-            start += 1;
-        }
-        while end > start
-            && (is_space_byte(self.byte(end - 1))
-                || (self.byte(end - 1) == b'*' && end - 1 > start && self.line_leading(end - 1)))
-        {
-            end -= 1;
-        }
-        (start, end)
-    }
-
-    /// An ordinary TypeScript type at `start..end`, parsed where it stands.
-    fn plain_type(&mut self, start: u32, end: u32) {
-        let prefix = "let _:";
-        if (start as usize) < prefix.len() + 1 {
-            return self.fail("a JSDoc type at the start of a file");
-        }
-        // The same bytes at the same offsets, a line's leading `*` and `Array.<T>`'s dot blanked.
-        let mut body: Vec<u8> = self.source.as_bytes()[start as usize..end as usize].to_vec();
-        blank_leading_asterisks(&mut body);
-        for i in 0..body.len().saturating_sub(1) {
-            if body[i] == b'.' && body[i + 1] == b'<' {
-                body[i] = b' ';
-            }
-        }
-        let Ok(body) = String::from_utf8(body) else {
-            return self.fail("a JSDoc type this engine does not read inside a body");
-        };
-        let mut synthetic = String::with_capacity(end as usize + 1);
-        synthetic.push_str(prefix);
-        synthetic.push_str(&" ".repeat(start as usize - prefix.len()));
-        synthetic.push_str(&body);
-        synthetic.push(';');
-        let allocator = oxc_allocator::Allocator::default();
-        let parsed =
-            oxc_parser::Parser::new(&allocator, &synthetic, oxc_span::SourceType::ts()).parse();
-        let ty = match parsed.program.body.first() {
-            Some(oxc_ast::ast::Statement::VariableDeclaration(v))
-                if parsed.diagnostics.is_empty() && parsed.program.body.len() == 1 =>
-            {
-                v.declarations
-                    .first()
-                    .and_then(|d| d.type_annotation.as_ref())
-                    .map(|t| &t.type_annotation)
-            }
-            _ => None,
-        };
-        let Some(ty) = ty else {
-            if self.union_with_function_member(start, &body) {
-                return;
-            }
-            return self.fail("a JSDoc type this engine does not read inside a body");
-        };
-        if oxc_span::GetSpan::span(ty).end != end {
-            return self.fail("a JSDoc type this engine does not read whole inside a body");
-        }
-        self.ts_type(ty);
-    }
-
-    /// A union with a function type for a member, unparenthesized (`string|(a: T) => boolean`):
-    /// TypeScript parses the function type as the member, with an error
-    /// (`parseFunctionOrConstructorTypeToError`), and oxc does not parse it. The members are read
-    /// one by one where they stand; the function type is the last, its return type taking the
-    /// rest. `false` (nothing emitted) where the type is not that.
-    fn union_with_function_member(&mut self, start: u32, body: &str) -> bool {
-        let bytes = body.as_bytes();
-        // The top-level `|`s, and whether a top-level `=>` follows each.
-        let (mut depth, mut at, mut quote) = (0i32, 0usize, None::<u8>);
-        let mut bars: Vec<usize> = Vec::new();
-        let mut arrows: Vec<usize> = Vec::new();
-        while at < bytes.len() {
-            let b = bytes[at];
-            match (quote, b) {
-                (Some(q), _) if b == q => quote = None,
-                (Some(_), _) => {}
-                (None, b'\'' | b'"' | b'`') => quote = Some(b),
-                (None, b'(' | b'[' | b'{' | b'<') => depth += 1,
-                (None, b'>') if at > 0 && bytes[at - 1] == b'=' => {
-                    if depth == 0 {
-                        arrows.push(at - 1);
-                    }
-                }
-                (None, b')' | b']' | b'}' | b'>') => depth -= 1,
-                (None, b'|') if depth == 0 => bars.push(at),
-                _ => {}
-            }
-            at += 1;
-        }
-        // The member starting after a `|` that is a function type: `(` or `new`, an `=>` after it.
-        let starts_function = |from: usize| {
-            let rest = body[from..].trim_start();
-            (rest.starts_with('(') || rest.starts_with("new ") || rest.starts_with("new("))
-                && arrows.iter().any(|&a| a > from)
-        };
-        let Some(first_function) = bars.iter().position(|&bar| starts_function(bar + 1)) else {
-            return false;
-        };
-        let mut members: Vec<(usize, usize)> = Vec::new();
-        let mut from = 0;
-        for &bar in &bars[..first_function] {
-            members.push((from, bar));
-            from = bar + 1;
-        }
-        members.push((from, bars[first_function]));
-        members.push((bars[first_function] + 1, body.len()));
-        let members: Vec<(u32, u32)> = members
-            .into_iter()
-            .map(|(s, e)| {
-                let text = &body[s..e];
-                let lead = text.len() - text.trim_start().len();
-                let trail = text.len() - text.trim_end().len();
-                (start + (s + lead) as u32, start + (e - trail) as u32)
-            })
-            .collect();
-        if members.iter().any(|(s, e)| s >= e) {
-            return false;
-        }
-        // Each member must read whole on its own before any is written.
-        if !members
-            .iter()
-            .all(|&(s, e)| self.union_member(body, start, s, e, false))
-        {
-            return false;
-        }
-        let end = members.last().map_or(start, |m| m.1);
-        self.open("UnionType", members[0].0);
-        self.open("SyntaxList", members[0].0);
-        for &(s, e) in &members {
-            self.union_member(body, start, s, e, true);
-        }
-        self.close(end);
-        self.close(end);
-        true
-    }
-
-    /// One member of `union_with_function_member` at `s..e` (`body` starts at `start`), parsed
-    /// where it stands: whether it reads whole, and when `emit`, its nodes written.
-    fn union_member(&mut self, body: &str, start: u32, s: u32, e: u32, emit: bool) -> bool {
-        let prefix = "let _:";
-        let mut synthetic = String::with_capacity(e as usize + 1);
-        synthetic.push_str(prefix);
-        synthetic.push_str(&" ".repeat(s as usize - prefix.len()));
-        synthetic.push_str(&body[(s - start) as usize..(e - start) as usize]);
-        synthetic.push(';');
-        let allocator = oxc_allocator::Allocator::default();
-        let parsed =
-            oxc_parser::Parser::new(&allocator, &synthetic, oxc_span::SourceType::ts()).parse();
-        let ty = match parsed.program.body.first() {
-            Some(oxc_ast::ast::Statement::VariableDeclaration(v))
-                if parsed.diagnostics.is_empty() && parsed.program.body.len() == 1 =>
-            {
-                v.declarations
-                    .first()
-                    .and_then(|d| d.type_annotation.as_ref())
-                    .map(|t| &t.type_annotation)
-            }
-            _ => None,
-        };
-        match ty {
-            Some(ty) if oxc_span::GetSpan::span(ty).end == e => {
-                if emit {
-                    self.ts_type(ty);
-                }
-                true
-            }
-            _ => false,
         }
     }
-
-    /// `<T, U>` at `start..end` (from `<` to after `>`), as a type reference's arguments.
-    fn type_arguments_at(&mut self, start: u32, end: u32) {
-        let prefix = "let _:";
-        if (start as usize) < prefix.len() + 2 {
-            return self.fail("a JSDoc type at the start of a file");
-        }
-        let mut body: Vec<u8> = self.source.as_bytes()[start as usize..end as usize].to_vec();
-        blank_leading_asterisks(&mut body);
-        let Ok(body) = String::from_utf8(body) else {
-            return self.fail("JSDoc type arguments this engine does not read inside a body");
-        };
-        let mut synthetic = String::with_capacity(end as usize + 1);
-        synthetic.push_str(prefix);
-        synthetic.push_str(&" ".repeat(start as usize - prefix.len() - 1));
-        synthetic.push('X');
-        synthetic.push_str(&body);
-        synthetic.push(';');
-        let allocator = oxc_allocator::Allocator::default();
-        let parsed =
-            oxc_parser::Parser::new(&allocator, &synthetic, oxc_span::SourceType::ts()).parse();
-        let args = match parsed.program.body.first() {
-            Some(oxc_ast::ast::Statement::VariableDeclaration(v))
-                if parsed.diagnostics.is_empty() =>
-            {
-                v.declarations
-                    .first()
-                    .and_then(|d| d.type_annotation.as_ref())
-                    .and_then(|t| match &t.type_annotation {
-                        oxc_ast::ast::TSType::TSTypeReference(r) => r.type_arguments.as_ref(),
-                        _ => None,
-                    })
-            }
-            _ => None,
-        };
-        let Some(args) = args else {
-            return self.fail("JSDoc type arguments this engine does not read inside a body");
-        };
-        self.type_arguments(args);
-    }
-}
-
-fn is_space_byte(b: u8) -> bool {
-    matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c)
-}
-
-/// A line's leading `*` (after a line break and spaces) is trivia inside a JSDoc type.
-fn blank_leading_asterisks(body: &mut [u8]) {
-    let mut line_start = false;
-    for b in body.iter_mut() {
-        match *b {
-            b'\n' | b'\r' => line_start = true,
-            b' ' | b'\t' => {}
-            b'*' if line_start => {
-                *b = b' ';
-                line_start = false;
-            }
-            _ => line_start = false,
-        }
-    }
-}
-
-struct Top {
-    /// A `|` or `&` outside brackets.
-    union: bool,
-    /// A `[` outside other brackets.
-    bracket: bool,
-}
-
-fn top_level(text: &str) -> Top {
-    let mut depth = 0i32;
-    let mut top = Top {
-        union: false,
-        bracket: false,
-    };
-    for b in text.bytes() {
-        match b {
-            b'[' if depth == 0 => {
-                top.bracket = true;
-                depth += 1;
-            }
-            b'(' | b'{' | b'<' | b'[' => depth += 1,
-            b')' | b'}' | b'>' | b']' => depth -= 1,
-            b'|' | b'&' if depth == 0 => top.union = true,
-            _ => {}
-        }
-    }
-    top
-}
-
-/// `start..end` split at the commas outside brackets.
-fn split_top(source: &str, start: u32, end: u32) -> Vec<(u32, u32)> {
-    let bytes = source.as_bytes();
-    let mut out = Vec::new();
-    let mut depth = 0i32;
-    let mut from = start;
-    for at in start..end {
-        match bytes[at as usize] {
-            b'(' | b'{' | b'<' | b'[' => depth += 1,
-            b')' | b'}' | b'>' | b']' => depth -= 1,
-            b',' if depth == 0 => {
-                out.push((from, at));
-                from = at + 1;
-            }
-            _ => {}
-        }
-    }
-    out.push((from, end));
-    out
 }

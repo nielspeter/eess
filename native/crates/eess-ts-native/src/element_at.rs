@@ -92,29 +92,6 @@ fn is_method_function(nodes: &AstNodes, id: NodeId) -> bool {
     }
 }
 
-/// `getNameNode().getText()` of a member: the key as written, brackets and all when computed.
-fn key_text(key: &PropertyKey, source: &str) -> Option<String> {
-    let span = key.span();
-    let text = source.get(span.start as usize..span.end as usize)?;
-    match key {
-        PropertyKey::StaticIdentifier(_)
-        | PropertyKey::StaticStringLiteral(_)
-        | PropertyKey::StaticNumericLiteral(_)
-        | PropertyKey::StaticBigIntLiteral(_)
-        | PropertyKey::PrivateIdentifier(_) => Some(text.to_string()),
-        _ => {
-            // A computed name's text is `[expression]`, read out to its brackets.
-            let open = source[..span.start as usize].trim_end();
-            let close = source[span.end as usize..].trim_start();
-            (open.ends_with('[') && close.starts_with(']')).then(|| {
-                let from = open.len() - 1;
-                let to = source.len() - close.len() + 1;
-                source[from..to].to_string()
-            })
-        }
-    }
-}
-
 /// `getNodeName`: a declaration's own name; `"constructor"` for a constructor.
 fn node_name(nodes: &AstNodes, id: NodeId, source: &str) -> Option<String> {
     let text = |span: oxc_span::Span| source[span.start as usize..span.end as usize].to_string();
@@ -127,10 +104,12 @@ fn node_name(nodes: &AstNodes, id: NodeId, source: &str) -> Option<String> {
         AstKind::TSInterfaceDeclaration(d) => Some(d.id.name.to_string()),
         AstKind::TSTypeAliasDeclaration(d) => Some(d.id.name.to_string()),
         AstKind::TSEnumDeclaration(d) => Some(d.id.name.to_string()),
-        AstKind::MethodDefinition(m) => key_text(&m.key, source),
-        AstKind::PropertyDefinition(p) => key_text(&p.key, source),
+        AstKind::MethodDefinition(m) => Some(crate::computed_key::name_as_written(source, &m.key)),
+        AstKind::PropertyDefinition(p) => {
+            Some(crate::computed_key::name_as_written(source, &p.key))
+        }
         AstKind::ObjectProperty(p) if p.method || p.kind != PropertyKind::Init => {
-            key_text(&p.key, source)
+            Some(crate::computed_key::name_as_written(source, &p.key))
         }
         AstKind::VariableDeclarator(d) => Some(match &d.id {
             BindingPattern::BindingIdentifier(i) => i.name.to_string(),
@@ -208,7 +187,8 @@ fn with_tree<T>(
     answer: impl FnOnce(&AstNodes) -> Result<T, String>,
 ) -> Result<T, String> {
     let allocator = Allocator::default();
-    let parsed = crate::reader::json::parse(&allocator, source, path);
+    let parsed = crate::reader::json::parse(&allocator, source, path)
+        .map_err(|gave_up| gave_up.of(path, source))?;
     let semantic = SemanticBuilder::new()
         .with_build_nodes(true)
         .build(&parsed.program)
@@ -331,7 +311,7 @@ fn walk_object(
         };
         let span = p.span;
         if p.method && p.kind == PropertyKind::Init {
-            let name = key_text(&p.key, source);
+            let name = Some(crate::computed_key::name_as_written(source, &p.key));
             out.push(ObjectLiteralFunction {
                 node: NodeRef {
                     kind: "MethodDeclaration",
@@ -350,15 +330,15 @@ fn walk_object(
                 } else {
                     ("SetAccessor", "set")
                 };
-                let name = key_text(&p.key, source);
+                let name = crate::computed_key::name_as_written(source, &p.key);
                 out.push(ObjectLiteralFunction {
                     node: NodeRef {
                         kind,
                         start: span.start,
                         end: span.end,
-                        name: name.clone(),
+                        name: Some(name.clone()),
                     },
-                    key_path: path_with(format!("{word} {}", name.unwrap_or_default())),
+                    key_path: path_with(format!("{word} {name}")),
                 });
             }
             continue;

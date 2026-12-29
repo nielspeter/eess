@@ -910,7 +910,8 @@ fn extract_callbacks(held: &Held) -> Result<Value, String> {
         }
     }
     let allocator = Allocator::default();
-    let parsed = crate::reader::json::parse(&allocator, &held.file.text, &held.file.path);
+    let parsed = crate::reader::json::parse(&allocator, &held.file.text, &held.file.path)
+        .map_err(|gave_up| gave_up.of(&held.file.path, &held.file.text))?;
     let mut read = Read {
         span: (held.byte(held.start)?, held.byte(held.end)?),
         held,

@@ -19,7 +19,7 @@ const PACKAGES = ['typescript/lib', '@types/node', '@types/react', '@types/react
 
 /** The files the engine refuses, and by what: this list only shrinks (bug 1140). */
 const REFUSED: Record<string, string> = {
-  'typescript/lib/lib.dom.d.ts': 'a JSDoc @import tag inside a body',
+  'typescript/lib/lib.dom.d.ts': "a JSDoc @import whose clause is no import's",
 }
 
 /** A node as both sides say it: its depth in the walk, its kind, its position, start and end. */

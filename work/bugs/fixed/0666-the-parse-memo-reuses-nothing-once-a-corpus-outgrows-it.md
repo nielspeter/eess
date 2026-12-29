@@ -90,7 +90,7 @@ and which it is was not measured.
 - **[Plan 0662](../../plans/completed/0662-the-corpus-rows-run-in-one-process.md) rests on it.** Its CI
   saving is the memo staying warm across in-process gate runs. Past the bound, each in-process corpus
   row would go back to a full parse, about 8 s, and the shards toward their 20-minute timeout
-  ([bug 0552](../0552-nonvacuity-shard-3-runs-near-its-timeout.md)). Its shard-end agreement check
+  ([bug 0552](./0552-nonvacuity-shard-3-runs-near-its-timeout.md)). Its shard-end agreement check
   (`scripts/check-nonvacuity.mjs:2404`) masks elapsed time and compares output, so it cannot see a
   cold memo.
 - [Spike 0546](../../spikes/0546-where-a-corpus-check-spends-its-time.md) and

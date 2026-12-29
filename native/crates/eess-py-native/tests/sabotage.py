@@ -263,7 +263,7 @@ ROWS = [
     ("a list: a rule folded counted as failing where another says the same", CLI, "crate::filters::unused_exclusion_of(v) {\n        return format!(\"{id}", "crate::filters::unused_exclusion_of(v).filter(|_| v.line > 9999) {\n        return format!(\"{id}"),
     ("stale waivers: a rule folded counted as failing where another says the same", CLI, "crate::filters::stale_waiver_of(v) {\n        return format!(\"{id}", "crate::filters::stale_waiver_of(v).filter(|_| v.line > 9999) {\n        return format!(\"{id}"),
     ("a list: listed by a baseline among the rules that cannot be checked", CLI, "        .partition(|v| crate::filters::unused_exclusion_of(v).is_some());", "        .partition(|v| crate::filters::stale_waiver_of(v).is_some());"),
-    ("a list: held by a baseline, which passes", CLI, "    let mended = refused.is_empty() && waivers.is_empty() && unused.is_empty();", "    let mended = refused.is_empty() && waivers.is_empty();"),
+    ("a list: held by a baseline, which passes", CLI, "self.waivers.is_empty() && self.exclusions.is_empty()", "self.waivers.is_empty()"),
     ("a list: said by eess-mermaid's run as its rule comes, before the rule that uses the entry", CLI, "            .partition(crate::filters::settled_at_the_runs_end);", "            .partition(|v| v.line > 9999 && crate::filters::settled_at_the_runs_end(v));"),
     ("a list: said by eess-mermaid's run beside a rule file that gave no rules", CLI, "        let unloaded = self.file_findings > 0;", "        let unloaded = self.file_findings > 9999;"),
     ("a list: said by eess-mermaid's run of an id of which a rule did not judge", CLI, "        self.of_rules.extend(of_rules.cloned());", "        self.of_rules.extend(of_rules.take(0).cloned());"),

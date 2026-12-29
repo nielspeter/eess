@@ -280,6 +280,10 @@ impl FileSystem for Disk {
             .and_then(project::package_json_as_typescript)
             .map_or(bytes, String::into_bytes))
     }
+    #[expect(
+        clippy::disallowed_types,
+        reason = "a check of a text the door has read: no disk is reached"
+    )]
     fn read_to_string(&self, path: &Path) -> io::Result<String> {
         let text = oxc_resolver::FileSystemOs::validate_string(self.kernel().read(path)?)?;
         if !project::is_package_json(path) {
