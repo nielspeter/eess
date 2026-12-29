@@ -48,9 +48,9 @@ the import it was written for:
 - **A** leaves the silence where nearly all imports are.
 - **A2** makes a glob mean something else in each folder: in a sample of 684 such globs, 17 also found an import of another file with the same text.
 - **B** says it at once, in the words `resideInFile('./src/*')` is refused with, and the author writes `**/name*`. It also refuses what works today, `./a.css` in full and `../gone/*`. For an import that leads to no source file there is no
-  other glob to write until [bug 1189](./1189-a-path-glob-finds-no-import-that-leads-to-no-source-file.md) is mended.
+  other glob to write until [bug 1189](./fixed/1189-a-path-glob-finds-no-import-that-leads-to-no-source-file.md) is mended.
 
-B, after [bug 1189](./1189-a-path-glob-finds-no-import-that-leads-to-no-source-file.md), leaves the fewest surprises: one way to read a glob, for files and imports alike, and no silence. None of the 154 import globs in the 49 rule files at hand starts with a dot, so what turns red there is nothing.
+B, after [bug 1189](./fixed/1189-a-path-glob-finds-no-import-that-leads-to-no-source-file.md), leaves the fewest surprises: one way to read a glob, for files and imports alike, and no silence. None of the 154 import globs in the 49 rule files at hand starts with a dot, so what turns red there is nothing.
 [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md), which is proposed and does not bind yet, leaves a glob a glob and asks whether it finds nothing because the code is gone, or because
 the glob cannot match.
 

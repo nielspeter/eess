@@ -1879,9 +1879,9 @@ pub(crate) fn under<'t>(root: &str, path: &'t str) -> Option<&'t str> {
 /// The names an import is matched by ([`Context::import_names`]).
 struct ImportNames<'e> {
     specifier: Option<&'e str>,
-    /// The file it resolves to, that file from the importing module's root, and from the
+    /// The path it leads to, that path from the importing module's root, and from the
     /// repository's, each where it is under it.
-    resolved: Option<(&'e str, Option<&'e str>, Option<&'e str>)>,
+    leads_to: Option<(&'e str, Option<&'e str>, Option<&'e str>)>,
 }
 
 /// `candidatesFor(specifier, resolvedPath, projectRoot)`: the names an import target is matched
@@ -1968,53 +1968,54 @@ impl Context<'_> {
             .and_then(|root| name_under(root, path));
         matcher.path.holds(path, from_root, from_repo)
     }
-    /// The names an import of `file` is matched by: its resolved file with its names from the
-    /// importing module's root and from the repository's, and its specifier unless that is a path; one with
-    /// a query or a fragment is a path and more (`./w?worker`, `./w#one`), and a rule may name it by that
-    /// (bug 1168).
+    /// The names an import of `file` is matched by: the path it leads to with its names from the
+    /// importing module's root and from the repository's, whether or not that is a source file (`./a.css`,
+    /// bug 1189); and its specifier unless that is the path of one. One with a query or a fragment is a path
+    /// and more (`./w?worker`, `./w#one`), and a rule may name it by that (bug 1168).
     fn import_names<'e>(&self, file: &str, edge: &'e ModuleEdge) -> ImportNames<'e> {
         use eess_kernel::path_universe::name_under;
-        let resolved = edge.resolved_path.as_deref();
+        let leads_to = edge.resolved_path.as_ref().or(edge.leads_to.as_ref());
+        let leads_to = leads_to.map(String::as_str);
         let from_root =
-            resolved.and_then(|r| self.root_of(file).and_then(|root| name_under(root, r)));
-        let from_repo = resolved.and_then(|r| {
+            leads_to.and_then(|r| self.root_of(file).and_then(|root| name_under(root, r)));
+        let from_repo = leads_to.and_then(|r| {
             self.repo_root
                 .as_deref()
                 .and_then(|root| name_under(root, r))
         });
         ImportNames {
             specifier: Some(edge.specifier.as_str()).filter(|s| {
-                resolved.is_none()
+                edge.resolved_path.is_none()
                     || !(s.starts_with('.') || s.starts_with('/'))
                     || s.contains(['?', '#'])
             }),
-            resolved: resolved.map(|r| (r, from_root, from_repo)),
+            leads_to: leads_to.map(|r| (r, from_root, from_repo)),
         }
     }
     /// Those names in a list, the one the module writes first.
     pub(crate) fn listed_names<'e>(&self, file: &str, edge: &'e ModuleEdge) -> Vec<&'e str> {
         let names = self.import_names(file, edge);
-        let resolved = names
-            .resolved
+        let paths = names
+            .leads_to
             .map(|(path, from_root, from_repo)| [from_root, from_repo, Some(path)]);
-        let resolved = resolved.into_iter().flatten().flatten();
-        names.specifier.into_iter().chain(resolved).collect()
+        let paths = paths.into_iter().flatten().flatten();
+        names.specifier.into_iter().chain(paths).collect()
     }
     /// The name of an import a message names where one of `globs` holds for it, `None` where none
     /// does (`matchedCandidate`): each glob over every name of the target, a `!` negating over all
-    /// of them, and the resolved file named from the roots it is under, not by the folders the
+    /// of them, and the path it leads to named from the roots it is under, not by the folders the
     /// checkout sits under (finding 6139).
     pub(crate) fn target(&self, file: &str, edge: &ModuleEdge, globs: &[Target]) -> Option<String> {
         use eess_kernel::path_universe::TargetName;
         let ImportNames {
             specifier,
-            resolved,
+            leads_to,
         } = self.import_names(file, edge);
         let by = globs
             .iter()
-            .filter_map(|g| g.target(resolved, specifier))
+            .filter_map(|g| g.target(leads_to, specifier))
             .min()?;
-        let (path, from_root) = resolved.map_or((None, None), |(path, root, _)| (Some(path), root));
+        let (path, from_root) = leads_to.map_or((None, None), |(path, root, _)| (Some(path), root));
         Some(
             match by {
                 TargetName::Primary => path.unwrap_or(&edge.specifier),

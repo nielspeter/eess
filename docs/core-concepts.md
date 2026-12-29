@@ -156,7 +156,9 @@ of every file for an absolute glob. A project built in memory from
 **A `!` negates over all the names.** `'!g'` holds for a path where `g` matches none of its
 names, so `resideInFolder('!src/**')` selects no file in or under `src/`, wherever the
 checkout sits. An import target (`importFrom`, `notImportFrom`, `onlyImportFrom`, `dependOn`)
-is named the same way: the resolved file by these names, and a bare specifier as written.
+is named the same way: the path it leads to by these names, and a bare specifier as written. A
+stylesheet, an image or a file that is gone has such a path too: in `src/ui/button.ts`,
+`import './button.css'` leads to `src/ui/button.css`, which `'**/*.css'` and `'src/ui/**'` match.
 
 **Why the repository root is a root.** In a monorepo your rules run against one package's
 tsconfig, and `'**/apps/api/src/**'` names segments _above_ it, which the tsconfig-relative

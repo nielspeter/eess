@@ -116,7 +116,8 @@ describe.each([
     expect(found('./worker.js?worker')).toEqual(['uses.ts'])
     expect(found('**/src/C#/named.ts')).toEqual(['uses.ts'])
     expect(found('./a.css?raw')).toEqual(['uses.ts'])
-    expect(found('**/src/a.css')).toEqual([])
+    // A stylesheet is no source, and has a path all the same (bug 1189).
+    expect(found('**/src/a.css')).toEqual(['uses.ts'])
     // A fragment as a query (`../src/part.js#one`).
     expect(found('../src/part*')).toEqual(['uses.ts'])
     expect(found('../src/part.js#one')).toEqual(['uses.ts'])
