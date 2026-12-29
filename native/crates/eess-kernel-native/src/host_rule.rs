@@ -1484,6 +1484,7 @@ fn with_context(
         silent,
         unstated,
         expect_all_excluded: filtered.expect_all_excluded,
+        expect_empty: rule.expect_empty == Some(true),
         words: words.clone(),
         ..RuleContext::default()
     };

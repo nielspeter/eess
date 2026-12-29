@@ -208,6 +208,7 @@ pub fn filter_context(rule: &TerminalRule, exclusions: Vec<(Exclusion, Silence)>
         silent,
         unstated,
         expect_all_excluded: rule.expect_all_excluded,
+        expect_empty: rule.expect_empty == Some(true),
         words: rule.words.clone(),
         ..RuleContext::default()
     }

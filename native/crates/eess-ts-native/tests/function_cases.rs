@@ -363,6 +363,7 @@ fn apply_filters_with(
         docs: text(&meta["docs"]),
         exclusions,
         expect_all_excluded: false,
+        expect_empty: false,
         silent: ctx["silentIndices"]
             .as_array()
             .into_iter()

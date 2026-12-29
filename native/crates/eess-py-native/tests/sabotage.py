@@ -255,6 +255,8 @@ ROWS = [
     ("a list: one in use by another entry of the rule", SESSION, "            .any(|used| used.rule_id == rule_id && used.entry == entry)", "            .any(|used| used.rule_id == rule_id)"),
     ("a list: one in use kept into the next run", SESSION, "        self.used_exclusions.clear();", ""),
     ("a list: one in use kept into eess-mermaid's next run", f"{SEAM}/src/kernel/run.rs", "        session.reset_comment_suppression();\n", ""),
+    ("a list: of a rule that looks at nothing told as of one that lost its finding", FILTERS, "    let (why, next, mend) = if ctx.expect_empty {", "    let (why, next, mend) = if ctx.expect_empty && at > 99 {"),
+    ("a list: that its rule looks at nothing not handed to a second engine", FILTERS, "        if self.expect_empty {\n            said.insert", "        if self.expect_empty && false {\n            said.insert"),
     ("a list: one in use in a stretch run apart forgotten", SESSION, "        for used in other.used_exclusions {", "        for used in other.used_exclusions.into_iter().take(0) {"),
     ("a list: written by a preset's warning rule", REPORT, "        .filter(|v| !crate::filters::settled_at_the_runs_end(v))", "        .filter(|v| crate::filters::stale_waiver_of(v).is_none())"),
     ("a list: a rule folded counted as failing", CLI, "            .any(crate::filters::settled_at_the_runs_end);", "            .any(|v| crate::filters::stale_waiver_of(v).is_some());"),

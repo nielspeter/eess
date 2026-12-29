@@ -161,6 +161,9 @@ pub struct RuleContext {
     /// `.expectAllExcluded()`: the rule declares that its exclusions may suppress every finding it
     /// produced (eess bug 0233); undeclared, that is a configuration finding.
     pub expect_all_excluded: bool,
+    /// `.expectEmpty()`: the rule says that it looks at nothing, so no entry of its list can match, and what is said of one says
+    /// that ([`unused_exclusion_violation`]).
+    pub expect_empty: bool,
     /// The words what the filters say of the rule is said in (plan 0686, task 43).
     pub words: crate::words::Words,
 }
@@ -189,6 +192,9 @@ impl RuleContext {
             }
         }
         said.insert("expectAllExcluded".into(), json!(self.expect_all_excluded));
+        if self.expect_empty {
+            said.insert("expectEmpty".into(), json!(true));
+        }
         Value::Object(said)
     }
 
@@ -2019,11 +2025,33 @@ pub(crate) fn unused_exclusion_violation(
         reason: ctx.reason.as_deref(),
         words,
     };
+    // Why it matches none, when the next finding would be excused, and what to do with it. A rule that says it looks at nothing
+    // has lost no finding, and no other way to write the entry would match one.
+    let (why, next, mend) = if ctx.expect_empty {
+        let empty = words.step("expectEmpty");
+        (
+            format!(
+                "The rule says by .{empty}() that it looks at nothing, so it has no finding for an entry to match."
+            ),
+            " once the rule looks at something",
+            format!(
+                "Take it out of this rule's exclusions, and write one for what the rule finds once it looks at something and .{empty}() goes;"
+            ),
+        )
+    } else {
+        (
+            format!(
+                "Either the finding it was written for is gone, or it is not written as the finding names itself: {compared}."
+            ),
+            "",
+            "Take it out of this rule's exclusions, or correct it;".to_owned(),
+        )
+    };
     let message = format!(
-        "{EXCLUDES_NOTHING}{shown} matches no finding of {of}. Either the finding it was written for is gone, or it is not written as the finding names itself: {compared}.{missing} Left in the list, it excuses the next finding it matches."
+        "{EXCLUDES_NOTHING}{shown} matches no finding of {of}. {why}{missing} Left in the list, it excuses the next finding it matches{next}."
     );
     let suggestion = format!(
-        "Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one.{sibling} {declare} {}",
+        "{mend} where several rules are given one list, give each rule the entries it uses, for another may use this one.{sibling} {declare} {}",
         words.unsuppressable()
     );
     Violation {
@@ -2084,6 +2112,7 @@ mod tests {
                 })
                 .unwrap_or_default(),
             expect_all_excluded: false,
+            expect_empty: false,
             unstated: HashSet::new(),
             silent: ctx["silent"]
                 .as_array()
@@ -2704,6 +2733,45 @@ mod tests {
         assert_eq!(
             (&handed["silent"], &handed["unstated"]),
             (&json!([1]), &json!([2]))
+        );
+    }
+
+    /// Of a rule that says by `.expectEmpty()` that it looks at nothing, no finding is gone and no entry is written otherwise than
+    /// one names itself: it says that instead, in the words of its host, and a second engine is handed it.
+    #[test]
+    fn an_entry_of_a_rule_that_looks_at_nothing_is_said_in_words_that_are_true_of_it() {
+        let ctx = RuleContext {
+            expect_empty: true,
+            ..listing(vec![Exclusion::Text("gone".into())])
+        };
+        assert_eq!(ctx.said()["expectEmpty"], json!(true));
+        assert!(
+            !listing(Vec::new())
+                .said()
+                .to_string()
+                .contains("expectEmpty")
+        );
+        let (kept, _) = listed(&ctx, Vec::new(), Flavor::KERNEL);
+        let [found] = kept.as_slice() else {
+            panic!("{kept:?}")
+        };
+        assert!(
+            found.message.contains(
+                "The rule says by .expectEmpty() that it looks at nothing, so it has no finding for an entry to match. Left in the list, it excuses the next finding it matches once the rule looks at something."
+            ),
+            "{}",
+            found.message
+        );
+        assert!(
+            !found.message.contains("Either the finding"),
+            "{}",
+            found.message
+        );
+        let mend = found.suggestion.as_deref().unwrap_or_default();
+        assert!(
+            mend.starts_with("Take it out of this rule's exclusions, and write one for what the rule finds once it looks at something and .expectEmpty() goes; where several rules")
+                && mend.contains("silent('gone', "),
+            "{mend}"
         );
     }
 

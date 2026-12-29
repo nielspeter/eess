@@ -139,6 +139,7 @@ impl Terminal {
             unstated: Silence::Unstated.places(&exclusions),
             exclusions: exclusions.into_iter().map(|(entry, _)| entry).collect(),
             expect_all_excluded: self.expect_all_excluded,
+            expect_empty: self.expect_empty == Some(true),
         })
     }
     /// `.that()`

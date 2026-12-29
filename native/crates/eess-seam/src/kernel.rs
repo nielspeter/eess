@@ -1129,6 +1129,7 @@ fn context_of(rule: &Value, words: &Words) -> Result<RuleContext, String> {
         docs: text(rule, "docs"),
         exclusions,
         expect_all_excluded: rule.get("expectAllExcluded") == Some(&Value::Bool(true)),
+        expect_empty: rule.get("expectEmpty") == Some(&Value::Bool(true)),
         silent: places("silent"),
         unstated: places("unstated"),
     })

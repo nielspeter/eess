@@ -30,6 +30,8 @@ export interface ExecuteRuleContext {
   unstatedIndices?: Set<number> | undefined
   /** Bug 0233: the rule declared `.expectAllExcluded()`. */
   expectAllExcluded?: boolean
+  /** The rule declared `.expectEmpty()`: what is said of an exclusion that matches nothing says so. */
+  expectEmpty?: boolean
 }
 
 /**

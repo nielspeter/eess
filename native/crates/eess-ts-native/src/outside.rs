@@ -940,6 +940,7 @@ impl Outside<'_, '_, '_> {
             docs: text(self.plan, "docs"),
             exclusions,
             expect_all_excluded: self.plan.get("expectAllExcluded") == Some(&Value::Bool(true)),
+            expect_empty: self.expect_empty(),
             silent,
             unstated,
         };

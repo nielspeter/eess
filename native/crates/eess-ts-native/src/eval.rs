@@ -3832,6 +3832,7 @@ fn filtered(
             docs: rule.docs.clone(),
             exclusions: rule.exclusions.iter().map(|(e, _)| e.clone()).collect(),
             expect_all_excluded: rule.expect_all_excluded,
+            expect_empty: rule.expect_empty,
             silent: Silence::Stated.places(&rule.exclusions),
             unstated: Silence::Unstated.places(&rule.exclusions),
         },

@@ -172,6 +172,7 @@ fn filters(case: &Value, session: &mut Session) -> Result<Value, Fail> {
         docs: text(&ctx["docs"]),
         exclusions,
         expect_all_excluded: false,
+        expect_empty: false,
         silent,
     };
     let flavor = if case["flavor"] == "ts" {

@@ -191,6 +191,7 @@ export abstract class TerminalBuilder {
       silentIndices: this._silentIndices,
       unstatedIndices: this._unstatedIndices,
       expectAllExcluded: this._expectAllExcluded === true,
+      expectEmpty: this._expectEmpty === true,
       // Bug 0258 round 2: an id-less rule still has a sentence, and every
       // builder already implements `describeRule()`. Deferred, because this
       // runs on every terminal call and is read only when an id-less rule meets

@@ -115,6 +115,21 @@ describe('eess-ts: an entry of .excluding() that matches no finding (bug 1124)',
     expect(alone.out).toContain(`If another rule shares the id '${RULE}'`)
   })
 
+  it('a rule whose entry the run found in use is not counted as failing, also where two say the same', () => {
+    // Of one id over one list: two rules find nothing of it, a third uses it. Beside them one rule that fails.
+    const [clean, uses] = [over('lib', "'a'"), over('a', "'a'")]
+    const fails = over('b', "'b.ts'", 'demo/another').replace('.expectAllExcluded()', '')
+    for (const rules of [
+      [clean, clean, uses, fails],
+      [uses, clean, clean, fails],
+    ]) {
+      const dir = app({ 'arch.rules.ts': `export default [${rules.join(', ')}]\n` })
+      const r = eessTs(dir, 'check', 'arch.rules.ts', '--format', 'terminal')
+      expect(r.out).toContain('1 of 4 rules failing')
+      expect(r.out.match(/This exclusion excludes nothing: \S+/g)).toEqual([`${SAID}'b.ts'`])
+    }
+  })
+
   it('a rule file that did not load: nothing is said of any entry', () => {
     const dir = app({
       'a.rules.ts': `export default [${over('a', "'a', 'b'")}]\n`,

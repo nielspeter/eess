@@ -3324,6 +3324,7 @@ interface FilterContext {
   silentIndices?: Set<number>
   unstatedIndices?: Set<number> | undefined
   expectAllExcluded?: boolean
+  expectEmpty?: boolean
   describe?: () => string
 }
 
@@ -3341,6 +3342,7 @@ function ruleData(ctx: FilterContext): Record<string, unknown> {
     silent: [...(ctx.silentIndices ?? [])],
     unstated: [...(ctx.unstatedIndices ?? [])],
     expectAllExcluded: ctx.expectAllExcluded === true,
+    ...(ctx.expectEmpty === true ? { expectEmpty: true } : {}),
   }
 }
 

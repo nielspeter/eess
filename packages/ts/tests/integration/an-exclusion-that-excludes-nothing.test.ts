@@ -126,6 +126,29 @@ describe('an entry of .excluding() that matches no finding of its rule is an err
     expect(said(() => noEval(tsconfig, 'src', ['run']).check())).toMatchObject({ stale: [] })
   })
 
+  it('of a rule that says it looks at nothing, in words that are true of it', () => {
+    const { tsconfig } = twoCalls()
+    const rule = (...list: (string | SilentExclusion)[]) =>
+      functions(project(tsconfig))
+        .that()
+        .haveNameMatching(/^generated/)
+        .should()
+        .notContain(call('eval'))
+        .expectEmpty()
+        .excluding(...list)
+        .rule({ id: ID })
+    expect(said(() => rule('Gone.ts').check())).toMatchObject({ stale: ["'Gone.ts'"], others: [] })
+    const [found] = rule('Gone.ts').violations()
+    // Neither of the two causes it gives any other rule: no finding is gone, and none is written otherwise.
+    expect(found?.message).toContain('.expectEmpty()')
+    expect(found?.message).not.toContain('the finding it was written for is gone')
+    expect(found?.suggestion).toContain("Take it out of this rule's exclusions")
+    // The ways out it names: out of the list, or declared.
+    expect(said(() => rule().check())).toMatchObject({ stale: [], others: [] })
+    const declared = rule(silent('Gone.ts', 'only the api generates code'))
+    expect(said(() => declared.check())).toMatchObject({ stale: [], others: [] })
+  })
+
   it('beside a finding that stays, and in a rule that finds nothing', () => {
     const { tsconfig } = twoCalls()
     const beside = noEval(tsconfig, 'src', ['Gone.ts'])
