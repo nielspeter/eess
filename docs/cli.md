@@ -47,7 +47,7 @@ npx @nielspeter/eess-ts check spec.rules.ts --fix --apply
 npx @nielspeter/eess-ts baseline arch.rules.ts --output arch-baseline.json
 ```
 
-Records all existing violations so that `check --baseline` only fails on new ones.
+Records all existing violations so that `check --baseline` only fails on new ones. A run in which something could not be judged exits 1, and leaves the file as it was where it would lose entries.
 
 > **The baseline applies to findings the CLI collects.** A rule file that calls a
 > terminal at module scope — `.check()` outside `export default [...]`, or a preset
@@ -148,7 +148,7 @@ npx @nielspeter/eess-ts check arch.rules.ts --watch
 - Also watches the rule files themselves
 - Debounces rapid saves (250ms window)
 - Clears screen between runs, preserving scrollback
-- Only triggers on `.ts` / `.tsx` / `.mts` / `.cts` file changes
+- Only triggers on changes of TypeScript and JavaScript files (`.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`)
 - Queues re-runs if a change arrives during an active check
 - Ends at once, exit 1, where no native library loads, printing the refusal as `check` does: no edit
   brings the library. A rule the engine refuses is reported in the run, and the watch goes on

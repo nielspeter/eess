@@ -148,14 +148,30 @@ describe.skipIf(ROOT)('a source file this user may not read (skipped for root)',
     expect(locked.out).toContain(reason(file))
   })
 
-  it('goes into no baseline', () => {
+  it('makes no baseline, and is said', () => {
     const file = lockOne()
     const made = eessTs('baseline', 'arch.rules.ts', '--output', 'b.json')
     expect(made.status).toBe(1)
-    expect(made.out).toContain('1 finding(s) could NOT be baselined')
-    const checked = eessTs('check', 'arch.rules.ts', '--baseline', 'b.json')
-    expect(checked.status).toBe(1)
-    expect(checked.out).toContain(reason(file))
+    expect(made.out).toContain('Baseline NOT written. No rule was judged')
+    expect(made.out).toContain(reason(file))
+    expect(fs.existsSync(at('b.json'))).toBe(false)
+  })
+
+  // Bug 1163: `Baseline updated: 1 → 0 entries`, and what the adopter had accepted was gone.
+  it.each([
+    ['may not be opened', () => lockOne()],
+    ['is half written', () => fs.writeFileSync(at('src/half.ts'), 'const = 1\n')],
+  ])('leaves a baseline as it was where a file %s', (_, breakOne) => {
+    fs.writeFileSync(at('src/old.ts'), CALLS_EVAL)
+    expect(eessTs('baseline', 'arch.rules.ts', '--output', 'b.json').out).toContain('1 entry')
+    const accepted = fs.readFileSync(at('b.json'), 'utf8')
+    breakOne()
+    const made = eessTs('baseline', 'arch.rules.ts', '--output', 'b.json')
+    expect(made.status).toBe(1)
+    expect(made.out).toContain('Baseline NOT written: b.json is as it was, 1 entry.')
+    expect(made.out).toContain('source-file-not-read')
+    expect(made.out).toContain('    Fix: ')
+    expect(fs.readFileSync(at('b.json'), 'utf8')).toBe(accepted)
   })
 
   it('is waived by no exclusion, in the rule or in a comment', () => {
