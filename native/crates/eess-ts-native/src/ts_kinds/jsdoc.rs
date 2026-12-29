@@ -46,7 +46,8 @@ pub(super) enum Node {
     Ident(u32, u32),
     /// `left.right`: an ordinary node, its dot a token.
     Qualified(Box<Node>, u32, u32, u32),
-    /// `{type}`: from its brace to after the closing one, and the type between.
+    /// `{type}`: from its brace, or the spaces the ordinary scanner passed before it (`[name] {type}`),
+    /// to after the closing one, and the type between.
     TypeExpr(u32, u32, (u32, u32)),
     /// `@template`'s type parameter: its span, its name, its default type.
     TypeParam(u32, u32, (u32, u32), Option<(u32, u32)>),
@@ -684,9 +685,6 @@ impl<'s> Parser<'s> {
         let name = self.bracket_name()?;
         let indent_text = self.skip_ws_or_asterisk();
         if name_first && !self.link_ahead() {
-            if self.tok == T::LBrace && self.full < self.ts {
-                return Err("a JSDoc type after a parameter name that ends in a dot".to_string());
-            }
             ty = self.try_type()?;
         }
         let comment = self.trailing(start, margin, &indent_text)?;
@@ -838,7 +836,7 @@ impl<'s> Parser<'s> {
 
     /// `parseJSDocTypeExpression` at its `{`: the type is what lies to the matching `}`.
     fn type_expr(&mut self) -> Parsed<Node> {
-        let open = self.ts;
+        let (full, open) = (self.full, self.ts);
         let close = self.matching(open + 1, b'}')?;
         // The token after the brace is scanned before a line's leading `*` is skipped: a type
         // that starts on a later line starts with that `*` (a `JSDocAllType`, and an error).
@@ -850,7 +848,7 @@ impl<'s> Parser<'s> {
         }
         self.pos = close + 1;
         self.next();
-        Ok(Node::TypeExpr(open, close + 1, (open + 1, close)))
+        Ok(Node::TypeExpr(full, close + 1, (open + 1, close)))
     }
 
     /// The `close` that ends what opened before `from`, over brackets of every kind and past

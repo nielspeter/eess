@@ -15,6 +15,9 @@ mod jsdoc;
 
 pub use file::{Tree, TreeNode, Trivia, file_tree, trivia_spans};
 
+/// Why no tree is built of a file with a syntax error: the one reason that is the file's.
+pub(crate) const DOES_NOT_PARSE: &str = "the file does not parse";
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::*;
 use oxc_span::GetSpan;

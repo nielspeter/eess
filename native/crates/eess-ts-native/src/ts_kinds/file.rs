@@ -49,7 +49,7 @@ pub fn file_tree(path: &str, source: &str) -> Result<Tree, String> {
         }
     };
     if !parsed.diagnostics.is_empty() {
-        return Err("the file does not parse".to_string());
+        return Err(super::DOES_NOT_PARSE.to_string());
     }
     let (comments, shebang_end) = trivia_spans(&parsed.program);
     let len = text.len() as u32;
@@ -659,7 +659,7 @@ impl Tree {
             let inside = |r: (u32, u32)| r.0 <= start && end <= r.1 && r.0 < r.1;
             if kind == "JSDoc" {
                 doc = (start, end);
-            } else if (kind == "JSDocTypeExpression" && e.byte(start) == b'{')
+            } else if (kind == "JSDocTypeExpression" && e.byte(e.skip_trivia(start)) == b'{')
                 || (kind == "ExpressionWithTypeArguments" && inside(doc))
             {
                 // A nested `@param` literal is no type written in braces: its tags are JSDoc's.
