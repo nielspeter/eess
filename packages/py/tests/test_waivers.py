@@ -478,7 +478,7 @@ def test_a_waiver_that_a_rule_of_its_id_uses_is_in_use_wherever_the_whole_run_is
     report = json.loads(ran.stdout)
     assert ran.returncode == 1 and [(os.path.basename(v["file"]), v["line"]) for v in report["violations"]] == [("a.py", 1)], report
     ran = eess(app, "baseline", "arch_rules.py", "--output", "known.json")
-    assert ran.returncode == 1 and "1 finding(s) could NOT be baselined" in ran.stdout, ran.stdout + ran.stderr
+    assert ran.returncode == 1 and "1 waiver comment(s) could NOT be baselined" in ran.stdout, ran.stdout + ran.stderr
 
 
 def in_use_in_tools(app: pathlib.Path) -> None:

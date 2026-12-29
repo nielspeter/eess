@@ -92,7 +92,7 @@ describe('a waiver comment that waives nothing is an error of its rule (ADR-028)
     expect(thrown(dir, () => noEval(tsconfig, 'src').warn())).toEqual(each)
   })
 
-  it("not in a dependency's source, which the project's author cannot edit", () => {
+  it('not in the source of a dependency, which no author of the project can edit', () => {
     const { tsconfig, dir } = app({
       'src/f.ts': 'export function f(): void {}\n',
       'node_modules/dep/index.ts': LEFT_OVER,
