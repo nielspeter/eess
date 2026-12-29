@@ -2509,8 +2509,9 @@ fn mask_ts_literals(source: &str, spans: &[(u32, u32)]) -> String {
 /// TypeScript's recovery ([`tsx_mask`]); `Err` where the text nests deeper than that mirror
 /// follows. `parsed`: `None` of a file the parser gave up on.
 ///
-/// A file that is no code has none of TypeScript's literals, and a glob in its prose opens no comment: the kernel reads it
-/// by its own mask of that kind, Markdown's or, of `.json` and what it has no lexer for, none of its text (bug 1176).
+/// A file that is not TypeScript or JavaScript is no text for their parser, and the kernel reads it by its own mask of that
+/// kind (bug 1176): Markdown's, in whose prose a glob opens no comment; that of code for `.vue` and `.svelte`, which knows
+/// no page, so a glob on one can hide what stands below; and of `.json` and what it has no lexer for, none of the text.
 fn waivers(
     source: &str,
     path: &str,

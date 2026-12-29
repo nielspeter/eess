@@ -3,7 +3,7 @@
 ## Status
 
 - **State:** Draft. Measured on 2026-12-29 with the kernel's `parseExclusionComments` and no mask of a dialect's; no red test yet, and no fix designed. Moved here from [bug 1176](./fixed/1176-eess-ts-looks-for-comments-its-parser-has-already-found.md), which is about eess-ts.
-- **Severity:** Medium. A mark of a region can be among the comments it loses, and then two regions are read as one: a false green. No adopter is known to build a rule on the kernel alone over such a file, and no dialect of the family reads one so: eess-ts blanks the literals of its parse first.
+- **Severity:** Medium. A mark of a region can be among the comments it loses, and then two regions are read as one: a false green. No adopter is known to build a rule on the kernel alone over such a file, and in TypeScript and JavaScript eess-ts blanks the literals of its parse first. A `.vue` or `.svelte` file it gives to the kernel as it is, since [bug 1176](./fixed/1176-eess-ts-looks-for-comments-its-parser-has-already-found.md), so there this is what eess-ts reads: of 10,881 waivers in the scripts of 181 `.vue` files 3 are lost, as they were in 1.2.0, and on the page a glob or a lone backtick can hide the waivers below it, as it could.
 - **Origin:** self-found · the review of [bug 1171](./fixed/1171-a-waiver-in-the-braces-of-jsx-is-not-read.md), [bug 1174](./fixed/1174-a-waiver-behind-a-jsx-tag-on-its-line-is-lost.md) and [bug 1175](./fixed/1175-a-glob-in-a-line-comment-hides-the-waivers-below-it.md)
 - **Reported:** 2026-12-29
 

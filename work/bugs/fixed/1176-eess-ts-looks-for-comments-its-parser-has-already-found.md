@@ -33,7 +33,7 @@ A waiver is read out of a file in three steps: eess-ts blanks the literals of it
 - **A template type with a hole was not blanked**: below ``type R = `/api/${string}/*` `` every waiver of the file was lost, and its findings stayed.
 - **A waiver on the line that names an interpreter was read:** `#!/usr/bin/env node // eess-exclude …` waived the line below, though that line is no comment to anybody.
 
-**In a file that is not code** eess-ts looked for TypeScript's literals and for `/*` too, where neither means anything:
+**In a file that is not code** eess-ts looked for TypeScript's literals and for `/*` too. In Markdown neither means anything:
 
 - a bare glob (`src/*.ts`) in one region of a Markdown page, with a `*/` further down, joined the region to the next;
 - a waiver between that glob and that `*/`, or behind an apostrophe on its line, was lost;
@@ -60,7 +60,7 @@ In `native/crates/eess-ts-native/src/reader.rs` and its reading of what does not
 
 - **A template blanks its own text,** from delimiter to delimiter, and a template type the same. What its holes hold is code: a string there is blanked as a string, and a comment is left.
 - **The line that names an interpreter is blanked.**
-- **A file that is not TypeScript or JavaScript goes to the kernel with no mask of eess-ts's.** Markdown is read by the kernel's own mask of Markdown. Set against a CommonMark parse of 4,381 Markdown files with 155,110 marks, eess-ts of 1.2.0 lost 8,376 and read 1,348 that are none, in 309 files; the kernel alone loses 354 and reads 14, in 12 files. What the kernel misreads in Markdown is [bug 0291](../0291-the-markdown-masker-honours-a-directive-inside-code.md)'s subject.
+- **A file that is not TypeScript or JavaScript goes to the kernel with no mask of eess-ts's,** a `.vue` or `.svelte` file too, which the kernel reads as code. Of 10,881 waivers in the scripts of 181 `.vue` files 3 are lost, as in 1.2.0. Markdown is read by the kernel's own mask of Markdown. Set against a CommonMark parse of 4,381 Markdown files with 155,110 marks, eess-ts of 1.2.0 lost 8,376 and read 1,348 that are none, in 309 files; the kernel alone loses 354 and reads 14, in 12 files. What the kernel misreads in Markdown is [bug 0291](../0291-the-markdown-masker-honours-a-directive-inside-code.md)'s subject.
 
 **A law holds it,** which would have found this record's texts and the three before it: of a text TypeScript reads without a fault, the mask leaves each `//` comment of the parser's as it is written, and beside the parser's comments no quote, no backtick and no slash. So nothing is left that the kernel could guess at. It is asked of the literals of the parse, and of those of the reading of what does not parse, over every source of the recorded cases and of this repository: 5,299 texts and 25,639 comments, in 1.5 seconds.
 

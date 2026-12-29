@@ -11,7 +11,9 @@
 **And a run can turn red that was wrongly green.**
 
 - Two waived regions of one rule in one file could be read as one, where the end of the first and the start of the second each stood in such a hole. A violation between them, which nobody had waived, is said now.
-- In such a Markdown file a glob could join two regions the same way, and an example of a waiver in a code block was taken for a waiver. eess-ts reads the file as eess-md does now.
+- In such a Markdown file a glob could join two regions the same way, and an example of a waiver in a code block could be taken for a waiver. eess-ts reads the file as eess-md does now. **If you meant a waiver inside a code block in earnest,** write `<!-- eess-exclude-start <rule-id>: <why> -->` above the block and `<!-- eess-exclude-end -->` below it. One line above the block is not enough: it covers the line of the fence.
 - A waiver written behind `#!/usr/bin/env node` on the first line is none.
+
+**`.vue` and `.svelte` files moved too:** the kernel reads their waivers now, without TypeScript's parse, which cannot read a page. Of 11,878 waivers in the scripts of 242 `.vue` files none changed. On the page itself a glob or a lone backtick can still hide the waivers below it.
 
 The engine does this, so an eess-ts of version 1 that you do not update has it too, once its kernel is this one.
