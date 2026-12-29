@@ -1156,7 +1156,9 @@ test_docs_rules.py::test_docs[docs/titles] PASSED                        [100%]
 ============================== 2 passed in 0.11s ===============================
 ```
 
-A test that fails prints the report that `eess check` prints of its rule.
+A test that fails prints the report that `eess check` prints of its rule. One thing `eess check` says and these tests do not:
+a [waiver comment](./violation-reporting.md) that waives nothing, in a file its rule does not examine. A project that uses pytest only is not told of it, so
+run `eess check` in CI too.
 
 A rule judges itself where `.check()` is called on it:
 

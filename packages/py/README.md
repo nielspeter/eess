@@ -164,6 +164,8 @@ Write the line at the top of the test file, under a name pytest collects (`test_
 test, and pytest seldom says so. In a class, write `staticmethod(rules_test(RULES))`.
 
 A passing pytest run does not say what the verdict rests on. `eess check` does, and so does `pytest -rP`, for each rule.
+And `eess check` finds what these tests do not: a waiver comment that waives nothing, in a file its rule does not
+examine. A project that uses pytest only is not told of it, so run `eess check` in CI too.
 
 Give each folder's rule file, and its helpers, a name of its own: pytest imports a name once, and would judge the first
 folder's rules twice and the second's never.
