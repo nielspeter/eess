@@ -29,9 +29,43 @@ fn opens_regex(bytes: &[u8], at: usize) -> bool {
     true
 }
 
+/// A waiver between two JSX tags, `{/* eess-exclude … */}` (bug 1171).
+#[derive(Debug, PartialEq, Eq)]
+pub struct JsxWaiver {
+    /// The line its braces close on: the next is the one it is written over.
+    pub line: u32,
+    /// Its words, those of a comment over several lines on one.
+    pub text: String,
+}
+
+/// Where the braces close whose one content is the block comment at `open..close`, a waiver: JSX's own comment, beginning
+/// with a directive. `None` of any other block comment, which may speak of a waiver and is none (bug 0154).
+pub fn jsx_waiver_ends(bytes: &[u8], open: usize, close: usize) -> Option<usize> {
+    let after = bytes[close..].trim_ascii_start();
+    let words = bytes[open..close]
+        .strip_prefix(b"/*")?
+        .strip_suffix(b"*/")?
+        .trim_ascii_start();
+    (bytes[..open].trim_ascii_end().ends_with(b"{")
+        && after.starts_with(b"}")
+        && words.starts_with(b"eess-exclude"))
+    .then(|| bytes.len() - after.len())
+}
+
 /// `maskNonCommentSpans`: for a code-like file, blank block comments, strings, templates and
 /// regular expressions; a `//` comment is kept to its line's end.
 pub fn mask_non_comment_spans(source: &str) -> String {
+    mask_code(source, None)
+}
+
+/// [`mask_non_comment_spans`] of a file that may hold JSX, and the waivers it holds in braces, in the file's order.
+pub fn mask_jsx(source: &str) -> (String, Vec<JsxWaiver>) {
+    let mut waivers = Vec::new();
+    let masked = mask_code(source, Some(&mut waivers));
+    (masked, waivers)
+}
+
+fn mask_code(source: &str, mut jsx: Option<&mut Vec<JsxWaiver>>) -> String {
     let bytes = source.as_bytes();
     let n = bytes.len();
     let mut out = String::with_capacity(n);
@@ -52,7 +86,21 @@ pub fn mask_non_comment_spans(source: &str) -> String {
             continue;
         }
         let stop = if c == b'/' && next == Some(b'*') {
-            Some(find(b"*/", i + 2).map_or(n, |close| close + 2))
+            let close = find(b"*/", i + 2).map_or(n, |close| close + 2);
+            if let Some(waivers) = &mut jsx
+                && let Some(ends) = jsx_waiver_ends(bytes, i, close)
+            {
+                let words = source[i + 2..close - 2].lines().map(str::trim);
+                let above = bytes[..ends].iter().filter(|b| **b == b'\n').count();
+                waivers.push(JsxWaiver {
+                    line: u32::try_from(above + 1).unwrap_or(u32::MAX),
+                    text: words
+                        .filter(|w| !w.is_empty())
+                        .collect::<Vec<_>>()
+                        .join(" "),
+                });
+            }
+            Some(close)
         } else if matches!(c, b'"' | b'\'' | b'`') {
             let mut j = i + 1;
             while j < n {
@@ -88,6 +136,10 @@ pub fn mask_non_comment_spans(source: &str) -> String {
                 } else if d == b']' {
                     in_class = false;
                 } else if d == b'/' && !in_class {
+                    // `</p> {/*` and `/> {/*`: the slash of a tag begins no expression.
+                    if jsx.is_some() && bytes.get(j + 1) == Some(&b'*') {
+                        break;
+                    }
                     j += 1;
                     closed = true;
                     break;

@@ -2,7 +2,8 @@
 //!
 //! `// eess-exclude <id>[, <id>]: <why>` waives the next line; `// eess-exclude-start <ids>: <why>`
 //! to `// eess-exclude-end` waives a region; the same three as `<!-- … -->` in a file that is not
-//! code. A directive with no reason is read, and reported.
+//! code, and as `{/* … */}` in a file that may hold JSX, which has no other comment between two tags
+//! (bug 1171). A directive with no reason is read, and reported.
 //!
 //! A language whose comments the kernel cannot lex (Python's `#`) has its directives read from the
 //! comments its dialect's lexer found, each with its line, as the same three after that language's
@@ -12,7 +13,9 @@ use std::sync::OnceLock;
 use serde::Serialize;
 
 use crate::js;
-use crate::mask::{mask_everything, mask_markdown_code_spans, mask_non_comment_spans};
+use crate::mask::{
+    JsxWaiver, mask_everything, mask_jsx, mask_markdown_code_spans, mask_non_comment_spans,
+};
 use crate::violation::Violation;
 
 /// `ExclusionComment`
@@ -60,6 +63,15 @@ pub struct ExclusionWarning {
 /// What opens the comments the kernel reads a directive in: `//` in a file it lexes itself.
 pub const SLASHES: &str = "//";
 
+/// What opens the comment JSX has between two tags, where `//` is text on the page (bug 1171).
+pub const BRACES: &str = "{/*";
+
+/// A directive as a file writes it whose comments open with `introducer`: what a remedy tells an author to write.
+pub fn written(introducer: &str, directive: &str) -> String {
+    let closed = if introducer == BRACES { " */}" } else { "" };
+    format!("{introducer} {directive}{closed}")
+}
+
 /// `ParseResult`
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 pub struct ParseResult {
@@ -82,6 +94,16 @@ pub fn is_code_like(path: &str) -> bool {
         &[
             "js", "ts", "jsx", "tsx", "cjs", "cts", "cjsx", "ctsx", "mjs", "mts", "mjsx", "mtsx",
             "vue", "svelte",
+        ],
+    )
+}
+
+/// Whether a file at `path` may hold JSX: TypeScript reads it in every JavaScript file, and in a `.tsx`.
+fn may_hold_jsx(path: &str) -> bool {
+    ends_with_extension(
+        path,
+        &[
+            "js", "jsx", "tsx", "cjs", "cjsx", "ctsx", "mjs", "mjsx", "mtsx",
         ],
     )
 }
@@ -152,8 +174,12 @@ fn warn_undocumented(
     line: u32,
 ) {
     for id in ids {
+        let bare = written(introducer, &format!("{directive} {id}"));
+        let fix = written(introducer, &format!("{directive} {id}: <why>"));
         warnings.push(ExclusionWarning {
-            message: format!("Undocumented exclusion at {file}:{line} — {introducer} {directive} {id}\n  Fix: Add a reason — {introducer} {directive} {id}: <why>"),
+            message: format!(
+                "Undocumented exclusion at {file}:{line} — {bare}\n  Fix: Add a reason — {fix}"
+            ),
             file: file.to_string(),
             line,
             kind: WarningKind::Undocumented,
@@ -211,22 +237,22 @@ pub fn parse_classified(
     if !source.contains("eess-exclude") {
         return ParseResult::default();
     }
-    let default_mask: fn(&str) -> String = if class.code {
-        mask_non_comment_spans
+    let lent = mask.map(|injected| injected(source, file_path));
+    let text = lent.as_deref().unwrap_or(source);
+    let (masked, in_braces) = if class.code && may_hold_jsx(file_path) {
+        mask_jsx(text)
+    } else if class.code {
+        (mask_non_comment_spans(text), Vec::new())
     } else if class.markdown {
-        mask_markdown_code_spans
+        (mask_markdown_code_spans(text), Vec::new())
     } else {
-        mask_everything
-    };
-    let masked = match mask {
-        Some(injected) => default_mask(&injected(source, file_path)),
-        None => default_mask(source),
+        (mask_everything(text), Vec::new())
     };
     let lines = masked
         .split('\n')
         .enumerate()
         .map(|(i, line)| (u32::try_from(i + 1).unwrap_or(u32::MAX), line));
-    scan_lines(lines, file_path, SLASHES, (class.html, false))
+    scan_lines(lines, in_braces, file_path, SLASHES, (class.html, false))
 }
 
 /// The directives of a file whose language the kernel cannot lex (ADR-012, the amendment of
@@ -242,26 +268,35 @@ pub fn parse_lexed_comments<'c>(
     file_path: &str,
     introducer: &'static str,
 ) -> ParseResult {
-    scan_lines(comments.into_iter(), file_path, introducer, (false, true))
+    let lines = comments.into_iter();
+    scan_lines(lines, Vec::new(), file_path, introducer, (false, true))
 }
 
 /// The directives of `lines`, each with its line number, read after `introducer`: its first, where a
 /// line's other text is blanked (a mask's output), or where `anchored` only one the line begins with
-/// (a lent comment); and in the HTML forms where `html`. `parseExclusionComments`' loop.
+/// (a lent comment); and in the HTML forms where `html`. With them those `in_braces`, each at the line its braces close
+/// on. `parseExclusionComments`' loop.
 fn scan_lines<'l>(
     lines: impl Iterator<Item = (u32, &'l str)>,
+    in_braces: Vec<JsxWaiver>,
     file_path: &str,
     introducer: &'static str,
     (html, anchored): (bool, bool),
 ) -> ParseResult {
-    let p = patterns();
     let mut scan = Scan {
         file: file_path,
         introducer,
         result: ParseResult::default(),
         open: Vec::new(),
     };
+    let mut in_braces = in_braces.into_iter().peekable();
     for (line_num, line) in lines {
+        while let Some(waiver) = in_braces.next_if(|w| w.line <= line_num) {
+            scan.introducer = BRACES;
+            let text = waiver.text.as_str();
+            scan.line(text, waiver.line, Some(text), (false, false));
+            scan.introducer = introducer;
+        }
         if !line.contains("eess-exclude") {
             continue;
         }
@@ -272,27 +307,7 @@ fn scan_lines<'l>(
             line.find(introducer)
                 .map(|at| &line[at + introducer.len()..])
         };
-        if body.is_some_and(|b| p.block_end.find(b).is_some())
-            || (html && p.html_end.find(line).is_some())
-        {
-            scan.block_end(line_num);
-            continue;
-        }
-        let start = body
-            .and_then(|b| group(&p.block_start, b))
-            .or_else(|| html.then(|| group(&p.html_start, line)).flatten());
-        if let Some(content) = start {
-            scan.block_start(&content.unwrap_or_default(), line_num);
-            continue;
-        }
-        let single = body
-            .and_then(|b| group(&p.single, b))
-            .or_else(|| html.then(|| group(&p.html_single, line)).flatten());
-        if let Some(Some(content)) = single {
-            scan.single_line(&content, line_num);
-        } else if anchored {
-            scan.not_read(body.unwrap_or_default(), line_num);
-        }
+        scan.line(line, line_num, body, (html, anchored));
     }
     scan.unclosed()
 }
@@ -308,6 +323,38 @@ struct Scan<'f> {
 }
 
 impl Scan<'_> {
+    /// One line that names a directive, `body` what follows its introducer.
+    fn line(
+        &mut self,
+        line: &str,
+        line_num: u32,
+        body: Option<&str>,
+        (html, anchored): (bool, bool),
+    ) {
+        let p = patterns();
+        if body.is_some_and(|b| p.block_end.find(b).is_some())
+            || (html && p.html_end.find(line).is_some())
+        {
+            self.block_end(line_num);
+            return;
+        }
+        let start = body
+            .and_then(|b| group(&p.block_start, b))
+            .or_else(|| html.then(|| group(&p.html_start, line)).flatten());
+        if let Some(content) = start {
+            self.block_start(&content.unwrap_or_default(), line_num);
+            return;
+        }
+        let single = body
+            .and_then(|b| group(&p.single, b))
+            .or_else(|| html.then(|| group(&p.html_single, line)).flatten());
+        if let Some(Some(content)) = single {
+            self.single_line(&content, line_num);
+        } else if anchored {
+            self.not_read(body.unwrap_or_default(), line_num);
+        }
+    }
+
     fn malformed(&mut self, message: String, line: u32) {
         self.result.warnings.push(ExclusionWarning {
             message,
@@ -378,7 +425,7 @@ impl Scan<'_> {
 
     /// Whether the file's comments were lent by a dialect's lexer: what is said of them alone, stock never said.
     fn lent(&self) -> bool {
-        self.introducer != SLASHES
+        self.introducer != SLASHES && self.introducer != BRACES
     }
 
     /// The ids and the reason of a directive. In a lent comment `<why>` is none: it is what eess prints where the reason goes.
@@ -405,8 +452,8 @@ impl Scan<'_> {
     fn block_start(&mut self, content: &str, line: u32) {
         let (ids, reason) = self.read(content);
         if ids.is_empty() {
-            let introducer = self.introducer;
-            self.malformed(format!("eess-exclude-start names no rule id. Fix: write {introducer} eess-exclude-start <rule-id>: <why>, or delete the directive and its matching -end."), line);
+            let fix = written(self.introducer, "eess-exclude-start <rule-id>: <why>");
+            self.malformed(format!("eess-exclude-start names no rule id. Fix: write {fix}, or delete the directive and its matching -end."), line);
         } else if reason.is_empty() {
             warn_undocumented(
                 &mut self.result.warnings,
@@ -658,5 +705,123 @@ mod tests {
         assert_eq!(ts.warnings.len(), 1);
         assert_eq!(ts.warnings[0].introducer, "//");
         assert!(ts.warnings[0].message.contains("— // eess-exclude r\n"));
+    }
+
+    fn page(text: &str) -> ParseResult {
+        parse_exclusion_comments(text, "/p/page.tsx", None)
+    }
+
+    /// Bug 1171: the one comment JSX has between two tags is a block comment alone in its braces.
+    #[test]
+    fn a_waiver_in_jsx_braces_is_read_and_covers_the_line_after_its_comment() {
+        for (text, line) in [
+            ("<p>\n{/* eess-exclude r: why */}\n<b/></p>", 2),
+            ("<p>\n{ /* eess-exclude r: why */ }\n<b/></p>", 2),
+            ("<p><i>x</i> {/* eess-exclude r: why */}\n<b/></p>", 1),
+            ("<p><i a={1} /> {/* eess-exclude r: why */}\n<b/></p>", 1),
+            ("<p>\n{/*\n  eess-exclude r: why\n*/}\n<b/></p>", 4),
+            ("<p>\n{\n/* eess-exclude r: why */\n}\n<b/></p>", 4),
+        ] {
+            assert_eq!(
+                waived(&page(text)),
+                [("r", "why", line, false, None)],
+                "{text}"
+            );
+        }
+        let long = page("<p>\n{/* eess-exclude a, b: why,\n     and more */}\n<b/></p>");
+        assert_eq!(
+            waived(&long),
+            [
+                ("a", "why, and more", 3, false, None),
+                ("b", "why, and more", 3, false, None)
+            ]
+        );
+        // Its own words may hold a `//`, and a `//` comment behind it is no part of it.
+        let link = page("{/* eess-exclude r: see https://a.b // eess-exclude q: c */}\n<b/>");
+        assert_eq!(
+            waived(&link),
+            [("r", "see https://a.b // eess-exclude q: c", 1, false, None)]
+        );
+    }
+
+    #[test]
+    fn a_region_may_open_and_close_in_either_form() {
+        let region = "{/* eess-exclude-start r: why */}\n<b/>\n{/* eess-exclude-end */}\n";
+        assert_eq!(waived(&page(region)), [("r", "why", 1, true, Some(3))]);
+        let mixed = "// eess-exclude-start r: why\n<b/>\n{/* eess-exclude-end */}\n";
+        assert_eq!(waived(&page(mixed)), [("r", "why", 1, true, Some(3))]);
+        assert!(page(region).warnings.is_empty() && page(mixed).warnings.is_empty());
+    }
+
+    /// Bug 0154 stands: a block comment is no directive but where it is all its braces hold, in a file that may hold
+    /// JSX, and it must begin with the directive.
+    #[test]
+    fn no_other_block_comment_is_a_waiver() {
+        for text in [
+            "/* eess-exclude r: why */\nx\n",
+            "<b /* eess-exclude r: why */\n c={1} />\n",
+            "{/* eess-exclude r: why */ x}\n",
+            "{x /* eess-exclude r: why */}\n",
+            "{/* see eess-exclude r: why */}\nx\n",
+            "{/** eess-exclude r: why */}\nx\n",
+            "// {/* eess-exclude r: why */}\nx\n",
+            "const s = '{/* eess-exclude r: why */}'\nx\n",
+            "const s = `{/* eess-exclude r: why */}`\nx\n",
+        ] {
+            assert_eq!(page(text), ParseResult::default(), "{text}");
+        }
+        let braces = "{/* eess-exclude r: why */}\nx\n";
+        for (file, read) in [
+            ("a.tsx", 1),
+            ("a.jsx", 1),
+            ("a.js", 1),
+            ("a.mjs", 1),
+            ("a.cjs", 1),
+            ("a.ts", 0),
+            ("a.mts", 0),
+            ("a.cts", 0),
+            ("a.vue", 0),
+            ("a.svelte", 0),
+            ("a.md", 0),
+            ("a.yml", 0),
+        ] {
+            assert_eq!(
+                parse_exclusion_comments(braces, file, None)
+                    .exclusions
+                    .len(),
+                read,
+                "{file}"
+            );
+        }
+    }
+
+    /// What is said of one is written as one: `// …` between two tags is text on the page.
+    #[test]
+    fn what_is_said_of_a_waiver_in_braces_is_written_in_braces() {
+        let bare = page(
+            "{/* eess-exclude r */}\n<b/>\n{/* eess-exclude-start */}\n{/* eess-exclude-end */}\n// eess-exclude q\n",
+        );
+        let said: Vec<_> = bare
+            .warnings
+            .iter()
+            .map(|w| (w.line, w.message.as_str()))
+            .collect();
+        assert_eq!(
+            said,
+            [
+                (
+                    1,
+                    "Undocumented exclusion at /p/page.tsx:1 — {/* eess-exclude r */}\n  Fix: Add a reason — {/* eess-exclude r: <why> */}"
+                ),
+                (
+                    3,
+                    "eess-exclude-start names no rule id. Fix: write {/* eess-exclude-start <rule-id>: <why> */}, or delete the directive and its matching -end."
+                ),
+                (
+                    5,
+                    "Undocumented exclusion at /p/page.tsx:5 — // eess-exclude q\n  Fix: Add a reason — // eess-exclude q: <why>"
+                ),
+            ]
+        );
     }
 }

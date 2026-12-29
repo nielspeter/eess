@@ -2442,7 +2442,7 @@ impl<'a> Visit<'a> for Literals {
 }
 
 /// `maskTsLiterals(sourceText, filePath)`: the literals blanked, then every `/* … */` the text
-/// still shows. Line breaks stay.
+/// still shows, but a waiver in the braces of JSX, which the kernel reads (bug 1171). Line breaks stay.
 fn mask_ts_literals(source: &str, spans: &[(u32, u32)]) -> String {
     let mut bytes = source.as_bytes().to_vec();
     let blank = |bytes: &mut Vec<u8>, from: usize, to: usize| {
@@ -2469,8 +2469,10 @@ fn mask_ts_literals(source: &str, spans: &[(u32, u32)]) -> String {
         else {
             break;
         };
-        blank(&mut bytes, open, close + 2);
         at = close + 2;
+        if eess_kernel::mask::jsx_waiver_ends(source.as_bytes(), open, at).is_none() {
+            blank(&mut bytes, open, at);
+        }
     }
     // Only whole characters were blanked or ASCII left: the bytes are text again.
     String::from_utf8(bytes).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned())
