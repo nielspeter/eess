@@ -2443,10 +2443,11 @@ impl<'a> Visit<'a> for Literals {
 
 /// `maskTsLiterals(sourceText, filePath)`: the literals blanked, then every `/* … */` that is left, but a waiver in the
 /// braces of JSX, which the kernel reads (bug 1171). Line breaks stay. With the literals gone a slash begins a comment, or
-/// divides, or is a tag's. So a `//` comment is stepped over: a `/*` in it opens nothing (bug 1175). And a slash alone is
-/// blanked, for the kernel, which knows no tag, would take it for the start of a regular expression and look for its end
-/// in the comment behind it (bug 1174).
-fn mask_ts_literals(source: &str, spans: &[(u32, u32)]) -> String {
+/// divides, or is a tag's. So a `//` comment is stepped over: a `/*` in it opens nothing (bug 1175). And in `code`,
+/// a text TypeScript reads, a slash alone is blanked, for the kernel, which knows no tag, would take it for the start of a
+/// regular expression and look for its end in the comment behind it (bug 1174). In any other text it may be a waiver's own,
+/// as in `<!-- eess-exclude a/b: … -->`, and stays.
+fn mask_ts_literals(source: &str, spans: &[(u32, u32)], code: bool) -> String {
     let mut bytes = source.as_bytes().to_vec();
     let blank = |bytes: &mut Vec<u8>, from: usize, to: usize| {
         for b in &mut bytes[from..to] {
@@ -2477,7 +2478,9 @@ fn mask_ts_literals(source: &str, spans: &[(u32, u32)]) -> String {
                 close
             }
             _ => {
-                blank(&mut bytes, slash, slash + 1);
+                if code {
+                    blank(&mut bytes, slash, slash + 1);
+                }
                 slash + 1
             }
         };
@@ -2533,7 +2536,7 @@ fn masked_with(
     path: &str,
     spans: &[(u32, u32)],
 ) -> eess_kernel::exclusion_comments::ParseResult {
-    let mask = |text: &str, _file: &str| mask_ts_literals(text, spans);
+    let mask = |text: &str, _file: &str| mask_ts_literals(text, spans, json::is_code(path));
     eess_kernel::exclusion_comments::parse_exclusion_comments(source, path, Some(&mask))
 }
 

@@ -1620,7 +1620,8 @@ ROWS = [
     # What eess-ts blanks before the kernel looks for comments (bugs 1171, 1174 and 1175).
     ("eess-ts's mask: a glob in a line comment opens a block comment", TS_READER, 'Some(b\'/\') => from(&bytes, slash, b"\\n").unwrap_or(bytes.len()),', "Some(b'/') => slash + 1,"),
     ("eess-ts's mask: block comments left to the kernel", TS_READER, "                    blank(&mut bytes, slash, close);", "                    blank(&mut bytes, slash, slash);"),
-    ("eess-ts's mask: the slash of a tag left", TS_READER, "                blank(&mut bytes, slash, slash + 1);", "                blank(&mut bytes, slash, slash);"),
+    ("eess-ts's mask: the slash of a tag left", TS_READER, "blank(&mut bytes, slash, slash + 1);", "blank(&mut bytes, slash, slash);"),
+    ("eess-ts's mask: the slash of an id blanked in a file of another language", TS_READER, "                if code {\n", "                if true {\n"),
     ("eess-ts's mask: a comment beside a literal taken for one alone in its braces", TS_READER, "jsx_waiver_ends(source.as_bytes(), slash, close)", "jsx_waiver_ends(&bytes, slash, close)"),
     ("waivers: another rule told of one that is not read", FILTERS, " && warning.rule_id != ctx.id {", " && false {"),
     ("undecided: what to do left out of a cause's fix", UNDECIDED, "u.advice.as_deref().map_or_else(", "None::<&str>.map_or_else("),

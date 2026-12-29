@@ -367,3 +367,48 @@ fn a_comment_beside_a_literal_in_its_braces_is_no_waiver() {
         assert_eq!(waived(&text, "/p/a.tsx"), [], "{literal}");
     }
 }
+
+/// An id with a slash in it is read whole, in each form of comment and each kind of file eess-ts hands the kernel. The
+/// first form of bug 1174's mend blanked the slash of an id in a Markdown file, whose waiver then named another rule.
+#[test]
+fn the_slash_of_an_id_is_no_tags() {
+    let named = |text: &str, path: &str| {
+        let read = super::waivers_read(text, path).unwrap();
+        assert_eq!(read.warnings, [], "{path}: {text}");
+        let ids = read.exclusions.iter().map(|c| c.rule_id.clone());
+        ids.collect::<Vec<_>>()
+    };
+    let html = "# A\n\n<!-- eess-exclude a/b: why -->\nsee c/d\n";
+    for path in ["/p/a.md", "/p/a.markdown", "/p/a.mdx"] {
+        assert_eq!(named(html, path), ["a/b"], "{path}");
+    }
+    let region = "<!-- eess-exclude-start a/b: why -->\nc/d\n<!-- eess-exclude-end -->\n";
+    assert_eq!(named(region, "/p/a.md"), ["a/b"]);
+    let line = "// eess-exclude a/b: why, as c/d\nbad(1)\n";
+    for path in ["/p/a.ts", "/p/a.tsx", "/p/a.cjs", "/p/a.md"] {
+        assert_eq!(named(line, path), ["a/b"], "{path}");
+    }
+    let page = "<script>\n// eess-exclude a/b: why\nbad(1)\n</script>\n";
+    for path in ["/p/a.vue", "/p/a.svelte"] {
+        assert_eq!(named(page, path), ["a/b"], "{path}");
+    }
+    let braces = "const a = <p>\n{/* eess-exclude a/b: why */}\n<i/>\n</p>\n";
+    for path in ["/p/a.tsx", "/p/a.jsx", "/p/a.js"] {
+        assert_eq!(named(braces, path), ["a/b"], "{path}");
+    }
+    // A text TypeScript cannot parse is read by its recovery, and a comment never closed runs to the end of the file.
+    let broken = "const a = <i>x</i> // eess-exclude a/b: why\nbad((\n";
+    assert_eq!(named(broken, "/p/a.tsx"), ["a/b"]);
+    let unclosed = "// eess-exclude a/b: why\nbad(1)\n/* c/d\n// eess-exclude e/f: why\n";
+    assert_eq!(named(unclosed, "/p/a.ts"), ["a/b"]);
+    // What the kernel cannot lex holds no waiver, whatever it is written in.
+    for (text, path) in [
+        ("# eess-exclude a/b: why\ntype A { b: C }\n", "/p/a.graphql"),
+        ("# eess-exclude a/b: why\na: b\n", "/p/a.yaml"),
+        ("<!-- eess-exclude a/b: why -->\n<p></p>\n", "/p/a.html"),
+        ("/* eess-exclude a/b: why */\np {}\n", "/p/a.css"),
+        ("{} // eess-exclude a/b: why\n", "/p/a.json"),
+    ] {
+        assert_eq!(named(text, path), Vec::<String>::new(), "{path}");
+    }
+}
