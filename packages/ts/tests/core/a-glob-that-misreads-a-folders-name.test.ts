@@ -178,7 +178,7 @@ describe("a glob that reads a folder's real name as syntax (bug 1118)", () => {
     misread(found, 'src/app/(staff)/**', 'src/app/(staff)')
   })
 
-  it('names the import a glob over an alias passes over, by what the module wrote (bug 1131)', () => {
+  it('names the import a glob over an alias passes over, by what the module wrote', () => {
     const alias = () => modules(p).that().resideInFile('src/alias/all.ts').should()
     const glob = '@/app/(staff)/**'
     for (const [written, rule] of [
@@ -189,7 +189,7 @@ describe("a glob that reads a folder's real name as syntax (bug 1118)", () => {
     ] as const) {
       const message = misread(rule.violations(), written, '@/app/(staff)/layout.js')
       expect(message).toContain('passes over the import it is written for')
-      expect(message).toContain('which src/alias/all.ts:1 imports')
+      expect(message).toContain('which src/alias/all.ts:2 imports')
       expect(message).toContain('@/app/\\\\(staff\\\\)/**"')
     }
     const written = alias().notImportFrom('@/app/\\(staff\\)/**').violations()

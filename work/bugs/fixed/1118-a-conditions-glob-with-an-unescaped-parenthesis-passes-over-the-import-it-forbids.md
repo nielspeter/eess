@@ -148,7 +148,7 @@ up. A repository beside a large data folder would then have been red for every i
 braces. Falling back to the imports where the walk gave up is what clause 1 forbids: one rule red just under the
 budget and green, with nothing said, just over it.
 
-**What that gives up:** a glob that starts with a wildcard (`'**/apps/(old)/**'`), over a folder that is outside every
+**What that gives up:** a glob with a wildcard before the misread name (`'**/apps/(old)/**'`), over a folder that is outside every
 project and that no examined module imports, is silent. No import is passed over there; the early warning is lost, in
 a repository of any size alike.
 
@@ -191,9 +191,9 @@ with the fix, none of them different.
 - [x] The same for `notImportFromWithOptions`, `onlyHaveTypeImportsFrom`, `onlyImportFrom`, `dependOn` and `onlyBeImportedVia`: the engine's `a_condition_s_glob_that_misreads_a_folder_s_name_fails_the_rule`, each condition; the predicates: `a_predicate_s_glob_that_misreads_a_folder_s_name_fails_the_rule`.
 - [x] A rule of absence over a folder that is not there, with no such literal name on the disk, still passes; a group that is meant as one is left alone.
 - [x] Each escaped form the finding gives finds the import, in the same tests.
-- [x] A glob over an alias fails the rule and names the import it passed over (reported as part of [bug 1131](../1131-an-import-glob-with-braces-around-route-groups-passes-over-them.md), closed here): `names the import a glob over an alias passes over, by what the module wrote (bug 1131)` in the same file, red on the branch before this half was built ("examined 1", no finding), green with it.
+- [x] A glob over an alias fails the rule and names the import it passed over (reported as part of [bug 1131](../1131-an-import-glob-with-braces-around-route-groups-passes-over-them.md), closed here): `names the import a glob over an alias passes over, by what the module wrote` in the same file, red on the branch before this half was built ("examined 1", no finding), green with it.
 - [x] An import glob never asks the walk of the disk, and a walk's budget changes none of its answers: `an_import_s_glob_looks_at_one_place_on_disk_and_never_walks_it`.
-- [x] The branches that decide are held by tests: the engine of eess-ts has no sabotage matrix, so each of 17 deciding branches was broken on its own and the engine's tests run against it: 17 of 17 red.
+- [x] The branches that decide are held by tests: the engine of eess-ts has no sabotage matrix, so each of 26 deciding branches was broken on its own and the engine's tests run against it: 26 of 26 red.
 - [x] The reproduction above, run on a build of the branch, fails `notImportFrom`, `notImportFromWithOptions` and `onlyHaveTypeImportsFrom` with the finding, and `eess-ts check` over one such rule exits 1.
 
 Deferred: none
