@@ -61,9 +61,13 @@ describe('a `row` function is asked of every row (bug 1111)', () => {
     }).violations()
     expect(violations.examined).toBe(count)
     expect(violations.map((v) => v.message)).toEqual(Array.from({ length: found }, () => 'grade 9'))
-    // Each row once, in the documents' order.
-    expect(asked).toHaveLength(count * rows)
-    expect(new Set(asked).size).toBe(count * rows)
+    // Each row once, in the documents' order and then the rows'.
+    expect(asked).toEqual(
+      Array.from({ length: count * rows }, (_, at) => {
+        const note = String(Math.floor(at / rows) + 1).padStart(3, '0')
+        return `notes/${note}.md#${at % rows}`
+      }),
+    )
   })
 
   it('a finding past the sixteenth row names its row', () => {
@@ -138,5 +142,25 @@ describe('a `row` that answers no list of texts refuses the rule (bug 1112)', ()
     expect([two.examined, two.length]).toEqual([2, 2])
     const twice = judged(1, 2, (r) => (r.rowIndex === 1 ? ['one', 'two'] : [])).violations()
     expect(twice.map((v) => v.message)).toEqual(['one', 'two'])
+  })
+})
+
+describe('a `row` that throws at one row among many', () => {
+  it("ends the rule whole with the function's own error, at every door", () => {
+    let asked = 0
+    const rule = judged(3, 2, (r) => {
+      asked += 1
+      if (r.doc.relPath === 'notes/002.md' && r.rowIndex === 1)
+        throw new RangeError('no grade here')
+      return faults(r)
+    })
+    for (const door of [() => rule.violations(), () => rule.check(), () => rule.warn()]) {
+      asked = 0
+      // Not a finding of the rows that were judged, nor a pass of the rest: the error itself.
+      expect(door).toThrow(RangeError)
+      expect(door).toThrow('no grade here')
+      // The four rows up to it were asked, and none after it (the door is run twice above).
+      expect(asked).toBe(8)
+    }
   })
 })
