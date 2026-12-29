@@ -4,17 +4,17 @@
 
 - **State:** Fixed — 2026-12-29, on `fix-eess-ts-jsdoc-type-tags`: the comment is the parenthesis's, as in TypeScript's tree.
 - **Severity:** Medium, an honesty gap: a rule's own function is told something untrue of the tree, and nothing says so. No finding of eess's own, nor its line or identity, moves by it.
-- **Origin:** self-found · the comparison of whole files with ts-morph (`native/conformance/replay/ts-files.mjs`), on the way of [bug 1140](../1140-one-jsdoc-typedef-callback-overload-or-import-refuses-every-rule-whose-own-function-reaches-the-file.md), 2026-12-29
+- **Origin:** self-found · the comparison of whole files with ts-morph (`native/conformance/replay/ts-files.mjs`), on the way of [bug 1140](./1140-one-jsdoc-typedef-callback-overload-or-import-refuses-every-rule-whose-own-function-reaches-the-file.md), 2026-12-29
 - **Reported:** 2026-12-29 · **Fixed:** 2026-12-29
 
 ## Symptom
 
 ```js
 /** @type {Element} */
-;(node).title = 'a'
+node.title = 'a'
 ```
 
-TypeScript gives the comment to `(node)`, for that is the cast it says, and none to the statement. On 1.0.0 to 1.0.7 a rule's own
+TypeScript gives the comment to `(node)`, for that is the cast it says, and none to the statement. On 1.0.0 to 1.1.0 a rule's own
 function found it in the statement as well, so twice in the walk; and at the start of a file, before `(function () { … })()`, in the
 statement and once in the parenthesis, where TypeScript has both in the parenthesis. Of the 18,624 source files installed here
 37 hold such a statement.

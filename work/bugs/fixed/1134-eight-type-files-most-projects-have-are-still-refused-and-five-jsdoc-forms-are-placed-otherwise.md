@@ -97,7 +97,7 @@ did not have (`native/crates/eess-ts-native/src/ts_kinds.rs`).
 
 **What stays refused.** `lib.dom.d.ts`: with its accessors read, four comments of it say "the @import at-rule" in prose, which
 TypeScript reads as an import tag. That tag and three others refuse whole files of ordinary JavaScript:
-[bug 1140](../1140-one-jsdoc-typedef-callback-overload-or-import-refuses-every-rule-whose-own-function-reaches-the-file.md).
+[bug 1140](./1140-one-jsdoc-typedef-callback-overload-or-import-refuses-every-rule-whose-own-function-reaches-the-file.md).
 
 ## What moved, of every comment that was at hand
 
@@ -114,7 +114,7 @@ By `native/conformance/replay/ts-comments.mjs`, over 65,186 different comments o
 The 26 that moved answer as ts-morph does. So do all 64,279 that are judged, compared once with ts-morph's own
 answers (1.7 million nodes), but one: a union written with a leading `|` over several lines in `@param {...( | A | B )}`, whose list
 starts at the line's `*` in ts-morph's tree and after it in the view. It was so before, and is noted in
-[bug 1140](../1140-one-jsdoc-typedef-callback-overload-or-import-refuses-every-rule-whose-own-function-reaches-the-file.md).
+[bug 1140](./1140-one-jsdoc-typedef-callback-overload-or-import-refuses-every-rule-whose-own-function-reaches-the-file.md).
 
 ## Verification
 
@@ -125,5 +125,5 @@ starts at the line's `*` in ts-morph's tree and after it in the view. It was so 
 - [x] A finding has one identity whatever comment stands in its file (`packages/ts/tests/a-file-of-types-is-read-whole.test.ts`, red on the engine before).
 - [x] Recorded cases for each form, by ts-morph: 11 files, 3,923 nodes (`native/conformance/cases/ts-view/comment-forms.json`); the 221 files that were there are unmoved.
 
-Deferred: [bug 1140](../1140-one-jsdoc-typedef-callback-overload-or-import-refuses-every-rule-whose-own-function-reaches-the-file.md), the
+Deferred: [bug 1140](./1140-one-jsdoc-typedef-callback-overload-or-import-refuses-every-rule-whose-own-function-reaches-the-file.md), the
 tags that still refuse a file.

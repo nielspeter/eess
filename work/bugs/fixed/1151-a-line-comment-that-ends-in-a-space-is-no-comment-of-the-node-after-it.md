@@ -3,8 +3,8 @@
 ## Status
 
 - **State:** Fixed — 2026-12-29, on `fix-eess-ts-jsdoc-type-tags`: such a comment is the node's, as in TypeScript's tree.
-- **Severity:** High. **A false green, in released code** (1.0.0 to 1.0.7): a rule's own function that looks for comments is told there is none, and passes over what it forbids. Its reach is small in formatted code (41 of the 18,624 source files installed here hold such a comment) and larger where no formatter runs. No line that eess reports and no waiver is wrong by it (below).
-- **Origin:** self-found · the comparison of whole files with ts-morph (`native/conformance/replay/ts-files.mjs`), on the way of [bug 1140](../1140-one-jsdoc-typedef-callback-overload-or-import-refuses-every-rule-whose-own-function-reaches-the-file.md), 2026-12-29
+- **Severity:** High. **A false green, in released code** (1.0.0 to 1.1.0): a rule's own function that looks for comments is told there is none, and passes over what it forbids. Its reach is small in formatted code (41 of the 18,624 source files installed here hold such a comment) and larger where no formatter runs. No line that eess reports and no waiver is wrong by it (below).
+- **Origin:** self-found · the comparison of whole files with ts-morph (`native/conformance/replay/ts-files.mjs`), on the way of [bug 1140](./1140-one-jsdoc-typedef-callback-overload-or-import-refuses-every-rule-whose-own-function-reaches-the-file.md), 2026-12-29
 - **Reported:** 2026-12-29 · **Fixed:** 2026-12-29
 
 ## Symptom
@@ -22,7 +22,7 @@
 **What eess reports itself.** Fourteen findings of `comment()` and `call()` over a file with such comments in every place, and one
 `eess-exclude` waiver written so: the same findings, on the same lines, and the waiver holds, on 1.0.7 as on 0.16.0.
 **But an accepted finding is known otherwise**: five of the nine `comment()` findings have another identity in a baseline
-1.0.7 wrote than in one of 0.16.0. This tree gives 0.16.0's, so a baseline of 1.0.0 to 1.0.7 reports such a finding once more.
+1.0.7 wrote than in one of 0.16.0. This tree gives 0.16.0's, so a baseline of 1.0.0 to 1.1.0 reports such a finding once more.
 
 ## Root cause
 

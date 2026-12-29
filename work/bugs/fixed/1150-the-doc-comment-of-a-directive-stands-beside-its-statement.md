@@ -4,7 +4,7 @@
 
 - **State:** Fixed — 2026-12-29, on `fix-eess-ts-jsdoc-type-tags`: the comment is in the statement, as in TypeScript's tree.
 - **Severity:** Medium, an honesty gap: a rule's own function is told something untrue of the tree, and nothing says so. No rule of eess's own reads it, and no finding's identity or line moves by it (below).
-- **Origin:** self-found · the first run of a comparison of whole files with ts-morph, built for [bug 1140](../1140-one-jsdoc-typedef-callback-overload-or-import-refuses-every-rule-whose-own-function-reaches-the-file.md), 2026-12-29
+- **Origin:** self-found · the first run of a comparison of whole files with ts-morph, built for [bug 1140](./1140-one-jsdoc-typedef-callback-overload-or-import-refuses-every-rule-whose-own-function-reaches-the-file.md), 2026-12-29
 - **Reported:** 2026-12-29 · **Fixed:** 2026-12-29
 
 ## Symptom
@@ -14,7 +14,7 @@
 'use client'
 ```
 
-Asked in a predicate of one's own, on `@nielspeter/eess-ts` 1.0.0 to 1.0.7:
+Asked in a predicate of one's own, on `@nielspeter/eess-ts` 1.0.0 to 1.1.0:
 
 | asked                                      | 0.16.0                          | 1.0.7                               |
 | ------------------------------------------ | ------------------------------- | ----------------------------------- |
