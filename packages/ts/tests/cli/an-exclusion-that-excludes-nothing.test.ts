@@ -64,6 +64,12 @@ const over = (file: string, list: string, id = RULE): string =>
   `functions(p).that().resideInFile('**/${file}.ts').should().notContain(call('forbiddenFn'))` +
   `.excluding(${list}).expectAllExcluded().rule({ id: '${id}' })`
 
+/** A file that this user may not read. */
+function lock(file: string): void {
+  fs.writeFileSync(file, 'export const locked = 1\n')
+  fs.chmodSync(file, 0o000)
+}
+
 const FORMATS = ['terminal', 'json', 'github'] as const
 
 describe('eess-ts: an entry of .excluding() that matches no finding (bug 1124)', () => {
@@ -150,6 +156,68 @@ describe('eess-ts: an entry of .excluding() that matches no finding (bug 1124)',
       expect(r.out).not.toContain(SAID)
       expect(r.out).toContain('no registry')
     }
+  })
+
+  // Bugs 0910 and 1163: such a file refuses every rule of its project. What those rules would have used is not known.
+  it.each([
+    ['cannot parse', (file: string) => fs.writeFileSync(file, 'export const half = {\n')],
+    [
+      'reads in part',
+      (file: string) => fs.writeFileSync(file, 'class B {}\nclass A extends B, C {}\n'),
+    ],
+    // Root opens a file whatever its mode; that CI is not root is held beside bug 0910's own tests.
+    ...(process.getuid?.() === 0 ? [] : [['cannot open', lock] as const]),
+  ])('a project with a file eess-ts %s: nothing is said of any entry or comment', (_, unread) => {
+    // Two rules of one id over one list, each over a project of its own: the first uses 'a', the second does not, and it has a
+    // comment left over.
+    const second = over('b', "'a', 'b'").replace('functions(p)', 'functions(other)')
+    const other =
+      "const other = project(fileURLToPath(new URL('./other/tsconfig.json', import.meta.url)))\n"
+    const dir = app({
+      'both.rules.ts': `${other}export default [${over('a', "'a'")}, ${second}]\n`,
+      'second.rules.ts': `${other}export default [${second}]\n`,
+    })
+    fs.mkdirSync(path.join(dir, 'other'))
+    fs.copyFileSync(path.join(dir, 'tsconfig.json'), path.join(dir, 'other/tsconfig.json'))
+    fs.cpSync(path.join(dir, 'src'), path.join(dir, 'other/src'), { recursive: true })
+    const left = `// eess-exclude ${RULE}: the finding is gone\nexport const mended = 1\n`
+    fs.appendFileSync(path.join(dir, 'other/src/b.ts'), left)
+
+    const ends: ReadonlyArray<readonly [string, ...string[]]> = [
+      ...FORMATS.map((format) => ['check', '--format', format] as const),
+      ['check', '--fix'],
+      ['baseline', '--output', 'known.json'],
+    ]
+    const said = (rules: string) =>
+      ends.map(([command, ...options]) => {
+        const r = eessTs(dir, command, rules, ...options)
+        expect(r.status, r.out).toBe(1)
+        return [SAID, 'This waiver waives nothing'].map((what) => r.out.includes(what))
+      })
+    // Alone, the second rule is told of both; beside the first, of its comment, for the first uses the entry.
+    expect(said('second.rules.ts')).toEqual(ends.map(() => [true, true]))
+    expect(said('both.rules.ts')).toEqual(ends.map(() => [false, true]))
+
+    const file = path.join(dir, 'src/unread.ts')
+    unread(file)
+    expect(said('both.rules.ts')).toEqual(ends.map(() => [false, false]))
+    expect(eessTs(dir, 'check', 'both.rules.ts').out).toContain('could not be judged')
+    fs.rmSync(file)
+    expect(said('both.rules.ts')).toEqual(ends.map(() => [false, true]))
+  })
+
+  it('a rule that ends in a spent entry of its own .check() was judged: the baseline lets go what is mended', () => {
+    // An export that eess-ts asks for its findings, and that throws what its rule threw.
+    const throws = `{ violations: () => { ${over('a', "'a', 'Gone.tsx'")}.check() } }`
+    const accepted = over('b', "'b'").replace(".excluding('b').expectAllExcluded()", '')
+    const dir = app({ 'arch.rules.ts': `export default [${accepted}]\n` })
+    const baseline = () => eessTs(dir, 'baseline', 'arch.rules.ts', '--output', 'known.json')
+    expect(baseline().out).toContain('1 entr')
+    const text = fs.readFileSync(path.join(dir, 'arch.rules.ts'), 'utf8')
+    fs.writeFileSync(path.join(dir, 'arch.rules.ts'), text.replace(accepted, throws))
+    const r = baseline()
+    expect(r.out).toContain('1 → 0 entries')
+    expect(r.out).toContain(`${SAID}'Gone.tsx'`)
   })
 
   it('…but a rule with no id shares it with none, so its entry is said all the same', () => {

@@ -1766,7 +1766,7 @@ pub fn settled_at_the_runs_end(v: &Violation) -> bool {
 /// of a waiver, whose rule judged. Such a rule says nothing of its waivers (ADR-028 clause 1): what it left unread may be
 /// what they waive, and an author told to remove a waiver that is in use loses the reason it states. The rule is red for
 /// that finding, and once it is mended, each waiver that waives nothing is said.
-fn did_not_judge(v: &Violation) -> bool {
+pub(crate) fn did_not_judge(v: &Violation) -> bool {
     let of_a_waiver = [
         WAIVES_NOTHING,
         EXCLUDES_NOTHING,
@@ -3613,6 +3613,67 @@ mod tests {
         let found = vec![waiver("/r/a.ts", 1)];
         let left = without_waivers_in_use_beside(&Session::new("/r"), found, &beside);
         assert!(left.is_empty());
+    }
+
+    /// A project that holds a file nobody could read refuses each of its rules (bugs 0910, 1163), and what refuses one names no id
+    /// that a run could tell others by. So nothing is said of a comment or an entry in that run, by the first refusal, which says
+    /// why, or by a later one, which names the first.
+    #[test]
+    fn a_run_says_nothing_of_a_list_beside_a_rule_refused_for_a_file_nobody_could_read() {
+        let command = crate::rule_file::Command {
+            tool: "eess-ts",
+            language: Language::TypeScript,
+        };
+        let met = crate::rule_file::Met::at_first_line("/r/arch.rules.ts", 1.0);
+        let refused = |rule: &str| {
+            let error = crate::rule_file::Thrown::ConfigError {
+                subject: rule.to_string(),
+                message: format!(
+                    "eess-native declined rule \"{rule}\" (source-file-not-read): tsconfig.json: a.ts\nFix: mend it."
+                ),
+                cause: None,
+            };
+            Err(command.failure_or_violations(&met, &error))
+        };
+        let builders = vec![refused("one"), refused("two")];
+        let file = crate::cli::RuleFile::Loaded(builders);
+        let mut files = vec![("/r/arch.rules.ts".to_string(), file)];
+        crate::rule_file::said_once(&mut files);
+        let crate::cli::RuleFile::Loaded(builders) = files.remove(0).1 else {
+            panic!("the rule file loaded");
+        };
+        let refusals: Vec<Violation> = builders.into_iter().flat_map(Result::unwrap_err).collect();
+        assert!(refusals[1].message.contains("the reason said above of one"));
+        let ctx = RuleContext {
+            exclusions: vec![Exclusion::Text("gone".into())],
+            ..rule(Some("r"))
+        };
+        let comment = ExclusionComment {
+            rule_id: "r".into(),
+            reason: "why".into(),
+            file: "/r/a.ts".into(),
+            line: 1,
+            is_block: false,
+            end_line: None,
+        };
+        let left_over = || {
+            let waiver = stale_waiver_violation((&comment, &[]), "/r/a.ts", true, &ctx);
+            vec![waiver, unused_exclusion_violation(&ctx, None, 0)]
+        };
+        let said = |others: &[Violation]| {
+            let found = left_over().into_iter().chain(others.iter().cloned());
+            let left = without_waivers_in_use(&Session::new("/r"), found.collect());
+            left.len() - others.len()
+        };
+        assert_eq!(said(&[]), 2);
+        for refusal in &refusals {
+            assert_eq!(
+                said(std::slice::from_ref(refusal)),
+                0,
+                "{}",
+                refusal.message
+            );
+        }
     }
 
     /// Clause 2: a file the source names is looked up as a finding's is (ADR-024), and where that lookup refuses,

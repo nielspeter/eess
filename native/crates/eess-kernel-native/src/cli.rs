@@ -830,9 +830,10 @@ struct Answers {
     not_all: bool,
 }
 
-/// Whether what a rule threw is what it found, and not only why it could not be judged.
+/// Whether what a rule threw is what it found, and not only why it could not be judged: a waiver or an entry left over is found by
+/// a rule that judged.
 fn judged(thrown: &[Violation]) -> bool {
-    thrown.iter().any(|v| !v.bypass_filters)
+    thrown.iter().any(|v| !crate::filters::did_not_judge(v))
 }
 
 impl Answers {
@@ -2029,6 +2030,56 @@ mod tests {
         assert!(said.contains("did not find 1 of what it accepts"), "{said}");
         let (code, said, count) = run(vec![judged(Vec::new())]);
         assert_eq!((code, count), (0, Some(0)), "{said}");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Where bug 1163 and ADR-028 meet: a rule that threw for a waiver or an entry alone was judged, so what it no longer finds
+    /// is let go; and where the baseline is left as it was, both are listed apart from the rules that could not be judged.
+    #[test]
+    fn a_waiver_left_over_is_no_reason_to_leave_the_baseline_and_is_listed_where_it_is_left() {
+        let dir = own_dir("baseline-waivers");
+        let mut accepted = v("/r/a.ts");
+        accepted.element = "accepted".to_string();
+        let run = |builders: Vec<Result<CollectResult, Vec<Violation>>>| {
+            let mut session = Session::new(dir.to_string_lossy().as_ref());
+            let files = vec![("rules.ts".to_string(), RuleFile::Loaded(builders))];
+            let code = run_baseline_found(&mut session, "eess-ts", files, "b.json");
+            (code, session.stdout)
+        };
+        let judged = |found: Vec<Violation>| Ok(CollectResult::new(found, Evidence::examined(1)));
+        let listed = |out: &str| {
+            let at = |of: &str| out.find(of);
+            (
+                at("\n1 waiver comment(s) could NOT"),
+                at("\n1 exclusion(s) could NOT"),
+            )
+        };
+        for thrown in [stale(), unused()] {
+            assert_eq!(run(vec![judged(vec![accepted.clone()])]).0, 0);
+            let (code, out) = run(vec![Err(vec![thrown])]);
+            assert_eq!(code, 1, "{out}");
+            assert!(out.contains("1 → 0 entries"), "{out}");
+            assert!(!out.contains("NOT written"), "{out}");
+            assert!(listed(&out) != (None, None), "{out}");
+        }
+
+        assert_eq!(run(vec![judged(vec![accepted])]).0, 0);
+        let refusal = Violation {
+            message: "not judged".to_string(),
+            suggestion: Some("mend a.ts".to_string()),
+            bypass_filters: true,
+            ..Violation::default()
+        };
+        let (code, out) = run(vec![judged(vec![stale(), unused()]), Err(vec![refusal])]);
+        assert_eq!(code, 1, "{out}");
+        assert!(out.starts_with("Baseline NOT written: b.json"), "{out}");
+        let (waiver, entry) = listed(&out);
+        let refused = out.find("not judged\n    Fix: mend a.ts\n");
+        assert!(
+            refused.is_some() && refused < waiver && waiver < entry,
+            "{out}"
+        );
+        assert_eq!(out.matches("nothing: ").count(), 2, "{out}");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
