@@ -116,15 +116,21 @@ describe('eess-ts: an entry of .excluding() that matches no finding (bug 1124)',
   })
 
   it('a rule whose entry the run found in use is not counted as failing, also where two say the same', () => {
-    // Of one id over one list: two rules find nothing of it, a third uses it. Beside them one rule that fails.
+    // Of one id over one list: two rules find nothing of it, a third uses it, in a later file, an earlier one or the same.
+    // Beside them one rule that fails.
     const [clean, uses] = [over('lib', "'a'"), over('a', "'a'")]
     const fails = over('b', "'b.ts'", 'demo/another').replace('.expectAllExcluded()', '')
-    for (const rules of [
-      [clean, clean, uses, fails],
-      [uses, clean, clean, fails],
+    for (const files of [
+      [[clean, clean, fails], [uses]],
+      [[uses], [clean, clean, fails]],
+      [[clean, clean, uses, fails]],
     ]) {
-      const dir = app({ 'arch.rules.ts': `export default [${rules.join(', ')}]\n` })
-      const r = eessTs(dir, 'check', 'arch.rules.ts', '--format', 'terminal')
+      const named = files.map((rules, i): [string, string] => [
+        `${String(i)}.rules.ts`,
+        `export default [${rules.join(', ')}]\n`,
+      ])
+      const dir = app(Object.fromEntries(named))
+      const r = eessTs(dir, 'check', ...named.map(([file]) => file), '--format', 'terminal')
       expect(r.out).toContain('1 of 4 rules failing')
       expect(r.out.match(/This exclusion excludes nothing: \S+/g)).toEqual([`${SAID}'b.ts'`])
     }

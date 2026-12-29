@@ -126,9 +126,11 @@ was rightly green and turns red. In short:
   declares nothing. eess-md, which refused `silent()`, reads it (that half of
   [bug 0918](../0918-a-rule-of-eess-mds-is-refused-for-silent-and-for-imperative.md));
 - `.expectAllExcluded()` is unchanged, and a rule that declares it and passes has an exact list.
-- the summary counts a rule whose finding the run folded as not failing, also where two rules said the same thing of one entry, or of
-  one waiver comment. It counted both: a run with one failing rule of four read `4 of 4 rules failing · 1 violation`. The exit code and
-  the findings were right. A sabotage row that stayed green showed it;
+- the engine's own command line, which the recorded cases run, counts a rule whose finding the run folded as not failing, also where
+  two rules said the same thing of one entry, or of one waiver comment. It counted both, and one failing rule of four read
+  `4 of 4 rules failing · 1 violation`. A sabotage row that stayed green showed it. `eess-ts check` and `eess check` never said that:
+  there every rule has run before any is counted. Measured with `eess-ts check` on 2026-12-29, with the mend taken out; `eess check`
+  makes the same request, which was read and not run;
 - each run of `eess-mermaid check --watch` is a run of its own. It took what an earlier run of the watch had used for in use, so an
   entry spent by the edit that the watch saw was passed in silence. The review of 2026-12-29 found it;
 - every package whose rules take `.excluding()` exports `silent` on Node, where eess-md, eess-gherkin and eess-crossvalidate did
