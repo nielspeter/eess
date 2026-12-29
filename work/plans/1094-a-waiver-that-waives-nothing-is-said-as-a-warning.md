@@ -117,7 +117,7 @@ Each is [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-findin
 2. **"The files a rule read" are the files of the rule's project** (its handle, its corpus, its feature set), not
    the files its selectors chose (here). A waiver in a file the rule does not select today waives the day a selector
    widens or the file is unfrozen, and a source is built for a project, not for a rule. They are the project's own
-   files: for eess-ts, the files the project loaded that are not under a `node_modules` folder. Kept on 2026-12-28 by
+   files, those under its own folder (decision 12). Kept on 2026-12-28 by
    the coordinator, under the owner's delegation, against a narrower scan of the files a rule selects: a waiver in a
    file its rule does not judge is an error, since its author can remove it and it is [bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)'s own shape the day
    the file comes into reach.
@@ -145,20 +145,33 @@ Each is [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-findin
    request 2 (eess-md names its files) and go in this one (the coordinator's decision of 2026-12-28); neither file is
    one of the pinned records of `scripts/lib/record-mention.mjs`. The three accidental directives in records name ids no rule holds, so they are
    not this finding ([ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 5) and are left as they are.
-10. **It ships as a fix, a `minor`, not marked breaking** (the coordinator's decision of 2026-12-28 under the owner's
-    delegation; it can be overruled), by RELEASING.md's rule "A fix that makes a wrongly green run red is not a
-    break". The changeset says "A check that was green can turn red", for whom (a project with a waiver comment left
-    over a line where its rule finds nothing) and the remedy (delete the comment).
+10. **The version is the owner's to say** ([ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s list for the owner, item 4). The changeset is written as a `minor`,
+    not marked breaking, which RELEASING.md's rule gives for a comment left over ("A fix that makes a wrongly green run
+    red is not a break"); it says "A check that was green can turn red", for whom, and the remedy (delete the comment).
+    Two rules of one id checked apart were rightly green, so that rule does not cover them; the changeset says so in a
+    paragraph of its own, with the way out.
 
 11. **Two rules that share one id** ([ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 7; the coordinator's decision of 2026-12-28 under the owner's
     delegation). Each rule makes its finding; the end of a run drops one whose comment a rule of that id spent, by the
     family's fold (the per-rule finding settled at run level, as `dedupe_config_findings` does): a suppression
     carries the waivers that made it from a rule's filters to the run, on both hosts. The ends that fold: a command's
-    `check`, `baseline` and `check --fix`, `checkAll`, a preset's (which is the door a gate script has). A rule alone
+    `check`, `baseline` and `check --fix`, `checkAll`, a preset's (which is the door a gate script has); and
+    `collectViolations`, which ends no run and hands several rules' findings on. A rule alone
     says the error, whose remedy names the way out. This repository's two shared ids need nothing: `arch.rules.ts`'s
     is judged by `eess-ts check`, `scripts/check-corpus.mjs`'s by `finishPreset`, and no waiver of either is in the tree but a test's.
     One preset of the family runs two rules of one id, eess-crossvalidate's `embeddedDiagramsMatchCode`, and its end folds
     them; stock gave the finding for a comment with no reason once by each, and it is given once now.
+12. **"The project's own files" are those under the project's own folder** (clause 2; the coordinator's decision of
+    2026-12-29, on the review's measurement of two packages that share an id, one importing the other's sources: a right
+    green turned red, and the remedy would have broken the neighbour). For eess-ts the nearest folder, at or above the
+    `tsconfig.json`'s, that holds a `package.json`, else the `tsconfig.json`'s; for eess-py the project's root, outside
+    which it reads nothing. A file outside it is read for waivers where the rule has a finding in it, as before.
+13. **A rule that did not judge says nothing of its waivers** (clause 1; the coordinator's decision of 2026-12-29, on the
+    review's finding that a misspelt glob told the author to delete waivers in use). In the rule: none where its findings
+    hold a configuration finding, but for those the filters make of a waiver. At a run's end: none for an id of which a
+    finding of the run says a rule did not judge, and none at all beside a rule file that did not load or an emitter's
+    finding, which name no id. It is read off the findings themselves, which each host already hands the run, so nothing
+    new crosses between a rule and its run.
 
 ## Pull request 1 — the error wherever it is already knowable
 
@@ -289,6 +302,11 @@ back, what is left equals the answer pinned or recorded before. For the bindings
 variants gives stock's own hash again. The first count of this plan's build was 95 and
 wrong: three runners stop at the unlisted cases before they name a changed pin
 ([bug 1135](../bugs/1135-a-replay-that-stops-at-an-unlisted-case-names-no-pinned-answer-that-changed.md)).
+
+**2026-12-29, after the enforcement review** (decisions 12 and 13, and what it found beside them): `baseline` lists these
+comments apart, each with its line and what to do; `collectViolations` (the kernel's and eess-ts's) folds as a run does;
+what `dispatchRule` writes of a warning rule leaves the comment to the preset's end; the message names a fourth way, an
+`.excluding()` that takes the finding first; [bug 1105](../bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md)'s scope measured and corrected.
 
 **2026-12-29, the sabotage rows** (task 7): 26 rows named "stale waivers: …", each run red once against the tests its file
 is routed to. Two survived first and mended their test: the end of a run folds what a rule's own gate cannot, a waiver

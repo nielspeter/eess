@@ -35,23 +35,37 @@ project read the file.** In clauses:
 
 1. **The finding.** A line or block waiver that names a rule's id, in a file that the rule's project read, and that
    waived no finding of that rule in a run of it, is a finding of that rule at the comment's file and line. One
-   finding for each comment, for each rule it names that ran (clause 7 says what two rules of one id do). The kernel cannot tell why the comment waives nothing, so
-   the finding names the three ways it comes about: the finding it was written for is gone; the comment is no longer
-   on the line above it (or around it); or the rule does not judge this file. Its remedy for the first and the third
-   is to remove the comment, and for the second to move it; removing it clears the finding in all three.
+   finding for each comment, for each rule it names that judged (clause 7 says what two rules of one id do). The
+   kernel cannot tell why the comment waives nothing, so the finding names the ways it comes about: the finding it was
+   written for is gone; the comment is no longer on the line above it (or around it); the rule does not judge this
+   file; and, where the rule has an `.excluding()`, that exclusion takes the finding first. Its remedy is to remove
+   the comment, and for the second to move it; removing it clears the finding in each.
+
+   **A rule that did not judge says nothing of its waivers.** Where the rule carries a configuration finding of its own
+   (a selector that matches nothing, nothing examined and no `.expectEmpty()`, a subject it could not judge, every
+   finding excluded), or was refused, or threw, what it left unread may be what its waivers waive. The finding would
+   tell an author to delete a comment that is in use, with the reason it records, and an agent does what a `Fix:` line
+   says. The run is red for the rule's own finding; once that is mended, each waiver that waives nothing is said.
+
 2. **A rule reads its waivers in every file its project read,** not only in the files its findings name. The kernel
    has no project ([ADR-013](./013-the-kernel-takes-the-fact-not-the-project.md)), so the rule's source of waivers says which files those are: either the files, or a
    named reason why it names none. A reason is a value of its own, so a source that was never asked, one that is
-   exempt, and one whose project holds no directive are three different answers. The files are the project's own: a
-   dependency's sources, which an adopter cannot edit, are not named. The kernel owns the scan, the test and the
+   exempt, and one whose project holds no directive are three different answers. **The files are the project's own: those
+   under the project's own folder.** For eess-py that is the project's root. For eess-ts it is the nearest folder, at or
+   above the `tsconfig.json`'s, that holds a `package.json`, else the `tsconfig.json`'s own; a root `tsconfig.json` over
+   every package therefore covers them all, and `workspace()` has the folder of each project it was given. A file
+   outside it is one an import brought in: a dependency's source, or a neighbouring package's, whose waivers are that
+   package's rules' to answer for. It is read for waivers only where the rule has a finding in it, as before this ADR.
+   The kernel owns the scan, the test and the
    finding, once, for every dialect, and its parser alone decides whether a text holds a directive (a text without
    the directive's word is not parsed). A file the source names goes through [ADR-024](./024-a-claimed-files-waivers-are-read-from-its-registered-text.md)'s lookup like any other:
    nothing claimed is read from the disk. Where that lookup refuses, or the file cannot be read, for a path that no
    finding names, nothing is added: it is not that ADR's error, which is for a violating file, and that file's
    waivers are not judged. This reverses the boundary
    [bug 0255](../work/bugs/fixed/0255-an-exclusion-comment-that-cannot-apply-is-inert.md) pinned ("a sanction in a clean file is never seen").
-   The files are the project's, not those the rule selects: a waiver for a rule in a file that rule does not judge waives nothing, its author can
-   remove it, and left there it waives the next violation the day a selector widens or the file comes into reach.
+   Within that folder the files are the project's, not those the rule selects: a waiver for a rule in a file that rule
+   does not judge waives nothing, the project's author can remove it, and left there it waives the next violation the
+   day a selector widens or the file comes into reach.
 3. **It is unsuppressable, and an error.** It is a finding about the gate's own configuration, of the kind
    [ADR-021](./021-a-predicate-that-cannot-judge-a-subject-says-so.md) clause 5 names, and it leaves by every door as [ADR-014](./014-the-emitter-refuses-a-verdict-without-evidence.md) §5 says such a finding does: it carries
    `bypassFilters`; it is an element of the array a rule hands back; it rides the throw; `.warn()` cannot soften it;
@@ -72,7 +86,9 @@ project read the file.** In clauses:
    the whole run is seen, is the likely shape of its answer.
 7. **Two rules that share one id.** Where a door sees the whole run (the end of a command, `checkAll`, a preset's
    end), a waiver that any rule of its id spent in the run is in use: the finding another rule of that id made of it is
-   dropped there, once every rule has waived what it waives, and one that none of them spent is said once. Where a
+   dropped there, once every rule has waived what it waives, and one that none of them spent is said once. None is said
+   there for an id of which any rule did not judge (clause 1), nor for any id where a rule file of the run did not load
+   or gave no rules, for which ids it holds is not known; the one that a rule file itself stopped at is said. Where a
    door sees one rule (`.check()`, `.warn()`, `.violations()`, `rules_test()`, a script that reads one rule's
    findings), the rule is taken to be the only holder of its id: the finding is said, and its remedy holds the way out
    for that case, to check the rules that share the id together or to give each an id of its own. A rule alone cannot
@@ -99,17 +115,23 @@ violation in silence. The run is red from the first run after the finding went a
 
 Left open, said plainly:
 
-- **A rule whose builder names no files.** A rule written by hand on the kernel's builders, a binding of
-  eess-crossvalidate, or a dialect outside the family hands the kernel its findings and no project. There a waiver is
+- **A rule whose builder names no files.** A builder of the author's own (a class that extends `TerminalBuilder`), a
+  binding of eess-crossvalidate, or a dialect outside the family hands the kernel its findings and no project. There a waiver is
   read only in the files the rule's findings name, so one in a file with no finding of the rule is read by nothing,
   as before: [bug 1105](../work/bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md).
+- **A waiver of ours in a neighbour's file.** A rule of package `a` that reaches the sources of package `b` through an
+  import, judges them, and was once waived there: with the finding gone, the comment is in `b`'s file, `b` has no rule
+  of that id, and no run says it (clause 2). It is said where one project covers both packages.
 - **A file whose registered text cannot be consulted, or that cannot be read,** and that no finding names: its
   waivers are not judged (clause 2).
 - **A fix and a new violation on the same line in one change.** The waiver is never without a finding at a run, and
   carries over to a violation it was not written for. Only a waiver bound to the identity of what it waived closes
   this; that waits for a finding's identity to be settled ([plan 0346](../work/plans/0346-a-finding-is-identified-by-the-code-it-matched.md)) and is asked for by a proposal.
-- **One rule id judged by two runs that differ** (two projects, two interpreters). A waiver one run needs waives
-  nothing in the other, which is then red with no remedy but to give the two rules two ids. Reasoned, not measured.
+- **One rule id judged by two runs that differ,** over the same files (two `tsconfig.json`s of one package, two
+  interpreters). A waiver one run needs waives nothing in the other, which is then red. Two remedies: check both in one
+  run, where there is one that holds both, or give the two rules two ids. Two packages of one repository were such a
+  case, measured in the review of 2026-12-29 (`a` importing `b`'s sources, a shared rule file: `a`'s right green turned
+  red, and its remedy would have turned `b` red); clause 2's own folder is what keeps them apart.
 - **Two rules that share one id, each checked alone** (clause 7): the waiver one of them uses is an error of the other,
   which says what to do. This repository shares an id twice, on purpose, and both are judged where the run is seen
   (`arch.rules.ts` by `eess-ts check`; `scripts/check-corpus.mjs` through `finishPreset`), so neither is met by it, nor
@@ -149,17 +171,25 @@ Left open, said plainly:
 
 ## What the owner is asked to read
 
-Decided by the coordinator under the owner's delegation, 2026-12-28, and each can be overruled:
+Decided by the coordinator under the owner's delegation, 2026-12-28 and 29, and each can be overruled. The fourth is
+not decided: it is the owner's.
 
 1. **A waiver in a file its rule does not judge is an error** (clause 2), though the comment may once have been right
-   there. The narrower choice, to read only the files a rule selects, leaves the comment to waive a violation later.
-2. **A rule checked alone is taken as the only holder of its id** (clause 7): with two rules of one id checked apart
-   (two pytest tests, two `.check()` calls), the waiver of the one is an error of the other, until they are checked
-   together or the ids part. On Node eess-md has no command and no `checkAll` ([bug 0537](../work/bugs/0537-eess-md-alone-has-no-run-level-services.md)): its rules are ended together only by
-   the kernel's `finishPreset(mergeCollectResults(…))`, which this repository's own gates use.
+   there. The narrower choice, to read only the files a rule selects, leaves the comment to waive a violation later. A
+   file outside the project's own folder is not read for it.
+2. **Two rules of one id checked apart: such a run was right, and is red after the upgrade** (clause 7). A rule checked
+   alone (two pytest tests, two `.check()` calls) is taken as the only holder of its id, so the waiver one of them uses is
+   an error of the other. Nothing was wrong with that project, and no comment was left over in it: RELEASING.md's rule
+   about a _wrongly_ green run does not cover it. The way out, which the finding names: check the two together
+   (`checkAll()`, one rule file under a command, a preset), or give each an id of its own. On Node eess-md has no
+   command and no `checkAll` ([bug 0537](../work/bugs/0537-eess-md-alone-has-no-run-level-services.md)): its rules are ended together only by the kernel's
+   `finishPreset(mergeCollectResults(…))`, which this repository's own gates use.
 3. **A waiver with no reason that waives nothing is one error** (clause 4), the one that says to remove it.
-4. **It ships as a fix, in a `minor`**, not marked breaking, by RELEASING.md's rule of 2026-12-28: "A fix that makes a
-   wrongly green run red is not a break". A project with a comment left over is red on the day it upgrades.
+4. **Which version it ships in: the owner's to say.** For a project with a comment left over, RELEASING.md's rule of
+   2026-12-28 holds: "A fix that makes a wrongly green run red is not a break", so a `minor`, and it is red on the day it
+   upgrades. For item 2's project the run was rightly green, and that rule does not reach it: the rule as written would
+   make that a break, and a break is a `major`. The changeset is written as a `minor` and says item 2 in its own
+   paragraph; it is changed if the owner says so.
 5. **`.excluding()` is left for its own decision** (clause 6, [bug 1124](../work/bugs/1124-a-stale-exclusion-never-fails-a-rule-even-one-that-declares-all-excluded.md)).
 
 ## Enforcement
@@ -171,7 +201,7 @@ Decided by the coordinator under the owner's delegation, 2026-12-28, and each ca
 | 2 — a rule reads its waivers in **every** file its project read                                                                                                                | 2    | For eess-py: a test with two clean files, one of which the rule's selectors do not choose, in `packages/py/tests/test_waivers.py` and in `native/crates/eess-py-native/src/judge.rs`; the rows "eess-py's source names no file" and "names only its first file". The other dialects: [plan 1094](../work/plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md)                                                                                                                                                                                                                       | pending |
 | 2 — a source answers with the files or a named reason, and a reason is not "no files"                                                                                          | 1    | The answer is a type of two cases, tested in `native/crates/eess-kernel-native/src/filters.rs`. While a source is not built the method has a default that answers so, held by a test that fails when eess-binding's version moves; with the last source the default goes, and a source that does not answer does not compile ([plan 1094](../work/plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md))                                                                                                                                                                             | pending |
 | 2 — eess-mermaid's source names none: it reads no waiver comment, so none can be spent or stale                                                                                | 2    | Its source answers "reads no comment" in `native/crates/eess-mermaid-native/src/rules.rs`; pinned by a test with the last source ([plan 1094](../work/plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md))                                                                                                                                                                                                                                                                                                                                                                         | pending |
-| 2 — the kernel's own source for a receipt with no project names none: a rule built by hand, and eess-crossvalidate's bindings                                                  | 2    | Its source answers "handed no project" in `native/crates/eess-kernel-native/src/filters.rs`. The hole it leaves is [bug 1105](../work/bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md)                                                                                                                                                                                                                                                                                                                                                             | pending |
+| 2 — the kernel's own source for a receipt with no project names none: a builder of the author's own, and eess-crossvalidate's bindings                                         | 2    | Its source answers "handed no project" in `native/crates/eess-kernel-native/src/filters.rs`. The hole it leaves is [bug 1105](../work/bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md)                                                                                                                                                                                                                                                                                                                                                             | pending |
 | 2 — a text without the directive's word is not parsed; a dependency's sources are not named                                                                                    | 2    | The word: the parser's own test in `native/crates/eess-kernel-native/src/exclusion_comments.rs` (it returns at once for a text without it), which runs today. The dependency: [plan 1094](../work/plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md), with eess-ts's source                                                                                                                                                                                                                                                                                                       | pending |
 | 2 — a source-named file is looked up as [ADR-024](./024-a-claimed-files-waivers-are-read-from-its-registered-text.md) says; a refusal for a path no finding names adds nothing | 2    | The kernel's test that a refused lookup of a source-named file adds no finding and reads no disk, and its row; a text corpus with eess-md's source ([plan 1094](../work/plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md))                                                                                                                                                                                                                                                                                                                                                       | pending |
 | 3 — it is an error at every door, and no waiver, `.excluding()`, baseline, diff-aware run or `.warn()` removes it                                                              | 2    | `packages/py/tests/test_waivers.py`: `.check()` and `.warn()` raise, `eess check` exits 1 in three formats, pytest fails the rule's test and names the comment, an exclusion and a baseline that are present do not remove it; the row "a finding a waiver or a warning softens"                                                                                                                                                                                                                                                                                                                | pending |

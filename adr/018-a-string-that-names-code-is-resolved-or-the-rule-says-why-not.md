@@ -4,7 +4,8 @@
   over-claims and contradicts [ADR-016](./016-a-bounded-instrument-limits-knowledge-never-the-verdict.md) and the kernel's position logic ([spike 0386](../work/spikes/0386-strings-that-name-code.md), Review). It
   is rewritten after the maintainer decides how exclusions should work. Nothing below binds.
 - **Narrowed (2026-12-28):** the comment half of rule 1 (an `eess-exclude` comment that waives nothing) is decided
-  by [ADR-028](./028-a-waiver-comment-that-waives-nothing-is-a-finding.md), Proposed, by the coordinator under the owner's delegation; the owner may overrule. What is left here is
+  by [ADR-028](./028-a-waiver-comment-that-waives-nothing-is-a-finding.md), Proposed: that it is an error is the owner's decision of 2026-12-28, and the clauses are the coordinator's under the
+  owner's delegation, which the owner may overrule. What is left here is
   rule 1 for `.excluding()`, and rules 2 to 4.
 - **Context:** [spike 0386](../work/spikes/0386-strings-that-name-code.md),
   [spike 0385](../work/spikes/0385-what-makes-an-exclusion-switch-a-rule-off.md),

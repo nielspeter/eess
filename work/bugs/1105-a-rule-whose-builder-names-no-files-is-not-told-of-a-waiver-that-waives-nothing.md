@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Draft. Read at the sources on 2026-12-28, not run, and not yet true of any release: it is what
+- **State:** Draft. Read at the sources on 2026-12-28, run on 2026-12-29 (Reproduction), and not yet true of any release: it is what
   [plan 1094](../plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md) leaves when it is built. Recorded now because
   [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) names it under what it leaves open.
 - **Severity:** High where it holds, by [bug 0836](./0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)'s measure: a waiver left over a clean line waives a later
@@ -10,10 +10,12 @@
 - **Origin:** self-found · the enforcement review of [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) and
   [plan 1094](../plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md), 2026-12-28
 - **Reported:** 2026-12-28
-- **Scope:** the kernel's terminal as a host calls it for a receipt its own code made: a rule written with the
-  kernel's builders by hand (`definePredicate`, `defineCondition`), a binding of eess-crossvalidate (its findings
-  name files of two dialects, and it ends in the kernel's own terminal with no project), and a dialect outside the
-  family built on them.
+- **Scope:** the kernel's terminal as a host calls it for a receipt its own code made: a builder of the author's own,
+  a class that extends the `TerminalBuilder` that `@nielspeter/eess` or eess-ts exports and answers its own receipt; a
+  binding of eess-crossvalidate (its findings name files of two dialects, and it ends in the kernel's own terminal with
+  no project); and a dialect outside the family built on them. **Not** a rule of eess-ts's own entry points with the
+  author's own predicate or condition (`definePredicate`, `defineCondition`, `.satisfy()`): the engine holds that rule's
+  project, and it is told. An earlier version of this line named those two and not the author's own builder.
 
 ## Symptom
 
@@ -25,9 +27,15 @@ waives the next violation that lands under it.
 
 ## Reproduction
 
-Not run. To run once [plan 1094](../plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md)'s first pull request is built: a rule made with the kernel's builders over a
-list of the author's own elements, each naming a file; case A and case B of
-[spike 1092](../spikes/1092-what-a-waiver-left-over-a-clean-line-excuses-and-what-saying-so-costs.md).
+Run on 2026-12-29 on [plan 1094](../plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md)'s first pull request, `.violations()` of a rule `demo/r` over one file that begins with
+`// eess-exclude demo/r: left over` and has nothing under it:
+
+| The rule                                                                        | Examined | Told of the comment |
+| ------------------------------------------------------------------------------- | -------- | ------------------- |
+| `functions(p).should().satisfy(defineCondition(…))`                             | 1        | yes                 |
+| `functions(p).that().satisfy(definePredicate(…)).should()…`                     | 1        | yes                 |
+| a class extending eess-ts's `TerminalBuilder`, `collectViolations()` its own    | 1        | **no**              |
+| a class extending the kernel's `TerminalBuilder`, `collectViolations()` its own | 1        | **no**              |
 
 ## Root cause
 
