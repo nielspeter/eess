@@ -3,7 +3,7 @@
 //! and its parts are denied any other way to the disk.
 #![cfg_attr(not(test), deny(clippy::disallowed_methods, clippy::disallowed_types))]
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
 use oxc_resolver::{ResolveOptions, ResolverGeneric};
@@ -214,6 +214,20 @@ impl Project {
             .iter()
             .map(|f| (f.path.as_str(), f.facts.source.as_str()))
             .collect()
+    }
+
+    /// The folders whose files are the project's own: for each tsconfig, the nearest folder at or
+    /// above its own that holds a `package.json`, else the tsconfig's. A tsconfig over a whole
+    /// repository therefore has every package of it, and one of a package has that package alone.
+    pub fn own_folders(&self) -> Vec<PathBuf> {
+        let own = |root: &String| {
+            let root = Path::new(root);
+            root.ancestors()
+                .find(|folder| folder.join("package.json").is_file())
+                .unwrap_or(root)
+                .to_path_buf()
+        };
+        self.roots.iter().map(own).collect()
     }
 }
 

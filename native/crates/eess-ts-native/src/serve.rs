@@ -2987,22 +2987,33 @@ export function f() {}
     /// ADR-028 clause 2: a rule reads its waivers in every file of the project, one it does not select among them, and
     /// in no dependency's; each that waives nothing is a finding of it, and no suppression.
     #[test]
-    fn a_waiver_that_waives_nothing_is_found_in_every_file_of_the_project_but_a_dependencys() {
+    fn a_waiver_that_waives_nothing_is_found_in_every_file_of_the_project_but_a_dependencys_or_a_neighbours()
+     {
         let dir =
             std::env::temp_dir().join(format!("eess-ts-waives-nothing-{}", std::process::id()));
-        for folder in ["src", "tools", "node_modules/dep"] {
+        // The tsconfig is one of a package `app`, in a folder of its own: the package is the nearest `package.json`'s.
+        for folder in [
+            "app/config",
+            "app/src",
+            "app/tools",
+            "app/node_modules/dep",
+            "beside/src",
+        ] {
             std::fs::create_dir_all(dir.join(folder)).unwrap();
         }
         // The dependency's folder is named: TypeScript's `**` goes into no `node_modules`.
-        let config =
-            r#"{ "include": ["src", "tools", "node_modules/dep/**/*.ts"], "exclude": [] }"#;
-        std::fs::write(dir.join("tsconfig.json"), config).unwrap();
+        let config = r#"{ "include": ["../src", "../tools", "../node_modules/dep/**/*.ts", "../../beside/src"], "exclude": [] }"#;
+        std::fs::write(dir.join("app/config/tsconfig.json"), config).unwrap();
+        for package in ["package.json", "app/package.json", "beside/package.json"] {
+            std::fs::write(dir.join(package), r#"{ "type": "module" }"#).unwrap();
+        }
         let left_over = "// eess-exclude t/none: it was here once\n\nexport const a = 1\n";
         for (file, text) in [
-            ("src/a.ts", left_over),
-            ("src/b.ts", left_over),
-            ("tools/c.ts", left_over),
-            ("node_modules/dep/index.ts", left_over),
+            ("app/src/a.ts", left_over),
+            ("app/src/b.ts", left_over),
+            ("app/tools/c.ts", left_over),
+            ("app/node_modules/dep/index.ts", left_over),
+            ("beside/src/index.ts", left_over),
         ] {
             std::fs::write(dir.join(file), text).unwrap();
         }
@@ -3011,7 +3022,7 @@ export function f() {}
         let mut found = |glob: &str| {
             let plan = serde_json::json!({ "chain": [
                 { "name": "modules", "from": "@nielspeter/eess-ts", "args": [{ "chain": [
-                    { "name": "project", "from": "@nielspeter/eess-ts", "args": ["tsconfig.json"] },
+                    { "name": "project", "from": "@nielspeter/eess-ts", "args": ["app/config/tsconfig.json"] },
                 ] }] },
                 { "name": "that", "args": [] },
                 { "name": "resideInFile", "args": [glob] },
@@ -3035,13 +3046,18 @@ export function f() {}
             (places, said["terminal"]["run"]["suppressions"].clone())
         };
         let (places, waived) = found("**/src/a.ts");
-        assert_eq!(places, ["src/a.ts", "src/b.ts", "tools/c.ts"], "{waived}");
-        // The dependency's file is the project's all the same, or the list above would show nothing of it.
-        let chain = serde_json::json!([{ "name": "project", "args": ["tsconfig.json"] }]);
+        let own = ["app/src/a.ts", "app/src/b.ts", "app/tools/c.ts"];
+        assert_eq!(places, own, "{waived}");
+        // The dependency's file and the neighbour's are the project's all the same, or the list above would show nothing of
+        // them.
+        let chain =
+            serde_json::json!([{ "name": "project", "args": ["app/config/tsconfig.json"] }]);
         let run = Invocation::at(real.to_string_lossy());
         let project = crate::presets::load_project(&serde_json::json!({ "chain": chain }), &run);
         let files = project.unwrap().files;
-        assert!(files.iter().any(|f| f.path.ends_with("dep/index.ts")));
+        for other in ["dep/index.ts", "beside/src/index.ts"] {
+            assert!(files.iter().any(|f| f.path.ends_with(other)), "{other}");
+        }
         assert_eq!(waived, serde_json::json!([]));
         std::fs::remove_dir_all(&dir).unwrap();
     }

@@ -2582,12 +2582,18 @@ impl WaiverSource for ProjectWaivers<'_> {
     }
 
     /// The project's own files that hold a waiver, each by the path a finding names it by (ADR-028
-    /// clause 2), whether or not a rule selects them: not a dependency's sources under
-    /// `node_modules`, which an adopter cannot edit.
+    /// clause 2), whether or not a rule selects them: those under a folder of the project's own
+    /// ([`Project::own_folders`]), and not a dependency's sources, under `node_modules` or in a
+    /// neighbouring package, whose waivers are that package's rules' to answer for.
     fn read_files(&mut self) -> eess_kernel::filters::ReadFiles {
+        let mut own_folders = None;
         let own = self.project.files.iter().filter(|f| {
             !f.facts.waivers.exclusions.is_empty()
                 && !f.path.split('/').any(|part| part == "node_modules")
+                && own_folders
+                    .get_or_insert_with(|| self.project.own_folders())
+                    .iter()
+                    .any(|folder| std::path::Path::new(&f.path).starts_with(folder))
         });
         eess_kernel::filters::ReadFiles::Named(own.map(|f| f.path.clone()).collect())
     }
