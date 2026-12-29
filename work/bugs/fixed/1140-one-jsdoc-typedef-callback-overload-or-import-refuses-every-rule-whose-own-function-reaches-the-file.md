@@ -153,6 +153,10 @@ Each step, and the whole of it, against ts-morph's own tree, node by node: kind,
   comments with a character taken out, doubled or put in, most of them inside a type: the 21 that differed in the first 59,000 were ported, and then
   none of 89,000 did.
 
+- **Time and memory** of a read, against the engine before the first step, both built as a pull request's library is, medians of five and of three: a
+  rule with a function of its own over 560 TypeScript files, 901,889 nodes, 1.86 s of processor time against 1.87 s, 504 MB against 503 MB; 311 JavaScript
+  files with 6,717 types in their comments, 0.36 s against 0.36 s.
+
 ### What stays refused, by name
 
 Ten of the installed comments: six that say "the @import at-rule" in prose, four of them in `lib.dom.d.ts`, which TypeScript
