@@ -13,9 +13,14 @@ import { describe, expect, it } from 'vitest'
  * one. A new one that is neither fails here, by its file and name.
  *
  * What counts is the shape, not a marker, since a marker is what an author forgets: a `let`, and a
- * `const` that starts as an empty `Map`, `Set`, `WeakMap`, `WeakSet`, array or object. A table made
- * with its contents is taken for a constant, and a store inside a class is seen by neither: of those
- * (`KeptAnswers`, the selection memo) each registers itself where it is made.
+ * `const` that starts as an empty `Map`, `Set`, `WeakMap`, `WeakSet`, array or object, or an object
+ * with one of these or `undefined` in it. A table made with its contents is taken for a constant, and
+ * a store inside a class is seen by neither: of those (`KeptAnswers`, the selection memo) each
+ * registers itself where it is made.
+ *
+ * Not seen either: a static field, a variable in a closure, `globalThis`, `Object.create(null)`, a cast
+ * and a `FinalizationRegistry`. And a reset that only reads a store, or names a property called like
+ * it, counts as reaching it.
  */
 const SOURCES = {
   core: path.resolve(import.meta.dirname, '../../../core/src'),
@@ -63,13 +68,18 @@ function storesOf(text: string): Stores {
 
 function startsEmpty(e: ts.Expression | undefined): boolean {
   if (e === undefined) return false
+  if (ts.isIdentifier(e)) return e.text === 'undefined'
   if (ts.isArrayLiteralExpression(e)) return e.elements.length === 0
-  if (ts.isObjectLiteralExpression(e)) return e.properties.length === 0
+  if (ts.isObjectLiteralExpression(e))
+    return (
+      e.properties.length === 0 ||
+      e.properties.some((p) => ts.isPropertyAssignment(p) && startsEmpty(p.initializer))
+    )
   return (
     ts.isNewExpression(e) &&
     ts.isIdentifier(e.expression) &&
     /^(Weak)?(Map|Set)$/.test(e.expression.text) &&
-    (e.arguments?.length ?? 0) === 0
+    (e.arguments ?? []).every(startsEmpty)
   )
 }
 
@@ -229,7 +239,7 @@ const OUTLIVES: Record<string, readonly string[]> = {
     'ts/native-view#numbersOf',
     'ts/native-view#projectOfStand',
   ],
-  "a project's own ts-morph project, which the next `project()` of the tsconfig replaces; a caller who holds the old one holds it":
+  "a project's own ts-morph project, which the next `project()` of the tsconfig replaces; a caller who holds the old one is judged by it (bug 1179)":
     ['ts/core/project#ownTsMorph'],
   "a walk of the disk the engine keeps for a caller's project (finding 5350); no rule reads it": [
     'ts/core/disk-set#cache',
@@ -265,10 +275,20 @@ describe('every store that outlives `resetProjectCache()` is named by why (bugs 
       let last: string | undefined
       export const listed: string[] = []
       const forgotten = new WeakMap<object, string>()
+      const none = new Map<string, string>([])
+      const slot = { last: undefined }
+      const both = { byName: new Map<string, string>(), size: 1 }
+      const SIZES = { small: 1 }
       registerCacheReset(() => { byPath.clear() })
       function clearNative(): void { listed.length = 0 }
       function other(): void { forgotten.delete({}) }
     `)
-    expect(kept.filter((name) => !reset.has(name))).toEqual(['last', 'forgotten'])
+    expect(kept.filter((name) => !reset.has(name))).toEqual([
+      'last',
+      'forgotten',
+      'none',
+      'slot',
+      'both',
+    ])
   })
 })

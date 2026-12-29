@@ -63,6 +63,9 @@ not there, a folder's entries, a link. After a reset the kernel judges the stamp
 as eess-py's host has it do. A file written less than two seconds before it was read is never trusted, so a suite that writes its files anew has them read anew. Another
 working directory, another TypeScript, or an engine that does not answer: the program is made again.
 
+**Where it does cost more:** files younger than two seconds. Eight tests over files each wrote just before took 1.9 s of processor time and take 2.8 s, by the review's run. And of
+`packages/crossvalidate` in the table, some 0.2 s is the asking itself.
+
 The other two stores are emptied by the reset.
 
 **So that a new store is not forgotten:** `packages/ts/tests/core/every-store-outlives-a-reset-for-a-reason.test.ts` reads every module-level store of eess-ts and the kernel off
@@ -70,6 +73,7 @@ the source. The reset reaches it, or the test names why it may stay. It found no
 
 ### What stays
 
+- **A project held over the reset whose `_project` was read** is judged as it was when it was read, for syntax as for types, and `check --watch` says `✓` over the edit: [bug 1179](../1179-a-project-held-over-a-reset-is-judged-as-it-was-when-its-ts-morph-project-was-read.md).
 - Without a reset, the options and the held project's list are as they were read: [bug 0834](../0834-eess-ts-keeps-a-tsconfigs-options-past-an-edit-of-what-it-extends.md) for the options.
 - The census does not read eess-md or eess-mermaid: [bug 0176](../0176-no-census-requires-a-cache-to-be-resettable.md) stays open for them.
 
@@ -82,4 +86,4 @@ the source. The reset reaches it, or the test names why it may stay. It found no
       the rule for a fresh file does not hide an edit that is missed.
 - [x] A program is kept where nothing changed (`it('keeps the program where no file changed: a type is the object it was')`), and each way a path is asked is held to the disk (six tests of `DiskRead`).
 
-Deferred: a tsconfig's options without a reset → [bug 0834](../0834-eess-ts-keeps-a-tsconfigs-options-past-an-edit-of-what-it-extends.md); the other dialects' stores → [bug 0176](../0176-no-census-requires-a-cache-to-be-resettable.md).
+Deferred: a held project's ts-morph project → [bug 1179](../1179-a-project-held-over-a-reset-is-judged-as-it-was-when-its-ts-morph-project-was-read.md); a tsconfig's options without a reset → [bug 0834](../0834-eess-ts-keeps-a-tsconfigs-options-past-an-edit-of-what-it-extends.md); the other dialects' stores → [bug 0176](../0176-no-census-requires-a-cache-to-be-resettable.md).
