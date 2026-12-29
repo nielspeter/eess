@@ -2,13 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import {
-  ArchRuleError,
-  collectViolations as collectFromChecks,
-  dispatchRule,
-  finishPreset,
-  mergeCollectResults,
-} from '@nielspeter/eess'
+import * as kernel from '@nielspeter/eess'
+import { ArchRuleError, dispatchRule, finishPreset, mergeCollectResults } from '@nielspeter/eess'
 import { resetCommentSuppression } from '@nielspeter/eess/internal'
 import { call, checkAll, collectViolations, functions, project } from '../../src/index.js'
 
@@ -340,7 +335,7 @@ describe('collectViolations() folds as the commands do (ADR-028 clause 7)', () =
       resetCommentSuppression()
       // The kernel's own, which runs each rule's `check()` and harvests what it throws.
       const spy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
-      expect(places(collectFromChecks(...rules))).toEqual(['src/f.ts:2'])
+      expect(places(kernel.collectViolations(...rules))).toEqual(['src/f.ts:2'])
       spy.mockRestore()
       resetCommentSuppression()
     }
@@ -384,6 +379,8 @@ describe("a preset's warning rule writes nothing that the preset's end then drop
     })
     const { written, threw } = preset(tsconfig)
     expect(threw).toBe(true)
-    expect(written.match(/This waiver waives nothing: /g)).toHaveLength(1)
+    expect(written.match(/This waiver waives nothing: '[^']*'/g)).toEqual([
+      `This waiver waives nothing: '${ID}'`,
+    ])
   })
 })

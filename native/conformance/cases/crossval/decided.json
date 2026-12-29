@@ -772,8 +772,8 @@
       {
        "result": {
         "violations": {
-         "$sha256": "a650e4f10a871afbd09333a7c4341120ba63497ea3f6309ca33c31aa9ed669cf",
-         "bytes": 13444,
+         "$sha256": "20c02a02a1bb91256f4b520842a32e68e9dd5254ca3836e3fd862d7b3b1af0cc",
+         "bytes": 12247,
          "sorted": true
         },
         "examined": 22
@@ -788,45 +788,45 @@
       },
       {
        "result": null,
-       "thrown": "Architecture violations (23 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (22 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "3b21f8e9180b8b70774c87d83e9f033c36630d8d4c061f19059432e92ac5e58a",
-        "bytes": 13314,
+        "$sha256": "1866a8305d24e09d1ce950122b12fb55084366d37db6d2781c507fef08adabbd",
+        "bytes": 12138,
         "sorted": true
        }
       },
       {
        "result": null,
-       "thrown": "Architecture violations (23 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (22 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "4d2ae32becf62cac14f74b025411ad8769669f453d9145f03ce992a397aded26",
-        "bytes": 26207,
+        "$sha256": "7ca77899bc583a8d1cdd006ff1265040d21618141355c109e838b059fd3640b8",
+        "bytes": 24746,
         "sorted": true
        },
        "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violations (23 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (22 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "740bdfc893995a072ad8a5522f1b8ac807dd4f0ecc915586515726b4a38c8a55",
-        "bytes": 11881,
+        "$sha256": "3c2d0b227d773a1de75b15e36e50958497bd7fe0abd45d6f3be9467fd429320c",
+        "bytes": 10838,
         "sorted": true
        },
        "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
        "result": null,
-       "thrown": "Architecture violations (3 found) — an ADR that cites a test must cite one that exists",
+       "thrown": "Architecture violations (2 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "3b21f8e9180b8b70774c87d83e9f033c36630d8d4c061f19059432e92ac5e58a",
-        "bytes": 13314,
+        "$sha256": "1866a8305d24e09d1ce950122b12fb55084366d37db6d2781c507fef08adabbd",
+        "bytes": 12138,
         "sorted": true
        }
       },
