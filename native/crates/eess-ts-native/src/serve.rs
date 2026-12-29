@@ -2992,7 +2992,16 @@ export function f() {}
     {
         let dir =
             std::env::temp_dir().join(format!("eess-ts-waives-nothing-{}", std::process::id()));
-        for folder in ["arch", "app/src", "app/node_modules/dep", "tools", "beside"] {
+        // A repository, so that a glob names its files from its root: a file outside every root is known by its absolute path
+        // alone, and `**` crosses no folder with a dot in that, as the temporary folder's may have.
+        for folder in [
+            ".git",
+            "arch",
+            "app/src",
+            "app/node_modules/dep",
+            "tools",
+            "beside",
+        ] {
             std::fs::create_dir_all(dir.join(folder)).unwrap();
         }
         // A package of rules, with a manifest of its own, takes in the files of others. The dependency's folder is named:
@@ -3041,9 +3050,13 @@ export function f() {}
             let places: Vec<String> = stale.map(place).collect();
             (places, said["terminal"]["run"]["suppressions"].clone())
         };
+        // First the file the rule has a finding in, then the others in the project's own order, the shallower folder first.
+        let (places, waived) = found("**/src/b.ts");
+        let own = ["app/src/b.ts", "tools/c.ts", "app/src/a.ts"];
+        assert_eq!(places, own, "{waived}");
+        assert_eq!(waived, serde_json::json!([]));
         let (places, waived) = found("**/src/a.ts");
-        // In the project's own order: the shallower folder first.
-        let own = ["tools/c.ts", "app/src/a.ts", "app/src/b.ts"];
+        let own = ["app/src/a.ts", "tools/c.ts", "app/src/b.ts"];
         assert_eq!(places, own, "{waived}");
         // The dependency's file and the imported one are the project's all the same, or the list above would show nothing of
         // them.
