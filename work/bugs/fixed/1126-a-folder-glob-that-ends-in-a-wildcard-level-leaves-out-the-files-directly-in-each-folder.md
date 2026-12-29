@@ -158,7 +158,7 @@ held.
 ## Verification
 
 - [x] The decision is written here: the reading moves.
-- [x] Red test written first, through `rule.violations()`: `packages/ts/tests/core/a-folder-glob-names-its-own-files.test.ts`; @@RED@@
+- [x] Red test written first, through `rule.violations()`: `packages/ts/tests/core/a-folder-glob-names-its-own-files.test.ts`; 10 of its 15 cases red on the released engine, all green with the fix. The other five say what must not change, and list the places.
 - [x] The condition `resideInFolder('src/core/*/**')` says nothing of `backend.ts`: it resides there.
 - [x] `not(…)` and `'!…'` leave out what the selection holds, in the same test.
 - [x] Every place of the public API that takes a path glob is listed in that file by what its glob is asked of, and the list is compared with `native/api/eess-ts.json`: a new one fails until it is placed.
