@@ -288,6 +288,8 @@ struct Collector<'s> {
     comment_matchers: Vec<&'s TextPat>,
     /// Top-level names the file exports by a separate `export { a }` or `export default a`.
     exported_names: HashSet<String>,
+    /// Whether what stands at the top is exported with no `export` before it (bug 1165).
+    exports_what_it_declares: bool,
     out: Vec<FunctionFact>,
 }
 
@@ -570,13 +572,14 @@ impl<'s> Collector<'s> {
     /// eess-ts's `collectFromScope`: a file's own statements, or a namespace's.
     fn scope(&mut self, statements: &[Statement], prefix: Option<&str>, ambient: bool, top: bool) {
         let mut items: Vec<Item> = Vec::new();
+        let bare = top && self.exports_what_it_declares;
         for statement in statements {
             match statement {
                 Statement::FunctionDeclaration(f) => {
-                    items.push(Item::Function(f, f.span.start, false))
+                    items.push(Item::Function(f, f.span.start, bare))
                 }
-                Statement::VariableDeclaration(v) => items.push(Item::Variables(v, v.span, false)),
-                Statement::ClassDeclaration(c) => items.push(Item::Class(c, false)),
+                Statement::VariableDeclaration(v) => items.push(Item::Variables(v, v.span, bare)),
+                Statement::ClassDeclaration(c) => items.push(Item::Class(c, bare)),
                 Statement::ExportDeclaration(e) => match &e.declaration {
                     Declaration::FunctionDeclaration(f) => {
                         items.push(Item::Function(f, e.span.start, true))
@@ -946,6 +949,10 @@ pub fn collect(
         declaration_file,
         comment_matchers,
         exported_names,
+        exports_what_it_declares: crate::reader::exports_what_it_declares(
+            declaration_file,
+            program,
+        ),
         out: Vec::new(),
     };
     collector.scope(&program.body, None, declaration_file, true);
@@ -1072,6 +1079,7 @@ pub fn callbacks(
         declaration_file: false,
         comment_matchers,
         exported_names: HashSet::new(),
+        exports_what_it_declares: false,
         out: Vec::new(),
     };
     let mut finder = Callbacks {

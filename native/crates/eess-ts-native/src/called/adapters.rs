@@ -45,6 +45,7 @@ struct Facts<'s> {
     /// The start of each declaration written with `export`, and where its statement starts (the
     /// compiler's node of a function declaration holds its `export` and `default`).
     keyword: HashMap<u32, u32>,
+    declaration_file: bool,
     /// A class expression a binding holds directly, by its start: the binding's name.
     binding: Option<(u32, Option<String>)>,
     /// The start of a function that is a method's value, which is no function expression.
@@ -153,6 +154,7 @@ impl Facts<'_> {
 
 impl<'a> Visit<'a> for Facts<'_> {
     fn visit_program(&mut self, program: &Program<'a>) {
+        let bare = crate::reader::exports_what_it_declares(self.declaration_file, program);
         for statement in &program.body {
             let declaration = match statement {
                 Statement::ExportNamedDeclaration(e) => {
@@ -177,6 +179,11 @@ impl<'a> Visit<'a> for Facts<'_> {
             };
             if let Some(span) = declaration {
                 self.top.insert(span.start);
+            }
+            // With no `export` before it, the declaration is the statement (bug 1165).
+            if bare && let Some(declaration) = statement.as_declaration() {
+                let start = declaration.span().start;
+                self.keyword.insert(start, start);
             }
         }
         walk::walk_program(self, program);
@@ -341,6 +348,7 @@ pub(super) fn function_facts(held: &Held) -> Result<Called, String> {
             exported_names: HashSet::new(),
             top: HashSet::new(),
             keyword: HashMap::new(),
+            declaration_file: crate::project::is_declaration_file(&held.file.path),
             binding: None,
             method_value: None,
             out: Vec::new(),

@@ -23,7 +23,7 @@ pub mod json;
 mod module_kind;
 /// The literals of TypeScript's TSX parse of a file, its JSX recovery followed (finding 5870).
 mod tsx_mask;
-pub(crate) use module_kind::is_external_module;
+pub(crate) use module_kind::{exports_what_it_declares, is_external_module};
 pub(crate) use tsx_mask::{
     JsDocType, OrdinaryToken, TypeEvent, jsdoc_default, jsdoc_type, jsdoc_type_arguments,
     jsdoc_type_unbraced, modifier, ordinary_token, reserved_word,
@@ -2418,20 +2418,31 @@ fn collect_binding_names(pattern: &BindingPattern, out: &mut Vec<String>) {
     }
 }
 
-/// The literal nodes `maskTsLiterals` (`packages/ts/src/core/ts-comment-mask.ts`) blanks before
-/// the kernel reads a file's waiver directives: a directive quoted in one is not a directive.
+/// The literals blanked before the kernel reads a file's waiver directives: a directive quoted in one is not a directive.
+/// Of a template it is its own text, from delimiter to delimiter, and not what its holes hold, which is code (bug 1176;
+/// stock 8595143's `maskTsLiterals` blanked a template whole, and a template type not at all).
 #[derive(Default)]
 struct Literals {
     spans: Vec<(u32, u32)>,
+}
+
+impl Literals {
+    /// Where the literals of `program` stand.
+    fn of(program: &Program) -> Vec<(u32, u32)> {
+        let mut literals = Self::default();
+        literals.visit_program(program);
+        literals.spans
+    }
 }
 
 impl<'a> Visit<'a> for Literals {
     fn visit_string_literal(&mut self, it: &StringLiteral<'a>) {
         self.spans.push((it.span.start, it.span.end));
     }
-    fn visit_template_literal(&mut self, it: &TemplateLiteral<'a>) {
-        // The whole template, substitutions included, as a `TemplateExpression` node spans it.
-        self.spans.push((it.span.start, it.span.end));
+    fn visit_template_element(&mut self, it: &TemplateElement<'a>) {
+        // Its span is the text alone: a backtick or a `}` stands before it, and a backtick or a `${` behind.
+        let behind = if it.tail { 1 } else { 2 };
+        self.spans.push((it.span.start - 1, it.span.end + behind));
     }
     fn visit_reg_exp_literal(&mut self, it: &RegExpLiteral<'a>) {
         self.spans.push((it.span.start, it.span.end));
@@ -2441,13 +2452,13 @@ impl<'a> Visit<'a> for Literals {
     }
 }
 
-/// `maskTsLiterals(sourceText, filePath)`: the literals blanked, then every `/* … */` that is left, but a waiver in the
-/// braces of JSX, which the kernel reads (bug 1171). Line breaks stay. With the literals gone a slash begins a comment, or
-/// divides, or is a tag's. So a `//` comment is stepped over: a `/*` in it opens nothing (bug 1175). And in `code`,
-/// a text TypeScript reads, a slash alone is blanked, for the kernel, which knows no tag, would take it for the start of a
-/// regular expression and look for its end in the comment behind it (bug 1174). In any other text it may be a waiver's own,
-/// as in `<!-- eess-exclude a/b: … -->`, and stays.
-fn mask_ts_literals(source: &str, spans: &[(u32, u32)], code: bool) -> String {
+/// `maskTsLiterals(sourceText, filePath)`: the literals blanked, and the line that names an interpreter (`#!…`), then every
+/// `/* … */` that is left, but a waiver in the braces of JSX, which the kernel reads (bug 1171). Line breaks stay. With the
+/// literals gone a slash begins a comment, or divides, or is a tag's. So a `//` comment is stepped over: a `/*` in it opens
+/// nothing (bug 1175). And a slash alone is blanked, for the kernel, which knows no tag, would take it for the start of a
+/// regular expression and look for its end in the comment behind it (bug 1174). What is left are the file's `//` comments,
+/// and nothing in which the kernel could see a literal (`the_mask_leaves_the_line_comments_and_nothing_to_guess_at`).
+fn mask_ts_literals(source: &str, spans: &[(u32, u32)]) -> String {
     let mut bytes = source.as_bytes().to_vec();
     let blank = |bytes: &mut Vec<u8>, from: usize, to: usize| {
         for b in &mut bytes[from..to] {
@@ -2458,6 +2469,9 @@ fn mask_ts_literals(source: &str, spans: &[(u32, u32)], code: bool) -> String {
     };
     for &(start, end) in spans {
         blank(&mut bytes, start as usize, (end as usize).min(source.len()));
+    }
+    if source.starts_with("#!") {
+        blank(&mut bytes, 0, source.find('\n').unwrap_or(source.len()));
     }
     let from = |bytes: &[u8], at: usize, mark: &[u8]| {
         let found = bytes[at..].windows(mark.len()).position(|w| w == mark);
@@ -2478,9 +2492,7 @@ fn mask_ts_literals(source: &str, spans: &[(u32, u32)], code: bool) -> String {
                 close
             }
             _ => {
-                if code {
-                    blank(&mut bytes, slash, slash + 1);
-                }
+                blank(&mut bytes, slash, slash + 1);
                 slash + 1
             }
         };
@@ -2493,51 +2505,34 @@ fn mask_ts_literals(source: &str, spans: &[(u32, u32)], code: bool) -> String {
 /// masked from TypeScript's parse of the file as its own kind (finding 6096; stock 8595143's
 /// `maskTsLiterals` parses every file as `.tsx`, eess bug 0668): a `.ts`, `.mts` or `.cts` file's
 /// without JSX, a `.tsx` or JavaScript file's with it (TypeScript reads JavaScript with JSX), each
-/// from the file's own parse (`program`, `clean` where it has no error); a `.json` file's from its
-/// own, the kernel masking every byte of it. Where the parse has an error (finding 5883), from
+/// from the file's own parse. Where the parse has an error (finding 5883), from
 /// TypeScript's recovery ([`tsx_mask`]); `Err` where the text nests deeper than that mirror
 /// follows. `parsed`: `None` of a file the parser gave up on.
+///
+/// A file that is not TypeScript or JavaScript is no text for their parser, and the kernel reads it by its own mask of that
+/// kind (bug 1176): Markdown's, in whose prose a glob opens no comment; that of code for `.vue` and `.svelte`, which knows
+/// no page, so a glob on one can hide what stands below; and of `.json` and what it has no lexer for, none of the text.
 fn waivers(
     source: &str,
     path: &str,
     parsed: Option<&oxc_parser::ParserReturn>,
 ) -> Result<eess_kernel::exclusion_comments::ParseResult, String> {
+    use eess_kernel::exclusion_comments::{ParseResult, parse_exclusion_comments};
     if !source.contains("eess-exclude") {
-        return Ok(eess_kernel::exclusion_comments::ParseResult::default());
+        return Ok(ParseResult::default());
+    }
+    if !json::is_code(path) {
+        return Ok(parse_exclusion_comments(source, path, None));
     }
     let own = json::source_type(path);
-    match parsed {
-        Some(parsed) if json::is_json(path) => return Ok(masked_by(source, path, &parsed.program)),
-        None if json::is_json(path) => return Ok(masked_with(source, path, &[])),
+    let spans = match parsed {
         Some(parsed) if own.is_typescript() && parsed.diagnostics.is_empty() => {
-            return Ok(masked_by(source, path, &parsed.program));
+            Literals::of(&parsed.program)
         }
-        _ => {}
-    }
-    let jsx = !own.is_typescript() || own.is_jsx();
-    let spans = tsx_mask::literals_of(source, jsx)?;
-    Ok(masked_with(source, path, &spans))
-}
-
-/// The directives of `source`, the literals of `program` masked.
-fn masked_by(
-    source: &str,
-    path: &str,
-    program: &Program,
-) -> eess_kernel::exclusion_comments::ParseResult {
-    let mut literals = Literals::default();
-    literals.visit_program(program);
-    masked_with(source, path, &literals.spans)
-}
-
-/// The directives of `source`, the literals at `spans` masked.
-fn masked_with(
-    source: &str,
-    path: &str,
-    spans: &[(u32, u32)],
-) -> eess_kernel::exclusion_comments::ParseResult {
-    let mask = |text: &str, _file: &str| mask_ts_literals(text, spans, json::is_code(path));
-    eess_kernel::exclusion_comments::parse_exclusion_comments(source, path, Some(&mask))
+        _ => tsx_mask::literals_of(source, !own.is_typescript() || own.is_jsx())?,
+    };
+    let mask = |text: &str, _file: &str| mask_ts_literals(text, &spans);
+    Ok(parse_exclusion_comments(source, path, Some(&mask)))
 }
 
 /// A text's waiver directives as [`read`] finds them in a file at `path` holding it: `Err` where
