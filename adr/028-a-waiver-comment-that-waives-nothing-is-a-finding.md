@@ -152,6 +152,8 @@ project read the file. So is an entry of a rule's `.excluding()` that matches no
 
 **Closed, where a rule's source names its files:** a waiver left over a mended line can no longer excuse a later
 violation in silence. The run is red from the first run after the finding went away, until the comment is removed.
+**And in every rule's own list,** whoever built the rule, for the kernel is handed the list with the findings: an exclusion left over
+from a mended finding is red in the same way, until it is taken out.
 
 Left open, said plainly:
 
