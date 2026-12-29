@@ -65,7 +65,7 @@ For a glob with no name in it, `./*` or `./*.js`, only the second is offered: `*
 
 The code is `native/crates/eess-ts-native/src/eval/by_text.rs`. The predicates are read by the text in the one reader that reads them by the path (`judge/host_order.rs`).
 
-**Known limits.** A glob whose `./` stands in braces (`{./a*,x}`) is not told. `./*.css` is not told of `./a.css?raw`, whose text ends otherwise. And `./x*` still finds what it happens to fit from the project's root, `x…` there and a package of that name.
+**Known limits.** A glob whose `./` stands in braces (`{./a*,x}`) is not told, nor one of dots alone (`.`, `..`): [bug 1194](../1194-an-import-glob-of-dots-alone-is-silent.md). `./*.css` is not told of `./a.css?raw`, whose text ends otherwise. And `./x*` still finds what it happens to fit from the project's root, `x…` there and a package of that name.
 
 ## Verification
 

@@ -37,7 +37,7 @@ TypeScript gives an import no file where it follows none (`.css`, `.vue`, a `.js
 
 **What changes for a rule that is green today:** `notImportFrom('**/*.css')` turns red on every `./a.css`, rightly. In 871 tsconfigs at hand, 140 of 105,437 imports are relative and are given no file: 76 of `.vue`, 47 of `.css`, eight images, three `.mjs`, and six others. Every one is found by its path now.
 
-**Known limits.** A name under `paths` that leads to no file (`@/a.css`) is known by its text, which `**/*.css` finds and `src/**` does not. `**/*?raw` does not find `./a.css?raw`; `./*?raw` does.
+**Known limits.** A name under `paths` that leads to no file (`@/a.css`) is known by its text, which `**/*.css` finds and `src/**` does not: [bug 1195](../1195-an-import-by-a-paths-alias-that-leads-to-no-source-file-has-no-path.md). `onlyImportFrom('./**')` reports nothing at all: [bug 1193](../1193-only-import-from-with-a-dot-and-two-stars-cannot-fail.md). `**/*?raw` does not find `./a.css?raw`; `./*?raw` does.
 A `.js` file that is imported without its extension and is not taken in (`./old` of `old.js`) has the path `src/old`. None of the 140 is one of these.
 The rules that go from file to file passed over the import of a script until [bug 1190](./1190-an-import-of-a-file-that-exports-nothing-is-no-dependency.md).
 
@@ -47,5 +47,7 @@ The rules that go from file to file passed over the import of a script until [bu
 - [x] A line of `packages/ts/tests/an-import-with-a-query.test.ts` ([bug 1168](./1168-a-stylesheet-imported-with-a-query-is-judged-as-a-source-file.md)) held this fault as a fact, that `**/src/a.css` finds no `./a.css?raw`. It says the contrary now.
 - [x] Eighteen rules over 871 tsconfigs at hand, before and after: every finding that came or went is of an import that TypeScript gives no file.
 - [x] A baseline written before is green after.
+- [x] 24 recorded answers of 0.16.0 are answered otherwise and pinned under this record. 18 of the loader's cases have 67 findings more and none fewer, and five of a project built by hand 21 more and none fewer, each an import that TypeScript gives no source file. A watched session goes on reporting an
+      import after its folder is moved away.
 
 Deferred: none
