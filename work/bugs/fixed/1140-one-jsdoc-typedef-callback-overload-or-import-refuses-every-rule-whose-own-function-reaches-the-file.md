@@ -145,6 +145,11 @@ Each step, and the whole of it, against ts-morph's own tree, node by node: kind,
 - **Every installed comment**: 65,186 different ones. Judged before and refused now: 0. Newly judged: 897. Judged otherwise: 466. All
   1,363 that moved are ts-morph's, 81,375 nodes. (Judged otherwise are the text of a string or a template in a comment, which was
   refused where a function asked, and the list of a union that starts with `|`.)
+- **Comments made from JSDoc's grammar** (`ts-comments.mjs make`): each tag with each kind of type, name and trailing text, types nested in types. Three
+  seeds of 20,000, 49,832 judged and each as ts-morph has it, 2.2 million nodes; what is refused of them is refused by name. 753 of them are a recorded
+  case. **This was written after the five steps, and the first run found what the others could not**: a parameter of `function(…)`
+  that is a function itself, or starts with `(` or `-`, ended the type there, in silence, where the engine before had it right. No
+  installed comment holds one, and the damaged ones are made of those.
 - **Whole files**, as they stand on disk: 1,999, among them each of the 499 with such a comment that is read now. 11.4 million nodes; two files
   differed, by [bug 1153](./1153-a-doc-comment-before-an-object-is-in-the-object-and-one-before-an-arrows-body-is-in-nothing.md), older than this and fixed beside it, as
   [1150](./1150-the-doc-comment-of-a-directive-stands-beside-its-statement.md), [1151](./1151-a-line-comment-that-ends-in-a-space-is-no-comment-of-the-node-after-it.md) and
@@ -164,7 +169,7 @@ reads as an import with an expression for its clause; one `@import` with no stri
 
 By form, met or not: a comment inside a type; an expression inside one (a default, a computed name that is no `a.b`), a
 decorator, a block; a string or template that nothing closes; tokens TypeScript passes over in a parameter list; an `@import` whose clause, module or attributes are no import's;
-`@template [T]` with no default, or with its `[` not closed, or with `const`, `in` or `out`; and a parameter's default that reads otherwise as JSX.
+`@template [T]` with no default, or with its `[` not closed, or with a modifier (`const T`, `static T`); and a parameter's default that reads otherwise as JSX.
 
 ### The way not taken: the refusal moves from the file to the comment
 
@@ -196,9 +201,9 @@ because the five steps leave it 15 files. Whether to build it is asked again of 
 ## Verification
 
 - [x] The decision, recorded with what was measured (above).
-- [x] Red tests written first, through the public door: `packages/ts/tests/a-javascript-file-that-writes-its-types-in-comments-is-read.test.ts`. Eighteen forms, each by a predicate that walks an import into the file and reads its nodes as ts-morph has them, and by a condition and a matcher written by hand; each red on the engine before its step.
-- [x] Every accessor of the new nodes against ts-morph's own answers: `native/conformance/cases/ts-view/type-tags.json`, 5,953 nodes.
-- [x] What is refused is refused by its name: `a_jsdoc_tag_this_engine_does_not_read_is_declined_by_name` (`native/crates/eess-ts-native/tests/file_walk.rs`), 27 comments.
+- [x] Red tests written first, through the public door: `packages/ts/tests/a-javascript-file-that-writes-its-types-in-comments-is-read.test.ts`. Nineteen forms, each by a predicate that walks an import into the file and reads its nodes as ts-morph has them, and by a condition and a matcher written by hand; each red on the engine before its step, and a function type of functions, red on the first head of this branch.
+- [x] Every accessor of the new nodes against ts-morph's own answers: `native/conformance/cases/ts-view/type-tags.json`, 6,181 nodes, and `made-comments.json` beside it, 31,345.
+- [x] What is refused is refused by its name: `a_jsdoc_tag_this_engine_does_not_read_is_declined_by_name` (`native/crates/eess-ts-native/tests/file_walk.rs`), 28 comments.
 - [x] 404 of the 419 files, by the count above asked again: 412.
 - [x] No installed comment that is judged today is refused or answered otherwise, unless ts-morph answers it so.
 - [x] The table of the symptom, asked again with the same rules: all judged, `smells.duplicateBodies()` too.

@@ -9,9 +9,10 @@
 
 ## Symptom
 
+<!-- prettier-ignore -->
 ```js
 /** @type {Element} */
-node.title = 'a'
+(node).title = 'a'
 ```
 
 TypeScript gives the comment to `(node)`, for that is the cast it says, and none to the statement. On 1.0.0 to 1.1.0 a rule's own
