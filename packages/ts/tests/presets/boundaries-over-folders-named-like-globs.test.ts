@@ -14,7 +14,6 @@ describe('strictBoundaries over folders whose names hold glob characters (bug 11
   const found = strictBoundaries(p, {
     folders: 'src/app/*',
     shared: ['src/core/**'],
-    isolateTests: true,
     report: 'return',
   })
 

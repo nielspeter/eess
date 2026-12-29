@@ -22,16 +22,16 @@ const staffAs = (glob: string) => slices(p).assignedFrom({ shop: SHOP, staff: gl
 /** What each finding says. */
 const said = (found: readonly ArchViolation[]) => found.map((v) => v.message)
 
-/** The configuration findings, and that each names the folder and a way to write it. */
-function misread(found: readonly ArchViolation[], of: string): string[] {
-  const configuration = said(found.filter((v) => v.bypassFilters === true))
-  for (const message of configuration) {
-    expect(message).toContain(`The glob of ${of} misses the path it is written like`)
+/** The rule's own findings: that `of` misreads the folder, each with a way to write it. */
+function configuration(found: readonly ArchViolation[], of: string): string[] {
+  return said(found.filter((v) => v.bypassFilters === true)).map((message) => {
     expect(message).toContain('does not name "src/app/(staff)", which exists')
     expect(message).toContain('write "src/app/\\\\(staff\\\\)/**"')
     expect(message).toContain('cannot be suppressed')
-  }
-  return configuration
+    return message.startsWith(`The glob of ${of} misses the path it is written like`)
+      ? `${of} misreads`
+      : message
+  })
 }
 
 describe("a slice or layer whose glob misreads a folder's name (bug 1142)", () => {
@@ -41,7 +41,7 @@ describe("a slice or layer whose glob misreads a folder's name (bug 1142)", () =
       staffAs(MISREAD).beFreeOfCycles(),
       staffAs(MISREAD).respectLayerOrder('staff', 'shop'),
     ]) {
-      expect(misread(rule.violations(), 'slice "staff"')).toHaveLength(1)
+      expect(configuration(rule.violations(), 'slice "staff"')).toEqual(['slice "staff" misreads'])
     }
   })
 
@@ -53,7 +53,7 @@ describe("a slice or layer whose glob misreads a folder's name (bug 1142)", () =
 
   it('says one thing where every slice is empty, and keeps the other words where none is misread', () => {
     const alone = slices(p).assignedFrom({ staff: MISREAD }).should().beFreeOfCycles().violations()
-    expect(misread(alone, 'slice "staff"')).toHaveLength(1)
+    expect(configuration(alone, 'slice "staff"')).toEqual(['slice "staff" misreads'])
     expect(said(alone).join()).not.toContain('is empty')
     const gone = slices(p).assignedFrom({ gone: 'src/app/(gone)/**' }).should().beFreeOfCycles()
     expect(said(gone.violations())).toEqual([
@@ -90,7 +90,10 @@ describe("a slice or layer whose glob misreads a folder's name (bug 1142)", () =
     const run = (staff: string) =>
       layeredArchitecture(p, { layers: { staff, shop: SHOP }, report: 'return' })
     const found = run(MISREAD)
-    expect(misread(found, 'slice "staff"').length).toBeGreaterThan(0)
+    expect(configuration(found, 'slice "staff"')).toEqual([
+      'slice "staff" misreads',
+      'slice "staff" misreads',
+    ])
     expect(new Set(found.map((v) => v.ruleId))).toEqual(
       new Set(['preset/layered/layer-order', 'preset/layered/no-cycles']),
     )
@@ -109,7 +112,7 @@ describe("a slice or layer whose glob misreads a folder's name (bug 1142)", () =
         .forEachPair()
         .should(haveMatchingCounterpart())
         .violations()
-    expect(misread(over(MISREAD), 'layer "staff"')).toHaveLength(1)
+    expect(configuration(over(MISREAD), 'layer "staff"')).toEqual(['layer "staff" misreads'])
     expect(said(over(WRITTEN))).toEqual([])
     expect(said(over('src/app/(gone)/**'))).toEqual([
       expect.stringContaining('Layer "staff" matched 0 files'),
