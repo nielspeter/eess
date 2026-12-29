@@ -302,3 +302,22 @@ fn waivers_are_read_behind_a_parse_of_the_file_s_own_kind() {
     );
     assert!(facts.waivers_unread.is_none());
 }
+
+/// Bug 1171: the comment of JSX, `{/* … */}`, is left to the kernel, which reads a waiver in it. Every other block
+/// comment is blanked, and a tag's slash hides none.
+#[test]
+fn a_waiver_in_the_braces_of_jsx_is_left_to_the_kernel() {
+    let page = "const text = 'a'\nexport const Page = () => (\n  <p title=\"it's\">\n    don't <i>x</i> {/* eess-exclude my/rule: why */}\n    <b />\n  </p>\n)\n/* eess-exclude my/rule: none */\n";
+    for file in ["/p/page.tsx", "/p/page.jsx", "/p/page.js"] {
+        let read = super::waivers_read(page, file).unwrap();
+        let lines: Vec<_> = read.exclusions.iter().map(|c| c.line).collect();
+        assert_eq!(lines, [4], "{file}");
+    }
+    let block = "try {\n  a()\n} catch {/* eess-exclude my/rule: why */}\n";
+    assert!(
+        super::waivers_read(block, "/p/a.ts")
+            .unwrap()
+            .exclusions
+            .is_empty()
+    );
+}

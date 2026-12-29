@@ -249,7 +249,20 @@ pub fn mask_everything(source: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{mask_everything, mask_markdown_code_spans, mask_non_comment_spans};
+    use super::{
+        jsx_waiver_ends, mask_everything, mask_markdown_code_spans, mask_non_comment_spans,
+    };
+
+    /// Bug 1171: a comment in braces that speaks of a waiver, and begins with something else, is an ordinary one.
+    #[test]
+    fn the_braces_end_a_waiver_only_where_their_comment_begins_with_one() {
+        let ends = |text: &str| {
+            let close = text.find("*/").unwrap() + 2;
+            jsx_waiver_ends(text.as_bytes(), 1, close)
+        };
+        assert_eq!(ends("{/* eess-exclude r: why */ }x"), Some(27));
+        assert_eq!(ends("{/* see eess-exclude r: why */ }x"), None);
+    }
 
     /// eess's answers (`tests/mask_pool/record.mjs`, from eess-main's packages/core) for the shapes
     /// the mutation run found unpinned (finding 4803): each text, masked as eess masks it.
