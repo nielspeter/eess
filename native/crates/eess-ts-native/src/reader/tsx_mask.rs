@@ -14,6 +14,10 @@
 //! decision of the parser asks of it. A token the parser's recovery skips is no node, but
 //! ts-morph's `getChildren()`, which `getDescendantsOfKind` walks, scans it again between a node's
 //! children: a skipped string or template is a literal there.
+#![expect(
+    clippy::disallowed_types,
+    reason = "it masks a text for its waivers, and asks `fatal_error` first: what the parser gives up on is read by the mirror here"
+)]
 use oxc_allocator::Allocator;
 use oxc_ast_visit::Visit;
 use oxc_parser::Parser as OxcParser;
@@ -22,12 +26,18 @@ use oxc_span::SourceType;
 use super::Literals;
 
 mod expressions;
+mod jsdoc_types;
 mod jsx;
 mod scanner;
 mod statements;
 mod types;
 
 use scanner::{Kind, Scanner, State};
+
+pub(crate) use jsdoc_types::{
+    JsDocType, TypeEvent, jsdoc_default, jsdoc_type, jsdoc_type_arguments, jsdoc_type_unbraced,
+    modifier,
+};
 
 /// Why a file's waivers are not read as eess-ts reads them: a text nested deeper than this
 /// mirror of TypeScript's parser follows.
@@ -139,6 +149,10 @@ fn parse_literals(source: &str, jsx: bool) -> Result<Vec<(u32, u32)>, String> {
     Ok(parser.spans)
 }
 
+/// `ParsingContext.JSDocComment`'s bit: a comment is a list any token goes on in
+/// (`isListElement`), so what is parsed in one passes over none.
+const JSDOC_COMMENT: u32 = 1 << 25;
+
 /// `ParsingContext`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Context {
@@ -159,6 +173,7 @@ enum Context {
     JsxChildren = 14,
     ArrayLiteralMembers = 15,
     Parameters = 16,
+    JsDocParameters = 17,
     TypeParameters = 19,
     TypeArguments = 20,
     TupleElementTypes = 21,
@@ -167,7 +182,7 @@ enum Context {
     ImportAttributes = 24,
 }
 
-const CONTEXTS: [Context; 23] = [
+const CONTEXTS: [Context; 24] = [
     Context::SourceElements,
     Context::BlockStatements,
     Context::SwitchClauses,
@@ -185,6 +200,7 @@ const CONTEXTS: [Context; 23] = [
     Context::JsxChildren,
     Context::ArrayLiteralMembers,
     Context::Parameters,
+    Context::JsDocParameters,
     Context::TypeParameters,
     Context::TypeArguments,
     Context::TupleElementTypes,
@@ -260,6 +276,8 @@ struct Parser<'t> {
     /// A `.json` file's parse (`parseJsonText`: no JSX, a JavaScript file's context): the edits
     /// that make its text one oxc reads as TypeScript reads it ([`json_read`]).
     json: Option<JsonEdits>,
+    /// A JSDoc type's parse: the nodes it makes ([`jsdoc_types`]).
+    nodes: Option<jsdoc_types::Nodes>,
 }
 
 /// What a speculation restores.
@@ -270,6 +288,7 @@ struct Saved {
     diagnostics: usize,
     spans: usize,
     edits: (usize, usize, bool),
+    nodes: (usize, Option<&'static str>),
 }
 
 /// The edits of a `.json` value's text: what TypeScript finds missing written where its node
@@ -355,6 +374,7 @@ impl<'t> Parser<'t> {
             depth: 0,
             too_deep: false,
             json: None,
+            nodes: None,
         }
     }
 
@@ -416,6 +436,10 @@ impl<'t> Parser<'t> {
             edits: self.json.as_ref().map_or((0, 0, false), |e| {
                 (e.inserts.len(), e.blanks.len(), e.unfollowed)
             }),
+            nodes: self
+                .nodes
+                .as_ref()
+                .map_or((0, None), |n| (n.events.len(), n.unread)),
         }
     }
 
@@ -428,6 +452,10 @@ impl<'t> Parser<'t> {
             edits.inserts.truncate(saved.edits.0);
             edits.blanks.truncate(saved.edits.1);
             edits.unfollowed = saved.edits.2;
+        }
+        if let Some(nodes) = &mut self.nodes {
+            nodes.events.truncate(saved.nodes.0);
+            nodes.unread = saved.nodes.1;
         }
     }
 
@@ -555,6 +583,13 @@ impl<'t> Parser<'t> {
                 .push(span(self.scanner.start(), self.scanner.end()));
         }
         self.close_unterminated();
+        match self.token {
+            scanner::STRING => self.token_node("StringLiteral"),
+            scanner::NO_SUBSTITUTION_TEMPLATE => self.token_node("NoSubstitutionTemplateLiteral"),
+            scanner::NUMERIC => self.token_node("NumericLiteral"),
+            scanner::BIGINT => self.token_node("BigIntLiteral"),
+            _ => self.keyword_node(),
+        }
         self.next_token();
     }
 
@@ -598,6 +633,7 @@ impl<'t> Parser<'t> {
             if !is_identifier {
                 self.error();
             }
+            self.token_node("Identifier");
             self.next_token();
             return true;
         }
@@ -611,6 +647,7 @@ impl<'t> Parser<'t> {
             self.error();
         }
         self.missing_name();
+        self.missing_node();
         false
     }
 
@@ -649,11 +686,16 @@ impl<'t> Parser<'t> {
         match self.token {
             scanner::STRING | scanner::NUMERIC | scanner::BIGINT => self.parse_literal(),
             scanner::OPEN_BRACKET => {
+                let mark = self.mark();
                 self.next_token();
-                self.with_context(DISALLOW_IN, false, Parser::parse_expression);
+                if !self.parse_dotted_name_node() {
+                    self.with_context(DISALLOW_IN, false, Parser::parse_expression);
+                }
                 self.parse_expected(scanner::CLOSE_BRACKET);
+                self.node("ComputedPropertyName", mark);
             }
             scanner::PRIVATE_IDENTIFIER => {
+                self.token_node("PrivateIdentifier");
                 self.next_token();
             }
             _ => {
@@ -664,6 +706,12 @@ impl<'t> Parser<'t> {
 
     /// `parseList`.
     fn parse_list(&mut self, kind: Context, element: fn(&mut Self)) {
+        let (mark, began) = (self.mark(), self.scanner.full_start());
+        self.parse_list_elements(kind, element);
+        self.node_list(mark, began);
+    }
+
+    fn parse_list_elements(&mut self, kind: Context, element: fn(&mut Self)) {
         let saved = self.parsing_context;
         self.parsing_context |= kind.bit();
         while !self.is_list_terminator(kind) {
@@ -684,6 +732,18 @@ impl<'t> Parser<'t> {
     }
 
     fn parse_delimited(
+        &mut self,
+        kind: Context,
+        element: fn(&mut Self) -> bool,
+        semicolon_delimits: bool,
+    ) -> bool {
+        let (mark, began) = (self.mark(), self.scanner.full_start());
+        let read = self.parse_delimited_elements(kind, element, semicolon_delimits);
+        self.node_list(mark, began);
+        read
+    }
+
+    fn parse_delimited_elements(
         &mut self,
         kind: Context,
         element: fn(&mut Self) -> bool,
@@ -735,6 +795,8 @@ impl<'t> Parser<'t> {
         if self.parse_expected(open) {
             self.parse_delimited_list(kind, element);
             self.parse_expected(close);
+        } else {
+            self.node_list(self.mark(), self.scanner.full_start());
         }
     }
 
@@ -752,6 +814,7 @@ impl<'t> Parser<'t> {
     /// literal to ts-morph's walk. (Where it skips a name, that walk throws in stock 8595143; the
     /// directives are read here, finding 6096.)
     fn skip_token(&mut self) {
+        self.unread("tokens TypeScript passes over");
         if matches!(
             self.token,
             scanner::STRING | scanner::NO_SUBSTITUTION_TEMPLATE
@@ -768,10 +831,11 @@ impl<'t> Parser<'t> {
 
     /// `isInSomeParsingContext`.
     fn in_some_parsing_context(&mut self) -> bool {
-        CONTEXTS.iter().any(|&kind| {
-            self.parsing_context & kind.bit() != 0
-                && (self.is_list_element(kind, true) || self.is_list_terminator(kind))
-        })
+        self.parsing_context & JSDOC_COMMENT != 0
+            || CONTEXTS.iter().any(|&kind| {
+                self.parsing_context & kind.bit() != 0
+                    && (self.is_list_element(kind, true) || self.is_list_terminator(kind))
+            })
     }
 
     /// `isListTerminator`.
@@ -804,7 +868,9 @@ impl<'t> Parser<'t> {
             Context::ArrayLiteralMembers
             | Context::TupleElementTypes
             | Context::ArrayBindingElements => token == CLOSE_BRACKET,
-            Context::Parameters => matches!(token, CLOSE_PAREN | CLOSE_BRACKET),
+            Context::Parameters | Context::JsDocParameters => {
+                matches!(token, CLOSE_PAREN | CLOSE_BRACKET)
+            }
             Context::TypeArguments => token != COMMA,
             Context::HeritageClauses => matches!(token, OPEN_BRACE | CLOSE_BRACE),
             Context::JsxAttributes => matches!(token, GREATER_THAN | SLASH),
@@ -850,7 +916,8 @@ impl<'t> Parser<'t> {
             Context::ArrayLiteralMembers | Context::ArgumentExpressions => {
                 token == DOT_DOT_DOT || self.is_start_of_expression()
             }
-            Context::Parameters => self.is_start_of_parameter(),
+            Context::Parameters => self.is_start_of_parameter(false),
+            Context::JsDocParameters => self.is_start_of_parameter(true),
             Context::TypeArguments | Context::TupleElementTypes => {
                 token == COMMA || self.is_start_of_type(false)
             }

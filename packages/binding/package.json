@@ -12,6 +12,7 @@
   },
   "files": [
     "src",
+    "CHANGELOG.md",
     "LICENSE",
     "THIRD-PARTY-NOTICES.md"
   ],

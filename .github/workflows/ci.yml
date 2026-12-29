@@ -164,8 +164,11 @@ jobs:
   # is dropped, stops waiting for the shards, or can be skipped or softened.
   nonvacuity-shard:
     runs-on: ubuntu-latest
-    # About 10.5 min in CI at the slowest shard; a hung fixture must not hold four
-    # runners for the 6 h default.
+    # A hung fixture must not hold four runners for the 6 h default. The limit is on the whole job. What
+    # a shard's rows took, and which cost most, is on the `shard times` line of every run's `nonvacuity`
+    # job; the set-up is not in it and comes on top, longest where no cache holds the library and the
+    # shard builds it. When a job comes near the limit, divide the row that is far dearer than the rest,
+    # as the examples' load-bearing check is divided (bug 0552); do not raise the limit.
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -182,10 +185,12 @@ jobs:
           cache: npm
       - uses: ./.github/actions/library
       # The engine rows build a library of their own, with the engine mutants (from native/), into a
-      # target folder outside the checkout: the corpus rows index every file under it.
+      # target folder outside the checkout: the corpus rows index every file under it. It is the folder
+      # the step above builds eess's library in when no cache holds it: the profile is the same, so the
+      # crates the mutants do not change are built once, not twice.
       - name: Rust, as native/rust-toolchain.toml pins it
         working-directory: native
-        run: rustup toolchain install && echo "CARGO_TARGET_DIR=$RUNNER_TEMP/eess-mutants-target" >> "$GITHUB_ENV"
+        run: rustup toolchain install && echo "CARGO_TARGET_DIR=$RUNNER_TEMP/eess-library-target" >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm run build
       - run: npm rebuild
@@ -277,14 +282,15 @@ jobs:
         run: |
           changed=$(git diff --name-only "$BASE"...HEAD)
           if grep -qE '^(native/|packages/binding/|\.github/)' <<< "$changed"; then native=true; else native=false; fi
-          if grep -qE '^packages/' <<< "$changed"; then packages=true; else packages=false; fi
+          # The lockfile too: the host replays read what it installs, and one holds a list of those files.
+          if grep -qE '^(packages/|package-lock\.json$)' <<< "$changed"; then packages=true; else packages=false; fi
           # What py-tests reads outside native/ and packages/binding/, which `native` covers (plan 0686).
           # The last four are what `corpus_rules.py` judges, in `py-no-node`.
           if grep -qE '^(packages/py/|packages/[a-z]+/python/|scripts/api/|docs/python\.md$|arch_rules\.py$|corpus_rules\.py$|adr/|docs/crossvalidate\.md$|docs/architecture\.mmd$|packages/crossvalidate/specs/|packages/crossvalidate/tests/fixtures/authors-functions/|packages/crossvalidate/tests/authors-functions-in-two-languages\.test\.ts$|packages/crossvalidate/tests/fixtures/a-correspondence/|packages/crossvalidate/tests/a-correspondence-in-two-languages\.test\.ts$)' <<< "$changed"; then py=true; else py=false; fi
           echo "native=$native" >> "$GITHUB_OUTPUT"
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
           echo "py=$py" >> "$GITHUB_OUTPUT"
-          echo "native/ or the binding changed: $native; packages/ changed: $packages; eess-py changed: $py"
+          echo "native/ or the binding changed: $native; packages/ or the lockfile changed: $packages; eess-py changed: $py"
 
   # The Rust gates: formatting, clippy with warnings denied (the denied lints are in
   # native/Cargo.toml), the quality ratchet against its baseline, cargo-deny's licence policy, and the
@@ -347,8 +353,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      # The py group replays CPython's recorded answers, and asks this Python of projects made at random:
-      # no Node, no stock eess.
+      # The py group replays CPython's recorded answers: no Node, no stock eess.
       - uses: actions/setup-node@v6
         if: matrix.name != 'py'
         with:
@@ -368,6 +373,29 @@ jobs:
           --skip corpus_gate_on_every_recorded_mutation
           --skip ledger_gate_on_every_recorded_mutation
           --skip crossval_gate_on_every_recorded_mutation
+      # How the wide comparison of rules ends for each of its two comparisons (1 where the engine and the
+      # evaluator differ, 3 where only a recorded count does), its parts stood in for: `py-wide` reads that exit.
+      - name: The wide comparison's exits
+        if: matrix.name == 'py'
+        run: python3 -I native/conformance/record/py/test_wide_rules.py
+
+  # eess-py's import rules over projects made at random, side by side with `native-test (py)`, which it was a
+  # step of. It shares no build with it: it asks the seam's `judge` example, built with eess-py alone.
+  py-random-rules:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: ./.github/actions/rust
+        with:
+          cache-key: py-random-rules
       # The shapes no recorded case holds, made from a seed that is written down here, so that this step can
       # only go red by what the pull request changes. With a new seed on every run it also went red on
       # defects that `eess-py` already had (bugs 0979, 0994, 0849: seven red runs on 2026-12-23, none caused
@@ -376,13 +404,7 @@ jobs:
       # prints it and says how to make the same projects again; what it finds is recorded as a case of
       # `cases/py-rules/identity` and fixed, and its seed may then be written here beside this one.
       - name: eess-py's import rules over projects made from a written seed
-        if: matrix.name == 'py'
         run: python3 -I native/conformance/record/py/random_rules.py python3 --seed 253804189 --refused 0
-      # How the wide comparison of rules ends for each of its two comparisons (1 where the engine and the
-      # evaluator differ, 3 where only a recorded count does), its parts stood in for: `py-wide` reads that exit.
-      - name: The wide comparison's exits
-        if: matrix.name == 'py'
-        run: python3 -I native/conformance/record/py/test_wide_rules.py
 
   # eess-py's Python packages (plan 0686), on the lowest and the highest Python it claims (ADR-020). One job
   # for both: the binding's wheel is abi3, so a release builds it once too, and building it is half this job.
@@ -599,14 +621,27 @@ jobs:
           node native/conformance/replay/md-host-cases.mjs packages/md "$EESS_ROOT" < /dev/null
           node native/conformance/replay/kernel-predicates.mjs packages/core
           node native/conformance/replay/mermaid-cli-tests.mjs "$PWD"
+      # Exit 2 with "renew the list": a dependency moved, and with it the text of a listed file. The message
+      # says how.
+      - name: What eess-ts's own matchers find in a hundred whole files, and their identities, against 0.16.0's
+        if: matrix.part == 'host'
+        run: node native/conformance/replay/ts-findings.mjs --fixed
 
   # Line and function coverage of the crates' shipped code by their tests, per crate, against
-  # native/code-coverage/baseline.json (a drop of more than 0.1 points fails).
-  coverage:
+  # native/code-coverage/baseline.json (a drop of more than 0.1 points fails). One run of the tests is
+  # divided over these machines, by test target (native/code-coverage/parts.mjs); the job `coverage` below
+  # puts them together, and is the only place the division is trusted.
+  coverage-part:
     needs: changes
     if: needs.changes.outputs.native == 'true'
+    name: coverage-part (${{ matrix.part }})
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The parts of parts.mjs. One missing here turns `coverage` red, and one it does not know is refused.
+        part: [gate-mutations, py-rules, ts-and-seam, rest]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -618,6 +653,8 @@ jobs:
         with:
           python-version: '3.12'
       - uses: ./.github/actions/stock
+      # Each part builds the units it tests, with the flags of an undivided run. The cache holds the
+      # third-party crates only: eess's own, which are most of the build, are compiled in every run.
       - uses: ./.github/actions/rust
         with:
           cache-key: coverage
@@ -628,7 +665,50 @@ jobs:
         with:
           tool: cargo-llvm-cov@0.9.2
       - working-directory: native
-        run: code-coverage/run.sh tests && code-coverage/run.sh report && code-coverage/run.sh check
+        run: code-coverage/run.sh part ${{ matrix.part }}
+      # Only of a part that passed: `coverage` names the one that handed over nothing.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-part-${{ matrix.part }}
+          path: native/target/coverage/parts
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  # The report and the ratchet over the counts and the executables of every part, and the proof that every
+  # test target Cargo lists ran in exactly one of them. It runs when a part failed too, and is red then:
+  # a skipped job would pass in `native`.
+  coverage:
+    needs: [changes, coverage-part]
+    if: ${{ !cancelled() && needs.changes.outputs.native == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: The parts' own tests
+        run: node --test native/code-coverage/parts.test.mjs
+      # Nothing is built here: the toolchain brings `cargo metadata` and llvm-tools.
+      - name: Rust, as native/rust-toolchain.toml pins it, and llvm-tools
+        working-directory: native
+        run: rustup toolchain install && rustup component add llvm-tools
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov@0.9.2
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-part-*
+          path: coverage-parts
+          merge-multiple: true
+      - name: Every target in one part, the report and the ratchet
+        working-directory: native
+        run: code-coverage/run.sh merge ../coverage-parts && code-coverage/run.sh check
+      - name: Every part passed
+        env:
+          PARTS: ${{ needs.coverage-part.result }}
+        run: test "$PARTS" = success || { echo "a part of the coverage run ended as $PARTS"; exit 1; }
 
   # The library on every platform built (the binding profile), loaded and judged on a clean runner
   # of each at the lowest and highest Node, and the cases replayed on the platforms not above.
@@ -652,8 +732,10 @@ jobs:
         changes,
         native-lint,
         native-test,
+        py-random-rules,
         gate-mutations,
         host-replays,
+        coverage-part,
         coverage,
         native-platforms,
         py-tests,

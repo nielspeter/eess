@@ -10,6 +10,13 @@
 #                                  (taken in eess from the tests view; the lab's comparison harness,
 #                                  whose view the lab's baseline merged in, stayed in the lab)
 #   code-coverage/run.sh clean     forget the profiles and the instrumented build
+# CI divides `tests` over machines, and one more reads the ratchet's view from all of them (parts.mjs names
+# the parts and proves that together they ran every target once):
+#   code-coverage/run.sh part <part>      one part's tests, instrumented; what it hands over is in
+#                                  native/target/coverage/parts: its record, its counts (the profiles
+#                                  merged into one) and the instrumented executables
+#   code-coverage/run.sh merge <folder>   the proof, then the tests view over what every part handed over,
+#                                  into a target folder that holds no build; then `check`
 # One build: `cargo llvm-cov show-env`, profile `quick` (release without the whole-program pass).
 # The replays load the library eess-seam-node, built instrumented in the profile binding-quick and named
 # by EESS_BINDING_PATH. The report finds objects in the profile `quick` only, so the library is
@@ -22,7 +29,7 @@
 #
 # Needs: rustup component llvm-tools, and cargo-llvm-cov (cargo install cargo-llvm-cov --locked), and the
 # stock tree the tests read (native/eess-stock, EESS_ROOT).
-# Output: native/target/coverage/{tests,replays,merged}/ (all.lcov, shipped.lcov, test-code.txt,
+# Output: native/target/coverage/{tests,replays,merged,parts}/ (all.lcov, shipped.lcov, test-code.txt,
 # summary.txt, summary.per-crate.json, top-uncovered.txt; merged/html, which shows all code).
 # Build and profiles: COVERAGE_TARGET, else CARGO_TARGET_DIR, else native/target.
 set -euo pipefail
@@ -35,7 +42,9 @@ PROFILE=quick
 # The host binding crates (eess-seam-node, eess-seam-python) are left out: they are glue that forwards
 # strings, tested from Node and Python by the seam's smoke and identity checks, and `--lib` would build
 # their library tests anyway (Python's needs libpython to link, which a machine need not have).
-WORKSPACE="--workspace --exclude eess-seam-node --exclude eess-seam-python"
+LEFT_OUT="eess-seam-node eess-seam-python"
+WORKSPACE="--workspace$(printf -- ' --exclude %s' $LEFT_OUT)"
+TARGETS="--lib --bins --tests"
 PROF="$CARGO_TARGET_DIR/profiles"
 IGNORE='(vendor/|/tests/|/examples/|\.cargo/registry)'
 mkdir -p "$OUT" "$PROF/tests"
@@ -66,8 +75,48 @@ view() {
 tests() {
   local s=$(date +%s)
   rm -f "$PROF/tests"/*.profraw
-  instrumented env LLVM_PROFILE_FILE="$PROF/tests/tests-%p-%m.profraw" cargo test --offline --profile $PROFILE $WORKSPACE --lib --bins --tests
+  instrumented env LLVM_PROFILE_FILE="$PROF/tests/tests-%p-%m.profraw" cargo test --offline --profile $PROFILE $WORKSPACE $TARGETS
   elapsed "coverage tests" $s
+}
+# Cargo's own list of the workspace's targets, for parts.mjs.
+cargo_targets() { cargo metadata --offline --no-deps --format-version 1; }
+# One part of `tests`, and what the merge needs of it, in $OUT/parts. The units are those of an undivided
+# run (the whole workspace is selected, and only its targets are filtered), so the counts of one part fit
+# the executables of another.
+part() {
+  local name=$1 dir="$OUT/parts" lists="$OUT/part-lists" counts="$PROF/tests/tests-%p-%m.profraw" flags s built ran
+  flags=$(cargo_targets | node "$H/code-coverage/parts.mjs" filter "$name" $LEFT_OUT)
+  rm -rf "$dir" "$lists" "$PROF/tests"; mkdir -p "$dir" "$lists" "$PROF/tests"
+  s=$(date +%s)
+  instrumented env LLVM_PROFILE_FILE="$counts" cargo test --offline --profile $PROFILE $WORKSPACE $flags --no-run
+  built=$(( $(date +%s) - s )); elapsed "coverage build of $name" $s
+  s=$(date +%s)
+  instrumented env LLVM_PROFILE_FILE="$counts" cargo test --offline --profile $PROFILE $WORKSPACE $flags 2>&1 | tee "$lists/tests.log"
+  ran=$(( $(date +%s) - s )); elapsed "coverage tests of $name" $s
+  s=$(date +%s)
+  find "$PROF/tests" -name '*.profraw' > "$lists/profiles"
+  # Merged as `cargo llvm-cov report` merges them, which reads this one file as it reads the many: it is
+  # named .profraw for that, and llvm-profdata knows a file by its content.
+  "$(rustc --print target-libdir)/../bin/llvm-profdata" merge -sparse -f "$lists/profiles" -o "$dir/$name.profraw"
+  instrumented cargo test --offline --profile $PROFILE $WORKSPACE $flags --no-run --message-format=json > "$lists/built.json"
+  node "$H/code-coverage/stale.mjs" "$CARGO_TARGET_DIR/$PROFILE" "$lists/objects" < "$lists/built.json"
+  tar -C "$CARGO_TARGET_DIR/$PROFILE" --zstd -cf "$dir/$name.tar.zst" --files-from="$lists/objects"
+  node "$H/code-coverage/parts.mjs" ran "$name" "$(wc -l < "$lists/profiles")" $built $ran < "$lists/tests.log" > "$dir/$name.json"
+  elapsed "coverage part $name packed ($(du -ch "$dir"/* | tail -n 1 | cut -f1))" $s
+}
+# The ratchet's view over what the parts handed over. Another build's executables in the target folder
+# would be read with theirs, so there must be none.
+merge() {
+  local from=$1 s=$(date +%s) f
+  if [ -e "$CARGO_TARGET_DIR/$PROFILE" ]; then
+    echo "merge: $CARGO_TARGET_DIR/$PROFILE holds a build: name another folder (COVERAGE_TARGET)" >&2; exit 2
+  fi
+  cargo_targets | node "$H/code-coverage/parts.mjs" check "$from" $LEFT_OUT
+  rm -rf "$PROF/tests"; mkdir -p "$PROF/tests" "$CARGO_TARGET_DIR/$PROFILE"
+  for f in "$from"/*.tar.zst; do tar -C "$CARGO_TARGET_DIR/$PROFILE" --zstd -xf "$f"; done
+  cp "$from"/*.profraw "$PROF/tests/"
+  view tests tests
+  elapsed "coverage merge" $s
 }
 # replays: the library instrumented, then each replay with its profiles in the set `replays`; a replay that
 # fails (a difference, a decline) is reported by its exit, and its profiles are kept.
@@ -114,7 +163,7 @@ replays() {
 # Only this build's objects in the reports: the executables Cargo lists for the two builds (both fresh) are
 # kept, every other instrumented executable of the workspace's crates is removed (code-coverage/stale.mjs).
 prune() {
-  { instrumented cargo test --offline --profile $PROFILE $WORKSPACE --lib --bins --tests --no-run --message-format=json
+  { instrumented cargo test --offline --profile $PROFILE $WORKSPACE $TARGETS --no-run --message-format=json
     instrumented cargo build --offline --profile $PROFILE $WORKSPACE --bins --message-format=json
     # The library the replays ran, only when they ran (its link in $PROFILE is kept by its inode).
     if compgen -G "$PROF/replays/*.profraw" > /dev/null; then
@@ -134,6 +183,9 @@ report() {
 }
 case "${1:-}" in
   tests) tests ;;
+  part) part "${2:?a part of parts.mjs}" ;;
+  # The folder may be none: nothing is downloaded once what the parts handed over has expired.
+  merge) mkdir -p "${2:?the folder the parts were downloaded to}"; merge "$(cd "$2" && pwd)" ;;
   report) report ;;
   replays) replays ;;
   check) node "$H/code-coverage/check.mjs" "$OUT/tests/summary.per-crate.json" "$H/code-coverage/baseline.json" ;;
@@ -143,7 +195,7 @@ case "${1:-}" in
     rm -rf "$PROF" "$CARGO_TARGET_DIR/$PROFILE" "$CARGO_TARGET_DIR"/*.profraw "$CARGO_TARGET_DIR"/*.profdata
     ;;
   *)
-    sed -n '2,29p' "$H/code-coverage/run.sh"
+    sed -n '2,34p' "$H/code-coverage/run.sh"
     exit 2
     ;;
 esac

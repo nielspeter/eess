@@ -13,6 +13,10 @@
 //! decides what it parsed, which this does not mirror: a file whose text cannot name a runner (no
 //! runner's name in it, escapes read) answers no; one whose statements before the error import one
 //! answers yes; any other is declined by why (finding 6049).
+#![expect(
+    clippy::disallowed_types,
+    reason = "it reads a rule file up to its syntax error, and asks `fatal_error` for each"
+)]
 use std::path::Path;
 
 use oxc_allocator::Allocator;

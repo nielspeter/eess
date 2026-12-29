@@ -44,7 +44,8 @@ pub fn file_tree(path: &str, source: &str) -> Result<Tree, String> {
     let (parsed, text) = match &recovery {
         Some(r) => (&r.parsed, r.text),
         None => {
-            plain = crate::reader::json::parse(&allocator, source, path);
+            plain = crate::reader::json::parse(&allocator, source, path)
+                .map_err(|_| super::DOES_NOT_PARSE.to_string())?;
             (&plain, source)
         }
     };
@@ -75,8 +76,8 @@ pub fn file_tree(path: &str, source: &str) -> Result<Tree, String> {
     );
     e.open_container_list(0, &children);
     for d in &program.directives {
-        e.docs(d.span.start, d.span.end, Docs::Leading);
-        e.open("ExpressionStatement", d.span.start);
+        let (start, end) = (d.span.start, d.span.end);
+        e.open_documented("ExpressionStatement", start, end, Docs::Leading);
         e.leaf(
             "StringLiteral",
             d.expression.span.start,
@@ -646,7 +647,18 @@ impl Tree {
             .filter(|i| i.0 == "AsteriskToken")
             .map(|i| i.1)
             .collect();
+        // Where one is a type of its own (`*`, any type), which no node after it holds; and where a
+        // module's path ends, whose last line break is its own and nothing's trivia.
+        let ends_of = |kind: &str| -> std::collections::HashSet<u32> {
+            items.iter().filter(|i| i.0 == kind).map(|i| i.2).collect()
+        };
+        let (any_types, paths) = (ends_of("JSDocAllType"), ends_of("JSDocNamepathType"));
         let none = |_: u32| false;
+        // Whether a line's `*` was passed over before the token at `start` (`hasPrecedingJSDocLeadingAsterisks`).
+        let skips_asterisk = |start: u32| {
+            let at = e.pos_before(start);
+            e.doc_asterisk_ends_at(at) && !any_types.contains(&at)
+        };
         for (kind, start, end) in items {
             let pos_before = |at: u32| {
                 let pos = e.pos_before(at);
@@ -659,24 +671,34 @@ impl Tree {
             let inside = |r: (u32, u32)| r.0 <= start && end <= r.1 && r.0 < r.1;
             if kind == "JSDoc" {
                 doc = (start, end);
-            } else if (kind == "JSDocTypeExpression" && e.byte(e.skip_trivia(start)) == b'{')
-                || (kind == "ExpressionWithTypeArguments" && inside(doc))
-            {
+            } else if kind == "JSDocTypeExpression" && e.typed.contains(&(start, end)) {
                 // A nested `@param` literal is no type written in braces: its tags are JSDoc's.
-                // The class of an `@extends` or `@implements` tag is read by the type parser too.
                 type_expression = (start, end);
             } else if kind == "TypeParameter" && inside(doc) {
-                let default = e.defaults.iter().find(|d| start <= d.0 && d.1 <= end);
+                let default = e.typed.iter().find(|d| start <= d.0 && d.1 <= end);
                 type_expression = default.copied().unwrap_or(type_expression);
+            } else if inside(doc)
+                && matches!(
+                    kind,
+                    "ImportClause" | "ImportAttributes" | "ExpressionWithTypeArguments"
+                )
+            {
+                // The class of an `@extends` or `@implements` tag, and what an `@import` names, are
+                // read by TypeScript's own parser too.
+                let clause = e.typed.iter().find(|d| d.0 <= start && end <= d.1);
+                type_expression = clause.copied().unwrap_or((start, end));
             }
             let typed = inside(type_expression) && kind != "JSDocTypeExpression";
             let (pos, start, end) = if kind == "SourceFile" {
                 (0, e.skip_trivia(0).min(end), end)
             } else if typed && kind == "SyntaxList" {
-                // A list in a JSDoc type holds its elements only: a line's leading `*` around
-                // them is trivia, or a token of the node around the list.
-                let pos = e.pos_before_doc(start, &none).max(type_expression.0);
-                let end = e.pos_before_doc(end, &none).max(pos);
+                // A list in a JSDoc type starts with the trivia of its first token, a line's leading
+                // `*` in it, and ends where the parser read that it does.
+                let pos = if paths.contains(&start) {
+                    start
+                } else {
+                    e.pos_before_doc(start, &none).max(type_expression.0)
+                };
                 let first = if pos == end {
                     pos
                 } else {
@@ -688,22 +710,38 @@ impl Tree {
                 // leading `*`, never before the `{`. A token stops after a `*` the walk gives as
                 // a token; a node starts before it (the `*` is its first child); an identifier
                 // right after such a `*` starts where it stands, and so does a name of the class.
-                let pos = if kind == "Identifier"
-                    && (e.doc_asterisk_ends_at(e.pos_before(start))
-                        || e.full_starts.contains(&(start, start)))
+                let pos = if (kind == "Identifier"
+                    && (skips_asterisk(start) || e.full_starts.contains(&(start, start))))
+                    || paths.contains(&start)
                 {
                     start
                 } else if is_token(kind) {
                     e.pos_before_doc(start, &|at| asterisks.contains(&at))
                         .max(type_expression.0)
                 } else {
-                    e.pos_before_doc(start, &none).max(type_expression.0)
+                    e.pos_before_doc(start, &|at| any_types.contains(&(at + 1)))
+                        .max(type_expression.0)
+                };
+                // `getStart()` passes over one `*` a line starts with, whatever its first child is,
+                // but for JSDoc's own nodes (`isJSDocNode`); a node of no width starts where it is.
+                let start = if kind.starts_with("JSDoc") {
+                    e.skip_spaces(pos, end)
+                } else if is_token(kind) || kind == "Identifier" || start == end {
+                    start
+                } else {
+                    e.skip_doc_trivia(pos).min(end)
                 };
                 (pos, start, end)
             } else if kind.starts_with("JSDoc") || (inside(doc) && !inside(type_expression)) {
                 // `getStart()` of a JSDoc node skips the spaces it starts with: all of them, where
                 // it is nothing else (the text between two links).
-                (start, e.skip_spaces(start, end), end)
+                // A comment's text can end before it starts, where its tag's first tag stands.
+                let first = if kind == "TypeParameter" {
+                    e.skip_doc_trivia(start).min(end)
+                } else {
+                    e.skip_spaces(start, if end < start { u32::MAX } else { end })
+                };
+                (start, first, end)
             } else if matches!(kind, "SingleLineCommentTrivia" | "MultiLineCommentTrivia") {
                 let full = e
                     .full_starts
@@ -757,15 +795,18 @@ impl Tree {
         // parser reads a case clause's statements on to the next clause (`getContainerChildren`).
         let opened_in: std::collections::HashMap<usize, usize> =
             e.opened_in.iter().copied().collect();
+        let placed: std::collections::HashMap<usize, usize> = e.placed.iter().copied().collect();
         for i in 0..nodes.len() {
             let comment = matches!(
                 nodes[i].kind,
                 "SingleLineCommentTrivia" | "MultiLineCommentTrivia"
             );
-            if let Some(&parent) = opened_in.get(&i)
-                && parent < i
-                && (nodes[i].pos == nodes[i].end || (comment && nodes[i].end > nodes[parent].end))
-            {
+            let edge = |parent: &&usize| {
+                **parent < i
+                    && (nodes[i].pos == nodes[i].end
+                        || (comment && nodes[i].end > nodes[**parent].end))
+            };
+            if let Some(&parent) = placed.get(&i).or(opened_in.get(&i).filter(edge)) {
                 while stack.last().is_some_and(|&top| top != parent) {
                     stack.pop();
                 }
@@ -788,6 +829,17 @@ impl Tree {
             }
             walk_parent[i] = stack.last().copied();
             stack.push(i);
+        }
+        // A list's `getStart()` is its first child's (`getTokenPosOfNode`): a line's leading `*` before
+        // a union's first `|`, or the place of a hole (`[, second]`). ts-morph's comment nodes are none
+        // of the compiler's children.
+        for i in 1..nodes.len() {
+            if walk_parent[i] == Some(i - 1)
+                && nodes[i - 1].kind == "SyntaxList"
+                && !nodes[i].kind.ends_with("CommentTrivia")
+            {
+                nodes[i - 1].start = nodes[i].start;
+            }
         }
         for i in 0..nodes.len() {
             let mut up = walk_parent[i];
@@ -1118,6 +1170,32 @@ impl Tree {
     }
 }
 
+/// The end of the token before `at` in `source`: back over whitespace and `comments`. A line comment
+/// may end in spaces, which are its own: past them `from` lies in it, and it is passed over whole.
+/// The one function that steps back, for the walk and for a finding's place alike (bug 1151).
+pub(super) fn back_over_trivia(source: &str, comments: &[(u32, u32)], from: u32) -> u32 {
+    let mut at = from;
+    loop {
+        let before = at;
+        while at > 0 {
+            match source[..at as usize].chars().next_back() {
+                Some(c) if is_js_whitespace(c) || c == '\u{85}' => at -= c.len_utf8() as u32,
+                _ => break,
+            }
+        }
+        let i = comments.partition_point(|c| c.1 < at);
+        if let Some(c) = comments.get(i)
+            && c.0 < at
+            && c.1 <= before
+        {
+            at = c.0;
+        }
+        if at == before {
+            return at;
+        }
+    }
+}
+
 /// A file's comments, read by position as the compiler's comment-range scans read them, with no
 /// walk: `source`, its comments in order (a shebang first, as one), and where a shebang ends.
 pub struct Trivia<'a> {
@@ -1212,25 +1290,8 @@ impl Trivia<'_> {
     }
 
     /// The end of the token before `at`: back over whitespace and comments.
-    pub fn back(&self, mut at: u32) -> u32 {
-        loop {
-            let before = at;
-            while at > 0 {
-                match self.source[..at as usize].chars().next_back() {
-                    Some(c) if is_js_whitespace(c) || c == '\u{85}' => at -= c.len_utf8() as u32,
-                    _ => break,
-                }
-            }
-            let i = self.comments.partition_point(|c| c.1 < at);
-            if let Some(c) = self.comments.get(i)
-                && c.1 == at
-            {
-                at = c.0;
-            }
-            if at == before {
-                return at;
-            }
-        }
+    pub fn back(&self, at: u32) -> u32 {
+        back_over_trivia(self.source, self.comments, at)
     }
 
     /// The comments a search from the node spanning `start` to `end` finds on the node itself

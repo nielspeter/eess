@@ -1,7 +1,7 @@
 //! The native view a hand-written eess-ts function reads (decision record 4340,
 //! `eess_ts_native::host_view`) against ts-morph's own answers, as recorded in
 //! `native/conformance/cases/ts-view/views.json` (by the lab's recorder, which stayed there) and
-//! `names-ending-in-a-dot.json` and `comment-forms.json` (`node native/conformance/record/ts-view.mjs`,
+//! `names-ending-in-a-dot.json`, `comment-forms.json`, `type-tags.json`, `directive-comments.json`, `line-comments.json` and `parenthesis-comments.json` (`node native/conformance/record/ts-view.mjs`,
 //! which answers every file of the first as it was recorded): each node's kind, `getPos()`, `getStart()` and `getEnd()`
 //! in UTF-16 code units, the node whose `getChildren()` holds it, every accessor the view answers
 //! from a role (the children that fill the role, through syntax lists, comments left out, as the
@@ -101,7 +101,11 @@ struct Counts {
 }
 
 /// The recordings read: the lab's, the JSDoc names that end in a dot (bug 1132), and the forms of
-/// comments and of accessors that were refused or placed otherwise (bug 1134).
+/// comments and of accessors that were refused or placed otherwise (bug 1134), and the tags a
+/// JavaScript file writes its types in (bug 1140), the comment before a directive (bug 1150),
+/// a line comment that ends in a space (bug 1151), the comment before a parenthesis (bug 1152), and
+/// which nodes have a comment at all (bug 1153); and comments made from JSDoc's grammar, every tag with
+/// every kind of type (`replay/ts-comment-grammar.mjs`, 900 by seed 1, those that are judged).
 fn cases_paths() -> Vec<PathBuf> {
     let cases = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/cases/ts-view");
     match std::env::var_os("EESS_VIEW_CASES") {
@@ -110,6 +114,12 @@ fn cases_paths() -> Vec<PathBuf> {
             cases.join("views.json"),
             cases.join("names-ending-in-a-dot.json"),
             cases.join("comment-forms.json"),
+            cases.join("type-tags.json"),
+            cases.join("directive-comments.json"),
+            cases.join("line-comments.json"),
+            cases.join("parenthesis-comments.json"),
+            cases.join("comments-before-nodes.json"),
+            cases.join("made-comments.json"),
         ],
     }
 }

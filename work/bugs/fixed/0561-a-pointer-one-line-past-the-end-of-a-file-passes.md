@@ -74,7 +74,7 @@ live pointers that resolve to one file cites that line (PR #280's enforcement re
       said 5); both now assert the real count.
 - [x] A pointer to the last line of a file with and without a final newline still passes.
 - [x] A nonvacuity row reddens on a pointer one line past the end of a file that ends in a
-      newline: done-otherwise, in place, not a new row (gate cost, [bug 0552](../0552-nonvacuity-shard-3-runs-near-its-timeout.md)).
+      newline: done-otherwise, in place, not a new row (gate cost, [bug 0552](./0552-nonvacuity-shard-3-runs-near-its-timeout.md)).
       `corpus/pointers/work-root` plants a two-line `.ts` beside its probe and asserts the stale
       finding with "has 2 lines"; with the old count put back into the built file the finding is
       gone, so the row is red.

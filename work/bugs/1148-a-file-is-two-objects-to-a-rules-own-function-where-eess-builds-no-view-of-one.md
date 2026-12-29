@@ -2,9 +2,9 @@
 
 ## Status
 
-- **State:** Draft. Reproduced through the public door on `@nielspeter/eess-ts` 1.0.7 and on this tree; 0.16.0 judges the same rule right. One answer was built, reviewed and taken out again (below).
-- **Severity:** High. **A false green, in released code** (1.0.0 to 1.0.7), and still there: a rule that finds a breach passes, and nothing in the run says why. `docs/custom-rules.md` says it, with what to write instead.
-- **Origin:** self-found · the design of [bug 1140](./1140-one-jsdoc-typedef-callback-overload-or-import-refuses-every-rule-whose-own-function-reaches-the-file.md), 2026-12-29. It was the first half of [bug 1144](./fixed/1144-a-node-a-rules-own-function-keeps-is-not-the-node-the-next-call-is-handed.md), split from it when that one closed.
+- **State:** Draft. Reproduced through the public door on `@nielspeter/eess-ts` 1.0.7 and, for a file whose comment is still not read, on this tree; 0.16.0 judges the same rule right. One answer was built, reviewed and taken out again (below).
+- **Severity:** High. **A false green, in released code** (1.0.0 to 1.1.0), and still there: a rule that finds a breach passes, and nothing in the run says why. Its reach fell with [bug 1140](./fixed/1140-one-jsdoc-typedef-callback-overload-or-import-refuses-every-rule-whose-own-function-reaches-the-file.md)'s fix, which reads every file with a `@typedef`: what is left without a view is 10 of the 65,186 different JSDoc comments installed here, in 7 of 419 JavaScript files and 3 declaration files. The likeliest of them is one people write, a `//` comment inside a `@typedef {{ … }}` over several lines. `docs/custom-rules.md` says it, with what to write instead.
+- **Origin:** self-found · the design of [bug 1140](./fixed/1140-one-jsdoc-typedef-callback-overload-or-import-refuses-every-rule-whose-own-function-reaches-the-file.md), 2026-12-29. It was the first half of [bug 1144](./fixed/1144-a-node-a-rules-own-function-keeps-is-not-the-node-the-next-call-is-handed.md), split from it when that one closed.
 - **Reported:** 2026-12-29
 
 ## Symptom
@@ -22,16 +22,17 @@ const again = definePredicate('import a file another one imports', (f) => {
 modules(p).that().satisfy(again).should().notExist()
 ```
 
-| `b.js` opens with            | 0.16.0      | 1.0.7                  | now                    |
-| ---------------------------- | ----------- | ---------------------- | ---------------------- |
-| nothing                      | red, `b.js` | red, `b.js`            | red, `b.js`            |
-| `/** @typedef {string} T */` | red, `b.js` | **`✓ … 0 failing`, 0** | **`✓ … 0 failing`, 0** |
+| `b.js` opens with                             | 0.16.0      | 1.0.7                  | now                    |
+| --------------------------------------------- | ----------- | ---------------------- | ---------------------- |
+| nothing                                       | red, `b.js` | red, `b.js`            | red, `b.js`            |
+| `/** @typedef {string} T */`                  | red, `b.js` | **`✓ … 0 failing`, 0** | red, `b.js`            |
+| a `@type` with a `//` comment inside its type | red, `b.js` | **`✓ … 0 failing`, 0** | **`✓ … 0 failing`, 0** |
 
 **With `led` keyed by `to.getFilePath()` the rule finds `b.js` on all three.** That is what the page tells an author to write.
 
-The other face of it: the file with the `@typedef` itself is one object from `p.getSourceFiles()` and another in a rule.
+The other face of it: the file with no view itself is one object from `p.getSourceFiles()` and another in a rule.
 
-Three more rules that miss `b.js` in silence for the same cause, found by the review of 2026-12-29 (each finds it on 0.16.0, with
+Three more rules that miss `b.js` in silence for the same cause, found by the review of 2026-12-29 (each finds it on 0.16.0, and with a `@typedef` on this tree, with
 `p.js` holding `export class K {…}` and `export const k = new K()`, and `a.js` and `b.js` each `export class … extends K {}` and
 `export const y = k`):
 
@@ -56,9 +57,9 @@ beside eess's own of the same file.
 
 ## Fix
 
-Not built. **It shrinks with each step of [bug 1140](./1140-one-jsdoc-typedef-callback-overload-or-import-refuses-every-rule-whose-own-function-reaches-the-file.md)**,
-which reads the comments that leave a file without a view: 404 of the 419 installed JavaScript files that have none today. What
-is left after it is asked again then.
+Not built. [Bug 1140](./fixed/1140-one-jsdoc-typedef-callback-overload-or-import-refuses-every-rule-whose-own-function-reaches-the-file.md) read the comments that left a file without a
+view, and with them went this fault from every project that holds none of the forms it still refuses (its section "What stays refused"). Each of those is
+one more thing to read; whether anything else is worth building for ten comments is the open question.
 
 ### The answer that was built and taken out: the whole project from ts-morph's tree
 
@@ -91,6 +92,7 @@ sent each element by its span, a matcher's candidate by its place in the walk; b
 
 ## Verification
 
+- [x] In a project whose files are all read, the rule above, the list, the base class, the type, and a file changed between two runs of one process, are right: asked of a file with `@typedef` before and after, 2026-12-29.
 - [ ] Red test written first, through the public door: the rule above, by a predicate and a condition, and across two functions of one rule.
 - [ ] The file with no view is one object from `getSourceFiles()` and in a rule.
 - [ ] A base class and a type reached from the file with no view are the objects reached from any other file.

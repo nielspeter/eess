@@ -65,6 +65,7 @@ disallowed-methods = [
   { path = "eess_ts_native::judging::resolve_imported_in", reason = "judgement-time resolution reads round the door: `project::resolve_through` (bug 0716)" },
 ]
 disallowed-types = [
+  { path = "oxc_parser::Parser", reason = "a file the parser gives up on comes back as an empty program: `reader::json::parse` hands back why instead (bugs 1163 and 1164), or say what this one does with `fatal_error`" },
   { path = "oxc_resolver::FileSystemOs", reason = "the disk round the project read's door: `crate::disk::Disk` (bug 0716)" },
   { path = "eess_kernel::filters::DiskWaivers", reason = "waivers read off the disk round the read's door: say why (plan 0795)" },
 ]

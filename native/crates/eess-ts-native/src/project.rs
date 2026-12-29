@@ -20,6 +20,7 @@ mod type_directives;
 mod typescript_first;
 mod unread;
 pub use unread::SOURCE_FILE_NOT_READ;
+pub(crate) use unread::held_parsed;
 
 /// One module as read: its facts, its edges, the files it leads the compiler to, each with how,
 /// and why the project is refused, where something in it names a file this engine cannot follow
@@ -362,7 +363,7 @@ fn arbitrary_declaration(specifier: &str, found: &str) -> bool {
 
 /// `isDeclarationFileName`: a `.d.ts`, `.d.mts` or `.d.cts` file, or a `.ts` file whose name holds
 /// `.d.` (a declaration of an arbitrary extension).
-fn is_declaration_file(path: &str) -> bool {
+pub(crate) fn is_declaration_file(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
     [".d.ts", ".d.mts", ".d.cts"]
         .iter()
@@ -371,10 +372,13 @@ fn is_declaration_file(path: &str) -> bool {
 }
 
 /// Whether the file at `path`, whose text is `text`, is a module, as TypeScript reads it
-/// ([`reader::is_external_module`], finding 5790).
+/// ([`reader::is_external_module`], finding 5790); one the parser gives up on is one, as a file that
+/// cannot be read is ([`crate::disk::Door::is_module`]).
 pub fn is_module_text(path: &str, text: &str) -> bool {
     let allocator = oxc_allocator::Allocator::default();
-    let parsed = reader::json::parse(&allocator, text, path);
+    let Ok(parsed) = reader::json::parse(&allocator, text, path) else {
+        return true;
+    };
     reader::is_external_module(
         path,
         &parsed.program,
@@ -1202,23 +1206,17 @@ pub fn load_through(
 
     let (automatic, automatic_files) = automatic_of(primary, door)?;
     follows.extend(automatic_files.iter().cloned());
-    let mut seen_frontier: HashSet<String> = HashSet::new();
-    let mut frontier: Vec<String> = Vec::new();
-    for file in configs
-        .iter()
-        .flat_map(|c| &c.files)
-        .chain(&automatic_files)
-    {
-        if seen_frontier.insert(file.clone()) {
-            frontier.push(file.clone());
-        }
-    }
+    let mut given_up = unread::GivenUp::new();
+    let mut frontier = first_read(configs, &automatic_files);
+    let mut seen_frontier: HashSet<String> = frontier.iter().cloned().collect();
     while !frontier.is_empty() {
         let read: Vec<Result<ReadModule, unread::Unread>> = crate::pool::map(&frontier, |path| {
-            read_module(path, matchers, &resolver, primary, verbatim_for(path), door)
+            read_module(path, matchers, &resolver, configs, verbatim_for(path), door)
         });
         let mut next: Vec<String> = Vec::new();
-        for (facts, edges, followed, refused) in unread::all_read(read, configs, door)? {
+        for (facts, edges, followed, refused) in
+            unread::all_read(read, configs, door, &mut given_up)?
+        {
             if let Some(why) = refused {
                 return Err(why);
             }
@@ -1245,6 +1243,7 @@ pub fn load_through(
         }
         frontier = next;
     }
+    unread::all_parsed(&given_up, configs)?;
     through_cache(
         configs,
         &automatic,
@@ -1288,6 +1287,14 @@ pub fn load_through(
         content: String::new(),
         text_keys: Vec::new(),
     })
+}
+
+/// The files the reading of a project starts from, each once: those its tsconfigs take in, then those of its
+/// type packages.
+fn first_read(configs: &[Config], automatic_files: &[String]) -> Vec<String> {
+    let mut seen: HashSet<&String> = HashSet::new();
+    let files = configs.iter().flat_map(|c| &c.files).chain(automatic_files);
+    files.filter(|file| seen.insert(file)).cloned().collect()
 }
 
 /// The type packages the program reads after the root files (automatic type directives, which
@@ -1347,14 +1354,15 @@ fn read_module(
     path: &str,
     matchers: &reader::Matchers,
     resolver: &Resolver,
-    primary: &Config,
+    configs: &[Config],
     verbatim: bool,
     door: Door,
 ) -> Result<ReadModule, unread::Unread> {
+    let primary = &configs[0];
     let source = door
         .source_text(Path::new(path))
         .map_err(|error| unread::Unread::new(path, error))?;
-    let mut facts = reader::read_held(path, source, matchers);
+    let mut facts = unread::whole(reader::read_held(path, source, matchers), configs)?;
     let texts = |path: &str| door.text(path);
     facts.edges.sort_by_key(|e| e.pos);
     let mut followed: Vec<(String, Follow)> = Vec::new();

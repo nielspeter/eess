@@ -1,5 +1,5 @@
 // The instrumented executables that are not this build's, removed before a report (finding 4075).
-//   cargo … --message-format=json | node code-coverage/stale.mjs <target>/<profile>
+//   cargo … --message-format=json | node code-coverage/stale.mjs <target>/<profile> [<list>]
 // `cargo llvm-cov report` reads every instrumented executable of the workspace's crates under the profile
 // folder. In Cargo's build-dir layout a unit rebuilt under a new hash (a dependency, a feature or a flag
 // changed) gets a new folder, <profile>/build/<package>/<hash>/out/, and the old executable stays beside
@@ -9,10 +9,13 @@
 // Removed: every other executable at the top of the profile folder, in examples/ (no step here builds
 // one), and under build/<workspace package>/. Exit 1 when a listed unit was not fresh: the profiles came
 // from the build before it.
-import { readFileSync, readdirSync, statSync, rmSync } from 'node:fs'
-import { join } from 'node:path'
+// With <list>, the paths of the kept ones are written there, for the part of a divided run that hands them
+// over (run.sh part). The `fingerprint` folder beside a unit's `out` goes with it: without one,
+// `cargo llvm-cov report` takes `out` for a build script's, and reads no executable in it.
+import { existsSync, readFileSync, readdirSync, statSync, rmSync, writeFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
 
-const dir = process.argv[2]
+const [dir, list] = process.argv.slice(2)
 const messages = readFileSync(0, 'utf8').split('\n').filter((l) => l.startsWith('{')).map((l) => JSON.parse(l))
 const ours = messages.filter((m) => m.reason === 'compiler-artifact' && !m.manifest_path.includes('/vendor/'))
 const rebuilt = ours.filter((m) => !m.fresh).map((m) => m.target.name)
@@ -33,5 +36,10 @@ for (const p of packages) {
     candidates.push(...executables(join(dir, 'build', p, unit, 'out')))
 }
 const stale = candidates.filter((f) => !keep.has(statSync(f).ino))
+if (list) {
+  const kept = candidates.filter((f) => !stale.includes(f))
+  const marks = kept.map((f) => join(f, '../../fingerprint')).filter((d) => existsSync(d))
+  writeFileSync(list, [...kept, ...new Set(marks)].map((f) => `${relative(dir, f)}\n`).join(''))
+}
 for (const f of stale) rmSync(f)
 console.log(`stale instrumented executables removed: ${stale.length}${stale.length ? ` (${stale.map((f) => f.slice(dir.length + 1)).join(', ')})` : ''}`)

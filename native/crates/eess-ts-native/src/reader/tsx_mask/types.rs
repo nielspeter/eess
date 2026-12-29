@@ -1,4 +1,5 @@
 //! TypeScript's type parse (`parseType` to `parseNonArrayType`, type members, parameters).
+use super::jsdoc_types::Mark;
 use super::scanner::*;
 use super::{AWAIT_CONTEXT, Context, DISALLOW_CONDITIONAL_TYPES, Parser, Type, YIELD_CONTEXT};
 
@@ -20,6 +21,7 @@ impl Parser<'_> {
         if self.is_start_of_function_or_constructor_type() {
             return self.parse_function_or_constructor_type();
         }
+        let mark = self.mark();
         let found = self.parse_union_or_intersection(BAR);
         if !self.in_context(DISALLOW_CONDITIONAL_TYPES)
             && !self.scanner.preceding_line_break()
@@ -30,6 +32,7 @@ impl Parser<'_> {
             self.with_context(DISALLOW_CONDITIONAL_TYPES, false, Parser::parse_type);
             self.parse_expected(COLON);
             self.with_context(DISALLOW_CONDITIONAL_TYPES, false, Parser::parse_type);
+            self.node("ConditionalType", mark);
             return Type::default();
         }
         found
@@ -68,6 +71,7 @@ impl Parser<'_> {
 
     /// `parseTypeOrTypePredicate`.
     pub(super) fn parse_type_or_type_predicate(&mut self) -> Type {
+        let mark = self.mark();
         let predicate = self.is_identifier()
             && self
                 .try_parse(|p| {
@@ -78,7 +82,11 @@ impl Parser<'_> {
                 })
                 .is_some();
         let found = self.parse_type();
-        if predicate { Type::default() } else { found }
+        if !predicate {
+            return found;
+        }
+        self.node("TypePredicate", mark);
+        Type::default()
     }
 
     /// `isStartOfFunctionTypeOrConstructorType`.
@@ -128,13 +136,24 @@ impl Parser<'_> {
 
     /// `parseFunctionOrConstructorType`.
     fn parse_function_or_constructor_type(&mut self) -> Type {
+        let mark = self.mark();
         if self.at(ABSTRACT) {
+            self.keyword_node();
             self.next_token();
+            self.node("SyntaxList", mark);
         }
-        self.parse_optional(NEW);
+        let constructs = self.parse_optional(NEW);
         self.parse_type_parameters();
         let missing = !self.parse_parameters(TYPE_FLAG);
         let returned = self.parse_return_type(ARROW, false).unwrap_or_default();
+        self.node(
+            if constructs {
+                "ConstructorType"
+            } else {
+                "FunctionType"
+            },
+            mark,
+        );
         Type {
             blocking: missing || returned.blocking,
             jsdoc_function: false,
@@ -143,6 +162,7 @@ impl Parser<'_> {
 
     /// `parseUnionTypeOrHigher` (`BAR`) and `parseIntersectionTypeOrHigher` (`AMPERSAND`).
     fn parse_union_or_intersection(&mut self, operator: Kind) -> Type {
+        let mark = self.mark();
         let leading = self.parse_optional(operator);
         let first = self.union_constituent(operator, leading);
         if !(self.at(operator) || leading) {
@@ -151,6 +171,15 @@ impl Parser<'_> {
         while self.parse_optional(operator) {
             self.union_constituent(operator, true);
         }
+        self.node("SyntaxList", mark);
+        self.node(
+            if operator == BAR {
+                "UnionType"
+            } else {
+                "IntersectionType"
+            },
+            mark,
+        );
         Type::default()
     }
 
@@ -169,6 +198,7 @@ impl Parser<'_> {
 
     /// `parseTypeOperatorOrHigher`.
     fn parse_type_operator_or_higher(&mut self) -> Type {
+        let mark = self.mark();
         match self.token {
             KEY_OF | UNIQUE | READONLY => {
                 self.next_token();
@@ -176,10 +206,12 @@ impl Parser<'_> {
                     self.parse_type_operator_or_higher();
                 }
                 self.leave();
+                self.node("TypeOperator", mark);
                 Type::default()
             }
             INFER => {
                 self.next_token();
+                let parameter = self.mark();
                 self.parse_identifier();
                 self.try_parse(|p| {
                     if !p.parse_optional(EXTENDS) {
@@ -188,6 +220,8 @@ impl Parser<'_> {
                     p.with_context(DISALLOW_CONDITIONAL_TYPES, true, Parser::parse_type);
                     (p.in_context(DISALLOW_CONDITIONAL_TYPES) || !p.at(QUESTION)).then_some(())
                 });
+                self.node("TypeParameter", parameter);
+                self.node("InferType", mark);
                 Type::default()
             }
             _ => self.with_context(
@@ -200,11 +234,13 @@ impl Parser<'_> {
 
     /// `parsePostfixTypeOrHigher`.
     fn parse_postfix_type(&mut self) -> Type {
+        let mark = self.mark();
         let mut found = self.parse_non_array_type();
         while !self.scanner.preceding_line_break() {
-            match self.token {
+            let kind = match self.token {
                 EXCLAMATION => {
                     self.next_token();
+                    "JSDocNonNullableType"
                 }
                 QUESTION => {
                     if self.look_ahead(|p| {
@@ -214,16 +250,24 @@ impl Parser<'_> {
                         return found;
                     }
                     self.next_token();
+                    "JSDocNullableType"
                 }
                 OPEN_BRACKET => {
                     self.next_token();
-                    if self.is_start_of_type(false) {
+                    let indexed = self.is_start_of_type(false);
+                    if indexed {
                         self.parse_type();
                     }
                     self.parse_expected(CLOSE_BRACKET);
+                    if indexed {
+                        "IndexedAccessType"
+                    } else {
+                        "ArrayType"
+                    }
                 }
                 _ => return found,
-            }
+            };
+            self.node(kind, mark);
             found = Type::default();
         }
         found
@@ -231,10 +275,12 @@ impl Parser<'_> {
 
     /// `parseNonArrayType`.
     fn parse_non_array_type(&mut self) -> Type {
+        let mark = self.mark();
         match self.token {
             ANY | UNKNOWN_KEYWORD | STRING_KEYWORD | NUMBER | BIGINT_KEYWORD | SYMBOL | BOOLEAN
             | UNDEFINED | NEVER | OBJECT => {
                 let keyword = self.try_parse(|p| {
+                    p.keyword_node();
                     p.next_token();
                     (!p.at(DOT)).then_some(())
                 });
@@ -248,6 +294,7 @@ impl Parser<'_> {
                     self.token = self.scanner.rescan_asterisk_equals();
                 }
                 self.next_token();
+                self.node("JSDocAllType", mark);
                 Type::default()
             }
             QUESTION_QUESTION | QUESTION => {
@@ -255,11 +302,14 @@ impl Parser<'_> {
                     self.token = self.scanner.rescan_question();
                 }
                 self.next_token();
-                if !matches!(
+                if matches!(
                     self.token,
                     COMMA | CLOSE_BRACE | CLOSE_PAREN | GREATER_THAN | EQUALS | BAR
                 ) {
+                    self.node("JSDocUnknownType", mark);
+                } else {
                     self.parse_type();
+                    self.node("JSDocNullableType", mark);
                 }
                 Type::default()
             }
@@ -270,6 +320,7 @@ impl Parser<'_> {
                     self.parse_non_array_type();
                 }
                 self.leave();
+                self.node("JSDocNonNullableType", mark);
                 Type::default()
             }
             _ => self.parse_non_array_type_rest(),
@@ -284,25 +335,32 @@ impl Parser<'_> {
             ASSERTS => self.look_ahead(Parser::next_is_identifier_or_keyword_on_same_line),
             _ => false,
         };
+        let mark = self.mark();
         match self.token {
             NO_SUBSTITUTION_TEMPLATE | STRING | NUMERIC | BIGINT | TRUE | FALSE | NULL => {
                 self.parse_literal();
+                self.node("LiteralType", mark);
                 Type::default()
             }
             MINUS if ahead => {
                 self.next_token();
                 self.parse_literal();
+                self.node("PrefixUnaryExpression", mark);
+                self.node("LiteralType", mark);
                 Type::default()
             }
             VOID => {
+                self.keyword_node();
                 self.next_token();
                 Type::default()
             }
             THIS => {
                 self.next_token();
+                self.node("ThisType", mark);
                 if self.at(IS) && !self.scanner.preceding_line_break() {
                     self.next_token();
                     self.parse_type();
+                    self.node("TypePredicate", mark);
                 }
                 Type::default()
             }
@@ -314,6 +372,7 @@ impl Parser<'_> {
             }
             OPEN_BRACE => {
                 self.parse_object_type_members();
+                self.node("TypeLiteral", mark);
                 Type::default()
             }
             OPEN_BRACKET => {
@@ -323,29 +382,36 @@ impl Parser<'_> {
                     OPEN_BRACKET,
                     CLOSE_BRACKET,
                 );
+                self.node("TupleType", mark);
                 Type::default()
             }
             OPEN_PAREN => {
                 self.next_token();
                 let inner = self.parse_type();
                 self.parse_expected(CLOSE_PAREN);
+                self.node("ParenthesizedType", mark);
                 inner
             }
             IMPORT => self.parse_import_type(),
             ASSERTS if ahead => {
+                self.keyword_node();
                 self.next_token();
+                let name = self.mark();
                 if self.at(THIS) {
                     self.next_token();
+                    self.node("ThisType", name);
                 } else {
                     self.parse_identifier();
                 }
                 if self.parse_optional(IS) {
                     self.parse_type();
                 }
+                self.node("TypePredicate", mark);
                 Type::default()
             }
             TEMPLATE_HEAD => {
                 self.parse_template_type();
+                self.node("TemplateLiteralType", mark);
                 Type::default()
             }
             _ => self.parse_type_reference(),
@@ -354,43 +420,57 @@ impl Parser<'_> {
 
     /// `parseJSDocFunctionType`: `function(…): T`, or a type named `function`.
     fn parse_jsdoc_function_type(&mut self) -> Type {
+        let mark = self.mark();
         if self.try_parse_bool(|p| p.next_token() == OPEN_PAREN) {
             self.parse_expected(OPEN_PAREN);
-            self.parse_delimited_list(Context::Parameters, |p| {
+            self.parse_delimited_list(Context::JsDocParameters, |p| {
+                let parameter = p.mark();
                 if p.at(THIS) || p.at(NEW) {
                     p.parse_identifier_name();
                     p.parse_expected(COLON);
                 }
-                p.parse_optional(DOT_DOT_DOT);
-                p.parse_type_or_type_predicate();
-                p.parse_optional(EQUALS);
+                p.parse_jsdoc_type();
+                p.node("Parameter", parameter);
                 true
             });
             self.parse_expected(CLOSE_PAREN);
             self.parse_return_type(COLON, false);
+            self.node("JSDocFunctionType", mark);
             return Type {
                 blocking: false,
                 jsdoc_function: true,
             };
         }
         self.parse_identifier_name();
+        self.node("TypeReference", mark);
         Type::default()
     }
 
     /// `parseTemplateType`: a template literal type, not masked (`TemplateLiteralType`).
     fn parse_template_type(&mut self) {
+        self.token_node("TemplateHead");
         self.next_token();
+        let list = self.mark();
         loop {
+            let part = self.mark();
             self.parse_type();
             if !self.at(CLOSE_BRACE) {
                 self.error();
                 self.unfollowed();
+                self.unread("an unclosed literal");
                 return;
             }
             self.token = self.scanner.rescan_template();
             let middle = self.at(TEMPLATE_MIDDLE);
+            self.token_node(if middle {
+                "TemplateMiddle"
+            } else {
+                "TemplateTail"
+            });
             self.next_token();
+            self.node("TemplateLiteralTypeSpan", part);
             if !middle {
+                self.node("SyntaxList", list);
                 return;
             }
         }
@@ -398,9 +478,11 @@ impl Parser<'_> {
 
     /// `parseTypeReference`: blocking where its name is missing.
     fn parse_type_reference(&mut self) -> Type {
+        let mark = self.mark();
         let missing = !self.parse_identifier_name();
-        let qualified = self.parse_entity_name_rest(true);
+        let qualified = self.parse_entity_name_rest(true, mark);
         self.parse_type_arguments_of_type_reference();
+        self.node("TypeReference", mark);
         Type {
             blocking: missing && !qualified,
             jsdoc_function: false,
@@ -408,7 +490,7 @@ impl Parser<'_> {
     }
 
     /// The `.name` parts of `parseEntityName`: whether one was read.
-    pub(super) fn parse_entity_name_rest(&mut self, allow_reserved_words: bool) -> bool {
+    fn parse_entity_name_rest(&mut self, allow_reserved_words: bool, mark: Mark) -> bool {
         let mut qualified = false;
         while self.parse_optional(DOT) {
             if self.at(LESS_THAN) {
@@ -416,18 +498,20 @@ impl Parser<'_> {
             }
             qualified = true;
             self.parse_right_side_of_dot(allow_reserved_words);
+            self.node("QualifiedName", mark);
         }
         qualified
     }
 
     /// `parseEntityName`.
     pub(super) fn parse_entity_name(&mut self, allow_reserved_words: bool) {
+        let mark = self.mark();
         if allow_reserved_words {
             self.parse_identifier_name();
         } else {
             self.parse_identifier();
         }
-        self.parse_entity_name_rest(allow_reserved_words);
+        self.parse_entity_name_rest(allow_reserved_words, mark);
     }
 
     /// `parseTypeArgumentsOfTypeReference`.
@@ -462,16 +546,19 @@ impl Parser<'_> {
 
     /// `parseTypeQuery`.
     fn parse_type_query(&mut self) -> Type {
+        let mark = self.mark();
         self.parse_expected(TYPE_OF);
         self.parse_entity_name(true);
         if !self.scanner.preceding_line_break() {
             self.try_parse_type_arguments();
         }
+        self.node("TypeQuery", mark);
         Type::default()
     }
 
     /// `parseImportType`.
     fn parse_import_type(&mut self) -> Type {
+        let mark = self.mark();
         self.parse_optional(TYPE_OF);
         self.parse_expected(IMPORT);
         self.parse_expected(OPEN_PAREN);
@@ -491,10 +578,12 @@ impl Parser<'_> {
         }
         self.parse_expected(CLOSE_PAREN);
         if self.parse_optional(DOT) {
+            let qualifier = self.mark();
             self.parse_identifier_name();
-            self.parse_entity_name_rest(true);
+            self.parse_entity_name_rest(true, qualifier);
         }
         self.parse_type_arguments_of_type_reference();
+        self.node("ImportType", mark);
         Type::default()
     }
 
@@ -512,24 +601,29 @@ impl Parser<'_> {
 
     /// `parseMappedType`.
     fn parse_mapped_type(&mut self) {
+        let mark = self.mark();
         self.parse_expected(OPEN_BRACE);
         if matches!(self.token, READONLY | PLUS | MINUS) {
             let readonly = self.at(READONLY);
+            self.sign_node();
             self.next_token();
             if !readonly {
                 self.parse_expected(READONLY);
             }
         }
         self.parse_expected(OPEN_BRACKET);
+        let parameter = self.mark();
         self.parse_identifier_name();
         self.parse_expected(IN);
         self.parse_type();
+        self.node("TypeParameter", parameter);
         if self.parse_optional(AS) {
             self.parse_type();
         }
         self.parse_expected(CLOSE_BRACKET);
         if matches!(self.token, QUESTION | PLUS | MINUS) {
             let question = self.at(QUESTION);
+            self.sign_node();
             self.next_token();
             if !question {
                 self.parse_expected(QUESTION);
@@ -539,6 +633,17 @@ impl Parser<'_> {
         self.parse_semicolon();
         self.parse_list(Context::TypeMembers, Parser::parse_type_member);
         self.parse_expected(CLOSE_BRACE);
+        self.node("MappedType", mark);
+    }
+
+    /// A mapped type's `readonly`, `+`, `-` or `?`, a child of its own.
+    fn sign_node(&mut self) {
+        match self.token {
+            PLUS => self.token_node("PlusToken"),
+            MINUS => self.token_node("MinusToken"),
+            QUESTION => self.token_node("QuestionToken"),
+            _ => self.keyword_node(),
+        }
     }
 
     /// `parseObjectTypeMembers`.
@@ -558,14 +663,24 @@ impl Parser<'_> {
             identifier_or_keyword(p.token)
                 && (p.next_token() == COLON || (p.at(QUESTION) && p.next_token() == COLON))
         });
+        let member = self.mark();
         if named {
             self.parse_optional(DOT_DOT_DOT);
             self.parse_identifier_name();
             self.parse_optional(QUESTION);
             self.parse_expected(COLON);
         }
-        self.parse_optional(DOT_DOT_DOT);
+        let mark = self.mark();
+        let rest = self.parse_optional(DOT_DOT_DOT);
         self.parse_type();
+        if rest {
+            self.node("RestType", mark);
+        } else {
+            self.optional_element(mark);
+        }
+        if named {
+            self.node("NamedTupleMember", member);
+        }
         true
     }
 
@@ -595,6 +710,7 @@ impl Parser<'_> {
 
     /// `parseTypeMember`.
     fn parse_type_member(&mut self) {
+        let mark = self.mark();
         if self.at(OPEN_PAREN) || self.at(LESS_THAN) {
             self.parse_signature_member(false);
             return;
@@ -604,17 +720,21 @@ impl Parser<'_> {
             return;
         }
         self.parse_modifiers(false, false, false);
-        if self.parse_contextual_modifier(GET) || self.parse_contextual_modifier(SET) {
+        let gets = self.parse_contextual_modifier(GET);
+        if gets || self.parse_contextual_modifier(SET) {
             self.parse_accessor(TYPE_FLAG);
+            self.node(if gets { "GetAccessor" } else { "SetAccessor" }, mark);
             return;
         }
         if self.is_index_signature() {
             self.parse_index_signature();
+            self.node("IndexSignature", mark);
             return;
         }
         self.parse_property_name();
         self.parse_optional(QUESTION);
-        if self.at(OPEN_PAREN) || self.at(LESS_THAN) {
+        let method = self.at(OPEN_PAREN) || self.at(LESS_THAN);
+        if method {
             self.parse_type_parameters();
             self.parse_parameters(TYPE_FLAG);
             self.parse_return_type(COLON, true);
@@ -625,10 +745,19 @@ impl Parser<'_> {
             }
         }
         self.parse_type_member_semicolon();
+        self.node(
+            if method {
+                "MethodSignature"
+            } else {
+                "PropertySignature"
+            },
+            mark,
+        );
     }
 
     /// `parseSignatureMember`.
     fn parse_signature_member(&mut self, construct: bool) {
+        let mark = self.mark();
         if construct {
             self.parse_expected(NEW);
         }
@@ -636,6 +765,14 @@ impl Parser<'_> {
         self.parse_parameters(TYPE_FLAG);
         self.parse_return_type(COLON, true);
         self.parse_type_member_semicolon();
+        self.node(
+            if construct {
+                "ConstructSignature"
+            } else {
+                "CallSignature"
+            },
+            mark,
+        );
     }
 
     /// `parseTypeMemberSemicolon`.
@@ -704,6 +841,7 @@ impl Parser<'_> {
 
     /// `parseTypeParameter`.
     fn parse_type_parameter(&mut self) -> bool {
+        let mark = self.mark();
         self.parse_modifiers(false, true, false);
         self.parse_identifier();
         if self.parse_optional(EXTENDS) {
@@ -716,6 +854,7 @@ impl Parser<'_> {
         if self.parse_optional(EQUALS) {
             self.parse_type();
         }
+        self.node("TypeParameter", mark);
         true
     }
 
@@ -723,6 +862,7 @@ impl Parser<'_> {
     pub(super) fn parse_parameters(&mut self, flags: u8) -> bool {
         if !self.parse_expected(OPEN_PAREN) {
             self.unfollowed();
+            self.node_list(self.mark(), self.scanner.full_start());
             return false;
         }
         self.parse_parameters_worker(flags, true);
@@ -749,12 +889,15 @@ impl Parser<'_> {
 
     /// `parseParameterWorker`: `false` where, unambiguous only, no parameter name starts.
     pub(super) fn parse_parameter(&mut self, outer_await: bool, allow_ambiguity: bool) -> bool {
+        let mark = self.mark();
         let modifiers = self.with_context(AWAIT_CONTEXT, outer_await, |p| {
             p.parse_modifiers(true, false, false)
         });
         if self.at(THIS) {
+            self.token_node("Identifier");
             self.next_token();
             self.parse_type_annotation();
+            self.node("Parameter", mark);
             return true;
         }
         self.parse_optional(DOT_DOT_DOT);
@@ -768,6 +911,7 @@ impl Parser<'_> {
         self.parse_optional(QUESTION);
         self.parse_type_annotation();
         self.parse_initializer();
+        self.node("Parameter", mark);
         true
     }
 
@@ -777,12 +921,12 @@ impl Parser<'_> {
     }
 
     /// `isStartOfParameter(false)`.
-    pub(super) fn is_start_of_parameter(&mut self) -> bool {
+    pub(super) fn is_start_of_parameter(&mut self, jsdoc: bool) -> bool {
         self.at(DOT_DOT_DOT)
             || self.is_binding_identifier_or_pattern()
             || super::modifier_kind(self.token)
             || self.at(AT)
-            || self.is_start_of_type(true)
+            || self.is_start_of_type(!jsdoc)
     }
 
     /// `isStartOfType`.
@@ -833,7 +977,9 @@ impl Parser<'_> {
                 !in_start_of_parameter
                     && self.look_ahead(|p| {
                         p.next_token();
-                        p.at(CLOSE_PAREN) || p.is_start_of_parameter() || p.is_start_of_type(false)
+                        p.at(CLOSE_PAREN)
+                            || p.is_start_of_parameter(false)
+                            || p.is_start_of_type(false)
                     })
             }
             _ => self.is_identifier(),

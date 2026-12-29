@@ -9,6 +9,7 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_span::{GetSpan, Span};
 use serde::Serialize;
 
+use crate::computed_key::{member_named, name_as_written};
 use crate::jsre::JsRegex;
 use crate::project::{File, Project};
 use crate::reader::Facts;
@@ -458,29 +459,11 @@ fn slice(source: &str, span: Span) -> &str {
     &source[span.start as usize..span.end as usize]
 }
 
-/// A property name as `getName()` gives it: the name node's text.
-fn key_name(source: &str, key: &PropertyKey) -> String {
-    let text = slice(source, key.span());
-    let plain = matches!(
-        key,
-        PropertyKey::StaticIdentifier(_)
-            | PropertyKey::PrivateIdentifier(_)
-            | PropertyKey::StaticStringLiteral(_)
-            | PropertyKey::StaticNumericLiteral(_)
-            | PropertyKey::StaticBigIntLiteral(_)
-    );
-    if plain {
-        text.to_string()
-    } else {
-        format!("[{text}]")
-    }
-}
-
 /// A property name as the checker's symbol carries it.
 fn symbol_name(source: &str, key: &PropertyKey) -> String {
     match key {
         PropertyKey::StaticStringLiteral(s) => s.value.as_str().unwrap_or_default().to_string(),
-        _ => key_name(source, key),
+        _ => member_named(source, key),
     }
 }
 
@@ -792,7 +775,7 @@ impl<'c, 'a> Members<'c, 'a> {
                 ClassElement::MethodDefinition(m)
                     if m.kind == MethodDefinitionKind::Method && m.value.body.is_some() =>
                 {
-                    Some(key_name(source, &m.key))
+                    Some(member_named(source, &m.key))
                 }
                 _ => None,
             })
@@ -812,7 +795,9 @@ impl<'c, 'a> Members<'c, 'a> {
         match m.kind {
             MethodDefinitionKind::Method => {
                 m.r#type == MethodDefinitionType::TSAbstractMethodDefinition
-                    || !self.implemented.contains(&key_name(self.source, &m.key))
+                    || !self
+                        .implemented
+                        .contains(&member_named(self.source, &m.key))
             }
             MethodDefinitionKind::Constructor => false,
             _ => true,
@@ -1013,7 +998,7 @@ fn declared(it: &Class, source: &str, ambient: bool, extra: &mut ClassExtra) {
             ),
         };
         DeclaredProperty {
-            name: key_name(source, key),
+            name: name_as_written(source, key),
             start: decorators
                 .iter()
                 .map(|d| d.span.start)
@@ -1034,7 +1019,7 @@ fn declared(it: &Class, source: &str, ambient: bool, extra: &mut ClassExtra) {
                     p.type_annotation.as_deref(),
                     p.value.as_ref(),
                 ));
-                extra.properties.push(key_name(source, &p.key));
+                extra.properties.push(name_as_written(source, &p.key));
                 extra.member_count += 1;
                 if !p.r#static {
                     extra.instance.push(Member {
@@ -1057,7 +1042,7 @@ fn declared(it: &Class, source: &str, ambient: bool, extra: &mut ClassExtra) {
                     p.type_annotation.as_deref(),
                     p.value.as_ref(),
                 ));
-                extra.properties.push(key_name(source, &p.key));
+                extra.properties.push(name_as_written(source, &p.key));
                 extra.member_count += 1;
                 if !p.r#static {
                     extra.instance.push(Member {
@@ -1130,7 +1115,7 @@ fn parameters(members: &Members, source: &str, extra: &mut ClassExtra) {
         if m.kind == MethodDefinitionKind::Constructor {
             "constructor".to_string()
         } else {
-            key_name(source, &m.key)
+            name_as_written(source, &m.key)
         }
     };
     for kind in [

@@ -280,6 +280,21 @@ def test_what_cannot_be_judged_is_in_no_baseline_and_fails_both(app: pathlib.Pat
     assert code == 1 and "no_such_yaml" in said and "3 held back by the baseline" in said, said
 
 
+@pytest.mark.parametrize("rules", [
+    "raise RuntimeError('no')\n",
+    RULES.replace("project()", "project('nowhere')"),
+    RULES.replace("comments(p).that()", 'comments(p).that().reside_in("nowhere/**").and_()'),
+], ids=["a rule file that did not load", "a project that is refused", "a rule that examined nothing"])
+def test_a_baseline_is_left_as_it_was_where_a_run_could_not_judge(app: pathlib.Path, rules: str) -> None:
+    """Bug 1163: the run found nothing, since nothing was judged, and the three accepted findings were dropped."""
+    assert written(app)[0] == 0
+    accepted = (app / "base.json").read_text(encoding="utf-8")
+    project(app, {}, rules)
+    code, said = written(app)
+    assert code == 1 and "Baseline NOT written: base.json is as it was, 3 entries." in said, said
+    assert (app / "base.json").read_text(encoding="utf-8") == accepted
+
+
 def test_a_comment_that_waives_a_finding_still_waives_it_and_is_in_no_baseline(app: pathlib.Path) -> None:
     waived = "# eess-exclude app/reasons: the stub is wrong\ny = 2  # type: ignore[arg-type]\n"
     (app / "app" / "m.py").write_text(BARE + BARE + waived, encoding="utf-8")

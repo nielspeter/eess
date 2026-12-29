@@ -5,7 +5,6 @@ use std::collections::BTreeSet;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::*;
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
 use oxc_span::SourceType;
 use serde::Serialize;
 
@@ -25,7 +24,10 @@ mod module_kind;
 /// The literals of TypeScript's TSX parse of a file, its JSX recovery followed (finding 5870).
 mod tsx_mask;
 pub(crate) use module_kind::is_external_module;
-pub(crate) use tsx_mask::{ordinary_token, reserved_word};
+pub(crate) use tsx_mask::{
+    JsDocType, OrdinaryToken, TypeEvent, jsdoc_default, jsdoc_type, jsdoc_type_arguments,
+    jsdoc_type_unbraced, modifier, ordinary_token, reserved_word,
+};
 
 #[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -89,9 +91,13 @@ fn clause_mode(clause: Option<&WithClause>) -> Option<crate::project::Mode> {
 
 /// The mode the options of a JSDoc comment's import type name, as written after its specifier
 /// ([`import_type_mode`], finding 5793).
+#[expect(
+    clippy::disallowed_types,
+    reason = "an expression in a comment, whose parse is a `Result` already"
+)]
 fn jsdoc_mode(options: Option<&str>) -> Option<crate::project::Mode> {
     let allocator = Allocator::default();
-    let parsed = Parser::new(&allocator, options?, SourceType::ts()).parse_expression();
+    let parsed = oxc_parser::Parser::new(&allocator, options?, SourceType::ts()).parse_expression();
     match parsed.ok()? {
         Expression::ObjectExpression(object) => import_type_mode(Some(&object)),
         _ => None,
@@ -196,6 +202,10 @@ pub enum MatchedNode {
 #[serde(rename_all = "camelCase")]
 pub struct Facts {
     pub file: String,
+    /// Why the parser gave up on the file, where it did: every other fact is empty then, and says
+    /// nothing of it (bug 1163).
+    #[serde(skip)]
+    pub gave_up: Option<json::GaveUp>,
     pub errors: usize,
     pub edges: Vec<Edge>,
     pub declared: Vec<String>,
@@ -1295,19 +1305,7 @@ impl<'s> Reader<'s> {
         self.frames.pop();
     }
     fn key_text(&self, key: &PropertyKey) -> String {
-        let text = self.text(oxc_span::GetSpan::span(key));
-        let plain = matches!(
-            key,
-            PropertyKey::StaticIdentifier(_)
-                | PropertyKey::PrivateIdentifier(_)
-                | PropertyKey::StaticStringLiteral(_)
-                | PropertyKey::StaticNumericLiteral(_)
-        );
-        if plain {
-            text.to_string()
-        } else {
-            format!("[{text}]")
-        }
+        crate::computed_key::name_as_written(self.source, key)
     }
     /// Whether the compiler lists a static import or re-export at this position among the
     /// file's imports. Inside `declare module 'name' { … }` it does not when the file is a module
@@ -1806,7 +1804,8 @@ impl<'a> Visit<'a> for Reader<'_> {
         if tracked {
             let line = self.line(start);
             let end_line = self.line(it.span.end.saturating_sub(1));
-            self.ambient_class = it.declare || self.facts.file.ends_with(".d.ts");
+            self.ambient_class =
+                it.declare || crate::project::is_declaration_file(&self.facts.file);
             let extra = crate::rest::class_extra(it, self.source, self.ambient_class, self.scope());
             let export = self
                 .exported_class
@@ -2484,22 +2483,23 @@ fn mask_ts_literals(source: &str, spans: &[(u32, u32)]) -> String {
 /// from the file's own parse (`program`, `clean` where it has no error); a `.json` file's from its
 /// own, the kernel masking every byte of it. Where the parse has an error (finding 5883), from
 /// TypeScript's recovery ([`tsx_mask`]); `Err` where the text nests deeper than that mirror
-/// follows.
+/// follows. `parsed`: `None` of a file the parser gave up on.
 fn waivers(
     source: &str,
     path: &str,
-    program: &Program,
-    clean: bool,
+    parsed: Option<&oxc_parser::ParserReturn>,
 ) -> Result<eess_kernel::exclusion_comments::ParseResult, String> {
     if !source.contains("eess-exclude") {
         return Ok(eess_kernel::exclusion_comments::ParseResult::default());
     }
-    if json::is_json(path) {
-        return Ok(masked_by(source, path, program));
-    }
     let own = json::source_type(path);
-    if own.is_typescript() && clean {
-        return Ok(masked_by(source, path, program));
+    match parsed {
+        Some(parsed) if json::is_json(path) => return Ok(masked_by(source, path, &parsed.program)),
+        None if json::is_json(path) => return Ok(masked_with(source, path, &[])),
+        Some(parsed) if own.is_typescript() && parsed.diagnostics.is_empty() => {
+            return Ok(masked_by(source, path, &parsed.program));
+        }
+        _ => {}
     }
     let jsx = !own.is_typescript() || own.is_jsx();
     let spans = tsx_mask::literals_of(source, jsx)?;
@@ -2535,12 +2535,7 @@ pub fn waivers_read(
 ) -> Result<eess_kernel::exclusion_comments::ParseResult, String> {
     let allocator = Allocator::default();
     let parsed = json::parse(&allocator, source, path);
-    waivers(
-        source,
-        path,
-        &parsed.program,
-        !parsed.fatal_error && parsed.diagnostics.is_empty(),
-    )
+    waivers(source, path, parsed.as_ref().ok())
 }
 
 /// [`waivers_read`] of a file a run reads from the disk: where this engine does not read its
@@ -2608,11 +2603,12 @@ impl eess_kernel::filters::WaiverSource for DiskWaivers {
 }
 
 /// The spans `expression()` tests in one file, with their text: a diagnostic.
-pub fn spans(path: &str) -> Vec<(u32, u32, u32, String)> {
+pub fn spans(path: &str) -> Result<Vec<(u32, u32, u32, String)>, String> {
     let source = source_text(path).unwrap_or_default();
     let allocator = Allocator::default();
-    let parsed = json::parse(&allocator, &source, path);
-    crate::functions::all_spans(&parsed.program, &source)
+    let parsed =
+        json::parse(&allocator, &source, path).map_err(|gave_up| gave_up.of(path, &source))?;
+    Ok(crate::functions::all_spans(&parsed.program, &source)
         .0
         .into_iter()
         .map(|(start, end)| {
@@ -2626,7 +2622,7 @@ pub fn spans(path: &str) -> Vec<(u32, u32, u32, String)> {
                     .collect(),
             )
         })
-        .collect()
+        .collect())
 }
 
 /// The facts of a file no project holds (one a project's program reaches outside its own files). A
@@ -2719,7 +2715,7 @@ pub fn matched(path: &str, source: &str, matchers: &Matchers) -> Matched {
     let allocator = Allocator::default();
     #[cfg(test)]
     PARSES.with(|parses| parses.set(parses.get() + 1));
-    let parsed = json::parse(&allocator, source, path);
+    let parsed = json::parse_again(&allocator, source, path);
     let comments = matchers
         .2
         .iter()
@@ -2734,7 +2730,7 @@ pub fn matched(path: &str, source: &str, matchers: &Matchers) -> Matched {
                 &parsed.program,
                 source,
                 &line_starts,
-                path.ends_with(".d.ts"),
+                crate::project::is_declaration_file(path),
                 &matchers.2,
             )
         }),
@@ -2868,7 +2864,18 @@ fn read_text(
     let source_type = json::source_type(path);
     #[cfg(test)]
     PARSES.with(|parses| parses.set(parses.get() + 1));
-    let parsed = json::parse(&allocator, &source, path);
+    let parsed = match json::parse(&allocator, &source, path) {
+        Ok(parsed) => parsed,
+        // Nothing is said of what is in the file, only that nobody read it: a project's own refuses the
+        // project (`project::unread`).
+        Err(gave_up) => {
+            return Facts {
+                gave_up: Some(gave_up),
+                source: source.into_owned(),
+                ..unread(path)
+            };
+        }
+    };
     // A read for the matchers alone offers nodes and keeps frames: it needs no semantic model, no
     // bindings and no doc comments, which only the other facts read (finding 4471).
     let semantic = whole.then(|| {
@@ -3044,7 +3051,7 @@ fn read_text(
         &parsed.program,
         &source,
         &line_starts,
-        path.ends_with(".d.ts"),
+        crate::project::is_declaration_file(path),
         &matchers.2,
     );
     reader.facts.callbacks =
@@ -3073,8 +3080,7 @@ fn read_text(
         }
     }
     reader.facts.referenced = referenced(scoping, &parsed.program.comments, &source);
-    let clean = !parsed.fatal_error && parsed.diagnostics.is_empty();
-    match waivers(&source, path, &parsed.program, clean) {
+    match waivers(&source, path, Some(&parsed)) {
         Ok(read) => reader.facts.waivers = std::sync::Arc::new(read),
         Err(why) => reader.facts.waivers_unread = Some(why),
     }

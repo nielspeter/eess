@@ -145,22 +145,6 @@ fn at(span: Span) -> (u32, u32) {
     (span.start, span.end)
 }
 
-fn key_name(source: &str, key: &PropertyKey) -> String {
-    let text = text_of(source, key.span());
-    let plain = matches!(
-        key,
-        PropertyKey::StaticIdentifier(_)
-            | PropertyKey::PrivateIdentifier(_)
-            | PropertyKey::StaticStringLiteral(_)
-            | PropertyKey::StaticNumericLiteral(_)
-    );
-    if plain {
-        text.to_string()
-    } else {
-        format!("[{text}]")
-    }
-}
-
 fn expression_kind(source: &str, expression: &Expression) -> ArgKind {
     match expression {
         Expression::StringLiteral(s) => {
@@ -175,7 +159,7 @@ fn expression_kind(source: &str, expression: &Expression) -> ArgKind {
                     ObjectPropertyKind::ObjectProperty(p)
                         if p.kind == PropertyKind::Init && !p.method =>
                     {
-                        Some(key_name(source, &p.key))
+                        Some(crate::computed_key::name_as_written(source, &p.key))
                     }
                     _ => None,
                 })
@@ -1135,7 +1119,7 @@ pub fn search(
         jsx_texts: Vec::new(),
     };
     if matches!(matcher, Matcher::Expression(_) | Matcher::Comment(_)) {
-        let (parsed, tokens) = crate::reader::json::parse_with_tokens(&allocator, source, path);
+        let (parsed, tokens) = crate::reader::json::tokens_again(&allocator, source, path);
         pass.visit_program(&parsed.program);
         let mut tokens: Vec<(u32, u32)> = tokens.into_iter().filter(|(s, e)| e > s).collect();
         // `</` is one token to eess-ts.
@@ -1255,7 +1239,7 @@ pub fn search(
             }),
         };
     }
-    let parsed = crate::reader::json::parse(&allocator, source, path);
+    let parsed = crate::reader::json::parse_again(&allocator, source, path);
     pass.visit_program(&parsed.program);
     let mut hits = std::mem::take(&mut pass.hits);
     hits.sort_by_key(|h| (h.start, std::cmp::Reverse(h.end)));

@@ -101,3 +101,92 @@ fn every_recorded_file_walks_as_ts_morph_walks_it() {
     assert!(identical > 0, "no file was compared");
     assert!(differing.is_empty(), "{} file(s) differ", differing.len());
 }
+
+/// What a JSDoc tag holds that this engine does not read, most of it read by TypeScript with an
+/// error, is declined by its name (bug 1140): never a walk with something missing.
+#[test]
+fn a_jsdoc_tag_this_engine_does_not_read_is_declined_by_name() {
+    const CLAUSE: &str = "a JSDoc @import whose clause is no import's";
+    const MODULE: &str = "a JSDoc @import whose module is no string";
+    const ATTRIBUTES: &str = "a JSDoc @import whose attributes are no import's";
+    for (comment, reason) in [
+        // Prose, as in TypeScript's own `lib.dom.d.ts`.
+        ("the @import at-rule of a style sheet", CLAUSE),
+        ("@import type { A } from './a.js'", CLAUSE),
+        ("@import * from './a.js'", CLAUSE),
+        ("@import * as class from './a.js'", CLAUSE),
+        ("@import A, B from './a.js'", CLAUSE),
+        ("@import { A B } from './a.js'", CLAUSE),
+        ("@import { 'a b' } from './a.js'", CLAUSE),
+        ("@import { A as } from './a.js'", CLAUSE),
+        ("@import { A } './a.js'", CLAUSE),
+        ("@import", MODULE),
+        ("@import { A } from a", MODULE),
+        ("@import { A } from './a.js", MODULE),
+        ("@import { A } from './a.js' with x", ATTRIBUTES),
+        (
+            "@import { A } from './a.js' with { type 'json' }",
+            ATTRIBUTES,
+        ),
+        (
+            "@import { A } from './a.js' with { type: json }",
+            ATTRIBUTES,
+        ),
+        (
+            "@param {A // what\n | B} a",
+            "a JSDoc type with a comment in it",
+        ),
+        (
+            "@param {(a = 1) => void} a",
+            "a JSDoc type with an expression in it",
+        ),
+        (
+            "@param {{ [a + b]: A }} a",
+            "a JSDoc type with an expression in it",
+        ),
+        (
+            "@param {`${A} a",
+            "a JSDoc type with an unclosed literal in it",
+        ),
+        (
+            "@param {'abc} a",
+            "a JSDoc type with an unclosed literal in it",
+        ),
+        (
+            "@param {`abc} a",
+            "a JSDoc type with an unclosed literal in it",
+        ),
+        (
+            "@param {(...a, @b c: A) => void} d",
+            "a JSDoc type with a decorator in it",
+        ),
+        (
+            "@param {(...a 'b': A) => void} c",
+            "a JSDoc type with tokens TypeScript passes over in it",
+        ),
+        (
+            "@param {{ get a() { return 1 } }} b",
+            "a JSDoc type with a block in it",
+        ),
+        (
+            "@param {string} [a=<div>] b",
+            "a JSDoc parameter whose default reads otherwise as JSX",
+        ),
+        (
+            "@template {A} static B a",
+            "a JSDoc template parameter with a modifier inside a body",
+        ),
+        (
+            "@template [T] a",
+            "a bracketed JSDoc template parameter with no default",
+        ),
+        (
+            "@template [T=string a",
+            "a JSDoc template parameter whose `[` is not closed",
+        ),
+    ] {
+        let text = format!("/** {comment} */\nexport const a = 1\n");
+        let declined = eess_ts_native::ts_kinds::file_tree("f.js", &text).err();
+        assert_eq!(declined.as_deref(), Some(reason), "{comment}");
+    }
+}
