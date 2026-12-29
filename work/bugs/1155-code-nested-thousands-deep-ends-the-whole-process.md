@@ -49,6 +49,9 @@ Not built. The direction, by [ADR-016](../../adr/016-a-bounded-instrument-limits
 refusals have, before any parser recurses. It has to hold for the smallest stack a rule is judged on and for the parser that is not
 ours, so it is counted before the parse, from the text; what it costs to count is to be measured. [Spike 0687](../spikes/0687-how-eess-py-survives-deeply-nested-python.md) settled the same for eess-py.
 
+The refusal there is today for a JSDoc type past the mirror's bound speaks of `eess-exclude` directives, which that reading has nothing to do with; it should
+say the depth.
+
 ## Verification
 
 - [ ] Red test written first, through the public door, in a process of its own: the file above is refused by name and the next rule of the run is judged.
