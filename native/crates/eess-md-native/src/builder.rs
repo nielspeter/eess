@@ -13,7 +13,9 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use eess_kernel::exclusion_comments::parse_exclusion_comments;
-use eess_kernel::filters::{Exclusion, Flavor, RuleContext, WaiverSource, Waivers, apply_filters};
+use eess_kernel::filters::{
+    Exclusion, Flavor, ReadFiles, RuleContext, WaiverSource, Waivers, apply_filters,
+};
 use eess_kernel::terminal::assertion_less_violation_in;
 use eess_kernel::vacuity::{self, RuleFacts};
 use eess_kernel::words::Words;
@@ -436,17 +438,23 @@ pub fn evidenced(
 
 /// The waivers of a file a finding names: from the corpus's own text where the file is one of its
 /// documents (or, for a text corpus, one of its files), else from the disk where the corpus is on
-/// disk.
+/// disk. Its project is the corpus: the files that hold a waiver of the rule `id` are its documents.
 pub struct CorpusWaivers<'a> {
-    pub text_of: &'a dyn Fn(&str) -> Option<String>,
+    pub corpus: &'a crate::link_rule::MdCorpus,
+    pub id: Option<&'a str>,
 }
 
 impl WaiverSource for CorpusWaivers<'_> {
     fn waivers(&mut self, file: &str) -> Waivers {
-        match (self.text_of)(file) {
+        match self.corpus.text_of_file(file) {
             Some(text) => Waivers::Read(Arc::new(parse_exclusion_comments(&text, file, None))),
             None => Waivers::Absent,
         }
+    }
+
+    fn read_files(&mut self) -> ReadFiles {
+        let files = |id| self.corpus.waivers().files_of(id);
+        ReadFiles::Named(self.id.map_or_else(Vec::new, files))
     }
 }
 
@@ -460,7 +468,7 @@ pub fn violations(
 ) -> Result<Receipt, String> {
     if t.unfiltered {
         return Ok(Receipt {
-            rule: Some(t.filtered_by(sentence).map(|rule| rule.said())),
+            rule: Some(t.filtered_by(sentence).map(|rule| rule.said_with(waivers))),
             ..evidenced
         });
     }

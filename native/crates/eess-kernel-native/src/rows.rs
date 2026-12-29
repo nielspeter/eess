@@ -7,12 +7,13 @@
 //! The terminals of the kernel's own flavour ([`Flavor::KERNEL`]) only, with no baseline or diff
 //! and the terminal format; every other is the receipt's findings made and judged as before.
 use std::borrow::Cow;
+use std::collections::HashSet;
 
 use crate::collect_result::{Columns, Evidence};
 use crate::filters::{
-    Flavor, Matched, RuleContext, ScannedFiles, Waivable, WaiverSource, excluded_said,
-    read_scanned, refused_waivers, say_no_id, stale_said, stamp_after, undocumented_findings,
-    waivable_ids, waived,
+    Flavor, Matched, RuleContext, ScannedFiles, Waivable, WaiverSource, excluded_said, named_files,
+    read_scanned, refused_waivers, say_no_id, stale_elsewhere, stale_said, stamp_after,
+    undocumented_findings, waivable_ids, waived,
 };
 use crate::report::{Gate, evidence_gate};
 use crate::session::Session;
@@ -305,10 +306,19 @@ pub fn apply_filters_rows(
         exclude_rows(session, &mut result, columns, ctx, writer);
     }
     let receipt_kept = ctx.exclusions.is_empty();
+    // As `apply_filters_with` has it: a rule that did not judge says nothing of its waivers. Here that is one whose every
+    // finding an `.excluding()` took, for a receipt with another such finding is never handed as columns.
+    let made = |r: &Row| matches!(r, Row::Made(v) if v.bypass_filters);
+    let named = if result.iter().any(made) {
+        None
+    } else {
+        named_files(ctx, source)
+    };
     if result.is_empty() {
+        let stale = stale_elsewhere(session, ctx, (&named, &HashSet::new()), source, flavor);
         return RowsFiltered {
-            kept: result,
-            receipt_kept,
+            receipt_kept: receipt_kept && stale.is_empty(),
+            kept: stale.into_iter().map(Row::made).collect(),
         };
     }
     // `stamp_after`: each given finding is stamped where it is read ([`Stamps`]).
@@ -341,6 +351,10 @@ pub fn apply_filters_rows(
             files.add(v, flavor);
         }
     }
+    let of_findings: HashSet<String> = match &named {
+        Some(_) => files.named().map(str::to_string).collect(),
+        None => HashSet::new(),
+    };
     let read = read_scanned(session, files.files, ctx, source, (flavor, writer));
     if session.has_raised() {
         return RowsFiltered::ended();
@@ -397,8 +411,11 @@ pub fn apply_filters_rows(
     if session.has_raised() {
         return RowsFiltered::ended();
     }
-    // Each waiver of the rule that waived nothing, a finding after the rest (ADR-028). The rule judged: a receipt with a
-    // finding that says otherwise is never handed as columns, and an `.excluding()` that took all leaves no file to scan.
+    // Each waiver of the rule that waived nothing, a finding after the rest (ADR-028): in the files its findings name, and
+    // then in the others of its project.
+    let elsewhere = stale_elsewhere(session, ctx, (&named, &of_findings), source, flavor);
+    receipt_kept &= elsewhere.is_empty();
+    stale.extend(elsewhere);
     result.extend(stale.into_iter().map(Row::made));
     RowsFiltered {
         kept: result,

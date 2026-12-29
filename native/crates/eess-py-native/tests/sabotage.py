@@ -131,6 +131,7 @@ FRAMES = "crates/eess-kernel-native/src/code_frame.rs"
 SESSION = "crates/eess-kernel-native/src/session.rs"
 CLI = "crates/eess-kernel-native/src/cli.rs"
 REPORT = "crates/eess-kernel-native/src/report.rs"
+ROWS_FILTERED = "crates/eess-kernel-native/src/rows.rs"
 TS_WAIVERS = "crates/eess-ts-native/src/eval.rs"
 TS_PROJECT = "crates/eess-ts-native/src/project.rs"
 
@@ -200,7 +201,8 @@ ROWS = [
     ("stale waivers: eess-ts's source names only its first file", TS_WAIVERS, "        eess_kernel::filters::ReadFiles::Named(own.map(|f| f.path.clone()).collect())", "        eess_kernel::filters::ReadFiles::Named(own.take(1).map(|f| f.path.clone()).collect())"),
     ("stale waivers: a dependency's source named", TS_WAIVERS, 'any(|part| part == "node_modules")\n', 'any(|part| part == "node_modules" && part.is_empty())\n'),
     ("stale waivers: a neighbouring package's source named", TS_WAIVERS, "                    .any(|folder| std::path::Path::new(&f.path).starts_with(folder))", "                    .any(|folder| !folder.as_os_str().is_empty())"),
-    ("stale waivers: only the files under the tsconfig's own folder named", TS_PROJECT, '                .find(|folder| folder.join("package.json").is_file())', '                .find(|folder| folder.join("package.json").is_dir())'),
+    ("stale waivers: a project's own folder kept though a manifest came or went", TS_PROJECT, "own_folder(&c.root, &|path| door.is_file(path))", "own_folder(&c.root, &|path| std::path::PathBuf::from(path).is_file())"),
+    ("stale waivers: only the files under the tsconfig's own folder named", TS_PROJECT, '        .find(|folder| holds(&folder.join("package.json")))', '        .find(|folder| holds(&folder.join("package.jsonc")))'),
     ("stale waivers: said by a rule that did not judge", FILTERS, "    let judged = !result.iter().any(|v| v.bypass_filters);", "    let judged = !result.iter().any(|v| v.bypass_filters && v.line > 9999);"),
     ("stale waivers: every file read for a rule that did not judge", FILTERS, "    let named = judged.then(|| named_files(ctx, source)).flatten();", "    let named = named_files(ctx, source);"),
     ("stale waivers: said at a run's end of an id of which a rule did not judge", FILTERS, "            out.ids.extend(v.rule_id.clone());", "            out.ids.extend(v.rule_id.clone().filter(String::is_empty));"),
@@ -216,6 +218,15 @@ ROWS = [
     ("stale waivers: written by a preset's warning rule", REPORT, "        .filter(|v| crate::filters::stale_waiver_of(v).is_none())", "        .filter(|v| crate::filters::stale_waiver_of(v).is_none() || v.line > 0)"),
     ("stale waivers: a warning rule's write of them asked of nobody", f"{SEAM}/src/kernel.rs", "    let written = eess_kernel::report::warned_written(given);", "    let written = given.to_vec();"),
     ("stale waivers: a warning rule's write of them asked of nobody, of eess-md's preset", f"{MD}/adr_rule.rs", "    let violations = eess_kernel::report::warned_written(violations);", "    let violations = violations.to_vec();"),
+    ("stale waivers: eess-md's corpus names no document", f"{MD}/builder.rs", "        ReadFiles::Named(self.id.map_or_else(Vec::new, files))", "        ReadFiles::Named(self.id.filter(|id| id.is_empty()).map_or_else(Vec::new, files))"),
+    ("stale waivers: eess-md's corpus names only its first document", f"{MD}/link_rule.rs", "            let documents = self.docs.iter();\n            WaiverIndex::of(", "            let documents = self.docs.iter().take(1);\n            WaiverIndex::of("),
+    ("stale waivers: the documents of another rule's waivers named", FILTERS, "        let of_id = self.0.iter().filter(|(_, ids)| ids.contains(id));", "        let of_id = self.0.iter().filter(|(_, ids)| ids.contains(id) || !ids.is_empty());"),
+    ("stale waivers: the documents left out of the rule a host hands on", FILTERS, '            said["waiverFiles"] = json!(files);', '            said["waiverFiles"] = json!(files.len());'),
+    ("stale waivers: the documents left out of the answer beside a receipt", f"{MD}/judge.rs", '                m.insert("waiverFiles".into(), files.clone());', '                m.insert("waiverFile".into(), files.clone());'),
+    ("stale waivers: the files a rule says not read by the terminal", f"{SEAM}/src/kernel.rs", "            Some(files) => ReadFiles::Named(files.clone()),", "            Some(files) => ReadFiles::Named(files.iter().take(0).cloned().collect()),"),
+    ("stale waivers: the registered text of a file a rule says not asked for", f"{SEAM}/src/kernel.rs", "        if !files.contains(&file.as_str()) {", "        if !files.contains(&file.as_str()) && file.is_empty() {"),
+    ("stale waivers: only the files its findings name read of a receipt in columns", ROWS_FILTERED, "        named_files(ctx, source)\n    };", "        named_files(ctx, source).filter(Vec::is_empty)\n    };"),
+    ("stale waivers: said of a receipt in columns whose rule did not judge", ROWS_FILTERED, "    let named = if result.iter().any(made) {", "    let named = if result.iter().skip(9999).any(made) {"),
     ("stale waivers: one in use handed on by collectViolations", f"{SEAM}/src/kernel/calls.rs", "            let kept = eess_kernel::filters::without_waivers_in_use(session, given.clone());", "            let kept = given.clone();"),
     ("waivers: a relative file read where the process stands", FILTERS, "(self.mask, self.folder.join(file))", "(self.mask, std::path::PathBuf::from(file))"),
     ("waivers: a rule's not read from the request's folder", f"{SEAM}/src/kernel.rs", "        disk: DiskWaivers::in_folder(&session.cwd),\n    };\n    let format", "        disk: DiskWaivers::default(),\n    };\n    let format"),
@@ -2166,6 +2177,7 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
     of that, and for one that
     breaks how eess-md names a corpus, that crate's and the seam's of it: no other crate's reach it. For one
     that breaks which finding the seam names as listed or in use, its tests of that alone, which no other test asks. For one that
+    breaks how a receipt handed as columns is filtered, the seam's tests, which hand one; for one that
     breaks how a run, a baseline, a fix or a preset ends over its waivers, the kernel's tests of that, and for one that
     breaks which files eess-ts's source of waivers names, or which folder is a project's own, that crate's test of it."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
@@ -2203,7 +2215,7 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
     threads = ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "threads"]
-    if of_seam(broken):
+    if of_seam(broken) or broken == ROWS_FILTERED:
         seam = subprocess.run([*threads, "--lib"], cwd=tree, env=env, capture_output=True, text=True, timeout=longest)
         if seam.returncode != 0:
             return seam

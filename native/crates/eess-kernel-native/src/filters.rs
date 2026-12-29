@@ -144,6 +144,18 @@ impl RuleContext {
         said.insert("expectAllExcluded".into(), json!(self.expect_all_excluded));
         Value::Object(said)
     }
+
+    /// [`RuleContext::said`], and beside it the files `source` names (`waiverFiles`): for a terminal
+    /// that is handed the receipt and the rule and no project, whose own source answers with them
+    /// (ADR-028 clause 2). A rule with no id is not asked, for no comment applies to it, and of a
+    /// source that names none nothing is written: that terminal then says it was handed no project.
+    pub fn said_with(&self, source: &mut dyn WaiverSource) -> Value {
+        let mut said = self.said();
+        if let Some(files) = named_files(self, source) {
+            said["waiverFiles"] = json!(files);
+        }
+        said
+    }
 }
 
 /// `ctx.describe?.()`: where the host describes the rule ([`MemberWriter::describe`], finding 6202),
@@ -226,14 +238,10 @@ pub trait WaiverSource {
     fn parse(&mut self, text: &str, file: &str) -> Waivers {
         Waivers::Read(Arc::new(parse_exclusion_comments(text, file, None)))
     }
-    /// The files of the rule's project that may hold a directive, each by the path a finding names
-    /// it by, or why this source names none (ADR-028 clause 2); a reason is never read as "no
-    /// files". The default answers that the source is not built yet, and is of plan 1094's first
-    /// pull request alone: its second deletes this default with [`NamesNone::NotBuilt`], so that a
-    /// source that does not answer does not compile.
-    fn read_files(&mut self) -> ReadFiles {
-        ReadFiles::NamesNone(NamesNone::NotBuilt)
-    }
+    /// The files of the rule's project that hold a waiver of it, or that may, each by the path a
+    /// finding names it by, or why this source names none (ADR-028 clause 2); a reason is never read
+    /// as "no files". It has no default, so that a source that does not answer does not compile.
+    fn read_files(&mut self) -> ReadFiles;
 }
 
 /// What a source of waivers answers of its project's files (ADR-028 clause 2).
@@ -255,10 +263,34 @@ pub enum NamesNone {
     /// The source was handed findings and no project (a rule built by hand on the kernel's
     /// builders, a binding of eess-crossvalidate): bug 1105.
     HandedNoProject,
-    /// Not built yet (plan 1094, its first pull request only): what [`WaiverSource::read_files`]
-    /// answers by default, deleted with that default in its second, so that a source left on it
-    /// does not compile.
-    NotBuilt,
+    /// The source is of a command that replays a gate of eess's own repository as it was recorded (the
+    /// binary of eess-md-native, which no host calls): the gate it is compared with read the files
+    /// its findings name.
+    ReplaysARecordedGate,
+}
+
+/// Which files of a project that is held hold a waiver, and of which rules: read once for the
+/// project, and asked by each of its rules ([`WaiverSource::read_files`]).
+#[derive(Clone, Debug, Default)]
+pub struct WaiverIndex(Vec<(String, HashSet<String>)>);
+
+impl WaiverIndex {
+    /// Of `files`, each by the path a finding names it by, with its text: a text without the
+    /// directive's word is not parsed.
+    pub fn of<'t>(files: impl IntoIterator<Item = (String, &'t str)>) -> Self {
+        let held = files.into_iter().filter_map(|(file, text)| {
+            let parsed = parse_exclusion_comments(text, &file, None);
+            let ids: HashSet<String> = parsed.exclusions.into_iter().map(|c| c.rule_id).collect();
+            (!ids.is_empty()).then_some((file, ids))
+        });
+        Self(held.collect())
+    }
+
+    /// The files that hold a waiver of the rule `id`, in the project's order.
+    pub fn files_of(&self, id: &str) -> Vec<String> {
+        let of_id = self.0.iter().filter(|(_, ids)| ids.contains(id));
+        of_id.map(|(file, _)| file.clone()).collect()
+    }
 }
 
 /// Reads each file from the disk, once, with the kernel's own masks.
@@ -526,7 +558,7 @@ fn waiver_findings(
 /// The files of the rule's project (ADR-028 clause 2), asked of a rule with an id alone: no comment
 /// applies to one without. `None`: the source names none, and nothing is read that was not read
 /// before.
-fn named_files(ctx: &RuleContext, source: &mut dyn WaiverSource) -> Option<Vec<String>> {
+pub(crate) fn named_files(ctx: &RuleContext, source: &mut dyn WaiverSource) -> Option<Vec<String>> {
     ctx.id.as_ref()?;
     match source.read_files() {
         ReadFiles::Named(files) => Some(files),
@@ -540,7 +572,7 @@ fn named_files(ctx: &RuleContext, source: &mut dyn WaiverSource) -> Option<Vec<S
 /// never read from the disk); where that lookup refuses, or the file cannot be read, nothing is
 /// added and nothing is said (clause 2: not ADR-024's error, which is for a violating file). A
 /// waiver with no reason is the same finding here, and no other (clause 4).
-fn stale_elsewhere(
+pub(crate) fn stale_elsewhere(
     session: &Session,
     ctx: &RuleContext,
     (named, read): (&Option<Vec<String>>, &HashSet<String>),
@@ -934,6 +966,13 @@ impl<'v> ScannedFiles<'v> {
         } else {
             self.add_file(&v.file);
         }
+    }
+    /// The files named so far, but those the host holds.
+    pub fn named(&self) -> impl Iterator<Item = &'v str> {
+        self.files.iter().filter_map(|file| match file {
+            Scanned::File(file) => Some(*file),
+            _ => None,
+        })
     }
     /// A file of the finding's own, where it is not named already.
     pub fn add_file(&mut self, file: &'v str) {
@@ -1919,6 +1958,10 @@ mod tests {
         fn waivers(&mut self, file: &str) -> Waivers {
             Waivers::Read(Arc::new(parse_exclusion_comments(self.0, file, None)))
         }
+
+        fn read_files(&mut self) -> ReadFiles {
+            ReadFiles::NamesNone(NamesNone::HandedNoProject)
+        }
     }
 
     fn finding() -> Vec<Violation> {
@@ -1952,6 +1995,10 @@ mod tests {
             Waivers::Read(Arc::new(crate::exclusion_comments::parse_lexed_comments(
                 comments, file, "#",
             )))
+        }
+
+        fn read_files(&mut self) -> ReadFiles {
+            ReadFiles::NamesNone(NamesNone::HandedNoProject)
         }
     }
 
@@ -2359,6 +2406,10 @@ mod tests {
                 None => Waivers::Absent,
             }
         }
+
+        fn read_files(&mut self) -> ReadFiles {
+            ReadFiles::NamesNone(NamesNone::HandedNoProject)
+        }
     }
 
     /// The lines of the waivers that waived nothing among `kept` (ADR-028).
@@ -2506,7 +2557,7 @@ mod tests {
         for reason in [
             NamesNone::ReadsNoComment,
             NamesNone::HandedNoProject,
-            NamesNone::NotBuilt,
+            NamesNone::ReplaysARecordedGate,
         ] {
             assert_eq!(
                 said(ReadFiles::NamesNone(reason)),
@@ -2693,6 +2744,44 @@ mod tests {
         );
     }
 
+    /// A project that is held names, for a rule, the files that hold a waiver of it, in its order, by the parser's own
+    /// reading of each (a directive in a code block or in a file whose comments the kernel does not read is none); and
+    /// the rule is said with them where it has an id and its source names any (ADR-028 clause 2).
+    #[test]
+    fn a_rule_is_said_with_the_files_its_project_holds_a_waiver_of_it_in() {
+        let index = WaiverIndex::of([
+            ("c.md".to_string(), "<!-- eess-exclude r: why -->\n"),
+            (
+                "a.ts".to_string(),
+                "// eess-exclude other: why\nx\n// eess-exclude-start r: why\n// eess-exclude-end\n",
+            ),
+            (
+                "d.md".to_string(),
+                "```\n<!-- eess-exclude r: shown -->\n```\n",
+            ),
+            (
+                "e.feature".to_string(),
+                "# eess-exclude r: why\n// eess-exclude r: why\n<!-- eess-exclude r: why -->\n",
+            ),
+        ]);
+        assert_eq!(index.files_of("r"), ["c.md", "a.ts"]);
+        assert_eq!(index.files_of("other"), ["a.ts"]);
+        assert!(index.files_of("none").is_empty());
+        let said = |id: Option<&str>, named: ReadFiles| {
+            let mut project = Project {
+                named,
+                ..Project::of(&[])
+            };
+            rule(id).said_with(&mut project)["waiverFiles"].clone()
+        };
+        let files = ReadFiles::Named(index.files_of("r"));
+        assert_eq!(said(Some("r"), files.clone()), json!(["c.md", "a.ts"]));
+        assert_eq!(said(Some("r"), ReadFiles::Named(Vec::new())), json!([]));
+        assert_eq!(said(None, files), Value::Null);
+        let none = ReadFiles::NamesNone(NamesNone::HandedNoProject);
+        assert_eq!(said(Some("r"), none), Value::Null);
+    }
+
     /// The finding of a rule that did not judge: a configuration finding of its own.
     fn cause(rule: &str, rule_id: Option<&str>) -> Violation {
         Violation {
@@ -2855,24 +2944,5 @@ mod tests {
         assert!(filtered.kept.is_empty() && filtered.receipt_kept);
         assert!(project.asked.is_empty(), "{:?}", project.asked);
         assert_eq!(session.stderr, "");
-    }
-
-    /// The default that answers "not built" is of plan 1094's first pull request: while [`NamesNone::NotBuilt`] exists,
-    /// eess-binding is the version it was written in, so a release cut before the last source answers, and the variant
-    /// and the default are deleted, is red here. Deleted with them.
-    #[test]
-    fn no_release_is_cut_while_a_source_may_answer_that_it_is_not_built() {
-        let unbuilt = NamesNone::NotBuilt;
-        let manifest = concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../packages/binding/package.json"
-        );
-        let text = std::fs::read_to_string(manifest).unwrap_or_else(|e| panic!("{manifest}: {e}"));
-        let package: Value =
-            serde_json::from_str(&text).unwrap_or_else(|e| panic!("{manifest}: {e}"));
-        assert_eq!(
-            package["version"], "1.1.0",
-            "eess-binding's version moved while a source of waivers may still answer {unbuilt:?}: delete the variant and the default of `read_files` first (plan 1094)"
-        );
     }
 }

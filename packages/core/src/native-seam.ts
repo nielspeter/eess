@@ -1550,8 +1550,17 @@ export function receiptOf(r: Record<string, unknown>, withFix = false): CollectR
  * eess-mermaid's), with the evidence {@link receiptOf} reads of it.
  */
 export function findingsReceiptOf(answer: Record<string, unknown>, withFix = false): CollectResult {
-  return receiptOf({ ...answer, violations: answer['findings'] }, withFix)
+  const receipt = receiptOf({ ...answer, violations: answer['findings'] }, withFix)
+  if (Array.isArray(answer['waiverFiles'])) waiverFiles.set(receipt, answer['waiverFiles'])
+  return receipt
 }
+
+/**
+ * The files of the project that hold a waiver of the rule a receipt is of, as the engine that judged
+ * the rule names them (`waiverFiles`, eess-md's): handed on, unread, to the kernel's terminal, which
+ * has the receipt and no project and finds there each waiver that waives nothing (ADR-028 clause 2).
+ */
+const waiverFiles = new WeakMap<object, readonly unknown[]>()
 
 // ─── Dialects whose kernel terminals are answered natively ───────
 
@@ -3615,12 +3624,14 @@ function terminalRequest(
   ctx: FilterContext,
   options?: CheckOptions,
 ): Record<string, unknown> {
-  const registry = receipt.length === 0 ? undefined : sourceRegistry()
+  const files = waiverFiles.get(receipt)
+  const reads = receipt.length > 0 || (files !== undefined && files.length > 0)
+  const registry = reads ? sourceRegistry() : undefined
   const unread = registry === undefined ? undefined : notAPath(receipt)
   return {
     op: 'terminal',
     terminal,
-    rule: ruleData(ctx),
+    rule: { ...ruleData(ctx), ...(files === undefined ? {} : { waiverFiles: files }) },
     // The realm's source-text registry (ADR-024): the kernel reads each claimed file's waivers from
     // it, and what looking up a `file` that is no text throws first is Node's (`notAPath`).
     ...(registry === undefined ? {} : { registry }),

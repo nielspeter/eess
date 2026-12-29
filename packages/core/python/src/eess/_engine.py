@@ -112,6 +112,7 @@ def reported(terminal: str, said: Mapping[str, Any], writing: Writing, **members
     """What the kernel's `terminal` says of a rule a dialect's engine judged: its exclusions and its comments applied, its report
     written, its verdict. `said` is that engine's answer, whose receipt and whose rule go on as they came: read by one reader,
     the rule cannot lose an exclusion between two, nor the receipt what the rule examined, without which nothing found is a pass.
+    The files that hold a waiver of the rule (`waiverFiles`) are named as the findings' are, for the kernel reads both alike.
     `writing` wrote the rule's plan, and says its files as their author does; `members` are the request's others (the report's
     format, who writes the rules)."""
     __tracebackhide__ = True
@@ -119,7 +120,10 @@ def reported(terminal: str, said: Mapping[str, Any], writing: Writing, **members
     if not isinstance(rule, Mapping):
         raise EngineFault("no-verdict", "the rule was judged, and the answer says neither its id nor what it excludes")
     subject = str(rule.get("id") or rule.get("describe") or "(no id)")
-    return _ended("terminal", said, found, writing, subject, terminal=terminal, rule=rule, **_registry(found), **members)
+    files = [writing.file(file) for file in rule.get("waiverFiles") or ()]
+    named = {**rule, "waiverFiles": files} if "waiverFiles" in rule else rule
+    return _ended("terminal", said, found, writing, subject, terminal=terminal, rule=named,
+                  **_registry([*found, *({"file": file} for file in files)]), **members)
 
 
 def finished(said: Mapping[str, Any], writing: Writing, subject: str, **members: object) -> dict[str, Any]:

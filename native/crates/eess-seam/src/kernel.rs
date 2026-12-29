@@ -76,7 +76,9 @@ use eess_kernel::collect_result::Columns;
 use eess_kernel::diff_aware::DiffFilter;
 use eess_kernel::emitter::is_emitter_finding;
 use eess_kernel::exclusion_comments::parse_exclusion_comments;
-use eess_kernel::filters::{DiskWaivers, Exclusion, RuleContext, WaiverSource, Waivers};
+use eess_kernel::filters::{
+    DiskWaivers, Exclusion, NamesNone, ReadFiles, RuleContext, WaiverSource, Waivers,
+};
 use eess_kernel::report::{
     OutputFormat, PresetReportOptions, ReportMode, RuleError, finish_preset_with,
     report_violations_with,
@@ -1088,7 +1090,7 @@ fn text(request: &Map<String, Value>, key: &str) -> Option<String> {
 
 /// What a rule says about its filters (`ExecuteRuleContext`): `{"id"?, "reason"?, "suggestion"?,
 /// "docs"?, "describe"?, "exclusions": [{"text"} | {"regex", "flags"}…], "silent": [<index>…]}`; what
-/// they find is said in the run's `words`.
+/// they find is said in the run's `words`. Its `"waiverFiles"?` are the source's ([`waiver_files`]).
 fn context_of(rule: &Value, words: &Words) -> Result<RuleContext, String> {
     let rule = rule.as_object().ok_or("a terminal with no rule")?;
     let mut exclusions = Vec::new();
@@ -1156,6 +1158,7 @@ fn not_a_path(request: &Map<String, Value>) -> Result<Option<Value>, String> {
 fn sources_of(
     request: &Map<String, Value>,
     given: &[Violation],
+    named: Option<&[String]>,
     host: Option<&mut HostFn<'_>>,
 ) -> Result<Map<String, Value>, String> {
     let mut files: Vec<&str> = Vec::new();
@@ -1168,16 +1171,22 @@ fn sources_of(
             files.push(&v.file);
         }
     }
-    sources_of_files(request, files, host)
+    sources_of_files(request, files, named, host)
 }
 
 /// [`sources_of`] the files the findings name, none of them one the host holds: each once, in the
-/// order first named.
-fn sources_of_files(
+/// order first named; then those of the project that hold a waiver of the rule (`named`).
+fn sources_of_files<'f>(
     request: &Map<String, Value>,
-    files: Vec<&str>,
+    mut files: Vec<&'f str>,
+    named: Option<&'f [String]>,
     host: Option<&mut HostFn<'_>>,
 ) -> Result<Map<String, Value>, String> {
+    for file in named.unwrap_or_default() {
+        if !files.contains(&file.as_str()) {
+            files.push(file);
+        }
+    }
     match request.get("registry") {
         Some(slot) => claimed_sources(slot, files, host),
         None => Ok(request
@@ -1311,6 +1320,20 @@ fn held_lookups(request: &Map<String, Value>) -> Result<Option<Map<String, Value
 struct GivenWaivers<'a> {
     given: &'a Map<String, Value>,
     disk: DiskWaivers<'static>,
+    /// The files the engine that judged the rule says hold a waiver of it ([`waiver_files`]).
+    files: Option<Vec<String>>,
+}
+
+/// The files of the rule's project that hold a waiver of it (`"waiverFiles"`), as the engine that
+/// judged it says them ([`RuleContext::said_with`]); `None` where it says none, as for a receipt that
+/// the host's own code made.
+fn waiver_files(rule: &Value) -> Result<Option<Vec<String>>, String> {
+    let Some(files) = rule.get("waiverFiles") else {
+        return Ok(None);
+    };
+    serde_json::from_value(files.clone())
+        .map(Some)
+        .map_err(|_| format!("a rule whose waiver files are no list of paths: {files}"))
 }
 
 impl WaiverSource for GivenWaivers<'_> {
@@ -1324,6 +1347,13 @@ impl WaiverSource for GivenWaivers<'_> {
                 },
             },
             _ => self.disk.waivers(file),
+        }
+    }
+
+    fn read_files(&mut self) -> ReadFiles {
+        match &self.files {
+            Some(files) => ReadFiles::Named(files.clone()),
+            None => ReadFiles::NamesNone(NamesNone::HandedNoProject),
         }
     }
 }
@@ -1605,10 +1635,17 @@ fn terminal(
     };
     let given = given.given();
     let ctx = context_of(request.get("rule").unwrap_or(&Value::Null), &session.words)?;
-    let sources = sources_of(request, &receipt.violations, host.as_deref_mut())?;
+    let files = waiver_files(request.get("rule").unwrap_or(&Value::Null))?;
+    let sources = sources_of(
+        request,
+        &receipt.violations,
+        files.as_deref(),
+        host.as_deref_mut(),
+    )?;
     let mut waivers = GivenWaivers {
         given: &sources,
         disk: DiskWaivers::in_folder(&session.cwd),
+        files: files.clone(),
     };
     let format = format_of(request)?;
     let by_caller = |key: &str| request.get(key).is_some_and(|v| v["caller"] == true);
@@ -2136,10 +2173,13 @@ fn terminal_rows(
     let answered = columns_asked(request, host.as_deref_mut())?;
     let (columns, evidence) = asked_columns(request, &answered)?;
     let ctx = context_of(request.get("rule").unwrap_or(&Value::Null), &session.words)?;
-    let sources = sources_of_files(request, columns.files(), host.as_deref_mut())?;
+    let files = waiver_files(request.get("rule").unwrap_or(&Value::Null))?;
+    let named = files.as_deref();
+    let sources = sources_of_files(request, columns.files(), named, host.as_deref_mut())?;
     let mut waivers = GivenWaivers {
         given: &sources,
         disk: DiskWaivers::in_folder(&session.cwd),
+        files: files.clone(),
     };
     // As over the findings made: the format, then eess's own check options, read in that order.
     let format = format_of(request)?;
@@ -2302,6 +2342,74 @@ mod tests {
                 assert_eq!(left, Some(kept), "{folder}, {receipt}: {said}");
             }
         }
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    /// ADR-028 clause 2: the engine that judged a rule says which files hold a waiver of it (`"waiverFiles"`), and the
+    /// terminal, which has the receipt and no project, finds each there that waives nothing: where the rule found nothing,
+    /// beside its findings as they come and as columns, and in a registered text, which it asks for as a finding's. A rule
+    /// whose every finding was excluded says none; one that names no file is read as before; what is no list is refused.
+    #[test]
+    fn a_terminal_reads_the_files_the_rule_says_hold_its_waivers() {
+        let base =
+            std::env::temp_dir().join(format!("eess-seam-waiver-files-{}", std::process::id()));
+        std::fs::create_dir_all(&base).unwrap();
+        std::fs::write(base.join("a.md"), "# A\n").unwrap();
+        std::fs::write(
+            base.join("b.md"),
+            "<!-- eess-exclude r: left over -->\n# B\n",
+        )
+        .unwrap();
+        let evidence = json!({ "examined": 2 });
+        let finding =
+            json!({ "rule": "r", "element": "e", "file": "a.md", "line": 2, "message": "m" });
+        let columns = json!({ "n": 1, "rule": ["r"], "element": ["e"], "file": ["a.md"], "line": [2], "message": ["m"] });
+        let texts =
+            json!({ "roots": [["/__t__", [["c.md", "\n<!-- eess-exclude r: left over -->\n"]]]] });
+        let ended = |receipt: &Value, rule: &Value| {
+            let request = json!({
+                "version": "eess-plan/1", "dialect": "eess", "op": "terminal", "terminal": "violations",
+                "cwd": base, "rule": rule, "receipt": receipt, "registry": texts,
+            });
+            let mut host = |_: String| Ok(json!({ "columns": columns }).to_string());
+            let said = crate::Engine::new().judge_with(&request.to_string(), &mut host);
+            let said: Value = serde_json::from_str(&said).unwrap();
+            serde_json::from_str::<Value>(said["stdout"].as_str().unwrap_or("null")).unwrap()
+        };
+        let stale = |said: &Value| -> Vec<String> {
+            let made = said["result"]["violations"].as_array();
+            let made = made.unwrap_or_else(|| panic!("{said}")).iter();
+            made.map(|r| &r["violation"])
+                .filter(|v| {
+                    v["message"]
+                        .as_str()
+                        .is_some_and(|m| m.starts_with("This waiver waives nothing"))
+                })
+                .map(|v| format!("{}:{}", v["file"].as_str().unwrap_or(""), v["line"]))
+                .collect()
+        };
+        let named = json!({ "id": "r", "waiverFiles": ["b.md", "/__t__/c.md"] });
+        for receipt in [
+            json!({ "violations": [], "evidence": evidence }),
+            json!({ "violations": [finding], "evidence": evidence }),
+            json!({ "columns": { "n": 1 }, "ask": true, "evidence": evidence }),
+        ] {
+            assert_eq!(
+                stale(&ended(&receipt, &named)),
+                ["b.md:1", "/__t__/c.md:2"],
+                "{receipt}"
+            );
+            assert!(
+                stale(&ended(&receipt, &json!({ "id": "r" }))).is_empty(),
+                "{receipt}"
+            );
+            let refused = ended(&receipt, &json!({ "id": "r", "waiverFiles": "b.md" }));
+            assert_ne!(refused["judged"], true, "{refused}");
+        }
+        let excluding =
+            json!({ "id": "r", "exclusions": [{ "text": "e" }], "waiverFiles": ["b.md"] });
+        let columned = json!({ "columns": { "n": 1 }, "ask": true, "evidence": evidence });
+        assert!(stale(&ended(&columned, &excluding)).is_empty());
         let _ = std::fs::remove_dir_all(&base);
     }
 

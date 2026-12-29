@@ -10,6 +10,7 @@
 //! eess-md's corpus internals hold (`readCorpusFile`: a text corpus's own map, else the disk), so a
 //! link into a file the corpus did not load is read where eess-md reads it.
 use crate::num::usize_of;
+use eess_kernel::filters::WaiverIndex;
 use eess_kernel::words::Words;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -77,6 +78,9 @@ pub struct MdCorpus {
     anchor_sources: Vec<std::sync::OnceLock<Arc<resolve::AnchorSource>>>,
     /// Its file index and folders as sets, made the first time a link is resolved (finding 5946).
     file_sets: std::sync::OnceLock<resolve::KeptFileSets>,
+    /// Which of its documents hold a waiver, and of which rules, read the first time a rule with an id asks (ADR-028
+    /// clause 2).
+    waivers: std::sync::OnceLock<WaiverIndex>,
     /// The anchor sets of its documents, kept for every judgement of it (bug 0700).
     anchor_sets: resolve::KeptAnchorSets,
     /// Built of texts (`corpusFromText`, eess-md's `isTextCorpus`): `read` reads them, never the
@@ -386,6 +390,7 @@ impl MdCorpus {
             held: std::sync::OnceLock::new(),
             anchor_sources,
             file_sets: std::sync::OnceLock::new(),
+            waivers: std::sync::OnceLock::new(),
             anchor_sets: resolve::KeptAnchorSets::default(),
             text: false,
             read,
@@ -608,6 +613,15 @@ impl MdCorpus {
     /// `readCorpusFile`
     pub fn read_file(&self, rel: &str) -> Option<String> {
         (self.read)(rel)
+    }
+
+    /// Which of its documents hold a waiver, and of which rules, each by the path a finding names it by: read once for the
+    /// corpus, whose texts do not change.
+    pub fn waivers(&self) -> &WaiverIndex {
+        self.waivers.get_or_init(|| {
+            let documents = self.docs.iter();
+            WaiverIndex::of(documents.map(|d| (self.file_of(&d.rel), &*d.text)))
+        })
     }
 
     pub fn text_of_file(&self, file: &str) -> Option<String> {
@@ -1384,12 +1398,14 @@ impl LinkRule {
             self.asserts_cardinality(),
             || crate::corpus_rule::selector_fault(&sites, c),
         );
-        let text_of = |file: &str| c.text_of_file(file);
         builder::violations(
             &self.t,
             &sentence,
             evidenced,
-            &mut CorpusWaivers { text_of: &text_of },
+            &mut CorpusWaivers {
+                corpus: c,
+                id: self.t.id(),
+            },
         )
     }
 

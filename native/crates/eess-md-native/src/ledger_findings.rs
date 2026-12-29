@@ -9,7 +9,7 @@ use eess_kernel::collect_result::{
     CollectResult, Evidence, merge_collect_results, merge_collect_results_in,
 };
 use eess_kernel::exclusion_comments::parse_exclusion_comments;
-use eess_kernel::filters::{Flavor, RuleContext, WaiverSource, Waivers};
+use eess_kernel::filters::{Flavor, NamesNone, ReadFiles, RuleContext, WaiverSource, Waivers};
 use eess_kernel::report::with_evidence_gate;
 use eess_kernel::terminal::TerminalRule;
 use eess_kernel::{Session, Violation};
@@ -228,6 +228,11 @@ impl WaiverSource for Read<'_> {
             Some(text) => Waivers::Read(Arc::new(parse_exclusion_comments(&text, file, None))),
             None => Waivers::Absent,
         }
+    }
+
+    /// Asked by the ledger gate's own rules alone: those of `honestyAtClose` have no id, so no waiver applies to them.
+    fn read_files(&mut self) -> ReadFiles {
+        ReadFiles::NamesNone(NamesNone::ReplaysARecordedGate)
     }
 }
 

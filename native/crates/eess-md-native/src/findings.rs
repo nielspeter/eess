@@ -11,7 +11,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use eess_kernel::exclusion_comments::parse_exclusion_comments;
-use eess_kernel::filters::{Flavor, RuleContext, WaiverSource, Waivers};
+use eess_kernel::filters::{Flavor, NamesNone, ReadFiles, RuleContext, WaiverSource, Waivers};
 use eess_kernel::vacuity::{self, RuleFacts};
 use eess_kernel::violation::UNSUPPRESSABLE;
 use eess_kernel::{Session, Violation};
@@ -227,7 +227,7 @@ pub fn suppressed_nothing(id: &str, file: &str, line: usize) -> String {
     eess_kernel::filters::stale_comment_notice(id, file, u32_of(line))
 }
 
-/// A file's waivers, read from the loaded documents where the file is one.
+/// A file's waivers, read from the loaded documents where the file is one: the gate commands' of this crate's binary.
 struct TextWaivers<'a, 'b>(&'a Texts<'b>);
 
 impl WaiverSource for TextWaivers<'_, '_> {
@@ -236,6 +236,10 @@ impl WaiverSource for TextWaivers<'_, '_> {
             Some(text) => Waivers::Read(Arc::new(parse_exclusion_comments(&text, file, None))),
             None => Waivers::Absent,
         }
+    }
+
+    fn read_files(&mut self) -> ReadFiles {
+        ReadFiles::NamesNone(NamesNone::ReplaysARecordedGate)
     }
 }
 

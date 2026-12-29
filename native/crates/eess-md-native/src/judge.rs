@@ -937,6 +937,13 @@ pub fn answer_json(j: &Judgement) -> Value {
                 receipt.dead_glob.as_ref().map_or(Value::Null, |d| json!(d)),
             );
             m.insert("undecided".into(), json!(receipt.undecided));
+            // The files its rule says hold a waiver of it, for the kernel's terminal the host ends it in (ADR-028 clause
+            // 2): the host has that rule's other members in its own builder.
+            if let Some(Ok(rule)) = &receipt.rule
+                && let Some(files) = rule.get("waiverFiles")
+            {
+                m.insert("waiverFiles".into(), files.clone());
+            }
             m.insert(
                 "threw".into(),
                 threw.as_ref().map_or(Value::Null, |t| json!(t)),

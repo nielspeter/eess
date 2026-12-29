@@ -391,6 +391,47 @@ def test_a_waiver_is_read_in_the_folder_a_rule_is_judged_from(tmp_path: pathlib.
         rule.check()
 
 
+LEFT_OVER = "# A\n\n<!-- eess-exclude docs/links: the page was missing once -->\n[b](b.md)\n"
+IN_USE = "# C\n\n<!-- eess-exclude docs/links: written later -->\n[c](gone.md)\n"
+B = {"docs/b.md": "# B\n"}
+
+
+@pytest.mark.parametrize("texts", [False, True], ids=["on disk", "of texts"])
+def test_a_waiver_that_waives_nothing_is_an_error_in_every_document_of_the_corpus(
+        texts: bool, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """ADR-028: the engine that judged the rule names the documents that hold a waiver of it, and the kernel's terminal, which
+    has the receipt and no corpus, reads them: where the rule has no finding, does not select the document, or both."""
+    monkeypatch.chdir(tmp_path)
+
+    def judged(files: dict[str, str], roots: str = "docs/**") -> tuple[Any, list[str]]:
+        """The rule over `files`, and `<document>:<line>` of each waiver it says waives nothing."""
+        folder = tmp_path / str(len([*tmp_path.iterdir()]))
+        write(folder, files)
+        c = corpus_from_text(files) if texts else corpus(roots=["**"], cwd=folder.name)
+        selected: Any = define_predicate(f"under {roots}", lambda link: link.doc.rel_path.startswith(roots[:-2]))
+        rule = links(c).that().satisfy(selected).should().resolve().rule(id="docs/links")
+        stale = [one for one in rule.violations() if "waives nothing" in one.message]
+        return rule, [f"{one.file[one.file.index(top):]}:{one.line}" for one in stale for top in ("docs/", "other/") if top in one.file]
+
+    rule, stale = judged({"docs/a.md": LEFT_OVER, **B})
+    assert stale == ["docs/a.md:3"]
+    for ended in (rule.check, rule.warn):
+        with pytest.raises(ArchRuleError, match=r"(?s)waives nothing.*docs/a\.md:3"):
+            ended()
+    # In a document the rule does not select, and beside one in use, which is no finding.
+    assert judged({"docs/c.md": IN_USE, **B, "other/a.md": LEFT_OVER.replace("b.md", "../docs/b.md")})[1] == ["other/a.md:3"]
+    # A rule that did not judge says nothing of it.
+    assert judged({"docs/a.md": LEFT_OVER, **B}, roots="dcos/**")[1] == []
+
+
+def test_a_presets_rule_says_it_of_a_record_with_no_finding(tmp_path: pathlib.Path) -> None:
+    text = DECIDED["adr/001.md"].replace("| 9 |", "| 3 |").replace("## Enf", "<!-- eess-exclude adr/valid-tiers: undecided once -->\n\n## Enf")
+    write(tmp_path, {"adr/001.md": text})
+    for c in (corpus_from_text({"adr/001.md": text}), corpus(roots=["**"], cwd=str(tmp_path))):
+        (one,) = adr_enforcement(c, dir="adr/**", verify_citations=False, report="return")
+        assert (one.rule_id, "waives nothing" in one.message) == ("adr/valid-tiers", True), one
+
+
 STATE: Any = {"label": "State", "forms": ["plain"]}
 
 

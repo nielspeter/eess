@@ -410,6 +410,16 @@ mod tests {
     use super::*;
     use crate::load::parse_feature;
 
+    /// No file of a feature set can hold a waiver, for the kernel reads no comment of a `.feature` file (bug 0421), in any
+    /// spelling. So this crate names no file for its rules (ADR-028 clause 2); the day the kernel reads one, this fails and
+    /// it has to.
+    #[test]
+    fn a_feature_file_holds_no_waiver_the_kernel_reads() {
+        let text = "# eess-exclude r: why\n// eess-exclude r: why\n<!-- eess-exclude r: why -->\nFeature: F\n";
+        let index = eess_kernel::filters::WaiverIndex::of([("f/a.feature".to_string(), text)]);
+        assert!(index.files_of("r").is_empty());
+    }
+
     /// The rule the `check:crossval` gate runs over its feature set: `.should().haveUniqueTitles()`.
     #[test]
     fn unique_titles_is_should_have_unique_titles() {

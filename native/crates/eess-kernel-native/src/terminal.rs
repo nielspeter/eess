@@ -1625,6 +1625,10 @@ mod tests {
                 ),
             ))
         }
+
+        fn read_files(&mut self) -> crate::filters::ReadFiles {
+            crate::filters::ReadFiles::NamesNone(crate::filters::NamesNone::HandedNoProject)
+        }
     }
 
     fn with_id() -> RuleContext {
