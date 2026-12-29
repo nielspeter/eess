@@ -324,4 +324,34 @@ describe('one object per file reached, in a project eess reads whole', () => {
     const listed = p.getSourceFiles().filter((f) => seen.has(f))
     expect(listed.map((f) => f.getBaseName())).toEqual(['p.ts'])
   })
+
+  it('until the file changes: it is then read anew, and the files that did not change are the same objects', () => {
+    const at = join(dir, 'changing')
+    mkdirSync(join(at, 'src'), { recursive: true })
+    writeFileSync(join(at, 'tsconfig.json'), JSON.stringify({ include: ['src'] }))
+    const write = (text: string) => writeFileSync(join(at, 'src/a.ts'), text)
+    write('export const a = 1\n')
+    writeFileSync(join(at, 'src/b.ts'), 'export const b = 1\n')
+    const p = project(join(at, 'tsconfig.json'))
+    const kept = new Set<SourceFile>()
+    // Each file: whether it was kept before, what it says now, and whether the list holds it.
+    const run = (): string[] => {
+      const said: string[] = []
+      const listed = p.getSourceFiles()
+      const look = definePredicate<SourceFile>('be looked at', (f) => {
+        const type = f.getVariableDeclarations()[0]?.getType().getText()
+        said.push(
+          `${f.getBaseName()} ${kept.has(f) ? 'kept' : 'new'} ${String(type)} ${listed.includes(f) ? 'listed' : 'not listed'}`,
+        )
+        kept.add(f)
+        return true
+      })
+      modules(p).that().satisfy(look).should().notImportFrom('**/nowhere/**').violations()
+      return said
+    }
+    expect(run()).toEqual(['a.ts new 1 listed', 'b.ts new 1 listed'])
+    expect(run()).toEqual(['a.ts kept 1 listed', 'b.ts kept 1 listed'])
+    write('export const a = "another text"\n')
+    expect(run()).toEqual(['a.ts new "another text" listed', 'b.ts kept 1 listed'])
+  })
 })
