@@ -102,11 +102,11 @@ proposal 017's claim that the blocks are enough (plan 0458). Each one is execute
 - **One `violating-<judgement>:` test per folder** asserts the finding's file, its exact message,
   and that it is not a configuration finding.
 
-`check:nonvacuity`'s `examples/md-fixtures-are-load-bearing` row finds every example and swaps each
-fixture both ways (`EESS_EXAMPLE_SWAP`), so a fixture that does not carry its test is a finding.
-`md/fixture.ts` serves this repository's check only: outside it, pass the fixture's path yourself; a
-copied example needs no helper. What the rules cannot see (a verdict computed outside a builder, by
-reading elements and asserting on them) is held by review.
+`check:nonvacuity`'s `examples/md-fixtures-are-load-bearing` rows find every example, a part of them
+each, and swap each fixture both ways (`EESS_EXAMPLE_SWAP`), so a fixture that does not carry its
+test is a finding. `md/fixture.ts` serves this repository's check only: outside it, pass the
+fixture's path yourself; a copied example needs no helper. What the rules cannot see (a verdict
+computed outside a builder, by reading elements and asserting on them) is held by review.
 
 ## Running
 

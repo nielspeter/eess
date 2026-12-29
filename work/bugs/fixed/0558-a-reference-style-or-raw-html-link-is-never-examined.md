@@ -236,7 +236,7 @@ marks it `**Breaking (@nielspeter/eess-md):**`, a minor on 0.x.
       the old build. It is fixture-tier: it drives the builder over a fixture root, and this
       repository's own `check:corpus` examines no reference-style link, since its corpus holds
       none; a probe through the production gate was left out for its cost per nonvacuity run
-      ([bug 0552](../0552-nonvacuity-shard-3-runs-near-its-timeout.md)). The dangling half needs no row of its own: its example's
+      ([bug 0552](./0552-nonvacuity-shard-3-runs-near-its-timeout.md)). The dangling half needs no row of its own: its example's
       fixtures are swapped by `check:nonvacuity`'s examples row. The `<a href>` half:
       `corpus/links/html`, through the production gate, three sites asserted by their messages. —
       done-otherwise: the reference half is fixture-tier, as recorded.

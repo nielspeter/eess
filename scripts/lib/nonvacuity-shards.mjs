@@ -74,7 +74,8 @@ export function duplicateNames(names) {
 
 /**
  * @typedef {{ shard: number, of: number, digest: string, selected: string[], ran: string[],
- *   failed: string[], assertedRuleIds: string[], durationMs?: number }} ShardReport
+ *   failed: string[], assertedRuleIds: string[], provenExamples?: string[], durationMs?: number,
+ *   mutantLibraryMs?: number, durations?: Record<string, number> }} ShardReport
  */
 
 /**
@@ -158,6 +159,58 @@ export function mergeShardReports(names, reports) {
     if (!known.has(n)) problems.push(`a shard ran "${n}", which is not in this checkout's list`)
   }
   return { problems, assertedRuleIds, shards: seenShards.size, fired }
+}
+
+/**
+ * What is wrong with a check whose rows share one list out between them: an item of the list that no row
+ * proved, one that more than one did, and one that is not in the list. `proven` is what the rows say
+ * they proved, one entry each time; a row that says nothing leaves its items unproven.
+ * @param {readonly string[]} items
+ * @param {readonly string[]} proven
+ * @returns {string[]}
+ */
+export function unevenlyProven(items, proven) {
+  if (items.length === 0) return ['there is no item to prove']
+  const times = new Map(items.map((item) => [item, 0]))
+  const problems = []
+  for (const item of proven) {
+    if (times.has(item)) times.set(item, times.get(item) + 1)
+    else problems.push(`"${item}" is proven and is not in this checkout`)
+  }
+  for (const [item, n] of times) {
+    if (n === 0) problems.push(`"${item}" is proven by no row`)
+    else if (n > 1) problems.push(`"${item}" is proven ${n} times`)
+  }
+  return problems
+}
+
+/**
+ * What each shard took and the rows that cost most, in one line for the merge to print. It decides
+ * nothing: runners differ by half again, so a limit on a time would red a pull request for its
+ * runner. A shard's time is its rows', with the engine mutants' library it built named apart. A shard
+ * that sent no time is left out here; `mergeShardReports` is what names it.
+ * @param {readonly unknown[]} reports
+ * @param {number} dearest how many rows to name
+ */
+export function shardTimes(reports, dearest = 5) {
+  const timed = reports
+    .filter((r) => isReport(r) && Number.isFinite(r.durationMs))
+    .sort((a, b) => a.shard - b.shard)
+  if (timed.length === 0) return 'no shard sent its time'
+  const seconds = (ms) => `${Math.round(ms / 1000)} s`
+  const shards = timed.map(
+    (r) =>
+      `shard ${r.shard}: ${seconds(r.durationMs)}` +
+      (r.mutantLibraryMs > 0 ? ` (${seconds(r.mutantLibraryMs)} of it the mutants' library)` : ''),
+  )
+  const rows = timed
+    .flatMap((r) => Object.entries(r.durations ?? {}).map(([name, ms]) => ({ name, ms, r })))
+    .sort((a, b) => b.ms - a.ms)
+    .slice(0, dearest)
+    .map(({ name, ms, r }) => `${name} ${seconds(ms)} (shard ${r.shard})`)
+  return [...shards, ...(rows.length > 0 ? [`the dearest rows: ${rows.join(', ')}`] : [])].join(
+    ' · ',
+  )
 }
 
 function isReport(r) {

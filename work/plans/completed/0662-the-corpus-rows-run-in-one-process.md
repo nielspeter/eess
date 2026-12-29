@@ -192,7 +192,7 @@ Each, decided:
 - `package.json` (`engines` raised to `>=24.2.0`, for `import.meta.main`)
 - `work/spikes/0546-where-a-corpus-check-spends-its-time.md`, `work/spikes/0631-where-ci-time-goes.md`:
   dated corrections
-- [bug 0552](../../bugs/0552-nonvacuity-shard-3-runs-near-its-timeout.md),
+- [bug 0552](../../bugs/fixed/0552-nonvacuity-shard-3-runs-near-its-timeout.md),
   [bug 0517](../../bugs/0517-a-gates-json-past-64-kib-is-cut-through-a-pipe.md): dated notes
 - `work/bugs/fixed/0656-nonvacuity-runs-clean-passes-that-decide-nothing.md`: a correction
 - [bug 0664](../../bugs/0664-check-bun-load-exits-0-through-a-symlink.md) and
@@ -255,7 +255,7 @@ build (45 s, 7 s), never in the main tree.
       [bug 0548](../../bugs/fixed/0548-check-corpus-exits-on-a-second-list.md).
 - [x] Shard times, as CI job durations, before (run 45969038139, PR #344's final commit) and after
       (run 46112549103, this PR's first commit, c546774f), one run each side against the 1.6x variance
-      [bug 0552](../../bugs/0552-nonvacuity-shard-3-runs-near-its-timeout.md) measured:
+      [bug 0552](../../bugs/fixed/0552-nonvacuity-shard-3-runs-near-its-timeout.md) measured:
 
       | shard | before | after | corpus rows, before → after | untouched rows' runner speed |
       | --- | --- | --- | --- | --- |

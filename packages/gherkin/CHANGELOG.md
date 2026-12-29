@@ -576,7 +576,7 @@ json` output that `docs/agent-integration.md` teaches.
   repo's scripts, not in a test. Measured before removal — the only occurrence of
   `presetConstructsNothingViolation(` in the workspace was its own definition. It
   was a constructor for a finding nothing constructed, which is
-  [bug 0190](https://github.com/nielspeter/eess/blob/main/work/bugs/0190-the-preset-constructs-nothing-finding-cannot-fire.md):
+  [bug 0190](https://github.com/nielspeter/eess/blob/main/work/bugs/fixed/0190-the-preset-constructs-nothing-finding-cannot-fire.md):
   an id with no producer reads as coverage while certifying nothing.
 
   **Deleted rather than wired**, and that is the decision worth naming. The obvious
