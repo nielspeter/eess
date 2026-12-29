@@ -352,8 +352,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      # The py group replays CPython's recorded answers, and asks this Python of projects made at random:
-      # no Node, no stock eess.
+      # The py group replays CPython's recorded answers: no Node, no stock eess.
       - uses: actions/setup-node@v6
         if: matrix.name != 'py'
         with:
@@ -373,6 +372,29 @@ jobs:
           --skip corpus_gate_on_every_recorded_mutation
           --skip ledger_gate_on_every_recorded_mutation
           --skip crossval_gate_on_every_recorded_mutation
+      # How the wide comparison of rules ends for each of its two comparisons (1 where the engine and the
+      # evaluator differ, 3 where only a recorded count does), its parts stood in for: `py-wide` reads that exit.
+      - name: The wide comparison's exits
+        if: matrix.name == 'py'
+        run: python3 -I native/conformance/record/py/test_wide_rules.py
+
+  # eess-py's import rules over projects made at random, side by side with `native-test (py)`, which it was a
+  # step of. It shares no build with it: it asks the seam's `judge` example, built with eess-py alone.
+  py-random-rules:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: ./.github/actions/rust
+        with:
+          cache-key: py-random-rules
       # The shapes no recorded case holds, made from a seed that is written down here, so that this step can
       # only go red by what the pull request changes. With a new seed on every run it also went red on
       # defects that `eess-py` already had (bugs 0979, 0994, 0849: seven red runs on 2026-12-23, none caused
@@ -381,13 +403,7 @@ jobs:
       # prints it and says how to make the same projects again; what it finds is recorded as a case of
       # `cases/py-rules/identity` and fixed, and its seed may then be written here beside this one.
       - name: eess-py's import rules over projects made from a written seed
-        if: matrix.name == 'py'
         run: python3 -I native/conformance/record/py/random_rules.py python3 --seed 253804189 --refused 0
-      # How the wide comparison of rules ends for each of its two comparisons (1 where the engine and the
-      # evaluator differ, 3 where only a recorded count does), its parts stood in for: `py-wide` reads that exit.
-      - name: The wide comparison's exits
-        if: matrix.name == 'py'
-        run: python3 -I native/conformance/record/py/test_wide_rules.py
 
   # eess-py's Python packages (plan 0686), on the lowest and the highest Python it claims (ADR-020). One job
   # for both: the binding's wheel is abi3, so a release builds it once too, and building it is half this job.
@@ -710,6 +726,7 @@ jobs:
         changes,
         native-lint,
         native-test,
+        py-random-rules,
         gate-mutations,
         host-replays,
         coverage-part,

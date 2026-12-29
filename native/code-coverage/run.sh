@@ -184,7 +184,8 @@ report() {
 case "${1:-}" in
   tests) tests ;;
   part) part "${2:?a part of parts.mjs}" ;;
-  merge) merge "$(cd "${2:?the folder the parts were downloaded to}" && pwd)" ;;
+  # The folder may be none: nothing is downloaded once what the parts handed over has expired.
+  merge) mkdir -p "${2:?the folder the parts were downloaded to}"; merge "$(cd "$2" && pwd)" ;;
   report) report ;;
   replays) replays ;;
   check) node "$H/code-coverage/check.mjs" "$OUT/tests/summary.per-crate.json" "$H/code-coverage/baseline.json" ;;
