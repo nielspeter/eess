@@ -40,6 +40,12 @@ def library() -> None:
     assert eess_binding.available, eess_binding.why
 
 
+def written(folder: pathlib.Path, files: dict[str, str]) -> None:
+    for name, text in files.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(text, encoding="utf-8")
+
+
 @pytest.fixture
 def library_project(tmp_path: pathlib.Path) -> pathlib.Path:
     """The project of bug 1080: its tests are run as `pytest tests`, which no file says, and a script in another folder
@@ -53,9 +59,7 @@ def library_project(tmp_path: pathlib.Path) -> pathlib.Path:
         "tests/test_titles.py": 'from catalog import titles\n\n\ndef test_title():\n    assert titles.of("emma") == "Emma"\n',
         "rules.py": textwrap.dedent(RULES),
     }
-    for name, text in files.items():
-        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / name).write_text(text, encoding="utf-8")
+    written(tmp_path, files)
     return tmp_path
 
 
@@ -137,9 +141,7 @@ def test_a_finding_says_why_a_folder_is_a_root_and_never_how_to_undo_it(tmp_path
             ]
         """),
     }
-    for name, text in files.items():
-        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / name).write_text(text, encoding="utf-8")
+    written(tmp_path, files)
     ran = check(tmp_path)
     assert ran.returncode == 1 and "2 of 2 rules failing" in ran.stderr, ran.stderr
     assert f"by which root comes first: `.` ({NOTHING_INSTALLS}) or `{folder}` ({why})" in ran.stderr, ran.stderr
@@ -151,3 +153,57 @@ def test_a_finding_says_why_a_folder_is_a_root_and_never_how_to_undo_it(tmp_path
     (tmp_path / folder / "load_test.py").write_text("from rebuild import connect\n\nconnect('books')\n", encoding="utf-8")
     ran = check(tmp_path)
     assert ran.returncode == 1 and "2 of 2 rules failing" in ran.stderr and "not known" not in ran.stderr, ran.stderr
+
+
+def test_too_many_roots_to_try_are_never_undone_by_setting_the_project_to_one(tmp_path: pathlib.Path) -> None:
+    """Three names, each held by two roots (bug 1138). Done as the finding once said, the project set to `r0`, the run was a green,
+    while Python, with the folders on its path in the order the rule file gives, imports `sqlite3` by that line."""
+    files = {
+        "pyproject.toml": '[project]\nname = "many"\nversion = "0"\n',
+        "r0/m0.py": "def f(): ...\n", "r1/m0.py": "from m1 import *\n",
+        "r2/m1.py": "def f(): ...\n", "r3/m1.py": "from m2 import *\n",
+        "r4/m2.py": "def f(): ...\n", "r5/m2.py": "import sqlite3 as f\n",
+        "r0/u.py": "from m0 import f\n\nprint(f.__name__)\n",
+        "rules.py": textwrap.dedent("""
+            from eess_py import modules, modules_named, project
+
+            p = project(".", script_dirs=["r1", "r3", "r5", "r0", "r2", "r4"])
+            RULES = [modules(p).that().reside_in("**/u.py").should().not_import(modules_named("sqlite3")).rule(id="no-database", because="none is used")]
+        """),
+    }
+    written(tmp_path, files)
+    ran = check(tmp_path)
+    assert ran.returncode == 1 and "too many roots hold modules of one name to try every order of them" in ran.stderr, ran.stderr
+    assert "  Fix: Give the modules names of their own. No waiver applies to this." in ran.stderr.splitlines(), ran.stderr
+    assert "project(root=" not in ran.stderr, ran.stderr
+    # Done, the import is of the one module that has its name.
+    (tmp_path / "r0/m0.py").rename(tmp_path / "r0/own.py")
+    (tmp_path / "r0/u.py").write_text("from own import f\n\nprint(f.__name__)\n", encoding="utf-8")
+    assert check(tmp_path).returncode == 0
+
+
+def test_a_file_no_order_of_the_roots_loads_is_never_judged_by_setting_the_project_to_its_folder(tmp_path: pathlib.Path) -> None:
+    """A package of one root hides the folder of its name in another (bug 1138). Done as the finding once said, the project set to
+    `services/a`, the other folder was no longer read, and the import in it that breaks the rule was a green."""
+    files = {
+        "pyproject.toml": '[project]\nname = "shades"\nversion = "0"\n',
+        "services/a/shade/x.py": "from . import y\n",
+        "services/a/shade/y.py": "n = 1\n",
+        "services/b/shade/__init__.py": "",
+        "services/b/shade/store.py": "import sqlite3\n",
+        "rules.py": textwrap.dedent("""
+            from eess_py import modules, modules_named, project
+
+            p = project(".", script_dirs=["services/a", "services/b"])
+            RULES = [modules(p).should().not_import(modules_named("sqlite3")).rule(id="no-database", because="none is used")]
+        """),
+    }
+    written(tmp_path, files)
+    ran = check(tmp_path)
+    assert ran.returncode == 1 and "no order of the roots loads this file as the module it is" in ran.stderr, ran.stderr
+    assert "  Fix: Give its package a name of its own. No waiver applies to this." in ran.stderr.splitlines(), ran.stderr
+    assert "project(root=" not in ran.stderr, ran.stderr
+    # Done, that finding is gone and the one of what is wrong stays.
+    (tmp_path / "services/a/shade").rename(tmp_path / "services/a/tint")
+    ran = check(tmp_path)
+    assert ran.returncode == 1 and "1 violation " in ran.stderr and "  services/b/shade/store.py:1 " in ran.stderr, ran.stderr

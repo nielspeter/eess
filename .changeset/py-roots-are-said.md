@@ -7,4 +7,6 @@ eess-py: `eess check` now says which folders the project's modules are imported 
 
 An import that is one file or another "by which root comes first" now names the two roots, each with its reason. Its `Fix:` is now "Give the modules names of their own" and no more. It no longer says to "leave the other folders out of the roots", which no option does, nor to judge one folder alone, which judges another project. What does undo a root, and when that is wrong, depends on how your code is run: "Which folders an import is looked up in" in `docs/python.md` says it, and the new line names that page.
 
-The words of that finding and of its `Fix:` change, and every report has one more line. In `--format json` the new note stands before the notes of the single rules, so anything that reads `notes` by position finds those one place later. No verdict changes.
+Two other findings about the roots no longer say to set `project(root=…)` to one of the folders: of an import where too many roots hold modules of one name to try every order of them, and of a file that no order of the roots loads as the module it is. Done, it judged another project, and a run could pass with the violation still there. Each still says what is right: give the modules, or the package, names of their own.
+
+The words of these findings and of their `Fix:` change, and every report has one more line. In `--format json` the new note stands before the notes of the single rules, so anything that reads `notes` by position finds those one place later. No verdict changes.

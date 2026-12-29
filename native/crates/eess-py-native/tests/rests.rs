@@ -1651,6 +1651,67 @@ fn an_import_that_turns_on_the_roots_names_them_and_says_to_undo_none() {
     );
 }
 
+/// Too many roots to try every order of, and a file that no order of them loads, say what is right however the code is run, and
+/// not to set the project to one of the folders: that judges another project, whose run was a green with the violation still there
+/// (bug 1138).
+#[test]
+fn no_finding_about_the_roots_says_to_set_the_project_to_one_folder() {
+    let to_do = |name: &str, files: &[(&str, &str)], roots: &[&str], glob: &str| {
+        let dir = project(name, files);
+        let target = json!([{ "chain": [{ "name": "modulesNamed", "args": ["os"] }] }]);
+        let steps = that(json!([["resideIn", [glob]]]), "notImport", target);
+        let mut request = the_request(&dir, "modules", json!({ "root": "." }), steps);
+        let named = |root: &&str| json!({ "path": root, "reason": "named" });
+        request["roots"] = json!(roots.iter().map(named).collect::<Vec<_>>());
+        let answer =
+            rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+        let found = answer.said["findings"].as_array().unwrap();
+        assert_eq!(found.len(), 1, "{}", answer.said);
+        ["message", "suggestion"].map(|key| found[0][key].as_str().unwrap().to_owned())
+    };
+    let many = to_do(
+        "too-many-roots",
+        &[
+            ("r0/m0.py", "def f(): ...\n"),
+            ("r1/m0.py", "from m1 import *\n"),
+            ("r2/m1.py", "def f(): ...\n"),
+            ("r3/m1.py", "from m2 import *\n"),
+            ("r4/m2.py", "def f(): ...\n"),
+            ("r5/m2.py", "import os as f\n"),
+            ("r0/u.py", "from m0 import f\n"),
+        ],
+        &["r0", "r1", "r2", "r3", "r4", "r5"],
+        "r0/u.py",
+    );
+    assert!(
+        many[0].contains("too many roots hold modules of one name"),
+        "{many:?}"
+    );
+    assert!(
+        many[1].starts_with("Give the modules names of their own. "),
+        "{many:?}"
+    );
+    let none = to_do(
+        "no-order-loads",
+        &[
+            ("a/shade/x.py", "from . import y\n"),
+            ("a/shade/y.py", ""),
+            ("b/shade/__init__.py", ""),
+        ],
+        &["a", "b"],
+        "a/shade/x.py",
+    );
+    assert!(
+        none[0].contains("no order of the roots loads this file"),
+        "{none:?}"
+    );
+    assert!(
+        none[1].starts_with("Give its package a name of its own. "),
+        "{none:?}"
+    );
+}
+
 /// The root that is named is the one the import finds the file under, by the module's name there: a root further down that
 /// holds the file too gives it another name, and is not what the import turns on.
 #[test]

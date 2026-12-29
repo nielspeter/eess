@@ -2231,7 +2231,7 @@ class Project:
         if not orders and row["level"]:
             return [{"module": {"unplaced": [], "missing": False,
                                 "why": "no order of the roots loads this file as the module it is, for another of its name is found first; give its "
-                                       "package a name of its own, or set project(root=…) to a folder that holds one of them"},
+                                       "package a name of its own"},
                      "others": [], "alone": False}]
         out, known = [], set()
         for reading in orders or self.readings:

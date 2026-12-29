@@ -81,8 +81,8 @@ On the reproduction, with a wheel of this branch:
 
 The same words about a folder that holds no Python are another path, in a file this fix stayed out of:
 [bug 1093](../1093-the-fix-of-an-import-of-a-folder-that-holds-no-python-says-to-leave-it-out-of-the-roots.md). Two other
-messages still say to set `project(root=…)`:
-[bug 1138](../1138-two-findings-about-the-roots-still-say-to-set-the-project-to-one-folder.md). Whether a rule file may
+messages said to set `project(root=…)`, and say it no more:
+[bug 1138](./1138-two-findings-about-the-roots-still-say-to-set-the-project-to-one-folder.md). Whether a rule file may
 itself leave a derived root out is
 [proposal 038](../../proposals/038-py-the-rule-file-says-which-folders-are-on-the-path-of-which-files.md).
 

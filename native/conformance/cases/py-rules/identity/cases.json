@@ -2294,7 +2294,7 @@
        "message": "what `from . import y` imports is not known: no order of the roots loads this file as the module it is, for another of its name is found first",
        "because": null,
        "docs": null,
-       "suggestion": "Give its package a name of its own, or set project(root=…) to a folder that holds one of them. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give its package a name of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2316,7 +2316,7 @@
        "message": "what `from . import side` imports is not known: no order of the roots loads this file as the module it is, for another of its name is found first",
        "because": null,
        "docs": null,
-       "suggestion": "Give its package a name of its own, or set project(root=…) to a folder that holds one of them. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give its package a name of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -11883,7 +11883,7 @@
        "message": "what `from . import y` imports is not known: no order of the roots loads this file as the module it is, for another of its name is found first",
        "because": null,
        "docs": null,
-       "suggestion": "Give its package a name of its own, or set project(root=…) to a folder that holds one of them. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give its package a name of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -11905,7 +11905,7 @@
        "message": "what `from . import side` imports is not known: no order of the roots loads this file as the module it is, for another of its name is found first",
        "because": null,
        "docs": null,
-       "suggestion": "Give its package a name of its own, or set project(root=…) to a folder that holds one of them. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give its package a name of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -21503,7 +21503,7 @@
        "message": "what `from . import y` imports is not known: no order of the roots loads this file as the module it is, for another of its name is found first",
        "because": null,
        "docs": null,
-       "suggestion": "Give its package a name of its own, or set project(root=…) to a folder that holds one of them. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give its package a name of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -21525,7 +21525,7 @@
        "message": "what `from . import side` imports is not known: no order of the roots loads this file as the module it is, for another of its name is found first",
        "because": null,
        "docs": null,
-       "suggestion": "Give its package a name of its own, or set project(root=…) to a folder that holds one of them. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give its package a name of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -31131,7 +31131,7 @@
        "message": "what `from . import y` imports is not known: no order of the roots loads this file as the module it is, for another of its name is found first",
        "because": null,
        "docs": null,
-       "suggestion": "Give its package a name of its own, or set project(root=…) to a folder that holds one of them. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give its package a name of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -31153,7 +31153,7 @@
        "message": "what `from . import side` imports is not known: no order of the roots loads this file as the module it is, for another of its name is found first",
        "because": null,
        "docs": null,
-       "suggestion": "Give its package a name of its own, or set project(root=…) to a folder that holds one of them. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give its package a name of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

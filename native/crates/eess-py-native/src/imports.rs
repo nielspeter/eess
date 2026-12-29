@@ -1031,7 +1031,7 @@ pub(crate) fn declaration_fault(
 }
 
 /// Why an import of one name under too many roots is not known.
-pub(crate) const TOO_MANY: &str = "too many roots hold modules of one name to try every order of them, and the first decides; give the modules names of their own, or set project(root=…) to a folder that holds fewer";
+pub(crate) const TOO_MANY: &str = "too many roots hold modules of one name to try every order of them, and the first decides; give the modules names of their own";
 
 /// Why what an import names is not known where its `readings`, under the orders of the roots, differ: which files it may be,
 /// the roots they lie under, each with why it is one (bug 1080), and what is right however the code is run. What would undo a root

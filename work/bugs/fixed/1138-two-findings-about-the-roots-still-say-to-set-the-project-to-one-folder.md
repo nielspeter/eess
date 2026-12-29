@@ -2,14 +2,14 @@
 
 ## Status
 
-- **State:** Draft. Reproduced on eess-py 1.0.0 as released (`eess` 1.0.6, `eess-binding` 1.1.0, from PyPI, Python 3.13), on two invented projects, 2026-12-29; the words read at the sources. No red test written.
-- **Severity:** Medium. No verdict is wrong: both findings are right, red and unsuppressable. But each `Fix:` offers a remedy that, done as it is written, was a green here while Python still does what the rule forbids or the file that does it is no longer read. The other half of each `Fix:` is right. Both shapes are rare: three names each held by two roots, or a folder that is no regular package shadowed by one that is.
-- **Origin:** self-found · the second review of the pull request that fixed [bug 1080](./fixed/1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md) and [bug 1081](./fixed/1081-the-fix-of-an-import-that-turns-on-the-roots-names-a-remedy-no-option-gives.md), which dropped the same words from a third finding and left these two alone
+- **State:** Fixed — 2026-12-29, on `fix-eess-py-roots-are-said`: each `Fix:` keeps the half that is right however the code is run, and says no more to set `project(root=…)`. Reproduced first on eess-py 1.0.0 as released (`eess` 1.0.6, `eess-binding` 1.1.0, from PyPI, Python 3.13), on two invented projects.
+- **Severity:** Medium. No verdict is wrong: both findings are right, red and unsuppressable. But each `Fix:` offered a remedy that, done as it was written, was a green here while Python still does what the rule forbids or the file that does it is no longer read. The other half of each `Fix:` was right. Both shapes are rare: three names each held by two roots, or a folder that is no regular package shadowed by one that is.
+- **Origin:** self-found · the second review of the pull request that fixed [bug 1080](./1080-eess-check-never-names-the-roots-eess-py-derived-nor-why.md) and [bug 1081](./1081-the-fix-of-an-import-that-turns-on-the-roots-names-a-remedy-no-option-gives.md), which dropped the same words from a third finding; fixed in the same pull request
 - **Reported:** 2026-12-29
 
 ## Symptom
 
-**1. Too many roots.** `native/crates/eess-py-native/src/imports.rs:1034`, said of an import and of a cycle's:
+**1. Too many roots** (`TOO_MANY`, `native/crates/eess-py-native/src/imports.rs:1034`), said of an import and of a cycle's:
 
 ```
   what `from m0 import f` imports is not known: too many roots hold modules of one name to try every order of them, and the first decides
@@ -21,7 +21,7 @@
   and reads 2 Python files in the place of 8. Python, with the six folders on its path in the order the rule file gives them,
   imports `sqlite3` by that line, which the rule forbids.
 
-**2. No order of the roots.** `native/crates/eess-py-native/src/modules.rs:1029`:
+**2. No order of the roots** (`native/crates/eess-py-native/src/modules.rs:1029`):
 
 ```
   what `from . import y` imports is not known: no order of the roots loads this file as the module it is, for another of its name is found first
@@ -84,21 +84,27 @@ Then `p = project("services/a")`.
 
 ## Root cause
 
-Each message writes the remedy into its reason, whatever made the folders roots. `project(root=…)` does not take a root away: it
-names another project, whose files are other files. The evaluator of the recorded cases writes the second message too
-(`native/conformance/record/py/rules.py:2233`).
+Each message wrote the remedy into its reason, whatever made the folders roots. `project(root=…)` does not take a root away: it
+names another project, whose files are other files. The evaluator of the recorded cases wrote the second message too.
 
 ## Fix
 
-Not built; the direction only. As [bug 1081](./fixed/1081-the-fix-of-an-import-that-turns-on-the-roots-names-a-remedy-no-option-gives.md)
-decided for the import that turns on two roots: the half that is right however the code is run stays, "give the modules names
-of their own" and "give its package a name of its own", and the other half goes. The recorded cases of the set `identity`
-whose suggestions move are recorded again by their oracle.
+The wrong half is taken out of both messages, and of the evaluator's (`native/conformance/record/py/rules.py`): "give the
+modules names of their own" and "give its package a name of its own" are left. As
+[bug 1081](./1081-the-fix-of-an-import-that-turns-on-the-roots-names-a-remedy-no-option-gives.md) decided of an import that
+turns on two roots, what is right depends on how the code is run, and what does not hold however that is, is not said.
+
+A third message keeps its `project(root=…)`: a module reached through a link to what the walk does not read says to set it to a
+folder that holds both. That folder is a larger one, so nothing goes unread.
+
+The recorded cases of the set `identity` were recorded again by their oracle on CPython 3.12 to 3.15, none by hand: 8 answers
+moved, two rules on each Python, in `suggestion` alone.
 
 ## Verification
 
-- [ ] Red test written first, through `eess check`: neither `Fix:` names `project(root=`; red today.
-- [ ] What each `Fix:` still says, done, clears the finding.
-- [ ] The recorded cases whose words move are re-recorded by their oracle, none by hand, in `suggestion` alone.
+- [x] Red test written first, through `eess check`, for each project above: `test_too_many_roots_to_try_are_never_undone_by_setting_the_project_to_one` and `test_a_file_no_order_of_the_roots_loads_is_never_judged_by_setting_the_project_to_its_folder` in `packages/py/tests/test_roots_said.py`; both red on eess-py 1.0.0 as released, on the words of the `Fix:`, green on a wheel of this branch.
+- [x] What each `Fix:` still says, done, clears the finding, in the same tests: the module and the package given names of their own; in the second the violation in the other folder is still found.
+- [x] The engine alone: `no_finding_about_the_roots_says_to_set_the_project_to_one_folder` in `native/crates/eess-py-native/tests/rests.rs`, and a row of the sabotage matrix for each of the two messages, each red.
+- [x] The recorded cases whose words moved are re-recorded by their oracle, none by hand, in `suggestion` alone.
 
 Deferred: none

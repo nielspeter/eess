@@ -1388,6 +1388,8 @@ ROWS = [
     ("roots said: the root of a file taken by its folder, whatever name the import has", RESOLVE, '            *at < self.roots.len() && module_at(inside, false, &suffixes).as_deref() == Some(name)\n', '            *at < self.roots.len()\n'),
     ("roots said: a finding says to undo a root", IMPORTS, '    format!("{which}{named}; give the modules names of their own")\n', '    format!("{which}{named}; give the modules names of their own, or leave the other folder out of the roots")\n'),
     ("roots said: the page that says what undoes a root not named", RESTS, '        ..Note::says(format!("{own}{added}{page}"))\n', '        ..Note::says(format!("{own}{added}"))\n'),
+    ("roots said: too many roots, and to set the project to one", IMPORTS, 'and the first decides; give the modules names of their own";', 'and the first decides; give the modules names of their own, or set project(root=…) to a folder that holds fewer";'),
+    ("roots said: a file no order loads, and to set the project to its folder", MODULES, 'give its package a name of its own".to_owned(),', 'give its package a name of its own, or set project(root=…) to a folder that holds one of them".to_owned(),'),
     ("roots said: a host's words part a cause", IMPORTS, '    said.replace("; ", ", ")\n', '    said.to_owned()\n'),
     ("rests: under how many names the missing are not said", RESTS, 'let fewer = names.len() < modules;', 'let fewer = names.len() > modules;'),
     ("rests: what a file left out bears said to be missing", MODULES, '            || !self.unread_bearing(name).is_empty()\n', ''),
