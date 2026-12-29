@@ -612,9 +612,11 @@ impl<'s, 'c> Emitter<'s, 'c> {
                     _ => break,
                 }
             }
+            // A line comment may end in spaces: they are the comment's, and `at` lies in it now.
             let i = self.comments.partition_point(|c| c.1 < at);
             if let Some(c) = self.comments.get(i)
-                && c.1 == at
+                && c.0 < at
+                && c.1 <= before
             {
                 at = c.0;
             }
