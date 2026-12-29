@@ -23,7 +23,7 @@ pub mod json;
 mod module_kind;
 /// The literals of TypeScript's TSX parse of a file, its JSX recovery followed (finding 5870).
 mod tsx_mask;
-pub(crate) use module_kind::is_external_module;
+pub(crate) use module_kind::{exports_what_it_declares, is_external_module};
 pub(crate) use tsx_mask::{
     JsDocType, OrdinaryToken, TypeEvent, jsdoc_default, jsdoc_type, jsdoc_type_arguments,
     jsdoc_type_unbraced, modifier, ordinary_token, reserved_word,
