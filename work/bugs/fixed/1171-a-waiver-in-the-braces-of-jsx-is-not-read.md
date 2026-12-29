@@ -45,8 +45,8 @@ The kernel reads a block comment that is all its braces hold and begins with a d
 Three things that follow from it:
 
 - **An empty block in such a file** (`catch {/* eess-exclude … */}`) is read too. Its text is a waiver, written as one.
-- **The slash of a tag** was taken for the start of a regular expression, which hid a comment behind `</p>`. It is not where the "expression" would end in `/*`. Behind such a tag a `//` waiver is still lost: [bug 1172](../1172-a-waiver-behind-a-jsx-tag-on-its-line-is-lost.md).
-- **A glob in a `//` comment above** can still hide one, as it hides every waiver: [bug 1173](../1173-a-glob-in-a-line-comment-hides-the-waivers-below-it.md).
+- **The slash of a tag** was taken for the start of a regular expression, which hid a comment behind `</p>`. It is not where the "expression" would end in `/*`. Behind such a tag a `//` waiver is still lost: [bug 1174](../1174-a-waiver-behind-a-jsx-tag-on-its-line-is-lost.md).
+- **A glob in a `//` comment above** can still hide one, as it hides every waiver: [bug 1175](../1175-a-glob-in-a-line-comment-hides-the-waivers-below-it.md).
 
 [ADR-012](../../../adr/012-the-kernel-borrows-a-lexer-it-cannot-own.md) has it as its property 2 applied, with a row.
 

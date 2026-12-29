@@ -1,4 +1,4 @@
-# Bug 1173: a glob in a `//` comment hides the waivers below it, and can join two regions
+# Bug 1175: a glob in a `//` comment hides the waivers below it, and can join two regions
 
 ## Status
 

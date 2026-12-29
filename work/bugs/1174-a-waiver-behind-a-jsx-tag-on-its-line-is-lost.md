@@ -1,4 +1,4 @@
-# Bug 1172: a `//` waiver behind a JSX tag on its line is lost
+# Bug 1174: a `//` waiver behind a JSX tag on its line is lost
 
 ## Status
 
