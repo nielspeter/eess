@@ -105,7 +105,8 @@ test('a target Cargo does not list is another tree\'s', () => {
 
 test('a part that handed over nothing is named, with every target it owed', () => {
   assert.deepEqual(problems(whole().slice(1)), [
-    'the part "gates" handed over no record: it failed, was cancelled or did not run',
+    'the part "gates" handed over no record: it failed or was cancelled, or it ran more than a day ago ' +
+      '(what a part hands over is kept for one day: rerun all jobs then, not the failed ones)',
     'md tests/gates.rs: ran in no part',
   ])
   assert.equal(problems([]).length, parts.length + targets.length)

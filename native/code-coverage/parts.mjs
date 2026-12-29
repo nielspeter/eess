@@ -72,7 +72,11 @@ export function problemsOf(targets, records, parts = PARTS) {
   const ranBy = new Map()
   for (const part of parts) {
     const of = records.filter((r) => r.part === part)
-    if (of.length === 0) problems.push(`the part "${part}" handed over no record: it failed, was cancelled or did not run`)
+    if (of.length === 0)
+      problems.push(
+        `the part "${part}" handed over no record: it failed or was cancelled, or it ran more than a day ago ` +
+          '(what a part hands over is kept for one day: rerun all jobs then, not the failed ones)',
+      )
     if (of.length > 1) problems.push(`the part "${part}" handed over ${of.length} records`)
   }
   for (const r of records) {
