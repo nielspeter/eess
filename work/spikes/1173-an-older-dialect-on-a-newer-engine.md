@@ -6,8 +6,8 @@ Run 2026-12-29, beside the mend of [bug 1170](../bugs/fixed/1170-an-older-eess-t
 **The question.** Every dialect takes a range of the kernel (`^1.1.0`) and the kernel pins its engine exactly. So a dialect runs on engines newer than the
 one it was built and tested with, and neither says anything about it. In [bug 1170](../bugs/fixed/1170-an-older-eess-ts-reads-a-star-as-a-name-on-a-newer-engine.md) that made a rule pass falsely. What is to keep the next one out?
 
-**Answer: the host says in each request which form of an answer it reads, and the engine writes that form or refuses by name. A check in CI runs the last
-published release of each dialect on the engine of the tree, for without it nobody notices that a form changed.** Pinning the kernel exactly would stop the
+**Answer: the host says in each request which form of an answer it reads, and the engine writes that form or refuses by name. A check in CI runs published
+releases of each dialect on the engine of the tree, one for each way of reading still in range, for without it nobody notices that a form changed.** Pinning the kernel exactly would stop the
 mix too, and costs an adopter more than it saves. A minor of every dialect at each change does not stop it at all.
 
 ## What the records decide
@@ -27,7 +27,7 @@ mix too, and costs an adopter more than it saves. A minor of every dialect at ea
   costs 43 s of processor time for one host on one engine.
 - **The mix is what npm gives.** eess-ts 1.0.0 installed today runs on engine 1.3.0. With a lockfile, an update of eess-md alone brings it under eess-ts 1.1.0.
 
-## The three choices, and what each costs an adopter
+## The choices, and what each costs an adopter
 
 ### 1. A dialect pins the kernel exactly
 
@@ -61,13 +61,24 @@ read … upgrade it to …".
 - An adopter gets releases of four dialects in which nothing changed, and nobody is told that two versions do not fit.
 - What is right in it is done already: the dialect concerned ships with the engine, and its floor is raised to that kernel.
 
+### A fourth, tried in the review: the kernel names the dialects it goes with
+
+The kernel would list each dialect as an optional peer with a floor (`peerDependenciesMeta`), so that npm brings an old dialect along, or stops. Tried with npm 11.19 and stand-in packages
+on a throwaway registry: an update of eess-md alone then moves eess-ts to 1.2.0, but `npm i eess-ts@1.1.0` still gets the mix, nested, with exit 0 and no warning. It replaces nothing.
+
+Not tried: the kernel ships with the engine and is called by the dialect, so it could add the version of the calling dialect to each request, for hosts that send no number too. Where two copies are
+installed it must know which of them calls.
+
 ## Recommended: the second, with its check
 
 1. **The next eess-ts sends the number of the form it reads**, and so do the other dialects at their next release, in both host languages. No engine asks for it yet; it costs a field.
-2. **CI runs the last published release of each dialect on the tree's engine** when `native/` changes, over written forms, and compares each answer with the one on
-   that release's own engine and with the tree's host. An answer like neither fails the build. Whoever meets it writes the old form as it was, as [bug 1170](../bugs/fixed/1170-an-older-eess-ts-reads-a-star-as-a-name-on-a-newer-engine.md) did, or raises the number.
+2. **CI runs published releases of each dialect on the tree's engine** when `native/` changes, over written forms, and compares each answer with the one on
+   that release's own engine and with the tree's host. **One release for each way of reading that the range still admits**, and not the last alone: on engine 1.3.0, by the review's run, eess-ts 1.1.0 has 25 wrong
+   names of 36 and 1.2.0 has none, so today 1.1.0 runs beside 1.2.0. An answer like neither fails the build, **unless it is written down as wanted**, with its record, as in every `decided.json`: the
+   `*` that eess-ts 1.2.0 sees as a comment since [bug 1170](../bugs/fixed/1170-an-older-eess-ts-reads-a-star-as-a-name-on-a-newer-engine.md) is like neither, and is meant. Whoever meets it writes the old form as it was, as [bug 1170](../bugs/fixed/1170-an-older-eess-ts-reads-a-star-as-a-name-on-a-newer-engine.md) did, or raises the number.
 3. **The engine refuses by name** what a host's form cannot say, from the first change that needs it, and not before.
-4. **[ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 3 is amended** to hold for what the engine sends back as it does for a plan.
+4. **[ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) is amended in two clauses.** Clause 3, to hold for what the engine sends back as it does for a plan. Clause 5, whose list of reasons is closed and has none for this:
+   a form of an answer that the host does not read.
 
 The first is small and only gains by coming early: each release without it is one more that cannot be told apart. The second is the one that finds a fault. A plan is written if this is accepted.
 

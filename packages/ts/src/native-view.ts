@@ -525,7 +525,7 @@ class FileView extends FileObjects {
   constructor(data: FileData | HeldData, handedBy?: Views) {
     super(sharedHeld(data), handedBy)
     this.kinds = new FileKinds(anchorOf(handedBy?.project), data.path)
-    this.kindNumber = data.kinds.map((name) => {
+    this.kindNumber = this.data.kinds.map((name) => {
       const n = this.kinds.table[name]
       if (typeof n !== 'number')
         throw new EessViewError(`the view names a kind this TypeScript does not have: ${name}`)

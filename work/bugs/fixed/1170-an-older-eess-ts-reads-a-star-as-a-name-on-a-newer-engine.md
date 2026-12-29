@@ -42,10 +42,17 @@ there too, an `AsteriskToken` inside the specifier, as ts-morph has it. The engi
 
 The engine names that `*` in the view's `kinds` as what an older eess-ts passes over, a piece of comment (`MultiLineCommentTrivia`), and sends the list as it
 is beside it, `exactKinds`, only where the two differ (`kind_shown`, `native/crates/eess-ts-native/src/host_view.rs`). eess-ts reads `exactKinds` where it is
-sent. No node is left out or moved, since the engine names a rule's elements to the host by their place in the walk.
+sent, for a node's name and for its number. No node is left out or moved, since the engine names a rule's elements to the host by their place in the walk.
 
-**What it costs:** eess-ts 1.2.0 reads the right names, and sees the `*` itself as a comment where it was an `AsteriskToken`, for it does not know
-`exactKinds`.
+**What it costs**, in every eess-ts up to 1.2.0, for none knows `exactKinds`: the `*` itself is a comment there where it was an `AsteriskToken`. The right names come with it. Of the example
+above, asked of 1.0.0, 1.0.7, 1.1.0 and 1.2.0 alike:
+
+| a function that reports each…            | engine 1.3.0            | this engine                                                                                |
+| ---------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------ |
+| `AsteriskToken`                          | 3 findings, lines 3 4 5 | **1 finding**, line 5                                                                      |
+| block comment (`MultiLineCommentTrivia`) | none                    | refused by name: `no node of kind MultiLineCommentTrivia at 18..19` (`operation-not-read`) |
+
+The second fails closed, and stays: the engine looks for the node by the kind it has, and not by the one it was shown as.
 
 ### What stays
 
@@ -89,5 +96,7 @@ What would have found it before the release, and what is to keep the next one ou
 - [x] eess-ts of this tree reads the `AsteriskToken` as ts-morph has it: `packages/ts/tests/a-javascript-file-that-writes-its-types-in-comments-is-read.test.ts`, red where the host
       passes `exactKinds` over.
 - [x] The 521 files again on the mended engine: the 28 answers that took the `*` for a name (11 of `getName()`, 17 of `getAliasNode()`) are gone, in all three. What differs is the two limits, and the `*` that is a comment.
+- [x] And by its number: the review found `getKind()`, `isKind()` and `getDescendantsOfKind()` reading the list meant for older hosts, so the `*` was a comment to them. The same test holds each node's number and
+      a search for each kind against ts-morph, and the `*` found and reported; red before. `native/conformance/replay/ts-view-objects.mjs` compares the numbers too: 7 nodes differed by the old line, none now.
 
 Deferred: the two answers that stay wrong in eess-ts 1.0.0 to 1.1.0 → limits, right from 1.2.0 on; the lasting answer → [spike 1173](../../spikes/1173-an-older-dialect-on-a-newer-engine.md).
