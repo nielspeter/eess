@@ -170,6 +170,12 @@ in both readings and is reported as its own fault rather than quietly made to wo
 `'./x/**'`, `'../x/**'` and `'*/x/**'` (a single wildcard segment before the first
 literal one — write `'**/x/**'`).
 
+That holds for a glob of an import as well. An import is matched by the path it leads to, so
+`notImportFrom('./legacy*')` does not match `import './legacy-api.js'`, though it is written the
+same. A rule that would pass for that reason alone fails, and the finding names the import and the
+glob to write: `'**/legacy*'`. (An import that leads to no source file is matched by its text too,
+so `'./button.css'` does find `import './button.css'`.)
+
 **One case has no working anywhere-glob.** `**` does not cross a segment that begins with a
 dot, so `'**/*.ts'` never reaches `.storybook/main.ts` inside your project. Name the segment
 literally: `'.storybook/**'` works, because a project-relative glob is matched from the root,

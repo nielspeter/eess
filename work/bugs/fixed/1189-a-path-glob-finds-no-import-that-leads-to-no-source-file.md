@@ -4,7 +4,7 @@
 
 - **State:** Fixed — 2026-12-29, on `a-path-glob-finds-every-relative-import`: an import has the path its name leads to, whether or not a source file is there.
 - **Severity:** High. **A false green, in released code**, in every version: a rule that forbids stylesheets, images or a folder of them passes over every import of one, and nothing says so.
-- **Origin:** self-found · the measurement of [bug 1181](../1181-an-import-glob-that-starts-with-a-dot-and-has-a-star-matches-no-import-as-written.md), 2026-12-29
+- **Origin:** self-found · the measurement of [bug 1181](./1181-an-import-glob-that-starts-with-a-dot-and-has-a-star-matches-no-import-as-written.md), 2026-12-29
 - **Reported:** 2026-12-29 · **Fixed:** 2026-12-29
 
 ## Symptom

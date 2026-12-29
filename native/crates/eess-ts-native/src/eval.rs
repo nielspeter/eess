@@ -20,6 +20,9 @@ pub mod queries;
 /// that name no rule (what `doctor` reports).
 pub mod diagnose;
 
+/// A glob written as an import is, `./x*`, and the imports it passes over.
+mod by_text;
+
 /// One rule judged: the gates about the rule itself, its selection, then its conditions.
 mod judge;
 use judge::judge;
@@ -1974,8 +1977,7 @@ impl Context<'_> {
     /// and more (`./w?worker`, `./w#one`), and a rule may name it by that (bug 1168).
     fn import_names<'e>(&self, file: &str, edge: &'e ModuleEdge) -> ImportNames<'e> {
         use eess_kernel::path_universe::name_under;
-        let leads_to = edge.resolved_path.as_ref().or(edge.leads_to.as_ref());
-        let leads_to = leads_to.map(String::as_str);
+        let leads_to = edge.path();
         let from_root =
             leads_to.and_then(|r| self.root_of(file).and_then(|root| name_under(root, r)));
         let from_repo = leads_to.and_then(|r| {
@@ -2032,7 +2034,7 @@ impl Context<'_> {
             self.root_of(file),
         )
     }
-    fn holds(&self, pred: &Pred, file: &File, el: crate::eval_rest::El) -> bool {
+    pub(crate) fn holds(&self, pred: &Pred, file: &File, el: crate::eval_rest::El) -> bool {
         // A type's read TypeScript's checker has not answered: holding, as noted ([`Unanswered`]).
         if matches!(el, crate::eval_rest::El::Type(_))
             && let Some(read) = waiting_element_read(pred)

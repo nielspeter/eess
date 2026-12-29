@@ -101,6 +101,10 @@ pub struct ModuleEdge {
 }
 
 impl ModuleEdge {
+    /// The path its name leads to: the file TypeScript gives the import, else [`ModuleEdge::leads`]'s.
+    pub fn path(&self) -> Option<&str> {
+        self.resolved_path.as_deref().or(self.leads_to.as_deref())
+    }
     /// TypeScript gives this import no file, though its name leads to one: that one is where it leads.
     fn withhold(&mut self) {
         self.leads_to = self.resolved_path.take();

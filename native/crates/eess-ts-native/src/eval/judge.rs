@@ -680,6 +680,14 @@ fn misread_imports(
     found
 }
 
+/// One finding for each of the rule's globs that passes over an import written as it is (bug 1181).
+fn by_text(rule: &Rule, found: Vec<super::by_text::Told>) -> Vec<Finding> {
+    found
+        .into_iter()
+        .map(|t| vacuity(rule, &rule.id, &t.glob, t.message, t.remedy))
+        .collect()
+}
+
 /// Each glob that can never match, as a vacuity finding that names it and why.
 fn dead(rule: &Rule, found: Vec<crate::vacuity::Dead>) -> Vec<Finding> {
     found
@@ -759,6 +767,11 @@ fn of_its_globs(rule: &Rule, context: &Context, imports: &[ImportGlob]) -> Vec<F
     if !found.is_empty() {
         return found;
     }
+    // One written as the import is, `./x*`, passes over it for another reason (bug 1181).
+    let found = by_text(rule, super::by_text::of_predicates(rule, context));
+    if !found.is_empty() {
+        return found;
+    }
     // `resolvers(p, glob)`: a discovery glob that can never match.
     if rule.conds.is_empty() {
         return Vec::new();
@@ -835,6 +848,11 @@ fn judge_selected(
         let judged = selection.selected.iter().map(|(file, _)| *file);
         (held.step == ImportStep::Condition).then(|| held.misread_edge(context, judged))?
     });
+    if !passed_over.is_empty() {
+        return passed_over;
+    }
+    let told = super::by_text::of_conditions(rule, context, &selection.selected);
+    let passed_over = by_text(rule, told);
     if !passed_over.is_empty() {
         return passed_over;
     }
@@ -1847,6 +1865,12 @@ impl Modules<'_, '_> {
                         let candidates = context.candidates(&file.path, edge);
                         *notes.identity.borrow_mut() =
                             Some(edge_identity(&file.path, edge, &candidates[0]));
+                        *notes.remedy.borrow_mut() = super::by_text::remedy_of(
+                            context,
+                            globs,
+                            file,
+                            std::slice::from_ref(edge),
+                        );
                         push(
                             file,
                             base,
@@ -1875,6 +1899,8 @@ impl Modules<'_, '_> {
                     !skipped && context.target(&file.path, e, matchers).is_some()
                 });
                 if !depends {
+                    *notes.remedy.borrow_mut() =
+                        super::by_text::remedy_of(context, globs, file, &file.edges);
                     // A requirement not met, so the globs (in code-unit order) and not an edge.
                     let mut sorted: Vec<&str> = globs.iter().map(String::as_str).collect();
                     sorted.sort_by(|a, b| eess_kernel::js::compare(a, b));
