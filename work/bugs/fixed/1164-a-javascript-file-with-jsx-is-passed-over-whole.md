@@ -50,7 +50,7 @@ A function of one's own was refused by name at such a file (`the file does not p
 
 `jsxElements()` holds the elements of `.jsx` and `.tsx` files alone, as its page says and 0.16.0 did.
 
-**Of the 70 forms of JavaScript**, each after a call a rule forbids: 58 are judged, the call found. 12 refuse the project by name, none is silent. Eight of them TypeScript's parser refuses as well: `<T>(b) => b` and `<T>b`, five of
+**Of the 70 forms of JavaScript**, each after a call a rule forbids: 56 are judged, the call found. 14 refuse the project by name, none is silent. Two of them, a `#!` line that is not the first and `<!--`, were read in part until [bug 1163](./1163-a-file-with-a-syntax-error-is-passed-over-whole-and-nothing-says-so.md) and [bug 1169](./1169-code-after-an-html-comment-mark-is-passed-over.md) refused them. Of the twelve others TypeScript's parser refuses eight as well: `<T>(b) => b` and `<T>b`, five of
 Flow's own (`{| |}`, `import typeof`, `opaque type`, a cast, `+b`), and a broken regular expression. Four it reads and its checker refuses, as every JavaScript engine does: `a() = 1`, `a()++`, a rest parameter that is not last, `a?.b = 1`.
 
 **Flow.** What Flow and TypeScript write alike is read: annotations, `?string`, `import type`, `import { type A }`, the template a React Native project starts from. Flow's own is not, and refuses the project by name where 0.16.0 judged the file: `{| |}`, `{ ...A }` and `+a` in a type, a cast, `import typeof`, `opaque type`, `<T: Object>`, `Array<*>`, `component`, and
