@@ -41,6 +41,10 @@ function app(files: Readonly<Record<string, string>>): string {
   return tsconfig
 }
 
+/** The file each finding is in, by its name; a finding of the rule's own list is in none, and is named by the entry. */
+const named = (found: readonly { file: string; element: string }[]) =>
+  found.map((v) => (v.file === '' ? v.element : path.basename(v.file)))
+
 describe("a page's list of exclusions excuses the finding of its own example", () => {
   it.each([
     ['violation-reporting.md', 1],
@@ -55,15 +59,16 @@ describe("a page's list of exclusions excuses the finding of its own example", (
     const rule = () =>
       modules(p).that().resideInFolder('src/**').should().notImportFrom('**/legacy/**')
     // The example finds something, or the list would excuse nothing here for another reason.
-    expect(rule().violations()).toHaveLength(1)
+    expect(named(rule().violations())).toEqual(['legacy-bridge.ts'])
     const patterns = listsNaming(page, 'legacy-bridge')
     expect(patterns).toHaveLength(lists)
     for (const pattern of patterns) {
-      expect(rule().excluding(pattern).expectAllExcluded().violations()).toHaveLength(0)
+      expect(named(rule().excluding(pattern).expectAllExcluded().violations())).toEqual([])
     }
     // The form the pages showed until bug 1120: the finding stays, and the entry is one more.
     const spy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
-    expect(rule().excluding('src/legacy-bridge.ts').violations()).toHaveLength(2)
+    const asShown = rule().excluding('src/legacy-bridge.ts').violations()
+    expect(named(asShown)).toEqual(['legacy-bridge.ts', "'src/legacy-bridge.ts'"])
     spy.mockRestore()
   })
 
@@ -73,11 +78,11 @@ describe("a page's list of exclusions excuses the finding of its own example", (
     )
     const rule = () =>
       modules(p).that().resideInFolder('src/components/**').should().notContain(jsxText())
-    expect(rule().violations()).toHaveLength(1)
+    expect(named(rule().violations())).toEqual(['Icon.tsx'])
     const patterns = listsNaming('what-to-check.md', 'Icon')
     expect(patterns).toHaveLength(1)
     for (const pattern of patterns) {
-      expect(rule().excluding(pattern).expectAllExcluded().violations()).toHaveLength(0)
+      expect(named(rule().excluding(pattern).expectAllExcluded().violations())).toEqual([])
     }
   })
 })
