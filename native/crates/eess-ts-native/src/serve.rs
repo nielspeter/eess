@@ -2999,7 +2999,7 @@ export function f() {}
         let silent =
             |args: Value| serde_json::json!({ "chain": [{ "name": "silent", "args": args }] });
         let list = serde_json::json!([
-            "a.ts",
+            { "regex": "a\\.ts$", "flags": "" },
             { "regex": "Old", "flags": "i" },
             silent(serde_json::json!(["b.ts", "only the api has one"])),
             silent(serde_json::json!(["c.ts"])),
@@ -3034,7 +3034,7 @@ export function f() {}
         assert_eq!(found, [("/Old/i", false), ("'c.ts'", true)]);
         assert_eq!(
             said["terminal"]["run"]["suppressions"],
-            serde_json::json!([{ "ruleId": "t/none", "excluded": "'a.ts'" }]),
+            serde_json::json!([{ "ruleId": "t/none", "excluded": "/a\\.ts$/" }]),
             "{said}"
         );
         let _ = std::fs::remove_dir_all(&dir);

@@ -303,8 +303,8 @@ def test_what_a_preset_waived_is_in_the_runs_count() -> None:
 # ---- the engine that reports ------------------------------------------------------------------------------------------------------
 
 
-def test_an_exclusion_that_waives_nothing_is_said() -> None:
-    with pytest.warns(ArchWarning, match="gone"):
+def test_an_exclusion_that_waives_nothing_is_a_finding() -> None:
+    with pytest.raises(ArchRuleError, match='This exclusion excludes nothing: "gone"'):
         rule(receipt=receipt(), rule={**NAMED, "exclusions": [{"text": "gone"}]}).check()
 
 

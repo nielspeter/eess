@@ -1414,17 +1414,25 @@ fn an_exclusion_that_waives_nothing_says_to_remove_it() {
         .unwrap()
         .clone();
     steps.push(json!({ "name": "excluding", "args": ["b.g"] }));
-    let (_, stderr, _) = told(
+    let (found, stderr, _) = told(
         "unused",
         &[("a.py", "def f() -> None: ...\n")],
         ("functions", json!(steps)),
     );
+    let [one] = found.as_slice() else {
+        panic!("not the one finding of the exclusion: {found:?}");
+    };
+    assert_eq!(one["element"], "\"b.g\"", "{one}");
+    let fix = one["suggestion"].as_str().unwrap();
     assert!(
-        stderr
-            .trim_end()
-            .ends_with("it may be stale after a rename. Remove it, or correct it."),
-        "{stderr}"
+        fix.starts_with("Take it out of this rule's exclusions, or correct it;"),
+        "{fix}"
     );
+    assert!(
+        fix.contains("silent(\"b.g\", \"<why it may match nothing here>\")"),
+        "{fix}"
+    );
+    assert_eq!(stderr, "");
 }
 
 /// `request` judged in the runs of pytest from `folders`, each with its own `tests`, and those of `also` on the path too.

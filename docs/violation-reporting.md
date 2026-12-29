@@ -204,7 +204,40 @@ Patterns are tested against three fields — the first match wins:
 - `violation.file` — absolute file path
 - `violation.message` — full violation description
 
-An exclusion that matches nothing is an error, below: so a list of exceptions can only name what the rule finds today.
+An exclusion that matches nothing [is an error](#an-exclusion-that-excludes-nothing), so a list of exceptions names only what the rule finds today.
+
+**Exclusions that suppress every finding fail the rule** unless it declares
+`.expectAllExcluded()` ([bug 0233](../work/bugs/fixed/0233-an-exclusion-that-suppresses-every-violation-is-silent.md)).
+A rule whose exclusions leave none of its findings reports nothing it found, and a catch-all
+(`.excluding(/.+/)`) would keep it passing whatever the code does, so the rule fails with an
+unsuppressable configuration finding:
+
+```text
+this rule found 2 violation(s) and its .excluding() suppressed every one of them, so its pass
+reports nothing it found; an exclusion that matches everything would keep it passing whatever the
+code does. If each excluded finding is an exception you accept, declare it with
+.expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not
+suppress this finding.
+```
+
+An allow-list rule, whose every current finding is an accepted exception, declares it after its
+exclusions; a finding no exclusion matches still fails the rule, and `silent()` does not stand in
+for the declaration:
+
+```typescript
+modules(p)
+  .that()
+  .resideInFolder('src/**')
+  .should()
+  .notImportFrom('**/legacy/**')
+  .excluding(/\/src\/legacy-bridge\.ts$/)
+  .expectAllExcluded()
+  .check()
+```
+
+A rule whose exclusions leave a finding is not affected, and one that finds nothing fails for each exclusion instead. So a
+rule that declares `.expectAllExcluded()` and passes has an exact list: every violation it finds is excused, and every entry
+excuses one.
 
 #### An exclusion that excludes nothing
 
@@ -249,39 +282,6 @@ Nothing else removes the finding: not `.warn()`, not another exclusion, not a wa
 diff-aware run. `eess-ts baseline` lists each one with what to do. Two entries that match the same violation are both in use,
 and so is an entry over a violation that a comment or a baseline would take, for an exclusion is asked first. A rule that could
 not judge (a selector that matches nothing, say) says nothing of its list: mend that first.
-
-**Exclusions that suppress every finding fail the rule** unless it declares
-`.expectAllExcluded()` ([bug 0233](../work/bugs/fixed/0233-an-exclusion-that-suppresses-every-violation-is-silent.md)).
-A rule whose exclusions leave none of its findings reports nothing it found, and a catch-all
-(`.excluding(/.+/)`) would keep it passing whatever the code does, so the rule fails with an
-unsuppressable configuration finding:
-
-```text
-this rule found 2 violation(s) and its .excluding() suppressed every one of them, so its pass
-reports nothing it found; an exclusion that matches everything would keep it passing whatever the
-code does. If each excluded finding is an exception you accept, declare it with
-.expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not
-suppress this finding.
-```
-
-An allow-list rule, whose every current finding is an accepted exception, declares it after its
-exclusions; a finding no exclusion matches still fails the rule, and `silent()` does not stand in
-for the declaration:
-
-```typescript
-modules(p)
-  .that()
-  .resideInFolder('src/**')
-  .should()
-  .notImportFrom('**/legacy/**')
-  .excluding(/\/src\/legacy-bridge\.ts$/)
-  .expectAllExcluded()
-  .check()
-```
-
-A rule whose exclusions leave a finding is not affected, and one that finds nothing fails for each exclusion instead. So a
-rule that declares `.expectAllExcluded()` and passes has an exact list: every violation it finds is excused, and every entry
-excuses one.
 
 ### Inline exclusion comments
 

@@ -2432,7 +2432,7 @@ mod tests {
         let evidence = json!({ "examined": 2 });
         let finding = |element: &str| json!({ "rule": "r", "element": element, "file": "a.md", "line": 2, "message": "m" });
         let two = json!([finding("one"), finding("two")]);
-        let columns = json!({ "n": 2, "rule": ["r"], "element": ["one", "two"], "file": ["a.md"], "line": [2, 2], "message": ["m"] });
+        let columns = json!({ "n": 2, "rule": ["r", "r"], "element": ["one", "two"], "file": ["a.md", "a.md"], "line": [2, 2], "message": ["m", "m"] });
         let made = |receipt: &Value, rule: Value| -> Vec<String> {
             let asked = json!({ "cwd": "/", "rule": rule, "receipt": receipt });
             let said = violations_of(asked, &columns);

@@ -20,7 +20,7 @@ from typing import Any
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, ArchWarning, Rule, except_handlers, modules, modules_named, pattern, project, stdlib
+from eess_py import ArchRuleError, ArchWarning, Rule, except_handlers, modules, modules_named, pattern, project, silent, stdlib
 
 ID = "app/no-stdlib"
 
@@ -426,10 +426,10 @@ def test_nothing_the_author_writes_removes_it_but_removing_the_comment(app: path
     assert stale_of(excluding) == [("app/a.py", 1)] and len(excluding.violations()) == 1
     with pytest.raises(ArchRuleError, match=rf"(?s){STALE}.*app/a\.py:1"):
         excluding.check()
-    by_name = no_stdlib().excluding(pattern(r"a\.py"), pattern(r"b\.py$"), pattern(STALE)).expect_all_excluded()
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")  # the notice of an exclusion that matched nothing is not this test's
-        assert stale_of(by_name) == [("app/a.py", 1)]
+    # Two that match no finding of the rule, which would be findings of their own but for `silent()` (ADR-028 clause 6).
+    named = [silent(pattern(text), "that it matches nothing is what is asked here") for text in (r"a\.py", STALE)]
+    by_name = no_stdlib().excluding(*named, pattern(r"b\.py$")).expect_all_excluded()
+    assert stale_of(by_name) == [("app/a.py", 1)]
     # A waiver written above the comment waives nothing either, and is a second one.
     module(app, f"""
         # eess-exclude {ID}: the comment under this one is meant

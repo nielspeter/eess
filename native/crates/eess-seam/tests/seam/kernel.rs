@@ -124,7 +124,7 @@ fn check_filters_reports_and_throws_the_receipts_own_findings() {
             .starts_with("[eess] 1 finding suppressed by inline // eess-exclude comments."),
         "{state}"
     );
-    assert_eq!(state["written"], 1);
+    assert_eq!(state["written"], 2);
     let json_report = ask(
         &engine,
         &schema,
@@ -1049,7 +1049,7 @@ fn a_kernel_rule_asked_with_its_context_answers_the_rule_its_steps_say() {
             step("expectAllExcluded", json!([])),
         ])
     };
-    let silent = json!({ "chain": [{ "name": "silent", "from": "@nielspeter/eess", "args": [{ "regex": "^old", "flags": "i" }] }] });
+    let silent = json!({ "chain": [{ "name": "silent", "from": "@nielspeter/eess", "args": [{ "regex": "^old", "flags": "i" }, "only one of the models has it"] }] });
     let line = context_said(
         &engine,
         &schema,
@@ -1947,11 +1947,11 @@ fn a_terminal_of_many_findings_is_answered_as_when_read_whole() {
         );
         let said: Value = serde_json::from_str(&answer).unwrap();
         let line: Value = serde_json::from_str(said["stdout"].as_str().unwrap()).unwrap();
-        // `warn` writes the report and throws nothing it can soften.
+        // `warn` writes the report, and throws nothing but the finding of the pattern that matches nothing (ADR-028).
         let (part, at_least) = match terminal {
             "violations" => (&line["result"]["violations"], 1000),
             "check" => (&line["threw"]["violations"], 1000),
-            _ => (&line["writes"], 2),
+            _ => (&line["threw"]["violations"], 1),
         };
         // A run of the receipt's own names each of them (`{"at", "to"}`).
         let named: u64 = part.as_array().map_or(0, |list| {

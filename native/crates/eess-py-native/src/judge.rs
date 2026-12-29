@@ -4398,7 +4398,8 @@ mod tests {
             step("excluding", json!([{ "regex": regex, "flags": flags }]))
         };
         let declared = |given: Value| asked(json!([given, step("expectAllExcluded", json!([]))])).1;
-        for (flags, left) in [("i", 0), ("", 1)] {
+        // The pattern without its flag matches nothing, which is a finding beside the one that stays (ADR-028 clause 6).
+        for (flags, left) in [("i", 0), ("", 2)] {
             let said = declared(pattern("^TOOLS/check", flags));
             let found = said["result"]["violations"].as_array().unwrap();
             assert_eq!(found.len(), left, "{said}");

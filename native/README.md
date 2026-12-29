@@ -48,6 +48,11 @@ user's cache folder (`XDG_CACHE_HOME`, or `~/.cache`), or where `EESS_NATIVE_SCR
 (`conformance/replay/scratch.rs`). Where the stage sits, under a folder whose name starts with a
 dot or not, changes no answer: a path glob reads no folder above the project.
 
+**The replays through the Node host want the temporary folder to be `/tmp`.** Some of their recorded answers name the file a case
+wrote there (`/tmp/eess-md-host-scenario-…`), and Node takes the folder from `TMPDIR`. With `TMPDIR` set to another folder, 14 answers
+of `conformance/replay/md-host-cases.mjs` differ by that path alone, which reads as a change of the engine and is none: run it as
+`env -u TMPDIR node native/conformance/replay/md-host-cases.mjs …`.
+
 A few case files stayed in the eess-rust lab, because their answers name the machine they were
 recorded on or an adopter's projects: `conformance/cases/left-in-lab.json` lists each with why, and
 its runner says it was not replayed.
