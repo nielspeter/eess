@@ -11,8 +11,8 @@
       {
        "result": {
         "violations": {
-         "$sha256": "f58d70191f07bc99c9fac5ae6c9cbd744fd8547cfc4ba2dc3f2b4d0060c23c6d",
-         "bytes": 7163,
+         "$sha256": "f5f7e6bcde49f37edf4f752c31750d558f75f66a8e6279cb5bf4cbb524497c40",
+         "bytes": 7266,
          "sorted": true
         },
         "examined": 22
@@ -31,8 +31,8 @@
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "883259e3ddd148b6ff31257f6c5f2b8799378f45015204285fe253538269a95f",
-        "bytes": 7139,
+        "$sha256": "ef0dc635952cb517d2cffdfe77f574b17718bc58cd73a9deca79dab944cc0560",
+        "bytes": 7242,
         "sorted": true
        }
       },
@@ -41,8 +41,8 @@
        "thrown": "Architecture violations (12 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "7cdcd2ba748365a27f7a406621743d79ede539f3f60610a18df1e7c2c222764c",
-        "bytes": 11768,
+        "$sha256": "7f6c6fe8d5d651b696c4e76024e9f64d9f0749655a2c75b4e64ea0aae0903481",
+        "bytes": 11871,
         "sorted": true
        },
        "stderr": "[eess] eess-exclude-end without matching start\n"
@@ -52,8 +52,8 @@
        "thrown": "Architecture violations (12 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "b038355be5817d7d091be97722610ab50e79aba06d297db5120639f2677dd0b6",
-        "bytes": 6257,
+        "$sha256": "fd5bf01ea722b717fdd8313009ee1dffd0ae121f9a5ca7261ceb180f9cd96978",
+        "bytes": 6360,
         "sorted": true
        },
        "stderr": "[eess] eess-exclude-end without matching start\n"
@@ -64,16 +64,16 @@
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "883259e3ddd148b6ff31257f6c5f2b8799378f45015204285fe253538269a95f",
-        "bytes": 7139,
+        "$sha256": "ef0dc635952cb517d2cffdfe77f574b17718bc58cd73a9deca79dab944cc0560",
+        "bytes": 7242,
         "sorted": true
        }
       },
       {
        "result": {
         "violations": {
-         "$sha256": "2f6bf579fa628f1a56ad234c1430a073d0b16cd222b6e6ffc1073ff69df04c3c",
-         "bytes": 7662,
+         "$sha256": "c907176fb49275394c938999e31135404c9f2e0df6b7ccabc89f6bb1c6a8f4e9",
+         "bytes": 7765,
          "sorted": true
         },
         "examined": 23
@@ -92,8 +92,8 @@
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "22cc47a4b09f82648da4d61ceaec65f531016a319ba56b861e824abe4e8059fd",
-        "bytes": 7636,
+        "$sha256": "c515cfd956481f557f8b42293b543fd0d1c04a09c9eae90e12d60d274b27760e",
+        "bytes": 7739,
         "sorted": true
        }
       },
@@ -102,8 +102,8 @@
        "thrown": "Architecture violations (13 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "73f58f9bd168c933c4a34ca0a3307b85a4bbb2b507e95c4e230cf6bc6452a5aa",
-        "bytes": 13775,
+        "$sha256": "526b40ae662a5d63cf1d392dc522e50eac10389ba7f8ad3c803b9f87476a90e2",
+        "bytes": 13878,
         "sorted": true
        },
        "stderr": "[eess] eess-exclude-end without matching start\n"
@@ -113,8 +113,8 @@
        "thrown": "Architecture violations (13 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "62a3c6d01c31735b97de43528c54a203fb9cc484ac8a78b823c5947510724961",
-        "bytes": 6695,
+        "$sha256": "4285df4290b3c8f2036eb16a5dd7df12cf45855d5475f7c7fe312d9a89a10620",
+        "bytes": 6798,
         "sorted": true
        },
        "stderr": "[eess] eess-exclude-end without matching start\n"
@@ -125,8 +125,8 @@
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "22cc47a4b09f82648da4d61ceaec65f531016a319ba56b861e824abe4e8059fd",
-        "bytes": 7636,
+        "$sha256": "c515cfd956481f557f8b42293b543fd0d1c04a09c9eae90e12d60d274b27760e",
+        "bytes": 7739,
         "sorted": true
        }
       },
@@ -402,8 +402,8 @@
       {
        "result": {
         "violations": {
-         "$sha256": "c4d1a90d6dfda2cc789170c59c5bc324d0e2c903a733b79c53762b58b9c7d8e5",
-         "bytes": 8049,
+         "$sha256": "727e5f0aaed604ca77743febb2be613a7477041e662c0c7a94c20e1d73ee9f58",
+         "bytes": 8152,
          "sorted": true
         },
         "examined": 22
@@ -422,8 +422,8 @@
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "135e94c239d73a3ffb78978dea29069579ae8c681c6a56f5c9ee5d47c06ab22c",
-        "bytes": 7988,
+        "$sha256": "6b61ae7c0e2850267a3921754e4d191c76d7e6d0041127b0449d83f9d6724035",
+        "bytes": 8091,
         "sorted": true
        }
       },
@@ -432,8 +432,8 @@
        "thrown": "Architecture violations (13 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "b5d8d39e64c9e6164af0aece4e0a52f85b9c5e21214c2d3028614e16dccd75cb",
-        "bytes": 15340,
+        "$sha256": "f5f3e6ec62addf115c892c4d786f28b322cf8c5eb58697c6429e955d5e577419",
+        "bytes": 15443,
         "sorted": true
        },
        "stderr": "[eess] eess-exclude-end without matching start\n"
@@ -443,8 +443,8 @@
        "thrown": "Architecture violations (13 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "821a0fcbf32bf4406e0701385006fd1b0a887b48577a15690664aa0ec9f97a1a",
-        "bytes": 7033,
+        "$sha256": "6745ee4d403d7570358aa958264460c9cc64508d09181322cea95cd82f8a70c4",
+        "bytes": 7136,
         "sorted": true
        },
        "stderr": "[eess] eess-exclude-end without matching start\n"
@@ -455,8 +455,8 @@
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "135e94c239d73a3ffb78978dea29069579ae8c681c6a56f5c9ee5d47c06ab22c",
-        "bytes": 7988,
+        "$sha256": "6b61ae7c0e2850267a3921754e4d191c76d7e6d0041127b0449d83f9d6724035",
+        "bytes": 8091,
         "sorted": true
        }
       },
@@ -711,8 +711,8 @@
       {
        "result": {
         "violations": {
-         "$sha256": "f58d70191f07bc99c9fac5ae6c9cbd744fd8547cfc4ba2dc3f2b4d0060c23c6d",
-         "bytes": 7163,
+         "$sha256": "f5f7e6bcde49f37edf4f752c31750d558f75f66a8e6279cb5bf4cbb524497c40",
+         "bytes": 7266,
          "sorted": true
         },
         "examined": 22
@@ -731,8 +731,8 @@
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "f1709caa7f70050200e6e1bc2d9bfca4bb1263c41a3df034be3d671641aae8a3",
-        "bytes": 7087,
+        "$sha256": "8bb23c1b9ebb4b528f51f5c45d1dbc0bbf15a26961043b6998267faa01f06bc8",
+        "bytes": 7190,
         "sorted": true
        }
       },
@@ -741,8 +741,8 @@
        "thrown": "Architecture violations (12 found) — a caller-supplied reason",
        "stats": null,
        "stdout": {
-        "$sha256": "abcd60f322cf427ccc2610fb2f167af40743dce0de26fe491ec5878dedd2afe6",
-        "bytes": 15342,
+        "$sha256": "eb15375874927350dda6b4e2f66c3cf8560a117b6d64bdd04bc0d1f172332d6f",
+        "bytes": 15445,
         "sorted": true
        },
        "stderr": "[eess] eess-exclude-end without matching start\n"
@@ -752,8 +752,8 @@
        "thrown": "Architecture violations (12 found) — a caller-supplied reason",
        "stats": null,
        "stdout": {
-        "$sha256": "b038355be5817d7d091be97722610ab50e79aba06d297db5120639f2677dd0b6",
-        "bytes": 6257,
+        "$sha256": "fd5bf01ea722b717fdd8313009ee1dffd0ae121f9a5ca7261ceb180f9cd96978",
+        "bytes": 6360,
         "sorted": true
        },
        "stderr": "[eess] eess-exclude-end without matching start\n"
@@ -764,8 +764,8 @@
        "stats": null,
        "stdout": "",
        "stderr": {
-        "$sha256": "f1709caa7f70050200e6e1bc2d9bfca4bb1263c41a3df034be3d671641aae8a3",
-        "bytes": 7087,
+        "$sha256": "8bb23c1b9ebb4b528f51f5c45d1dbc0bbf15a26961043b6998267faa01f06bc8",
+        "bytes": 7190,
         "sorted": true
        }
       },
@@ -1867,7 +1867,7 @@
           "file": "docs/adr/0011-stale-waiver.md",
           "line": 3,
           "message": "This waiver waives nothing: 'crossval/adr-citations-resolve' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'crossval/adr-citations-resolve' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.",
-          "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If the page shows it as an example, write it in backticks, or with an id no rule holds. If another rule shares the id 'crossval/adr-citations-resolve' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+          "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If the page shows it as an example, write it in backticks, or with an id no rule holds. If another rule shares the id 'crossval/adr-citations-resolve' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
           "severity": "error",
           "bypassFilters": true
          }
@@ -1887,15 +1887,15 @@
        "thrown": "Architecture violations (2 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": "",
-       "stderr": "[eess] eess-exclude-end without matching start\nArchitecture Violation [1 of 2]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('stale waiver, missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0011-stale-waiver.md:7 — it('stale waiver, missing')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [2 of 2]\n\n  Rule: crossval/adr-citations-resolve\n\n  This waiver waives nothing: 'crossval/adr-citations-resolve' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'crossval/adr-citations-resolve' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.\n  docs/adr/0011-stale-waiver.md:3 — crossval/adr-citations-resolve@docs/adr/0011-stale-waiver.md:3\n  Why: an ADR that cites a test must cite one that exists\n  Fix: Remove the comment; or, if it is one line away from what it is to waive, move it. If the page shows it as an example, write it in backticks, or with an id no rule holds. If another rule shares the id 'crossval/adr-citations-resolve' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\nArchitecture Violation [1 of 2]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('stale waiver, missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0011-stale-waiver.md:7 — it('stale waiver, missing')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [2 of 2]\n\n  Rule: crossval/adr-citations-resolve\n\n  This waiver waives nothing: 'crossval/adr-citations-resolve' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'crossval/adr-citations-resolve' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.\n  docs/adr/0011-stale-waiver.md:3 — crossval/adr-citations-resolve@docs/adr/0011-stale-waiver.md:3\n  Why: an ADR that cites a test must cite one that exists\n  Fix: Remove the comment; or, if it is one line away from what it is to waive, move it. If the page shows it as an example, write it in backticks, or with an id no rule holds. If another rule shares the id 'crossval/adr-citations-resolve' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
       },
       {
        "result": null,
        "thrown": "Architecture violations (2 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": {
-        "$sha256": "f7d08332abc828600d05a448d8560c22fa732148129e54c8b34f4a576f895b79",
-        "bytes": 9845,
+        "$sha256": "6cf04cbe1c93c237bc8c1f415422263d7172b89d37a46a828c09e4c62d8376e4",
+        "bytes": 9948,
         "sorted": true
        },
        "stderr": "[eess] eess-exclude-end without matching start\n"
@@ -1904,7 +1904,7 @@
        "result": null,
        "thrown": "Architecture violations (2 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
-       "stdout": "::error file=docs/adr/0011-stale-waiver.md,line=7,title=Architecture Violation%3A crossval/adr-citations-resolve::cited it() \"it('stale waiver, missing')\" has no matching test%0A  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced. (an ADR that cites a test must cite one that exists)\n::error file=docs/adr/0011-stale-waiver.md,line=3,title=Architecture Violation%3A crossval/adr-citations-resolve::This waiver waives nothing: 'crossval/adr-citations-resolve' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'crossval/adr-citations-resolve' does not judge this file. A waiver left where nothing is waived excuses the next violation written there. Fix: Remove the comment; or, if it is one line away from what it is to waive, move it. If the page shows it as an example, write it in backticks, or with an id no rule holds. If another rule shares the id 'crossval/adr-citations-resolve' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+       "stdout": "::error file=docs/adr/0011-stale-waiver.md,line=7,title=Architecture Violation%3A crossval/adr-citations-resolve::cited it() \"it('stale waiver, missing')\" has no matching test%0A  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced. (an ADR that cites a test must cite one that exists)\n::error file=docs/adr/0011-stale-waiver.md,line=3,title=Architecture Violation%3A crossval/adr-citations-resolve::This waiver waives nothing: 'crossval/adr-citations-resolve' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'crossval/adr-citations-resolve' does not judge this file. A waiver left where nothing is waived excuses the next violation written there. Fix: Remove the comment; or, if it is one line away from what it is to waive, move it. If the page shows it as an example, write it in backticks, or with an id no rule holds. If another rule shares the id 'crossval/adr-citations-resolve' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
        "stderr": "[eess] eess-exclude-end without matching start\n"
       },
       {
@@ -1912,7 +1912,7 @@
        "thrown": "Architecture violation (1 found) — an ADR that cites a test must cite one that exists",
        "stats": null,
        "stdout": "",
-       "stderr": "[eess] eess-exclude-end without matching start\nArchitecture Violation [1 of 2]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('stale waiver, missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0011-stale-waiver.md:7 — it('stale waiver, missing')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [2 of 2]\n\n  Rule: crossval/adr-citations-resolve\n\n  This waiver waives nothing: 'crossval/adr-citations-resolve' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'crossval/adr-citations-resolve' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.\n  docs/adr/0011-stale-waiver.md:3 — crossval/adr-citations-resolve@docs/adr/0011-stale-waiver.md:3\n  Why: an ADR that cites a test must cite one that exists\n  Fix: Remove the comment; or, if it is one line away from what it is to waive, move it. If the page shows it as an example, write it in backticks, or with an id no rule holds. If another rule shares the id 'crossval/adr-citations-resolve' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
+       "stderr": "[eess] eess-exclude-end without matching start\nArchitecture Violation [1 of 2]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('stale waiver, missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0011-stale-waiver.md:7 — it('stale waiver, missing')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [2 of 2]\n\n  Rule: crossval/adr-citations-resolve\n\n  This waiver waives nothing: 'crossval/adr-citations-resolve' has no finding on the line under it. Either the finding it was written for is gone, or the comment is no longer on the line above it, or 'crossval/adr-citations-resolve' does not judge this file. A waiver left where nothing is waived excuses the next violation written there.\n  docs/adr/0011-stale-waiver.md:3 — crossval/adr-citations-resolve@docs/adr/0011-stale-waiver.md:3\n  Why: an ADR that cites a test must cite one that exists\n  Fix: Remove the comment; or, if it is one line away from what it is to waive, move it. If the page shows it as an example, write it in backticks, or with an id no rule holds. If another rule shares the id 'crossval/adr-citations-resolve' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
       },
       {
        "result": {

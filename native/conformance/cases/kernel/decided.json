@@ -105,7 +105,7 @@
       "rule": "demo/rule",
       "ruleId": "demo/rule",
       "severity": "error",
-      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If the page shows it as an example, write it in backticks, or with an id no rule holds. If another rule shares the id 'demo/rule' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If the page shows it as an example, write it in backticks, or with an id no rule holds. If another rule shares the id 'demo/rule' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
      }
     ]
    }
@@ -136,7 +136,7 @@
       "rule": "demo/rule",
       "ruleId": "demo/rule",
       "severity": "error",
-      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If the page shows it as an example, write it in backticks, or with an id no rule holds. If another rule shares the id 'demo/rule' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+      "suggestion": "Remove the comment; or, if it is one line away from what it is to waive, move it. If the page shows it as an example, write it in backticks, or with an id no rule holds. If another rule shares the id 'demo/rule' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
      }
     ]
    }
@@ -167,7 +167,7 @@
       "rule": "demo/rule",
       "ruleId": "demo/rule",
       "severity": "error",
-      "suggestion": "Remove the comment; or, if what it is to waive lies outside it, move its start or its end. If the page shows it as an example, write it in backticks, or with an id no rule holds. If another rule shares the id 'demo/rule' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+      "suggestion": "Remove the comment; or, if what it is to waive lies outside it, move its start or its end. If the page shows it as an example, write it in backticks, or with an id no rule holds. If another rule shares the id 'demo/rule' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
      }
     ]
    }

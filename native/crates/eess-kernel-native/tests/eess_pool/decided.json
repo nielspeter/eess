@@ -168,11 +168,11 @@
       ],
       [
        "message",
-       "This exclusion excludes nothing: 'nothing' matches no finding of this rule. Either the finding it was written for is gone, or it is not written as the finding names itself: a text is compared whole with a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches."
+       "This exclusion excludes nothing: 'nothing' matches no finding of this rule. Either the rule does not look at what it was written for any more; or the finding is gone; or it is not written as the finding names itself: a text is compared whole with a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches."
       ],
       [
        "suggestion",
-       "Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent('nothing', '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+       "First see that the rule still selects what the entry is for, in its `.that()`: where it does not, mend that and keep the entry, which is what shows it. Else take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent('nothing', '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
       ],
       [
        "because",
@@ -259,11 +259,11 @@
       ],
       [
        "message",
-       "This exclusion excludes nothing: 'nothing' matches no finding of this rule. Either the finding it was written for is gone, or it is not written as the finding names itself: a text is compared whole with a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches."
+       "This exclusion excludes nothing: 'nothing' matches no finding of this rule. Either the rule does not look at what it was written for any more; or the finding is gone; or it is not written as the finding names itself: a text is compared whole with a finding's element, its file (the absolute path) and its message. Left in the list, it excuses the next finding it matches."
       ],
       [
        "suggestion",
-       "Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent('nothing', '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+       "First see that the rule still selects what the entry is for, in its `.that()`: where it does not, mend that and keep the entry, which is what shows it. Else take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one. Where it runs over several projects or environments and only some have the finding, declare that with the reason: silent('nothing', '<why it may match nothing here>'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
       ],
       [
        "because",
@@ -850,7 +850,7 @@
       ],
       [
        "suggestion",
-       "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'demo/rule' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+       "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'demo/rule' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
       ],
       [
        "severity",
@@ -1026,7 +1026,7 @@
       ],
       [
        "suggestion",
-       "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'demo/rule' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset) or give each an id of its own. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
+       "Remove the comment; or, if it is one line away from what it is to waive, move it. If another rule shares the id 'demo/rule' and this waiver is its, check the two together (`checkAll()`, one rule file under a command, a preset), or give each an id of its own, or write an entry in the `.excluding(…)` of the rule that has the finding, in place of the comment. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires."
       ],
       [
        "bypassFilters",
