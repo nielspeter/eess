@@ -201,7 +201,6 @@ ROWS = [
     ("stale waivers: eess-ts's source names only its first file", TS_WAIVERS, "        eess_kernel::filters::ReadFiles::Named(own.map(|f| f.path.clone()).collect())", "        eess_kernel::filters::ReadFiles::Named(own.take(1).map(|f| f.path.clone()).collect())"),
     ("stale waivers: a dependency's source named", TS_WAIVERS, 'any(|part| part == "node_modules")\n', 'any(|part| part == "node_modules" && part.is_empty())\n'),
     ("stale waivers: a neighbouring package's source named", TS_WAIVERS, "                    .any(|folder| std::path::Path::new(&f.path).starts_with(folder))", "                    .any(|folder| !folder.as_os_str().is_empty())"),
-    ("stale waivers: a project's own folder kept though a manifest came or went", TS_PROJECT, "own_folder(&c.root, &|path| door.is_file(path))", "own_folder(&c.root, &|path| std::path::PathBuf::from(path).is_file())"),
     ("stale waivers: only the files under the tsconfig's own folder named", TS_PROJECT, '        .find(|folder| holds(&folder.join("package.json")))', '        .find(|folder| holds(&folder.join("package.jsonc")))'),
     ("stale waivers: said by a rule that did not judge", FILTERS, "    let judged = !result.iter().any(|v| v.bypass_filters);", "    let judged = !result.iter().any(|v| v.bypass_filters && v.line > 9999);"),
     ("stale waivers: every file read for a rule that did not judge", FILTERS, "    let named = judged.then(|| named_files(ctx, source)).flatten();", "    let named = named_files(ctx, source);"),

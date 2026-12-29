@@ -772,6 +772,15 @@ mod tests {
         Ok(0)
     }
 
+    /// No diagram's file can hold a waiver, for the kernel reads no comment of a `.mmd` file, in any spelling: so this
+    /// crate's source says that it reads none (ADR-028 clause 2), and this fails the day the kernel reads one.
+    #[test]
+    fn a_diagram_file_holds_no_waiver_the_kernel_reads() {
+        let text = "%% eess-exclude r: why\n// eess-exclude r: why\n<!-- eess-exclude r: why -->\nclassDiagram\n";
+        let index = eess_kernel::filters::WaiverIndex::of([("docs/a.mmd".to_string(), text)]);
+        assert!(index.files_of("r").is_empty());
+    }
+
     #[test]
     fn an_entry_with_no_calls_is_refused_by_name() {
         let refused = Rule::from_chain(&[], &the_project).err().map(|r| r.0);
