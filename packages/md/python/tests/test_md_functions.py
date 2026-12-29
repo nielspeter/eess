@@ -645,3 +645,90 @@ def test_an_empty_list_is_a_row_that_is_as_it_should_be_and_a_list_or_a_tuple_of
     judged = graded(2, 2, faults).violations()
     assert (judged.examined, len(judged)) == (2, 2)
     assert [each.message for each in graded(1, 2, lambda row: ("one", "two") if row.row_index == 1 else []).violations()] == ["one", "two"]
+
+
+def test_a_row_function_that_raises_at_one_row_among_many_refuses_the_rule_whole() -> None:
+    asked: list[tuple[str, int]] = []
+
+    def row(one: MdRow) -> list[str]:
+        asked.append((one.doc.rel_path, one.row_index))
+        if asked[-1] == ("notes/002.md", 1):
+            raise ValueError("no grade here")
+        return faults(one)
+
+    rule = graded(3, 2, row)
+    for judge in (rule.check, rule.warn, rule.violations):
+        asked.clear()
+        # Not a finding of the rows that were judged, nor a pass of the rest: the rule is refused, by the function's name.
+        with pytest.raises(ArchConfigError, match=r"the function \(`row`\) raised ValueError: no grade here .*so the rule judged nothing") as refused:
+            judge()
+        assert refused.value.reason == "author-function-raised"
+        # The four rows up to it were asked, and none after it.
+        assert asked == [("notes/001.md", 0), ("notes/001.md", 1), ("notes/002.md", 0), ("notes/002.md", 1)]
+
+
+# ---- an anchor rule's `ids` and a field's `split` that answer no list of texts (bug 1122) -------------------------------------------
+
+
+def under(ids: Callable[[list[str]], Any], text: str = "# A\n\n## Two Words\n\n[x](#two-words)\n") -> Rule:
+    """The link's fragment is GitHub's id of the heading it means; the rule's own `ids` decide whether it is one."""
+    return links(corpus_from_text({"a.md": text})).should().resolve(anchor_rule={"name": "mine", "ids": ids, "keeps_html_anchor": lambda element, attribute: False})
+
+
+def test_an_anchor_rule_that_answers_its_ids_judges_the_links_by_them() -> None:
+    assert [each.message for each in under(lambda headings: [f"h{at}" for at, _ in enumerate(headings)]).violations()] == [
+        'broken fragment: "#two-words" is no heading or anchor in this document under the mine anchor rule']
+    same = under(lambda headings: ["a", "two-words"]).violations()
+    assert (same.examined, len(same)) == (1, 0)
+    with pytest.raises(ArchConfigError, match="anchors: the mine rule gave 1 ids for the 2 headings of a.md"):
+        under(lambda headings: ["a"]).violations()
+
+
+@pytest.mark.parametrize(("answer", "shown"), [
+    (False, "`False`"),
+    (True, "`True`"),
+    (None, "`None`"),
+    ("x", 'the text "x"'),
+    ("xy", 'the text "xy"'),
+    ({"a": "b"}, "a dict"),
+    (["a", None], "a list that holds `None`"),
+    ([True, False], "a list that holds `True`"),
+])
+def test_ids_that_answer_no_list_of_texts_refuse_the_rule_and_never_stand_in_githubs(answer: object, shown: str) -> None:
+    rule = under(lambda headings: answer)
+    says = (f"(value-not-data): `ids` of the mine anchor rule (`anchor_rule`) answered {shown} for the 2 headings of a.md. It answers a list of "
+            "texts, one id for each heading, in order. An answer of another kind is not read as GitHub's ids, since the links would be judged by a "
+            "rule their author did not write: correct the function.")
+    for judge in (rule.check, rule.warn, rule.violations):
+        with pytest.raises(Refused, match=re.escape(says)) as refused:
+            judge()
+        assert refused.value.reason == "value-not-data"
+
+
+def test_ids_that_answer_a_number_are_refused_by_the_host_before_the_engine_reads_them() -> None:
+    for answer in (2, [1, 2]):
+        with pytest.raises(ArchConfigError, match="which is no data that a rule takes there, so the rule judged nothing") as refused:
+            under(lambda headings, answer=answer: answer, "# A\n\n## Two Words\n\n[x](#2)\n").violations()  # type: ignore[misc]
+        assert refused.value.reason == "author-function-answered-no-data"
+
+
+def tags(split: Callable[[str], Any]) -> Rule:
+    """The value "a, bad" satisfies `one_of` whole; its part "bad" does not."""
+    return docs(corpus_from_text({"n.md": "# N\n\n**Tags:** a, bad\n"})).should().have_field(label="Tags", forms=["bold"], split=split, one_of=pattern("^a(, bad)?$"))
+
+
+def test_a_split_that_answers_a_list_is_the_values() -> None:
+    assert [each.message for each in tags(lambda value: value.split(", ")).violations()] == ["'bad' (Tags, line 3) does not match /^a(, bad)?$/"]
+    assert len(tags(lambda value: ["a"]).violations()) == 0
+    assert [each.message for each in tags(lambda value: []).violations()] == ["Tags at line 3 has no value this rule can read"]
+
+
+@pytest.mark.parametrize(("answer", "shown"), [(False, "`False`"), (True, "`True`"), (None, "`None`"), ("a", 'the text "a"'), ({"a": "b"}, "a dict")])
+def test_a_split_that_answers_no_list_refuses_the_rule_and_never_stands_in_the_value_unsplit(answer: object, shown: str) -> None:
+    rule = tags(lambda value: answer)
+    says = (f'(value-not-data): `split` of the field Tags answered {shown} for the value "a, bad" at line 3. It answers a list of texts, the values '
+            "the one value holds. An answer of another kind is not read as the value unsplit, since its parts would not be judged: correct the function.")
+    for judge in (rule.check, rule.violations):
+        with pytest.raises(Refused, match=re.escape(says)) as refused:
+            judge()
+        assert refused.value.reason == "value-not-data"

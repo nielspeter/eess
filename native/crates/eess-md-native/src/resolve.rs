@@ -173,6 +173,8 @@ pub struct HostRule {
     pub aliases: Option<std::rc::Rc<crate::host::HostCall>>,
     pub keeps: std::rc::Rc<crate::host::HostCall>,
     pub pages: &'static [&'static str],
+    /// The words of the rule that names it: a refusal of what its functions answered is said in them.
+    pub words: eess_kernel::words::Words,
 }
 
 /// One judgement's caller's anchor rules, and the configuration error one broke its contract with
@@ -399,9 +401,13 @@ impl Rule {
                         .map(serde_json::Value::String)
                         .collect(),
                 );
-                match text_list(r.ids.want(&asked)) {
-                    Some(ids) if ids.len() == headings.len() => ids,
-                    Some(ids) => {
+                // Not answered yet: GitHub's meanwhile, and the rule is read again.
+                let Some(answer) = r.ids.want_as_written(&asked) else {
+                    return github_ids(headings);
+                };
+                match crate::host::list_of_texts(&answer, r.words.language()) {
+                    Ok(ids) if ids.len() == headings.len() => ids,
+                    Ok(ids) => {
                         refuse_with(format!(
                             "anchors: the {} rule gave {} ids for the {} headings of {rel}; it must give one id per heading, in order.",
                             r.name,
@@ -410,7 +416,18 @@ impl Rule {
                         ));
                         github_ids(headings)
                     }
-                    None => github_ids(headings),
+                    // An answer of another kind is never GitHub's ids for good (bug 1122): the
+                    // reading ends declined. That holds where each reading makes the anchors anew,
+                    // as the link conditions do; a mention's kept view does not (bug 1136).
+                    Err(answered) => {
+                        crate::host::decline(format!(
+                            "value-not-data: `ids` of the {name} anchor rule (`{step}`) answered {answered} for the {n} headings of {rel}. It answers a list of texts, one id for each heading, in order. An answer of another kind is not read as GitHub's ids, since the links would be judged by a rule their author did not write: correct the function.",
+                            name = r.name,
+                            step = r.words.step("anchorRule"),
+                            n = headings.len(),
+                        ));
+                        github_ids(headings)
+                    }
                 }
             }
         }

@@ -307,23 +307,6 @@ pub struct HostRow {
     pub language: Language,
 }
 
-/// What the caller's `row` answered for a row, as the row's faults: a list of texts, an empty one
-/// for a row that is as it should be. `Err`: what it answered that is none, as a refusal shows it
-/// (bug 1112). An answer of another kind is never "no fault": the row would pass unjudged.
-fn faults(answer: &Value, language: Language) -> Result<Vec<String>, String> {
-    let Value::Array(members) = answer else {
-        return Err(crate::host::shown(answer, language));
-    };
-    members
-        .iter()
-        .map(|member| {
-            member.as_str().map(str::to_string).ok_or_else(|| {
-                format!("a list that holds {}", crate::host::shown(member, language))
-            })
-        })
-        .collect()
-}
-
 /// `haveTableRowsSatisfying(opts)`
 #[derive(Debug)]
 pub struct TableRows {
@@ -357,7 +340,7 @@ impl TableRows {
                 let Some(answer) = f.call.want_as_written(&view) else {
                     return Vec::new();
                 };
-                faults(&answer, f.language).unwrap_or_else(|answered| {
+                crate::host::list_of_texts(&answer, f.language).unwrap_or_else(|answered| {
                     crate::host::decline(format!(
                         "value-not-data: {step}()'s `row` answered {answered} for row {at} of the table in {rel}. It answers a list of texts, one for each fault of the row, and an empty list for a row that is as it should be. An answer of another kind is not read as no fault, since the row would pass without having been judged: correct the function.",
                         step = f.step,
