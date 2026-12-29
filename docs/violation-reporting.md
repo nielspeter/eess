@@ -249,12 +249,14 @@ The finding names the rule and the entry as you wrote it, and `eess-ts check` na
 This exclusion excludes nothing: 'legacy-bridge.ts' matches no finding of 'app/no-legacy'.
 ```
 
-It comes about in one of three ways:
+It comes about in one of four ways:
 
 - **The violation it was written for is gone.** Take the entry out with the fix.
 - **It is not written as the violation names itself.** A string must be the whole of the violation's element, its file or its
   message, and a violation's file is an absolute path. So `'src/legacy-bridge.ts'` matches nothing. Write the end of the
   path as a pattern: `/\/src\/legacy-bridge\.ts$/`.
+- **The rule says that it looks at nothing**, by `.expectEmpty()`, so it has no violation to accept. Take the entry out, and
+  write one when the rule looks at something.
 - **It is in use, but not in this run or not by this rule.** Do not delete it there:
   - _Several rules are given one list._ Give each rule the entries it uses. A preset of your own can take the list by rule id,
     as the presets of `eess-ts` take `overrides`.
