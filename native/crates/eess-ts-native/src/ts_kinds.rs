@@ -602,7 +602,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
 
     /// The end of the token before `start`: TypeScript's `pos` of a node starting there.
     fn pos_before(&self, start: u32) -> u32 {
-        file::back_over_trivia(self.source, &self.comments, start)
+        file::back_over_trivia(self.source, self.comments, start)
     }
 
     /// [`Self::pos_before`] inside a JSDoc type: a line's leading `*` is trivia too, but for one
