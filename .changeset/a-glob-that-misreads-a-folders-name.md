@@ -12,12 +12,10 @@ same held for `[...rest]`, `[[...opt]]`, `(.)photo` and `{a,b}`: folder names of
 
 - a rule with an import condition (`notImportFrom`, `notImportFromWithOptions`, `onlyHaveTypeImportsFrom`,
   `onlyImportFrom`, `dependOn`, `onlyBeImportedVia`) or an import predicate (`importFrom`, `notImportFrom`) whose glob
-  is written like a path that exists, in the project or on disk under it, and does not match that path. A glob with a
-  leading `!` counts by what it leaves out;
-- a rule of absence over such a folder: `resideInFolder('src/app/(staff)/**').should().satisfy(notExist())`;
-- a rule with an import glob that holds a group or braces, in a repository so large that the walk of the disk gives
-  up (more than 500 000 entries outside build and vendor folders): it fails with the disk walk's finding, because it
-  is not known whether a folder of that name is there.
+  is written like a path that exists, or like an import that a module it examines holds, and does not match it. So a
+  glob over an alias counts too: `'@/app/(staff)/**'` over a module that imports
+  `@/app/(staff)/layout`. A glob with a leading `!` counts by what it leaves out;
+- a rule of absence over such a folder: `resideInFolder('src/app/(staff)/**').should().satisfy(notExist())`.
 
 The finding cannot be suppressed, and says what to write:
 
@@ -28,6 +26,8 @@ A glob of this rule's import condition misses the path it is written like: "(sta
 The dead-glob finding of a selector gives the same escaped forms where it said to "match that level with `*`", which
 selected fewer files than the folder holds.
 
+Where it is an import that was passed over, the finding names it with its file and line.
+
 A glob over a folder that is not there is left alone: "nothing imports `src/legacy/**`" still passes. Not covered
-yet: a glob written with an import alias, `'@/app/(staff)/**'`. Escape the name there yourself; see "A folder whose
-name holds glob characters" in `docs/core-concepts.md`.
+yet: braces or a group around such names, `'src/app/{(staff),(admin)}/**'`. Write one glob for each folder, with the
+name escaped; see "A folder whose name holds glob characters" in `docs/core-concepts.md`.

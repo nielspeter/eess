@@ -207,8 +207,12 @@ predicates (`importFrom`, `notImportFrom`). A glob over a folder that is not the
 pattern although a folder of that very name exists, write one glob for each path it stands for:
 `'src/a/**', 'src/b/**'` for `'src/{a,b}/**'`.
 
-What is compared is the path of a file, not the name an import is written with. A glob over an
-alias, `'@/app/(staff)/**'`, is not checked: escape the name there too, or write the path.
+An import is compared by the name the module writes as well, so a glob over an alias is caught
+too: `'@/app/(staff)/**'` fails its rule once a module the rule examines imports
+`@/app/(staff)/layout`, and the finding gives that import's file and line.
+
+Braces or a group around such names are not caught: `'src/app/{(staff),(admin)}/**'` matches
+neither folder and passes. Write one glob for each folder, with the name escaped.
 
 Two names need no escaping, because the pattern happens to match them: `[slug]` and `@slot`.
 `'src/app/[slug]/**'` is also a character class, so it matches `src/app/s/…` too; escape it
