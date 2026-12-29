@@ -156,11 +156,14 @@ def test_rules_of_different_ids_are_each_told_of_what_they_do_not_use(app: pathl
     assert [(v["ruleId"], v["element"]) for v in found] == [("app/one", '"tools.b"'), ("app/two", '"app.a"')], found
 
 
-@pytest.mark.parametrize("holder", ["misspelt", "a rule file that did not load"])
+@pytest.mark.parametrize("holder", ["misspelt", "a rule file that did not load", "a module half written"])
 def test_none_is_said_of_an_id_of_which_a_rule_did_not_judge(app: pathlib.Path, holder: str) -> None:
     files = ["arch_rules.py"]
     if holder == "misspelt":
         rules(app, ["app.a", "tools.b"], folders=("app/**", "toolz/**"))
+    elif holder == "a module half written":
+        rules(app, ["app.a", "tools.b"])
+        (app / "tools" / "b.py").write_text("import os\ndef half(:\n", encoding="utf-8")
     else:
         rules(app, ["app.a", "tools.b"], folders=("app/**",))
         (app / "more_rules.py").write_text("raise RuntimeError('no registry')\n", encoding="utf-8")
