@@ -30,6 +30,7 @@ pub mod loading;
 pub mod made;
 pub mod match_identity;
 pub mod matchers;
+pub mod misread;
 pub mod outside;
 /// Where the parallel parts run: the kernel's, shared with the other engines (finding 6036).
 pub use eess_kernel::pool;

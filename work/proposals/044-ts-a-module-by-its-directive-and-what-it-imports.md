@@ -103,5 +103,5 @@ Shapes to argue with; none is designed.
 ## Scope
 
 Two asks from one question. Not: globs with parentheses in them
-([bug 1118](../bugs/1118-a-conditions-glob-with-an-unescaped-parenthesis-passes-over-the-import-it-forbids.md),
+([bug 1118](../bugs/fixed/1118-a-conditions-glob-with-an-unescaped-parenthesis-passes-over-the-import-it-forbids.md),
 [bug 1119](../bugs/1119-the-dead-glob-findings-remedy-for-a-parenthesis-leaves-a-folders-own-files-out.md)).

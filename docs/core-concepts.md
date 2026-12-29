@@ -170,6 +170,54 @@ literally: `'.storybook/**'` works, because a project-relative glob is matched f
 where the dot is ordinary text. A dot-segment in the path the project sits under (a worktree
 manager's layout, a cache directory, some CI workspaces) decides nothing: it is no name.
 
+### A folder whose name holds glob characters
+
+A glob is a pattern, and some folder names are written in characters a pattern reads as
+syntax. A Next.js App Router project is full of them: route groups `(staff)`, dynamic routes
+`[...rest]` and `[[...opt]]`, intercepting routes `(.)photo`. Written as they are, they name
+another path: `'src/app/(staff)/**'` reads `(staff)` as a group and asks for
+`src/app/staff/…`.
+
+Escape the name, with a `\` before each such character (two in a JavaScript string) or with
+each in a class of its own:
+
+| the folder           | write                                                      |
+| -------------------- | ---------------------------------------------------------- |
+| `src/app/(staff)`    | `'src/app/\\(staff\\)/**'` or `'src/app/[(]staff[)]/**'`   |
+| `src/app/[...rest]`  | `'src/app/\\[...rest\\]/**'`                               |
+| `src/app/[[...opt]]` | `'src/app/\\[\\[...opt\\]\\]/**'`                          |
+| `src/app/(.)photo`   | `'src/app/\\(.\\)photo/**'` or `'src/app/[(].[)]photo/**'` |
+| `src/app/{a,b}`      | `'src/app/\\{a\\,b\\}/**'`                                 |
+
+```typescript
+modules(p)
+  .that()
+  .resideInFolder('src/app/\\(shop\\)/**')
+  .should()
+  .notImportFrom('src/app/\\(staff\\)/**')
+  .check()
+```
+
+A glob that is written like a folder that exists, and does not match it, fails its rule, and the
+finding names the folder and what to write. This holds for a selector that matches nothing
+(`resideInFolder`), for an import condition (`notImportFrom`, `notImportFromWithOptions`,
+`onlyImportFrom`, `onlyHaveTypeImportsFrom`, `dependOn`, `onlyBeImportedVia`) and for the import
+predicates (`importFrom`, `notImportFrom`). A glob over a folder that is not there is left alone:
+"nothing imports `src/legacy/**`" stays sayable after the folder is deleted. If you mean the
+pattern although a folder of that very name exists, write one glob for each path it stands for:
+`'src/a/**', 'src/b/**'` for `'src/{a,b}/**'`.
+
+An import is compared by the name the module writes as well, so a glob over an alias is caught
+too: `'@/app/(staff)/**'` fails its rule once a module the rule examines imports
+`@/app/(staff)/layout`, and the finding gives that import's file and line.
+
+Braces or a group around such names are not caught: `'src/app/{(staff),(admin)}/**'` matches
+neither folder and passes. Write one glob for each folder, with the name escaped.
+
+Two names need no escaping, because the pattern happens to match them: `[slug]` and `@slot`.
+`'src/app/[slug]/**'` is also a character class, so it matches `src/app/s/…` too; escape it
+where that matters.
+
 ### Type-Specific Predicates
 
 Each entry point adds its own predicates. See the dedicated pages: [Classes](/classes), [Functions](/functions), [Types](/types), [Modules](/modules), [Calls](/calls), [JSX Elements](/jsx).
