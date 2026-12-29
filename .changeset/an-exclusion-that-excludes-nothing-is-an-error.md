@@ -9,7 +9,7 @@
 'eess-py': major
 ---
 
-**Breaking (@nielspeter/eess):** an entry of `.excluding()` that matches no finding of its rule is now an error of that rule, and `silent()` takes a reason. So **a check that was green can turn red, though you changed nothing.** An entry says that a finding is accepted. Where there is none, it excuses the next finding it matches. Until now that was a line on stderr, `Unused exclusion '…'`, and the run passed.
+**Breaking (@nielspeter/eess):** an entry of `.excluding()` that matches no finding of its rule is now an error of that rule, and `silent()` takes a reason. So **a check that was green can turn red, though you changed nothing.** An entry says that a finding is accepted. Where there is none, it excuses the next finding it matches. Up to 1.1.1 (eess-ts 1.2.0) that was a line on stderr, `Unused exclusion '…'`, and the run passed.
 
 **What to do when a run turns red.** The error names the rule and the entry as you wrote it, and under a command the rule file. First ask whether the entry is still in use:
 
@@ -22,7 +22,7 @@
 
 **What the upgrade does not find:** an entry left over that already excuses a violation. It matches something, so it is in use, and the run stays green as before. Nothing lists what `.excluding()` took, so read your lists once: an entry whose reason nobody knows may be one.
 
-Nothing else removes the error: not `.warn()`, not another exclusion, not a waiver comment, not a baseline, not a diff-aware run. `eess-ts baseline` and `eess baseline` list each such entry with what to do. A rule that could not judge says nothing of its list: mend that first.
+Nothing else removes the error: not `.warn()`, not another exclusion, not a waiver comment, not a baseline, not a diff-aware run. `eess-ts baseline` and `eess baseline` list each such entry with what to do, also where they leave the file as it was. A rule that could not judge says nothing of its list. Where eess-ts refuses a project for a file it cannot read, as it does from 1.2.0 on, no rule of that run does. Mend that first; what is left over is said then.
 
 **`silent(pattern, reason)`.** The reason is required. `silent('x')` no longer type-checks; where it still runs, it declares nothing, and the entry is judged like any other. In Python a call without the reason is a `TypeError`. Add the reason to each `silent()` you have. An entry in `silent()` that matches nothing in any of your projects is told to nobody, so read those when you read the list.
 

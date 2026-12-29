@@ -9,7 +9,7 @@
 'eess-py': major
 ---
 
-**Breaking (@nielspeter/eess):** a waiver comment that waives nothing is now an error of the rule it names, so **a check that was green can turn red, though you changed nothing.** `// eess-exclude <rule id>: <why>` (in Python `# eess-exclude …`, in Markdown `<!-- eess-exclude … -->`, or a block from `eess-exclude-start` to `eess-exclude-end`) excuses a finding of that rule. Where the rule has no finding there, the comment claims something the code does not bear out, and it excuses the next violation written under it. Until now that was told to nobody, or by a line on stderr.
+**Breaking (@nielspeter/eess):** a waiver comment that waives nothing is now an error of the rule it names, so **a check that was green can turn red, though you changed nothing.** `// eess-exclude <rule id>: <why>` (in Python `# eess-exclude …`, in Markdown `<!-- eess-exclude … -->`, or a block from `eess-exclude-start` to `eess-exclude-end`) excuses a finding of that rule. Where the rule has no finding there, the comment claims something the code does not bear out, and it excuses the next violation written under it. Up to 1.1.1 (eess-ts 1.2.0) that was told to nobody, or by a line on stderr.
 
 **Upgrade the eess packages together.** `@nielspeter/eess-crossvalidate` 1.x accepts any later eess-ts, eess-md, eess-mermaid and eess-gherkin, so it installs beside the new major of one without a complaint. Your project then holds two kernels, and what a waiver waived in one is not known in the other.
 
@@ -35,7 +35,7 @@ Nothing else removes the error: not `.warn()`, not `.excluding()`, not another w
 - in eess-md, every document of the rule's corpus, frozen ones too, on disk and of texts;
 - whether or not the rule selects the file. In any other file a comment is read only where the rule has a finding in that file, as before. So it is in a rule whose builder is your own class extending `TerminalBuilder`, and in a binding of eess-crossvalidate's, which hand eess no files. eess-gherkin and eess-mermaid read no comment in a `.feature` or `.mmd` file, as before.
 
-**A rule that could not judge** (a selector that matches nothing, a condition that threw) says nothing of its waivers, and neither does another rule of its id in the same run. Mend that finding first; what is left over is said then.
+**A rule that could not judge** (a selector that matches nothing, a condition that threw) says nothing of its waivers, and neither does another rule of its id in the same run. Where eess-ts refuses a project for a file it cannot read, as it does from 1.2.0 on, no rule of that run does. Mend that finding first; what is left over is said then.
 
 Beside it:
 

@@ -138,6 +138,12 @@ was rightly green and turns red. In short:
 - an entry of a rule that says by `.expectEmpty()` that it looks at nothing is told as that. No finding of such a rule is gone, and
   no other spelling of the entry would match, so the words for the other rules would send its author looking for both.
 
+**Where it met [bug 1163](./1163-a-file-with-a-syntax-error-is-passed-over-whole-and-nothing-says-so.md),** released in eess-ts 1.2.0 while this was in review, and merged on 2026-12-29. A project that holds a
+file eess-ts cannot read refuses every rule over it, and a run beside such a refusal says nothing of any entry or comment: that held
+already, and has tests now. And `baseline`, which leaves its file as it was where nothing was judged, took a rule that threw for an
+entry alone for one that was not judged. It was judged, so the baseline is written, and where the file is left as it was the entries
+and comments are listed under their own headings.
+
 **What it found here.** Two lists in `packages/ts/tests/archunit/arch-rules.test.ts` held 19 entries, 16 of which excused nothing; they are
 deleted. The rule files of the gates held none. The rule `md/rules-ledger-engine-edge-is-current` is deleted: it pinned an
 excluded edge only because a spent exclusion did not fail, and the exclusion fails its own rule now.
