@@ -861,8 +861,8 @@ impl<'s, 'c> Emitter<'s, 'c> {
         );
         self.open_container_list(start + 1, &children);
         for d in &body.directives {
-            self.docs(d.span.start, d.span.end, Docs::Leading);
-            self.open("ExpressionStatement", d.span.start);
+            let (start, end) = (d.span.start, d.span.end);
+            self.open_documented("ExpressionStatement", start, end, Docs::Leading);
             self.leaf(
                 "StringLiteral",
                 d.expression.span.start,

@@ -75,8 +75,8 @@ pub fn file_tree(path: &str, source: &str) -> Result<Tree, String> {
     );
     e.open_container_list(0, &children);
     for d in &program.directives {
-        e.docs(d.span.start, d.span.end, Docs::Leading);
-        e.open("ExpressionStatement", d.span.start);
+        let (start, end) = (d.span.start, d.span.end);
+        e.open_documented("ExpressionStatement", start, end, Docs::Leading);
         e.leaf(
             "StringLiteral",
             d.expression.span.start,

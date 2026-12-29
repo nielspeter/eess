@@ -22,6 +22,8 @@
 //
 //   node ../record/ts-view.mjs --out <cases.json> <folder>
 //   EESS_VIEW_CASES=<cases.json> cargo test -p eess-ts-native --test view_cases -- --nocapture
+//
+// What depends on where in a file a comment stands is asked by `ts-files.mjs`, over whole files.
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
