@@ -61,11 +61,10 @@ A refusal that is the rule's fault (`value-not-data`: a function where a text be
 Not one is of a refusal of the engine; each is a configuration error the rule file makes itself (a condition of
 another builder, a tsconfig that is not there, an unknown report mode), for which the sentence is true. None moved.
 
-**Left as it is.** Ten more messages of eess-ts write their remedy inside the sentence (`native-guard.ts`,
-`native-numberings.ts`, `native-typescript.ts` and one more in `project.ts`: two copies of ts-morph, a ts-morph to
-reinstall), and are reported with the general remedy beside their own. They are about the ts-morph that is installed or a view the rule froze, not
-about a file eess cannot read. A refusal for a method the view does not answer keeps the general remedy too, which is
-true of it: another call in the rule's own function clears it.
+**Left as it is.** Ten more refusals of eess-ts write their remedy inside the sentence and are reported with the general one
+beside it: [bug 1139](../1139-ten-refusals-of-eess-ts-write-their-remedy-inside-the-sentence-and-the-command-adds-a-general-one.md). None is
+about a file eess cannot read. A refusal for a method the view does not answer keeps the general remedy too, which is true
+of it: another call in the rule's own function clears it.
 
 ## Verification
 
@@ -73,4 +72,5 @@ true of it: another call in the rule's own function clears it.
 - [x] The same for a call and a class a matcher written by hand reads, and following the advice has the rule judged; for a file with a syntax error; and for the ts-morph that is not there, red when its line break is taken back.
 - [x] A rule refused for its own fault keeps the words that say so (the same file, green before and after).
 
-Deferred: none
+Deferred: [bug 1139](../1139-ten-refusals-of-eess-ts-write-their-remedy-inside-the-sentence-and-the-command-adds-a-general-one.md),
+the ten.

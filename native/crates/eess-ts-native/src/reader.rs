@@ -25,7 +25,7 @@ mod module_kind;
 /// The literals of TypeScript's TSX parse of a file, its JSX recovery followed (finding 5870).
 mod tsx_mask;
 pub(crate) use module_kind::is_external_module;
-pub(crate) use tsx_mask::reserved_word;
+pub(crate) use tsx_mask::{ordinary_token, reserved_word};
 
 #[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]

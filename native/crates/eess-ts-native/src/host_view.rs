@@ -1064,8 +1064,11 @@ pub fn viewed(path: &str, source: &str) -> Result<Viewed, String> {
 /// place of "Fix the call to …" (bug 1133): what eess cannot read is no fault of the rule, and no
 /// edit of the rule file mends it.
 pub(crate) fn not_viewed(path: &str, reason: &str) -> String {
-    refused_for(path, reason, "leave the file out of what the rule selects")
+    refused_for(path, reason, LEAVE_OUT)
 }
+
+/// What has a rule judged that selects a file eess cannot read.
+pub(crate) const LEAVE_OUT: &str = "leave the file out of what the rule selects";
 
 /// [`not_viewed`] of a file the rule's own function reached from another.
 fn not_reached(path: &str, reason: &str) -> String {
@@ -1076,10 +1079,16 @@ fn not_reached(path: &str, reason: &str) -> String {
     )
 }
 
-/// The words of both, `meanwhile` what has the rule judged without the file. A file with a syntax
-/// error is its author's to mend; any other is eess's own limit.
+/// The words of both, `meanwhile` what has the rule judged without the file.
 fn refused_for(path: &str, reason: &str, meanwhile: &str) -> String {
-    let fix = if reason == DOES_NOT_PARSE {
+    let fix = remedy(reason, meanwhile);
+    format!("the native view of {path} is not built: {reason}\nFix: {fix}")
+}
+
+/// What to do about a file named in a refusal, unread for `reason`: one with a syntax error is its
+/// author's to mend; any other is eess's own limit.
+pub(crate) fn remedy(reason: &str, meanwhile: &str) -> String {
+    if reason == DOES_NOT_PARSE {
         format!(
             "mend the syntax error in the file named above; TypeScript's compiler says where it is. The rule is not at fault. To have it judged meanwhile, {meanwhile}. If TypeScript's compiler finds no error there, report it with this message."
         )
@@ -1087,8 +1096,7 @@ fn refused_for(path: &str, reason: &str, meanwhile: &str) -> String {
         format!(
             "this is a limit of eess, not a fault of the rule, which may be right as it is: eess could not read the file named above. Meanwhile, {meanwhile}. Where the file is yours, the form named above can be written another way. Please report it with this message."
         )
-    };
-    format!("the native view of {path} is not built: {reason}\nFix: {fix}")
+    }
 }
 
 /// [`not_viewed`] of a file of the project whose walk was asked for and not given.
