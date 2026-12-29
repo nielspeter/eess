@@ -15,11 +15,12 @@ import subprocess
 import sys
 import textwrap
 import warnings
+from typing import Any
 
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, ArchWarning, Rule, except_handlers, modules, pattern, project, stdlib
+from eess_py import ArchRuleError, ArchWarning, Rule, except_handlers, modules, modules_named, pattern, project, stdlib
 
 ID = "app/no-stdlib"
 
@@ -324,6 +325,26 @@ def test_every_file_of_the_project_is_read_and_not_only_what_the_rule_selects(ap
     (app / "tools" / "b.py").write_text(f"# eess-exclude {ID}: the tools may\nimport os\n", encoding="utf-8")
     left_over(app, "c.py")
     assert stale_of(no_stdlib()) == [("app/a.py", 1), ("app/c.py", 1), ("tools/b.py", 1)]
+
+
+def test_the_files_read_for_it_are_those_the_project_takes_in(app: pathlib.Path) -> None:
+    """The Python files under the project's root that `project()` does not leave out: not one that `ignore` names, and not
+    one of a package beside the root, though a module of the project imports it (an import brings no file in)."""
+    module(app, "import beside.kept\n")
+    for folder, name in (("app/generated", "client.py"), ("beside", "kept.py")):
+        (app / folder).mkdir()
+        (app / folder / "__init__.py").write_text("", encoding="utf-8")
+        (app / folder / name).write_text(f"# eess-exclude {ID}: it was here once\nX = 1\n", encoding="utf-8")
+
+    def stale(**taken: Any) -> list[tuple[str, int]]:
+        rule = modules(project(**taken)).that().reside_in("**").should().not_import(modules_named("sqlite3")).rule(id=ID)
+        found = stale_of(rule)
+        assert len(found) == len(rule.violations()), rule.violations()  # it judged: a rule that did not says none of them
+        return found
+
+    assert stale() == [("app/generated/client.py", 1), ("beside/kept.py", 1)]
+    assert stale(ignore=["app/generated/**"]) == [("beside/kept.py", 1)]
+    assert [line for _, line in stale(root="app", ignore=["generated/**"])] == []
 
 
 def test_a_comment_that_waives_a_finding_is_no_finding(app: pathlib.Path) -> None:
