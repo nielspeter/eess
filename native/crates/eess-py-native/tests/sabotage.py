@@ -109,6 +109,7 @@ WALK = "crates/eess-kernel-native/src/file_walk.rs"
 BUDGET = "crates/eess-kernel-native/src/budget.rs"
 EXCLUSION = "crates/eess-kernel-native/src/exclusion_comments.rs"
 MASK = "crates/eess-kernel-native/src/mask.rs"
+TS_READER = "crates/eess-ts-native/src/reader.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
 PATTERNS = "crates/eess-kernel-native/src/jsre.rs"
 DERIVED = "crates/eess-kernel-native/src/derived.rs"
@@ -1610,6 +1611,10 @@ ROWS = [
     ("waivers in braces: one before code read", MASK, '        && after.starts_with(b"}")\n', ""),
     ("waivers in braces: the line of its comment covered, not the line after its braces", MASK, "bytes[..ends].iter()", "bytes[..i].iter()"),
     ("waivers in braces: one behind a closing tag lost", MASK, "if jsx.is_some() && bytes.get(j + 1) == Some(&b'*')", "if false && bytes.get(j + 1) == Some(&b'*')"),
+    # What eess-ts blanks before the kernel looks for comments (bugs 1171 and 1175).
+    ("eess-ts's mask: a glob in a line comment opens a block comment", TS_READER, 'Some(b\'/\') => from(&bytes, slash, b"\\n").unwrap_or(bytes.len()),', "Some(b'/') => slash + 1,"),
+    ("eess-ts's mask: block comments left to the kernel", TS_READER, "                    blank(&mut bytes, slash, close);", "                    blank(&mut bytes, slash, slash);"),
+    ("eess-ts's mask: a comment beside a literal taken for one alone in its braces", TS_READER, "jsx_waiver_ends(source.as_bytes(), slash, close)", "jsx_waiver_ends(&bytes, slash, close)"),
     ("waivers: another rule told of one that is not read", FILTERS, " && warning.rule_id != ctx.id {", " && false {"),
     ("undecided: what to do left out of a cause's fix", UNDECIDED, "u.advice.as_deref().map_or_else(", "None::<&str>.map_or_else("),
     ("undecided: `.select()` says no more what to do", UNDECIDED, "Some(advice) => format!(\"{}; {advice}\", first.message),", "Some(_) => first.message.clone(),"),
@@ -2142,7 +2147,8 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
     alone, for one that breaks what eess-gherkin, eess-mermaid or eess-crossvalidate answers the kernel's end of a rule, the seam's
     of that, and for one that
     breaks how eess-md names a corpus, that crate's and the seam's of it: no other crate's reach it. For one
-    that breaks which finding the seam names as listed, its test of that alone, which no other test asks."""
+    that breaks which finding the seam names as listed, its test of that alone, which no other test asks, and for one that
+    breaks what eess-ts blanks before its waivers are read, that crate's tests of its reader."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
     if broken in (GHERKIN, MERMAID, CROSSVALIDATE):
         return subprocess.run(
@@ -2158,6 +2164,11 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
             return held
         return subprocess.run(
             ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "seam", "named_corpora"],
+            cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
+        )
+    if broken == TS_READER:
+        return subprocess.run(
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-ts-native", "--lib", "reader::tests::"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
     if broken == CALLS:

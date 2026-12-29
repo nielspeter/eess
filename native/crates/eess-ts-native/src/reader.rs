@@ -2441,8 +2441,9 @@ impl<'a> Visit<'a> for Literals {
     }
 }
 
-/// `maskTsLiterals(sourceText, filePath)`: the literals blanked, then every `/* … */` the text
-/// still shows, but a waiver in the braces of JSX, which the kernel reads (bug 1171). Line breaks stay.
+/// `maskTsLiterals(sourceText, filePath)`: the literals blanked, then every `/* … */` that is left, but a waiver in the
+/// braces of JSX, which the kernel reads (bug 1171). Line breaks stay. With the literals gone a `//` that is left begins a
+/// comment, and is stepped over: a `/*` in it opens nothing (bug 1175).
 fn mask_ts_literals(source: &str, spans: &[(u32, u32)]) -> String {
     let mut bytes = source.as_bytes().to_vec();
     let blank = |bytes: &mut Vec<u8>, from: usize, to: usize| {
@@ -2455,24 +2456,26 @@ fn mask_ts_literals(source: &str, spans: &[(u32, u32)]) -> String {
     for &(start, end) in spans {
         blank(&mut bytes, start as usize, (end as usize).min(source.len()));
     }
-    // `/\/\*[\s\S]*?\*\//g` over the text as it now is: wherever `/*` stands, a comment or not.
+    let from = |bytes: &[u8], at: usize, mark: &[u8]| {
+        let found = bytes[at..].windows(mark.len()).position(|w| w == mark);
+        found.map(|p| p + at)
+    };
     let mut at = 0;
-    while let Some(open) = bytes[at..]
-        .windows(2)
-        .position(|w| w == b"/*")
-        .map(|p| p + at)
-    {
-        let Some(close) = bytes[open + 2..]
-            .windows(2)
-            .position(|w| w == b"*/")
-            .map(|p| p + open + 2)
-        else {
-            break;
+    while let Some(slash) = from(&bytes, at, b"/") {
+        at = match bytes.get(slash + 1) {
+            Some(b'/') => from(&bytes, slash, b"\n").unwrap_or(bytes.len()),
+            Some(b'*') => {
+                let Some(close) = from(&bytes, slash + 2, b"*/").map(|p| p + 2) else {
+                    break;
+                };
+                // Asked of the text as written: a literal beside the comment is blank in the other.
+                if eess_kernel::mask::jsx_waiver_ends(source.as_bytes(), slash, close).is_none() {
+                    blank(&mut bytes, slash, close);
+                }
+                close
+            }
+            _ => slash + 1,
         };
-        at = close + 2;
-        if eess_kernel::mask::jsx_waiver_ends(source.as_bytes(), open, at).is_none() {
-            blank(&mut bytes, open, at);
-        }
     }
     // Only whole characters were blanked or ASCII left: the bytes are text again.
     String::from_utf8(bytes).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned())

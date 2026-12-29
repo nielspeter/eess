@@ -321,3 +321,30 @@ fn a_waiver_in_the_braces_of_jsx_is_left_to_the_kernel() {
             .is_empty()
     );
 }
+
+/// The lines of the waivers read of `text` as the file `path`: a line, or `(first, last)` of a region.
+fn waived(text: &str, path: &str) -> Vec<(u32, u32)> {
+    let read = super::waivers_read(text, path).unwrap();
+    let lines = |c: &eess_kernel::exclusion_comments::ExclusionComment| {
+        (c.line, c.end_line.unwrap_or(c.line))
+    };
+    read.exclusions.iter().map(lines).collect()
+}
+
+/// Bug 1175: a `/*` in a `//` comment opens nothing, so the marks below it are read, and two regions are two.
+#[test]
+fn a_glob_in_a_line_comment_hides_no_waiver() {
+    let two = "// eess-exclude-start r: a\nbad(1) // as src/*.ts does\n// eess-exclude-end\nbad(2)\n// eess-exclude-start r: b\nbad(3) /* c */\n// eess-exclude-end\n";
+    assert_eq!(waived(two, "/p/a.ts"), [(1, 3), (5, 7)]);
+    let page = "// eess-exclude-start r: a\nbad(1) // as src/*.ts does\n// eess-exclude-end\nconst a = <p>\n{/* eess-exclude-start r: b */}\n<i/>\n{/* eess-exclude-end */}\n</p>\n";
+    assert_eq!(waived(page, "/p/a.tsx"), [(1, 3), (5, 7)]);
+}
+
+/// Bug 1171: a comment beside a literal in its braces is no comment of JSX, though the mask blanks the literal.
+#[test]
+fn a_comment_beside_a_literal_in_its_braces_is_no_waiver() {
+    for literal in ["'a'", "`a`", "/a/"] {
+        let text = format!("const a = <p>\n{{{literal} /* eess-exclude r: why */}}\n<b />\n</p>\n");
+        assert_eq!(waived(&text, "/p/a.tsx"), [], "{literal}");
+    }
+}
