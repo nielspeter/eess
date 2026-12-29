@@ -52,11 +52,11 @@ eess's own reads any of them.
 
 **Three more were met on the way**, each by comparing what had been judged with ts-morph and not by a refusal:
 
-| the form                                                                   | ts-morph                                    | the native view                                      |
-| -------------------------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------- |
-| a comment on a named member of a tuple: `[/** the first */ first: string]` | the member holds the comment                | **no comment, and nothing said**, in two of `next`'s |
-| a member of a parameter: `@param {Object} opts`, then `@param [opts.flip]` | the member's tag ends where its text does   | it ran over the line break after it                  |
-| a template's default: `@template [T = string]`                             | each part's `getPos()` is before its spaces | after them                                           |
+| the form                                                                                                        | ts-morph                                    | the native view                                      |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------- |
+| a comment on a line of its own before a named member of a tuple (on the member's line TypeScript attaches none) | the member holds the comment                | **no comment, and nothing said**, in two of `next`'s |
+| a member of a parameter: `@param {Object} opts`, then `@param [opts.flip]`                                      | the member's tag ends where its text does   | it ran over the line break after it                  |
+| a template's default: `@template [T = string]`                                                                  | each part's `getPos()` is before its spaces | after them                                           |
 
 ## Reproduction
 

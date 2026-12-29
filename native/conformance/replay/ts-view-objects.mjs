@@ -88,7 +88,6 @@ cases.files.forEach((file, f) => {
         differ(`node ${i} (${file.kinds[file.k[i]]}) ${method}(): view ${JSON.stringify(got).slice(0, 80)}, ts-morph ${JSON.stringify(want).slice(0, 80)}`)
       }
     }
-    all.release()
   }
 })
 console.log(

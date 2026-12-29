@@ -2,8 +2,8 @@
 
 ## Status
 
-- **State:** Draft. Measured on this tree, on `@nielspeter/eess-ts` 1.0.7 and on 0.16.0, over an invented project; no red test written, and the direction below is a design to be decided.
-- **Severity:** High, by the measure of [bug 1132](./fixed/1132-a-jsdoc-name-that-ends-in-a-dot-refuses-every-rule-whose-function-reaches-the-file.md): a regression of the native engine, which refuses rules over code that is ordinary and right, with nothing the rule's author can do in the rule but keep away from the file. It fails closed: nothing passes by it. It is felt in a project with JavaScript in it, where these tags are how types are written; a project of TypeScript alone meets it seldom.
+- **State:** Draft, decided, and first after the release that carries [bug 1144](./fixed/1144-a-node-a-rules-own-function-keeps-is-not-the-node-the-next-call-is-handed.md). The way is chosen (below: the comments are read, in five steps and one release); nothing is built, and no red test is written.
+- **Severity:** High. **The first run of a JavaScript project that writes its types in comments breaks**: `@typedef` and `@import` are how such a project says its types, and the first rule of its own that walks an import into one of those files, or searches it with a matcher of its own, is refused, over code that is ordinary and a rule that is right. 0.16.0 judged every one of them. It fails closed: nothing passes by a refusal. (With it goes a false pass, [bug 1148](./1148-a-file-is-two-objects-to-a-rules-own-function-where-eess-builds-no-view-of-one.md): a file whose comment eess does not read is what makes another file two objects to a rule, so that bug shrinks with each step below, and is gone from a project whose every file is read.) A project of TypeScript alone meets it seldom.
 - **Origin:** self-found · the fix of [bug 1134](./fixed/1134-eight-type-files-most-projects-have-are-still-refused-and-five-jsdoc-forms-are-placed-otherwise.md), which asked every installed JSDoc comment of the engine, 2026-12-29
 - **Reported:** 2026-12-29
 
@@ -104,41 +104,84 @@ A view of a file is built whole or not at all (`file_view`, `native/crates/eess-
 TypeScript's JSDoc parser (`native/crates/eess-ts-native/src/ts_kinds/jsdoc.rs`) refuses these tags by name. So one comment the
 port does not read takes the whole file with it, for a function that never looks at a comment.
 
-## The direction, to be decided
+## Fix
 
-**A comment eess cannot read refuses when a function asks for that comment, and not when its file is reached.** The view of
-the file is built. Where the comment stands, it holds a node that says what it is, a `JSDoc` with its span and text, and that
-its inside is not read. A function that asks for the inside (its tags, its children, or a walk of the file's nodes that comes
-to it) is refused there, by the name and the remedy it has today. One that reads imports, functions or text is judged.
+Not built. Decided 2026-12-29, under the owner's delegation: **the comments are read, as TypeScript reads them**, in five steps
+and one release. The other way, a view with the unread comment left out and a refusal where a function asks for it, is not
+built (below).
 
-**What it must not become: a comment handed to a function with something missing and nothing said.** `getDescendants()`,
-`getDescendantsOfKind(…)`, `forEachDescendant(…)`, `getJsDocs()`, `getChildren()` and a matcher's candidates must each refuse
-where they would have come to a node that is not there, also where the kind asked for is no JSDoc kind: a `@typedef` holds
-identifiers and types, and a search for `Identifier` that leaves them out is a wrong answer given as a right one. That is the
-hard part, and why this is a decision: a walk of the whole file is common, so it may refuse nearly as often as today
-unless the tags themselves are read. [ADR-009](../../adr/009-agent-first-failure-surfaces.md) and
-[ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 6 ("the view never returns `undefined` for a
-missing method") are what holds it.
+### The five steps
 
-**The other way** is to read the tags, as TypeScript does. `@typedef`, `@callback`, `@overload` and a real `@import … from '…'` are four
-finite shapes, and with them 716 of the 907 comments refused today are read; the prose of `lib.dom` is not, since it takes a
-port of TypeScript's expression parser that yields nodes. The two ways do not exclude each other: the first takes the sting
-out of whatever stays unread, the second makes the unread rare.
+Each adds to those above it. "Packages" are the 84 whose JavaScript holds a refused comment, counted when none is left.
 
-**Size**, in tasks of about an hour each, none started:
+| step | what is read                                                            | tasks  | `.js` files read, of 419 | packages |
+| ---- | ----------------------------------------------------------------------- | ------ | ------------------------ | -------- |
+| 1    | `@import`                                                               | 2      | 144 (34.4%)              | 12       |
+| 2    | `@typedef`                                                              | 2      | 296 (70.6%)              | 31       |
+| 3    | types that are not read today                                           | 3      | 334 (79.7%)              | 43       |
+| 4    | `@callback` and `@overload`                                             | 1      | 374 (89.3%)              | 59       |
+| 5    | `@type`, `@this`, `@enum` with no braces; `@param`, `@see` with no name | 1 to 2 | **404 (96.4%)**          | 75       |
+|      | the comparison, the identity test, the pages                            | 1      |                          |          |
 
-1. A spike, time-boxed: which accessors of the view can come to an unread comment, and what each does today; how often a rule of the installed examples and of eess's own tests would still be refused under the first way alone. It ends in the decision.
-2. The unread comment as a node of the view, in the engine and its schema (`eess-ts-file-view`).
-3. The host's refusals at each accessor of task 1, each with a red test, and one test that no walk passes over an unread comment in silence.
-4. The element handed from ts-morph's tree for a file without a view: whether it is still needed, since every file then has one.
-5. `@typedef` with its `@property` tags. 6. `@callback` and `@overload`, which share a signature. 7. `@import` with a clause and a specifier.
-6. The comparison over every installed comment and the five packages' types (`packages/ts/tests/the-types-every-project-has.test.ts`), and the pages.
+The four tags alone are 720 of the 907 refused comments and give 327 files (78.0%): 31 of the 720 hold something else that is
+not read, 23 of them a type. Tasks are of about an hour, estimated.
+
+- **`@import`**: the clause by TypeScript's ordinary scanner, a line's leading `*` a token (ts-morph shows it as one): default,
+  `* as`, named with `type` and `as`; the specifier; `with { … }`. eess's own import rules read such a clause already, as
+  text and with no nodes (`native/crates/eess-ts-native/src/reader/jsdoc.rs`).
+- **`@typedef`**: the name, also dotted and on the next line; the comment before the properties; `@property` as `@param` is
+  read, nested ones too; a `@type` among them; where the tag ends, which has three cases.
+- **`@callback`, `@overload`**: a signature of the `@param` tags after it and at most one `@returns`, each read today.
+- **Types**: `x is T` (17 files), `*` inside another type (8), `function(…)` inside one (6), JSDoc name paths such as
+  `Mark~options` and `external:AST` (4), a few single ones. `function(…)` is the least certain: oxc does not parse it inside
+  another type, so it is read piece by piece, as a union with a function member is.
+- **No braces**: the type ends where TypeScript's parser stops, which is found by scanning.
+
+**One release for all five.** A file that becomes readable gives its findings of `property()`, `expression()` and `comment()`
+another identity, as [bug 1134](./fixed/1134-eight-type-files-most-projects-have-are-still-refused-and-five-jsdoc-forms-are-placed-otherwise.md) did,
+and an adopter's baseline reports them once more: once, not up to five times.
+
+**What stays refused, by name**: 15 of the 419 files, by six rare forms (a comment inside a type, unmatched brackets, an empty
+type, a template type, a type that starts on the line after its brace, an unclosed brace), and `lib.dom.d.ts`, whose four
+comments say "the @import at-rule" in prose, which TypeScript reads as an expression.
+
+**What it can get wrong** is a node misplaced or missing, in silence. It is held as every form read so far: recorded cases from
+ts-morph, every installed comment compared before and after (`native/conformance/replay/ts-comments.mjs`), and the types of
+five packages (`packages/ts/tests/the-types-every-project-has.test.ts`).
+
+### The way not taken: the refusal moves from the file to the comment
+
+The view would be built, the comment a `JSDoc` node with its place and text and its inside marked unread. **What it must not become
+is a comment handed to a function with something missing and nothing said.** Every way a function can come to a comment, or
+be changed by one:
+
+| what is asked                                                               | comes to the inside?                         | it would                               |
+| --------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------- |
+| `getChildren()`, `getChildCount()` of the node that owns the comment        | no: they list the `JSDoc` node itself        | answer                                 |
+| the same of the `JSDoc` node; `getDescendants()` of anything around it      | yes                                          | refuse                                 |
+| `getDescendantsOfKind(k)`, `k` a node kind (`CallExpression`)               | no: ts-morph searches these without JSDoc    | answer                                 |
+| the same, `k` a token or JSDoc kind (`Identifier`, `StringLiteral`)         | yes                                          | refuse                                 |
+| `getFirstDescendantByKind(k)`, a token kind                                 | only if nothing stands before the comment    | answer if found before, else refuse    |
+| `forEachDescendant()`                                                       | no: `forEachChild` skips JSDoc               | answer                                 |
+| `getParent()`, `getAncestors()`, texts, positions, lines, roles             | no                                           | answer                                 |
+| `getLeadingCommentRanges()`, `getTrailingCommentRanges()`                   | no: TypeScript's scan of the text            | answer                                 |
+| `getScope()` of a class member in a `.js` file                              | yes: `@private` in the comment is its answer | refuse where its own comment is unread |
+| types through the checker                                                   | no: TypeScript reads the comment itself      | answer                                 |
+| a declaration the checker names (`Shape` of `@typedef`)                     | yes                                          | refuse                                 |
+| `getImportStringLiterals()` in a `.js` file                                 | yes: it holds the specifier of `@import`     | refuse                                 |
+| `getExportedDeclarations()` of a `.js` file, `getJsDocs()`, `getText(true)` | yes                                          | refused by name today, and still       |
+
+Nine places in the engine ask for a file's tree and would each need the same answer. It would serve walks and matchers in all
+509 files at once, for forms nobody has met yet, for 8 to 9 tasks. It is left out because it would refuse, until the comment
+is read, what is judged today on ts-morph's own tree; because a reader added later is silently short unless it is guarded; and
+because the five steps leave it 15 files. Whether to build it is asked again of what those steps leave.
 
 ## Verification
 
-- [ ] The decision, recorded with what the spike measured.
+- [x] The decision, recorded with what was measured (above).
 - [ ] Red test written first, through the public door: a rule whose own predicate walks an import into a file with `@typedef` is judged.
-- [ ] A function that reads the inside of a comment eess does not read is refused, at each accessor that can come to it, and never answered with less than is there.
+- [ ] The same for a predicate, a condition and a matcher written by hand, and for each of the four tags, and it reads the comment's nodes as ts-morph does.
+- [ ] 404 of the 419 files are read, by the count above asked again.
 - [ ] No installed comment that is judged today is refused or answered otherwise, unless ts-morph answers it so.
 
 Deferred: none
