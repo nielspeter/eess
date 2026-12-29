@@ -85,13 +85,25 @@ comment that follows. What TypeScript's own scanner tells apart is told apart:
 | two more dots (`a...`), a digit (`a.5`)                | no dotted name in a link or after `@see`: the name ends before the dots            |
 | `<` (`Array.<string>`)                                 | after `@see` the name before the dot; after `@extends` a missing one and the types |
 
-**Four neighbours are mended by it**, since the lines that read a name's next token are the ones it changes: the end of
-`/** @extends Base */`'s tag was one character short, `@extends Base <string>` was given type arguments TypeScript does not
-read there, the text between an `@see` name and a `{@link}` started after its space, and `@see name.default` took the
-reserved word for a name. Each is a recorded case.
+**Comments that were read before are read otherwise in five places**, since the lines that read a name's next token are the
+ones it changes. Each new answer is ts-morph's, each is a recorded case, and a function that compares such a text can answer
+otherwise than before:
 
-**Still refused, by name, as before**: a type after such a parameter's name (`@param label. {string}`), a digit after it
-(`@param label.5`) and a member after `@see`'s (`@see button.#label`).
+| the comment                                                          | what a function read                            | now                                 |
+| -------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------- |
+| `/** @extends Base */`                                               | the tag's text ended before the last space      | `@extends Base ` with it            |
+| `@extends Base <string>`                                             | the class `Base <string>`, with a type argument | the class `Base`, with none         |
+| `@see name.default words`                                            | the name `name.default`                         | `name.`: a reserved word is no name |
+| `@see name words {@link other}`, `@param [name] words {@link other}` | the text after the name started after its space | it starts right after the name      |
+| `@param [name] {string} words`, `name[]`                             | the type started at its brace                   | at the space before it (`getPos()`) |
+
+**Still refused, by name, as before**: a digit after a parameter's dot (`@param label.5`) and a member after `@see`'s
+(`@see button.#label`).
+
+**The first form of this fix refused more than it mended.** It refused a type after a parameter's name "that ends in a dot"
+wherever a space came before the brace, and so also after `[name]`, `[name=x]` and `name[]`, where there is no dot and the
+file was judged before. Review found it, with no recorded case that held the form. The type is read there now, in each of
+the four, and the tests hold them. What had not been asked is asked below.
 
 ## What the types of real packages answer
 
@@ -109,10 +121,25 @@ module planted behind a browser component. **A walk that goes on into `next`'s o
 [bug 1134](../1134-eight-type-files-most-projects-have-are-still-refused-and-five-jsdoc-forms-are-placed-otherwise.md) holds what the
 look over 1,866 type files found.
 
+## Every comment that was at hand, before and after
+
+The 65,186 different JSDoc comments of 27,519 installed source files (TypeScript's, React's, Node's and Next's types, and the
+JavaScript and TypeScript under this repository's `node_modules`), each in a file of its own, were asked of the engine before
+this fix and of the one after it, and so was each of 1,877 whole declaration files:
+
+|                            | comments | whole files | what they are                                                                                                                                                                                                                              |
+| -------------------------- | -------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| judged before, refused now | 0        | 0           | 7 comments of `chevrotain`, `flat-cache` and `prettier` in the first form of this fix                                                                                                                                                      |
+| refused before, judged now | 104      | 6           | names that end in a dot; the files are `@types/react`'s two (one of them installed twice), one of `@vue/runtime-dom` and two of `preact`                                                                                                   |
+| judged otherwise           | 46       | 4           | 30 tags of `@extends` or `@augments`, their end; 7 types after `[name]`, their `getPos()`; 9 texts between a name and a `{@link}`, their start. The files are `url.d.ts` of `@types/node`, one of `copy-anything` and two of `dagre-d3-es` |
+| refused before and after   | 923      | 10          | other forms, the most of them tags of plain JavaScript (`@typedef`, `@import`, `@callback`, `@overload`: 720)                                                                                                                              |
+
+All 150 comments that moved answer now as ts-morph does, node by node (5,313 nodes).
+
 ## Verification
 
-- [x] Red test written first, through the public door: a rule whose own predicate walks the imports of a file into one with such a comment is judged, and reads its nodes as ts-morph does (`packages/ts/tests/a-jsdoc-name-that-ends-in-a-dot.test.ts`, one project for each of the four places; eight tests, red on the unchanged tree, each by its own place's refusal).
-- [x] The view equals ts-morph's own for each of the four places, with the forms TypeScript's scanner reads differently: 4 files of recorded cases, 1,718 nodes (`native/conformance/cases/ts-view/names-ending-in-a-dot.json`), all four refused before. Recorded from ts-morph by `native/conformance/record/ts-view.mjs`, written anew since the first recorder stayed in the lab; asked again for the 216 files that one recorded, it answers each as recorded.
+- [x] Red test written first, through the public door: a rule whose own predicate walks the imports of a file into one with such a comment is judged, and reads its nodes as ts-morph does (`packages/ts/tests/a-jsdoc-name-that-ends-in-a-dot.test.ts`, one project for each of the four places; eight tests, red on the unchanged tree, each by its own place's refusal). Eight more for a type after a parameter's name, red on the first form of this fix.
+- [x] The view equals ts-morph's own for each of the four places, with the forms TypeScript's scanner reads differently: 5 files of recorded cases, 2,069 nodes (`native/conformance/cases/ts-view/names-ending-in-a-dot.json`), four of them refused before and the fifth, the type after a parameter's name, by the first form of this fix. Recorded from ts-morph by `native/conformance/record/ts-view.mjs`, written anew since the first recorder stayed in the lab; asked again for the 216 files that one recorded, it answers each as recorded.
 - [x] The view of React's own types is built and equals ts-morph's, and a walk over a project that imports React is judged (above).
 - [x] The recorded view cases that were there are unmoved: 216 files, 102,559 nodes and 52,853 accessors, all identical before and after.
 - [x] The reproduction above, run on this tree: `✓ eess-ts — 1 rule across 1 file · 0 failing`.

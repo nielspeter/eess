@@ -39,6 +39,9 @@ before that fix. Each places a node of the comment, or names it, otherwise:
 | `{@link a} {@link b}`          | the text between starts where the second link does       | it starts right after the first link |
 | `@extends Base {@link other}`  | the same                                                 | the same                             |
 
+One more, met by review: the last part of `@see name.More` with a no-break space before `More` reads ` More`, the space with
+it, where ts-morph reads `More`: the start of a node is looked for byte by byte, and that space is two.
+
 Two more of the 19 are refused by name: `{@link Foo#bar.baz}` and `@see name.#own`.
 
 ## Reproduction

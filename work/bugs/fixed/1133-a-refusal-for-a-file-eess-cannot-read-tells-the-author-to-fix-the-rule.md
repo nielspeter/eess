@@ -30,20 +30,25 @@ On 1.0.7 also
 `Command::misconfigured` (`native/crates/eess-kernel-native/src/rule_file.rs`) has one remedy for every refusal that
 does not bring its own on a line that starts `Fix: `, the way
 [bug 0910](./0910-a-source-file-eess-ts-cannot-read-is-passed-over-in-silence.md) made for a project with a source file that
-cannot be read. The refusal for a file whose view is not built brought none, at any of the six places it is made. Its
+cannot be read. The refusal for a file whose view is not built brought none, at any of the places it is made. Its
 reason's name cannot tell the two kinds apart: `rule-kind-not-ported` is also what a rule written wrong is refused by
 ([bug 0784](../0784-a-rule-written-wrong-is-refused-as-not-ported.md)).
 
 ## Fix
 
 The way [bug 0910](./0910-a-source-file-eess-ts-cannot-read-is-passed-over-in-silence.md) made, used where it was missing.
-`not_viewed` (`native/crates/eess-ts-native/src/host_view.rs`) is the one place that words this refusal, for each of the
-six, and it carries the remedy:
+`refused_for` (`native/crates/eess-ts-native/src/host_view.rs`) is the one place that words this refusal, for each of the
+five an adopter can meet, and it carries the remedy that is true of the case:
 
 ```
 walk/right could not be judged, so it enforced nothing in this run: eess-native declined rule "walk/right" (rule-kind-not-ported): the native view of …/outer.ts is not built: a directive in a module block
-  Fix: this is a limit of eess, not a fault of the rule, which may be right as it is: eess could not read the file named above, and the rule's own function reads it. Meanwhile, keep the function from that file: one that walks imports can resolve only the project's own specifiers (`./`, `../` and the tsconfig's path aliases), so that it follows only the project and no installed package. Where the file is yours, the form named above can be written another way. Please report it with this message.
+  Fix: this is a limit of eess, not a fault of the rule, which may be right as it is: eess could not read the file named above. Meanwhile, keep the rule's own function from the file: one that walks imports can resolve only the project's own specifiers (`./`, `../` and the tsconfig's path aliases), so that it follows only the project and no installed package. Where the file is yours, the form named above can be written another way. Please report it with this message.
 ```
+
+- **A file the rule selects**, whose nodes a matcher written by hand is asked about: the way out is another, "leave the file
+  out of what the rule selects", and nothing is said of imports.
+- **A file with a syntax error** is its author's to mend, and no limit of eess: "mend the syntax error in the file named
+  above; TypeScript's compiler says where it is". Only where that compiler finds none is it to be reported.
 
 The refusal where the same file is a rule's own subject and no ts-morph resolves to hand it by (`tsMorphProject`,
 `packages/ts/src/core/project.ts`) had its remedy in the sentence, where the command does not look for one, and was
@@ -64,8 +69,8 @@ true of it: another call in the rule's own function clears it.
 
 ## Verification
 
-- [x] Red test written first, through the command: a rule refused for a file eess cannot read has a remedy that is true (`packages/ts/tests/cli/a-rule-refused-for-a-file-eess-cannot-read.test.ts`; red on the unchanged tree by "misconfigured").
+- [x] Red test written first, through the command: a rule refused for a file eess cannot read has a remedy that is true (`packages/ts/tests/cli/a-rule-refused-for-a-file-eess-cannot-read.test.ts`; red on the engine before by "misconfigured").
+- [x] The same for a call and a class a matcher written by hand reads, and following the advice has the rule judged; for a file with a syntax error; and for the ts-morph that is not there, red when its line break is taken back.
 - [x] A rule refused for its own fault keeps the words that say so (the same file, green before and after).
-- [x] A body search, which asks for the file's walk itself, is refused by the same words (`native/crates/eess-ts-native/src/host_view/tests.rs`).
 
 Deferred: none
