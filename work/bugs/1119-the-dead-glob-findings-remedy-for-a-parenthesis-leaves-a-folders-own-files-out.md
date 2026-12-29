@@ -76,7 +76,7 @@ all below it" into "all below it".
 
 That second fact is wider than this finding's words: any `resideInFolder('…/*/**')` leaves out the files that lie
 directly in each folder the `*` names. It is the cause here, and a record of its own:
-[bug 1126](./1126-a-folder-glob-that-ends-in-a-wildcard-level-leaves-out-the-files-directly-in-each-folder.md).
+[bug 1126](./fixed/1126-a-folder-glob-that-ends-in-a-wildcard-level-leaves-out-the-files-directly-in-each-folder.md).
 
 ## Fix
 
@@ -103,6 +103,6 @@ it is a set of decided answers of its own. The docs part does not speak of a lea
 - [ ] Red test written first: the finding of a selector whose glob holds a literal parenthesis names the escaped form and does not say "match that level with `*`"; red today.
 - [ ] The escaped form it names selects every file of the folder, in the same test.
 - [ ] `docs/core-concepts.md` says how a `(`, `)`, `{`, `}` or `!` in a folder's name is written.
-- [x] done-otherwise: what `resideInFolder('a/*/**')` selects of the files directly in `a/b` is [bug 1126](./1126-a-folder-glob-that-ends-in-a-wildcard-level-leaves-out-the-files-directly-in-each-folder.md), a record of its own, so that this one closes with its own fix.
+- [x] done-otherwise: what `resideInFolder('a/*/**')` selects of the files directly in `a/b` is [bug 1126](./fixed/1126-a-folder-glob-that-ends-in-a-wildcard-level-leaves-out-the-files-directly-in-each-folder.md), a record of its own, so that this one closes with its own fix.
 
 Deferred: none

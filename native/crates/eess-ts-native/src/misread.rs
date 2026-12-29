@@ -40,7 +40,8 @@ fn level_matches(glob: Option<&Glob>, name: &str) -> bool {
 }
 
 /// The name a level is written for: without the `\` before an escaped character, and with a class
-/// of one character (`[(]`) as that character. Both are ways to escape one ([`Reading::escaped`]).
+/// of one character that a glob reads as syntax (`[(]`) as that character. Both are ways to escape
+/// one ([`Reading::escaped`]); a class of a letter is none: `(.)[q]` is a route of one parameter.
 fn unescaped(level: &str) -> String {
     let mut text = String::new();
     let mut rest = level;
@@ -49,7 +50,7 @@ fn unescaped(level: &str) -> String {
         let mut next = after.chars();
         let (kept, left) = match (c, next.next(), next.next()) {
             ('\\', Some(one), _) => (one, &after[one.len_utf8()..]),
-            ('[', Some(one), Some(']')) => (one, &after[one.len_utf8() + 1..]),
+            ('[', Some(one), Some(']')) if !is_plain(one) => (one, &after[one.len_utf8() + 1..]),
             _ => (c, after),
         };
         text.push(kept);
@@ -64,6 +65,8 @@ pub struct Reading {
     /// The `!`s the glob starts with, as written: what is read is the pattern behind them.
     negation: String,
     pattern: String,
+    /// The `./`s the pattern starts with, which an import's glob is read without.
+    here: String,
     levels: Vec<Level>,
     written: Vec<String>,
 }
@@ -79,7 +82,8 @@ impl Reading {
             return None;
         }
         let (pattern, _) = negation(glob);
-        let written: Vec<String> = pattern.split('/').map(str::to_string).collect();
+        let named = pattern.trim_start_matches("./");
+        let written: Vec<String> = named.split('/').map(str::to_string).collect();
         let levels: Vec<Level> = written
             .iter()
             .map(|level| {
@@ -101,9 +105,15 @@ impl Reading {
             .then(|| Reading {
                 negation: glob[..glob.len() - pattern.len()].to_string(),
                 pattern: pattern.to_string(),
+                here: pattern[..pattern.len() - named.len()].to_string(),
                 levels,
                 written,
             })
+    }
+
+    /// Whether the glob starts with `./`.
+    pub fn starts_here(&self) -> bool {
+        !self.here.is_empty()
     }
 
     /// The place under `root` that the glob names when it is read as text: its levels, each as its
@@ -202,7 +212,8 @@ impl Reading {
     /// ways a glob has: a `\` before each character, and each character in a class of its own.
     pub fn escaped(&self, read: &Read) -> [String; 2] {
         let with = |escape: fn(char) -> String| {
-            self.levels
+            let levels: Vec<String> = self
+                .levels
                 .iter()
                 .zip(&self.written)
                 .enumerate()
@@ -212,8 +223,8 @@ impl Reading {
                     }
                     _ => written.clone(),
                 })
-                .collect::<Vec<String>>()
-                .join("/")
+                .collect();
+            format!("{}{}", self.here, levels.join("/"))
         };
         [with(behind_a_backslash), with(|c| format!("[{c}]"))]
     }
@@ -369,6 +380,9 @@ impl Misread {
     }
 }
 
+/// How a pattern is written where several globs can be, for one that is also a folder's name.
+pub const ONE_GLOB_EACH: &str = "If the pattern is what you mean, write one glob for each path it stands for (\"src/a/**\" and \"src/b/**\" for \"src/(a|b)/**\").";
+
 /// A text as a rule file's string holds it.
 fn quoted(text: &str) -> String {
     serde_json::Value::String(text.to_string()).to_string()
@@ -448,6 +462,30 @@ mod tests {
             move |path: &str| !refused && glob.as_ref().is_ok_and(|glob| glob.is_match(path))
         };
         among(glob, &Reading::of(glob)?, listed, matcher, |_| Seen::Path)
+    }
+
+    #[test]
+    fn a_leading_dot_segment_and_a_class_of_one_letter_are_read_as_an_import_s_glob_is() {
+        for (glob, path, way) in [
+            (
+                "./src/(staff)/**",
+                "src/(staff)/a.ts",
+                "./src/\\(staff\\)/**",
+            ),
+            (
+                "!./src/(staff)/**",
+                "src/(staff)/a.ts",
+                "!./src/\\(staff\\)/**",
+            ),
+            ("src/(.)[q]/**", "src/(.)[q]/a.ts", "src/\\(.\\)\\[q\\]/**"),
+        ] {
+            let found = misread(glob, &[path], NONE_REFUSED);
+            assert_eq!(found.map(|m| m.write).as_deref(), Some(way), "{glob}");
+        }
+        assert!(Reading::of("./src/(staff)/**").is_some_and(|r| r.starts_here()));
+        assert!(Reading::of("src/(staff)/**").is_some_and(|r| !r.starts_here()));
+        // A class of a character that is syntax is still an escape of it.
+        assert!(Reading::of("src/[(].[)][q]/**").is_none());
     }
 
     /// No way to write a glob holds this.

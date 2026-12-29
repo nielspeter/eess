@@ -773,7 +773,7 @@ pub fn cond_of(
             RestCond::ResideInFile(text_arg(a, 0)?, path_glob(&text_arg(a, 0)?)?)
         }
         ("resideInFolder" | "conditionResideInFolder", _) => {
-            RestCond::ResideInFolder(text_arg(a, 0)?, path_glob(&text_arg(a, 0)?)?)
+            RestCond::ResideInFolder(text_arg(a, 0)?, crate::eval::folder_glob(&text_arg(a, 0)?)?)
         }
         ("haveNameMatching" | "conditionHaveNameMatching", "classes" | "types")
         // The structural ones handed to `modules()` by `satisfy` read a module as the node it is:
