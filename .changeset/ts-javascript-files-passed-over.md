@@ -15,3 +15,5 @@ no-eval could not be judged, so it enforced nothing in this run: … (source-fil
 ```
 
 What to do: mend the file. If it is broken on purpose, a parser's test data or a template, leave it out of the project with `exclude` in the tsconfig the rules use, and import it from no file that stays in. Where TypeScript's compiler finds nothing wrong at that place, it is a limit of eess: please report it with the message.
+
+**`collectFunctions()` holds the exported functions and methods of a `.d.cts` and a `.d.mts` file**, as `functions()` does from this release on (bug 1160). Who is affected: a rule of your own that calls it over a project with such files, which was handed only what is written with `declare`.
