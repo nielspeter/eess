@@ -20,6 +20,12 @@ const FORMS: Record<string, string> = {
     "/**\n * @import Shape, {\n *   First,\n *   type Second,\n * } from './types.js'\n */",
   'an @import of a namespace': "/** @import * as types from './types.js' the types */",
   'an @import with attributes': "/** @import { data } from './d.json' with { type: 'json' } */",
+  'a @typedef of a type': '/** @typedef {string | number} Shape */',
+  'a @typedef of an object':
+    '/**\n * A shape.\n *\n * @typedef {Object} Shape of {@link area}\n * @property {string} name its name\n * @property {Object} [size]\n * @property {number} size.width\n */',
+  'a @typedef with a @type':
+    '/**\n * @typedef Shape\n * @type {{ name: string }} and {@link area}\n */',
+  'a @typedef in a namespace': "/** @typedef {import('./types.js').Shape} Types.Shape */",
 }
 
 const fileOf = (comment: string): string =>

@@ -760,15 +760,18 @@ impl Tree {
         // parser reads a case clause's statements on to the next clause (`getContainerChildren`).
         let opened_in: std::collections::HashMap<usize, usize> =
             e.opened_in.iter().copied().collect();
+        let placed: std::collections::HashMap<usize, usize> = e.placed.iter().copied().collect();
         for i in 0..nodes.len() {
             let comment = matches!(
                 nodes[i].kind,
                 "SingleLineCommentTrivia" | "MultiLineCommentTrivia"
             );
-            if let Some(&parent) = opened_in.get(&i)
-                && parent < i
-                && (nodes[i].pos == nodes[i].end || (comment && nodes[i].end > nodes[parent].end))
-            {
+            let edge = |parent: &&usize| {
+                **parent < i
+                    && (nodes[i].pos == nodes[i].end
+                        || (comment && nodes[i].end > nodes[**parent].end))
+            };
+            if let Some(&parent) = placed.get(&i).or(opened_in.get(&i).filter(edge)) {
                 while stack.last().is_some_and(|&top| top != parent) {
                     stack.pop();
                 }
@@ -791,6 +794,17 @@ impl Tree {
             }
             walk_parent[i] = stack.last().copied();
             stack.push(i);
+        }
+        // A list's `getStart()` is its first child's (`getTokenPosOfNode`): a line's leading `*` before
+        // a union's first `|`, or the place of a hole (`[, second]`). ts-morph's comment nodes are none
+        // of the compiler's children.
+        for i in 1..nodes.len() {
+            if walk_parent[i] == Some(i - 1)
+                && nodes[i - 1].kind == "SyntaxList"
+                && !nodes[i].kind.ends_with("CommentTrivia")
+            {
+                nodes[i - 1].start = nodes[i].start;
+            }
         }
         for i in 0..nodes.len() {
             let mut up = walk_parent[i];

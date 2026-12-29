@@ -155,6 +155,8 @@ struct Emitter<'s, 'c> {
     typed: Vec<(u32, u32)>,
     /// Each node opened, by its place in `out`, and the node it was opened in.
     opened_in: Vec<(usize, usize)>,
+    /// Each child of a JSDoc node, by its place in `out`, and that node's: its parent wherever it lies.
+    placed: Vec<(usize, usize)>,
 }
 
 /// How a node's JSDoc comments are found: TypeScript reads a parameter's, a variable
@@ -365,6 +367,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
             full_starts: Vec::new(),
             typed: Vec::new(),
             opened_in: Vec::new(),
+            placed: Vec::new(),
         }
     }
 

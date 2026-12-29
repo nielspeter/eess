@@ -12,6 +12,9 @@ use super::{Emitter, Frame};
 use crate::reader::{ordinary_token, reserved_word};
 
 mod import_tag;
+mod type_tags;
+
+use type_tags::Target;
 
 /// A JSDoc token (`scanJsDocToken`), or comment text (`scanJSDocCommentTextToken`).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -44,6 +47,7 @@ enum State {
 }
 
 /// A node of the comment.
+#[derive(Clone)]
 pub(super) enum Node {
     /// A JSDoc node, whose children `getChildren()` takes from `forEachChild` alone (no tokens).
     Doc(&'static str, u32, u32, Vec<Node>),
@@ -67,9 +71,29 @@ pub(super) enum Node {
     /// `@implements`/`@augments`' class: its span, the dotted names, and the type arguments
     /// (from `<` to after `>`).
     Heritage(u32, u32, Vec<(u32, u32)>, Option<(u32, u32)>),
+    /// `@typedef NS.Inner.Name`: a namespace's name, what it holds, its end.
+    Namespace((u32, u32), Option<Box<Node>>, u32),
     /// `@import`'s clause and its attributes.
     Clause(import_tag::Clause),
     Attributes(import_tag::Attributes),
+}
+
+impl Node {
+    fn end(&self) -> u32 {
+        match self {
+            Node::Doc(_, _, end, _)
+            | Node::Ident(_, end)
+            | Node::Qualified { end, .. }
+            | Node::Member(_, _, _, end)
+            | Node::Reference(_, _, end)
+            | Node::TypeExpr(_, end, _)
+            | Node::TypeParam(_, end, _, _)
+            | Node::Heritage(_, end, _, _)
+            | Node::Namespace(_, _, end) => *end,
+            Node::Clause(clause) => clause.end(),
+            Node::Attributes(attributes) => attributes.end(),
+        }
+    }
 }
 
 /// A tag's comment: nothing, plain text, or text split by links.
@@ -592,12 +616,14 @@ impl<'s> Parser<'s> {
             "author" | "implements" | "augments" | "extends" | "this" | "enum" | "arg"
             | "argument" | "param" | "return" | "returns" | "template" | "type" | "satisfies"
             | "see" | "exception" | "throws" => None,
-            "import" => None,
-            "typedef" | "callback" | "overload" => {
+            "import" | "typedef" => None,
+            "callback" | "overload" => {
                 return Err(format!("a JSDoc @{name} tag inside a body"));
             }
             _ => Some("JSDocTag"),
         };
+        let mut end = None;
+        let tag_end = tag_name.end();
         let mut children = vec![tag_name];
         let kind = match (simple, name) {
             (Some(kind), _) => {
@@ -605,7 +631,7 @@ impl<'s> Parser<'s> {
                 kind
             }
             (None, "param" | "arg" | "argument") => {
-                children.extend(self.parameter_tag(start, margin)?);
+                children.extend(self.parameter_tag(Target::Parameter, start, margin)?.1);
                 "JSDocParameterTag"
             }
             (None, "return" | "returns" | "exception" | "throws") => {
@@ -618,14 +644,7 @@ impl<'s> Parser<'s> {
                 }
             }
             (None, "type" | "this" | "enum" | "satisfies") => {
-                if self.tok != T::LBrace {
-                    return Err(format!("a JSDoc @{name} type without braces inside a body"));
-                }
-                children.push(self.type_expr()?);
-                if name != "type" && name != "satisfies" {
-                    self.skip_ws();
-                }
-                children.extend(self.trailing(start, margin, &indent_text)?.nodes());
+                children.extend(self.typed_tag(name, start, margin, &indent_text)?);
                 match name {
                     "type" => "JSDocTypeTag",
                     "this" => "JSDocThisTag",
@@ -634,22 +653,7 @@ impl<'s> Parser<'s> {
                 }
             }
             (None, "template") => {
-                if self.tok == T::LBrace {
-                    children.push(self.type_expr()?);
-                }
-                loop {
-                    self.skip_ws();
-                    if let Some(param) = self.type_parameter()? {
-                        children.push(param);
-                    }
-                    self.skip_ws_or_asterisk();
-                    if self.tok == T::Comma {
-                        self.next();
-                    } else {
-                        break;
-                    }
-                }
-                children.extend(self.trailing(start, margin, &indent_text)?.nodes());
+                children.extend(self.template_tag(start, margin, &indent_text)?);
                 "JSDocTemplateTag"
             }
             (None, "author") => {
@@ -677,6 +681,12 @@ impl<'s> Parser<'s> {
                 children.extend(self.trailing(start, margin, &indent_text)?.nodes());
                 "JSDocSeeTag"
             }
+            (None, "typedef") => {
+                let (rest, ends) = self.typedef_tag((start, tag_end), margin, &indent_text)?;
+                children.extend(rest);
+                end = Some(ends);
+                "JSDocTypedefTag"
+            }
             (None, "import") => {
                 children.extend(self.import_tag()?);
                 children.extend(self.trailing(start, margin, &indent_text)?.nodes());
@@ -694,14 +704,62 @@ impl<'s> Parser<'s> {
             }
         };
         // `finishNode`: at the full start of the token the tag's comment stopped at.
-        Ok(Node::Doc(kind, start, self.full, children))
+        Ok(Node::Doc(kind, start, end.unwrap_or(self.full), children))
     }
 
-    /// `parseParameterOrPropertyTag` for `@param`, after the tag's name: the tag's children after
-    /// its name (the name and the type in the order written, then the comment). A type that is
-    /// `Object` or `object` (or an array of them) is replaced by the `@param` tags that follow
+    /// `parseJSDocTypeExpression` where TypeScript allows a type without its braces.
+    fn braced_type(&mut self, tag: &str) -> Parsed<Node> {
+        if self.tok != T::LBrace {
+            return Err(format!("a JSDoc @{tag} type without braces inside a body"));
+        }
+        self.type_expr()
+    }
+
+    /// `@type`, `@this`, `@enum` and `@satisfies`, after the tag's name.
+    fn typed_tag(
+        &mut self,
+        tag: &str,
+        start: u32,
+        margin: i64,
+        indent_text: &str,
+    ) -> Parsed<Vec<Node>> {
+        let mut children = vec![self.braced_type(tag)?];
+        if tag != "type" && tag != "satisfies" {
+            self.skip_ws();
+        }
+        children.extend(self.trailing(start, margin, indent_text)?.nodes());
+        Ok(children)
+    }
+
+    /// `parseTemplateTag`, after the tag's name.
+    fn template_tag(&mut self, start: u32, margin: i64, indent_text: &str) -> Parsed<Vec<Node>> {
+        let mut children = Vec::new();
+        if self.tok == T::LBrace {
+            children.push(self.type_expr()?);
+        }
+        loop {
+            self.skip_ws();
+            children.extend(self.type_parameter()?);
+            self.skip_ws_or_asterisk();
+            if self.tok != T::Comma {
+                break;
+            }
+            self.next();
+        }
+        children.extend(self.trailing(start, margin, indent_text)?.nodes());
+        Ok(children)
+    }
+
+    /// `parseParameterOrPropertyTag`, after the tag's name: its own name, and the tag's children
+    /// after the tag's name (the name and the type in the order written, then the comment). A type
+    /// that is `Object` or `object` (or an array of them) is replaced by the tags that follow
     /// and name a member of it (`parseNestedTypeLiteral`), and then the name comes first.
-    fn parameter_tag(&mut self, start: u32, margin: i64) -> Parsed<Vec<Node>> {
+    fn parameter_tag(
+        &mut self,
+        target: Target,
+        start: u32,
+        margin: i64,
+    ) -> Parsed<(Node, Vec<Node>)> {
         let mut ty = self.try_type()?;
         let mut name_first = ty.is_none();
         self.skip_ws_or_asterisk();
@@ -711,106 +769,22 @@ impl<'s> Parser<'s> {
             ty = self.try_type()?;
         }
         let comment = self.trailing(start, margin, &indent_text)?;
-        if let Some(Node::TypeExpr(_, _, inner)) = &ty
-            && object_type(&self.src[inner.0 as usize..inner.1 as usize])
-            && let Some(literal) = self.nested_literal(&name, margin)?
+        if let Some(own) = &ty
+            && let Some(literal) = self.nested_literal(own, &name, target, margin)?
         {
             ty = Some(literal);
             name_first = true;
         }
         let mut children = Vec::new();
         if name_first {
-            children.push(name);
+            children.push(name.clone());
             children.extend(ty);
         } else {
             children.extend(ty);
-            children.push(name);
+            children.push(name.clone());
         }
         children.extend(comment.nodes());
-        Ok(children)
-    }
-
-    /// The source text of a parameter tag's name.
-    fn name_text(&self, name: &Node) -> &'s str {
-        let (s, e) = match name {
-            Node::Ident(s, e) => (*s, *e),
-            Node::Qualified { start, name, .. } => (*start, name.1),
-            _ => (0, 0),
-        };
-        self.src.get(s as usize..e as usize).unwrap_or_default()
-    }
-
-    /// `parseNestedTypeLiteral`: the `@param` tags right after a tag whose type is `Object`, as
-    /// long as each names a member of `parent` (`parent.x`); `None` when none does. The literal
-    /// and its type expression run from the first of them to where the last ends.
-    fn nested_literal(&mut self, parent: &Node, margin: i64) -> Parsed<Option<Node>> {
-        let parent = self.name_text(parent).to_string();
-        let pos = self.full;
-        let mut children = Vec::new();
-        loop {
-            let saved = self.save();
-            match self.child_parameter(&parent, margin)? {
-                Some(child) => children.push(child),
-                None => {
-                    self.restore(saved);
-                    break;
-                }
-            }
-        }
-        if children.is_empty() {
-            return Ok(None);
-        }
-        let end = self.full;
-        Ok(Some(Node::Doc(
-            "JSDocTypeExpression",
-            pos,
-            end,
-            vec![Node::Doc("JSDocTypeLiteral", pos, end, children)],
-        )))
-    }
-
-    /// `parseChildParameterOrPropertyTag` with `tryParseChildTag`, where the comment before
-    /// stopped: at the next tag's `@` (or the comment's end). A `@param` whose name is
-    /// `parent.<member>` is a member; any other tag ends the members (`None`).
-    fn child_parameter(&mut self, parent: &str, margin: i64) -> Parsed<Option<Node>> {
-        if self.next() != T::At {
-            return Ok(None);
-        }
-        let start = self.ts;
-        // `parseJSDocIdentifierName`: a missing name (`@>`, `@ x`) is empty, which is no tag
-        // `tryParseChildTag` knows: the members end (finding 5490).
-        if self.next() != T::Ident {
-            return Ok(None);
-        }
-        let tag_name = Node::Ident(self.ts, self.pos);
-        match self.text() {
-            "param" | "arg" | "argument" => {}
-            "template" | "this" => {
-                return Err(
-                    "a JSDoc @template or @this tag among the members of a @param of type Object"
-                        .to_string(),
-                );
-            }
-            _ => return Ok(None),
-        }
-        self.next();
-        self.skip_ws_or_asterisk();
-        let rest = self.parameter_tag(start, margin)?;
-        let member = rest.iter().any(|n| match n {
-            Node::Qualified { left, .. } => self.name_text(left) == parent,
-            _ => false,
-        });
-        if !member {
-            return Ok(None);
-        }
-        let mut children = vec![tag_name];
-        children.extend(rest);
-        Ok(Some(Node::Doc(
-            "JSDocParameterTag",
-            start,
-            self.full,
-            children,
-        )))
+        Ok((name, children))
     }
 
     /// `parseAuthorNameAndEmail`: the author's name, to the line's end, an `@` outside the
@@ -1094,11 +1068,22 @@ impl<'s> Parser<'s> {
         Ok(Node::Heritage(start, end, names, args))
     }
 
-    /// `parseTrailingTagComments`.
+    /// `parseTrailingTagComments` where the scanner is.
     fn trailing(&mut self, tag_start: u32, margin: i64, indent_text: &str) -> Parsed<Comment> {
+        self.trailing_from(tag_start, self.ts, margin, indent_text)
+    }
+
+    /// `parseTrailingTagComments`, the tag so far ending at `end`.
+    fn trailing_from(
+        &mut self,
+        tag_start: u32,
+        end: u32,
+        margin: i64,
+        indent_text: &str,
+    ) -> Parsed<Comment> {
         let mut margin = margin;
         if indent_text.is_empty() {
-            margin += i64::from(self.ts) - i64::from(tag_start);
+            margin += i64::from(end) - i64::from(tag_start);
         }
         let initial = slice16(indent_text, margin);
         self.tag_comment(margin, Some(initial))
@@ -1248,9 +1233,17 @@ impl Emitter<'_, '_> {
             Ok(nodes) => nodes,
             Err(reason) => return self.fail(reason),
         };
+        let at = self.out.len();
         self.out.push(("JSDoc", s, e));
-        for node in &nodes {
-            self.jsdoc_node(node);
+        self.jsdoc_children(at, &nodes);
+    }
+
+    /// The children of the JSDoc node at `at`, each placed in it: by position alone one lies in
+    /// another where a literal spans its whole tag, or in none where a comment runs past its tag.
+    fn jsdoc_children(&mut self, at: usize, children: &[Node]) {
+        for child in children {
+            self.placed.push((self.out.len(), at));
+            self.jsdoc_node(child);
             if self.err.is_some() {
                 return;
             }
@@ -1260,10 +1253,9 @@ impl Emitter<'_, '_> {
     fn jsdoc_node(&mut self, node: &Node) {
         match node {
             Node::Doc(kind, start, end, children) => {
+                let at = self.out.len();
                 self.out.push((kind, *start, *end));
-                for child in children {
-                    self.jsdoc_node(child);
-                }
+                self.jsdoc_children(at, children);
             }
             Node::Ident(s, e) => self.out.push(("Identifier", *s, *e)),
             other => {
@@ -1275,6 +1267,7 @@ impl Emitter<'_, '_> {
                     | Node::TypeExpr(s, _, _)
                     | Node::TypeParam(s, _, _, _)
                     | Node::Heritage(s, _, _, _) => *s,
+                    Node::Namespace((s, _), _, _) => *s,
                     Node::Clause(clause) => clause.start(),
                     Node::Attributes(attributes) => attributes.start(),
                     _ => 0,
@@ -1290,6 +1283,7 @@ impl Emitter<'_, '_> {
                         | Node::Member(..)
                         | Node::Reference(..)
                         | Node::TypeParam(..)
+                        | Node::Namespace(..)
                 );
                 self.ordinary(other);
                 self.in_jsdoc_name = false;
@@ -1363,6 +1357,14 @@ impl Emitter<'_, '_> {
                     self.in_jsdoc_type = true;
                     self.type_arguments_at(*s, *e);
                     self.in_jsdoc_type = false;
+                }
+                self.close(*end);
+            }
+            Node::Namespace(name, body, end) => {
+                self.open("ModuleDeclaration", name.0);
+                self.leaf("Identifier", name.0, name.1);
+                if let Some(body) = body {
+                    self.ordinary(body);
                 }
                 self.close(*end);
             }

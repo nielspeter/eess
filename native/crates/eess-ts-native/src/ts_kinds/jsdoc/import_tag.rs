@@ -11,12 +11,14 @@ use super::{Emitter, Node, Parsed, Parser, T, reserved_word};
 type Span = (u32, u32);
 
 /// `ImportClause`, from where its first token's trivia starts.
+#[derive(Clone)]
 pub(in crate::ts_kinds) struct Clause {
     span: Span,
     default: Option<Span>,
     bindings: Option<Bindings>,
 }
 
+#[derive(Clone)]
 enum Bindings {
     /// `* as name`.
     Namespace { start: u32, name: Span },
@@ -30,12 +32,14 @@ enum Bindings {
 
 /// `ImportSpecifier`, or `ImportAttribute`: its span and the names in it, each with whether it is a
 /// string.
+#[derive(Clone)]
 struct Named {
     span: Span,
     names: Vec<(Span, bool)>,
 }
 
 /// `ImportAttributes`, from where its keyword's trivia starts.
+#[derive(Clone)]
 pub(in crate::ts_kinds) struct Attributes {
     from: u32,
     span: Span,
@@ -48,11 +52,19 @@ impl Clause {
     pub(super) fn start(&self) -> u32 {
         self.span.0
     }
+
+    pub(super) fn end(&self) -> u32 {
+        self.span.1
+    }
 }
 
 impl Attributes {
     pub(super) fn start(&self) -> u32 {
         self.span.0
+    }
+
+    pub(super) fn end(&self) -> u32 {
+        self.span.1
     }
 }
 
