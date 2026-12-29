@@ -170,6 +170,22 @@ literally: `'.storybook/**'` works, because a project-relative glob is matched f
 where the dot is ordinary text. A dot-segment in the path the project sits under (a worktree
 manager's layout, a cache directory, some CI workspaces) decides nothing: it is no name.
 
+### Which files a folder glob selects
+
+`resideInFolder(glob)` is asked of the folder a file lies in, and a glob that closes in `/**` holds for
+the folder it names and for every folder below it:
+
+| glob                 | selects, under `src/core/http/` and `src/core/db/`            |
+| -------------------- | ------------------------------------------------------------- |
+| `'src/core/http/**'` | the files in `http`, directly and at any depth                |
+| `'src/core/*/**'`    | the files in each folder of `core`, directly and at any depth |
+| `'src/core/*'`       | the files directly in each folder of `core`, and none deeper  |
+| `'src/core/**'`      | those, and the files directly in `core`                       |
+
+An exclusion reads the same: `not(resideInFolder('src/core/*/**'))` and
+`resideInFolder('!src/core/*/**')` leave out every file that `resideInFolder('src/core/*/**')` selects.
+To name files by their own path, `'src/core/http/**/*.ts'`, use `resideInFile`.
+
 ### A folder whose name holds glob characters
 
 A glob is a pattern, and some folder names are written in characters a pattern reads as
@@ -212,14 +228,11 @@ An import is compared by the name the module writes as well, so a glob over an a
 too: `'@/app/(staff)/**'` fails its rule once a module the rule examines imports
 `@/app/(staff)/layout`, and the finding gives that import's file and line.
 
-Some spellings are not caught, and pass over the folder, so escape the name in them yourself:
+Each glob of a selection is asked by itself: one of `or(resideInFolder(…), resideInFolder(…))`, or of
+several `inFolder(…)` calls of a smells detector, fails its rule although another matches.
 
-- braces or a group around such names: `'src/app/{(staff),(admin)}/**'` matches neither folder.
-  Write one glob for each, with the name escaped;
-- a leading `./`: `'./src/app/(staff)/**'`;
-- an intercepting route that is a parameter of one letter: `(.)[q]`;
-- one glob of several in a selection, beside one that matches: `or(resideInFolder(…),
-resideInFolder(…))`, and `inFolder(…, …)` of the smells.
+Braces or a group around such names are not caught: `'src/app/{(staff),(admin)}/**'` matches
+neither folder and passes. Write one glob for each folder, with the name escaped.
 
 `slices(p).matching(…)` takes no escaped name: match that level with `*`, as `'src/app/*'` does.
 
