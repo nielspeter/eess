@@ -1,5 +1,18 @@
 # @nielspeter/eess
 
+## 1.1.1
+
+### Patch Changes
+
+- a32982b: The package holds its `CHANGELOG.md`, so what a release asks of you can be read in `node_modules` (bug 1166).
+- Updated dependencies [d8a2e62]
+- Updated dependencies [a32982b]
+- Updated dependencies [58863ee]
+- Updated dependencies [20cadcd]
+- Updated dependencies [0457171]
+- Updated dependencies [58863ee]
+  - @nielspeter/eess-binding@1.3.0
+
 ## 1.1.0
 
 ### Minor Changes
