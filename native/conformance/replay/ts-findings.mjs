@@ -14,18 +14,25 @@
 // file either side will not judge. `--renew` hashes the installed files anew, leaves out those that are gone,
 // by name, and adds the files given; `atLeast` it leaves alone.
 //
+// A difference we want is written down under `decided`, by its file, as in every `decided.json` (SCHEMA.md,
+// "Decided answers"; `decided.mjs`): the bug that decided it, why, and every difference of that file, word for
+// word. It is red where the file differs in anything else, no longer differs, or left the list, and where the
+// bug has no record. Such a file stays on the list, so what is right in it is still compared.
+// `DECIDE_FROM_NATIVE=<file>` writes each differing file's answer there, to copy from.
+//
 // `<engine>`: a built library (`eess-binding.<platform>.node`), run through this tree's built eess-ts. The
-// files are copied, a hundred to a project, each under a name of its own with its own extension; of a
-// folder, each `.js`, `.ts` and their kin under 300 kB. The rules are `comment()` of every comment with a
-// word in it and `call()` of every call, from `modules()`, `functions()` and `classes()`. A finding is
-// matched by its rule, file and message (which names the line); an identity is a baseline entry's, as
-// `eess-ts baseline` writes it, matched by its file. Said are those only one side has; any fails the
-// run, and so does a run that compared no finding or no identity.
+// files are copied, two hundred to a project, each under a name made of its path (an identity holds it) and
+// with its own extension; of a folder, each `.js`, `.ts` and their kin under 300 kB. The rules are `comment()`
+// of every comment with a word in it and `call()` of every call, from `modules()`, `functions()` and
+// `classes()`. A finding is matched by its rule, file and message (which names the line); an identity is a
+// baseline entry's, as `eess-ts baseline` writes it, matched by its file. Said are those only one side has;
+// any that is not decided fails the run, and so does a run that compared no finding or no identity.
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { basename, join, relative, resolve } from 'node:path'
 import { EESS_ROOT, REPO, eessPin, scratch } from '../eess-root.mjs'
+import { decided } from './decided.mjs'
 
 const LIST = join(import.meta.dirname, 'ts-findings.files.json')
 const args = process.argv.slice(2)
@@ -118,14 +125,17 @@ function said(dir, root, env) {
 
 let projects = 0
 const same = { findings: 0, identities: 0 }
-const other = { 'findings of stock eess alone': [], 'findings of this tree alone': [], 'identities of stock eess alone': [], 'identities of this tree alone': [] }
-for (let from = 0; from < files.length; from += 100) {
+/** By file: what one side alone says of it, under whose it is. */
+const other = new Map()
+const HERE = '<this file>'
+const PROJECT = 200
+for (let from = 0; from < files.length; from += PROJECT) {
   const dir = mkdtempSync(join(scratch(), 'findings-'))
   mkdirSync(join(dir, 'src'))
   const names = new Map()
   let failed
-  files.slice(from, from + 100).forEach((file, i) => {
-    const name = `f${i}${file.extension}`
+  files.slice(from, from + PROJECT).forEach((file) => {
+    const name = `f${createHash('sha256').update(file.name).digest('hex').slice(0, 12)}${file.extension}`
     names.set(name, file.name)
     writeFileSync(join(dir, 'src', name), file.text)
   })
@@ -142,28 +152,39 @@ for (let from = 0; from < files.length; from += 100) {
       for (const key of new Set([...its.keys(), ...own.keys()])) {
         const [a, b] = [its.get(key) ?? 0, own.get(key) ?? 0]
         same[what] += Math.min(a, b)
-        const where = key.replace(/^\S+/, (name) => names.get(name) ?? `the project's own ${name}`)
-        if (a !== b) other[`${what} of ${a > b ? 'stock eess' : 'this tree'} alone`].push(where)
+        if (a === b) continue
+        const [name] = key.split(' | ', 1)
+        const file = names.get(name) ?? `the project's own ${name}`
+        const differs = other.get(file) ?? other.set(file, {}).get(file)
+        const group = `${what} of ${a > b ? 'stock eess' : 'this tree'} alone`
+        const one = key.slice(name.length + 3).replaceAll(name, HERE)
+        differs[group] = [...(differs[group] ?? []), ...Array(Math.abs(a - b)).fill(one)].sort()
       }
     }
   } catch (error) {
-    failed = error.message.replace(/\S*\/src\/(f\d+[.\w]*)/g, (_, name) => names.get(name) ?? name)
+    failed = error.message.replace(/\S*\/src\/(f[\da-f]{12}[.\w]*)/g, (_, name) => names.get(name) ?? name)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
   if (failed !== undefined) stop(`not compared: ${failed}`)
 }
-const differing = Object.values(other).reduce((n, list) => n + list.length, 0)
+const pinned = list && decided(import.meta.dirname, ['decided'], undefined, basename(LIST))
+if (pinned) for (const { name } of files) pinned.judge(name, other.has(name), true, () => other.get(name) ?? {})
+const problems = pinned?.finish(true) ?? []
+const size = (its) => Object.values(its).reduce((n, group) => n + group.length, 0)
+const open = [...other].filter(([file]) => !pinned?.has(file))
+const settled = [...other].filter(([file]) => pinned?.has(file))
+const total = (some) => some.reduce((n, [, its]) => n + size(its), 0)
+const by = Object.keys(pinned?.summary().byRecord ?? {}).sort().join(', ')
 console.log(
-  `ts-findings: ${files.length} files in ${projects} projects: ${same.findings} findings and ${same.identities} identities the same, ${differing} not`,
+  `ts-findings: ${files.length} files in ${projects} projects: ${same.findings} findings and ${same.identities} identities the same, ` +
+    `${settled.length === 0 ? '' : `${total(settled)} decided (${by}), `}${total(open)} not`,
 )
-for (const [group, list] of Object.entries(other)) {
-  if (list.length === 0) continue
-  const byFile = Map.groupBy(list, (one) => one.slice(0, one.indexOf(' | ')))
-  console.log(`  ${group}: ${list.length}, in ${byFile.size} files`)
-  for (const [file, its] of byFile) console.log(`     ${its.length} in ${file}, the first:${its[0].slice(file.length, file.length + 200)}`)
+for (const [file, its] of open) {
+  for (const [group, list] of Object.entries(its)) console.log(`  ${group}: ${list.length} in ${file}, the first: ${list[0].slice(0, 200)}`)
 }
-if (same.findings === 0 || same.identities === 0 || differing > 0) process.exit(1)
+for (const problem of problems) console.log(`  ${problem}`)
+if (same.findings === 0 || same.identities === 0 || open.length > 0 || problems.length > 0) process.exit(1)
 if (list) {
   const now = { files: files.length, ...same }
   const fewer = Object.entries(list.atLeast).filter(([what, least]) => now[what] < least)

@@ -56,6 +56,9 @@ Flow's own (`{| |}`, `import typeof`, `opaque type`, a cast, `+b`), and a broken
 **Flow.** What Flow and TypeScript write alike is read: annotations, `?string`, `import type`, `import { type A }`, the template a React Native project starts from. Flow's own is not, and refuses the project by name where 0.16.0 judged the file: `{| |}`, `{ ...A }` and `+a` in a type, a cast, `import typeof`, `opaque type`, `<T: Object>`, `Array<*>`, `component`, and
 `useState<?string>(null)`. Such a project leaves those files out with `exclude`; the changeset and `docs/core-concepts.md` say so.
 
+**One answer is not 0.16.0's, on purpose**: `a </x>/.exec('x')` in a JavaScript file. It is legal, a comparison with what a regular expression finds, and Node runs it. TypeScript reads `</` as the end of an element there, has three errors and loses the call; the engine finds it, as TypeScript does in a `.ts` file. None of the 13,049 JavaScript files installed with this repository holds the form.
+It is the first entry under `decided` in `native/conformance/replay/ts-findings.files.json`.
+
 **`--watch` saw TypeScript files alone** (`TS_FILE_RE`, `packages/ts/src/cli/watch.ts`), so an edit of a JavaScript file left the last answer on the screen. It runs again now.
 
 ## Verification

@@ -71,10 +71,11 @@ function firstDifference(want, got, at = 'answer') {
  * The pins under `section` (`[]` for a list keyed at its top, `['replay/ts-host-cases.mjs']`) of
  * `dir`'s `decided.json`. `expand` fills a pinned answer's placeholders before it is compared (a
  * folder only this run knows, such as the `typescript` the tree's eess-ts resolves): the answer
- * native gives is compared whole with the pin so filled, never normalised itself.
+ * native gives is compared whole with the pin so filled, never normalised itself. `name` is another file
+ * that holds the pins, where a replay's own list does (`ts-findings.files.json`).
  */
-export function decided(dir, section, expand = (answer) => answer) {
-  const file = join(dir, 'decided.json')
+export function decided(dir, section, expand = (answer) => answer, name = 'decided.json') {
+  const file = join(dir, name)
   const pins = new Map()
   const problems = []
   const seen = new Map()
