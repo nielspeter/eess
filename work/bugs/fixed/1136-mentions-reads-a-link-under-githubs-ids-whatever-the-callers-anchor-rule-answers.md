@@ -134,6 +134,6 @@ written: each row of the Symptom's table is stock's answer now, or
 - [x] What outlives a reading was read, above.
 - [x] The recorded cases of eess-md and the seam do not move, in the engine's replays with stock and in both hosts'.
 - [x] `aliases` is asked of the stand-in's ids by the same first reading: a false red, recorded, not built here:
-      [bug 1138](../1138-an-anchor-rules-aliases-is-asked-of-githubs-ids-before-its-own.md).
+      [bug 1141](../1141-an-anchor-rules-aliases-is-asked-of-githubs-ids-before-its-own.md).
 
 Deferred: none

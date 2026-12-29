@@ -1,4 +1,4 @@
-# Bug 1138: an anchor rule's `aliases` is asked of GitHub's ids before its own, and a function right for its own ids ends the rule
+# Bug 1141: an anchor rule's `aliases` is asked of GitHub's ids before its own, and a function right for its own ids ends the rule
 
 ## Status
 
