@@ -249,8 +249,11 @@ The finding names the rule and the entry as you wrote it, and `eess-ts check` na
 This exclusion excludes nothing: 'legacy-bridge.ts' matches no finding of 'app/no-legacy'.
 ```
 
-It comes about in one of four ways:
+It comes about in one of five ways:
 
+- **The rule does not look any more at what the entry is for.** Ask this first: the finding says how many subjects the rule
+  examined, and a number that is too low means that its `.that()` has stopped to match, after a rename, say. Mend the
+  selection and keep the entry, which is what showed it.
 - **The violation it was written for is gone.** Take the entry out with the fix.
 - **It is not written as the violation names itself.** A string must be the whole of the violation's element, its file or its
   message, and a violation's file is an absolute path. So `'src/legacy-bridge.ts'` matches nothing. Write the end of the
@@ -278,7 +281,9 @@ functions(p)
 ```
 
 `silent()` needs the reason: without one it declares nothing, and the entry is judged like any other. No run can tell you
-that such an entry matches nothing _anywhere_, so read those when you read the list.
+that such an entry matches nothing _anywhere_, nor that its reason is no longer true, so read those when you read the list
+([bug 1177](../work/bugs/1177-a-silent-entry-is-quiet-for-ever-whatever-its-reason-says.md)). Before you write a reason, run the
+rule with the entry as a plain one: if it fails in every project, delete the entry.
 
 Nothing else removes the finding: not `.warn()`, not another exclusion, not a waiver comment, not a baseline, not a
 diff-aware run. `eess-ts baseline` lists each one with what to do. Two entries that match the same violation are both in use,
@@ -343,8 +348,9 @@ written in such a file is ignored without a message today; that gap is [bug 0421
 **A waiver that waives nothing is an error.** A waiver says "this rule's finding here is accepted, for
 this reason". Where the rule has no finding under the comment, it says something of the code that is not
 so, and left there it would excuse the next violation written on that line. So it is a finding of the
-rule it names, at the comment's file and line, in every file of the rule's project, whether or not the
-rule selects that file ([ADR-028](../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)). The finding names the ways it comes about:
+rule it names, at the comment's file and line. A run (`eess-ts check`, `eess check`, `checkAll()`, a preset) says it
+in every file of the rule's project, whether or not the rule selects that file; a rule checked on its own (`.check()`,
+`.warn()`, `rules_test()`) says it in the files where it examined something ([ADR-028](../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)). The finding names the ways it comes about:
 
 - the finding it was written for is gone: **take the waiver out with the fix**;
 - the comment is no longer on the line above it. A single-line directive covers only the _next_ line:
@@ -363,9 +369,10 @@ that names several rules loses the one id, and is kept for the others.
 
 - **Two rules that share one id.** Where eess sees both (`eess-ts check`, `eess check`, their
   `baseline`, `checkAll()`, `collectViolations()`, a preset), a waiver that one of them uses is in use
-  for the other. A rule checked on its own (`.check()`, `.warn()`, `.violations()`) is taken as the only
-  one of its id, and says that the other's waiver waives nothing. Check the two together, or give each an
-  id of its own.
+  for the other. A rule checked on its own is taken as the only one of its id in the files it examines: of a
+  file that both examine it says that the other's waiver waives nothing. Check the two together, or give each an
+  id of its own, or write an entry in the `.excluding()` of the rule that has the violation, in place of the comment.
+  Rules of one id for one folder each, one per package, need none of this: each speaks of its own folder.
 - **Two `tsconfig.json`s that both take the file in,** with a rule of one id for each: the same, and the
   same ways out; or let one of the two take the file in.
 - **One rule under two interpreters,** in a test matrix: a module that Python 3.12 has and a package
@@ -383,6 +390,10 @@ that names several rules loses the one id, and is kept for the others.
 
 **What is not said:**
 
+- **A comment in a file where no rule examined anything, if you only ever check rules on their own.** The selection has moved away
+  from the file, or what the rule looked for was the subject itself (`.should().notExist()`) and is gone. The comment hides nothing
+  today, and would excuse the next violation there. One run over all your rules in CI says it: `eess-ts check`, `eess check`, or
+  `checkAll()` in a test.
 - **A violation that a comment left over hides already.** The comment waives something then. Find those
   by reading the run's own list once, "N findings suppressed by inline … eess-exclude comments", which
   names each finding a comment waived: a line there that nobody decided to waive is a comment left over

@@ -225,7 +225,7 @@ modules(p)
   .check()
 ```
 
-An entry in `silent()` still filters violations when it matches. Without the reason it declares nothing, and fails like any other where it matches nothing. If the workspaces are judged in one run (`checkAll()`, one `eess-ts check`) by rules of one id, you do not need it: what one of them uses is in use for all.
+Write the entry plain first and run every workspace. One that fails in each of them matches nothing at all: delete it, for a reason would only keep it. An entry in `silent()` still filters violations when it matches. Without the reason it declares nothing, and fails like any other where it matches nothing. If the workspaces are judged in one run (`checkAll()`, one `eess-ts check`) by rules of one id, you do not need it: what one of them uses is in use for all.
 
 ### No unused exports
 

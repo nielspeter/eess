@@ -11,9 +11,19 @@
 
 **Breaking (@nielspeter/eess):** an entry of `.excluding()` that matches no finding of its rule is now an error of that rule, and `silent()` takes a reason. So **a check that was green can turn red, though you changed nothing.** An entry says that a finding is accepted. Where there is none, it excuses the next finding it matches. Up to 1.1.1 (eess-ts 1.2.0) that was a line on stderr, `Unused exclusion '…'`, and the run passed.
 
-**What to do when a run turns red.** The error names the rule and the entry as you wrote it, and under a command the rule file. First ask whether the entry is still in use:
+**How to upgrade: run 2.0 before you write a single reason.**
 
-- **It is not:** its finding was mended. Take it out of the list. Your run was right about the code, and is green again with no code changed.
+1. Install 2.0 and run your rules. TypeScript reports each `silent('x')` as an error; that does not stop a test run, and an entry without a reason is judged as any other.
+2. Delete each entry that is red everywhere, in every package or project the rule runs over. Look at its rule first, as the first point below says.
+3. Take `silent()` off the entries that are never red.
+4. Give a reason to what is left.
+
+An entry with a reason is told to nobody again, true or not, so an author who begins with step 4 keeps every dead entry. One adopter with 181 entries, 40 of them in `silent()`, over 1,625 tests: 18 of the 40 were dead, 17 needed no `silent()`, and 3 have it now. It was 3 files and about 24 places.
+
+**What to do when a run turns red.** The error names the rule, how many subjects it examined, and the entry as you wrote it, and under a command the rule file. First ask whether the rule still looks at what the entry is for, and then whether the entry is in use:
+
+- **The rule does not look at it any more.** Its `.that()` has stopped to match, after a rename, say, and it examines fewer subjects than you expect. Mend the selection and **keep the entry**: it is what showed you. In the project above six right entries were red for this, over a rule that looked at 4 methods of 49.
+- **It is not in use:** its finding was mended. Take it out of the list. Your run was right about the code, and is green again with no code changed.
 - **It never matched.** A text is compared whole with a finding's element, its file and its message, and a file is an absolute path, so `'src/legacy.ts'` matches nothing. Write the end of the path as a pattern: `/\/src\/legacy\.ts$/`, in Python `pattern(r"/src/legacy\.py$")`.
 - **It is in use, but not by this rule or not in this run.** Do not delete it there:
   - _one list is given to rules of different ids:_ give each rule the entries it uses;
@@ -24,7 +34,7 @@
 
 Nothing else removes the error: not `.warn()`, not another exclusion, not a waiver comment, not a baseline, not a diff-aware run. `eess-ts baseline` and `eess baseline` list each such entry with what to do, also where they leave the file as it was. A rule that could not judge says nothing of its list. Where eess-ts refuses a project for a file it cannot read, as it does from 1.2.0 on, no rule of that run does. Mend that first; what is left over is said then.
 
-**`silent(pattern, reason)`.** The reason is required. `silent('x')` no longer type-checks; where it still runs, it declares nothing, and the entry is judged like any other. In Python a call without the reason is a `TypeError`. Add the reason to each `silent()` you have. An entry in `silent()` that matches nothing in any of your projects is told to nobody, so read those when you read the list.
+**`silent(pattern, reason)`.** The reason is required. `silent('x')` no longer type-checks; where it still runs, it declares nothing, and the entry is judged like any other. In Python a call without the reason is a `TypeError`. An entry in `silent()` that matches nothing in any of your projects is told to nobody, so read those when you read the list.
 
 Beside it:
 

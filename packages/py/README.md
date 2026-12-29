@@ -333,10 +333,12 @@ annotation. A rule that fails or warns says them after its report. `.violations(
   waives the line below, not its own. A decorated function is found at its first decorator: write it there, or above the `def`.
   For several lines, `# eess-exclude-start db/one-driver: why` above them and `# eess-exclude-end` below. The run lists
   each finding a comment waived. A waiver with no reason turns nothing green: the rule fails on the waiver itself, until
-  it says why. A waiver that waives nothing is an error of the rule it names, at the comment's line, in every file of the
-  project: it would excuse the next finding written under it. Take the comment out with the fix. Two rules that share one id
-  are judged together by `eess check`, where a waiver that one of them uses is in use for the other; under pytest each rule
-  is judged alone and says that the other's waives nothing: give each an id of its own there, and do not delete the comment.
+  it says why. A waiver that waives nothing is an error of the rule it names, at the comment's line: it would excuse the next
+  finding written under it. Take the comment out with the fix. `eess check` says it in every file of the project; under
+  pytest each rule is judged alone, and says it in the files where it examined something. So run `eess check` in CI
+  too: it names a comment in a file that no rule looks at any more. Two rules that share one id
+  are judged together by `eess check`, where a waiver that one of them uses is in use for the other; under pytest, over a
+  file that both examine, each says that the other's waives nothing: give each an id of its own there, and do not delete the comment.
   Nor where the finding is there under one Python and not under another: run the rules in one job of a test matrix. A
   comment left over that hides a finding already is not said: read the run's list of what comments waived once, for a
   finding nobody decided to waive.
@@ -345,7 +347,8 @@ annotation. A rule that fails or warns says them after its report. `.violations(
   regular expression with its flags, as in every language a rule is written in, so not a compiled `re.Pattern`. What Python's
   `re` reads otherwise (`(?P<name>…)`, `(?i)`, `\Z`, a backreference) is refused where it is written, with what to write, and
   `\d`, `\w` and `\b` know ASCII alone. An exclusion that matches no finding fails the rule,
-  for it would waive the next finding it matches: take it out with the fix. Where it is in use for another rule of the same id,
+  for it would waive the next finding it matches. The rule may no longer look at what it is for (the finding says how much
+  it examined): mend the rule then, and keep the exclusion. Else take it out with the fix. Where it is in use for another rule of the same id,
   `eess check` sees both and says nothing; where only some projects have the finding, declare it with the reason:
   `silent("app.worker", "only the api has a worker")`. A rule whose every finding is waived so fails, unless it says
   `.expect_all_excluded()`.

@@ -199,6 +199,19 @@ list is exact.
 for folding by the entry's text would hide this very bug; `silent()` is a declaration only with a reason; and an entry in it that
 matches nothing anywhere is known to no run, which the decision record says rather than a line in the run.
 
+**After version 2.0 was tried on copies of three projects (2026-12-29).** 78 entries were called left over in 57 rule runs, 31 as they are
+written, and a count by a script, which set each entry against its rule's raw findings, named the same 78. Nothing about which entries are
+judged was changed for it. The words were:
+
+- **The finding names a cause it left out:** the rule may no longer look at what the entry is for. Six right entries were red because their
+  rule's `.that()` had come to match 4 methods of 49, and the advice was to take them out. That cause now comes first, with how many
+  subjects the rule examined, and with the word to keep the entry.
+- **The upgrade text begins with the order of work:** run 2.0, delete what is red everywhere, then write reasons. Of 40 entries in
+  `silent()` 18 matched nothing in any package, and a reason written first would have kept them. That such an entry is quiet for ever is
+  [bug 1177](../1177-a-silent-entry-is-quiet-for-ever-whatever-its-reason-says.md).
+- The trial's other finding is about a waiver comment, and is in [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 7: a rule checked alone speaks of the comments in the
+  files it examined.
+
 ## Verification
 
 - [x] Red test written first, through `eess-ts check` and the API: `packages/ts/tests/cli/an-exclusion-that-excludes-nothing.test.ts` and
@@ -209,5 +222,11 @@ matches nothing anywhere is known to no run, which the decision record says rath
 - [x] A list of exclusions shared by two rules, and one marked `silent()`, each do what the answer says.
 - [x] The 67 recorded answers that moved are decided under this record. A script took the new findings out of each, with the counts
       and the numbering that follow from them, and what was left equalled the answer pinned or recorded before; in 37 of them only the note is gone, 36 for a rule that did not judge and one for a terminal that the caller's own object ends.
+- [x] After the trial 124 decided answers moved again, none of stock's own: 94 hold the new remedy of a comment, 27 the new words on an
+      entry, 3 both. A script put the new words in place of the old and nothing else, and the whole comparison ran once: red in five.
+      Two of the 94 hold clause 7's change as well (`integration__exclusion-comments-e2e#bc8b6610ab49` and `#c1c9d6fe7719`: `.check()`
+      hands back the rule's own finding alone). The other three were one case in three formats, pinned with 11 subjects for a rule whose
+      folder holds 4 files. The number in "it examined N" is counted in the case and not taken from the engine; 6 answers call the filter
+      with no rule and have none.
 
 Deferred: none
