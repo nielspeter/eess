@@ -30,7 +30,9 @@ eess-native declined rule "walk/see" (rule-kind-not-ported): the native view of 
 
 `@types/react` 19.3.0 holds such a line in its `index.d.ts` (line 2596, `@see aria-label.`), so a predicate that walks
 imports meets it in any project that imports React and has its types installed. A predicate that reads only the
-file's `getFullText()` is judged, and so are the built-in rules.
+file's `getFullText()` is judged, and so are the built-in rules, but one: `smells.duplicateBodies()`, over a function whose own
+body holds such a comment. This record said at first that none was refused; the fix of
+[bug 1134](./1134-eight-type-files-most-projects-have-are-still-refused-and-five-jsdoc-forms-are-placed-otherwise.md) found that one, which this fix mends too.
 
 ## Reproduction
 
@@ -97,8 +99,15 @@ otherwise than before:
 | `@see name words {@link other}`, `@param [name] words {@link other}` | the text after the name started after its space | it starts right after the name      |
 | `@param [name] {string} words`, `name[]`                             | the type started at its brace                   | at the space before it (`getPos()`) |
 
-**Still refused, by name, as before**: a digit after a parameter's dot (`@param label.5`) and a member after `@see`'s
+**Still refused, by name, as before**, until [bug 1134](./1134-eight-type-files-most-projects-have-are-still-refused-and-five-jsdoc-forms-are-placed-otherwise.md)'s fix: a digit after a parameter's dot (`@param label.5`) and a member after `@see`'s
 (`@see button.#label`).
+
+**What a baseline knows a finding by changes with it, which this fix did not say at first.** The engine names a finding of
+`property()`, `expression()` or `comment()` by the node it stands in, off the walk of the file; with no walk the finding had no
+identity, and a baseline knew it by its message. So 1.0.0 to 1.0.7 matched none of a baseline of 0.16.0 in such a file (0 of
+3, by a run), and a baseline they wrote there is not matched by the engine since: its findings are reported once more, and
+the changeset says so. Found by [bug 1134](./1134-eight-type-files-most-projects-have-are-still-refused-and-five-jsdoc-forms-are-placed-otherwise.md)'s
+fix, with a test.
 
 **The first form of this fix refused more than it mended.** It refused a type after a parameter's name "that ends in a dot"
 wherever a space came before the brace, and so also after `[name]`, `[name=x]` and `name[]`, where there is no dot and the
@@ -117,15 +126,17 @@ answers):
 | `@types/node` 24.19.5 (72)                                             | 3 refused, by another form    | the same 3; the other 69 with no difference |
 
 A rule that walks the imports of a project that uses `react`, `react-dom` and `next/link` is judged, and finds the server
-module planted behind a browser component. **A walk that goes on into `next`'s own types is still refused**, by another form:
-[bug 1134](../1134-eight-type-files-most-projects-have-are-still-refused-and-five-jsdoc-forms-are-placed-otherwise.md) holds what the
+module planted behind a browser component. **A walk that goes on into `next`'s own types was still refused** by this fix alone, by another form:
+[bug 1134](./1134-eight-type-files-most-projects-have-are-still-refused-and-five-jsdoc-forms-are-placed-otherwise.md) holds what the
 look over 1,866 type files found.
 
 ## Every comment that was at hand, before and after
 
 The 65,186 different JSDoc comments of 27,519 installed source files (TypeScript's, React's, Node's and Next's types, and the
 JavaScript and TypeScript under this repository's `node_modules`), each in a file of its own, were asked of the engine before
-this fix and of the one after it, and so was each of 1,877 whole declaration files:
+this fix and of the one after it, and so was each of 1,877 whole declaration files. `native/conformance/replay/ts-comments.mjs`
+is that comparison, and its head says how a comment is taken and what is compared (the whole view: each node's kind, positions,
+parents, role and text). It was written for this and is run by hand before a change of the JSDoc reading:
 
 |                            | comments | whole files | what they are                                                                                                                                                                                                                              |
 | -------------------------- | -------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -144,5 +155,5 @@ All 150 comments that moved answer now as ts-morph does, node by node (5,313 nod
 - [x] The recorded view cases that were there are unmoved: 216 files, 102,559 nodes and 52,853 accessors, all identical before and after.
 - [x] The reproduction above, run on this tree: `✓ eess-ts — 1 rule across 1 file · 0 failing`.
 
-Deferred: [bug 1134](../1134-eight-type-files-most-projects-have-are-still-refused-and-five-jsdoc-forms-are-placed-otherwise.md), the forms
+Deferred: [bug 1134](./1134-eight-type-files-most-projects-have-are-still-refused-and-five-jsdoc-forms-are-placed-otherwise.md), the forms
 still refused.

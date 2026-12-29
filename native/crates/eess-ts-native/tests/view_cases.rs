@@ -1,8 +1,8 @@
 //! The native view a hand-written eess-ts function reads (decision record 4340,
 //! `eess_ts_native::host_view`) against ts-morph's own answers, as recorded in
 //! `native/conformance/cases/ts-view/views.json` (by the lab's recorder, which stayed there) and
-//! `names-ending-in-a-dot.json` (`node native/conformance/record/ts-view.mjs`, which answers every
-//! file of the first as it was recorded): each node's kind, `getPos()`, `getStart()` and `getEnd()`
+//! `names-ending-in-a-dot.json` and `comment-forms.json` (`node native/conformance/record/ts-view.mjs`,
+//! which answers every file of the first as it was recorded): each node's kind, `getPos()`, `getStart()` and `getEnd()`
 //! in UTF-16 code units, the node whose `getChildren()` holds it, every accessor the view answers
 //! from a role (the children that fill the role, through syntax lists, comments left out, as the
 //! host's `native-view.ts` reads them), and each literal's text. A kind the view reads no roles of is refused by the host by name: not
@@ -100,7 +100,8 @@ struct Counts {
     literals_without_text: usize,
 }
 
-/// The recordings read: the lab's, and the JSDoc names that end in a dot (bug 1132).
+/// The recordings read: the lab's, the JSDoc names that end in a dot (bug 1132), and the forms of
+/// comments and of accessors that were refused or placed otherwise (bug 1134).
 fn cases_paths() -> Vec<PathBuf> {
     let cases = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/cases/ts-view");
     match std::env::var_os("EESS_VIEW_CASES") {
@@ -108,6 +109,7 @@ fn cases_paths() -> Vec<PathBuf> {
         None => vec![
             cases.join("views.json"),
             cases.join("names-ending-in-a-dot.json"),
+            cases.join("comment-forms.json"),
         ],
     }
 }

@@ -78,7 +78,35 @@ pub(super) fn name_end(text: &str, start: usize) -> Option<usize> {
 /// Whether TypeScript's parser takes `word` for no identifier wherever it stands
 /// (`isReservedWord`: the keywords from `break` to `with`).
 pub(crate) fn reserved_word(word: &str) -> bool {
-    (scanner::BREAK..=scanner::WITH).contains(&Scanner::new(word).scan())
+    let mut scanner = Scanner::new(word);
+    (scanner::BREAK..=scanner::WITH).contains(&scanner.scan()) && scanner.end() == word.len()
+}
+
+/// A token of TypeScript's ordinary scanner, by where it stands.
+pub(crate) struct OrdinaryToken {
+    pub(crate) start: u32,
+    pub(crate) end: u32,
+    /// An identifier or a keyword.
+    pub(crate) name: bool,
+    /// `#name`.
+    pub(crate) private: bool,
+    pub(crate) newline_before: bool,
+}
+
+/// The token TypeScript's ordinary scanner reads at `at` of `text`, past spaces, line breaks and
+/// comments; at the end of `text`, one with no width.
+pub(crate) fn ordinary_token(text: &str, at: u32) -> OrdinaryToken {
+    let mut scanner = Scanner::new(text);
+    scanner.reset(at as usize);
+    let kind = scanner.scan();
+    let private = kind == scanner::PRIVATE_IDENTIFIER;
+    OrdinaryToken {
+        start: scanner.start() as u32,
+        end: scanner.end() as u32,
+        name: scanner::identifier_or_keyword(kind) && !private,
+        private,
+        newline_before: scanner.preceding_line_break(),
+    }
 }
 
 /// The literals of TypeScript's parse of `source` (with JSX or without), read by this module's
