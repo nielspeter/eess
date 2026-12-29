@@ -97,11 +97,25 @@ it('a file in UTF-16 refuses its project, and is told what to save it as', () =>
 })
 
 it.each([
-  ['<!--', '< !--'],
-  ['-->', '-- >'],
-])('%s is refused with what to write', (mark, apart) => {
-  const refusal = judged(write({ 'src/a.ts': `run()\n${mark} a\n` }, inSrc))
-  expect(refusal).toContain(`Write \`//\` before it if it is a comment, \`${apart}\` if it is code`)
+  {
+    mark: '<!--',
+    says: 'Write `//` before it if it is a comment, `< !--` if it is code',
+    marked: `b\n<!--a[${HIDDEN}]\n`,
+    comment: `b\n// <!--a[${HIDDEN}]\n`,
+    code: `b\n< !--a[${HIDDEN}]\n`,
+  },
+  {
+    mark: '-->',
+    says: 'Write `//` before it, or move `--` to the line above',
+    marked: `b\n--> ${HIDDEN}\n`,
+    comment: `b\n// --> ${HIDDEN}\n`,
+    code: `b--\n> ${HIDDEN}\n`,
+  },
+])('$mark is refused with what to write, and each way it names is judged', (row) => {
+  const of = (text: string) => judged(write({ 'src/a.ts': `let a = [1], b = 0\n${text}` }, inSrc))
+  expect(of(row.marked)).toContain(`${row.says}\n`)
+  expect(of(row.comment)).toEqual([])
+  expect(of(row.code)).toEqual([3])
 })
 
 describe.each(['src/X.TS', 'bin/cli'])('a file a tsconfig names as %s', (name) => {

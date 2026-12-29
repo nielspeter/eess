@@ -1,5 +1,6 @@
 {
  "about": "The files `ts-findings.mjs --fixed` compares with stock eess 8595143: `written`, by their text, one for each fault the comparison has found, and `installed`, by path and the hash of their text. `atLeast` is what a run must compare.",
+ "stock": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
  "atLeast": {
   "files": 100,
   "findings": 4000,

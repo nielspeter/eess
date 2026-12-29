@@ -25,7 +25,7 @@ import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { basename, join, relative, resolve } from 'node:path'
-import { EESS_ROOT, REPO, scratch } from '../eess-root.mjs'
+import { EESS_ROOT, REPO, eessPin, scratch } from '../eess-root.mjs'
 
 const LIST = join(import.meta.dirname, 'ts-findings.files.json')
 const args = process.argv.slice(2)
@@ -73,6 +73,8 @@ const collect = (path) => {
 }
 const add = (name, text) => files.push({ name, extension: EXTENSION.exec(name)?.[0] ?? '.js', text })
 if (list) {
+  const { commit } = eessPin()
+  if (commit !== list.stock) stop(`${EESS_ROOT} is eess at ${commit}, and the list is compared with ${list.stock}. Set EESS_ROOT to that.`)
   const installed = Object.entries(list.installed)
   const moved = installed.filter(([path, hash]) => hashOf(path) !== hash)
   if (moved.length > 0) {

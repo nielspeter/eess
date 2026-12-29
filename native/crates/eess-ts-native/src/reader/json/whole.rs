@@ -52,20 +52,20 @@ pub(super) fn left_out(
 }
 
 /// Whether the parser made a comment of `<!--` or of `-->` at a line's start, as a browser does in a plain
-/// script. TypeScript reads code in both, in JavaScript too.
+/// script. TypeScript makes one of neither, in JavaScript too: it reads code behind the first, and has an
+/// error at the second.
 pub(super) fn from_html(comment: &Comment) -> bool {
     matches!(comment.kind, CommentKind::HtmlOpen | CommentKind::HtmlClose)
 }
 
-/// Why a file with such a comment is not read, and what to write instead.
+/// Why a file with such a comment is not read, and what to write instead. `-- >` is no way to write the
+/// second: no line break may stand before a postfix `--`.
 fn html(kind: CommentKind) -> String {
-    let (mark, apart) = match kind {
-        CommentKind::HtmlClose => ("-->", "-- >"),
-        _ => ("<!--", "< !--"),
-    };
-    format!(
-        "`{mark}` begins a comment in a plain script and is code to TypeScript, so eess-ts cannot tell which it is. Write `//` before it if it is a comment, `{apart}` if it is code"
-    )
+    match kind {
+        CommentKind::HtmlClose => "`-->` at the start of a line begins a comment in a plain script and is an error to TypeScript. Write `//` before it, or move `--` to the line above",
+        _ => "`<!--` begins a comment in a plain script and is code to TypeScript, so eess-ts cannot tell which it is. Write `//` before it if it is a comment, `< !--` if it is code",
+    }
+    .to_string()
 }
 
 /// The parser's own words nearest to `at`.

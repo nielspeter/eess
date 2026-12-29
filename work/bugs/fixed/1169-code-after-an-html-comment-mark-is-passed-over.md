@@ -43,7 +43,9 @@ The mark stands among the parser's comments by a kind of its own (`CommentKind::
 src/a.ts:1: `<!--` begins a comment in a plain script and is code to TypeScript, so eess-ts cannot tell which it is. Write `//` before it if it is a comment, `< !--` if it is code
 ```
 
-A script and a module alike. In a script TypeScript judges the code and no engine runs it, so either answer would be wrong to someone, and which of the two a `.js` file is, eess is not told. Both ways to write it say one thing to everybody.
+Of `-->` it says to write `//` before it, or to move `--` to the line above: TypeScript has an error there, and `-- >` is no way out of it, since no line break may stand before a postfix `--`.
+
+A script and a module alike. In a script TypeScript judges the code and no engine runs it, so either answer would be wrong to someone, and which of the two a `.js` file is, eess is not told. What it says to write means one thing to everybody.
 
 **What stays as it is**: 0.16.0 judged the code behind the mark, and this engine asks for it to be written otherwise. To read it as TypeScript does, the parser would need patching. Nobody has met the form: none of 27,505 installed files holds it as code.
 
@@ -51,7 +53,7 @@ And the parser's other errors after which it goes on: they were asked, one by on
 
 ## Verification
 
-- [x] Red test written first, through the public door: `packages/ts/tests/a-file-read-in-part-refuses-its-project.test.ts`: both marks, in `.ts` and in `.js`, by their line and with what to write.
+- [x] Red test written first, through the public door: `packages/ts/tests/a-file-read-in-part-refuses-its-project.test.ts`: both marks, in `.ts` and in `.js`, by their line and with what to write; and each way out it names, judged.
 - [x] The files of the table, in seven extensions: refused by name, but for `<!--` behind code on one line in a `.mjs` or `.mts` file, which is a module to the parser: it is read as TypeScript reads it, the call found.
 - [x] `while (n --> 0)` and `n < !--a` are read, and so is a mark in a string, a template, a regular expression and a comment (`native/conformance/replay/whole-files.forms.jsonl`).
 

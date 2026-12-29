@@ -74,6 +74,8 @@ Not refused: what only TypeScript's checker complains of and the parser reads wh
 
 **A known limit**: of a word that is a keyword in some places and stands alone, nothing is asked, since it is in no node of its own where it is one. `const { ...a: type } = b` is read as `const { ...a } = b`. TypeScript has an error there, and a call behind such a word is refused (`const { ...a: type = run() } = b`).
 
+**And one of code that runs**: `await []`, `await { … }` and `await !a` at the top level, with no import or export above them, in a file that is not `.mts` or `.mjs`. The parser takes such a file for a script, where `await` is a name, and gives up. It is refused by name, where 1.1.0 read it as an empty file. `export {}` above it is the way out, and any import there. `await run()` and `await [run()]` are read, their calls found.
+
 **`baseline` keeps the file.** Over a refused project it wrote the baseline without all that had been accepted (`1 → 0 entries`), since no finding was found; so it did for a file that cannot be opened. Where every rule was refused it writes nothing now, and where something was not judged and the file would lose entries, neither:
 it says so, with what to fix, and exits 1 as before (`kept`, `native/crates/eess-kernel-native/src/cli.rs`; for `eess baseline` in Python too). What was not judged is a rule that was refused, that examined nothing or was left undecided on something, and a rule file that did not load; a finding no baseline accepts is not enough, since a waiver that states no reason is one, of a rule that was judged (0.16.0's recorded `baseline-rewrite`). Where nothing would be lost, the other rules' findings are written, as before.
 
