@@ -173,7 +173,10 @@ export class EessViewError extends Error {
 interface FileData {
   path: string
   text: string
+  /** The kinds the nodes are of, as any eess-ts of version 1 may read them; {@link exactKinds} where one is named otherwise there. */
   kinds: string[]
+  /** `kinds` as TypeScript has them, sent where the engine named one otherwise for an older eess-ts (bug 1170). */
+  exactKinds?: unknown
   k: number[]
   pos: number[]
   start: number[]
@@ -269,7 +272,7 @@ function held(data: FileData): HeldData {
   return {
     path: data.path,
     text: data.text,
-    kinds: data.kinds,
+    kinds: Array.isArray(data.exactKinds) ? data.exactKinds.map(String) : data.kinds,
     k: Uint16Array.from(data.k),
     pos: Uint32Array.from(data.pos),
     start: Uint32Array.from(data.start),
