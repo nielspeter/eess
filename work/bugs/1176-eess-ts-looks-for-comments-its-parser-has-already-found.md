@@ -3,7 +3,7 @@
 ## Status
 
 - **State:** Draft. Not built. The three misreadings below are mended, each where it stood.
-- **Severity:** Medium: a cause, with no text known to be misread through eess-ts today. Its last three were found in one day, and two of them were false greens in released code.
+- **Severity:** High: the first text below is a false green through eess-ts, in released code and today. Not known to be met as a region; a comment in such a place is ordinary. The three mended were found in one day, and two of them were false greens as well.
 - **Origin:** self-found · [bug 1171](./fixed/1171-a-waiver-in-the-braces-of-jsx-is-not-read.md), [bug 1174](./fixed/1174-a-waiver-behind-a-jsx-tag-on-its-line-is-lost.md) and [bug 1175](./fixed/1175-a-glob-in-a-line-comment-hides-the-waivers-below-it.md), 2026-12-29
 - **Reported:** 2026-12-29
 
@@ -11,7 +11,28 @@
 
 A waiver is read out of a file in three steps: eess-ts blanks the literals of its parse, then the block comments by a search for `/*`, and the kernel looks through the rest for `//`, stepping over what it takes for a string or a regular expression. The last two guess at what the parser has decided. Where a guess hides the end of one region and the start of the next, two regions become one, and a finding between them is waived by nobody's word.
 
-**The kernel reading a file alone** (a rule built on the kernel, with no dialect to blank the literals) has only its guess, and this record does not change that. Measured there, in a `.tsx` file: a waiver is lost behind an apostrophe on the page (`don't`), behind a link written on the page (`http://…`), behind `/* … */ />` and behind `< /i>` written with a space; and one that stands in an attribute's text over two lines is read. Each of the lost ones can hide a region's mark as well.
+**Through eess-ts, still misread** (found by the review of the three, on the released code as on the mended):
+
+- **A mark inside a template's `${ … }` is hidden**, since the whole template is blanked, its holes too. Two hidden marks join two regions, and this exits 0 over a `bad(2)` nobody waived:
+
+  ```ts
+  // eess-exclude-start x/no-bad: a
+  const a = `${
+    bad(1) // eess-exclude-end
+  }`
+  bad(2)
+  const b = `${
+    // eess-exclude-start x/no-bad: b
+    bad(3)
+  }`
+  // eess-exclude-end
+  ```
+
+  A waiver of one line in such a hole does nothing, and its finding stays. With a waiver put at the end of each line of 2,406 real files, all 312 that eess-ts loses are of this kind, a `className` over several lines for the most.
+
+- **A template type with a hole is not blanked**: below ``type R = `/api/${string}/*` `` every waiver of the file was lost, and its findings stay.
+
+**The kernel reading a file alone** (a rule built on the kernel, with no dialect to blank the literals) has only its guess, and this record does not change that. Measured there, in a `.tsx` file: a waiver is lost behind an apostrophe on the page (`don't`), behind a link written on the page (`http://…`), behind `/* … */ />` and behind `< /i>` written with a space; and two are read that are none: one that stands in an attribute's text over two lines, and `// eess-exclude …` as text on the page, behind a tag or behind other text. Each of the lost ones can hide a region's mark as well.
 
 ## Not the way
 
