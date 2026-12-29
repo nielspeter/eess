@@ -175,11 +175,15 @@ a repository of any size alike.
 - A folder that is not there is left alone: a rule of absence over code that is gone still passes
   ([ADR-018](../../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md) clause 3).
 
-**Not covered.** Braces or a group around such names (`'src/app/{(staff),(admin)}/**'`) still pass over them:
-[bug 1131](../1131-an-import-glob-with-braces-around-route-groups-passes-over-them.md). A
+**Not covered.** Braces or a group around such names (`'src/app/{(staff),(admin)}/**'`) still pass over them, as do three rarer
+spellings and a selection that is live by another glob:
+[bug 1131](../1131-some-globs-that-misread-a-folders-name-still-pass.md). A
 glob written from the repository's root over a project in a folder of it (`'apps/web/src/app/(staff)/**'`) names
 nothing in an import condition, with or without a parenthesis and escaped or not, so nothing is said of it here. A
-condition that is `resideInFolder` fails the safe way. Rules over slices and layers were not looked at.
+condition that is `resideInFolder` fails the safe way. A slice or a layer
+whose glob misreads a folder's name passed too, which the review of this fix found:
+[bug 1142](./1142-a-slice-or-layer-whose-glob-misreads-a-folders-name-is-empty-and-says-nothing.md), whose table lists every place that takes a path glob and what each does. And `strictBoundaries` makes
+globs of folders' names itself: [bug 1143](./1143-strict-boundaries-makes-a-glob-of-a-folders-name-and-misreads-it.md).
 
 No recorded case moved and no decided answer was written. The engine's tests and its replays against stock 8595143,
 the seam's tests, and the two replays through the Node host (382 host cases, 1469 answers of rule files) are green
@@ -191,9 +195,11 @@ with the fix, none of them different.
 - [x] The same for `notImportFromWithOptions`, `onlyHaveTypeImportsFrom`, `onlyImportFrom`, `dependOn` and `onlyBeImportedVia`: the engine's `a_condition_s_glob_that_misreads_a_folder_s_name_fails_the_rule`, each condition; the predicates: `a_predicate_s_glob_that_misreads_a_folder_s_name_fails_the_rule`.
 - [x] A rule of absence over a folder that is not there, with no such literal name on the disk, still passes; a group that is meant as one is left alone.
 - [x] Each escaped form the finding gives finds the import, in the same tests.
-- [x] A glob over an alias fails the rule and names the import it passed over (reported as part of [bug 1131](../1131-an-import-glob-with-braces-around-route-groups-passes-over-them.md), closed here): `names the import a glob over an alias passes over, by what the module wrote` in the same file, red on the branch before this half was built ("examined 1", no finding), green with it.
+- [x] A glob over an alias fails the rule and names the import it passed over (reported as part of [bug 1131](../1131-some-globs-that-misread-a-folders-name-still-pass.md), closed here): `names the import a glob over an alias passes over, by what the module wrote` in the same file, red on the branch before this half was built ("examined 1", no finding), green with it.
 - [x] An import glob never asks the walk of the disk, and a walk's budget changes none of its answers: `an_import_s_glob_looks_at_one_place_on_disk_and_never_walks_it`.
-- [x] The branches that decide are held by tests: the engine of eess-ts has no sabotage matrix, so each of 27 deciding branches was broken on its own and the engine's tests run against it: 27 of 27 red.
+- [x] The branches that decide are held by tests: the engine of eess-ts has no sabotage matrix, so each of 27 deciding branches was broken on its own and the engine's tests run against it: 27 of 27 red. [Bug 1142](./1142-a-slice-or-layer-whose-glob-misreads-a-folders-name-is-empty-and-says-nothing.md) lists them, with those added since.
 - [x] The reproduction above, run on a build of the branch, fails `notImportFrom`, `notImportFromWithOptions` and `onlyHaveTypeImportsFrom` with the finding, and `eess-ts check` over one such rule exits 1.
 
-Deferred: none
+- [x] deferred: slices and layers → [bug 1142](./1142-a-slice-or-layer-whose-glob-misreads-a-folders-name-is-empty-and-says-nothing.md); the preset that writes such globs → [bug 1143](./1143-strict-boundaries-makes-a-glob-of-a-folders-name-and-misreads-it.md); the spellings still not read → [bug 1131](../1131-some-globs-that-misread-a-folders-name-still-pass.md).
+
+Deferred: 3 — [bug 1142](./1142-a-slice-or-layer-whose-glob-misreads-a-folders-name-is-empty-and-says-nothing.md), [bug 1143](./1143-strict-boundaries-makes-a-glob-of-a-folders-name-and-misreads-it.md), [bug 1131](../1131-some-globs-that-misread-a-folders-name-still-pass.md).
