@@ -256,6 +256,18 @@ for each dialect, in Rust, where the corpus is; and the list is the engine's own
 rule was judged over. Its cost is the one relay on Node, and that the kernel's row filters (`apply_filters_rows`,
 which a receipt handed as columns goes through) must ask the source as `apply_filters_with` does.
 
+**As built, 2026-12-29:** way 2, and three things this note had otherwise.
+
+- **The Python host is not free of it.** `reported()` names each finding's file as the rule's author does and sends the
+  registered texts of the files the findings name; the list goes the same two ways, in one place.
+- **The rows' filters** (`apply_filters_rows`) ask the source, as foreseen: a host may hand a receipt's findings as columns.
+- **eess-gherkin has no file to name.** The kernel reads no comment of a `.feature` file ([bug 0421](../bugs/0421-a-waiver-in-a-file-the-kernel-cannot-lex-is-ignored-in-silence.md)), so no file of a
+  feature set can hold a waiver. Its engine is unchanged, and a test there fails the day the kernel reads one.
+
+A rule is handed the documents that hold a waiver of its own id and no other (`WaiverIndex`), read once for a corpus, so
+the terminal reads as many files as the rule has waivers in. The gate commands of eess-md-native's own binary, which no
+host calls, answer by a third reason, that they replay a gate as it was recorded.
+
 **To be confirmed by the first red test of each host, before anything is built on it:** that eess-md's `.check()` on
 Node and on Python both end in `GivenWaivers` (read, not run); what `receiptOf` holds of the engine's answer on Node
 when the terminal is asked; and that eess-gherkin's builders go the same way on both hosts.
@@ -272,7 +284,8 @@ changeset of decision 10.
 - **A waiver of an id no rule of the run holds.** [Bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)'s first box.
 - **A waiver bound to the identity of what it waived.** A proposal, after [plan 0346](./0346-a-finding-is-identified-by-the-code-it-matched.md).
 - **A rule whose builder names no files.** [Bug 1105](../bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md).
-- **eess-md's mention commands' own copy of the filters**, which still says the notice: [bug 0835](../bugs/0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md), with pull request 2.
+- **eess-md's mention commands' own copy of the filters**, which still says the notice: [bug 0835](../bugs/0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md). No host, gate or
+  adopter reaches those two commands, so nothing this plan claims rests on them.
 - **What `.check()` says of a waived finding.** [Bug 0537](../bugs/0537-eess-md-alone-has-no-run-level-services.md).
 
 ## Progress

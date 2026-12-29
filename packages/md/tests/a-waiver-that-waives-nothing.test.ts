@@ -121,8 +121,8 @@ describe.each(CORPORA)('a waiver that waives nothing, in a corpus %s (ADR-028)',
   it('a rule of documents, of pointers and of code blocks each says its own', async () => {
     const left = (id: string) => `<!-- eess-exclude ${id}: it was here once -->\n`
     const c = of({
-      'docs/a.md': `# A\n\n${left('demo/docs')}\n${left('demo/pointers')}\n${left('demo/blocks')}\nSee \`docs/b.md:1\`.\n\n\`\`\`json\n{}\n\`\`\`\n`,
-      'docs/b.md': B,
+      'docs/a.md': `# A\n\n${left('demo/docs')}\n${left('demo/pointers')}\n${left('demo/blocks')}\nSee \`src/a.ts:1\`.\n\n\`\`\`json\n{}\n\`\`\`\n`,
+      'src/a.ts': 'export const a = 1\n',
     })
     const blocks = await parseCodeBlocks(c, {
       language: 'json',
@@ -134,7 +134,7 @@ describe.each(CORPORA)('a waiver that waives nothing, in a corpus %s (ADR-028)',
           texts.map((text) =>
             text.startsWith('{}')
               ? { outcome: 'valid' }
-              : { outcome: 'invalid', message: 'no JSON', remedy: 'mend it' },
+              : { outcome: 'invalid', message: 'no JSON', line: null, remedy: 'mend it' },
           ),
       },
     })
