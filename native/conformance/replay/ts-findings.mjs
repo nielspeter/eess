@@ -91,7 +91,7 @@ for (let from = 0; from < files.length; from += 100) {
       for (const key of new Set([...its.keys(), ...own.keys()])) {
         const [a, b] = [its.get(key) ?? 0, own.get(key) ?? 0]
         same[what] += Math.min(a, b)
-        const where = key.replace(/^\S+/, (name) => names.get(name))
+        const where = key.replace(/^\S+/, (name) => names.get(name) ?? `the project's own ${name}`)
         if (a !== b) other[`${what} of ${a > b ? 'stock eess' : 'this tree'} alone`].push(where)
       }
     }

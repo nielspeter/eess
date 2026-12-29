@@ -133,6 +133,8 @@ function judged(input, answersFile, folder) {
 }
 
 function make(out, count = '20000', seed = '1') {
+  for (const [what, given] of Object.entries({ count, seed }))
+    if (!/^[1-9]\d{0,6}$/.test(given)) throw new Error(`the ${what} is a whole number from 1 to 9,999,999, not ${JSON.stringify(given)}`)
   writeFileSync(out, JSON.stringify(made(Number(count), Number(seed))))
   console.log(`ts-comments: ${count} comments made by seed ${seed}`)
 }
