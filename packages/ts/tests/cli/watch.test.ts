@@ -127,6 +127,32 @@ describe('RunScheduler', () => {
     expect(scheduler.runCount).toBe(2)
   })
 
+  // Bug 1177: the first run was no run of the scheduler, so a change during it was lost.
+  it('runs again for a change during the first run, which itself names no change', async () => {
+    const write = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
+    const said = (): string => write.mock.calls.map(([text]) => String(text)).join('')
+    const ends: Array<() => void> = []
+    const callback = vi.fn(() => new Promise<void>((resolve) => ends.push(resolve)))
+    const scheduler = new RunScheduler(callback, 50)
+
+    const first = scheduler.runFirst()
+    scheduler.schedule('saved-meanwhile.ts')
+    await vi.advanceTimersByTimeAsync(50)
+    expect(callback).toHaveBeenCalledTimes(1)
+    expect(scheduler.pendingRerun).toBe(true)
+    expect(said()).toBe('')
+
+    ends[0]?.()
+    await first
+    expect(callback).toHaveBeenCalledTimes(2)
+    expect(said()).toBe('\x1B[2J\x1B[HChange detected: (queued change)\n\n')
+
+    ends[1]?.()
+    await vi.advanceTimersByTimeAsync(0) // flush microtasks
+    expect(said()).toMatch(/\n\nWatching for changes\.\.\.\n$/)
+    expect(callback).toHaveBeenCalledTimes(2)
+  })
+
   it('swallows ArchRuleError from callback', async () => {
     const { ArchRuleError } = await import('@nielspeter/eess')
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
