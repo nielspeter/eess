@@ -42,4 +42,4 @@ export function load() {
 
 The run reports line 3 and says nothing of line 1. Write the baseline again (`eess-ts baseline`) and line 1 is accepted, unseen. So before you write it again, read every such comment of the function or class that is reported, and not only the line named. The same holds for a TODO before a property's value with an accepted one inside that value.
 
-No other finding of eess's own rules changes, no finding moves to another line, and your `eess-exclude` comments hold as before.
+No other finding of eess's own rules changes by this, no finding moves to another line, and your `eess-exclude` comments hold as before.
