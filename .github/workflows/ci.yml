@@ -277,14 +277,15 @@ jobs:
         run: |
           changed=$(git diff --name-only "$BASE"...HEAD)
           if grep -qE '^(native/|packages/binding/|\.github/)' <<< "$changed"; then native=true; else native=false; fi
-          if grep -qE '^packages/' <<< "$changed"; then packages=true; else packages=false; fi
+          # The lockfile too: the host replays read what it installs, and one holds a list of those files.
+          if grep -qE '^(packages/|package-lock\.json$)' <<< "$changed"; then packages=true; else packages=false; fi
           # What py-tests reads outside native/ and packages/binding/, which `native` covers (plan 0686).
           # The last four are what `corpus_rules.py` judges, in `py-no-node`.
           if grep -qE '^(packages/py/|packages/[a-z]+/python/|scripts/api/|docs/python\.md$|arch_rules\.py$|corpus_rules\.py$|adr/|docs/crossvalidate\.md$|docs/architecture\.mmd$|packages/crossvalidate/specs/|packages/crossvalidate/tests/fixtures/authors-functions/|packages/crossvalidate/tests/authors-functions-in-two-languages\.test\.ts$|packages/crossvalidate/tests/fixtures/a-correspondence/|packages/crossvalidate/tests/a-correspondence-in-two-languages\.test\.ts$)' <<< "$changed"; then py=true; else py=false; fi
           echo "native=$native" >> "$GITHUB_OUTPUT"
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
           echo "py=$py" >> "$GITHUB_OUTPUT"
-          echo "native/ or the binding changed: $native; packages/ changed: $packages; eess-py changed: $py"
+          echo "native/ or the binding changed: $native; packages/ or the lockfile changed: $packages; eess-py changed: $py"
 
   # The Rust gates: formatting, clippy with warnings denied (the denied lints are in
   # native/Cargo.toml), the quality ratchet against its baseline, cargo-deny's licence policy, and the
@@ -599,6 +600,11 @@ jobs:
           node native/conformance/replay/md-host-cases.mjs packages/md "$EESS_ROOT" < /dev/null
           node native/conformance/replay/kernel-predicates.mjs packages/core
           node native/conformance/replay/mermaid-cli-tests.mjs "$PWD"
+      # Exit 2 with "renew the list": a dependency moved, and with it the text of a listed file. The message
+      # says how.
+      - name: What eess-ts's own matchers find in a hundred whole files, and their identities, against 0.16.0's
+        if: matrix.part == 'host'
+        run: node native/conformance/replay/ts-findings.mjs --fixed
 
   # Line and function coverage of the crates' shipped code by their tests, per crate, against
   # native/code-coverage/baseline.json (a drop of more than 0.1 points fails).

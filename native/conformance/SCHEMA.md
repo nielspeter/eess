@@ -802,6 +802,11 @@ counted apart. The same runner replays, through the host's TypeScript checker, t
 `replay/ts-checker.mjs` as the host's checker over stock's ts-morph project of the case's tsconfig
 (finding 5806): every eess-ts user has one, so none is declined `needs the type checker`.
 
+`replay/ts-findings.mjs --fixed` has no recorded answer: it runs stock eess's own command beside this tree's
+over a hundred whole files, and compares every finding of `comment()` and `call()` and every baseline
+entry's identity (bug 1151). `replay/ts-findings.files.json` holds the files by their text: those written
+for a fault it has found, and installed ones by a hash, renewed with `--renew` when a dependency moves.
+
 eess-md's are `cases/host/eess-md.json` (findings 4991, 4992, 4993): the scenarios of
 `record/md-host-scenarios.mjs` (a caller's `normalize`, a preset's writes), recorded by
 `record/md-host-cases.mjs` from stock eess-md, each run in `/` with stdout not a terminal. Its

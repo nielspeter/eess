@@ -1,9 +1,18 @@
 // What eess's own matchers find in whole files, and by what identity a baseline knows each finding: stock
-// eess's command against this tree's, over the same project. A run by hand beside `ts-files.mjs`, which
+// eess's command against this tree's, over the same project. It stands beside `ts-files.mjs`, which
 // compares the tree a function of one's own walks and sees neither: a comment eess's own rule passed over,
 // and an identity that moved, both stood while every node was ts-morph's (bug 1151).
 //
 //   node native/conformance/replay/ts-findings.mjs <engine> <file or folder>...
+//   node native/conformance/replay/ts-findings.mjs --fixed [<engine>]
+//   node native/conformance/replay/ts-findings.mjs --renew [<file>...]
+//
+// `--fixed`, which CI runs, compares the files of `ts-findings.files.json`: those written there, one for each
+// fault this has found, and installed ones, each held by the hash of its text. One that is gone or is another
+// text since a dependency moved stops the run, which says to renew the list; so does a run that compared fewer
+// files, findings or identities than the list's `atLeast`, which a renewal could have emptied; and one over a
+// file either side will not judge. `--renew` hashes the installed files anew, leaves out those that are gone,
+// by name, and adds the files given; `atLeast` it leaves alone.
 //
 // `<engine>`: a built library (`eess-binding.<platform>.node`), run through this tree's built eess-ts. The
 // files are copied, a hundred to a project, each under a name of its own with its own extension; of a
@@ -13,14 +22,39 @@
 // `eess-ts baseline` writes it, matched by its file. Said are those only one side has; any fails the
 // run, and so does a run that compared no finding or no identity.
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import { basename, join, relative, resolve } from 'node:path'
 import { EESS_ROOT, REPO, scratch } from '../eess-root.mjs'
 
-const [engine, ...given] = process.argv.slice(2)
-if (given.length === 0) {
-  console.error('usage: ts-findings.mjs <engine> <file or folder>...')
+const LIST = join(import.meta.dirname, 'ts-findings.files.json')
+const args = process.argv.slice(2)
+const fixed = args[0] === '--fixed'
+const list = fixed || args[0] === '--renew' ? JSON.parse(readFileSync(LIST, 'utf8')) : undefined
+const [engine, ...given] = list ? args.slice(1) : args
+const stop = (why) => {
+  console.error(`ts-findings: ${why}`)
   process.exit(2)
+}
+if (list ? fixed && given.length > 0 : given.length === 0) {
+  stop('usage: ts-findings.mjs <engine> <file or folder>... | --fixed [<engine>] | --renew [<file>...]')
+}
+/** The hash of the file at `path` of this repository, or undefined where it is not there. */
+const hashOf = (path) => {
+  const file = join(REPO, path)
+  return existsSync(file) ? createHash('sha256').update(readFileSync(file)).digest('hex') : undefined
+}
+if (list && !fixed) {
+  const added = args.slice(1).map((file) => relative(REPO, resolve(file)))
+  const paths = [...new Set([...Object.keys(list.installed), ...added])].sort()
+  const gone = paths.filter((path) => hashOf(path) === undefined)
+  const other = paths.filter((path) => !gone.includes(path) && hashOf(path) !== list.installed[path])
+  list.installed = Object.fromEntries(paths.filter((path) => !gone.includes(path)).map((path) => [path, hashOf(path)]))
+  writeFileSync(LIST, `${JSON.stringify(list, undefined, 1)}\n`)
+  const now = Object.keys(list.installed).length + Object.keys(list.written).length
+  console.log(`ts-findings: ${other.length} hashed anew or added, ${gone.length} gone${gone.map((path) => `\n  ${path}`).join('')}`)
+  console.log(`${now} files, and at least ${list.atLeast.files} are asked for: where they are fewer, add others (--renew <file>...), then run --fixed.`)
+  process.exit(0)
 }
 const RULES = `import { call, classes, comment, functions, modules, project } from '@nielspeter/eess-ts'
 const p = project('tsconfig.json')
@@ -30,12 +64,26 @@ export default Object.entries(doors).flatMap(([door, of]) => [
   of(p).should().notContain(call(/./)).rule({ id: door + '/call', because: 'x' }),
 ])
 `
+/** Each file to compare: what it is called here, its extension, and its text. */
 const files = []
+const EXTENSION = /(\.d)?\.[cm]?[jt]sx?$/
 const collect = (path) => {
   if (statSync(path).isDirectory()) for (const name of readdirSync(path).sort()) collect(join(path, name))
-  else if (given.includes(path) || (/\.[cm]?[jt]sx?$/.test(path) && statSync(path).size < 3e5)) files.push(path)
+  else if (given.includes(path) || (EXTENSION.test(path) && statSync(path).size < 3e5)) add(path, readFileSync(path))
 }
-given.forEach(collect)
+const add = (name, text) => files.push({ name, extension: EXTENSION.exec(name)?.[0] ?? '.js', text })
+if (list) {
+  const installed = Object.entries(list.installed)
+  const moved = installed.filter(([path, hash]) => hashOf(path) !== hash)
+  if (moved.length > 0) {
+    stop(
+      `renew the list: ${moved.length} of its ${installed.length} installed files are gone or are other texts, as after a dependency's update:${moved.map(([path]) => `\n  ${path}`).join('')}\n` +
+        'Nothing was compared. After `npm ci`: node native/conformance/replay/ts-findings.mjs --renew',
+    )
+  }
+  for (const [name, { text }] of Object.entries(list.written)) add(name, text)
+  for (const [path] of installed) add(path, readFileSync(join(REPO, path)))
+} else given.forEach(collect)
 
 /** How often each of `list` is in it. */
 const counted = (list) => list.reduce((of, one) => of.set(one, (of.get(one) ?? 0) + 1), new Map())
@@ -73,10 +121,11 @@ for (let from = 0; from < files.length; from += 100) {
   const dir = mkdtempSync(join(scratch(), 'findings-'))
   mkdirSync(join(dir, 'src'))
   const names = new Map()
+  let failed
   files.slice(from, from + 100).forEach((file, i) => {
-    const name = `f${i}${/(\.d)?\.[cm]?[jt]sx?$/.exec(file)?.[0] ?? '.js'}`
-    names.set(name, file)
-    copyFileSync(file, join(dir, 'src', name))
+    const name = `f${i}${file.extension}`
+    names.set(name, file.name)
+    writeFileSync(join(dir, 'src', name), file.text)
   })
   const compilerOptions = { allowJs: true, checkJs: false, noEmit: true, noResolve: true, module: 'esnext', moduleResolution: 'bundler', target: 'esnext', jsx: 'preserve', types: [] }
   writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify({ compilerOptions, include: ['src'] }))
@@ -84,7 +133,7 @@ for (let from = 0; from < files.length; from += 100) {
   writeFileSync(join(dir, 'arch.rules.mjs'), RULES)
   try {
     const stock = said(dir, EESS_ROOT, {})
-    const mine = said(dir, REPO, { EESS_BINDING_PATH: resolve(engine) })
+    const mine = said(dir, REPO, engine === undefined ? {} : { EESS_BINDING_PATH: resolve(engine) })
     projects++
     for (const what of ['findings', 'identities']) {
       const [its, own] = [counted(stock[what]), counted(mine[what])]
@@ -95,9 +144,12 @@ for (let from = 0; from < files.length; from += 100) {
         if (a !== b) other[`${what} of ${a > b ? 'stock eess' : 'this tree'} alone`].push(where)
       }
     }
+  } catch (error) {
+    failed = error.message.replace(/\S*\/src\/(f\d+[.\w]*)/g, (_, name) => names.get(name) ?? name)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+  if (failed !== undefined) stop(`not compared: ${failed}`)
 }
 const differing = Object.values(other).reduce((n, list) => n + list.length, 0)
 console.log(
@@ -110,3 +162,8 @@ for (const [group, list] of Object.entries(other)) {
   for (const [file, its] of byFile) console.log(`     ${its.length} in ${file}, the first:${its[0].slice(file.length, file.length + 200)}`)
 }
 if (same.findings === 0 || same.identities === 0 || differing > 0) process.exit(1)
+if (list) {
+  const now = { files: files.length, ...same }
+  const fewer = Object.entries(list.atLeast).filter(([what, least]) => now[what] < least)
+  if (fewer.length > 0) stop(fewer.map(([what, least]) => `${now[what]} ${what} compared, and the list asks for ${least} at least`).join('; '))
+}
