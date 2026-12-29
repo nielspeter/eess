@@ -138,6 +138,11 @@ the rules of a run together, writes a summary that has no place for one rule's c
 through the note a dialect gives of its rule (`looked`), which eess-py gives and eess-md does not. For eess-py the
 summary's `examined` is `null` too, and the counts are in `rules`.
 
+**Evidence of the open half, 2026-12-29:** the changeset of
+[bug 1126](./fixed/1126-a-folder-glob-that-ends-in-a-wildcard-level-leaves-out-the-files-directly-in-each-folder.md) had to hand
+adopters a script to learn which files a rule judged before and after an upgrade: no command says it. `eess-ts check
+--format json` (1.0.7) has a field for the count, `summary.examined`, and writes `null` in it on a green run.
+
 ## Fix
 
 Not built. `CLAUDE.md` has been corrected in the meantime to describe what the

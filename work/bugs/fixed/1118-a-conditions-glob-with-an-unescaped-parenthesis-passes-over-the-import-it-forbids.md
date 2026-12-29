@@ -177,7 +177,7 @@ a repository of any size alike.
 
 **Not covered.** Braces or a group around such names (`'src/app/{(staff),(admin)}/**'`) still pass over them, as do three rarer
 spellings and a selection that is live by another glob:
-[bug 1131](../1131-some-globs-that-misread-a-folders-name-still-pass.md). A
+[bug 1131](../1131-braces-around-names-that-a-glob-misreads-pass-over-those-folders.md). A
 glob written from the repository's root over a project in a folder of it (`'apps/web/src/app/(staff)/**'`) names
 nothing in an import condition, with or without a parenthesis and escaped or not, so nothing is said of it here. A
 condition that is `resideInFolder` fails the safe way. A slice or a layer
@@ -195,11 +195,11 @@ with the fix, none of them different.
 - [x] The same for `notImportFromWithOptions`, `onlyHaveTypeImportsFrom`, `onlyImportFrom`, `dependOn` and `onlyBeImportedVia`: the engine's `a_condition_s_glob_that_misreads_a_folder_s_name_fails_the_rule`, each condition; the predicates: `a_predicate_s_glob_that_misreads_a_folder_s_name_fails_the_rule`.
 - [x] A rule of absence over a folder that is not there, with no such literal name on the disk, still passes; a group that is meant as one is left alone.
 - [x] Each escaped form the finding gives finds the import, in the same tests.
-- [x] A glob over an alias fails the rule and names the import it passed over (reported as part of [bug 1131](../1131-some-globs-that-misread-a-folders-name-still-pass.md), closed here): `names the import a glob over an alias passes over, by what the module wrote` in the same file, red on the branch before this half was built ("examined 1", no finding), green with it.
+- [x] A glob over an alias fails the rule and names the import it passed over (reported as part of [bug 1131](../1131-braces-around-names-that-a-glob-misreads-pass-over-those-folders.md), closed here): `names the import a glob over an alias passes over, by what the module wrote` in the same file, red on the branch before this half was built ("examined 1", no finding), green with it.
 - [x] An import glob never asks the walk of the disk, and a walk's budget changes none of its answers: `an_import_s_glob_looks_at_one_place_on_disk_and_never_walks_it`.
 - [x] The branches that decide are held by tests: the engine of eess-ts has no sabotage matrix, so each of 27 deciding branches was broken on its own and the engine's tests run against it: 27 of 27 red. [Bug 1142](./1142-a-slice-or-layer-whose-glob-misreads-a-folders-name-is-empty-and-says-nothing.md) lists them, with those added since.
 - [x] The reproduction above, run on a build of the branch, fails `notImportFrom`, `notImportFromWithOptions` and `onlyHaveTypeImportsFrom` with the finding, and `eess-ts check` over one such rule exits 1.
 
-- [x] deferred: slices and layers → [bug 1142](./1142-a-slice-or-layer-whose-glob-misreads-a-folders-name-is-empty-and-says-nothing.md); the preset that writes such globs → [bug 1143](./1143-strict-boundaries-makes-a-glob-of-a-folders-name-and-misreads-it.md); the spellings still not read → [bug 1131](../1131-some-globs-that-misread-a-folders-name-still-pass.md).
+- [x] deferred: slices and layers → [bug 1142](./1142-a-slice-or-layer-whose-glob-misreads-a-folders-name-is-empty-and-says-nothing.md); the preset that writes such globs → [bug 1143](./1143-strict-boundaries-makes-a-glob-of-a-folders-name-and-misreads-it.md); the spellings still not read → [bug 1131](../1131-braces-around-names-that-a-glob-misreads-pass-over-those-folders.md).
 
-Deferred: 3 — [bug 1142](./1142-a-slice-or-layer-whose-glob-misreads-a-folders-name-is-empty-and-says-nothing.md), [bug 1143](./1143-strict-boundaries-makes-a-glob-of-a-folders-name-and-misreads-it.md), [bug 1131](../1131-some-globs-that-misread-a-folders-name-still-pass.md).
+Deferred: 3 — [bug 1142](./1142-a-slice-or-layer-whose-glob-misreads-a-folders-name-is-empty-and-says-nothing.md), [bug 1143](./1143-strict-boundaries-makes-a-glob-of-a-folders-name-and-misreads-it.md), [bug 1131](../1131-braces-around-names-that-a-glob-misreads-pass-over-those-folders.md).

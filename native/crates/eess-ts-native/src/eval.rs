@@ -220,8 +220,26 @@ pub struct PathGlob {
 
 /// A glob this reader cannot compile declines the rule, naming the glob. `pathGlobMatcher`'s
 /// `picomatch(glob)`: a leading `!` negates it (finding 5655), over every name of the path it
-/// reads (finding 6138).
+/// reads (finding 6138). Asked of a file's path; one asked of a folder is [`folder_glob`]'s.
 pub(crate) fn path_glob(text: &str) -> Result<PathGlob, String> {
+    let path = eess_kernel::path_universe::PathGlob::file(text)?;
+    Ok(PathGlob {
+        path,
+        fault: text_fault(text),
+    })
+}
+
+/// [`path_glob`] of a glob asked of a folder: `resideInFolder`'s (eess bug 1126).
+pub(crate) fn folder_glob(text: &str) -> Result<PathGlob, String> {
+    let path = eess_kernel::path_universe::PathGlob::folder(text)?;
+    Ok(PathGlob {
+        path,
+        fault: text_fault(text),
+    })
+}
+
+/// What is wrong with a glob's text ([`PathGlob::fault`]).
+fn text_fault(text: &str) -> Option<&'static str> {
     let relative_segment = text.starts_with("./")
         || text.starts_with("../")
         || text.contains("/./")
@@ -230,16 +248,13 @@ pub(crate) fn path_glob(text: &str) -> Result<PathGlob, String> {
     let anchored = globstar_led || text.starts_with('/');
     let project_relative = !relative_segment && !anchored && !text.starts_with("*/");
     let dot = text.starts_with("./") || text.contains("/./");
-    Ok(PathGlob {
-        fault: if dot {
-            Some("dot-segment")
-        } else if !project_relative && !anchored {
-            Some("unanchored")
-        } else {
-            None
-        },
-        path: eess_kernel::path_universe::PathGlob::new(text)?,
-    })
+    if dot {
+        Some("dot-segment")
+    } else if !project_relative && !anchored {
+        Some("unanchored")
+    } else {
+        None
+    }
 }
 
 pub(crate) enum Pred {
@@ -827,7 +842,7 @@ fn pred_of(head: &str, step: &Value) -> Result<(Pred, String), String> {
     };
     match name(step) {
         "resideInFolder" => Ok((
-            Pred::InFolder(path_glob(&text(0)?)?),
+            Pred::InFolder(folder_glob(&text(0)?)?),
             format!("reside in folder matching \"{}\"", text(0)?),
         )),
         "resideInFile" => Ok((
@@ -868,7 +883,7 @@ fn pred_of(head: &str, step: &Value) -> Result<(Pred, String), String> {
             Ok((
                 Pred::Or(vec![
                     Pred::InFile(path_glob(&glob)?),
-                    Pred::InFolder(path_glob(&glob)?),
+                    Pred::InFolder(folder_glob(&glob)?),
                 ]),
                 format!(
                     "reside in file matching \"{glob}\" or reside in folder matching \"{glob}\""
@@ -2506,12 +2521,14 @@ pub(crate) fn cannot_judge_on(
     if let Some(siblings) = &rule.siblings
         && siblings.pattern.is_some()
         && !project.files.is_empty()
+        && crate::smells::misread_folders(&context, rule, &siblings.folders).is_empty()
         && let Err(reason) = crate::smells::detect(&context, rule, siblings)
     {
         return Some(reason);
     }
     if let Some(duplicates) = &rule.duplicates
         && !project.files.is_empty()
+        && crate::smells::misread_folders(&context, rule, &duplicates.folders).is_empty()
     {
         match crate::smells::detect_duplicates(&context, rule, duplicates) {
             Err(reason) => return Some(reason),

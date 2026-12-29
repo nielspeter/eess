@@ -366,7 +366,8 @@ pub(super) fn boundary_discovery(args: &[Value]) -> Result<Called, String> {
     let files = given_paths(function, arg(args, 0))?;
     let folders = text(function, args, 1)?;
     let fallback = super::optional_text(function, args, 3)?;
-    let matcher = names_glob(folders)?;
+    let matcher = eess_kernel::path_universe::PathGlob::folder(folders)
+        .map_err(|e| format!("the glob {folders:?} is not read: {e}"))?;
     let mut found: Vec<String> = Vec::new();
     for (file, path) in &files {
         // `path.replace(/\/[^/]+$/, '')`: the last name and the separator before it.
@@ -516,22 +517,36 @@ mod tests {
     use crate::rest::html_tag;
     use serde_json::json;
 
-    /// eess bug 1143: a folder found is handed over as a glob that names it, under its own name.
-    #[test]
-    fn a_boundary_is_named_by_its_folder_and_written_as_a_glob_of_it() {
-        let files: Vec<serde_json::Value> = ["(staff)", "plain"]
+    /// What `strictBoundaries` is told of `folders` over a file in each of these folders of `src/app`.
+    fn discovered(folders: &str, holding: &[&str]) -> serde_json::Value {
+        let files: Vec<serde_json::Value> = holding
+            .iter()
             .map(|dir| format!("/p/src/app/{dir}/page.ts"))
             .map(|path| json!({ "path": path, "file": { "path": path } }))
-            .into();
+            .collect();
         let args = [
             json!(files),
-            json!("**/app/*"),
+            json!(folders),
             json!([]),
             json!("/p/tsconfig.json"),
         ];
-        let Ok(super::Called::Value(found, _)) = super::boundary_discovery(&args) else {
-            panic!("a value was expected");
-        };
+        match super::boundary_discovery(&args) {
+            Ok(super::Called::Value(found, _)) => found,
+            _ => panic!("a value was expected"),
+        }
+    }
+
+    /// eess bug 1126: `folders` is asked of folders, and `**/app/p*/**` names `plain` itself.
+    #[test]
+    fn a_boundary_is_found_by_the_folder_its_glob_names() {
+        let found = discovered("**/app/p*/**", &["plain", "other"]);
+        assert_eq!(found["folders"], json!(["/p/src/app/plain"]));
+    }
+
+    /// eess bug 1143: a folder found is handed over as a glob that names it, under its own name.
+    #[test]
+    fn a_boundary_is_named_by_its_folder_and_written_as_a_glob_of_it() {
+        let found = discovered("**/app/*", &["(staff)", "plain"]);
         assert_eq!(
             found,
             json!({

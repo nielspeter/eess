@@ -1179,7 +1179,7 @@ fn path_glob(glob: &str) -> Result<eess_kernel::glob::Glob, String> {
 
 /// `pathGlobMatcher(glob)`: the glob and the names of a path it reads (finding 6138).
 fn names_glob(glob: &str) -> Result<eess_kernel::path_universe::PathGlob, String> {
-    eess_kernel::path_universe::PathGlob::new(glob)
+    eess_kernel::path_universe::PathGlob::file(glob)
         .map_err(|e| format!("the glob {glob:?} is not read: {e}"))
 }
 

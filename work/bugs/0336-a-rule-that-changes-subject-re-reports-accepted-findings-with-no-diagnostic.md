@@ -26,6 +26,14 @@ The baseline entry is a hash of the rule and the finding's subject. A finding th
 function subject to a module subject hashes differently, so the entry stops matching — correctly.
 What is missing is anything that says so.
 
+**The other way round: a diagnostic that speaks, and names the wrong cause** (measured 2026-12-29, `@nielspeter/eess-ts`
+1.0.7 to the branch of [bug 1126](./fixed/1126-a-folder-glob-that-ends-in-a-wildcard-level-leaves-out-the-files-directly-in-each-folder.md)).
+A project holds a rule over `resideInFolder('src/core/*/**')` and the same condition over `not(…)` of it. The upgrade moves
+three files from the second to the first. Their accepted findings come back as new, truly, and the run says "no longer
+matches 1 rule whose description changed", with the second rule's text as `was:` and the first one's as `now:`. No
+description changed: both rules stand as they were written, and the entry was found by its subject under the other rule.
+Its remedy, to regenerate and read the diff, is right; "the rule was edited" is not.
+
 ## Root cause
 
 At the native cutover the baseline diagnostics are eess-kernel-native's
@@ -64,6 +72,7 @@ Not decided, and the decision is what a baseline is allowed to claim.
 ## Verification
 
 - [ ] reproduced by a test that upgrades a rule's subject with a baseline in place
+- [ ] a file that moves between two rules, both still in the run, is not told as a rule whose description changed
 - [ ] a ruling on what the baseline may detect and say
 - [ ] the fix, with the diagnostic pinned
 - [ ] a changeset
