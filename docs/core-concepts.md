@@ -48,6 +48,8 @@ The project is read by eess's native engine and cached per path. Subsequent call
 
 If the project holds a source file that cannot be read (no permission, a name that is not UTF-8, a name in `files` that is not there), no rule can judge the project: each one fails and names the file, the reason and what to do. It is the same for a file only an import reaches.
 
+So does a file that eess cannot parse, most often one with a syntax error: what a rule forbids may stand in it, so it is not passed over. The first rule that fails names each such file (ten of them at most), the line and what the parser met there. Mend it. Where a file is broken on purpose, a parser's test data or a template, leave it out with `exclude` in that tsconfig, and import it from no file that stays in the project. JavaScript is read as TypeScript reads it: with JSX, whatever the file's extension, and with types.
+
 ### Monorepo: `workspace()`
 
 For monorepos with multiple tsconfigs, use `workspace()` to unify the import graph across packages:

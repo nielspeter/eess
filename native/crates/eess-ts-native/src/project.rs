@@ -1362,7 +1362,7 @@ fn read_module(
     let source = door
         .source_text(Path::new(path))
         .map_err(|error| unread::Unread::new(path, error))?;
-    let mut facts = unread::parsed(reader::read_held(path, source, matchers))?;
+    let mut facts = unread::whole(reader::read_held(path, source, matchers))?;
     let texts = |path: &str| door.text(path);
     facts.edges.sort_by_key(|e| e.pos);
     let mut followed: Vec<(String, Follow)> = Vec::new();

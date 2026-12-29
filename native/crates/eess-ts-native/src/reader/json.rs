@@ -82,11 +82,15 @@ fn read_whole(parsed: ParserReturn) -> Read<ParserReturn> {
     if !parsed.fatal_error {
         return Ok(parsed);
     }
-    let first = parsed.diagnostics.first();
-    let label = first.and_then(|d| d.labels.first());
+    // It gives up where it can go no further, so of what it says the last place is the one.
+    let stopped = parsed
+        .diagnostics
+        .iter()
+        .map(|d| (d.labels.first().map_or(0, |label| label.offset()), d))
+        .max_by_key(|(at, _)| *at);
     Err(GaveUp {
-        said: first.map_or_else(String::new, |d| d.message.to_string()),
-        at: label.map_or(0, |label| label.offset()),
+        said: stopped.map_or_else(String::new, |(_, d)| d.message.to_string()),
+        at: stopped.map_or(0, |(at, _)| at),
     })
 }
 
@@ -385,7 +389,7 @@ mod tests {
     fn a_json_file_is_one_statement_of_its_value_at_its_offsets() {
         let allocator = Allocator::default();
         let source = "// head\n{ \"name\": \"x\", \"n\": [1, -2] } /* tail */";
-        let parsed = parse(&allocator, source, "/p/data.json");
+        let parsed = parse(&allocator, source, "/p/data.json").unwrap();
         assert!(parsed.diagnostics.is_empty());
         let program = &parsed.program;
         assert_eq!(program.span, Span::new(0, source.len() as u32));
@@ -415,7 +419,7 @@ mod tests {
     fn a_line_comment_at_the_end_does_not_hide_the_close() {
         let allocator = Allocator::default();
         let source = "[{ \"a\": true }] // end";
-        let parsed = parse(&allocator, source, "x.JSON");
+        let parsed = parse(&allocator, source, "x.JSON").unwrap();
         assert!(parsed.diagnostics.is_empty());
         assert_eq!(parsed.program.body.len(), 1);
         assert_eq!(
@@ -429,7 +433,7 @@ mod tests {
     fn nodes(source: &str) -> Vec<String> {
         use oxc_ast::AstKind;
         let allocator = Allocator::default();
-        let parsed = parse(&allocator, source, "x.json");
+        let parsed = parse(&allocator, source, "x.json").unwrap();
         assert!(parsed.diagnostics.is_empty(), "{source:?}");
         let semantic = oxc_semantic::SemanticBuilder::new()
             .with_build_nodes(true)
@@ -550,9 +554,10 @@ mod tests {
     #[test]
     fn a_text_of_no_value_or_of_tokens_not_mirrored_is_read_as_a_program() {
         let allocator = Allocator::default();
-        // A method marked optional is not mirrored (finding 5884).
-        for source in ["", "  // c\n", "{ a?() {} }"] {
-            let parsed = parse(&allocator, source, "x.json");
+        // A method marked optional is not mirrored (finding 5884), and no program either.
+        assert!(parse(&allocator, "{ a?() {} }", "x.json").is_err());
+        for source in ["", "  // c\n"] {
+            let parsed = parse(&allocator, source, "x.json").unwrap();
             assert!(
                 !matches!(
                     parsed.program.body.first(),
@@ -581,7 +586,7 @@ mod tests {
             "{ a() { return ( }, \"b\": 1 }",
             "{ ., \"a\": 1 }",
         ] {
-            let parsed = parse(&allocator, source, "x.json");
+            let parsed = parse(&allocator, source, "x.json").unwrap();
             assert!(parsed.diagnostics.is_empty(), "{source:?}");
             assert!(
                 matches!(
@@ -591,7 +596,7 @@ mod tests {
                 "{source:?}"
             );
         }
-        let parsed = parse(&allocator, "{ a = 1 }", "x.json");
+        let parsed = parse(&allocator, "{ a = 1 }", "x.json").unwrap();
         let Some(Statement::ExpressionStatement(statement)) = parsed.program.body.first() else {
             panic!("one value");
         };
@@ -608,11 +613,51 @@ mod tests {
     fn the_tokens_are_the_file_s() {
         let allocator = Allocator::default();
         let source = "{ \"a\": 1 } x";
-        let (_, tokens) = parse_with_tokens(&allocator, source, "x.json");
+        let (_, tokens) = parse_with_tokens(&allocator, source, "x.json").unwrap();
         let texts: Vec<&str> = tokens
             .iter()
             .map(|&(s, e)| &source[s as usize..e as usize])
             .collect();
         assert_eq!(texts, ["{", "\"a\"", ":", "1", "}", "x"]);
+    }
+
+    /// What the parser makes of `text` as a file at `path`: `Ok` with the number of its statements.
+    fn read_as(path: &str, text: &str) -> Result<usize, (usize, String)> {
+        let allocator = Allocator::default();
+        parse(&allocator, text, path)
+            .map(|parsed| parsed.program.body.len())
+            .map_err(|gave_up| (gave_up.line(text), gave_up.said))
+    }
+
+    /// Bug 1164: every JavaScript file is read with JSX, and one that needs types with them.
+    #[test]
+    fn a_javascript_file_is_read_with_jsx_and_with_types_where_it_needs_them() {
+        let page = "const a = <b c={1}>d</b>\nf(a)\n";
+        let typed = "import type { A } from './a'\nfunction f(a: ?A): A { return <b/> }\n";
+        for path in ["a.js", "a.mjs", "a.cjs", "a.jsx"] {
+            assert_eq!(read_as(path, page), Ok(2), "{path}");
+            assert_eq!(read_as(path, typed), Ok(2), "{path}");
+        }
+        assert!(read_as("a.ts", page).is_err());
+        // Two comparisons to TypeScript in JavaScript: read so where nothing else needs types…
+        assert_eq!(read_as("a.js", "f<A>(b)\n"), Ok(1));
+        // …and in a file that needs them, no call is made of it: the file is given up on.
+        assert!(read_as("a.js", "type A = 1\nf<A>(b)\n").is_err());
+        assert!(read_as("a.js", "type A = 1\nnew F<A>()\n").is_err());
+        assert_eq!(read_as("a.ts", "type A = 1\nf<A>(b)\n"), Ok(2));
+    }
+
+    /// Bug 1163: a file the parser gives up on is no program with nothing in it.
+    #[test]
+    fn a_file_the_parser_gives_up_on_is_said_so_by_its_line() {
+        for path in ["a.ts", "a.tsx", "a.js", "a.d.ts"] {
+            let (line, said) = read_as(path, "eval('1')\nconst = 1\n").unwrap_err();
+            assert_eq!(line, 2, "{path}: {said}");
+            assert!(!said.is_empty());
+        }
+        assert_eq!(read_as("a.ts", ""), Ok(0));
+        assert!(is_source("a.d.cts") && is_source("a.JSON") && !is_source("a.css"));
+        let allocator = Allocator::default();
+        assert!(parse_with_tokens(&allocator, "const = 1", "a.ts").is_err());
     }
 }

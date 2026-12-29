@@ -781,4 +781,60 @@ mod tests {
             ["eess-ts: rule file@rules/arch"]
         );
     }
+
+    /// Bug 1163: of the rules refused for one unread file, the first says it, each later one names the first.
+    #[test]
+    fn a_reason_all_rules_of_a_run_are_refused_by_is_said_once() {
+        use crate::cli::RuleFile;
+        let refused = |rule: &str, why: &str| {
+            let error = Thrown::ConfigError {
+                subject: rule.to_string(),
+                message: format!(
+                    "eess-native declined rule \"{rule}\" (source-file-not-read): {why}\nFix: mend it."
+                ),
+                cause: None,
+            };
+            Err(EESS_TS.failure_or_violations(&first("r.ts", 1.0), &error))
+        };
+        let mut found = vec![
+            (
+                "r.ts".to_string(),
+                RuleFile::Loaded(vec![refused("a", "x"), refused("b", "x")]),
+            ),
+            (
+                "s.ts".to_string(),
+                RuleFile::Loaded(vec![refused("c", "y"), refused("d", "x")]),
+            ),
+        ];
+        said_once(&mut found);
+        let said: Vec<(String, Option<String>)> = found
+            .iter()
+            .flat_map(|(_, file)| match file {
+                RuleFile::Loaded(builders) => builders.as_slice(),
+                RuleFile::Failed(_) => &[],
+            })
+            .filter_map(|b| b.as_ref().err())
+            .flatten()
+            .map(|v| (v.message.clone(), v.suggestion.clone()))
+            .collect();
+        assert_eq!(said.len(), 4);
+        for (whole, reason) in [(&said[0], "x"), (&said[2], "y")] {
+            assert!(
+                whole
+                    .0
+                    .ends_with(&format!("(source-file-not-read): {reason}")),
+                "{whole:?}"
+            );
+            assert_eq!(whole.1.as_deref(), Some("mend it."));
+        }
+        for (again, rule) in [(&said[1], "b"), (&said[3], "d")] {
+            assert_eq!(
+                again.0,
+                format!(
+                    "{rule} could not be judged either, so it enforced nothing in this run, for the reason said above of a."
+                )
+            );
+            assert_eq!(again.1.as_deref(), Some("do what is said above of a."));
+        }
+    }
 }
