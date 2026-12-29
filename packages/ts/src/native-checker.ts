@@ -88,7 +88,6 @@ class CheckerProgram {
   readonly program: tsm.Program
   readonly checker: tsm.TypeChecker
   protected readonly names: Map<number, string>
-  protected readonly symbols = new Map<tsm.Symbol, SymbolView>()
   /** ts-morph's `Project.getSourceFiles()` of the project this checker reads: none for a program of its own. */
   protected projectFiles: (() => readonly tsm.SourceFile[]) | undefined
 
@@ -344,19 +343,24 @@ export class Checker extends CheckerProgram {
     return c
   }
 
-  /** The view of a compiler type (ts-morph's `Type`), refusing what it does not answer. */
+  /** The view of a compiler type (ts-morph's `Type`), refusing what it does not answer; one per type (bug 1146). */
   type(t: tsm.Type): TypeView {
-    return t.isTypeParameter()
-      ? new Proxy(new TypeParameterView(this, t), typeParameterGuard)
-      : new Proxy(new TypeView(this, t), typeGuard)
+    let v = typeViews.get(t)
+    if (v === undefined) {
+      v = t.isTypeParameter()
+        ? new Proxy(new TypeParameterView(this, t), typeParameterGuard)
+        : new Proxy(new TypeView(this, t), typeGuard)
+      typeViews.set(t, v)
+    }
+    return v
   }
 
   /** The view of a compiler symbol (ts-morph's `Symbol`), one per symbol. */
   symbol(s: tsm.Symbol): SymbolView {
-    let v = this.symbols.get(s)
+    let v = symbolViews.get(s)
     if (v === undefined) {
       v = new Proxy(new SymbolView(this, s), symbolGuard)
-      this.symbols.set(s, v)
+      symbolViews.set(s, v)
     }
     return v
   }
@@ -551,6 +555,13 @@ function isTypeReference(c: Checker, t: tsm.Type): t is tsm.TypeReference {
 export function typeArgumentsOf(c: Checker, t: tsm.Type): readonly tsm.Type[] {
   return isTypeReference(c, t) ? c.checker.getTypeArguments(t) : []
 }
+
+/**
+ * The one view of each type and each symbol of a program (bug 1146), whichever of its checkers was
+ * asked for it: a rule's functions' and what is read outside a rule read one program ({@link programs}).
+ */
+const typeViews = new WeakMap<tsm.Type, TypeView>()
+const symbolViews = new WeakMap<tsm.Symbol, SymbolView>()
 
 /**
  * Each program a checker of its own was built over, by its tsconfig, while a checker holds it: the
