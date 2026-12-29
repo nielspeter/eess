@@ -125,14 +125,18 @@ random places, over 4,000 tries.
   minute and a half for a fifth runner on every push. It is there to take if the rows grow.
 - **It is said on every run**: the `nonvacuity` job prints a `shard times` line, each shard's time, the
   mutants' library in it, and the five dearest rows. It decides nothing, for a limit on a time would
-  red a pull request for its runner. The comment in the workflow names that line and holds no number.
+  red a pull request for its runner. The comment in the workflow names that line and holds no number. The
+  limit is on the whole job, and the set-up is not in that line; both the line and the comment say so.
 
 The limit stays 20 minutes. By these times the slowest job is about 12 minutes at the median and 14 on
-a slow runner, set-up included. That is computed, not yet measured in CI.
+a slow runner, set-up included. That was computed before any run. The first run
+([pull request 527](https://github.com/nielspeter/eess/pull/527), run 52506557090, no library in the cache) took 10m38s, 9m26s, 10m14s
+and 12m40s; the rows 353, 317, 347 and 452 s of it, the mutants' library 44 to 57 s.
 
 That every row runs in exactly one shard is proven where it was: `mergeShardReports`
 (`scripts/lib/nonvacuity-shards.mjs`) reads what each shard ran, in the `nonvacuity` job that `main`
-requires, and reds on a row in none or in two.
+requires, and reds on a row in none or in two. That every example is proven is held beside it: each of the four
+rows puts the examples it proved in its shard's report, and `unevenlyProven` compares them with the folder.
 
 ### What was written before the fix
 
@@ -196,5 +200,10 @@ stopped at the limit.
       function that divides both the rows and the examples. By the count of folders the parts hold 6, 6, 5 and 5
       examples with 22, 10, 33 and 12 judgements, the 22 and 77 of the row before. The row's own function was run
       for parts 2 and 4 outside the harness: green, with those counts.
+- [x] Every example is proven by one row, which the review of pull request 527 found held by nothing: with the first
+      part in all four rows, everything stayed green and 16 of the 22 examples were proven by nobody.
+      `test('an example that no row proved fails the merge')`, `test('an example that two rows proved fails the merge')`
+      and `test('the same part in every row fails the merge, and so does a report that names no example')` are red on
+      the harness as that pull request left it.
 
 Deferred: none

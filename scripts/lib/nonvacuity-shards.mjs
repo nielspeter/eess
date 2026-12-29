@@ -74,8 +74,8 @@ export function duplicateNames(names) {
 
 /**
  * @typedef {{ shard: number, of: number, digest: string, selected: string[], ran: string[],
- *   failed: string[], assertedRuleIds: string[], durationMs?: number, mutantLibraryMs?: number,
- *   durations?: Record<string, number> }} ShardReport
+ *   failed: string[], assertedRuleIds: string[], provenExamples?: string[], durationMs?: number,
+ *   mutantLibraryMs?: number, durations?: Record<string, number> }} ShardReport
  */
 
 /**
@@ -159,6 +159,29 @@ export function mergeShardReports(names, reports) {
     if (!known.has(n)) problems.push(`a shard ran "${n}", which is not in this checkout's list`)
   }
   return { problems, assertedRuleIds, shards: seenShards.size, fired }
+}
+
+/**
+ * What is wrong with a check whose rows share one list out between them: an item of the list that no row
+ * proved, one that more than one did, and one that is not in the list. `proven` is what the rows say
+ * they proved, one entry each time; a row that says nothing leaves its items unproven.
+ * @param {readonly string[]} items
+ * @param {readonly string[]} proven
+ * @returns {string[]}
+ */
+export function unevenlyProven(items, proven) {
+  if (items.length === 0) return ['there is no item to prove']
+  const times = new Map(items.map((item) => [item, 0]))
+  const problems = []
+  for (const item of proven) {
+    if (times.has(item)) times.set(item, times.get(item) + 1)
+    else problems.push(`"${item}" is proven and is not in this checkout`)
+  }
+  for (const [item, n] of times) {
+    if (n === 0) problems.push(`"${item}" is proven by no row`)
+    else if (n > 1) problems.push(`"${item}" is proven ${n} times`)
+  }
+  return problems
 }
 
 /**

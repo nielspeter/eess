@@ -132,6 +132,11 @@ describe('absolute links into this repository', () => {
     // The floor is low, not the count of the day: a changelog only grows, and the
     // links in it are the ones a changeset happened to carry.
     expect(total).toBeGreaterThan(0)
-    expect(broken).toEqual([])
+    // Red in the pull request that moves a record: `check:corpus` mends links in its own roots, and
+    // `packages/` is in none of them. The copy on npm keeps the old link until the next release.
+    expect(
+      broken,
+      'a file that ships links a path that is not there: write the path the record moved to, in each file named',
+    ).toEqual([])
   })
 })

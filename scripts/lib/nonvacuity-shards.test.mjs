@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -43,6 +43,9 @@ function plan(n) {
 // so a complete set of fake reports can claim every one.
 const CORPUS_IDS = [...corpusRuleIds(corpusRuleIdSources(repoRoot))]
 
+// What the load-bearing rows of eess-md's examples must prove, read from the folder itself.
+const EXAMPLES = readdirSync(join(repoRoot, 'examples', 'md')).filter((f) => f.endsWith('.test.ts'))
+
 /** Reports as four honest shards would write them; `edit` breaks them per test. */
 function merge(edit = (reports) => reports) {
   const p = plan(4)
@@ -55,6 +58,7 @@ function merge(edit = (reports) => reports) {
     failed: [],
     // Spread across the shards, so only their union covers every id.
     assertedRuleIds: CORPUS_IDS.filter((_, k) => k % 4 === s.shard - 1),
+    provenExamples: EXAMPLES.filter((_, k) => k % 4 === s.shard - 1),
   }))
   const dir = mkdtempSync(join(tmpdir(), 'nonvacuity-merge-'))
   try {
@@ -126,6 +130,44 @@ test('the parts of a list hold every item exactly once', () => {
   }
 })
 
+// The review of PR #527: a row's name says its part and nothing held which part it takes, so with the
+// first part in all four every row was green and most examples were proven by nobody.
+test('an example that no row proved fails the merge', () => {
+  let missing
+  const r = merge((reports) => {
+    missing = reports[2].provenExamples.pop()
+    return reports
+  })
+  assert.equal(r.code, 1, r.out)
+  assert.ok(r.out.includes(`"${missing}" is proven by no row`), r.out)
+})
+
+test('an example that two rows proved fails the merge', () => {
+  let twice
+  const r = merge((reports) => {
+    twice = reports[0].provenExamples[0]
+    reports[1].provenExamples.push(twice)
+    return reports
+  })
+  assert.equal(r.code, 1, r.out)
+  assert.ok(r.out.includes(`"${twice}" is proven 2 times`), r.out)
+})
+
+test('the same part in every row fails the merge, and so does a report that names no example', () => {
+  const same = merge((reports) => {
+    for (const x of reports) x.provenExamples = reports[0].provenExamples
+    return reports
+  })
+  assert.equal(same.code, 1, same.out)
+  assert.match(same.out, /examples load-bearing — FAILED · .*proven 4 times.*proven by no row/)
+  const silent = merge((reports) => {
+    delete reports[3].provenExamples
+    return reports
+  })
+  assert.equal(silent.code, 1, silent.out)
+  assert.match(silent.out, /is proven by no row/)
+})
+
 test('the merge says what each shard took and which rows cost most', () => {
   const r = merge((reports) => {
     for (const x of reports) {
@@ -138,14 +180,14 @@ test('the merge says what each shard took and which rows cost most', () => {
   assert.equal(r.code, 0, r.out)
   assert.match(
     r.out,
-    /shard times — shard 1: 100 s · shard 2: 200 s · shard 3: 300 s · shard 4: 400 s \(60 s of it the mutants' library\) · the dearest rows: .+ 40 s \(shard 4\), /,
+    /shard times, set-up left out — shard 1: 100 s · shard 2: 200 s · shard 3: 300 s · shard 4: 400 s \(60 s of it the mutants' library\) · the dearest rows: .+ 40 s \(shard 4\), /,
   )
 })
 
 test('a merge of reports without a time says so and stays green', () => {
   const r = merge()
   assert.equal(r.code, 0, r.out)
-  assert.match(r.out, /shard times — no shard sent its time/)
+  assert.match(r.out, /shard times, set-up left out — no shard sent its time/)
 })
 
 test('a complete set of shard reports merges green', () => {
@@ -159,6 +201,12 @@ test('a complete set of shard reports merges green', () => {
     r.out,
   )
   assert.ok(r.out.includes(`${fixtures} fixtures each fired`), r.out)
+  assert.ok(
+    r.out.includes(
+      `examples load-bearing — OK · ${EXAMPLES.length} examples, each proven by one row`,
+    ),
+    r.out,
+  )
   assert.match(r.out, /rule-id coverage — OK/)
 })
 

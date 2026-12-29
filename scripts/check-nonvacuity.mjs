@@ -280,6 +280,7 @@ import {
   parseShard,
   selectShard,
   shardTimes,
+  unevenlyProven,
 } from './lib/nonvacuity-shards.mjs'
 // Plan 0662: the gate is loaded the first time a row runs it, synchronously (`require` of an ES
 // module, Node 24), never at the top. The merge job, and the shard runs its own tests start, run on
@@ -1289,6 +1290,15 @@ function filesUnder(dir) {
 }
 
 /**
+ * The test files of `examples/md/`, a probe's left out. Sorted: the parts of the load-bearing check may
+ * run on different machines, and together must be every example once.
+ */
+const exampleTests = (keep = (f) => !f.startsWith('__nonvacuity_probe')) =>
+  readdirSync(join(repoRoot, 'examples', 'md'))
+    .filter((f) => f.endsWith('.test.ts') && keep(f))
+    .sort()
+
+/**
  * The load-bearing check (plan 0458): every example's fixtures carry its tests. It discovers each
  * `examples/md/<name>.test.ts` and its `violating-*` folders, then runs that file `1 + 2N` times for
  * N judgements, reading each test's outcome by title from vitest's JSON report, never the exit code:
@@ -1297,19 +1307,13 @@ function filesUnder(dir) {
  * run must report the same titles, or a swap that broke collection would pass on nothing.
  *
  * `only` restricts the run to one example, for the rows that prove this check can fail. `part` takes
- * every LOAD_BEARING_PARTS-th example, starting at the `part`-th: sorted first, because the parts may
- * run on different machines and together must be every example once.
+ * every LOAD_BEARING_PARTS-th example, starting at the `part`-th. `proven` names the examples whose
+ * every judgement held both ways: what a part ran and found, never what it was to take.
  */
 function examplesMdLoadBearing({ only, part } = {}) {
   const started = Date.now()
   const dir = join(repoRoot, 'examples', 'md')
-  const every = readdirSync(dir)
-    .filter(
-      (f) =>
-        f.endsWith('.test.ts') &&
-        (only === undefined ? !f.startsWith('__nonvacuity_probe') : f === `${only}.test.ts`),
-    )
-    .sort()
+  const every = only === undefined ? exampleTests() : exampleTests((f) => f === `${only}.test.ts`)
   const top = part === undefined ? every : selectShard(every, part, LOAD_BEARING_PARTS)
   const findings = []
   // A test file below the top level runs nowhere the contract expects and is proven by nothing.
@@ -1326,6 +1330,7 @@ function examplesMdLoadBearing({ only, part } = {}) {
       ok: false,
       findings: ['examples/md holds no example — nothing is proven'],
       detail: 'no example',
+      proven: [],
     }
   }
   const vitest = join(repoRoot, 'node_modules', '.bin', 'vitest')
@@ -1358,8 +1363,10 @@ function examplesMdLoadBearing({ only, part } = {}) {
   }
   let discovered = 0
   let swapped = 0
+  const proven = []
   try {
     for (const file of top) {
+      const found = findings.length
       const name = file.replace(/\.test\.ts$/, '')
       const fx = join(dir, 'fixtures', name)
       let folders = []
@@ -1433,6 +1440,7 @@ function examplesMdLoadBearing({ only, part } = {}) {
           findings.push(`${name}: ${j}: with ${j}/ in place of clean/, no clean: test fails`)
         if (forwardOk && reverseOk) swapped += 1
       }
+      if (findings.length === found) proven.push(file)
     }
   } finally {
     rmSync(tmp, { recursive: true, force: true })
@@ -1441,6 +1449,7 @@ function examplesMdLoadBearing({ only, part } = {}) {
   return {
     ok,
     findings,
+    proven,
     detail:
       `${String(top.length)} of ${String(every.length)} example(s), ${String(swapped)} of ${String(discovered)} judgement(s) proven load-bearing both ways (${String(Date.now() - started)} ms)` +
       (findings.length > 0 ? ` · ${findings.join(' · ')}` : ''),
@@ -1605,12 +1614,18 @@ const gateCodeGroupsExcludeAForgedSpan = () =>
  * The check above, as rows of its own share of the examples (bug 0552). As one row it was the dearest
  * of the list by far, and grew with every example, so whichever shard held it ran longest. Consecutive
  * rows go to different shards, and an example added later joins a part without anything being listed.
+ *
+ * What one row could not lose, four can: with the same part in each, every row would be green over the
+ * same few examples. So each says which it proved, and `unevenlyProven` holds them against the folder,
+ * in the merge of the shards and at the end of an unsharded run.
  */
 const LOAD_BEARING_PARTS = 4
+const PROVEN_EXAMPLES = []
 const LOAD_BEARING_ROWS = Array.from({ length: LOAD_BEARING_PARTS }, (_, k) => [
   `examples/md-fixtures-are-load-bearing (${k + 1} of ${LOAD_BEARING_PARTS})`,
   () => {
-    const { ok, detail } = examplesMdLoadBearing({ part: k + 1 })
+    const { ok, detail, proven } = examplesMdLoadBearing({ part: k + 1 })
+    PROVEN_EXAMPLES.push(...proven)
     return { ok, detail }
   },
 ])
@@ -7413,6 +7428,7 @@ if (SHARD_SPEC !== undefined) {
         ran,
         failed,
         assertedRuleIds: [...ASSERTED_RULE_IDS].sort(),
+        provenExamples: PROVEN_EXAMPLES,
         durationMs,
         mutantLibraryMs,
         durations,
@@ -7458,9 +7474,15 @@ if (MERGE_DIR !== undefined) {
           `${merged.shards} shards, each fixture in exactly one`
       : `nonvacuity: shard partition — FAILED · ${problems.join(' · ')}`,
   )
+  const provenIn = reports.flatMap(({ report }) =>
+    Array.isArray(report?.provenExamples) ? report.provenExamples : [],
+  )
+  if (!examplesEachProvenOnce(provenIn)) allOk = false
   // How even the split is, on every run: the durations were in the reports, read by nobody, while one
   // shard grew to its limit (bug 0552).
-  console.log(`nonvacuity: shard times — ${shardTimes(reports.map((r) => r.report))}`)
+  console.log(
+    `nonvacuity: shard times, set-up left out — ${shardTimes(reports.map((r) => r.report))}`,
+  )
   // The count is what the shards ran and saw fire, never the length of the list.
   gateCount = problems.length === 0 ? merged.fired : 0
   mergedRuleIds = merged.assertedRuleIds
@@ -7471,6 +7493,19 @@ if (MERGE_DIR !== undefined) {
     await betweenRows()
   }
   if (!corpusInProcessAgreement()) allOk = false
+  if (!QA_ONLY && !examplesEachProvenOnce(PROVEN_EXAMPLES)) allOk = false
+}
+
+/** Says whether the load-bearing rows proved every example of `examples/md/`, each in one of them. */
+function examplesEachProvenOnce(proven) {
+  const examples = exampleTests()
+  const problems = unevenlyProven(examples, proven)
+  console.log(
+    problems.length === 0
+      ? `nonvacuity: examples load-bearing — OK · ${examples.length} examples, each proven by one row`
+      : `nonvacuity: examples load-bearing — FAILED · ${problems.join(' · ')}`,
+  )
+  return problems.length === 0
 }
 
 function jsonFilesUnder(dir) {
