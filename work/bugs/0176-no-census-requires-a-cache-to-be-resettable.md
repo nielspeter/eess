@@ -47,7 +47,11 @@ configuration findings: a registry whose membership is maintained by memory.
 
 ## Fix
 
-Not built. The model to copy is `every-config-finding-is-classified.test.ts` —
+**Built for eess-ts and the kernel**, by [bug 1172](./fixed/1172-a-reset-keeps-typescripts-program-so-types-are-judged-from-before-the-edit.md), after three stores had been
+forgotten: `packages/ts/tests/core/every-store-outlives-a-reset-for-a-reason.test.ts`. It keys on the shape (a `let`, a `const` that starts empty), and names each store the reset
+does not reach by why. Not built for eess-md and eess-mermaid (`classesByProject` among theirs), whose stores the boxes below are now about.
+
+As first written: the model to copy is `every-config-finding-is-classified.test.ts` —
 derive the set of caches from source rather than listing them, and fail when one
 is not reachable from `clearRegisteredCaches()`.
 
