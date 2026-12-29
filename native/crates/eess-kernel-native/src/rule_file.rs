@@ -160,6 +160,45 @@ fn own_remedy(message: &str) -> Option<(String, &str)> {
     Some((format!("{before}\n{after}").trim_end().to_string(), remedy))
 }
 
+/// The reason a rule is refused by where its project holds a file nobody could read, as a refusal names it.
+const SOURCE_FILE_NOT_READ: &str = " (source-file-not-read): ";
+
+/// Of the rules of a run refused because their project holds a file nobody could read, the first says which
+/// file, where and what to do, and each one after it names the first: with a rule for each of them, a run of
+/// fifty said fifty times what one mend clears (bug 1163). Each stays a finding of its own, so the counts are
+/// the rules'.
+pub fn said_once(found: &mut [(String, crate::cli::RuleFile)]) {
+    let mut said: Vec<(String, Option<String>, String)> = Vec::new();
+    let refused = found.iter_mut().filter_map(|(_, file)| match file {
+        crate::cli::RuleFile::Loaded(builders) => Some(builders),
+        crate::cli::RuleFile::Failed(_) => None,
+    });
+    for finding in refused.flatten().filter_map(|b| b.as_mut().err()).flatten() {
+        let Some((rule, why)) = finding.message.split_once(SOURCE_FILE_NOT_READ) else {
+            continue;
+        };
+        let Some((subject, _)) = rule.split_once(" could not be judged, ") else {
+            continue;
+        };
+        let first = said
+            .iter()
+            .find(|(reason, remedy, _)| reason == why && *remedy == finding.suggestion);
+        match first {
+            None => said.push((
+                why.to_string(),
+                finding.suggestion.clone(),
+                subject.to_string(),
+            )),
+            Some((_, _, first)) => {
+                finding.message = format!(
+                    "{subject} could not be judged either, so it enforced nothing in this run, for the reason said above of {first}."
+                );
+                finding.suggestion = Some(format!("do what is said above of {first}."));
+            }
+        }
+    }
+}
+
 /// `attributeToRuleFile(violations, file)`: a finding with no file of its own is given the rule
 /// file, at line 1.
 pub fn attribute_to_rule_file(violations: Vec<Violation>, file: &str) -> Vec<Violation> {
@@ -741,5 +780,61 @@ mod tests {
             rules(&EESS_TS, &raised, true, &changed),
             ["eess-ts: rule file@rules/arch"]
         );
+    }
+
+    /// Bug 1163: of the rules refused for one unread file, the first says it, each later one names the first.
+    #[test]
+    fn a_reason_all_rules_of_a_run_are_refused_by_is_said_once() {
+        use crate::cli::RuleFile;
+        let refused = |rule: &str, why: &str| {
+            let error = Thrown::ConfigError {
+                subject: rule.to_string(),
+                message: format!(
+                    "eess-native declined rule \"{rule}\" (source-file-not-read): {why}\nFix: mend it."
+                ),
+                cause: None,
+            };
+            Err(EESS_TS.failure_or_violations(&first("r.ts", 1.0), &error))
+        };
+        let mut found = vec![
+            (
+                "r.ts".to_string(),
+                RuleFile::Loaded(vec![refused("a", "x"), refused("b", "x")]),
+            ),
+            (
+                "s.ts".to_string(),
+                RuleFile::Loaded(vec![refused("c", "y"), refused("d", "x")]),
+            ),
+        ];
+        said_once(&mut found);
+        let said: Vec<(String, Option<String>)> = found
+            .iter()
+            .flat_map(|(_, file)| match file {
+                RuleFile::Loaded(builders) => builders.as_slice(),
+                RuleFile::Failed(_) => &[],
+            })
+            .filter_map(|b| b.as_ref().err())
+            .flatten()
+            .map(|v| (v.message.clone(), v.suggestion.clone()))
+            .collect();
+        assert_eq!(said.len(), 4);
+        for (whole, reason) in [(&said[0], "x"), (&said[2], "y")] {
+            assert!(
+                whole
+                    .0
+                    .ends_with(&format!("(source-file-not-read): {reason}")),
+                "{whole:?}"
+            );
+            assert_eq!(whole.1.as_deref(), Some("mend it."));
+        }
+        for (again, rule) in [(&said[1], "b"), (&said[3], "d")] {
+            assert_eq!(
+                again.0,
+                format!(
+                    "{rule} could not be judged either, so it enforced nothing in this run, for the reason said above of a."
+                )
+            );
+            assert_eq!(again.1.as_deref(), Some("do what is said above of a."));
+        }
     }
 }

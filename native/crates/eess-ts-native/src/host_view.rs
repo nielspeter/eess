@@ -1036,7 +1036,8 @@ pub fn viewed(path: &str, source: &str) -> Result<Viewed, String> {
     let kids = children(&tree);
     let role = roles(&tree, &kids);
     let allocator = Allocator::default();
-    let parsed = crate::reader::json::parse(&allocator, source, path);
+    let parsed = crate::reader::json::parse(&allocator, source, path)
+        .map_err(|gave_up| gave_up.of(path, source))?;
     let mut found = Literals::default();
     found.visit_program(&parsed.program);
     found.pieces.sort_by_key(|p| p.0);

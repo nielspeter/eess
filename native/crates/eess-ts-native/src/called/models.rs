@@ -16,23 +16,9 @@ pub(super) fn parsed<T>(
     held: &Held,
     read: impl FnOnce(&oxc_ast::ast::Program, &[u32]) -> Result<T, String>,
 ) -> Result<T, String> {
-    parsed_with(held, false, read)
-}
-
-/// [`parsed`], a JavaScript file read with JSX where `jsx` (TypeScript reads JSX in every
-/// JavaScript file, `getLanguageVariant`).
-fn parsed_with<T>(
-    held: &Held,
-    jsx: bool,
-    read: impl FnOnce(&oxc_ast::ast::Program, &[u32]) -> Result<T, String>,
-) -> Result<T, String> {
     let allocator = oxc_allocator::Allocator::default();
-    let source_type = crate::reader::json::source_type(&held.file.path);
-    let parsed = if jsx && source_type.is_javascript() {
-        oxc_parser::Parser::new(&allocator, &held.file.text, source_type.with_jsx(true)).parse()
-    } else {
-        crate::reader::json::parse(&allocator, &held.file.text, &held.file.path)
-    };
+    let parsed = crate::reader::json::parse(&allocator, &held.file.text, &held.file.path)
+        .map_err(|gave_up| gave_up.of(&held.file.path, &held.file.text))?;
     let mut line_starts = vec![0u32];
     line_starts.extend(
         held.file
@@ -96,7 +82,7 @@ pub(super) fn collect_functions(args: &[Value]) -> Result<Called, String> {
             program,
             &held.file.text,
             line_starts,
-            held.file.path.ends_with(".d.ts"),
+            crate::project::is_declaration_file(&held.file.path),
             &[],
         ))
     })?;
@@ -248,7 +234,7 @@ pub(super) fn collect_jsx_elements(args: &[Value]) -> Result<Called, String> {
             oxc_ast_visit::walk::walk_jsx_element(self, it);
         }
     }
-    let facts = parsed_with(&held, any_file, |program, _| {
+    let facts = parsed(&held, |program, _| {
         let mut jsx = Jsx {
             source: &held.file.text,
             out: Vec::new(),

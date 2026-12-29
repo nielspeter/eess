@@ -14,6 +14,10 @@
 //! decision of the parser asks of it. A token the parser's recovery skips is no node, but
 //! ts-morph's `getChildren()`, which `getDescendantsOfKind` walks, scans it again between a node's
 //! children: a skipped string or template is a literal there.
+#![expect(
+    clippy::disallowed_types,
+    reason = "it masks a text for its waivers, and asks `fatal_error` first: what the parser gives up on is read by the mirror here"
+)]
 use oxc_allocator::Allocator;
 use oxc_ast_visit::Visit;
 use oxc_parser::Parser as OxcParser;

@@ -1,6 +1,7 @@
 //! A source file of a project that cannot be read (bug 0910): the project is refused, as one whose
 //! tsconfig cannot be read is, by the file, what the system says of it and what to do. Read as a file
-//! with no code, every rule passed over it.
+//! with no code, every rule passed over it. So is one the parser gives up on (bugs 1163 and 1164), by the
+//! line and what the parser met there: its text is read, and what is in it nobody knows.
 //!
 //! It is any file the project holds, whether a tsconfig takes it in, by `files` or by `include`, or only
 //! an import or a reference reaches it (bug 0945). TypeScript's compiler fails on the first (TS6053) and
@@ -25,21 +26,136 @@ pub const SOURCE_FILE_NOT_READ: &str = "source-file-not-read";
 /// A source file of the project, and what reading it answered.
 pub(super) struct Unread {
     path: String,
-    error: Error,
+    why: Why,
+}
+
+enum Why {
+    /// The system's answer.
+    System(Error),
+    /// The parser's: the line, and what it met there.
+    Parser(usize, String),
 }
 
 impl Unread {
     pub(super) fn new(path: &str, error: Error) -> Unread {
         Unread {
             path: path.to_string(),
-            error,
+            why: Why::System(error),
         }
     }
 }
 
+/// A file the parser gave up on, the line, and what it met there.
+type GivenUpOn = (String, usize, String);
+
+/// The files of a project the parser gave up on.
+pub(super) type GivenUp = Vec<GivenUpOn>;
+
+/// The facts of a file as read, or that the parser gave up on it. Of the files only an import leads to, one
+/// of a kind TypeScript reads: a stylesheet can be such a file, which no rule looks into. One the project
+/// itself takes in (`taken_in`) is a source file whatever it is called: `files` can name `X.TS` or `bin/cli`.
+fn parsed(
+    facts: reader::Facts,
+    taken_in: impl FnOnce(&str) -> bool,
+) -> Result<reader::Facts, GivenUpOn> {
+    match &facts.gave_up {
+        Some(gave_up) if reader::json::is_source(&facts.file) || taken_in(&facts.file) => {
+            let (line, said) = (gave_up.line(&facts.source), gave_up.said.clone());
+            Err((facts.file, line, said))
+        }
+        _ => Ok(facts),
+    }
+}
+
+/// [`parsed`], of a file of the project of `configs`, read from disk.
+pub(super) fn whole(facts: reader::Facts, configs: &[Config]) -> Result<reader::Facts, Unread> {
+    let taken_in = |path: &str| configs.iter().any(|c| c.files.iter().any(|f| f == path));
+    parsed(facts, taken_in).map_err(|(path, line, said)| Unread {
+        path,
+        why: Why::Parser(line, said),
+    })
+}
+
+/// How many files the parser gave up on are named; the rest are counted.
+const NAMED: usize = 10;
+
+/// Why a project is refused that holds `files` the parser gave up on, all in one, so that nobody mends them
+/// one run at a time. `left_out`: how a file is left out of such a project.
+fn not_parsed(files: &[GivenUpOn], left_out: &str) -> String {
+    let mut named: Vec<String> = files
+        .iter()
+        .take(NAMED)
+        .map(|(path, line, said)| format!("  {path}:{line}: {said}"))
+        .collect();
+    if files.len() > NAMED {
+        named.push(format!("  and {} more", files.len() - NAMED));
+    }
+    let (these, them) = match files.len() {
+        1 => ("a source file".to_string(), "it"),
+        n => (format!("{n} source files"), "them"),
+    };
+    format!(
+        "this project holds {these} that eess-ts could not parse. No rule was judged, since what a rule forbids may stand in {them}:\n{}\nFix: mend what stands there. TypeScript's compiler names the same place where it is an error to it. Where it finds none, do what the line says; where that says nothing to do, this is a limit of eess, so please report it with this message. To have the rules judged without {them}, {left_out}",
+        named.join("\n")
+    )
+}
+
+/// The files of a project the host holds, or why it is refused: the parser gave up on some.
+pub(crate) fn held_parsed(read: Vec<reader::Facts>) -> Result<Vec<reader::Facts>, String> {
+    let mut whole = Vec::with_capacity(read.len());
+    let mut given_up = Vec::new();
+    for facts in read {
+        // What a caller put in by hand and what an import led to look alike here.
+        match parsed(facts, |_| false) {
+            Ok(facts) => whole.push(facts),
+            Err(gave_up) => given_up.push(gave_up),
+        }
+    }
+    if given_up.is_empty() {
+        return Ok(whole);
+    }
+    let left_out = "remove each from the ts-morph project the rules are given (`project.removeSourceFile(…)`).";
+    Err(format!(
+        "{SOURCE_FILE_NOT_READ}: {}",
+        not_parsed(&given_up, left_out)
+    ))
+}
+
+/// Why the project of `configs` is refused, where the parser gave up on some of its files: all of them, those
+/// only an import reaches too.
+pub(super) fn all_parsed(given_up: &[GivenUpOn], configs: &[Config]) -> Result<(), String> {
+    let Some((path, ..)) = given_up.first() else {
+        return Ok(());
+    };
+    let taken_in = configs.iter().find(|c| c.files.contains(path));
+    let config = &taken_in.unwrap_or(&configs[0]).path;
+    let them = if given_up.len() == 1 { "it" } else { "them" };
+    // `exclude` takes nothing out of what `files` names.
+    let named = |path: &String| {
+        let mut listed = configs.iter().flat_map(|c| &c.files[..c.listed]);
+        listed.any(|file| file == path)
+    };
+    let how = match given_up.iter().filter(|(path, ..)| named(path)).count() {
+        0 => format!("by `exclude` in {config}"),
+        n if n == given_up.len() => {
+            format!("by taking {them} out of `files` in {config}, or in a tsconfig it extends")
+        }
+        _ => {
+            format!("by `exclude` in {config}, or out of `files` where a tsconfig names them there")
+        }
+    };
+    let left_out = format!(
+        "leave {them} out of the project: {how}, and by importing {them} from no file that stays in it."
+    );
+    Err(format!(
+        "{SOURCE_FILE_NOT_READ}: {config}: {}",
+        not_parsed(given_up, &left_out)
+    ))
+}
+
 /// The modules of `read`, or why the project of `configs` is refused: its reason's name, the first of its
 /// files that could not be read, how many more there are, and what to do about the first, on a line of
-/// its own.
+/// its own. One the parser gave up on is kept in `given_up`, for [`all_parsed`].
 ///
 /// One that is not there refuses only where a tsconfig takes it in. An import leads to a file that was
 /// there when it was resolved, so one gone since is an import of nothing, which the next read sees.
@@ -47,25 +163,40 @@ pub(super) fn all_read(
     read: Vec<Result<ReadModule, Unread>>,
     configs: &[Config],
     door: Door,
+    given_up: &mut GivenUp,
 ) -> Result<Vec<ReadModule>, String> {
     let mut modules = Vec::with_capacity(read.len());
     let mut unread = Vec::new();
     for module in read {
-        match module {
-            Ok(module) => modules.push(module),
-            Err(file) => match configs.iter().find(|c| c.files.contains(&file.path)) {
-                None if file.error.kind() == ErrorKind::NotFound => {
-                    modules.push((reader::unread(&file.path), Vec::new(), Vec::new(), None));
-                }
-                taken_in => unread.push((taken_in, file)),
-            },
+        let (path, error) = match module {
+            Ok(module) => {
+                modules.push(module);
+                continue;
+            }
+            Err(Unread {
+                path,
+                why: Why::Parser(line, said),
+            }) => {
+                given_up.push((path, line, said));
+                continue;
+            }
+            Err(Unread {
+                path,
+                why: Why::System(error),
+            }) => (path, error),
+        };
+        match configs.iter().find(|c| c.files.contains(&path)) {
+            None if error.kind() == ErrorKind::NotFound => {
+                modules.push((reader::unread(&path), Vec::new(), Vec::new(), None));
+            }
+            taken_in => unread.push((taken_in, path, error)),
         }
     }
     let more = match unread.len() {
         0 | 1 => String::new(),
         n => format!(" (and {} more)", n - 1),
     };
-    let Some((taken_in, Unread { path, error })) = unread.into_iter().next() else {
+    let Some((taken_in, path, error)) = unread.into_iter().next() else {
         return Ok(modules);
     };
     let config = taken_in.unwrap_or(&configs[0]);
@@ -413,7 +544,13 @@ mod tests {
         let config = tsconfig::read(&folder.path("tsconfig.json")).unwrap();
         let answered = |kind: std::io::ErrorKind| {
             let gone = Unread::new(&folder.path("lib/gone.ts"), kind.into());
-            all_read(vec![Err(gone)], std::slice::from_ref(&config), plain()).map(|m| m.len())
+            all_read(
+                vec![Err(gone)],
+                std::slice::from_ref(&config),
+                plain(),
+                &mut Vec::new(),
+            )
+            .map(|m| m.len())
         };
         assert_eq!(answered(ErrorKind::NotFound), Ok(1));
         assert!(answered(ErrorKind::PermissionDenied).is_err());
@@ -466,5 +603,71 @@ mod tests {
         let listed = tsconfig::read(&folder.path("tsconfig.json")).unwrap().files;
         assert_eq!(listed, [folder.path("src/good.ts")]);
         assert_eq!(folder.files(), ["good.ts"]);
+    }
+
+    /// Bug 1163: the files the parser gives up on are named all at once, ten of them, each by its line, and
+    /// among them the one only an import reaches, with the way to have the rules judged without them.
+    #[test]
+    fn a_project_with_files_the_parser_gives_up_on_is_refused_by_all_of_them() {
+        let folder = Folder::new("given-up", r#"{ "include": ["src"], "exclude": ["out"] }"#);
+        std::fs::create_dir_all(folder.0.join("out")).unwrap();
+        folder.write("out/far.ts", "\n\nconst = 1\n");
+        folder.write("src/good.ts", "import '../out/far'\n");
+        let (reason, fix) = folder.refused();
+        let (tsconfig, far) = (folder.path("tsconfig.json"), folder.path("out/far.ts"));
+        assert!(
+            reason.starts_with(&format!(
+                "{tsconfig}: this project holds a source file that eess-ts could not parse."
+            )),
+            "{reason}"
+        );
+        assert!(reason.contains(&format!("\n  {far}:3: ")), "{reason}");
+        assert!(
+            fix.ends_with(&format!(
+                "leave it out of the project: by `exclude` in {tsconfig}, and by importing it from no file that stays in it."
+            )),
+            "{fix}"
+        );
+
+        for n in 10..21 {
+            folder.write(&format!("src/b{n}.ts"), "const = 1\n");
+        }
+        let (reason, _) = folder.refused();
+        assert!(reason.contains("holds 12 source files"), "{reason}");
+        let named: Vec<&str> = reason.lines().skip(1).collect();
+        assert_eq!(named.len(), 11, "{reason}");
+        for (line, n) in named.iter().zip(10..20) {
+            let file = folder.path(&format!("src/b{n}.ts"));
+            assert!(line.starts_with(&format!("  {file}:1: ")), "{line}");
+        }
+        assert_eq!(named[10], "  and 2 more");
+    }
+
+    /// Bug 1163: a package's file is none of the project's, and of a stylesheet the parser's word says
+    /// nothing.
+    #[test]
+    fn a_file_given_up_on_that_is_no_source_file_of_the_project_refuses_nothing() {
+        let folder = Folder::new("given-up-package", SRC);
+        std::fs::create_dir_all(folder.0.join("node_modules/dep")).unwrap();
+        folder.write(
+            "node_modules/dep/package.json",
+            r#"{ "name": "dep", "version": "1.0.0", "types": "./index.d.ts" }"#,
+        );
+        folder.write("node_modules/dep/index.d.ts", "const = 1\n");
+        folder.write(
+            "src/good.ts",
+            "import { d } from 'dep'\nexport const e = d\n",
+        );
+        assert_eq!(folder.files(), ["good.ts"]);
+
+        let read = |file: &str| {
+            let facts =
+                crate::reader::read_held(file, ".a { color: red }".to_string(), &Matchers::none());
+            super::held_parsed(vec![facts]).map(|files| files.len())
+        };
+        assert_eq!(read("/p/a.css"), Ok(1));
+        let refused = read("/p/a.ts").unwrap_err();
+        assert!(refused.contains("/p/a.ts:1: "), "{refused}");
+        assert!(refused.contains("removeSourceFile"), "{refused}");
     }
 }

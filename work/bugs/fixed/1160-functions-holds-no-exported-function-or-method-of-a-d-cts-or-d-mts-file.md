@@ -40,6 +40,6 @@ is left, which is wrong in another way: [bug 1162](../1162-a-folder-with-d-in-it
 ## Verification
 
 - [x] Red test written first, through the public door: `packages/ts/tests/a-declaration-file-of-any-extension.test.ts`, the three endings red on the engine before, `.d.ts` and a plain file as they were.
-- [x] Those 2,054 files compared with 0.16.0 (`native/conformance/replay/ts-findings.mjs`): 14,794 findings and 14,753 identities the same, and four findings not, in four files with a syntax error ([bug 1163](../1163-a-file-with-a-syntax-error-is-passed-over-whole-and-nothing-says-so.md)).
+- [x] Those 2,054 files compared with 0.16.0 (`native/conformance/replay/ts-findings.mjs`): 14,794 findings and 14,753 identities the same, and four findings not, in four files with a syntax error ([bug 1163](./1163-a-file-with-a-syntax-error-is-passed-over-whole-and-nothing-says-so.md)).
 
 Deferred: none

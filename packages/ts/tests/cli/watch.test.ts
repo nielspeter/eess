@@ -236,7 +236,12 @@ describe('TS_FILE_RE — file filter', () => {
     expect(TS_FILE_RE.test('README.md')).toBe(false)
   })
 
-  it('rejects .js files', () => {
-    expect(TS_FILE_RE.test('script.js')).toBe(false)
+  // Bug 1164: a rule judges a JavaScript file, so an edit to one is a change to look at again.
+  it.each(['script.js', 'page.jsx', 'module.mjs', 'config.cjs'])('matches %s', (name) => {
+    expect(TS_FILE_RE.test(name)).toBe(true)
+  })
+
+  it.each(['script.js.map', 'notes.jsonc', 'script.js~'])('rejects %s', (name) => {
+    expect(TS_FILE_RE.test(name)).toBe(false)
   })
 })

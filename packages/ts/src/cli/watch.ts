@@ -20,7 +20,7 @@ interface WatchOptions {
 }
 
 // eess-exclude eess/no-unused-exports: consumed by the test suite; the build tsconfig this gate reads excludes tests, so `src` is the only usage it can see
-export const TS_FILE_RE = /\.[cm]?tsx?$/
+export const TS_FILE_RE = /\.[cm]?[jt]sx?$/
 
 export function watchAndRerun(options: WatchOptions): void {
   watchAndRerunShared({ ...options, watchedFileRe: TS_FILE_RE })

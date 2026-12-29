@@ -61,8 +61,8 @@ pub fn run(args: &Args) -> ExitCode {
     }
 }
 
-/// `TS_FILE_RE` (`packages/ts/src/cli/watch.ts`): `/\.[cm]?tsx?$/` (pinned by the recorded `extensions`,
-/// `js` and `atomic` sessions). Only the Linux watcher calls it (finding 4252).
+/// Stock's `TS_FILE_RE`: `/\.[cm]?tsx?$/` (pinned by the recorded `extensions`, `js` and `atomic` sessions).
+/// The watch of eess-ts is its own (`packages/ts/src/cli/watch.ts`) and sees JavaScript too (bug 1164). Only the Linux watcher calls it (finding 4252).
 #[cfg(target_os = "linux")]
 pub fn is_ts_file(name: &str) -> bool {
     let name = name.strip_suffix('x').unwrap_or(name);

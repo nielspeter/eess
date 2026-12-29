@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { comment, functions, project } from '../src/index.js'
+import { collectFunctions, comment, functions, project } from '../src/index.js'
 import { resetProjectCache } from '../src/core/project.js'
 
 /**
@@ -43,6 +43,14 @@ it('a file that is no declaration file holds only what is declared so', () => {
 describe.each(NAMES)('in %s', (name) => {
   const p = () => project(join(dir, 'tsconfig.json'))
   const held = () => functions(p()).that().resideInFile(`**/${name}`)
+
+  it('collectFunctions() finds them in a file it is handed', () => {
+    const file = p()
+      .getSourceFiles()
+      .find((f) => f.getBaseName() === name)
+    const found = file === undefined ? [] : collectFunctions(file)
+    expect(found.map((f) => f.getName())).toEqual(['f', 'over', 'over', 'g', 'K.m'])
+  })
 
   it('functions() holds each function and method, and finds what is forbidden in them', () => {
     expect(

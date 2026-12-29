@@ -34,7 +34,13 @@ pub type Bodies = Vec<((u32, u32), Result<Vec<Item>, String>)>;
 pub fn file_bodies(path: &str, source: &str, spans: Option<&[(u32, u32)]>) -> Bodies {
     let allocator = Allocator::default();
     let source_type = crate::reader::json::source_type(path);
-    let parsed = crate::reader::json::parse(&allocator, source, path);
+    let parsed = match crate::reader::json::parse(&allocator, source, path) {
+        Ok(parsed) => parsed,
+        Err(gave_up) => {
+            let why = |&span: &(u32, u32)| (span, Err(gave_up.of(path, source)));
+            return spans.unwrap_or(&[(0, 0)]).iter().map(why).collect();
+        }
+    };
     let comments: Vec<(u32, u32)> = parsed
         .program
         .comments

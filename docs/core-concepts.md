@@ -48,6 +48,10 @@ The project is read by eess's native engine and cached per path. Subsequent call
 
 If the project holds a source file that cannot be read (no permission, a name that is not UTF-8, a name in `files` that is not there), no rule can judge the project: each one fails and names the file, the reason and what to do. It is the same for a file only an import reaches.
 
+So does a file that eess cannot read to its end, most often one with a syntax error: what a rule forbids may stand in it, so it is not passed over. The first rule that fails names each such file (ten of them at most), the line and what the parser met there. Mend it. Where a file is broken on purpose, a parser's test data or a template, leave it out with `exclude` in that tsconfig (or take it out of `files`, for which `exclude` does nothing), and import it from no file that stays in the project.
+
+JavaScript is read as TypeScript reads it: with JSX, whatever the file's extension, and with types. Syntax that only Flow has (`{| |}`, a cast `(x: any)`, `import typeof`, `opaque type`, `useState<?string>(null)`) cannot be read: leave such a file out. Nor can a file saved as UTF-16 (save it as UTF-8), or one with `<!--` in its code, or `-->` at the start of a line, which is a comment in a plain script and code to TypeScript: the message says what to write.
+
 ### Monorepo: `workspace()`
 
 For monorepos with multiple tsconfigs, use `workspace()` to unify the import graph across packages:
@@ -410,6 +414,10 @@ import { collectViolations, generateBaseline } from '@nielspeter/eess-ts'
 const violations = collectViolations(rule1, rule2, rule3)
 generateBaseline(violations, 'arch-baseline.json')
 ```
+
+Where something could not be judged, as when a source file is half written, `eess-ts baseline`
+exits 1 and does not write a file that would lose entries: they may be missing for that alone.
+It says so, and names what to fix.
 
 A rule that could not judge (its selector matched nothing, or an instrument of
 its own failed) is nothing a baseline can accept. `generateBaseline` writes the
