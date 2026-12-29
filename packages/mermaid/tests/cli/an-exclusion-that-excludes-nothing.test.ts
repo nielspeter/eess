@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -22,25 +22,35 @@ afterEach(() => {
   }
 })
 
-/** `check` over these rule files, each an array of rules over the classes `Mail` and `Order`, of which neither has a base. */
-function check(files: Readonly<Record<string, string>>, format = 'terminal') {
+/** A folder with these files, in which `@nielspeter/eess-mermaid` is this package. */
+function folder(files: Readonly<Record<string, string>>): string {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'eess-mermaid-excludes-')))
   created.push(dir)
-  fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}')
-  for (const [name, rules] of Object.entries(files)) {
-    fs.writeFileSync(
-      path.join(dir, name),
-      "import { classes, diagram } from '@nielspeter/eess-mermaid'\n" +
-        "const d = diagram('classDiagram\\nclass Mail\\nclass Order')\n" +
-        'const over = (name: RegExp, ...list: string[]) =>\n' +
-        "  classes(d).that().haveNameMatching(name).should().extend('Base').excluding(...list)" +
-        ".expectAllExcluded().rule({ id: 'shop/base' })\n" +
-        `export default [${rules}]\n`,
-    )
+  for (const [name, text] of Object.entries({ 'package.json': '{"type":"module"}', ...files })) {
+    fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true })
+    fs.writeFileSync(path.join(dir, name), text)
   }
   const scope = path.join(dir, 'node_modules', '@nielspeter')
   fs.mkdirSync(scope, { recursive: true })
   fs.symlinkSync(path.resolve(import.meta.dirname, '../..'), path.join(scope, 'eess-mermaid'))
+  return dir
+}
+
+/** `check` over these rule files, each an array of rules over the classes `Mail` and `Order`, of which neither has a base. */
+function check(files: Readonly<Record<string, string>>, format = 'terminal') {
+  const dir = folder(
+    Object.fromEntries(
+      Object.entries(files).map(([name, rules]) => [
+        name,
+        "import { classes, diagram } from '@nielspeter/eess-mermaid'\n" +
+          "const d = diagram('classDiagram\\nclass Mail\\nclass Order')\n" +
+          'const over = (name: RegExp, ...list: string[]) =>\n' +
+          "  classes(d).that().haveNameMatching(name).should().extend('Base').excluding(...list)" +
+          ".expectAllExcluded().rule({ id: 'shop/base' })\n" +
+          `export default [${rules}]\n`,
+      ]),
+    ),
+  )
   const args = [BIN, 'check', ...Object.keys(files), '--format', format]
   const r = spawnSync(process.execPath, args, { cwd: dir, encoding: 'utf8' })
   return { status: r.status, out: `${r.stdout}${r.stderr}` }
@@ -93,4 +103,54 @@ describe('eess-mermaid check: an entry of .excluding() that matches no finding (
       violations: [{ element: "'Gone'", kind: 'configuration', severity: 'error' }],
     })
   })
+})
+
+/**
+ * A watch: the runs of one process. `edit` writes the diagram again and again until its run has been
+ * said, for the watch begins a moment after it says so; what is waited for is the run's summary line.
+ */
+async function watched(dir: string, edit: () => void): Promise<string[]> {
+  const args = [BIN, 'check', '--watch', 'a.rules.ts', '--format', 'terminal']
+  const child = spawn(process.execPath, args, { cwd: dir })
+  let out = ''
+  child.stdout.on('data', (chunk) => (out += String(chunk)))
+  child.stderr.on('data', (chunk) => (out += String(chunk)))
+  /** Each run's output, up to its summary line. */
+  const runs = () => [...out.matchAll(/[\s\S]*?^[✓✗] eess-mermaid — .*$/gm)].map((m) => m[0])
+  const until = async (count: number, again: () => void) => {
+    for (let tries = 0; tries < 20 && runs().length < count; tries++) {
+      again()
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+    }
+  }
+  try {
+    await until(1, () => undefined)
+    await until(2, edit)
+    return runs()
+  } finally {
+    child.kill()
+  }
+}
+
+describe('eess-mermaid check --watch: each run is a run of its own (ADR-028 clause 7)', () => {
+  it('an entry that is spent once the diagram is mended is an error of the run that sees it', async () => {
+    const dir = folder({
+      'src/shop.mmd': 'classDiagram\nclass Mail\n',
+      'a.rules.ts':
+        "import { readFileSync } from 'node:fs'\n" +
+        "import { classes, diagram } from '@nielspeter/eess-mermaid'\n" +
+        'export default [\n' +
+        "  classes(diagram(readFileSync('src/shop.mmd', 'utf8'))).that().haveNameMatching(/^Mail/)" +
+        ".should().extend('Base').excluding('Mail').expectAllExcluded().rule({ id: 'shop/base' }),\n" +
+        ']\n',
+    })
+    const mended = 'classDiagram\nclass Base\nclass Mail\nBase <|-- Mail\n'
+    const [first, second] = await watched(dir, () => {
+      fs.writeFileSync(path.join(dir, 'src/shop.mmd'), mended)
+    })
+    expect(first).toContain('1 rule across 1 file · 0 failing')
+    // As a `check` begun now says it.
+    expect(said(second ?? '')).toEqual(["'Mail'"])
+    expect(second).toContain('1 of 1 rule across 1 file failing')
+  }, 60_000)
 })

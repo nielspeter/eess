@@ -659,6 +659,52 @@ mod tests {
         }
     }
 
+    /// eess-mermaid's run begins one, as every command does: under `check --watch` one process holds many, and an entry of
+    /// `.excluding()` or a comment that a rule of an earlier run used is not in use in the next for that.
+    #[test]
+    fn a_run_of_eess_mermaids_forgets_what_an_earlier_run_used() {
+        let of = |element: &str, file: &str, line: u32, message: &str| {
+            json!({ "rule": "a/b", "ruleId": "a/b", "element": element, "file": file, "line": line,
+                "message": message, "severity": "error", "bypassFilters": true })
+        };
+        let unused = of(
+            "'x'",
+            "",
+            0,
+            "This exclusion excludes nothing: 'x' matches no finding of 'a/b'.",
+        );
+        let stale = of(
+            "a/b@/t/a.mmd:1",
+            "/t/a.mmd",
+            1,
+            "This waiver waives nothing: 'a/b' has no finding on the line under it.",
+        );
+        for handles in both() {
+            let run = |used: &Value| {
+                let ask = |mut more: Value| {
+                    more["op"] = json!("run");
+                    more["run"] = json!("eess-mermaid");
+                    more["format"] = json!("terminal");
+                    kernel(&handles, more)
+                };
+                ask(json!({ "begin": true }));
+                kernel(&handles, json!({ "op": "state", "record": used }));
+                for found in [&unused, &stale] {
+                    let receipt = json!({ "violations": [found], "evidence": { "examined": 1 } });
+                    ask(json!({ "file": "/a.rules.ts", "receipt": receipt }));
+                }
+                ask(json!({ "finish": { "files": 1, "started": 0 } }))["count"].clone()
+            };
+            let used = json!([
+                { "ruleId": "a/b", "excluded": "'x'" },
+                { "ruleId": "a/b", "file": "/t/a.mmd", "waivers": [["a/b", 1]] }
+            ]);
+            assert_eq!(run(&used), 0);
+            assert_eq!(run(&json!([])), 2);
+            assert_eq!(run(&used), 0);
+        }
+    }
+
     /// ADR-028 clause 7 at the two calls that see several rules' findings and end no run: `collectViolations`' fold keeps, by
     /// its place, all but a waiver a rule of the run spent, or one of an id of which a rule did not judge; and what
     /// `dispatchRule` writes of a `'warn'` rule leaves such a waiver to the preset's end, whose finding it keeps.

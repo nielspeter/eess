@@ -705,6 +705,9 @@ fn reported(
     host: Option<&mut HostFn<'_>>,
 ) -> Result<Value, String> {
     if request.get("begin").and_then(Value::as_bool) == Some(true) {
+        // A run of its own, as the other commands begin theirs: under `--watch` the process outlives it, and what an earlier
+        // run's rules used, a comment or an entry of `.excluding()`, would be taken for in use (ADR-028 clause 7).
+        session.reset_comment_suppression();
         *reporting = Some(eess_kernel::cli::Reporting::default());
         return Ok(json!({ "writes": [] }));
     }
