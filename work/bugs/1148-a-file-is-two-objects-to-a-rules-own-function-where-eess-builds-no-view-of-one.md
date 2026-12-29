@@ -72,7 +72,7 @@ found what it broke, so it is not to be built again without an answer to each:
   `resetProjectCache()`. It would have to be kept with the content of the read it was made at, and made again where a call's is another.
 - **pnpm**: `ts-morph` is looked for from the project and the working directory. Beside eess-ts itself, third, mends it (tried by the
   review in a copy), and [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) does not say from where ts-morph is loaded.
-- It widens what ADR-025 says of when ts-morph is loaded and which TypeScript decides a type (clauses 6 and 10), so it would need an amendment.
+- It widens what [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) says of when ts-morph is loaded and which TypeScript decides a type (clauses 6 and 10), so it would need an amendment.
 
 The code was `67c77583f` on this fix's branch: the engine looked whether every file has a tree (57 to 65 ms for 773 files) and
 sent each element by its span, a matcher's candidate by its place in the walk; both trees handed the same 875,207 nodes.
