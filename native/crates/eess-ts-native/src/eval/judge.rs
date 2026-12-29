@@ -19,7 +19,7 @@ use crate::misread::Misread;
 use crate::project::{File, Project};
 use crate::reader::Site;
 
-mod host_order;
+pub(super) mod host_order;
 
 const UNSUPPRESSABLE: &str = eess_kernel::violation::UNSUPPRESSABLE;
 
@@ -767,11 +767,6 @@ fn of_its_globs(rule: &Rule, context: &Context, imports: &[ImportGlob]) -> Vec<F
     if !found.is_empty() {
         return found;
     }
-    // One written as the import is, `./x*`, passes over it for another reason (bug 1181).
-    let found = by_text(rule, super::by_text::of_predicates(rule, context));
-    if !found.is_empty() {
-        return found;
-    }
     // `resolvers(p, glob)`: a discovery glob that can never match.
     if rule.conds.is_empty() {
         return Vec::new();
@@ -804,6 +799,12 @@ fn judge_selected(
     // element reaches unanswered, of the elements that reach it, alone.
     if let Some(asked) = host_order::next_asked(rule, context) {
         return vec![asked];
+    }
+    // A predicate's glob written as the import is, `./x*`, that leaves out a module it is written for
+    // (bug 1181): asked with every predicate answered, for only then is it known which are left out.
+    let found = by_text(rule, super::by_text::of_predicates(rule, context));
+    if !found.is_empty() {
+        return found;
     }
     // The selection settled, what its conditions ask, of the subjects it keeps (finding 5877).
     let selection = select(rule, context);

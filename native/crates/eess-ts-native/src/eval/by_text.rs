@@ -11,8 +11,9 @@
 use eess_kernel::glob::{Glob, negation};
 use eess_kernel::violation::UNSUPPRESSABLE;
 
+use super::judge::host_order::may_select;
 use super::{Cond, Context, Pred, Rule, Target};
-use crate::eval_rest::{El, RestCond};
+use crate::eval_rest::RestCond;
 use crate::misread::{as_glob, quoted};
 use crate::project::{File, ModuleEdge};
 
@@ -311,45 +312,48 @@ fn remedy(context: &Context, dotted: &Dotted, file: &File, edge: &ModuleEdge) ->
     Some(sentence)
 }
 
-/// What the globs of the rule's import predicates pass over: the modules that the rule leaves out, and would
-/// not by the text.
-pub(super) fn of_predicates(rule: &Rule, context: &Context) -> Vec<Told> {
-    let mut leaves = Vec::new();
-    predicate_globs(&rule.preds, &mut leaves);
-    let mut found: Vec<Told> = Vec::new();
-    for (glob, step, leaf) in &leaves {
-        if rule.head != "modules" || found.iter().any(|told| told.glob == *glob) {
-            continue;
+/// One reading of a rule's predicates over a module: with one glob of one of its import predicates,
+/// written with a dot, asked by the text too. The predicates are read as the selection reads them
+/// (`judge::host_order`), so one written by hand after the glob is asked of the modules that it lets through.
+pub(super) struct Reading<'r> {
+    glob: &'r str,
+    step: Step<'r>,
+    leaf: &'r Pred,
+}
+
+impl<'r> Reading<'r> {
+    /// Each reading of `rule`: none of a query, which is read off its selection alone, as the other
+    /// findings about a rule's globs are not said of it.
+    pub(super) fn all(rule: &'r Rule) -> Vec<Reading<'r>> {
+        let mut out = Vec::new();
+        if rule.head == "modules" && !rule.queried {
+            readings(&rule.preds, &mut out);
         }
-        let selects = |file: &File, by_text: bool| {
-            let mut preds = rule.preds.iter();
-            preds.all(|pred| match by_text {
-                true => holds_by_text(context, pred, file, (*leaf, step)),
-                false => context.holds(pred, file, El::Module),
-            })
-        };
-        let files = context.project.files.iter();
-        let over: Vec<(&File, &ModuleEdge)> = files
-            .filter(|file| {
-                let only = rule.only.as_ref();
-                only.is_none_or(|only| only.file(&file.path))
-                    && file.edges.iter().any(|edge| step.dotted.names(edge))
-                    && !selects(file, false)
-                    && selects(file, true)
-            })
-            .flat_map(|file| {
-                let read = file.edges.iter().filter(|edge| step.reads(edge));
-                read.map(move |edge| (file, edge))
-            })
-            .filter(|(_, edge)| step.dotted.names(edge))
-            .collect();
-        found.extend(told(context, (*glob, step), "predicate", &over));
+        out
     }
-    found
+    /// The imports of `file` that the glob names by their text.
+    fn named<'f>(&self, file: &'f File) -> impl Iterator<Item = &'f ModuleEdge> {
+        let read = file.edges.iter().filter(|edge| self.step.reads(edge));
+        read.filter(|edge| self.step.dotted.names(edge))
+    }
+    /// Whether it may read `file` otherwise than the path does.
+    pub(super) fn is_of(&self, file: &File) -> bool {
+        self.named(file).next().is_some()
+    }
+    /// Whether `pred` holds for `file`, where it is the predicate of this glob.
+    pub(super) fn holds(&self, context: &Context, pred: &Pred, file: &File) -> Option<bool> {
+        let Pred::Imports { negate, .. } = pred else {
+            return None;
+        };
+        std::ptr::eq(pred, self.leaf).then(|| {
+            let mut read = file.edges.iter().filter(|edge| self.step.reads(edge));
+            read.any(|edge| self.step.holds_by_text(context, file, edge)) != *negate
+        })
+    }
 }
 
 /// Each glob that starts with a dot in the import predicates of `preds`, with the predicate it is in.
-fn predicate_globs<'r>(preds: &'r [Pred], out: &mut Vec<(&'r str, Step<'r>, &'r Pred)>) {
+fn readings<'r>(preds: &'r [Pred], out: &mut Vec<Reading<'r>>) {
     for pred in preds {
         match pred {
             Pred::Imports {
@@ -359,33 +363,46 @@ fn predicate_globs<'r>(preds: &'r [Pred], out: &mut Vec<(&'r str, Step<'r>, &'r 
                 ..
             } => {
                 let found = dotted(written, globs, *ignore_type);
-                out.extend(found.map(|(glob, step)| (glob, step, pred)));
+                out.extend(found.map(|(glob, step)| Reading {
+                    glob,
+                    step,
+                    leaf: pred,
+                }));
             }
-            Pred::Not(inner) => predicate_globs(std::slice::from_ref(inner), out),
-            Pred::And(list) | Pred::Or(list) => predicate_globs(list, out),
+            Pred::Not(inner) => readings(std::slice::from_ref(inner), out),
+            Pred::And(list) | Pred::Or(list) => readings(list, out),
             _ => {}
         }
     }
 }
 
-/// Whether `pred` holds for a module, with the one glob of the predicate `leaf` asked by the text too.
-fn holds_by_text(
-    context: &Context,
-    pred: &Pred,
-    file: &File,
-    (leaf, step): (&Pred, &Step),
-) -> bool {
-    let holds = |pred: &Pred| holds_by_text(context, pred, file, (leaf, step));
-    match pred {
-        Pred::Imports { negate, .. } if std::ptr::eq(pred, leaf) => {
-            let mut read = file.edges.iter().filter(|edge| step.reads(edge));
-            read.any(|edge| step.holds_by_text(context, file, edge)) != *negate
+/// What the globs of the rule's import predicates pass over: the modules that the rule leaves out, and would
+/// not by the text. Asked once the predicates written by hand are answered.
+pub(super) fn of_predicates(rule: &Rule, context: &Context) -> Vec<Told> {
+    let mut found: Vec<Told> = Vec::new();
+    for reading in Reading::all(rule) {
+        if found.iter().any(|told| told.glob == reading.glob) {
+            continue;
         }
-        Pred::Not(inner) => !holds(inner),
-        Pred::Or(list) => list.iter().any(holds),
-        Pred::And(list) => list.iter().all(holds),
-        _ => context.holds(pred, file, El::Module),
+        let files = context.project.files.iter();
+        let over: Vec<(&File, &ModuleEdge)> = files
+            .filter(|file| {
+                let only = rule.only.as_ref();
+                only.is_none_or(|only| only.file(&file.path))
+                    && reading.is_of(file)
+                    && !may_select(rule, context, file, None)
+                    && may_select(rule, context, file, Some(&reading))
+            })
+            .flat_map(|file| reading.named(file).map(move |edge| (file, edge)))
+            .collect();
+        found.extend(told(
+            context,
+            (reading.glob, &reading.step),
+            "predicate",
+            &over,
+        ));
     }
+    found
 }
 
 /// What the globs of the rule's conditions pass over among the imports of the modules it judges.

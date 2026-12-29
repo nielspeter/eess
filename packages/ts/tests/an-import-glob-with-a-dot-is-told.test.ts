@@ -3,7 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { dependOn, modules, not, onlyHaveTypeImportsFrom, project } from '../src/index.js'
-import { importFrom, resideInFolder } from '../src/index.js'
+import { and, definePredicate, importFrom, or, resideInFolder } from '../src/index.js'
+import type { SourceFile } from 'ts-morph'
 import type { ArchProject, ArchViolation } from '../src/index.js'
 
 /**
@@ -89,7 +90,10 @@ describe('a rule that passes because its glob is not matched by the text says so
 
   it('once for each glob, and no comment and no baseline takes it away', () => {
     const rule = should().notImportFrom('./legacy*', '../db/**', '**/nowhere/**')
-    expect(messages(rule)).toHaveLength(2)
+    expect(messages(rule)).toEqual([
+      expect.stringContaining('and "./legacy*" is matched against that path'),
+      expect.stringContaining('and "../db/**" is matched against that path'),
+    ])
     expect(rule.violations().every((v) => v.bypassFilters === true)).toBe(true)
   })
 
@@ -105,7 +109,7 @@ describe('a rule that passes because its glob is not matched by the text says so
           .should()
           .notExist(),
       ),
-    ).toHaveLength(2)
+    ).toEqual(write.map((glob) => `!${glob}`))
     // A `!` leaves out what it is written for: these pass over it as well.
     expect(told(should().onlyImportFrom('!./legacy*'))).toEqual(['!**/legacy*', '!src/ui/legacy*'])
   })
@@ -143,10 +147,77 @@ describe('nothing is said of a rule whose answer is the same by the text', () =>
 
   it('where the step ignores the import, being of a type', () => {
     const db = () => modules(p).that().resideInFolder('**/db/**')
-    expect(told(db().should().notImportFrom('../ui/*'))).toHaveLength(2)
+    expect(told(db().should().notImportFrom('../ui/*'))).toEqual(['**/ui/*', 'src/ui/*'])
     const ignored = db().should().notImportFromWithOptions(['../ui/*'], { ignoreTypeImports: true })
     expect(messages(ignored)).toEqual([])
     expect(messages(db().should().satisfy(onlyHaveTypeImportsFrom('../ui/*')))).toEqual([])
+  })
+})
+
+/** A predicate written by hand is asked before anything is said, of each module the text would select. */
+describe('with a predicate written by hand', () => {
+  const asked: string[] = []
+  const inside = (folder: string) =>
+    definePredicate<SourceFile>(`in ${folder}`, (file) => {
+      asked.push(file.getFilePath().slice(dir.length + 1))
+      return file.getFilePath().includes(`/${folder}/`)
+    })
+  // By the text `src/ui/page.ts` and `src/ui/list.ts` have such an import; by the path `src/db/types.ts` has.
+  const imports = () => importFrom('./legacy*', '**/ui/page.ts')
+  const that = () => modules(p).that()
+  const both = {
+    'before the glob': (folder: string) => that().satisfy(inside(folder)).and().satisfy(imports()),
+    'after the glob': (folder: string) => that().satisfy(imports()).and().satisfy(inside(folder)),
+    'before it, in and()': (folder: string) => that().satisfy(and(inside(folder), imports())),
+    'after it, in and()': (folder: string) => that().satisfy(and(imports(), inside(folder))),
+    'in not(or())': (folder: string) =>
+      that().satisfy(not(or(not(imports()), not(inside(folder))))),
+  }
+
+  it.each(Object.entries(both))('%s: nothing where it leaves the module out', (_, rule) => {
+    expect(messages(rule('db').should().notImportFrom('**/nowhere/**'))).toEqual([])
+    expect(messages(rule('db').should().notImportFrom('**/page.ts'))).toEqual([
+      expect.stringContaining('src/ui/page.ts" which matches forbidden [**/page.ts]'),
+    ])
+  })
+
+  it.each(Object.entries(both))('%s: told where it takes the module in', (_, rule) => {
+    const ui = rule('ui').expectEmpty().should().notImportFrom('**/nowhere/**')
+    expect(told(ui)).toEqual(['**/legacy*', 'src/ui/legacy*'])
+  })
+
+  it('asked of the modules that reach it by the path or by the text, and of no other', () => {
+    asked.length = 0
+    messages(both['after the glob']('db').should().notImportFrom('**/nowhere/**'))
+    expect([...new Set(asked)].sort()).toEqual([
+      'src/db/types.ts',
+      'src/ui/list.ts',
+      'src/ui/page.ts',
+    ])
+    // Once each, where more than one glob has it by the text.
+    asked.length = 0
+    const two = that().satisfy(importFrom('./legacy*', './legacy-api*'))
+    messages(two.and().satisfy(inside('db')).expectEmpty().should().notExist())
+    expect(asked).toEqual(['src/ui/list.ts', 'src/ui/page.ts'])
+    asked.length = 0
+    const plain = that().satisfy(importFrom('**/ui/page.ts')).and().satisfy(inside('db'))
+    messages(plain.should().notImportFrom('**/nowhere/**'))
+    expect(asked).toEqual(['src/db/types.ts'])
+  })
+
+  it('told where it cannot judge a module that the text would select', () => {
+    const unsure = {
+      ...inside('db'),
+      undecided: (file: SourceFile) =>
+        file.getFilePath().includes('/ui/')
+          ? [{ file: 'a.md', line: 1, element: 'a', message: 'cannot tell' }]
+          : [],
+    }
+    const rule = that().satisfy(imports()).and().satisfy(unsure)
+    expect(told(rule.should().notImportFrom('**/nowhere/**'))).toEqual([
+      '**/legacy*',
+      'src/ui/legacy*',
+    ])
   })
 })
 

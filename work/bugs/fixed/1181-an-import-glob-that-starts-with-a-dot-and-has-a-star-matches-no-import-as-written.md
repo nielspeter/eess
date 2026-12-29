@@ -55,7 +55,7 @@ Measured first, on 40,695 relative imports in 121 projects at hand, of which 99 
 It is told by the rule's answer and not by the glob's, so nothing is said:
 
 - where another glob of the rule answers for the import: `onlyImportFrom('./x*', '**/src/**')`, or a list that holds `./x*` and `**/x*`;
-- where the module is not one the rule is about, by its other predicates;
+- where the module is not one the rule is about, by its other predicates. One written by hand is asked first, of the modules that reach it by the path and of those that reach it by the text: the finding hangs on its answer, and the first version of this fix took an unanswered one for true, which made `that().satisfy(inApp).and().importFrom('./legacy*')` red for a module `inApp` leaves out;
 - where the rule reports the import already. `onlyImportFrom('./x*')` and `dependOn('./x*')` do, and that finding's `Fix:` line says what to write. A second finding, which no baseline holds, would have turned a run red that was not green by this fault.
 
 A list shared by many packages, where `./x*` is meant for one, is told in each package that imports `./x…` and passes, for the rule says that of each; `**/x*` says it of all of them.
@@ -63,13 +63,13 @@ A list shared by many packages, where `./x*` is meant for one, is told in each p
 **The glob to write** is `**/x*`, and `src/ui/x*` for the folder of the module the finding names. Each is offered only if it matches that import: `./x.js` becomes `**/x.ts`, `./widgets` becomes `**/widgets/index.ts`, and a file of another package is named from the repository's root.
 For a glob with no name in it, `./*` or `./*.js`, only the second is offered: `**/*` would match every import there is. [Bug 1189](./1189-a-path-glob-finds-no-import-that-leads-to-no-source-file.md) was mended first, for an import of a stylesheet had no other glob.
 
-The code is `native/crates/eess-ts-native/src/eval/by_text.rs`; `judge.rs` beside it asks it where it asks for a glob that misreads a folder's name.
+The code is `native/crates/eess-ts-native/src/eval/by_text.rs`. The predicates are read by the text in the one reader that reads them by the path (`judge/host_order.rs`).
 
 **Known limits.** A glob whose `./` stands in braces (`{./a*,x}`) is not told. `./*.css` is not told of `./a.css?raw`, whose text ends otherwise. And `./x*` still finds what it happens to fit from the project's root, `x…` there and a package of that name.
 
 ## Verification
 
-- [x] Red test written first, through the public door: `packages/ts/tests/an-import-glob-with-a-dot-is-told.test.ts`: each glob to write is told, and finds what was passed over; every step that reads imports; the five ways in which nothing is to be said; and the `Fix:` line of a finding that is there already.
+- [x] Red test written first, through the public door: `packages/ts/tests/an-import-glob-with-a-dot-is-told.test.ts`: each glob to write is told, and finds what was passed over; every step that reads imports; the five ways in which nothing is to be said; a predicate written by hand before and after the glob, in `and()` and in `not(or())`, that leaves the module out, takes it in, or cannot judge it; and the `Fix:` line of a finding that is there already.
 - [x] Asked of real imports: 250 of them in 73 projects at hand, each forbidden by four globs (`./name*`, the text in full, `./*`, `./**`, and the same with `../`). Of the 1,000 rules 876 say what to write, 124 find an import as it was, and none is silent. Every glob they say to write finds the import they name.
 - [x] A test held the silence as a fact, that `../services/*` finds no `../services/helper.js` (`packages/ts/tests/conditions/bare-package-imports.test.ts`), so that the fault "stays diagnosable". It says both now: no finding of the import, and one of the rule. Its recorded case is the one answer of the recorded cases that differs, and is pinned as decided.
 - [x] The rule files at hand that hold such a glob: none of 49, with 154 import globs.
