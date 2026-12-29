@@ -29,6 +29,13 @@ reported as an unmet declaration, not as the glob that matched nothing.
 
 eess-ts was given its own finding for the `.notExist()` shape in [bug 0467](./fixed/0467-eess-ts-expectnonempty-does-nothing.md).
 
+**Seen again, 2026-12-28, through a Python host** (eess-py 1.0.0 from PyPI; the trial on the first Python adopter, measured
+here on an invented project). A rule that says a call must be there, `calls(p).….call("depot.shared.stocktake")
+.should().expect_non_empty()`, is told by its only finding to "remove .expect_non_empty()", which would leave a rule
+that asks nothing: the positive shape above, met by an adopter whose rule was of exactly that kind. What the same
+finding drops and how it words a Python rule is
+[bug 1116](./1116-the-finding-of-an-unmet-expect-non-empty-drops-the-rules-suggestion-and-speaks-of-a-corpus.md).
+
 ## Fix
 
 - Rank a nameable dead glob above the unmet declaration, as eess-ts's floor does.

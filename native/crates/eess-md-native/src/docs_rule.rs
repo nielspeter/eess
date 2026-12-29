@@ -7,6 +7,7 @@ use crate::num::usize_of;
 use std::rc::Rc;
 
 use eess_kernel::glob::Glob;
+use eess_kernel::words::Language;
 
 use crate::agree_rule::{FolderAgreement, HaveField, PathAgreement};
 use crate::builder::{Ctx, Found, Receipt, RunError, md_violation};
@@ -291,7 +292,19 @@ pub enum RowCheck {
     Citations,
     /// The caller's own `row`, called back on each row's view (`MdRow`), its messages what it
     /// returned (`host.rs`).
-    Host(Rc<crate::host::HostCall>),
+    Host(Rc<HostRow>),
+}
+
+/// The caller's own `row` of `haveTableRowsSatisfying`, and how a refusal of what it answered
+/// names it to its author.
+#[derive(Debug)]
+pub struct HostRow {
+    pub call: Rc<crate::host::HostCall>,
+    /// The step as the rule's host writes it (`haveTableRowsSatisfying`,
+    /// `have_table_rows_satisfying`).
+    pub step: String,
+    /// The language the function is written in: a value it answered is shown in its words.
+    pub language: Language,
 }
 
 /// `haveTableRowsSatisfying(opts)`
@@ -323,13 +336,19 @@ impl TableRows {
                 let Some(view) = crate::rows_rule::view(c, d, row) else {
                     return Vec::new();
                 };
-                match f.want(&view) {
-                    Some(serde_json::Value::Array(messages)) => messages
-                        .iter()
-                        .map(|m| m.as_str().map_or_else(|| m.to_string(), str::to_string))
-                        .collect(),
-                    _ => Vec::new(),
-                }
+                // Not answered yet: the row is asked of, and the rule is read again.
+                let Some(answer) = f.call.want_as_written(&view) else {
+                    return Vec::new();
+                };
+                crate::host::list_of_texts(&answer, f.language).unwrap_or_else(|answered| {
+                    crate::host::decline(format!(
+                        "value-not-data: {step}()'s `row` answered {answered} for row {at} of the table in {rel}. It answers a list of texts, one for each fault of the row, and an empty list for a row that is as it should be. An answer of another kind is not read as no fault, since the row would pass without having been judged: correct the function.",
+                        step = f.step,
+                        at = row["rowIndex"].as_u64().unwrap_or(0) + 1,
+                        rel = c.docs[d].rel,
+                    ));
+                    Vec::new()
+                })
             }
             RowCheck::Tier(tiers) => {
                 let tier = cell("tier");
@@ -565,7 +584,16 @@ fn have_table(
 
 /// `haveTableRowsSatisfying` on document `d`: each problem the caller's `row` (or the rule's own
 /// check) finds in a row of the first table with the columns.
-fn table_row_findings(c: &MdCorpus, d: usize, t: &TableRows, ctx: &Ctx) -> Vec<Found> {
+///
+/// Each row is read apart from the others (`apart`): a row the host has not answered for does not
+/// keep the next from being asked of, so one round asks of every row of every document (bug 1111).
+fn table_row_findings(
+    c: &MdCorpus,
+    d: usize,
+    t: &TableRows,
+    ctx: &Ctx,
+    apart: &mut crate::host::Apart,
+) -> Vec<Found> {
     let rel = &c.docs[d].rel;
     let q = model::RowsQuery {
         section: t.section.as_ref().map(NameOf::name),
@@ -601,6 +629,7 @@ fn table_row_findings(c: &MdCorpus, d: usize, t: &TableRows, ctx: &Ctx) -> Vec<F
                 .map_or(String::new(), |s| format!("{} ", s.written())),
             index + 1
         );
+        apart.next();
         for message in t.problems(c, d, row, &cells) {
             out.push(md_violation(
                 ctx,
@@ -671,6 +700,13 @@ pub fn evaluate_with(
             }
         };
     }
+    if let DocCond::TableRows(t) = cond {
+        let mut apart = crate::host::Apart::begin();
+        return docs
+            .iter()
+            .flat_map(|&d| table_row_findings(c, d, t, ctx, &mut apart))
+            .collect();
+    }
     let mut out = Vec::new();
     for &d in docs {
         let rel = &c.docs[d].rel;
@@ -700,8 +736,8 @@ pub fn evaluate_with(
                 None,
                 None,
             )),
-            DocCond::TableRows(t) => out.extend(table_row_findings(c, d, t, ctx)),
             DocCond::HaveField(_)
+            | DocCond::TableRows(_)
             | DocCond::Folder(_)
             | DocCond::Path(_)
             | DocCond::Satisfying(_)

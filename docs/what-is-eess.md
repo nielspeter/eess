@@ -52,8 +52,8 @@ any TypeScript project (Node >= 24, on Linux on x64 or arm64 with glibc, or macO
 
 ```bash
 npm install -D @nielspeter/eess-ts
-npx eess-ts init      # scaffolds editable guardrail rules
-npx eess-ts check     # runs them — violations carry why + how to fix
+npx @nielspeter/eess-ts init      # scaffolds editable guardrail rules
+npx @nielspeter/eess-ts check     # runs them — violations carry why + how to fix
 ```
 
 If your codebase is clean, prove the gate is real the way eess proves its own

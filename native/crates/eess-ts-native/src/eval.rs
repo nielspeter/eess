@@ -220,8 +220,26 @@ pub struct PathGlob {
 
 /// A glob this reader cannot compile declines the rule, naming the glob. `pathGlobMatcher`'s
 /// `picomatch(glob)`: a leading `!` negates it (finding 5655), over every name of the path it
-/// reads (finding 6138).
+/// reads (finding 6138). Asked of a file's path; one asked of a folder is [`folder_glob`]'s.
 pub(crate) fn path_glob(text: &str) -> Result<PathGlob, String> {
+    let path = eess_kernel::path_universe::PathGlob::file(text)?;
+    Ok(PathGlob {
+        path,
+        fault: text_fault(text),
+    })
+}
+
+/// [`path_glob`] of a glob asked of a folder: `resideInFolder`'s (eess bug 1126).
+pub(crate) fn folder_glob(text: &str) -> Result<PathGlob, String> {
+    let path = eess_kernel::path_universe::PathGlob::folder(text)?;
+    Ok(PathGlob {
+        path,
+        fault: text_fault(text),
+    })
+}
+
+/// What is wrong with a glob's text ([`PathGlob::fault`]).
+fn text_fault(text: &str) -> Option<&'static str> {
     let relative_segment = text.starts_with("./")
         || text.starts_with("../")
         || text.contains("/./")
@@ -230,16 +248,13 @@ pub(crate) fn path_glob(text: &str) -> Result<PathGlob, String> {
     let anchored = globstar_led || text.starts_with('/');
     let project_relative = !relative_segment && !anchored && !text.starts_with("*/");
     let dot = text.starts_with("./") || text.contains("/./");
-    Ok(PathGlob {
-        fault: if dot {
-            Some("dot-segment")
-        } else if !project_relative && !anchored {
-            Some("unanchored")
-        } else {
-            None
-        },
-        path: eess_kernel::path_universe::PathGlob::new(text)?,
-    })
+    if dot {
+        Some("dot-segment")
+    } else if !project_relative && !anchored {
+        Some("unanchored")
+    } else {
+        None
+    }
 }
 
 pub(crate) enum Pred {
@@ -253,6 +268,7 @@ pub(crate) enum Pred {
     /// `resolvers(p, glob)`: the glob read against the path relative to the tsconfig's folder.
     Discovered(Glob),
     Imports {
+        written: Vec<String>,
         globs: Vec<Target>,
         ignore_type: bool,
         negate: bool,
@@ -826,7 +842,7 @@ fn pred_of(head: &str, step: &Value) -> Result<(Pred, String), String> {
     };
     match name(step) {
         "resideInFolder" => Ok((
-            Pred::InFolder(path_glob(&text(0)?)?),
+            Pred::InFolder(folder_glob(&text(0)?)?),
             format!("reside in folder matching \"{}\"", text(0)?),
         )),
         "resideInFile" => Ok((
@@ -838,6 +854,7 @@ fn pred_of(head: &str, step: &Value) -> Result<(Pred, String), String> {
             Ok((
                 Pred::Imports {
                     globs: targets(&globs)?,
+                    written: globs.clone(),
                     ignore_type,
                     negate: false,
                 },
@@ -849,6 +866,7 @@ fn pred_of(head: &str, step: &Value) -> Result<(Pred, String), String> {
             Ok((
                 Pred::Imports {
                     globs: targets(&globs)?,
+                    written: globs.clone(),
                     ignore_type,
                     negate: true,
                 },
@@ -865,7 +883,7 @@ fn pred_of(head: &str, step: &Value) -> Result<(Pred, String), String> {
             Ok((
                 Pred::Or(vec![
                     Pred::InFile(path_glob(&glob)?),
-                    Pred::InFolder(path_glob(&glob)?),
+                    Pred::InFolder(folder_glob(&glob)?),
                 ]),
                 format!(
                     "reside in file matching \"{glob}\" or reside in folder matching \"{glob}\""
@@ -1858,6 +1876,14 @@ pub(crate) fn under<'t>(root: &str, path: &'t str) -> Option<&'t str> {
     }
 }
 
+/// The names an import is matched by ([`Context::import_names`]).
+struct ImportNames<'e> {
+    specifier: Option<&'e str>,
+    /// The file it resolves to, that file from the importing module's root, and from the
+    /// repository's, each where it is under it.
+    resolved: Option<(&'e str, Option<&'e str>, Option<&'e str>)>,
+}
+
 /// `candidatesFor(specifier, resolvedPath, projectRoot)`: the names an import target is matched
 /// by. The resolved file first; then the specifier as written, unless it is a path; then the
 /// resolved file under the project root.
@@ -1942,12 +1968,10 @@ impl Context<'_> {
             .and_then(|root| name_under(root, path));
         matcher.path.holds(path, from_root, from_repo)
     }
-    /// The name of an import a message names where one of `globs` holds for it, `None` where none
-    /// does (`matchedCandidate`): each glob over every name of the target, a `!` negating over all
-    /// of them, and the resolved file named from the roots it is under, not by the folders the
-    /// checkout sits under (finding 6139).
-    pub(crate) fn target(&self, file: &str, edge: &ModuleEdge, globs: &[Target]) -> Option<String> {
-        use eess_kernel::path_universe::{TargetName, name_under};
+    /// The names an import of `file` is matched by: its resolved file with its names from the
+    /// importing module's root and from the repository's, and its specifier unless that is a path.
+    fn import_names<'e>(&self, file: &str, edge: &'e ModuleEdge) -> ImportNames<'e> {
+        use eess_kernel::path_universe::name_under;
         let resolved = edge.resolved_path.as_deref();
         let from_root =
             resolved.and_then(|r| self.root_of(file).and_then(|root| name_under(root, r)));
@@ -1956,16 +1980,39 @@ impl Context<'_> {
                 .as_deref()
                 .and_then(|root| name_under(root, r))
         });
-        let specifier = Some(edge.specifier.as_str())
-            .filter(|s| resolved.is_none() || !(s.starts_with('.') || s.starts_with('/')));
-        let names = resolved.map(|r| (r, from_root, from_repo));
+        ImportNames {
+            specifier: Some(edge.specifier.as_str())
+                .filter(|s| resolved.is_none() || !(s.starts_with('.') || s.starts_with('/'))),
+            resolved: resolved.map(|r| (r, from_root, from_repo)),
+        }
+    }
+    /// Those names in a list, the one the module writes first.
+    pub(crate) fn listed_names<'e>(&self, file: &str, edge: &'e ModuleEdge) -> Vec<&'e str> {
+        let names = self.import_names(file, edge);
+        let resolved = names
+            .resolved
+            .map(|(path, from_root, from_repo)| [from_root, from_repo, Some(path)]);
+        let resolved = resolved.into_iter().flatten().flatten();
+        names.specifier.into_iter().chain(resolved).collect()
+    }
+    /// The name of an import a message names where one of `globs` holds for it, `None` where none
+    /// does (`matchedCandidate`): each glob over every name of the target, a `!` negating over all
+    /// of them, and the resolved file named from the roots it is under, not by the folders the
+    /// checkout sits under (finding 6139).
+    pub(crate) fn target(&self, file: &str, edge: &ModuleEdge, globs: &[Target]) -> Option<String> {
+        use eess_kernel::path_universe::TargetName;
+        let ImportNames {
+            specifier,
+            resolved,
+        } = self.import_names(file, edge);
         let by = globs
             .iter()
-            .filter_map(|g| g.target(names, specifier))
+            .filter_map(|g| g.target(resolved, specifier))
             .min()?;
+        let (path, from_root) = resolved.map_or((None, None), |(path, root, _)| (Some(path), root));
         Some(
             match by {
-                TargetName::Primary => resolved.unwrap_or(&edge.specifier),
+                TargetName::Primary => path.unwrap_or(&edge.specifier),
                 TargetName::Specifier => &edge.specifier,
                 TargetName::FromRoot => from_root.unwrap_or_default(),
             }
@@ -2019,6 +2066,7 @@ impl Context<'_> {
                 globs,
                 ignore_type,
                 negate,
+                ..
             } => {
                 let any = file
                     .edges
@@ -2473,12 +2521,14 @@ pub(crate) fn cannot_judge_on(
     if let Some(siblings) = &rule.siblings
         && siblings.pattern.is_some()
         && !project.files.is_empty()
+        && crate::smells::misread_folders(&context, rule, &siblings.folders).is_empty()
         && let Err(reason) = crate::smells::detect(&context, rule, siblings)
     {
         return Some(reason);
     }
     if let Some(duplicates) = &rule.duplicates
         && !project.files.is_empty()
+        && crate::smells::misread_folders(&context, rule, &duplicates.folders).is_empty()
     {
         match crate::smells::detect_duplicates(&context, rule, duplicates) {
             Err(reason) => return Some(reason),
@@ -3128,7 +3178,7 @@ fn host_match_candidates(
         let tree = match crate::ts_kinds::file_tree(&file.path, &file.facts.source) {
             Ok(tree) => tree,
             Err(reason) => {
-                return serde_json::json!({ "match": m.id, "declined": format!("the native view of {} is not built: {reason}", file.path) }).to_string();
+                return serde_json::json!({ "match": m.id, "declined": crate::host_view::not_viewed(&file.path, &reason) }).to_string();
             }
         };
         let mut seen: HashSet<usize> = HashSet::new();
@@ -3194,7 +3244,7 @@ fn host_search_candidates(
     let mut marker = crate::host_view::NodeMarker::new(key, search.id);
     for (file, picks) in selected {
         let Some(tree) = crate::match_identity::walk(&file.path, &file.facts.source) else {
-            return serde_json::json!({ key: search.id, "declined": format!("the native view of {} is not built", file.path) }).to_string();
+            return serde_json::json!({ key: search.id, "declined": crate::host_view::unwalked(&file.path, &file.facts.source) }).to_string();
         };
         let all_code = match reach {
             Reach::Module => {

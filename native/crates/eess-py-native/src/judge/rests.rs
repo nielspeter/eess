@@ -11,8 +11,8 @@ use crate::PyVersion;
 use crate::defined::{Unchecked, is_ours};
 use crate::globs::python_files;
 use crate::modules::Modules;
-use crate::project::{Left, Marker, Project, Read, from_cwd, named, normal};
-use crate::resolve::{Decline, Environment, Found};
+use crate::project::{self, Left, Marker, Project, Read, from_cwd, named, normal};
+use crate::resolve::{Decline, Environment, Found, Root};
 
 /// How many of the names that are no package's to give a note says, the rest of them counted.
 const OTHERS: usize = 3;
@@ -64,6 +64,72 @@ pub(super) fn walked(project: &Project) -> Note {
         python_files(project.files.len()),
         named(&normal(&project.root_path))
     ))
+}
+
+/// The folders of the project that its modules are imported from, each with why it is one, in the host's words (ADR-026
+/// clause 2; bug 1080): those every run of pytest shares, and what each run adds for its own files. What "resolved as Python
+/// does" rests on, so it is said of every run: a folder nobody named may be one.
+pub(super) fn roots(project: &Project, runs: &[&[Root]]) -> Note {
+    // What every run has, in the first one's order; and what is not every run's, each once, in the runs' order.
+    let in_every = |root: &&Root| {
+        runs.iter()
+            .all(|run| run.iter().any(|other| other.path == root.path))
+    };
+    let first = runs.first().copied().unwrap_or_default();
+    let shared: Vec<&Root> = first.iter().filter(in_every).collect();
+    let mut added: Vec<&Root> = Vec::new();
+    for root in runs.iter().flat_map(|run| run.iter()) {
+        if !in_every(&root) && !added.iter().any(|seen| seen.path == root.path) {
+            added.push(root);
+        }
+    }
+    // A note is read beside every run: it names eight of what every run has and three of what the runs add, which are alike,
+    // each with its reason in short. The finding that turns on a root says its reason whole.
+    let said = |root: &&Root| {
+        let shown = project::root_shown(project, root);
+        format!("`{shown}` ({})", in_short(&root.reason))
+    };
+    let each = |roots: &[&Root]| listed(&roots.iter().map(said).collect::<Vec<_>>(), ", ");
+    let first_of = |roots: &[&Root]| {
+        let more = roots.len().saturating_sub(OTHERS);
+        let mut first: Vec<String> = roots.iter().take(OTHERS).map(said).collect();
+        first.extend((more > 0).then(|| format!("and {more} more")));
+        first.join(", ")
+    };
+    let folders = |count: usize| if count == 1 { "folder" } else { "folders" };
+    let own = match shared.len() {
+        0 if added.is_empty() => {
+            "the project's modules are imported from no folder of its own: no root is given"
+                .to_owned()
+        }
+        0 => "the project's modules are imported from no folder that every run of pytest shares"
+            .to_owned(),
+        count => format!(
+            "the project's modules are imported from {count} {} (its roots): {}",
+            folders(count),
+            each(&shared)
+        ),
+    };
+    let added = match added.len() {
+        0 => String::new(),
+        count => format!(
+            "; each run of pytest adds its own for the files it collects, {count} {}: {}",
+            folders(count),
+            first_of(&added)
+        ),
+    };
+    Note {
+        project: Some(named(&normal(&project.root_path))),
+        ..Note::says(format!("{own}{added}"))
+    }
+}
+
+/// A root's reason as a note says it: the host writes what it is, then `: ` and how that is so, and a note says the first. A
+/// `: ` in a name the reason quotes, between backticks, parts nothing.
+fn in_short(reason: &str) -> &str {
+    let mut places = reason.match_indices(": ").map(|(at, _)| at);
+    let outside = |at: &usize| reason[..*at].matches('`').count().is_multiple_of(2);
+    places.find(outside).map_or(reason, |at| &reason[..at])
 }
 
 /// How a module is held: by none of the runs, by one, or it is not known. What the environment's own finders might serve, though

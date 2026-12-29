@@ -161,6 +161,15 @@ import { tableErAgree, tableErStats } from '@nielspeter/eess-crossvalidate/md-me
 An ER diagram and the table it documents must agree. `tableErStats` reports what
 was compared, so a pass is evidence rather than a default.
 
+## TypeScript ↔ an API contract
+
+No preset: a rule of your own, with `correspondence()` over two lists. One is the calls a site makes
+through its client object, the other the operations its backend's contract file (an `openapi.json`)
+lists. A call to a path or a method that is not in the contract fails the build, and so do a path the
+rule cannot read and a use of the client it cannot follow. The backend can be in any language.
+[The guide](https://github.com/nielspeter/eess/blob/main/docs/crossvalidate.md#hold-a-site-to-its-backends-api-contract)
+has the rule file to copy and says what it does not catch.
+
 ## Files
 
 ```typescript

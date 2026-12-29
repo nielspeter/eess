@@ -7,6 +7,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import pathlib
+import re
 from collections.abc import Callable, Iterator
 from typing import Any, get_type_hints
 
@@ -28,6 +29,7 @@ from eess_md import (
     MdSectionElement,
     MdTaskItem,
     MdTerm,
+    Refused,
     Rule,
     _runtime,
     corpus,
@@ -36,6 +38,7 @@ from eess_md import (
     define_predicate,
     docs,
     each,
+    have_table_rows_satisfying,
     in_documents,
     links,
     mentions,
@@ -550,3 +553,286 @@ def test_a_key_that_is_no_text_refuses_the_rule(c: Corpus) -> None:
         with pytest.raises(ArchConfigError, match="so the rule judged nothing") as refused:
             docs(c).should().be_unique_by(key, "key").check()  # type: ignore[arg-type]
         assert refused.value.reason == reason
+
+
+# ---- the rows of a table, each handed to a function of the author's (bugs 1111 and 1112) --------------------------------------------
+
+GRADES = {"item": pattern("^Item$"), "grade": pattern("^Grade$")}
+
+
+def notes(count: int, rows_each: int) -> Corpus:
+    """Notes that each hold a table of `rows_each` rows under "Grades": the row at 1 holds the grade 9, any other a grade from 1 to 5."""
+    def text(number: int) -> str:
+        body = "".join(f"| item {number}.{at} | {9 if at == 1 else 1 + at % 5} |\n" for at in range(rows_each))
+        return f"# Note {number}\n\n## Grades\n\n| Item | Grade |\n| --- | --- |\n{body}"
+
+    return corpus_from_text({f"notes/{number:03d}.md": text(number) for number in range(1, count + 1)})
+
+
+def faults(row: MdRow) -> list[str]:
+    """What a `row` written as documented answers: a text for a grade that is none of 1 to 5."""
+    grade = row.cells[row.table.header.index("Grade")]
+    return [] if grade in "12345" else [f"grade {grade}"]
+
+
+def graded(count: int, rows_each: int, row: Callable[[MdRow], Any]) -> Rule:
+    return docs(notes(count, rows_each)).should().satisfy(have_table_rows_satisfying(columns=GRADES, row=row, section="Grades"))
+
+
+@pytest.mark.parametrize(("count", "rows_each", "faulty"), [(16, 1, 0), (17, 1, 0), (1, 16, 1), (1, 17, 1), (8, 2, 8), (9, 2, 9), (40, 10, 40)])
+def test_a_row_function_is_asked_of_every_row_however_many_there_are(count: int, rows_each: int, faulty: int) -> None:
+    asked: list[tuple[str, int]] = []
+
+    def row(one: MdRow) -> list[str]:
+        asked.append((one.doc.rel_path, one.row_index))
+        return faults(one)
+
+    judged = graded(count, rows_each, row).violations()
+    assert judged.examined == count
+    assert [each.message for each in judged] == ["grade 9"] * faulty
+    # Each row once: the rounds a rule is read in do not grow with its rows.
+    assert len(asked) == len(set(asked)) == count * rows_each
+
+
+def test_a_finding_past_the_sixteenth_row_names_its_row() -> None:
+    judged = graded(1, 20, lambda row: ["the nineteenth"] if row.row_index == 18 else []).violations()
+    assert [(each.element, each.line, each.message) for each in judged] == [("notes/001.md (Grades row 19)", 5, "the nineteenth")]
+
+
+@pytest.mark.parametrize(("answer", "shown"), [
+    (False, "`False`"),
+    (True, "`True`"),
+    (None, "`None`"),
+    ("the grade is wrong", 'the text "the grade is wrong"'),
+    ("", 'the text ""'),
+    ({"grade": "wrong"}, "a dict"),
+    ([None], "a list that holds `None`"),
+    (["a fault", None], "a list that holds `None`"),
+    ([["a fault"]], "a list that holds a list"),
+    ([{}], "a list that holds a dict"),
+    ([True], "a list that holds `True`"),
+])
+def test_a_row_function_that_answers_no_list_of_texts_refuses_the_rule_and_passes_no_row(answer: object, shown: str) -> None:
+    rule = graded(2, 2, lambda row: answer)
+    says = (f"(value-not-data): have_table_rows_satisfying()'s `row` answered {shown} for row 1 of the table in notes/001.md. It answers a list of "
+            "texts, one for each fault of the row, and an empty list for a row that is as it should be. An answer of another kind is not read as "
+            "no fault, since the row would pass without having been judged: correct the function.")
+    for judge in (rule.check, rule.warn, rule.violations):
+        with pytest.raises(Refused, match=re.escape(says)) as refused:
+            judge()
+        assert refused.value.reason == "value-not-data"
+
+
+@pytest.mark.parametrize("answer", [1, [1], 1.5])
+def test_a_row_function_that_answers_a_number_is_refused_by_the_host_before_the_engine_reads_it(answer: object) -> None:
+    # No number is data in any place of a rule, so Python's host refuses first, by the function's name; the row does not pass.
+    with pytest.raises(ArchConfigError, match="which is no data that a rule takes there, so the rule judged nothing") as refused:
+        graded(2, 2, lambda row: answer).violations()
+    assert refused.value.reason == "author-function-answered-no-data"
+
+
+def test_a_row_function_names_the_first_row_it_answered_so() -> None:
+    def row(one: MdRow) -> Any:
+        return False if (one.doc.rel_path, one.row_index) == ("notes/002.md", 2) else faults(one)
+
+    with pytest.raises(Refused, match=re.escape("`row` answered `False` for row 3 of the table in notes/002.md.")):
+        graded(3, 3, row).violations()
+
+
+def test_an_empty_list_is_a_row_that_is_as_it_should_be_and_a_list_or_a_tuple_of_texts_its_faults() -> None:
+    for judged in (graded(2, 2, lambda row: []).violations(), graded(2, 2, lambda row: ()).violations()):
+        assert (judged.examined, len(judged)) == (2, 0)
+    judged = graded(2, 2, faults).violations()
+    assert (judged.examined, len(judged)) == (2, 2)
+    assert [each.message for each in graded(1, 2, lambda row: ("one", "two") if row.row_index == 1 else []).violations()] == ["one", "two"]
+
+
+def test_a_row_function_that_raises_at_one_row_among_many_refuses_the_rule_whole() -> None:
+    asked: list[tuple[str, int]] = []
+
+    def row(one: MdRow) -> list[str]:
+        asked.append((one.doc.rel_path, one.row_index))
+        if asked[-1] == ("notes/002.md", 1):
+            raise ValueError("no grade here")
+        return faults(one)
+
+    rule = graded(3, 2, row)
+    for judge in (rule.check, rule.warn, rule.violations):
+        asked.clear()
+        # Not a finding of the rows that were judged, nor a pass of the rest: the rule is refused, by the function's name.
+        with pytest.raises(ArchConfigError, match=r"the function \(`row`\) raised ValueError: no grade here .*so the rule judged nothing") as refused:
+            judge()
+        assert refused.value.reason == "author-function-raised"
+        # The four rows up to it were asked, and none after it.
+        assert asked == [("notes/001.md", 0), ("notes/001.md", 1), ("notes/002.md", 0), ("notes/002.md", 1)]
+
+
+# ---- an anchor rule's `ids` and a field's `split` that answer no list of texts (bug 1122) -------------------------------------------
+
+
+def under(ids: Callable[[list[str]], Any], text: str = "# A\n\n## Two Words\n\n[x](#two-words)\n") -> Rule:
+    """The link's fragment is GitHub's id of the heading it means; the rule's own `ids` decide whether it is one."""
+    return links(corpus_from_text({"a.md": text})).should().resolve(anchor_rule={"name": "mine", "ids": ids, "keeps_html_anchor": lambda element, attribute: False})
+
+
+def test_an_anchor_rule_that_answers_its_ids_judges_the_links_by_them() -> None:
+    assert [each.message for each in under(lambda headings: [f"h{at}" for at, _ in enumerate(headings)]).violations()] == [
+        'broken fragment: "#two-words" is no heading or anchor in this document under the mine anchor rule']
+    same = under(lambda headings: ["a", "two-words"]).violations()
+    assert (same.examined, len(same)) == (1, 0)
+    with pytest.raises(ArchConfigError, match="anchors: the mine rule gave 1 ids for the 2 headings of a.md"):
+        under(lambda headings: ["a"]).violations()
+
+
+@pytest.mark.parametrize(("answer", "shown"), [
+    (False, "`False`"),
+    (True, "`True`"),
+    (None, "`None`"),
+    ("x", 'the text "x"'),
+    ("xy", 'the text "xy"'),
+    ({"a": "b"}, "a dict"),
+    (["a", None], "a list that holds `None`"),
+    ([True, False], "a list that holds `True`"),
+])
+def test_ids_that_answer_no_list_of_texts_refuse_the_rule_and_never_stand_in_githubs(answer: object, shown: str) -> None:
+    rule = under(lambda headings: answer)
+    says = (f"(value-not-data): `ids` of the mine anchor rule (`anchor_rule`) answered {shown} for the 2 headings of a.md. It answers a list of "
+            "texts, one id for each heading, in order. An answer of another kind is not read as GitHub's ids, since the links would be judged by a "
+            "rule their author did not write: correct the function.")
+    for judge in (rule.check, rule.warn, rule.violations):
+        with pytest.raises(Refused, match=re.escape(says)) as refused:
+            judge()
+        assert refused.value.reason == "value-not-data"
+
+
+def test_ids_that_answer_a_number_are_refused_by_the_host_before_the_engine_reads_them() -> None:
+    for answer in (2, [1, 2]):
+        with pytest.raises(ArchConfigError, match="which is no data that a rule takes there, so the rule judged nothing") as refused:
+            under(lambda headings, answer=answer: answer, "# A\n\n## Two Words\n\n[x](#2)\n").violations()  # type: ignore[misc]
+        assert refused.value.reason == "author-function-answered-no-data"
+
+
+def aliased(aliases: Callable[[str], Any], fragment: str) -> Rule:
+    """A link to `#fragment`, under a rule whose ids are `h0` and `h1`."""
+    c = corpus_from_text({"a.md": f"# A\n\n## Two Words\n\n[x](#{fragment})\n"})
+    return links(c).should().resolve(anchor_rule={
+        "name": "mine", "ids": lambda headings: [f"h{at}" for at, _ in enumerate(headings)], "aliases": aliases, "keeps_html_anchor": lambda element, attribute: False})
+
+
+def test_aliases_that_answer_a_list_or_none_are_the_other_fragments_of_an_id() -> None:
+    assert [len(aliased(lambda name: [f"p-{name}"], to).violations()) for to in ("p-h1", "q-h1")] == [0, 1]
+    nones: list[object] = [[], (), None]
+    for none in nones:
+
+        def aliases(name: str, none: object = none) -> object:
+            return none
+
+        assert [len(aliased(aliases, to).violations()) for to in ("h1", "p-h1")] == [0, 1]
+
+
+@pytest.mark.parametrize(("answer", "fragment", "shown"), [
+    ([None], "null", "a list that holds `None`"),
+    ([True], "true", "a list that holds `True`"),
+    (False, "h1", "`False`"),
+    ("h1", "h1", 'the text "h1"'),
+    ({"a": "b"}, "h1", "a dict"),
+])
+def test_aliases_that_answer_no_list_of_texts_refuse_the_rule(answer: object, fragment: str, shown: str) -> None:
+    rule = aliased(lambda name: answer, fragment)
+    says = (f'(value-not-data): `aliases` of the mine anchor rule (`anchor_rule`) answered {shown} for the id "h0". It answers a list of texts, '
+            "the other fragments the id answers to, and an empty list for none.")
+    for judge in (rule.check, rule.warn, rule.violations):
+        with pytest.raises(Refused, match=re.escape(says)) as refused:
+            judge()
+        assert refused.value.reason == "value-not-data"
+
+
+def test_aliases_that_answer_a_set_or_a_number_are_refused_by_the_host_before_the_engine_reads_them() -> None:
+    answers: list[object] = [{"p-h1"}, [1], 1]
+    for answer in answers:
+
+        def aliases(name: str, answer: object = answer) -> object:
+            return answer
+
+        with pytest.raises(ArchConfigError, match="which is no data that a rule takes there, so the rule judged nothing") as refused:
+            aliased(aliases, "p-h1").violations()
+        assert refused.value.reason == "author-function-answered-no-data"
+
+
+def tags(split: Callable[[str], Any]) -> Rule:
+    """The value "a, bad" satisfies `one_of` whole; its part "bad" does not."""
+    return docs(corpus_from_text({"n.md": "# N\n\n**Tags:** a, bad\n"})).should().have_field(label="Tags", forms=["bold"], split=split, one_of=pattern("^a(, bad)?$"))
+
+
+def test_a_split_that_answers_a_list_is_the_values() -> None:
+    assert [each.message for each in tags(lambda value: value.split(", ")).violations()] == ["'bad' (Tags, line 3) does not match /^a(, bad)?$/"]
+    assert len(tags(lambda value: ["a"]).violations()) == 0
+    assert [each.message for each in tags(lambda value: []).violations()] == ["Tags at line 3 has no value this rule can read"]
+
+
+@pytest.mark.parametrize(("answer", "shown"), [(False, "`False`"), (True, "`True`"), (None, "`None`"), ("a", 'the text "a"'), ({"a": "b"}, "a dict")])
+def test_a_split_that_answers_no_list_refuses_the_rule_and_never_stands_in_the_value_unsplit(answer: object, shown: str) -> None:
+    rule = tags(lambda value: answer)
+    says = (f'(value-not-data): `split` of the field Tags answered {shown} for the value "a, bad" at line 3. It answers a list of texts, the values '
+            "the one value holds. An answer of another kind is not read as the value unsplit, since its parts would not be judged: correct the function.")
+    for judge in (rule.check, rule.violations):
+        with pytest.raises(Refused, match=re.escape(says)) as refused:
+            judge()
+        assert refused.value.reason == "value-not-data"
+
+
+# ---- `mentions(resolve=)` under an anchor rule of the author's (bug 1136) ----------------------------------------------------------
+
+
+def over_the_target(ids: Callable[[list[str]], Any], handed: list[str], to: str = "#two-words", *, keeps: bool = False, aliases: Callable[[str], list[str]] = lambda name: []) -> list[Rule]:
+    """A rule by a predicate over a mention's target, and one by a condition; the link's fragment is, by default, GitHub's id of the heading it means."""
+    c = corpus_from_text({"a.md": f'# A\n\n<a id="kept"></a>\n\n## Two Words\n\nSee [plan 1]({to}).\n'})
+    every = mentions(c, pattern=pattern(r"plan \d"), resolve={"anchor_rule": {
+        "name": "mine", "ids": ids, "aliases": aliases, "keeps_html_anchor": lambda element, attribute: keeps}})
+
+    def hits(mention: MdMention) -> bool:
+        assert mention.link is not None and mention.link.target.kind == "self" and mention.link.target.fragment is not None
+        handed.append(mention.link.target.fragment.kind)
+        return handed[-1] == "found"
+
+    return [
+        every.that().satisfy(define_predicate("link to no anchor", lambda mention: not hits(mention))).should().not_exist(),
+        every.should().satisfy(define_condition("link to an anchor", each(hits, "links to no anchor"))),
+    ]
+
+
+@pytest.mark.parametrize(("ids", "fragment", "count"), [(["h0", "h1"], "absent", 1), (["a", "two-words"], "found", 0)])
+def test_a_mentions_target_is_read_by_the_authors_own_anchor_rule(ids: list[str], fragment: str, count: int) -> None:
+    handed: list[str] = []
+    for rule in over_the_target(lambda headings: ids, handed):
+        assert len(rule.violations()) == count
+        assert set(handed) == {fragment}
+        handed.clear()
+
+
+@pytest.mark.parametrize(("answer", "says"), [
+    (False, "(value-not-data): `ids` of the mine anchor rule (`anchor_rule`) answered `False` for the 2 headings of a.md."),
+    (None, "(value-not-data): `ids` of the mine anchor rule (`anchor_rule`) answered `None` for the 2 headings of a.md."),
+    (["a", None], "(value-not-data): `ids` of the mine anchor rule (`anchor_rule`) answered a list that holds `None` for the 2 headings of a.md."),
+    (["h0"], "anchors: the mine rule gave 1 ids for the 2 headings of a.md; it must give one id per heading, in order."),
+])
+def test_ids_that_break_their_contract_refuse_a_rule_over_mentions_and_hand_it_no_target(answer: object, says: str) -> None:
+    handed: list[str] = []
+    for rule in over_the_target(lambda headings: answer, handed):
+        for judge in (rule.check, rule.warn, rule.violations):
+            with pytest.raises(ArchConfigError, match=re.escape(says)):
+                judge()
+    assert handed == []
+
+
+def test_a_mentions_target_is_read_by_the_authors_aliases_and_kept_anchors_too() -> None:
+    def ids(headings: list[str]) -> list[str]:
+        return [f"h{at}" for at, _ in enumerate(headings)]
+
+    handed: list[str] = []
+    for with_it, without in zip(over_the_target(ids, handed, "#p-h1", aliases=lambda name: [f"p-{name}"]), over_the_target(ids, handed, "#p-h1"), strict=True):
+        assert (len(with_it.violations()), len(without.violations()), handed) == (0, 1, ["found", "absent"])
+        handed.clear()
+    for with_it, without in zip(over_the_target(ids, handed, "#kept", keeps=True), over_the_target(ids, handed, "#kept"), strict=True):
+        assert (len(with_it.violations()), len(without.violations()), handed) == (0, 1, ["found", "absent"])
+        handed.clear()

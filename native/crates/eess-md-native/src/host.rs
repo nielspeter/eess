@@ -384,6 +384,55 @@ fn kind_of(v: &Value) -> &'static str {
     }
 }
 
+/// What a function of the caller's answered, as a refusal shows it to its author: by its kind, in
+/// the words of the language the function is written in, and what it says where that is short.
+pub(crate) fn shown(v: &Value, language: eess_kernel::words::Language) -> String {
+    use eess_kernel::words::Language::{Python, TypeScript};
+    let nothing = |v: &Value| v.is_null() || v.get(UNTAGGED).is_some();
+    match (v, language) {
+        (v, TypeScript) if v.get("$undefined").is_some() => "nothing (`undefined`)".into(),
+        (v, TypeScript) if nothing(v) => "`null`".into(),
+        (v, Python) if nothing(v) || v.get("$undefined").is_some() => "`None`".into(),
+        (Value::Bool(b), TypeScript) => format!("`{b}`"),
+        (Value::Bool(b), Python) => format!("`{}`", if *b { "True" } else { "False" }),
+        (Value::String(s), _) if s.chars().count() > 60 => {
+            let opening: String = s.chars().take(60).collect();
+            format!("a text that opens {}", Value::String(opening))
+        }
+        (Value::String(_), _) => format!("the text {v}"),
+        (Value::Number(n), _) => format!("the number {n}"),
+        (Value::Array(_), _) => "a list".into(),
+        (Value::Object(o), Python) if !o.keys().any(|k| k.starts_with('$')) => "a dict".into(),
+        _ => kind_of(v).into(),
+    }
+}
+
+/// What a function of the caller's answered, where its place takes a list of texts: the texts.
+/// `Err`: what it answered that is none, as a refusal shows it (bugs 1112 and 1122): no list, or a
+/// list that holds a member that is no text. Such an answer is never read as the quiet one.
+pub(crate) fn list_of_texts(
+    answer: &Value,
+    language: eess_kernel::words::Language,
+) -> Result<Vec<String>, String> {
+    let Value::Array(members) = answer else {
+        return Err(shown(answer, language));
+    };
+    members
+        .iter()
+        .map(|member| {
+            member
+                .as_str()
+                .map(str::to_string)
+                .ok_or_else(|| format!("a list that holds {}", shown(member, language)))
+        })
+        .collect()
+}
+
+/// Notes that the reading ends declined, by `why`: what a reader met that it does not judge.
+pub(crate) fn decline(why: String) {
+    note(Outcome::Decline(why));
+}
+
 /// A member of a cause as a template literal writes it (`${u.file}`): `null` here is `undefined`,
 /// `{"$null": true}` is `null`, and a number JSON cannot hold is its tag's text. One the host holds
 /// (`{"$member"}`, finding 5737) is no text here: the host writes it where a reader writes it
@@ -559,6 +608,7 @@ pub fn throw_reading(kind: &str, member: &str) {
 fn note(outcome: Outcome) {
     FRAMES.with(|f| {
         if let Some(frame) = f.borrow_mut().last_mut() {
+            frame.unsettled += 1;
             frame.outcome.get_or_insert(outcome);
         }
     });
@@ -638,6 +688,10 @@ struct Frame {
     /// a condition over the selection is not called meanwhile (its selection may not be the one
     /// eess-md hands it).
     pending: bool,
+    /// How often this judgement's readings met an answer the host has not given yet, or noted what
+    /// they must end in: what a reading makes meanwhile is made of a stand-in, or has a refusal
+    /// that only making it again notes again ([`kept`]).
+    unsettled: usize,
     /// This reading asked for a value read in order ([`HostCall::want_in_order`]): it moved on by
     /// one value of a list the rule declares, so the judgement does not count it against its
     /// rounds (finding 5460).
@@ -654,9 +708,30 @@ struct Frame {
     writes: writes::Writes,
 }
 
+impl Frame {
+    /// This reading waits for an answer the host has not given.
+    fn wait(&mut self) {
+        self.pending = true;
+        self.unsettled += 1;
+    }
+}
+
 /// What `make` makes, made once per judgement: a rule read again for each layer of its host's
 /// answers reads the same corpus the same way (finding 4861: every mention's view, each round).
 /// `key` names everything it is made of. Outside a judgement it is made each time.
+///
+/// Not kept: what was made while it asked for an answer the host has not given yet, or noted what
+/// the reading must end in ([`Outcome`]). The first is made of the reader's stand-in, which would
+/// then be served for good once the answer is there, and nothing would read the answer (bug 1136);
+/// the second would leave the next reading, which starts with no outcome, without its refusal. Such
+/// a value is made again by the next reading: once more for each reading it asked in, and no more.
+/// What a reading asks for beside it changes nothing here.
+///
+/// The count is moved by what asks. Three readers give a stand-in without asking where the reading
+/// waits already, and do not move it: a cause's member the host writes ([`write_member`]), a value
+/// `agreeWithFolder` normalizes (`agree_rule`'s `norm`) and a vocabulary's term (`terms_rule`'s
+/// `has`). No value kept today is made through one of them; one that were, in a reading that waited
+/// before, would be kept as the stand-in.
 pub fn kept<T: 'static, E>(
     key: String,
     make: impl FnOnce() -> Result<T, E>,
@@ -670,14 +745,22 @@ pub fn kept<T: 'static, E>(
     if let Some(v) = found {
         return Ok(v);
     }
+    let before = unsettled();
     let v = std::rc::Rc::new(make()?);
     FRAMES.with(|f| {
-        if let Some(frame) = f.borrow_mut().last_mut() {
+        if let Some(frame) = f.borrow_mut().last_mut()
+            && frame.unsettled == before
+        {
             let any: std::rc::Rc<dyn std::any::Any> = v.clone();
             frame.kept.insert(key, any);
         }
     });
     Ok(v)
+}
+
+/// [`Frame::unsettled`] of the judgement on this thread.
+fn unsettled() -> usize {
+    FRAMES.with(|f| f.borrow().last().map_or(0, |frame| frame.unsettled))
 }
 
 thread_local! {
@@ -719,7 +802,11 @@ pub fn asked_in_order() -> bool {
 
 /// Marks this reading as waiting for an answer the host has not given.
 fn mark_pending() {
-    set_pending(true);
+    FRAMES.with(|f| {
+        if let Some(frame) = f.borrow_mut().last_mut() {
+            frame.wait();
+        }
+    });
 }
 
 fn set_pending(pending: bool) {
@@ -764,7 +851,7 @@ impl Drop for Apart {
 }
 
 /// Whether this reading already ends in an [`Outcome`] (finding 5849).
-fn ends() -> bool {
+pub(crate) fn ends() -> bool {
     FRAMES.with(|f| {
         f.borrow()
             .last()
@@ -1512,7 +1599,13 @@ pub fn globs_of(v: &Value) -> Option<crate::corpus_rule::GlobTree> {
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+mod tests_answers_of_another_kind;
+#[cfg(test)]
+mod tests_kept;
+#[cfg(test)]
 mod tests_reads;
+#[cfg(test)]
+mod tests_row_function;
 #[cfg(test)]
 mod tests_stock_bugs;
 mod writes;

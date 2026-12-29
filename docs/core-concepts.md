@@ -170,6 +170,76 @@ literally: `'.storybook/**'` works, because a project-relative glob is matched f
 where the dot is ordinary text. A dot-segment in the path the project sits under (a worktree
 manager's layout, a cache directory, some CI workspaces) decides nothing: it is no name.
 
+### Which files a folder glob selects
+
+`resideInFolder(glob)` is asked of the folder a file lies in, and a glob that closes in `/**` holds for
+the folder it names and for every folder below it:
+
+| glob                 | selects, under `src/core/http/` and `src/core/db/`            |
+| -------------------- | ------------------------------------------------------------- |
+| `'src/core/http/**'` | the files in `http`, directly and at any depth                |
+| `'src/core/*/**'`    | the files in each folder of `core`, directly and at any depth |
+| `'src/core/*'`       | the files directly in each folder of `core`, and none deeper  |
+| `'src/core/**'`      | those, and the files directly in `core`                       |
+
+An exclusion reads the same: `not(resideInFolder('src/core/*/**'))` and
+`resideInFolder('!src/core/*/**')` leave out every file that `resideInFolder('src/core/*/**')` selects.
+To name files by their own path, `'src/core/http/**/*.ts'`, use `resideInFile`.
+
+### A folder whose name holds glob characters
+
+A glob is a pattern, and some folder names are written in characters a pattern reads as
+syntax. A Next.js App Router project is full of them: route groups `(staff)`, dynamic routes
+`[...rest]` and `[[...opt]]`, intercepting routes `(.)photo`. Written as they are, they name
+another path: `'src/app/(staff)/**'` reads `(staff)` as a group and asks for
+`src/app/staff/…`.
+
+Escape the name, with a `\` before each such character (two in a JavaScript string) or with
+each in a class of its own:
+
+| the folder           | write                                                      |
+| -------------------- | ---------------------------------------------------------- |
+| `src/app/(staff)`    | `'src/app/\\(staff\\)/**'` or `'src/app/[(]staff[)]/**'`   |
+| `src/app/[...rest]`  | `'src/app/\\[...rest\\]/**'`                               |
+| `src/app/[[...opt]]` | `'src/app/\\[\\[...opt\\]\\]/**'`                          |
+| `src/app/(.)photo`   | `'src/app/\\(.\\)photo/**'` or `'src/app/[(].[)]photo/**'` |
+| `src/app/{a,b}`      | `'src/app/\\{a\\,b\\}/**'`                                 |
+
+```typescript
+modules(p)
+  .that()
+  .resideInFolder('src/app/\\(shop\\)/**')
+  .should()
+  .notImportFrom('src/app/\\(staff\\)/**')
+  .check()
+```
+
+A glob that is written like a folder that exists, and does not match it, fails its rule, and the
+finding names the folder and what to write. This holds for a selector that matches nothing
+(`resideInFolder`), for an import condition (`notImportFrom`, `notImportFromWithOptions`,
+`onlyImportFrom`, `onlyHaveTypeImportsFrom`, `dependOn`, `onlyBeImportedVia`), for the import
+predicates (`importFrom`, `notImportFrom`), and for a slice of `assignedFrom` or a layer of
+`layeredArchitecture` and `crossLayer`. A glob over a folder that is not there is left alone:
+"nothing imports `src/legacy/**`" stays sayable after the folder is deleted. If you mean the
+pattern although a folder of that very name exists, write one glob for each path it stands for:
+`'src/a/**', 'src/b/**'` for `'src/{a,b}/**'`.
+
+An import is compared by the name the module writes as well, so a glob over an alias is caught
+too: `'@/app/(staff)/**'` fails its rule once a module the rule examines imports
+`@/app/(staff)/layout`, and the finding gives that import's file and line.
+
+Each glob of a selection is asked by itself: one of `or(resideInFolder(…), resideInFolder(…))`, or of
+several `inFolder(…)` calls of a smells detector, fails its rule although another matches.
+
+Braces or a group around such names are not caught: `'src/app/{(staff),(admin)}/**'` matches
+neither folder and passes. Write one glob for each folder, with the name escaped.
+
+`slices(p).matching(…)` takes no escaped name: match that level with `*`, as `'src/app/*'` does.
+
+Two names need no escaping, because the pattern happens to match them: `[slug]` and `@slot`.
+`'src/app/[slug]/**'` is also a character class, so it matches `src/app/s/…` too; escape it
+where that matters.
+
 ### Type-Specific Predicates
 
 Each entry point adds its own predicates. See the dedicated pages: [Classes](/classes), [Functions](/functions), [Types](/types), [Modules](/modules), [Calls](/calls), [JSX Elements](/jsx).

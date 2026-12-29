@@ -6,6 +6,7 @@
     clippy::unwrap_used,
     reason = "an integration test: its helpers outside #[test] functions stop the test on what they cannot read"
 )]
+mod answers_of_another_kind;
 mod api_schema;
 mod diagnose;
 mod disk_sets;
@@ -18,6 +19,7 @@ mod kernel;
 mod kernel_cases;
 mod loaded;
 mod md_words;
+mod mentions_resolve;
 mod mermaid_verdicts;
 mod mutants;
 mod named_corpora;
@@ -28,6 +30,7 @@ mod py;
 mod recorded_context;
 mod refused;
 mod routed;
+mod row_function;
 mod support;
 mod ts_view;
 mod two_handles;

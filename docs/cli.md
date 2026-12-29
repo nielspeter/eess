@@ -1,8 +1,8 @@
 # CLI
 
-Run architecture rules without a test runner. The CLI wraps the same API you use in vitest/jest behind `npx eess-ts` commands.
+Run architecture rules without a test runner. The CLI wraps the same API you use in vitest/jest behind `npx @nielspeter/eess-ts` commands.
 
-> The binary is installed as `eess-ts`, so `npx eess-ts check …` runs the CLI. The config file is read from `eess-ts.config.ts` (or `.js`) in your project root.
+> Run it by the package's full name, `npx @nielspeter/eess-ts check …`: npx then runs the copy your project installed, and never looks for a package of another name. The command itself is `eess-ts`, so a script in `package.json` says `eess-ts check …`. The config file is read from `eess-ts.config.ts` (or `.js`) in your project root.
 
 Most teams should put rules in test files and run them with vitest. The CLI is for teams that need standalone rule execution — pre-commit hooks, CI pipelines without a JS test runner, or one-off audits against unfamiliar codebases.
 
@@ -12,28 +12,28 @@ Most teams should put rules in test files and run them with vitest. The CLI is f
 
 ```bash
 # Run rules from a file
-npx eess-ts check arch.rules.ts
+npx @nielspeter/eess-ts check arch.rules.ts
 
 # Multiple rule files
-npx eess-ts check layers.rules.ts naming.rules.ts body.rules.ts
+npx @nielspeter/eess-ts check layers.rules.ts naming.rules.ts body.rules.ts
 
 # With baseline (only new violations fail)
-npx eess-ts check arch.rules.ts --baseline arch-baseline.json
+npx @nielspeter/eess-ts check arch.rules.ts --baseline arch-baseline.json
 
 # Diff-aware (only report violations in changed files)
-npx eess-ts check arch.rules.ts --changed --base main
+npx @nielspeter/eess-ts check arch.rules.ts --changed --base main
 
 # Watch mode — re-run on file changes
-npx eess-ts check arch.rules.ts --watch
+npx @nielspeter/eess-ts check arch.rules.ts --watch
 
 # Output format
-npx eess-ts check arch.rules.ts --format github
+npx @nielspeter/eess-ts check arch.rules.ts --format github
 
 # Autofix deterministic violations (dry-run preview)
-npx eess-ts check spec.rules.ts --fix
+npx @nielspeter/eess-ts check spec.rules.ts --fix
 
 # Autofix and write the changes
-npx eess-ts check spec.rules.ts --fix --apply
+npx @nielspeter/eess-ts check spec.rules.ts --fix --apply
 ```
 
 #### `--fix` — deterministic autofix
@@ -44,7 +44,7 @@ npx eess-ts check spec.rules.ts --fix --apply
 
 ```bash
 # Generate baseline from current violations
-npx eess-ts baseline arch.rules.ts --output arch-baseline.json
+npx @nielspeter/eess-ts baseline arch.rules.ts --output arch-baseline.json
 ```
 
 Records all existing violations so that `check --baseline` only fails on new ones.
@@ -59,8 +59,8 @@ Records all existing violations so that `check --baseline` only fails on new one
 ### `doctor` — Diagnose Rules
 
 ```bash
-npx eess-ts doctor arch.rules.ts
-npx eess-ts doctor arch.rules.ts --format json
+npx @nielspeter/eess-ts doctor arch.rules.ts
+npx @nielspeter/eess-ts doctor arch.rules.ts --format json
 ```
 
 Reports each rule that cannot enforce anything: a rule with no condition, a predicate written after
@@ -73,13 +73,13 @@ diagnosed by calling `diagnose()` from that file instead. It is not a build gate
 
 ```bash
 # JSON output (default)
-npx eess-ts explain arch.rules.ts
+npx @nielspeter/eess-ts explain arch.rules.ts
 
 # Markdown table
-npx eess-ts explain arch.rules.ts --markdown
+npx @nielspeter/eess-ts explain arch.rules.ts --markdown
 
 # Agent prompt block — sentinel-wrapped, for pasting into an agent's context
-npx eess-ts explain arch.rules.ts --format agent
+npx @nielspeter/eess-ts explain arch.rules.ts --format agent
 ```
 
 Outputs a structured description of every rule — id, description, because, suggestion — without executing them. `--format agent` emits an imperative, sentinel-wrapped block an agent can consume directly. See [Explain Command](/explain) for use cases.
@@ -141,7 +141,7 @@ The CLI calls `.check()` on each builder. Rule files use the same API as test fi
 `--watch` re-runs all rules when source files change:
 
 ```bash
-npx eess-ts check arch.rules.ts --watch
+npx @nielspeter/eess-ts check arch.rules.ts --watch
 ```
 
 - Watches `src/` by default (configurable via `watchDirs` in config)
@@ -175,7 +175,7 @@ For standalone CI steps:
 
 ```yaml
 # .github/workflows/ci.yml
-- run: npx eess-ts check arch.rules.ts --format github
+- run: npx @nielspeter/eess-ts check arch.rules.ts --format github
 ```
 
 The `--format github` flag emits violations as GitHub Actions annotations — they appear inline on PR diffs. Each annotation names its file from the repository's folder, which a GitHub Actions run gives as `GITHUB_WORKSPACE`, so a project in a subfolder of its repository can be checked from its own folder. Where that variable is not set, or does not hold the file, the path is from the folder the command runs in.

@@ -773,7 +773,7 @@ pub fn cond_of(
             RestCond::ResideInFile(text_arg(a, 0)?, path_glob(&text_arg(a, 0)?)?)
         }
         ("resideInFolder" | "conditionResideInFolder", _) => {
-            RestCond::ResideInFolder(text_arg(a, 0)?, path_glob(&text_arg(a, 0)?)?)
+            RestCond::ResideInFolder(text_arg(a, 0)?, crate::eval::folder_glob(&text_arg(a, 0)?)?)
         }
         ("haveNameMatching" | "conditionHaveNameMatching", "classes" | "types")
         // The structural ones handed to `modules()` by `satisfy` read a module as the node it is:
@@ -3015,6 +3015,20 @@ fn overlap_finding(
     ))
 }
 
+/// The finding, and what to do, of the glob of a slice or a layer that reads the name of a folder that
+/// is there as syntax (eess bug 1142): it holds none of that folder's files, and a rule about it
+/// passes over them. `of` is what the rule calls it. A slice has one glob, so a pattern that is
+/// meant is written in another form, and not as two globs.
+fn misread_glob(context: &Context, glob: &str, of: &str) -> Option<(String, String)> {
+    let reading = crate::misread::Reading::of(glob)?;
+    let file = crate::vacuity::Kind::FilePath;
+    let misread = context.world.ground().misread_path(glob, &reading, file)?;
+    Some(misread.finding(
+        &format!("The glob of {of}"),
+        "If the pattern is what you mean, write it in a form that is not that path's name (\"src/@(a|b)/**\" for \"src/(a|b)/**\").",
+    ))
+}
+
 /// The slices a discovery finds in the project's files.
 pub(crate) fn resolve_slices<'p>(context: &Context<'p>, discovery: &Discovery) -> Vec<Slice<'p>> {
     let files = &context.project.files;
@@ -3102,6 +3116,43 @@ pub(crate) fn whole_asserts_nothing(
     }
 }
 
+/// The findings of a slice rule's own globs, said before all else: each slice whose glob misreads a
+/// folder's name (eess bug 1142), and, of a rule with no file in any slice, that every one is
+/// `empty`. Each empty slice is then named once, by its own cause: a misread one is left out of the
+/// second, and the others are not, for once it is mended an empty slice among live ones is not said.
+fn misread_slices(
+    context: &Context,
+    rule: &Rule,
+    discovery: &Discovery,
+    empty: bool,
+) -> Vec<Finding> {
+    let told = |message: String, remedy: String| {
+        let docs = "https://github.com/nielspeter/eess/blob/main/docs/slices.md";
+        configuration(rule, message, Some(remedy), Some(docs.to_string()))
+    };
+    let nothing = |discovery: &Discovery| {
+        told(
+            empty_discovery(context, discovery),
+            "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.".to_string(),
+        )
+    };
+    let Discovery::Assigned(entries) = discovery else {
+        return empty.then(|| nothing(discovery)).into_iter().collect();
+    };
+    let mut found: Vec<Finding> = Vec::new();
+    let mut others: Vec<(String, String)> = Vec::new();
+    for (name, glob) in entries {
+        match misread_glob(context, glob, &format!("slice {}", json_text(name))) {
+            Some((message, remedy)) => found.push(told(message, remedy)),
+            None => others.push((name.clone(), glob.clone())),
+        }
+    }
+    if empty && (found.is_empty() || !others.is_empty()) {
+        found.push(nothing(&Discovery::Assigned(others)));
+    }
+    found
+}
+
 fn judge_slices(
     context: &Context,
     rule: &Rule,
@@ -3111,13 +3162,10 @@ fn judge_slices(
     let slices = resolve_slices(context, discovery);
     // `examinedUnits()`: the slices that hold at least one file.
     WHOLE_EXAMINED.with(|n| n.set(slices.iter().filter(|s| !s.files.is_empty()).count()));
-    if slices.iter().all(|s| s.files.is_empty()) {
-        return vec![configuration(
-            rule,
-            empty_discovery(context, discovery),
-            Some("A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.".to_string()),
-            Some("https://github.com/nielspeter/eess/blob/main/docs/slices.md".to_string()),
-        )];
+    let empty = slices.iter().all(|s| s.files.is_empty());
+    let mut found = misread_slices(context, rule, discovery, empty);
+    if empty {
+        return found;
     }
     let wording: Vec<String> = conds
         .iter()
@@ -3145,12 +3193,9 @@ fn judge_slices(
         }
     }
     // Globs that overlap are reported first, whatever the condition finds (eess bug 0685).
-    let mut found: Vec<Finding> = match discovery {
-        Discovery::Assigned(entries) => overlap_finding(context, rule, entries)
-            .into_iter()
-            .collect(),
-        Discovery::Matching(_) => Vec::new(),
-    };
+    if let Discovery::Assigned(entries) = discovery {
+        found.extend(overlap_finding(context, rule, entries));
+    }
     // Each finding with its identity (`slice.ts`): a cycle by its edge, a dependency by its site.
     let mut push = |file: &str, element: &str, line: u32, message: String, identity: String| {
         found.push(Finding {
@@ -3841,13 +3886,24 @@ fn judge_cross_layer(
         }),
     };
     let count = layers.len();
+    // A layer whose glob misreads a folder's name says that, and not that it is empty: one cause.
+    let mut misread = false;
     let empty: Vec<Finding> = layers
         .iter()
         .zip(&resolved)
-        .filter(|(_, files)| files.is_empty())
-        .map(|((name, pattern), _)| {
-            let (message, suggestion) = empty_layer_texts(name, pattern, count);
-            finding(name, "", "configuration", message, Some(suggestion))
+        .filter_map(|((name, pattern), files)| {
+            let said = misread_glob(context, pattern, &format!("layer {}", json_text(name)));
+            misread |= said.is_some();
+            let nothing = files.is_empty();
+            let (message, suggestion) =
+                said.or_else(|| nothing.then(|| empty_layer_texts(name, pattern, count)))?;
+            Some(finding(
+                name,
+                "",
+                "configuration",
+                message,
+                Some(suggestion),
+            ))
         })
         .collect();
     // A condition the caller wrote judges the pairs whole, its own empty layers among them: handed
@@ -3856,7 +3912,7 @@ fn judge_cross_layer(
         id, engine_empty, ..
     } = cond
     {
-        if *engine_empty && !empty.is_empty() {
+        if (*engine_empty || misread) && !empty.is_empty() {
             return empty;
         }
         let mut files: Vec<String> = Vec::new();
@@ -4065,6 +4121,124 @@ mod tests {
         let examined = outcome.receipt.evidence.map(|e| e.examined);
         assert_eq!(examined, Some(160_000));
         assert!(outcome.receipt.violations.is_empty());
+    }
+
+    /// What the rule `plan` writes of itself finds over a project whose `src/(shop)/home.ts` imports
+    /// `src/(staff)/rota.ts`: each message, and whether it is of the rule's own configuration.
+    fn over_route_groups(entry: &str, steps: &Value) -> Vec<(bool, String)> {
+        let held = json!({ "held": { "tsConfigPath": "/p/tsconfig.json", "options": {}, "files": [
+            { "path": "/p/src/(shop)/home.ts", "text": "import { r } from '../(staff)/rota'\nexport const h = r\n" },
+            { "path": "/p/src/(staff)/rota.ts", "text": "export const r = 1\n" },
+            { "path": "/p/src/(a|b)/x.ts", "text": "export const x = 1\n" },
+            { "path": "/p/src/a/y.ts", "text": "export const y = 1\n" },
+        ] } });
+        let mut chain =
+            vec![json!({ "name": entry, "from": "@nielspeter/eess-ts", "args": [held] })];
+        chain.extend(steps.as_array().unwrap().iter().cloned());
+        evaluated("s", &held, &json!({ "chain": chain }))
+            .receipt
+            .violations
+            .iter()
+            .map(|v| (v.bypass_filters, v.message.clone()))
+            .collect()
+    }
+
+    /// eess bug 1142: a slice whose glob reads the name of a folder as syntax held none of its files,
+    /// and among live slices nothing said so. It is said once, in place of "every slice is empty"
+    /// where that is what follows, and the live slices are judged beside it.
+    #[test]
+    fn a_slice_whose_glob_misreads_a_folder_s_name_is_said() {
+        let over = |definition: Value| {
+            over_route_groups(
+                "slices",
+                &json!([
+                    { "name": "assignedFrom", "args": [definition] },
+                    { "name": "should", "args": [] },
+                    { "name": "notDependOn", "args": ["staff"] },
+                ]),
+            )
+        };
+        let (shop, staff) = ("src/\\(shop\\)/**", "src/\\(staff\\)/**");
+        for definition in [
+            json!({ "shop": shop, "staff": "src/(staff)/**" }),
+            json!({ "staff": "src/(staff)/**" }),
+        ] {
+            let found = over(definition);
+            assert_eq!(found.len(), 1, "{found:?}");
+            assert!(found[0].0);
+            for said in [
+                r#"The glob of slice "staff" misses the path it is written like"#,
+                r#"does not name "src/(staff)", which exists (1 path of that name is missed)"#,
+                r#"write it in a form that is not that path's name"#,
+                "This finding cannot be suppressed",
+            ] {
+                assert!(found[0].1.contains(said), "{}", found[0].1);
+            }
+        }
+        // The import between two live slices is found beside the misread one.
+        let beside = over(json!({ "shop": shop, "staff": staff, "other": "src/(shop)/**" }));
+        let of_the_rule: Vec<bool> = beside.iter().map(|(rule, _)| *rule).collect();
+        assert_eq!(of_the_rule, [true, false], "{beside:?}");
+        assert!(over(json!({ "shop": shop, "staff": "src/(gone)/**" })).is_empty());
+        let gone = over(json!({ "staff": "src/(gone)/**" }));
+        assert!(
+            gone[0]
+                .1
+                .contains("Every slice in assignedFrom(...) is empty")
+        );
+        // All empty, and one of them for another reason: it is named too, and by its own cause.
+        let both = over(json!({ "staff": "src/(staff)/**", "shop": "src/shp/**" }));
+        assert_eq!(both.len(), 2, "{both:?}");
+        assert!(both[0].1.contains(r#"The glob of slice "staff""#));
+        assert!(both[1].1.contains(r#"shop: "src/shp/**""#), "{}", both[1].1);
+        assert!(!both[1].1.contains("staff"), "{}", both[1].1);
+    }
+
+    /// `crossLayer(p).layer('shop', …).layer('staff', staff).mapping(() => true).forEachPair()
+    /// .should(condition)` over [`over_route_groups`]' project.
+    fn layer_rule_over_route_groups(staff: &str, condition: &Value) -> Vec<(bool, String)> {
+        over_route_groups(
+            "crossLayer",
+            &json!([
+                { "name": "layer", "args": ["shop", "src/\\(shop\\)/**"] },
+                { "name": "layer", "args": ["staff", staff] },
+                { "name": "mapping", "args": [{ "opaque": "function", "source": "() => true" }] },
+                { "name": "forEachPair", "args": [] },
+                { "name": "should", "args": [condition] },
+            ]),
+        )
+    }
+
+    /// The same of a cross-layer rule's layer, whose finding said only that it matched no file; and
+    /// of one that matches some file and misses the folder it is written like.
+    #[test]
+    fn a_layer_whose_glob_misreads_a_folder_s_name_says_so_and_not_that_it_is_empty() {
+        let counterpart = json!({ "chain": [
+            { "name": "haveMatchingCounterpart", "from": "@nielspeter/eess-ts", "args": [] },
+        ] });
+        let over = |staff: &str| layer_rule_over_route_groups(staff, &counterpart);
+        let found = over("src/(staff)/**");
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(
+            found[0]
+                .1
+                .contains(r#"The glob of layer "staff" misses the path"#)
+        );
+        assert!(over("src/\\(staff\\)/**").is_empty());
+        let gone = over("src/(gone)/**");
+        assert!(gone[0].1.contains(r#"Layer "staff" matched 0 files"#));
+        // A layer that holds the files of `src/a` and misses the folder it is written like: a
+        // condition of the caller's is not handed pairs with that folder left out.
+        let handed = layer_rule_over_route_groups(
+            "src/(a|b)/**",
+            &json!({ "host": 1, "description": "the caller's", "ownsEmpty": true }),
+        );
+        assert_eq!(handed.len(), 1, "{handed:?}");
+        assert!(
+            handed[0]
+                .1
+                .contains(r#"does not name "src/(a|b)", which exists"#)
+        );
     }
 
     /// The messages a `slices(p).assignedFrom(definition).should().respectLayerOrder('inner',

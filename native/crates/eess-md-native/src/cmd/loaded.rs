@@ -705,6 +705,22 @@ fn shared_texts(
     Arc::new(texts)
 }
 
+/// A text corpus's texts as its key holds them: each path with its text's hash, by path; `null` for
+/// a corpus on disk.
+fn text_hashes(texts: &Option<HashMap<String, String>>) -> Value {
+    match texts {
+        None => Value::Null,
+        Some(map) => {
+            let mut all: Vec<(&String, String)> = map
+                .iter()
+                .map(|(k, v)| (k, crate::cmd::documents::text_hash(v)))
+                .collect();
+            all.sort();
+            json!(all)
+        }
+    }
+}
+
 /// The content a corpus is: its root, its documents with their frozen flags and texts (by hash), its
 /// index, its globs, and a text corpus's other texts. A SHA-256, in hex.
 fn content_key(
@@ -721,19 +737,18 @@ fn content_key(
         .zip(hashes)
         .map(|((rel, frozen), hash)| json!([rel, frozen, hash]))
         .collect();
-    let texts: Value = match texts {
-        None => Value::Null,
-        Some(map) => {
-            let mut all: Vec<(&String, String)> = map
-                .iter()
-                .map(|(k, v)| (k, crate::cmd::documents::text_hash(v)))
-                .collect();
-            all.sort();
-            json!(all)
-        }
+    let texts = text_hashes(texts);
+    // Written into the hash as it is serialised: the same bytes as the text of
+    // `json!([root, documents, file_index, roots, ignore, texts])`, without a copy of every path of
+    // the index and then a text of them all (bug 1107: a quarter of a second and some 100 MB for a
+    // million files).
+    let content = (root, &documents, file_index, roots, ignore, &texts);
+    let mut hash = Sha256::new();
+    let digest = match serde_json::to_writer(&mut hash, &content) {
+        Ok(()) => hash.finalize(),
+        // Nothing here fails to serialise and a hash refuses no bytes; were it ever to, the text.
+        Err(_) => Sha256::digest(json!(content).to_string().as_bytes()),
     };
-    let content = json!([root, documents, file_index, roots, ignore, texts]);
-    let digest = Sha256::digest(content.to_string().as_bytes());
     digest.iter().map(|b| format!("{b:02x}")).collect()
 }
 
@@ -1026,6 +1041,73 @@ pub fn release(request: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Bug 1107: a corpus's key is the SHA-256 of the text of
+    /// `[root, documents, fileIndex, roots, ignore, texts]`, as it was when that text was made of a
+    /// copy of the index: the same key for the same content, whatever its paths hold. Each expected
+    /// key was computed once, 2026-12-28, by the formula as it stood before the change,
+    /// `Sha256::digest(json!([root, documents, file_index, roots, ignore, texts]).to_string())` with
+    /// `texts` the sorted `[path, text_hash(text)]` pairs of a text corpus or `null`, and written
+    /// down: the test shares no code with what it checks.
+    #[test]
+    fn a_corpus_key_is_the_hash_of_the_same_text_as_before() {
+        let s = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<String>>();
+        let listed = vec![
+            ("docs/a.md".to_string(), false),
+            ("docs/\"q\"\\ é\u{1}\u{2028}\u{7f}/b.md".to_string(), true),
+        ];
+        let hashes = s(&["h1", "h2"]);
+        let index = s(&[
+            "docs/a.md",
+            "docs/\"q\"\\ é\u{1}\u{2028}\u{7f}/b.md",
+            "x/\u{fffd}.txt",
+            "€/🙂",
+        ]);
+        let (roots, ignore) = (s(&["docs/**", "!x/**"]), s(&["**/\"drafts\"/**"]));
+        // Six texts, so that a key made of them in the map's order is not the sorted one.
+        let text_corpus: HashMap<String, String> = [
+            ("docs/a.md", "# A\n"),
+            ("z.txt", "\t\""),
+            ("b/c.md", "# C\n"),
+            ("a.txt", ""),
+            ("m/é.md", "é"),
+            ("y/z.md", "# Z"),
+        ]
+        .iter()
+        .map(|(k, v)| (k.to_string(), v.to_string()))
+        .collect();
+        // A corpus on disk.
+        assert_eq!(
+            content_key(
+                "/r\\o\"ot",
+                &listed,
+                &hashes,
+                &index,
+                &roots,
+                &ignore,
+                &None
+            ),
+            "e0c0012bef2edb1aa7a9b78f74d2d7bf17b49a8897b6285b27dfaf5891abfb20"
+        );
+        // A text corpus.
+        assert_eq!(
+            content_key(
+                "",
+                &listed,
+                &hashes,
+                &index,
+                &roots,
+                &ignore,
+                &Some(text_corpus)
+            ),
+            "2017cf8b7ac28af716609057c6f3a8ef5c6e9db372131e2082de0b8494bac632"
+        );
+        // The empty corpus.
+        assert_eq!(
+            content_key("/r", &[], &[], &[], &[], &[], &None),
+            "ff21ad09b4f2d6c7dd2bff20a12864993d78f2f3414e004be25aba4aac31fc99"
+        );
+    }
 
     /// A folder of the disk with a document, and one a build wrote.
     fn folder_with_built_files() -> String {

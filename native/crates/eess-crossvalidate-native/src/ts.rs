@@ -60,9 +60,10 @@ impl Project {
     /// `**/` glob matches nothing when the checkout sits under a dot directory, since `**` does
     /// not cross a segment that starts with `.` (eess bug 0339; finding 0109). A leading `!`
     /// negates the answer over all three (`PathGlob`, finding 6138), so `!**/deep/**` leaves
-    /// `deep` out wherever the checkout sits, under a dot folder or not.
+    /// `deep` out wherever the checkout sits, under a dot folder or not. `src/core/*/**` holds for
+    /// each folder of `core` as well as below it (`PathGlob::folder`, eess bug 1126).
     pub fn classes_in_folder(&self, scope: &str) -> Result<Vec<SelectedClass>, String> {
-        let glob = PathGlob::new(scope)?;
+        let glob = PathGlob::folder(scope)?;
         let repo_root = Some(eess_kernel::baseline::discover_identity_root(&self.root));
         let mut out = Vec::new();
         for file in &self.files {

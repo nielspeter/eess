@@ -356,6 +356,21 @@ impl Resolver {
         Some((module_at(relative, false, &[".py", ".pyi"])?, package))
     }
 
+    /// The roots, as they are given.
+    pub(crate) fn roots(&self) -> &[Root] {
+        &self.roots
+    }
+
+    /// The root under which `file` is the module `name`: the one that an import of that name finds the file in.
+    pub(crate) fn root_of_module(&self, file: &Path, name: &str) -> Option<&Root> {
+        let suffixes: Vec<&str> = self.suffixes().chain([".pyi"]).collect();
+        let mut over = self.entries_over(file, false);
+        let (at, _) = over.find(|(at, inside)| {
+            *at < self.roots.len() && module_at(inside, false, &suffixes).as_deref() == Some(name)
+        })?;
+        self.roots.get(at)
+    }
+
     /// The longest root that holds `file`, by its index.
     fn root_of(&self, file: &Path) -> Option<usize> {
         let mut over = self.entries_over(file, false).map(|(at, _)| at);

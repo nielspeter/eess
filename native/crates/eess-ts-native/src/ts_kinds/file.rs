@@ -49,7 +49,7 @@ pub fn file_tree(path: &str, source: &str) -> Result<Tree, String> {
         }
     };
     if !parsed.diagnostics.is_empty() {
-        return Err("the file does not parse".to_string());
+        return Err(super::DOES_NOT_PARSE.to_string());
     }
     let (comments, shebang_end) = trivia_spans(&parsed.program);
     let len = text.len() as u32;
@@ -659,12 +659,15 @@ impl Tree {
             let inside = |r: (u32, u32)| r.0 <= start && end <= r.1 && r.0 < r.1;
             if kind == "JSDoc" {
                 doc = (start, end);
-            } else if (kind == "JSDocTypeExpression" && e.byte(start) == b'{')
+            } else if (kind == "JSDocTypeExpression" && e.byte(e.skip_trivia(start)) == b'{')
                 || (kind == "ExpressionWithTypeArguments" && inside(doc))
             {
                 // A nested `@param` literal is no type written in braces: its tags are JSDoc's.
                 // The class of an `@extends` or `@implements` tag is read by the type parser too.
                 type_expression = (start, end);
+            } else if kind == "TypeParameter" && inside(doc) {
+                let default = e.defaults.iter().find(|d| start <= d.0 && d.1 <= end);
+                type_expression = default.copied().unwrap_or(type_expression);
             }
             let typed = inside(type_expression) && kind != "JSDocTypeExpression";
             let (pos, start, end) = if kind == "SourceFile" {
@@ -684,8 +687,11 @@ impl Tree {
                 // The type parser's full start (finding 4413): back over spaces and a line's
                 // leading `*`, never before the `{`. A token stops after a `*` the walk gives as
                 // a token; a node starts before it (the `*` is its first child); an identifier
-                // right after such a `*` starts where it stands.
-                let pos = if kind == "Identifier" && e.doc_asterisk_ends_at(e.pos_before(start)) {
+                // right after such a `*` starts where it stands, and so does a name of the class.
+                let pos = if kind == "Identifier"
+                    && (e.doc_asterisk_ends_at(e.pos_before(start))
+                        || e.full_starts.contains(&(start, start)))
+                {
                     start
                 } else if is_token(kind) {
                     e.pos_before_doc(start, &|at| asterisks.contains(&at))
@@ -695,11 +701,9 @@ impl Tree {
                 };
                 (pos, start, end)
             } else if kind.starts_with("JSDoc") || (inside(doc) && !inside(type_expression)) {
-                // `getStart()` of a JSDoc node skips the spaces it starts with.
-                let first = (start..end)
-                    .find(|&at| !is_js_whitespace(e.byte(at) as char))
-                    .unwrap_or(start);
-                (start, first, end)
+                // `getStart()` of a JSDoc node skips the spaces it starts with: all of them, where
+                // it is nothing else (the text between two links).
+                (start, e.skip_spaces(start, end), end)
             } else if matches!(kind, "SingleLineCommentTrivia" | "MultiLineCommentTrivia") {
                 let full = e
                     .full_starts

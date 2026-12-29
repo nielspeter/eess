@@ -1026,6 +1026,38 @@ pub(crate) fn detect_duplicates(
     Ok((reported.findings(&clusters, d.group_by_folder)?, examined))
 }
 
+/// The finding of each `inFolder()` glob that misreads the name of a folder of the project, whatever
+/// the others match: the detector left that folder's files out, and beside a live glob nothing said
+/// so (eess bug 1131).
+pub(crate) fn misread_folders(context: &Context, rule: &Rule, folders: &[String]) -> Vec<Finding> {
+    let ground = context.world.ground();
+    folders
+        .iter()
+        .filter_map(|glob| {
+            let misread = ground.misread_in_project(glob, crate::vacuity::Kind::FilePath)?;
+            let (message, remedy) =
+                misread.finding("A glob of inFolder()", crate::misread::ONE_GLOB_EACH);
+            Some(Finding::about_rule(
+                rule,
+                named(rule),
+                glob.clone(),
+                message,
+                remedy,
+                crate::shapes::VACUITY,
+            ))
+        })
+        .collect()
+}
+
+/// `describeRule()`: the rule's id where it has one.
+fn named(rule: &Rule) -> String {
+    if rule.id == crate::eval::NO_ID {
+        rule.sentence.clone()
+    } else {
+        rule.id.clone()
+    }
+}
+
 /// The discovery-glob finding of an `inFolder()` glob that matches no file, where its cause is one
 /// this engine words as eess-ts does.
 fn dead_folders(context: &Context, rule: &Rule, d: &Duplicates) -> Result<Finding, String> {
@@ -1044,15 +1076,9 @@ fn dead_folders(context: &Context, rule: &Rule, d: &Duplicates) -> Result<Findin
         d.folders.join(", "),
         eess_kernel::violation::UNSUPPRESSABLE
     );
-    // `describeRule()`: the rule's id where it has one.
-    let named = if rule.id != crate::eval::NO_ID {
-        rule.id.clone()
-    } else {
-        rule.sentence.clone()
-    };
     Ok(Finding::about_rule(
         rule,
-        named,
+        named(rule),
         d.folders.join(", "),
         message.clone(),
         message,
@@ -1078,9 +1104,12 @@ fn fingerprints<'p>(bodies: &[Body<'p>]) -> Result<Vec<Fingerprint<'p>>, String>
                     file.path
                 ));
             };
-            let items = items
-                .as_ref()
-                .map_err(|reason| format!("{reason} ({}:{})", file.path, body.function.line))?;
+            let items = items.as_ref().map_err(|reason| {
+                // A remedy of its own, as a file whose view is not built has (bugs 1133 and 1134).
+                let fix = crate::host_view::remedy(reason, crate::host_view::LEAVE_OUT);
+                let line = body.function.line;
+                format!("{reason} ({}:{line})\nFix: {fix}", file.path)
+            })?;
             let mut kinds = Vec::with_capacity(items.len());
             let mut texts = Vec::with_capacity(items.len());
             let mut vocabulary = Vec::new();

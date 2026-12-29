@@ -299,8 +299,8 @@ modules(p)
 eess-ts also runs standalone without a test runner — for pre-commit hooks, CI pipelines, or one-off audits. See the [CLI documentation](/cli) for all commands, options, watch mode, and config file setup.
 
 ```bash
-npx eess-ts check arch.rules.ts
-npx eess-ts check arch.rules.ts --watch
+npx @nielspeter/eess-ts check arch.rules.ts
+npx @nielspeter/eess-ts check arch.rules.ts --watch
 ```
 
 ## Next Steps

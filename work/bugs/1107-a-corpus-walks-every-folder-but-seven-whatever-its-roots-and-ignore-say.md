@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Draft. Measured on eess-md 1.0.6 as released, in Python (`eess` 1.0.6, `eess-binding` 1.1.0, from PyPI, Python 3.12) and in Node (`@nielspeter/eess-md` 1.0.6 from npm, Node 24), on generated trees of about 260,000 files (the table's held 262,343; the reproduction below makes 260,043). This record is the walk and its measured cost, one second. The adopter's 54 s is not reproduced by it and is a record of its own, [bug 1108](./1108-a-run-of-eess-md-took-54-seconds-in-an-adopters-tree-and-nothing-here-reproduces-it.md).
+- **State:** Draft. Measured on eess-md 1.0.6 as released, in Python (`eess` 1.0.6, `eess-binding` 1.1.0, from PyPI, Python 3.12) and in Node (`@nielspeter/eess-md` 1.0.6 from npm, Node 24), on generated trees of about 260,000 files (the table's held 262,343; the reproduction below makes 260,043). This record is the walk and its measured cost, one second. The adopter's 54 s is not reproduced by it and is a record of its own, [bug 1108](./rejected/1108-a-run-of-eess-md-took-54-seconds-in-an-adopters-tree-and-nothing-here-reproduces-it.md).
 - **Severity:** Medium: a cost, never a verdict. A rule over 41 documents takes 0.5 s beside 200,000 files in `node_modules` and 1.5 s beside the same files in a folder of any other name, with twice the memory, and nothing an author writes avoids it. The seven names are a Node project's; a Python project's `.venv` and a Next.js `.next` are not among them.
 - **Origin:** inbound · a second Python adopter's run of eess-md 1.0.6 over 91 Markdown documents, 2026-12-28: 54 s with six narrow roots, 75 s with `roots=["**/*.md"]` and an `ignore` for three folders (its figures); measured here on a generated tree
 - **Reported:** 2026-12-28
@@ -37,7 +37,13 @@ What the table says:
 
 **What this does not explain** is the adopter's figure: at this rate 54 s would take some ten million files outside
 `node_modules`. That observation, what is ruled out for it and what the adopter has been asked to measure are
-[bug 1108](./1108-a-run-of-eess-md-took-54-seconds-in-an-adopters-tree-and-nothing-here-reproduces-it.md), not this record.
+[bug 1108](./rejected/1108-a-run-of-eess-md-took-54-seconds-in-an-adopters-tree-and-nothing-here-reproduces-it.md), not this record.
+
+**Since explained (2026-12-28).** The adopter counted its tree: 4.1 million files outside the seven names, all but
+some 20,000 of them in one folder of data that its `.gitignore` leaves out ([bug 1108](./rejected/1108-a-run-of-eess-md-took-54-seconds-in-an-adopters-tree-and-nothing-here-reproduces-it.md), closed as evidence for this
+record). A tree of that shape made here costs 10.4 s and 963 MB in Python and 12 s and 1.7 GB in Node on a disk that
+has read the names before, and 0.1 s when the folder is not entered; the adopter's 54 s is the same walk on a disk
+that had not. [Spike 1109](../spikes/1109-what-bounds-eess-mds-walk-without-making-a-green-a-lie.md) has the measurements.
 
 ## Reproduction
 
@@ -108,10 +114,71 @@ The second is what the reporter of [bug 0673](./0673-corpus-ignore-says-its-fold
 say it does (they said "never walked"), and ends: "If an option that removes paths from the index is wanted, that is a
 proposal, not this bug." This one holds what the walk costs.
 
+**Designed in [spike 1109](../spikes/1109-what-bounds-eess-mds-walk-without-making-a-green-a-lie.md) (2026-12-28), not yet decided.** It measured the three directions and one more, and recommends,
+in order: an option of `corpus()` by which the author names folders the walk does not enter (a proposal first, for it
+is public; about three tasks); the walk's own cost for each path, which is nine tenths of the time once the disk has
+read the names (a profile, then a fix that moves no answer); and git's listing as the index, which is the better
+default and a break, as a proposal with a decision record. More built-in names is the one it advises against: the
+adopter's folder had an ordinary name. It also found that a link into `node_modules` is reported as any broken link
+is, with no word that the folder is never entered, so the third line below asks for words that do not exist yet.
+
+**The walk's own work for each path, cut 2026-12-28** (this record stays open for the walk's bound). Timers in the
+load and a count in the kernel's walk, on a tree of the adopter's shape with 1,000,000 files in the folder git
+ignores, named where the time went, in processor time for a million paths:
+
+| part of a load                                       | before  | what it was                                                                                                                   |
+| ---------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| listing the folders (the disk, and the sort)         | 0.6 s   | the walk's real work, unchanged                                                                                               |
+| making each file's path relative to the root         | 2.9 s   | the working folder, the root and the file resolved again for every file (`native/crates/eess-kernel-native/src/file_walk.rs`) |
+| each root tried against every path                   | 0.8 s   | to tell a dead root from a live one (`native/crates/eess-md-native/src/corpus_load.rs`, `select`)                             |
+| the corpus's key                                     | 0.3 s   | a copy of the whole list, then its text, then the hash of that                                                                |
+| the answer to the host, and the host's own set of it | about 2 | the list as JSON, read by the host, and in Node made a `Set` for `fileIndex`                                                  |
+| the rules (links, pointers)                          | about 1 | a second set of every path for the resolver, an index by last name for pointers                                               |
+
+The first three are mended, with no answer moved: a folder's place from the root is resolved once for the folder and
+each file's path is that and its name (a folder that is not under the root is still asked as before, so every path is
+the one it was); a root is first asked whether it loads a document, of the paths that end in `.md`, and tried against
+every path only when it loads none; the key is hashed as it is written, the same bytes. Measured on that tree, in
+processor time, since the machine was busy and the clock said more: Node 6.8 to 7.0 s before and 2.3 to 2.8 s after (both the
+pull-request build); Python 6.0 to 6.8 s with the released 1.0.6 and 2.9 s after. The kernel's walk is eess-py's and
+eess-crossvalidate's too. The memory did not move (445 MB in Node and 276 MB in Python for the million):
+[bug 1110](./1110-a-corpus-holds-the-list-of-its-files-four-times-over.md) says what holds it. A cold disk is as slow as it was: only not entering the folder spares that.
+
+**For an adopter today**, with the released package: a text corpus of what git sees, in the rule file. Run as written
+on the tree above with eess-md 1.0.6: 0 findings in 1.1 s on a busy machine and 35 MB, where `corpus()` took 10 s and
+more.
+
+```python
+import pathlib
+import subprocess
+
+from eess_md import corpus_from_text, links, pointers
+
+here = pathlib.Path(__file__).parent
+seen = subprocess.run(
+    ["git", "-C", str(here), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+    capture_output=True, check=True,
+).stdout.decode().split("\0")
+texts = {
+    p: (here / p).read_text(errors="replace")
+    for p in seen
+    if p and (here / p).is_file() and not (here / p).is_symlink()
+}
+c = corpus_from_text(texts, roots=["docs/**", "*.md"])
+RULES = [
+    links(c).that().are_internal().should().resolve().rule(id="links", because="a link leads somewhere"),
+    pointers(c).should().resolve().rule(id="pointers", because="a pointer names a line"),
+]
+```
+
+A link to a file git ignores is then broken, and a finding's location is printed under the text corpus's own root
+([spike 1109](../spikes/1109-what-bounds-eess-mds-walk-without-making-a-green-a-lie.md)).
+
 ## Verification
 
 - [ ] The direction is chosen and written here.
+- [x] The walk's own work for each path is measured and cut with no answer moved: `a_walk_resolves_its_root_for_each_folder_and_not_for_each_file` (red first: 320 paths resolved for 160 files), `a_root_that_loads_a_document_is_not_tried_against_every_path` (red first: 506 tries of a glob for 2 documents among 504 paths), `a_corpus_key_is_the_hash_of_the_same_text_as_before`.
 - [ ] Red test written first: the table's third row costs what its first does, within the noise of two runs.
-- [ ] A link into a folder that is newly left out says so by name, as a link into `node_modules` does.
+- [ ] A link into a folder that is left out says that the corpus does not enter that folder, by its name. (Rewritten 2026-12-28: the box said "as a link into `node_modules` does", and measured, such a link is reported in the words of any broken link, so those words are to be written, for the seven names too.)
 
 Deferred: none
