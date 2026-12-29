@@ -1959,29 +1959,34 @@ mod tests {
     /// the notice of a waiver for the rule that waived nothing (a configuration finding).
     #[test]
     fn a_held_file_the_disk_reads_is_parsed_under_the_callers_value() {
-        let host = Answering::new("/t/a.md", Some("<!-- eess-exclude r: why -->\nA\n"));
-        let mut v = holding(
-            finding(""),
-            &[("file", 0)],
-            crate::violation::WrittenMember {
+        let judged = |bypass_filters: bool| {
+            let host = Answering::new("/t/a.md", Some("<!-- eess-exclude r: why -->\nA\n"));
+            let held = crate::violation::WrittenMember {
                 disk: true,
                 ..crate::violation::WrittenMember::default()
-            },
-        );
-        v.bypass_filters = true;
-        let mut session = session();
-        let filtered = crate::filters::apply_filters_with(
-            &mut session,
-            vec![v],
-            &with_id(),
-            &mut DiskWaivers::default(),
-            Flavor::KERNEL,
-            Some(&host),
-        );
-        // The waiver in the held file waived nothing (its finding is one no waiver may suppress, which is not tested
-        // of a finding whose file the host holds): the finding of that, of the caller's file, and no notice (ADR-028).
-        assert_eq!(filtered.kept.len(), 2);
-        let stale = &filtered.kept[1];
+            };
+            // Below what the waiver covers.
+            let v = Violation {
+                line: 9,
+                bypass_filters,
+                ..holding(finding(""), &[("file", 0)], held)
+            };
+            let mut session = session();
+            let filtered = crate::filters::apply_filters_with(
+                &mut session,
+                vec![v],
+                &with_id(),
+                &mut DiskWaivers::default(),
+                Flavor::KERNEL,
+                Some(&host),
+            );
+            assert_eq!(session.stderr, "");
+            (filtered.kept, host.said())
+        };
+        // The waiver in the held file waived nothing: the finding of that, of the caller's file, and no notice (ADR-028).
+        let (kept, said) = judged(false);
+        assert_eq!(kept.len(), 2);
+        let stale = &kept[1];
         assert!(
             stale.message.starts_with("This waiver waives nothing: 'r'"),
             "{}",
@@ -1989,10 +1994,11 @@ mod tests {
         );
         assert_eq!((stale.held("file"), stale.line), (Some(0), 1));
         assert_eq!(stale.element, "r@/t/a.md:1");
-        assert_eq!(
-            (host.said().as_str(), session.stderr.as_str()),
-            ("read 0, text 0, text 0, text 0, text 0", "")
-        );
+        assert_eq!(said, "read 0, text 0, text 0, text 0, text 0");
+        // A rule whose finding is one no waiver may suppress did not judge: it says nothing of the waiver, the file read
+        // and written as it was.
+        let (kept, wrote) = judged(true);
+        assert_eq!((kept.len(), wrote), (1, said));
     }
 
     /// Finding 5874: under a source-text registry that cannot be read, a `file` the host holds is

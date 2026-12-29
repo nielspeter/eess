@@ -683,7 +683,10 @@ pub fn baseline_found_as(
         "{}\nWritten to: {output}\n",
         format_baseline_delta(&delta)
     ));
-    let refused: Vec<&Violation> = violations.iter().filter(|v| v.bypass_filters).collect();
+    let (waivers, refused): (Vec<&Violation>, Vec<&Violation>) = violations
+        .iter()
+        .filter(|v| v.bypass_filters)
+        .partition(|v| crate::filters::stale_waiver_of(v).is_some());
     if !refused.is_empty() {
         session.write_stdout(&format!("\n{} finding(s) could NOT be baselined — each reports a rule whose verdict cannot be checked, so accepting it would hide the gap. Fix these:\n", refused.len()));
         for v in &refused {
@@ -695,7 +698,20 @@ pub fn baseline_found_as(
             session.write_stdout(&format!("  - {at}{}: {}\n", v.rule, v.message));
         }
     }
-    Ok(i32::from(!refused.is_empty()))
+    // Apart, for nothing is wrong with the rule's verdict: the remedy is an edit at the comment, so each has its line and
+    // what to do (ADR-028), and no two are the same row.
+    if !waivers.is_empty() {
+        session.write_stdout(&format!("\n{} waiver comment(s) could NOT be baselined — each waives nothing, so it excuses the next violation written there. Fix these:\n", waivers.len()));
+        for v in &waivers {
+            let fix = v.suggestion.as_deref().unwrap_or_default();
+            let (file, line, rule) = (&v.file, v.line, &v.rule);
+            session.write_stdout(&format!(
+                "  - {file}:{line}: {rule}: {}\n    Fix: {fix}\n",
+                v.message
+            ));
+        }
+    }
+    Ok(i32::from(!refused.is_empty() || !waivers.is_empty()))
 }
 
 /// `runFix` (`check --fix [--apply]`, plan 0066), over rule files as they were found: three
@@ -751,7 +767,7 @@ pub fn run_fix_found(
         }
     }
     // A waiver that a rule of the run spent is in use here as at the end of `check` (ADR-028): nothing remains of it.
-    let accepted = crate::filters::without_waivers_in_use(session, accepted);
+    let accepted = crate::filters::without_waivers_in_use_beside(session, accepted, &refused);
     let blocked: Vec<Violation> = refused.into_iter().chain(no_rules).collect();
     if !blocked.is_empty() {
         session.write_stderr(&format!("{tool} check --fix: {} finding(s) report a rule whose verdict cannot be checked, so the fixes computed from it are not applied. Fix these first:\n", blocked.len()));
@@ -889,7 +905,7 @@ mod tests {
             &comment,
             "/r/shared.ts",
             true,
-            &crate::words::TYPESCRIPT,
+            &crate::filters::RuleContext::default(),
         )
     }
 
@@ -1552,6 +1568,55 @@ mod tests {
             let (code, times, out) = ended(false, fix);
             assert_eq!((code, times), (1, 1), "{out}");
         }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// `baseline` lists a waiver that waives nothing by its line, and says what to do about it, for its remedy is an edit at
+    /// the comment: two in one file are two rows. `check --fix` lists none of an id whose other rule's file did not load.
+    #[test]
+    fn a_baseline_lists_each_waiver_by_its_line_and_a_fix_none_beside_a_file_that_did_not_load() {
+        let dir = own_dir("stale-listed");
+        let loaded = || {
+            let other_line = Violation { line: 9, ..stale() };
+            let receipt = CollectResult::new(vec![stale(), other_line], Evidence::examined(1));
+            ("rules.ts".to_string(), RuleFile::Loaded(vec![Ok(receipt)]))
+        };
+        let mut session = Session::new(dir.to_string_lossy().as_ref());
+        run_baseline_found(&mut session, "eess-ts", vec![loaded()], "listed.json");
+        let out = session.stdout;
+        for line in [3, 9] {
+            let row = format!("  - /r/shared.ts:{line}: r: This waiver waives nothing: ");
+            assert_eq!(out.matches(&row).count(), 1, "{out}");
+        }
+        assert_eq!(
+            out.matches("\n    Fix: Remove the comment").count(),
+            2,
+            "{out}"
+        );
+        // Not among the rules whose verdict cannot be checked: these judged.
+        assert!(
+            out.contains("\n2 waiver comment(s) could NOT be baselined")
+                && !out.contains("cannot be checked"),
+            "{out}"
+        );
+        let failed = said("eess-ts", &Session::new("/r")).failure(
+            &crate::rule_file::Met::at_first_line("/r/other.ts", 2.0),
+            &crate::rule_file::Thrown::Error {
+                message: "no registry".into(),
+            },
+        );
+        let files = vec![
+            loaded(),
+            ("/r/other.ts".to_string(), RuleFile::Failed(vec![failed])),
+        ];
+        let mut session = Session::new(dir.to_string_lossy().as_ref());
+        let code = run_fix_found(&mut session, "eess-ts", files, false, &dir).unwrap();
+        assert_eq!(code, 1);
+        assert!(
+            !session.stdout.contains("waives nothing"),
+            "{}",
+            session.stdout
+        );
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

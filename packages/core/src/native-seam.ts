@@ -2605,6 +2605,19 @@ export function kernelKept<T>(given: readonly T[], places: unknown): T[] {
 }
 
 /**
+ * `violations`, the findings of several rules, without those that say a waiver comment waives
+ * nothing where one of the rules used it, or one of its id did not judge (ADR-028 clause 7): the
+ * kernel's own fold at the end of a run, for a door that hands the findings on and ends none. The
+ * kernel is handed the configuration findings, among which both are.
+ */
+export function kernelWithoutWaiversInUse<T extends ArchViolation>(violations: readonly T[]): T[] {
+  const own = violations.filter((v) => v.bypassFilters === true)
+  if (own.length === 0) return [...violations]
+  const kept = new Set(kernelKept(own, kernelCall('withoutWaiversInUse', [own])))
+  return violations.filter((v) => v.bypassFilters !== true || kept.has(v))
+}
+
+/**
  * eess's exported formatter `fn` over the caller's own findings (`violations`, or a receipt as
  * `{ violations, evidence }`), each member that is not a primitive held here and written where the
  * kernel's formatter reads it, as stock's formatter writes it there (`memberWrites`, finding 5875);

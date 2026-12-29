@@ -113,13 +113,14 @@ fn validate_overrides(session: &mut Session, overrides: &[(String, String)]) {
     }
 }
 
-/// `dispatchRule` under `warn`: `writeStderr(formatViolations(violations))`, when there are any.
+/// `dispatchRule` under `warn`: `writeStderr(formatViolations(violations))`, when there are any to write there.
 fn write_warned(session: &mut Session, violations: &[Violation]) {
+    let violations = eess_kernel::report::warned_written(violations);
     if violations.is_empty() {
         return;
     }
     let made = format_violations(
-        violations,
+        &violations,
         None,
         &FormatOptions::in_folder(&session.cwd, session.color, None),
     );
@@ -302,6 +303,36 @@ mod tests {
             let by: &[(String, u32)] = &[("adr/valid-tiers".to_string(), 3)];
             assert_eq!(waived, [("adr/valid-tiers", by)]);
         }
+    }
+
+    /// A rule of the preset turned to a warning writes no waiver that waives nothing where it runs: the preset's end says it,
+    /// once, as the error it is (ADR-028 clause 7).
+    #[test]
+    fn a_warning_rule_of_the_preset_leaves_a_waiver_that_waives_nothing_to_its_end() {
+        let row = "| Clause | Tier | Mechanism | Status |\n| --- | --- | --- | --- |\n| a | 9 | review | manual |\n";
+        let adr = format!(
+            "# ADR-1\n\n<!-- eess-exclude adr/valid-tiers: left over -->\n\n## Enforcement\n\n{row}"
+        );
+        let c = corpus_of(&[("docs/adr/0001-x.md", adr.as_str())]);
+        let o = AdrOptions {
+            overrides: vec![("adr/valid-tiers".into(), "warn".into())],
+            ..AdrOptions::default()
+        };
+        let run = eess_kernel::Invocation::default();
+        let (answer, writes) = adr_enforcement_writing(&c, &o, &run).unwrap();
+        let Answer::Threw(found, _) = answer else {
+            panic!("returned")
+        };
+        let stale: Vec<u32> = found.iter().map(|v| v.line).collect();
+        assert_eq!(stale, [3], "{found:?}");
+        let warned = writes.stderr.first().map_or("", String::as_str);
+        assert!(!warned.contains("waives nothing"), "{warned}");
+        let all = writes.stderr.concat();
+        assert_eq!(
+            all.matches("This waiver waives nothing").count(),
+            1,
+            "{all}"
+        );
     }
 
     /// eess bug 0447 (finding 6089): a dotted name in a Mechanism cell (`it.skip`,

@@ -481,6 +481,77 @@ def test_a_waiver_that_a_rule_of_its_id_uses_is_in_use_wherever_the_whole_run_is
     assert ran.returncode == 1 and "1 finding(s) could NOT be baselined" in ran.stdout, ran.stdout + ran.stderr
 
 
+def in_use_in_tools(app: pathlib.Path) -> None:
+    """A waiver that the rule over `tools/` uses, and a module of `app/` for the rule over it to examine."""
+    module(app, "X = 1\n")
+    (app / "tools").mkdir()
+    (app / "tools" / "b.py").write_text(f"# eess-exclude {ID}: the tools may\nimport os\n", encoding="utf-8")
+
+
+def test_a_rule_that_did_not_judge_says_nothing_of_its_waivers(app: pathlib.Path) -> None:
+    """A misspelt folder is the finding; the waiver the rule never reached is in use, and an author told to remove it would
+    lose the reason it states. Mended, the rule judges, and says of its waivers what is so."""
+    in_use_in_tools(app)
+    def over(folder: str) -> Rule:
+        return modules(project()).that().reside_in(folder).should().not_import(stdlib()).rule(id=ID)
+    for ended in (over("toolz/**").check, over("toolz/**").warn):
+        with pytest.raises(ArchRuleError) as failed:
+            ended()
+        assert len(failed.value.violations) == 1 and STALE not in failed.value.violations[0].message, failed.value.violations
+    assert stale_of(over("tools/**")) == [] and stale_of(over("app/**")) == [("tools/b.py", 1)]
+
+
+@pytest.mark.parametrize("holder", ["misspelt", "refused", "in a rule file that did not load"])
+def test_none_is_said_at_a_runs_end_for_an_id_of_which_one_rule_did_not_judge(app: pathlib.Path, holder: str) -> None:
+    """Two rules of one id: the first judges and finds nothing in `tools/`; the second, whose waiver it is, did not judge.
+    `eess check` and `eess baseline` are red for that, and name no comment to remove; another id's is said as ever."""
+    in_use_in_tools(app)
+    module(app, "# eess-exclude app/other: nothing is under it\nY = 1\n", name="c.py")
+    second = {
+        "misspelt": f'modules(project()).that().reside_in("toolz/**").should().not_import(stdlib()).rule(id="{ID}")',
+        "refused": f'modules(project()).that().reside_in("tools/**").should().not_import("..os").rule(id="{ID}")',
+    }.get(holder)
+    (app / "arch_rules.py").write_text(textwrap.dedent(f'''
+        from eess_py import modules, project, stdlib
+        RULES = [
+            modules(project()).that().reside_in("app/**").should().not_import(stdlib()).rule(id="{ID}"),
+            {f"{second}," if second else ""}
+        ]
+    '''), encoding="utf-8")
+    files = ["arch_rules.py"]
+    if second is None:
+        (app / "more_rules.py").write_text("raise RuntimeError('no registry')\n", encoding="utf-8")
+        files.append("more_rules.py")
+    ran = eess(app, "check", "--format", "terminal", *files)
+    assert ran.returncode == 1 and STALE not in ran.stdout + ran.stderr, ran.stdout + ran.stderr
+    ran = eess(app, "baseline", *files, "--output", "known.json")
+    assert ran.returncode == 1 and STALE not in ran.stdout + ran.stderr, ran.stdout + ran.stderr
+
+
+def test_a_rule_file_that_a_waiver_over_nothing_stopped_says_so(app: pathlib.Path) -> None:
+    """A rule file whose own `.check()` raised for the comment stopped there: the run names the comment, for it is what is
+    to be mended, and not only that the file stopped."""
+    left_over(app)
+    (app / "arch_rules.py").write_text(textwrap.dedent(RULE_FILE) + "RULES[0].check()\n", encoding="utf-8")
+    ran = eess(app, "check", "--format", "json", "arch_rules.py")
+    found = [v["message"] for v in json.loads(ran.stdout)["violations"]]
+    assert ran.returncode == 1 and [STALE in m for m in found] == [True, False] and "stopped at what is found above" in found[1], found
+
+
+def test_eess_baseline_names_the_line_of_each_and_what_to_do(app: pathlib.Path) -> None:
+    (app / "arch_rules.py").write_text(textwrap.dedent(RULE_FILE), encoding="utf-8")
+    module(app, f"""
+        # eess-exclude {ID}: os was imported here once
+        X = 1
+        # eess-exclude {ID}: sys was imported here once
+        Y = 1
+    """)
+    ran = eess(app, "baseline", "arch_rules.py", "--output", "known.json")
+    rows = [line for line in ran.stdout.splitlines() if line.startswith("  - ")]
+    assert ran.returncode == 1 and len(rows) == len(set(rows)) == 2, ran.stdout
+    assert "app/a.py:1: " in rows[0] and "app/a.py:3: " in rows[1] and ran.stdout.count("    Fix: Remove the comment") == 2, ran.stdout
+
+
 def test_a_rule_checked_alone_is_taken_as_the_only_one_of_its_id_and_says_what_to_do_where_it_is_not(app: pathlib.Path) -> None:
     """`.check()` sees one rule: the other rule's waiver waives nothing of this one, which is an error with a way out."""
     module(app, "X = 1\n")

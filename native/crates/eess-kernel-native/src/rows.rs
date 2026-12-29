@@ -397,7 +397,8 @@ pub fn apply_filters_rows(
     if session.has_raised() {
         return RowsFiltered::ended();
     }
-    // Each waiver of the rule that waived nothing, a finding after the rest (ADR-028).
+    // Each waiver of the rule that waived nothing, a finding after the rest (ADR-028). The rule judged: a receipt with a
+    // finding that says otherwise is never handed as columns, and an `.excluding()` that took all leaves no file to scan.
     result.extend(stale.into_iter().map(Row::made));
     RowsFiltered {
         kept: result,
@@ -458,7 +459,7 @@ fn waive_rows(
     let stamped = flavor.undocumented_is_stamped_error;
     let stale = stale_said(
         session,
-        rule_id,
+        (ctx, rule_id),
         comments,
         (&spent, &reached),
         (writer, stamped),

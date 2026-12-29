@@ -399,20 +399,21 @@ fn call(
 }
 
 /// `dispatchRule` of a preset's `'warn'` rule, over the receipt the rule answered (finding 5956):
-/// its findings written to stderr as `formatViolations` writes them, when there are any, and the
-/// places of those kept, the ones that are errors whatever the rule's severity: `{"value": {"kept":
+/// its findings written to stderr as `formatViolations` writes them, when there are any (but those
+/// only the preset's end can say, [`eess_kernel::report::warned_written`]), and the places of those kept, the ones that are errors whatever the rule's severity: `{"value": {"kept":
 /// [<index>…]}}`, or the `raise` of writing a member the host holds, before anything is written.
 fn warned(
     given: &[Violation],
     session: &mut Session,
     host: Option<&mut HostFn<'_>>,
 ) -> Result<Value, String> {
-    if !given.is_empty() {
+    let written = eess_kernel::report::warned_written(given);
+    if !written.is_empty() {
         // The report itself, not a line of it: written to stderr here.
         match formatted(
             "formatViolations",
             &[Value::Null],
-            given,
+            &written,
             session,
             host,
             true,

@@ -380,7 +380,9 @@ pub fn apply_filters_with(
         return Filtered::ended();
     }
     let mut receipt_kept = ctx.exclusions.is_empty();
-    let named = named_files(ctx, source);
+    // A rule that did not judge says nothing of its waivers, and reads no file to look for them ([`did_not_judge`]).
+    let judged = !result.iter().any(|v| v.bypass_filters);
+    let named = judged.then(|| named_files(ctx, source)).flatten();
     if result.is_empty() {
         // A rule with no finding left read no waiver (bug 0255): it reads those of its project now,
         // and each of its own that waives nothing is a finding (ADR-028), which makes a new list.
@@ -420,7 +422,7 @@ pub fn apply_filters_with(
             (result, waived) = waive_by_comment(
                 session,
                 result,
-                rule_id,
+                (ctx, rule_id),
                 (&read.comments, &mut stale),
                 (flavor, writer),
             );
@@ -449,7 +451,9 @@ pub fn apply_filters_with(
     let elsewhere = stale_elsewhere(session, ctx, (&named, &of_findings), source, flavor);
     receipt_kept &= elsewhere.is_empty();
     stale.extend(elsewhere);
-    result.extend(stale);
+    if judged {
+        result.extend(stale);
+    }
     Filtered {
         kept: result,
         waived_by_comment: waived,
@@ -566,7 +570,7 @@ fn stale_elsewhere(
         };
         let own = parsed.exclusions.iter().filter(|c| &c.rule_id == rule_id);
         let stamped = flavor.undocumented_is_stamped_error;
-        out.extend(own.map(|c| stale_waiver_violation(c, &c.file, stamped, &ctx.words)));
+        out.extend(own.map(|c| stale_waiver_violation(c, &c.file, stamped, ctx)));
     }
     out
 }
@@ -1049,7 +1053,7 @@ fn held_read(
 fn waive_by_comment(
     session: &mut Session,
     result: Vec<Violation>,
-    rule_id: &str,
+    (ctx, rule_id): (&RuleContext, &str),
     (comments, stale): (&[ExclusionComment], &mut Vec<Violation>),
     (flavor, writer): (Flavor, Option<&dyn MemberWriter>),
 ) -> (Vec<Violation>, Vec<Violation>) {
@@ -1083,7 +1087,7 @@ fn waive_by_comment(
     let stamped = flavor.undocumented_is_stamped_error;
     match stale_said(
         session,
-        rule_id,
+        (ctx, rule_id),
         comments,
         (&spent, &reached),
         (writer, stamped),
@@ -1275,7 +1279,7 @@ pub(crate) fn waived(
 /// A waiver in a `file` the host holds names it as its finding's `file` (finding 5887).
 pub(crate) fn stale_said(
     session: &mut Session,
-    rule_id: &str,
+    (ctx, rule_id): (&RuleContext, &str),
     comments: &[ExclusionComment],
     (spent, reached): (&[bool], &[bool]),
     (writer, stamped_error): (Option<&dyn MemberWriter>, bool),
@@ -1297,7 +1301,7 @@ pub(crate) fn stale_said(
             session.write_stderr(&said);
             continue;
         }
-        let mut v = stale_waiver_violation(c, &file, stamped_error, &session.words);
+        let mut v = stale_waiver_violation(c, &file, stamped_error, ctx);
         if let Some(at) = held_file_place(&c.file) {
             hold_file(&mut v, at);
         }
@@ -1460,7 +1464,7 @@ pub(crate) fn refused_waivers(
             rule: rule_name.clone(),
             rule_id: ctx.id.clone(),
             element: format!("{rule_name}@{element}"),
-            message: format!("This rule's waivers for '{message}' were not read: {cause}."),
+            message: format!("{WAIVERS_NOT_READ}'{message}' were not read: {cause}."),
             suggestion: Some(format!("To fix: {remedy}. {}", ctx.words.unsuppressable())),
             file: if held.is_some() { String::new() } else { file },
             // `line: 0`, as `..Violation::default()` writes it.
@@ -1515,59 +1519,155 @@ pub fn undocumented_violation_in(
         element: format!("{rule_id}@{file}:{line}"),
         file: file.to_string(),
         line,
-        message: "This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding.".to_string(),
-        suggestion: Some(format!("Add a reason: {introducer} eess-exclude {rule_id}: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. {}", words.unsuppressable())),
+        message: format!(
+            "{STATES_NO_REASON}, so nothing records why the rule is waived here — and it is silently suppressing a real finding."
+        ),
+        suggestion: Some(format!(
+            "Add a reason: {introducer} eess-exclude {rule_id}: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. {}",
+            words.unsuppressable()
+        )),
         severity: stamped_error.then_some(Severity::Error),
         bypass_filters: true,
         // The kernel's literal writes `severity: 'error'`; eess-ts's writes none.
         keys: Some(if stamped_error {
-            vec!["rule", "ruleId", "element", "file", "line", "message", "suggestion", "severity", "bypassFilters"]
+            vec![
+                "rule",
+                "ruleId",
+                "element",
+                "file",
+                "line",
+                "message",
+                "suggestion",
+                "severity",
+                "bypassFilters",
+            ]
         } else {
-            vec!["rule", "ruleId", "element", "file", "line", "message", "suggestion", "bypassFilters"]
+            vec![
+                "rule",
+                "ruleId",
+                "element",
+                "file",
+                "line",
+                "message",
+                "suggestion",
+                "bypassFilters",
+            ]
         }),
         ..Violation::default()
     }
 }
 
-/// What a waiver that waived nothing is said with first: how [`stale_waiver_of`] knows the finding again.
+/// What each finding the filters make of a waiver says first: how it is known again where a run ends, among findings a host
+/// handed back ([`stale_waiver_of`], [`did_not_judge`]).
 const WAIVES_NOTHING: &str = "This waiver waives nothing: ";
+const STATES_NO_REASON: &str = "This exclusion states no reason";
+const WAIVERS_NOT_READ: &str = "This rule's waivers for ";
 
 /// The comment a finding says waived nothing ([`stale_waiver_violation`]): the id it names, its file and its line.
 /// `None`: another finding, or one of a `file` the host holds, which no other rule's waiver is compared with.
 pub fn stale_waiver_of(v: &Violation) -> Option<(&str, &str, u32)> {
-    let made = v.bypass_filters && v.message.starts_with(WAIVES_NOTHING) && !v.file.is_empty();
+    let made = waives_nothing(v) && !v.file.is_empty();
     v.rule_id
         .as_deref()
         .filter(|_| made)
         .map(|id| (id, v.file.as_str(), v.line))
 }
 
+/// Whether `v` says that a waiver waived nothing ([`stale_waiver_violation`]).
+fn waives_nothing(v: &Violation) -> bool {
+    v.bypass_filters && v.message.starts_with(WAIVES_NOTHING)
+}
+
+/// Whether `v` says that its rule did not judge what it names: a configuration finding, but for those the filters make
+/// of a waiver, whose rule judged. Such a rule says nothing of its waivers (ADR-028 clause 1): what it left unread may be
+/// what they waive, and an author told to remove a waiver that is in use loses the reason it states. The rule is red for
+/// that finding, and once it is mended, each waiver that waives nothing is said.
+fn did_not_judge(v: &Violation) -> bool {
+    let of_a_waiver = [WAIVES_NOTHING, STATES_NO_REASON, WAIVERS_NOT_READ];
+    v.bypass_filters && !of_a_waiver.iter().any(|says| v.message.starts_with(says))
+}
+
+/// The rules of a run that did not judge, read off what the run found.
+#[derive(Default)]
+struct NotJudged {
+    /// The ids of those that say it themselves. A rule that asserts nothing gives its id as its `rule` alone.
+    ids: HashSet<String>,
+    /// Whether one did whose id nothing says: a rule file that did not load, or an emitter's finding, which names no rule.
+    unknown: bool,
+}
+
+impl NotJudged {
+    fn of<'v>(found: impl Iterator<Item = &'v Violation>) -> Self {
+        let mut out = Self::default();
+        for v in found.filter(|v| did_not_judge(v)) {
+            out.unknown |=
+                crate::emitter::is_emitter_finding(v) || crate::rule_file::is_of_a_rule_file(v);
+            out.ids.extend(v.rule_id.clone());
+            out.ids.insert(v.rule.clone());
+        }
+        out
+    }
+
+    fn holds(&self, id: Option<&str>) -> bool {
+        self.unknown || id.is_some_and(|id| self.ids.contains(id))
+    }
+}
+
 /// The findings of a run without those that say a waiver waived nothing where a rule of the run spent that waiver
-/// (ADR-028 clause 7: a waiver a rule of its id uses is in use), and each such finding once for a comment: decided where the
-/// whole run is seen, for the first of two rules that share an id is judged before the second has waived anything.
+/// (ADR-028 clause 7: a waiver a rule of its id uses is in use), or where a rule of its id did not judge ([`NotJudged`]: it may
+/// be the one that uses it); and each such finding once for a comment. Decided where the whole run is seen, for the first of two
+/// rules that share an id is judged before the second has waived anything. The one that a rule file stopped at is said
+/// whatever else did not judge: the file's own finding says to clear what is above it.
 pub fn without_waivers_in_use(session: &Session, found: Vec<Violation>) -> Vec<Violation> {
+    without_waivers_in_use_beside(session, found, &[])
+}
+
+/// [`without_waivers_in_use`] of a run that holds others of its findings, `beside`, apart from `found`.
+pub(crate) fn without_waivers_in_use_beside(
+    session: &Session,
+    found: Vec<Violation>,
+    beside: &[Violation],
+) -> Vec<Violation> {
+    let not_judged = NotJudged::of(found.iter().chain(beside));
+    let stopped_at: Vec<bool> = (0..found.len())
+        .map(|i| {
+            found
+                .get(i + 1)
+                .is_some_and(crate::rule_file::says_it_stopped)
+        })
+        .collect();
     let mut said: HashSet<(String, String, u32)> = HashSet::new();
-    let kept = |v: &Violation| match stale_waiver_of(v) {
-        Some((id, file, line)) => {
+    let mut kept = |v: &Violation, stopped_at: bool| {
+        if !waives_nothing(v) {
+            return true;
+        }
+        if !stopped_at && not_judged.holds(v.rule_id.as_deref()) {
+            return false;
+        }
+        stale_waiver_of(v).is_none_or(|(id, file, line)| {
             !session.was_spent(id, file, line)
                 && said.insert((id.to_owned(), file.to_owned(), line))
-        }
-        None => true,
+        })
     };
-    found.into_iter().filter(kept).collect()
+    let found = found.into_iter().zip(stopped_at);
+    found
+        .filter_map(|(v, stopped_at)| kept(&v, stopped_at).then_some(v))
+        .collect()
 }
 
 /// The finding for a waiver of a rule that waived nothing (ADR-028 clause 1), at the comment's file
 /// (`file`, as a finding names it) and line: the one constructor of it. The kernel cannot tell why
-/// it waives nothing, so the message names the three ways. A configuration finding, as the one for
-/// a waiver with no reason is: an error that no waiver, exclusion, baseline, diff or `.warn()`
-/// removes (ADR-021 clause 5), written as that one is ([`undocumented_violation_in`]).
+/// it waives nothing, so the message names the ways: three, and a fourth where the rule has an
+/// `.excluding(…)`, which takes a finding before a comment meets it. A configuration finding, as the
+/// one for a waiver with no reason is: an error that no waiver, exclusion, baseline, diff or
+/// `.warn()` removes (ADR-021 clause 5), written as that one is ([`undocumented_violation_in`]).
 pub fn stale_waiver_violation(
     comment: &ExclusionComment,
     file: &str,
     stamped_error: bool,
-    words: &crate::words::Words,
+    ctx: &RuleContext,
 ) -> Violation {
+    let words = &ctx.words;
     let (rule_id, line) = (&comment.rule_id, comment.line);
     let (under, moved, away) = if comment.is_block {
         (
@@ -1580,6 +1680,15 @@ pub fn stale_waiver_violation(
             "on the line under it",
             "the comment is no longer on the line above it",
             "if it is one line away from what it is to waive, move it",
+        )
+    };
+    let (left, excluded) = if ctx.exclusions.is_empty() {
+        ("", String::new())
+    } else {
+        let step = words.step("excluding");
+        (
+            " left",
+            format!("an exclusion of the rule (`.{step}(…)`) takes it first, or "),
         )
     };
     let mut keys = vec![
@@ -1600,7 +1709,7 @@ pub fn stale_waiver_violation(
         file: file.to_string(),
         line,
         message: format!(
-            "{WAIVES_NOTHING}'{rule_id}' has no finding {under}. Either the finding it was written for is gone, or {moved}, or '{rule_id}' does not judge this file. A waiver left where nothing is waived excuses the next violation written there."
+            "{WAIVES_NOTHING}'{rule_id}' has no finding{left} {under}. Either the finding it was written for is gone, or {excluded}{moved}, or '{rule_id}' does not judge this file. A waiver left where nothing is waived excuses the next violation written there."
         ),
         suggestion: Some(format!(
             "Remove the comment; or, {away}. If another rule shares the id '{rule_id}' and this waiver is its, check the two together ({}) or give each an id of its own. {}",
@@ -2196,20 +2305,16 @@ mod tests {
                 flavor,
             );
             assert_eq!(said, "", "{flavor:?}");
-            // Out of reach (the finding is on line 2, the waiver covers line 4), it waives nothing:
-            // the finding of that (ADR-028), and no notice.
+            // Out of reach (the finding is on line 2, the waiver covers line 4), it is not refused; nor is it said to
+            // waive nothing, of a rule that could not judge what it names (ADR-028 clause 1).
             let (kept, said) = filtered(
                 "r",
                 unsuppressable(),
                 "x\nx\n// eess-exclude r: why\nx\n",
                 flavor,
             );
-            assert_eq!(
-                (stale_lines(&kept), said.as_str()),
-                (vec![3], ""),
-                "{flavor:?}"
-            );
-            // Over the same line of another file, it reached nothing: stale, not refused.
+            assert_eq!((kept.len(), said.as_str()), (1, ""), "{flavor:?}");
+            // Over the same line of another file, it reached nothing: not refused.
             let found = vec![
                 Violation {
                     line: 3,
@@ -2231,25 +2336,15 @@ mod tests {
                 ("b.ts", "x\nx\n"),
             ];
             let kept = apply_filters(&mut session, found, &ctx, &mut PerFile(&texts), flavor).kept;
-            assert_eq!(kept.len(), 3, "{flavor:?}");
-            assert_eq!(
-                (stale_lines(&kept), session.stderr.as_str()),
-                (vec![1], ""),
-                "{flavor:?}"
-            );
-            // Over an unsuppressable finding of another id, it reached nothing of its own: stale.
+            assert_eq!((kept.len(), session.stderr.as_str()), (2, ""), "{flavor:?}");
+            // Over an unsuppressable finding of another id, it reached nothing of its own: not refused.
             let other = vec![Violation {
                 rule_id: Some("other".into()),
                 bypass_filters: true,
                 ..finding().remove(0)
             }];
             let (kept, said) = filtered("r", other, "// eess-exclude r: why\nx\n", flavor);
-            assert_eq!(kept.len(), 2, "{flavor:?}");
-            assert_eq!(
-                (stale_lines(&kept), said.as_str()),
-                (vec![1], ""),
-                "{flavor:?}"
-            );
+            assert_eq!((kept.len(), said.as_str()), (1, ""), "{flavor:?}");
         }
     }
 
@@ -2565,6 +2660,177 @@ mod tests {
             (vec![("b.ts", 1)], 1)
         );
         assert!(!filtered.receipt_kept);
+    }
+
+    /// ADR-028 clause 1, the fourth way: an exclusion of the rule takes a finding before a comment meets it, which is said
+    /// where the rule has one, and nowhere else.
+    #[test]
+    fn an_exclusion_that_takes_the_finding_first_is_named_where_the_rule_has_one() {
+        let texts = [("a.ts", "// eess-exclude r: why\nx\n")];
+        let said = |exclusions: Vec<Exclusion>, found: Vec<Violation>| {
+            let ctx = RuleContext {
+                exclusions,
+                expect_all_excluded: true,
+                ..rule(Some("r"))
+            };
+            let mut session = Session::new("/");
+            let project = &mut Project::of(&texts);
+            let kept = apply_filters(&mut session, found, &ctx, project, Flavor::KERNEL).kept;
+            assert_eq!(places(&kept), [("a.ts", 1)]);
+            kept[0].message.clone()
+        };
+        let excluded = said(vec![Exclusion::Text("a.ts".into())], finding());
+        assert!(
+            excluded.contains("has no finding left on the line under it")
+                && excluded
+                    .contains("or an exclusion of the rule (`.excluding(…)`) takes it first, or"),
+            "{excluded}"
+        );
+        let plain = said(Vec::new(), Vec::new());
+        assert!(
+            plain.contains("has no finding on the line under it") && !plain.contains("exclusion"),
+            "{plain}"
+        );
+    }
+
+    /// The finding of a rule that did not judge: a configuration finding of its own.
+    fn cause(rule: &str, rule_id: Option<&str>) -> Violation {
+        Violation {
+            rule: rule.into(),
+            rule_id: rule_id.map(str::to_string),
+            message: "the selector matched nothing".into(),
+            bypass_filters: true,
+            ..Violation::default()
+        }
+    }
+
+    /// ADR-028 clause 1: a rule that did not judge (a selector that matched nothing, a subject it could not read, every
+    /// finding excluded and not declared) says nothing of its waivers, beside its findings or in any other file, and reads
+    /// no file to look for them; its own finding stands. What the filters say of a waiver itself (one with no reason) is
+    /// no such finding, and hushes nothing.
+    #[test]
+    fn a_rule_that_did_not_judge_says_nothing_of_its_waivers() {
+        let texts = [
+            (
+                "a.ts",
+                "// eess-exclude r\nx\n// eess-exclude r: left over\nx\n",
+            ),
+            ("b.ts", "// eess-exclude r: left over\nx\n"),
+        ];
+        let stale = |found: Vec<Violation>, exclusions: Vec<Exclusion>, flavor: Flavor| {
+            let ctx = RuleContext {
+                exclusions,
+                ..rule(Some("r"))
+            };
+            let mut project = Project::of(&texts);
+            let kept =
+                apply_filters(&mut Session::new("/"), found, &ctx, &mut project, flavor).kept;
+            let places = places(&kept).into_iter();
+            let places: Vec<(String, u32)> = places.map(|(f, l)| (f.to_string(), l)).collect();
+            (places, kept.len(), project.asked)
+        };
+        for flavor in [Flavor::KERNEL, Flavor::TS] {
+            let none: Vec<(String, u32)> = Vec::new();
+            let of_no_file = vec![cause("r", None)];
+            let (said, kept, asked) = stale(of_no_file, Vec::new(), flavor);
+            assert_eq!((said, kept), (none.clone(), 1), "{flavor:?}");
+            assert!(!asked.contains(&"b.ts".to_string()), "{asked:?}");
+            let beside = [finding(), vec![cause("r", Some("r"))]].concat();
+            let (said, _, asked) = stale(beside, Vec::new(), flavor);
+            assert_eq!(said, none, "{flavor:?}");
+            assert!(!asked.contains(&"b.ts".to_string()), "{asked:?}");
+            let (said, kept, _) = stale(finding(), vec![Exclusion::Text("a.ts".into())], flavor);
+            assert_eq!((said, kept), (none, 1), "{flavor:?}");
+            // The rule judged: its waiver with no reason is said, and so are those that waive nothing.
+            let (said, kept, _) = stale(finding(), Vec::new(), flavor);
+            let each = [("a.ts".to_string(), 3), ("b.ts".to_string(), 1)];
+            assert_eq!((said.as_slice(), kept), (each.as_slice(), 3), "{flavor:?}");
+        }
+    }
+
+    /// ADR-028 clause 1 at a run's end: a waiver of `r` that one rule says waives nothing is not said where another rule of
+    /// `r` did not judge, or where one did whose id nothing says; it is, whatever did not judge of another id, and whatever
+    /// else is said of a waiver. A rule file that stopped at that very finding stopped for it, so it is said.
+    #[test]
+    fn a_run_says_none_of_an_id_of_which_a_rule_did_not_judge() {
+        let waiver = |file: &str, line| {
+            stale_waiver_violation(
+                &ExclusionComment {
+                    rule_id: "r".into(),
+                    reason: "why".into(),
+                    file: file.into(),
+                    line,
+                    is_block: false,
+                    end_line: None,
+                },
+                file,
+                true,
+                &rule(Some("r")),
+            )
+        };
+        let command = crate::rule_file::Command {
+            tool: "eess-ts",
+            language: Language::TypeScript,
+        };
+        let met = crate::rule_file::Met::at_first_line("/r/arch.rules.ts", 2.0);
+        let threw = crate::rule_file::Thrown::Error {
+            message: "no registry".into(),
+        };
+        let said = |others: Vec<Violation>| {
+            let mut found = vec![waiver("/r/a.ts", 1)];
+            found.extend(others);
+            places(&without_waivers_in_use(&Session::new("/r"), found)).len()
+        };
+        for (why, other) in [
+            ("its own id", cause("a sentence", Some("r"))),
+            ("its id as its rule alone", cause("r", None)),
+            ("a rule file that threw", command.failure(&met, &threw)),
+            (
+                "a rule file with no rules",
+                command.contributed_no_rules("/r/arch.rules.ts"),
+            ),
+            (
+                "a receipt with no evidence",
+                crate::emitter::no_receipt_violation(),
+            ),
+        ] {
+            assert_eq!(said(vec![other]), 0, "{why}");
+        }
+        let not_read = (
+            "/r/b.ts".into(),
+            "two roots claim it".into(),
+            "name one".into(),
+        );
+        let ctx = rule(Some("r"));
+        let not_read =
+            refused_waivers(&mut Session::new("/r"), &ctx, None, vec![not_read], None).remove(0);
+        for (why, other) in [
+            ("a file of r whose waivers were not read", not_read),
+            ("another id's", cause("s", Some("s"))),
+            ("a rule with no id", cause("a sentence", None)),
+            ("a violation of r", finding().remove(0)),
+            (
+                "a waiver of r with no reason",
+                undocumented_violation("r", "/r/b.ts", 1, true),
+            ),
+            (
+                "findings a filter missed",
+                command.baseline_not_applied("/r/arch.rules.ts", Some("known.json"), false),
+            ),
+        ] {
+            assert_eq!(said(vec![other]), 1, "{why}");
+        }
+        // The file stopped at the waiver of `/r/a.ts`, not at that of `/r/b.ts`.
+        let stopped = || command.truncated(&met);
+        let found = vec![waiver("/r/b.ts", 1), waiver("/r/a.ts", 1), stopped()];
+        let left = without_waivers_in_use(&Session::new("/r"), found);
+        assert_eq!(places(&left), [("/r/a.ts", 1)]);
+        assert_eq!(said(vec![finding().remove(0), stopped()]), 0);
+        // What did not judge may be held apart from the findings.
+        let beside = [cause("r", Some("r"))];
+        let found = vec![waiver("/r/a.ts", 1)];
+        let left = without_waivers_in_use_beside(&Session::new("/r"), found, &beside);
+        assert!(left.is_empty());
     }
 
     /// Clause 2: a file the source names is looked up as a finding's is (ADR-024), and where that lookup refuses,

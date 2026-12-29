@@ -132,6 +132,7 @@ SESSION = "crates/eess-kernel-native/src/session.rs"
 CLI = "crates/eess-kernel-native/src/cli.rs"
 REPORT = "crates/eess-kernel-native/src/report.rs"
 TS_WAIVERS = "crates/eess-ts-native/src/eval.rs"
+TS_PROJECT = "crates/eess-ts-native/src/project.rs"
 
 # (what the row breaks, file, the text, its replacement)
 ROWS = [
@@ -173,7 +174,7 @@ ROWS = [
     # A waiver that waives nothing is a finding of its rule, an error, wherever the rule's project read the file (ADR-028, plan 1094).
     ("stale waivers: a rule with no finding reads none, as before ADR-028", FILTERS, "        let stale = stale_elsewhere(session, ctx, (&named, &HashSet::new()), source, flavor);", "        let stale = stale_elsewhere(session, ctx, (&None, &HashSet::new()), source, flavor);"),
     ("stale waivers: only the files the findings name are read", FILTERS, "    let elsewhere = stale_elsewhere(session, ctx, (&named, &of_findings), source, flavor);", "    let elsewhere = stale_elsewhere(session, ctx, (&None, &of_findings), source, flavor);"),
-    ("stale waivers: beside a finding, none is a finding", FILTERS, "    result.extend(stale);\n    Filtered {", "    drop(stale);\n    Filtered {"),
+    ("stale waivers: beside a finding, none is a finding", FILTERS, "        result.extend(stale);\n    }\n    Filtered {", "        drop(stale);\n    }\n    Filtered {"),
     ("stale waivers: a refused lookup read from the disk", FILTERS, "                Lookup::Finding { .. } => continue,", "                Lookup::Finding { .. } => source.waivers(file),"),
     ("stale waivers: a waiver of another rule said as this rule's", FILTERS, "        let own = parsed.exclusions.iter().filter(|c| &c.rule_id == rule_id);", "        let own = parsed.exclusions.iter().filter(|c| !c.rule_id.is_empty() || &c.rule_id == rule_id);"),
     ("stale waivers: a refused waiver made a finding", FILTERS, "        if reached[k] {\n            let said = refused_comment_notice(", "        if reached[k] && spent[k] {\n            let said = refused_comment_notice("),
@@ -184,7 +185,7 @@ ROWS = [
     # A waiver that another rule of its id spent is in use where the whole run is seen, and said once where none did (clause 7).
     ("stale waivers: one in use not folded at a run's end", CLI, "    left = crate::filters::without_waivers_in_use(session, left);", "    left = left.into_iter().collect();"),
     ("stale waivers: one in use not folded in a baseline", CLI, "    let violations = crate::filters::without_waivers_in_use(session, violations);", "    let violations: Vec<Violation> = violations.into_iter().collect();"),
-    ("stale waivers: one in use not folded by --fix", CLI, "    let accepted = crate::filters::without_waivers_in_use(session, accepted);", "    let accepted: Vec<Violation> = accepted.into_iter().collect();"),
+    ("stale waivers: one in use not folded by --fix", CLI, "crate::filters::without_waivers_in_use_beside(session, accepted, &refused);", "accepted.into_iter().collect::<Vec<Violation>>();"),
     ("stale waivers: one in use not folded at a preset's end", REPORT, "        violations: crate::filters::without_waivers_in_use(session, result.violations),", "        violations: result.violations,"),
     ("stale waivers: a rule folded counted as failing", CLI, "filters.known.is_some() || filters.changed.is_some() || folded;", "filters.known.is_some() || filters.changed.is_some() || (folded && !collected.is_empty() && collected.is_empty());"),
     ("stale waivers: one in use by a waiver on another line", SESSION, "                    .any(|(id, at)| id == rule_id && *at == line)", "                    .any(|(id, at)| id == rule_id && *at >= line.min(1))"),
@@ -197,7 +198,25 @@ ROWS = [
     ("stale waivers: what a preset of eess-md's waived kept from its host", f"{MD}/adr_rule.rs", "        suppressed.append(&mut receipt.waived);", "        suppressed.append(&mut Vec::new());\n        receipt.waived.clear();"),
     ("stale waivers: eess-ts's source names no file", TS_WAIVERS, "        eess_kernel::filters::ReadFiles::Named(own.map(|f| f.path.clone()).collect())", "        eess_kernel::filters::ReadFiles::Named(own.take(0).map(|f| f.path.clone()).collect())"),
     ("stale waivers: eess-ts's source names only its first file", TS_WAIVERS, "        eess_kernel::filters::ReadFiles::Named(own.map(|f| f.path.clone()).collect())", "        eess_kernel::filters::ReadFiles::Named(own.take(1).map(|f| f.path.clone()).collect())"),
-    ("stale waivers: a dependency's source named", TS_WAIVERS, 'any(|part| part == "node_modules")\n        });\n        eess_kernel::filters::ReadFiles', 'any(|part| part == "node_modules" && part.is_empty())\n        });\n        eess_kernel::filters::ReadFiles'),
+    ("stale waivers: a dependency's source named", TS_WAIVERS, 'any(|part| part == "node_modules")\n', 'any(|part| part == "node_modules" && part.is_empty())\n'),
+    ("stale waivers: a neighbouring package's source named", TS_WAIVERS, "                    .any(|folder| std::path::Path::new(&f.path).starts_with(folder))", "                    .any(|folder| !folder.as_os_str().is_empty())"),
+    ("stale waivers: only the files under the tsconfig's own folder named", TS_PROJECT, '                .find(|folder| folder.join("package.json").is_file())', '                .find(|folder| folder.join("package.json").is_dir())'),
+    ("stale waivers: said by a rule that did not judge", FILTERS, "    let judged = !result.iter().any(|v| v.bypass_filters);", "    let judged = !result.iter().any(|v| v.bypass_filters && v.line > 9999);"),
+    ("stale waivers: every file read for a rule that did not judge", FILTERS, "    let named = judged.then(|| named_files(ctx, source)).flatten();", "    let named = named_files(ctx, source);"),
+    ("stale waivers: said at a run's end of an id of which a rule did not judge", FILTERS, "            out.ids.extend(v.rule_id.clone());", "            out.ids.extend(v.rule_id.clone().filter(String::is_empty));"),
+    ("stale waivers: a rule that gives its id as its rule alone not heard", FILTERS, "            out.ids.insert(v.rule.clone());", ""),
+    ("stale waivers: a rule file that did not load not heard", FILTERS, "crate::emitter::is_emitter_finding(v) || crate::rule_file::is_of_a_rule_file(v);", "crate::emitter::is_emitter_finding(v);"),
+    ("stale waivers: a receipt with no evidence not heard", FILTERS, "crate::emitter::is_emitter_finding(v) || crate::rule_file::is_of_a_rule_file(v);", "crate::rule_file::is_of_a_rule_file(v);"),
+    ("stale waivers: a rule file that did not load not heard by --fix", CLI, "without_waivers_in_use_beside(session, accepted, &refused);", "without_waivers_in_use_beside(session, accepted, &[]);"),
+    ("stale waivers: a waiver with no reason read as a rule that did not judge", FILTERS, "let of_a_waiver = [WAIVES_NOTHING, STATES_NO_REASON, WAIVERS_NOT_READ];", "let of_a_waiver = [WAIVES_NOTHING, WAIVERS_NOT_READ];"),
+    ("stale waivers: a file whose waivers were not read taken for a rule that did not judge", FILTERS, "let of_a_waiver = [WAIVES_NOTHING, STATES_NO_REASON, WAIVERS_NOT_READ];", "let of_a_waiver = [WAIVES_NOTHING, STATES_NO_REASON];"),
+    ("stale waivers: the one a rule file stopped at not said", FILTERS, "        if !stopped_at && not_judged.holds(", "        if (!stopped_at || stopped_at) && not_judged.holds("),
+    ("stale waivers: an exclusion that takes the finding first not named", FILTERS, "    let (left, excluded) = if ctx.exclusions.is_empty() {", "    let (left, excluded) = if ctx.exclusions.len() < 99 {"),
+    ("stale waivers: a baseline's list without the comment's line", CLI, "let (file, line, rule) = (&v.file, v.line, &v.rule);", "let (file, line, rule) = (&v.file, v.line.min(1), &v.rule);"),
+    ("stale waivers: written by a preset's warning rule", REPORT, "        .filter(|v| crate::filters::stale_waiver_of(v).is_none())", "        .filter(|v| crate::filters::stale_waiver_of(v).is_none() || v.line > 0)"),
+    ("stale waivers: a warning rule's write of them asked of nobody", f"{SEAM}/src/kernel.rs", "    let written = eess_kernel::report::warned_written(given);", "    let written = given.to_vec();"),
+    ("stale waivers: a warning rule's write of them asked of nobody, of eess-md's preset", f"{MD}/adr_rule.rs", "    let violations = eess_kernel::report::warned_written(violations);", "    let violations = violations.to_vec();"),
+    ("stale waivers: one in use handed on by collectViolations", f"{SEAM}/src/kernel/calls.rs", "            let kept = eess_kernel::filters::without_waivers_in_use(session, given.clone());", "            let kept = given.clone();"),
     ("waivers: a relative file read where the process stands", FILTERS, "(self.mask, self.folder.join(file))", "(self.mask, std::path::PathBuf::from(file))"),
     ("waivers: a rule's not read from the request's folder", f"{SEAM}/src/kernel.rs", "        disk: DiskWaivers::in_folder(&session.cwd),\n    };\n    let format", "        disk: DiskWaivers::default(),\n    };\n    let format"),
     ("waivers: a rule's over columns not read from the request's folder", f"{SEAM}/src/kernel.rs", "        disk: DiskWaivers::in_folder(&session.cwd),\n    };\n    // As over", "        disk: DiskWaivers::default(),\n    };\n    // As over"),
@@ -2146,9 +2165,9 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
     alone, for one that breaks what eess-gherkin, eess-mermaid or eess-crossvalidate answers the kernel's end of a rule, the seam's
     of that, and for one that
     breaks how eess-md names a corpus, that crate's and the seam's of it: no other crate's reach it. For one
-    that breaks which finding the seam names as listed, its test of that alone, which no other test asks. For one that
+    that breaks which finding the seam names as listed or in use, its tests of that alone, which no other test asks. For one that
     breaks how a run, a baseline, a fix or a preset ends over its waivers, the kernel's tests of that, and for one that
-    breaks which files eess-ts's source of waivers names, that crate's test of it."""
+    breaks which files eess-ts's source of waivers names, or which folder is a project's own, that crate's test of it."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
     if broken in (GHERKIN, MERMAID, CROSSVALIDATE):
         return subprocess.run(
@@ -2166,21 +2185,21 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
             ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "seam", "named_corpora"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
-    if broken == TS_WAIVERS:
+    if broken in (TS_WAIVERS, TS_PROJECT):
         return subprocess.run(
             ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-ts-native", "--lib", "a_waiver_that_waives_nothing_is_found"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
     if broken in (CLI, REPORT, SESSION, FILTERS):
         ends = subprocess.run(
-            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-kernel-native", "--lib", "--", "fold_a_waiver", "folds_a_waiver"],
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-kernel-native", "--lib", "--", "waiver", "did_not_judge", "takes_the_finding_first"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
         if ends.returncode != 0 or broken in (CLI, REPORT):
             return ends
     if broken == CALLS:
         return subprocess.run(
-            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "seam", "each_configuration_finding_listed"],
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--lib", "--test", "seam", "--", "each_configuration_finding_listed", "a_door_that_ends_no_run"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
     threads = ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "threads"]

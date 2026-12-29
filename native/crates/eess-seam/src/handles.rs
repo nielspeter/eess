@@ -634,6 +634,42 @@ mod tests {
         }
     }
 
+    /// ADR-028 clause 7 at the two calls that see several rules' findings and end no run: `collectViolations`' fold keeps, by
+    /// its place, all but a waiver a rule of the run spent, or one of an id of which a rule did not judge; and what
+    /// `dispatchRule` writes of a `'warn'` rule leaves such a waiver to the preset's end, whose finding it keeps.
+    #[test]
+    fn a_door_that_ends_no_run_folds_and_a_warning_rule_leaves_the_waiver_to_the_presets_end() {
+        let stale = |line: u32| {
+            json!({ "rule": "a/b", "ruleId": "a/b", "element": format!("a/b@/t/a.ts:{line}"), "file": "/t/a.ts", "line": line,
+                "message": "This waiver waives nothing: 'a/b' has no finding on the line under it.",
+                "severity": "error", "bypassFilters": true })
+        };
+        let cause = |id: &str| {
+            json!({ "rule": id, "ruleId": id, "element": id, "file": "", "line": 0,
+                "message": "the selector matched nothing", "bypassFilters": true })
+        };
+        for handles in both() {
+            let call = |function: &str, given: Vec<Value>| {
+                let asked = json!({ "op": "call", "function": function, "args": [given] });
+                kernel(&handles, asked)
+            };
+            let kept = |given: Vec<Value>| call("withoutWaiversInUse", given)["value"].clone();
+            assert_eq!(kept(vec![stale(1), cause("other")]), json!([0, 1]));
+            assert_eq!(kept(vec![stale(1), cause("a/b")]), json!([1]));
+            let spent = json!({ "ruleId": "a/b", "file": "/t/a.ts", "waivers": [["a/b", 1]] });
+            kernel(&handles, json!({ "op": "state", "record": [spent] }));
+            assert_eq!(kept(vec![stale(1), stale(4)]), json!([1]));
+            let warned = call("dispatchRule.warn", vec![stale(1), cause("a/b")]);
+            assert_eq!(warned["value"]["kept"], json!([0, 1]), "{warned}");
+            let written = warned["writes"].to_string();
+            assert!(
+                written.contains("the selector matched nothing")
+                    && !written.contains("waives nothing"),
+                "{written}"
+            );
+        }
+    }
+
     /// What another handle holds stays where one faults.
     #[test]
     fn a_fault_takes_nothing_from_another_handle() {

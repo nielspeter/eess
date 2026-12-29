@@ -2,9 +2,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { ArchRuleError, finishPreset, mergeCollectResults } from '@nielspeter/eess'
+import {
+  ArchRuleError,
+  collectViolations as collectFromChecks,
+  dispatchRule,
+  finishPreset,
+  mergeCollectResults,
+} from '@nielspeter/eess'
 import { resetCommentSuppression } from '@nielspeter/eess/internal'
-import { call, checkAll, functions, project } from '../../src/index.js'
+import { call, checkAll, collectViolations, functions, project } from '../../src/index.js'
 
 /**
  * ADR-028: a waiver comment that names a rule and waives nothing is a finding of that rule, an
@@ -70,6 +76,13 @@ function thrown(dir: string, run: () => void): string[] {
 }
 
 const WAIVES_NOTHING = 'This waiver waives nothing'
+
+/** The findings `run` throws that say a waiver waives nothing, and how many it throws beside them. */
+function said(dir: string, run: () => void): { stale: string[]; others: number } {
+  const all = thrown(dir, run)
+  const stale = all.filter((f) => f.endsWith(WAIVES_NOTHING))
+  return { stale, others: all.length - stale.length }
+}
 
 describe('a waiver comment that waives nothing is an error of its rule (ADR-028)', () => {
   it('in a file where the rule finds nothing, whether or not the rule selects that file', () => {
@@ -147,5 +160,230 @@ describe('a waiver comment that waives nothing is an error of its rule (ADR-028)
         checkAll(halves)
       }),
     ).toEqual([`src/f.ts:2 ${WAIVES_NOTHING}`])
+  })
+})
+
+describe('a rule that did not judge says nothing of its waivers (ADR-028 clause 1)', () => {
+  /** A project whose one call of `eval` is waived, so its waiver is in use. */
+  const inUse = () => app({ 'src/f.ts': 'export function f(): void {}\n', 'tools/b.ts': IN_USE })
+
+  it('a selector that matches nothing is the finding, and not the waivers it left unread', () => {
+    const { tsconfig, dir } = inUse()
+    // `toolz`: a misspelt folder. The remedy is to mend it, and not to delete a waiver in use.
+    const misspelt = noEval(tsconfig, 'toolz')
+    expect(said(dir, () => misspelt.check())).toEqual({ stale: [], others: 1 })
+    expect(said(dir, () => misspelt.warn())).toEqual({ stale: [], others: 1 })
+    // Mended, it judges, and the waiver is in use.
+    expect(said(dir, () => noEval(tsconfig, 'tools').check())).toEqual({ stale: [], others: 0 })
+  })
+
+  it('a subject the rule could not judge is the finding, whatever its waivers met elsewhere', () => {
+    const { tsconfig, dir } = inUse()
+    const unread = functions(project(tsconfig))
+      .should()
+      .satisfy({
+        description: 'have a readable owner',
+        evaluate: (elements, ctx) =>
+          elements.slice(0, 1).map((f) => ({
+            rule: ctx.rule,
+            element: f.getName() ?? 'f',
+            file: f.getSourceFile().getFilePath(),
+            line: f.getStartLineNumber(),
+            message: 'the owner could not be read',
+            bypassFilters: true,
+          })),
+      })
+      .rule({ id: ID })
+    expect(said(dir, () => unread.check())).toEqual({ stale: [], others: 1 })
+  })
+
+  it('…and at the end of a run none is said for an id of which one rule did not judge', () => {
+    const { tsconfig, dir } = inUse()
+    // The first rule judges and has no finding in tools/; the second is the waiver's, misspelt.
+    const halves = [noEval(tsconfig, 'src'), noEval(tsconfig, 'toolz')]
+    for (const rules of [halves, [...halves].reverse()]) {
+      expect(
+        said(dir, () => {
+          checkAll(rules)
+        }),
+      ).toEqual({ stale: [], others: 1 })
+      expect(
+        said(dir, () => {
+          finishPreset(mergeCollectResults(rules.map((r) => r.violations())))
+        }),
+      ).toEqual({ stale: [], others: 1 })
+    }
+  })
+
+  it('…but it is said for every other id of that run', () => {
+    const { tsconfig, dir } = app({
+      'src/f.ts': `export function f(): void {}\n${LEFT_OVER}`,
+      'tools/b.ts': IN_USE,
+    })
+    const other = functions(project(tsconfig))
+      .that()
+      .resideInFolder('**/toolz')
+      .should()
+      .notContain(call('alert'))
+      .rule({ id: 'demo/no-alert' })
+    expect(
+      said(dir, () => {
+        checkAll([noEval(tsconfig, 'src'), noEval(tsconfig, 'tools'), other])
+      }),
+    ).toEqual({ stale: [`src/f.ts:2 ${WAIVES_NOTHING}`], others: 1 })
+  })
+})
+
+describe("a waiver in another package's file is that package's to answer for (ADR-028 clause 2)", () => {
+  /** Two packages of one repository, `a` importing `b`'s sources by its name, each with `ID`'s rule. */
+  function monorepo(inB: string): { dir: string } {
+    const compilerOptions = {
+      strict: true,
+      module: 'Node16',
+      moduleResolution: 'Node16',
+      target: 'ES2022',
+      skipLibCheck: true,
+    }
+    const config = JSON.stringify({ compilerOptions, include: ['src/**/*.ts'] })
+    const { dir } = app({
+      'package.json': '{"type":"module","workspaces":["packages/*"]}',
+      'packages/a/package.json': '{"name":"@org/a","type":"module"}',
+      'packages/a/tsconfig.json': config,
+      'packages/a/src/index.ts':
+        "import { c } from '@org/b'\nexport function a(): unknown {\n  return c()\n}\n",
+      'packages/b/package.json':
+        '{"name":"@org/b","type":"module","exports":"./src/index.ts","types":"./src/index.ts"}',
+      'packages/b/tsconfig.json': config,
+      'packages/b/src/index.ts': inB,
+    })
+    fs.writeFileSync(
+      path.join(dir, 'tsconfig.json'),
+      JSON.stringify({ compilerOptions, include: ['packages/*/src/**/*.ts'] }),
+    )
+    fs.mkdirSync(path.join(dir, 'node_modules/@org'), { recursive: true })
+    fs.symlinkSync('../../packages/b', path.join(dir, 'node_modules/@org/b'))
+    return { dir }
+  }
+  /** `ID`'s rule over one package's own folder, as a shared rule is written for each package. */
+  const of = (dir: string, pkg: string) =>
+    functions(project(path.join(dir, `packages/${pkg}/tsconfig.json`)))
+      .that()
+      .resideInFolder(`**/${pkg}/src`)
+      .should()
+      .notContain(call('eval'))
+      .rule({ id: ID })
+
+  it("the rule of one package says nothing of a waiver its neighbour's rule uses", () => {
+    const { dir } = monorepo(`// eess-exclude ${ID}: b may\nexport const c = () => eval('2')\n`)
+    const read = project(path.join(dir, 'packages/a/tsconfig.json'))
+      .getSourceFiles()
+      .map((f) => path.relative(dir, f.getFilePath()))
+    // The neighbour's file is one of the project's, or this would show nothing.
+    expect(read).toContain('packages/b/src/index.ts')
+    expect(thrown(dir, () => of(dir, 'a').check())).toEqual([])
+    expect(thrown(dir, () => of(dir, 'b').check())).toEqual([])
+  })
+
+  it('a waiver left there is the finding of the package that holds it, and of a root project over both', () => {
+    const { dir } = monorepo(`export function c(): void {}\n${LEFT_OVER}`)
+    const stale = [`packages/b/src/index.ts:2 ${WAIVES_NOTHING}`]
+    expect(thrown(dir, () => of(dir, 'a').check())).toEqual([])
+    expect(thrown(dir, () => of(dir, 'b').check())).toEqual(stale)
+    const root = functions(project(path.join(dir, 'tsconfig.json')))
+      .should()
+      .notContain(call('eval'))
+      .rule({ id: ID })
+    expect(thrown(dir, () => root.check())).toEqual(stale)
+  })
+
+  it('a waiver there is read where the rule has a finding in that file, as before', () => {
+    const { dir } = monorepo(`${LEFT_OVER}${IN_USE}export const again = () => eval('3')\n`)
+    const all = functions(project(path.join(dir, 'packages/a/tsconfig.json')))
+      .should()
+      .notContain(call('eval'))
+      .rule({ id: ID })
+    // The rule judges the neighbour's file: its finding there, and its own waiver that meets none.
+    expect(said(dir, () => all.check())).toEqual({
+      stale: [`packages/b/src/index.ts:1 ${WAIVES_NOTHING}`],
+      others: 1,
+    })
+  })
+})
+
+describe('what a waiver that waives nothing is told (ADR-028 clause 1)', () => {
+  it('that an exclusion of the rule takes the finding under it first, where the rule has one', () => {
+    const { tsconfig, dir } = app({
+      'src/f.ts': 'export function f(): void {}\n',
+      'tools/b.ts': IN_USE,
+    })
+    const rule = () => noEval(tsconfig, 'tools').excluding(/eval/).expectAllExcluded()
+    const [found] = rule().violations()
+    expect(thrown(dir, () => rule().check())).toEqual([`tools/b.ts:1 ${WAIVES_NOTHING}`])
+    expect(found?.message).toContain('or an exclusion of the rule (`.excluding(…)`) takes it first')
+    const [plain] = noEval(tsconfig, 'src').violations()
+    expect(plain?.message).not.toContain('exclusion of the rule')
+  })
+})
+
+describe('collectViolations() folds as the commands do (ADR-028 clause 7)', () => {
+  it('hands on no finding for a waiver that another of its rules uses', () => {
+    const { tsconfig, dir } = app({
+      'src/f.ts': `export function f(): void {}\n${LEFT_OVER}`,
+      'tools/b.ts': IN_USE,
+    })
+    const halves = [noEval(tsconfig, 'src'), noEval(tsconfig, 'tools')]
+    for (const rules of [halves, [...halves].reverse()]) {
+      const found = collectViolations(...rules)
+      const places = (all: typeof found) =>
+        all.map((v) => `${path.relative(dir, v.file)}:${String(v.line)}`)
+      expect(places(found)).toEqual(['src/f.ts:2'])
+      resetCommentSuppression()
+      // The kernel's own, which runs each rule's `check()` and harvests what it throws.
+      const spy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
+      expect(places(collectFromChecks(...rules))).toEqual(['src/f.ts:2'])
+      spy.mockRestore()
+      resetCommentSuppression()
+    }
+  })
+})
+
+describe("a preset's warning rule writes nothing that the preset's end then drops (ADR-028 clause 7)", () => {
+  /** A preset of two rules of `ID`, each dispatched as a warning, and what it writes and throws. */
+  function preset(tsconfig: string): { written: string; threw: boolean } {
+    const written: string[] = []
+    const spy = vi.spyOn(process.stderr, 'write').mockImplementation((text) => {
+      written.push(String(text))
+      return true
+    })
+    try {
+      const parts = ['src', 'tools'].map((folder) =>
+        dispatchRule(noEval(tsconfig, folder), ID, 'warn', undefined),
+      )
+      finishPreset(mergeCollectResults(parts))
+      return { written: written.join(''), threw: false }
+    } catch (err) {
+      if (!(err instanceof ArchRuleError)) throw err
+      return { written: written.join(''), threw: true }
+    } finally {
+      spy.mockRestore()
+    }
+  }
+
+  it('a waiver the second rule uses is said by neither', () => {
+    const { tsconfig } = app({
+      'src/f.ts': 'export function f(): void {}\n',
+      'tools/b.ts': IN_USE,
+    })
+    expect(preset(tsconfig)).toEqual({ written: '', threw: false })
+  })
+
+  it('…and one that neither uses is said once, at the end, as an error', () => {
+    const { tsconfig } = app({
+      'src/f.ts': `export function f(): void {}\n${LEFT_OVER}`,
+      'tools/b.ts': IN_USE,
+    })
+    const { written, threw } = preset(tsconfig)
+    expect(threw).toBe(true)
+    expect(written.match(/This waiver waives nothing: /g)).toHaveLength(1)
   })
 })

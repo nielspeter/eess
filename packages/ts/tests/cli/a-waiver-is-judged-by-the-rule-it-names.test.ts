@@ -128,6 +128,66 @@ describe('eess-ts check, check --fix and baseline: two rules of one id (ADR-028)
   })
 })
 
+describe('eess-ts check, check --fix and baseline: a rule of the id that did not judge (ADR-028)', () => {
+  const USED = `// eess-exclude ${RULE}: the one call the app may make`
+  const throwing =
+    "functions(p).should().satisfy({ description: 'be readable', " +
+    `evaluate: () => { throw new Error('no registry') } }).rule({ id: '${RULE}' })`
+
+  it.each([
+    ['its condition threw', throwing],
+    [
+      'its selector is misspelt',
+      `functions(p).that().resideInFile('**/typo.ts').should().notContain(call('forbiddenFn')).rule({ id: '${RULE}' })`,
+    ],
+  ])('no waiver of the id is said to waive nothing: %s', (_why, holder) => {
+    const dir = app(USED, `export default [${bans('neverCalled', RULE)}, ${holder}]\n`)
+    const r = check(dir)
+    // Red for its real reason, and the remedy names no comment to delete.
+    expect(r.status).toBe(1)
+    expect(r.out).not.toMatch(/waives nothing|Remove the comment/)
+    for (const command of [
+      ['baseline', 'arch.rules.ts'],
+      ['check', 'arch.rules.ts', '--fix'],
+    ]) {
+      const ended = spawnSync(process.execPath, [BIN, ...command], { cwd: dir, encoding: 'utf8' })
+      expect(`${ended.stdout}${ended.stderr}`, command.join(' ')).not.toMatch(/waives nothing/)
+      expect(ended.status, command.join(' ')).not.toBe(0)
+    }
+  })
+
+  it('nor where a rule file of the run did not load, whose rules are not known', () => {
+    const dir = app(USED, `export default [${bans('neverCalled', RULE)}]\n`)
+    fs.writeFileSync(path.join(dir, 'other.rules.ts'), "throw new Error('no registry')\n")
+    const both = ['check', 'arch.rules.ts', 'other.rules.ts', '--format', 'terminal']
+    const r = spawnSync(process.execPath, [BIN, ...both], { cwd: dir, encoding: 'utf8' })
+    expect(r.status).toBe(1)
+    expect(`${r.stdout}${r.stderr}`).toContain('could not be evaluated')
+    expect(`${r.stdout}${r.stderr}`).not.toMatch(/waives nothing/)
+  })
+})
+
+describe('eess-ts baseline: what it lists of a waiver that waives nothing (ADR-028)', () => {
+  it('says the line of each and what to do, so that no two rows are the same', () => {
+    const left = `// eess-exclude ${RULE}: it was called here once`
+    const dir = app(
+      `${left}\nexport const a = 1\n${left}\nexport const b = 1`,
+      `export default [${bans('neverCalled', RULE)}]\n`,
+    )
+    const ended = spawnSync(process.execPath, [BIN, 'baseline', 'arch.rules.ts'], {
+      cwd: dir,
+      encoding: 'utf8',
+    })
+    expect(ended.status).toBe(1)
+    const rows = ended.stdout.split('\n').filter((l) => l.startsWith('  - '))
+    expect(rows).toHaveLength(2)
+    expect(new Set(rows).size).toBe(2)
+    expect(rows[0]).toContain('src/a.ts:1: ')
+    expect(rows[1]).toContain('src/a.ts:3: ')
+    expect(ended.stdout.match(/ {4}Fix: Remove the comment/g)).toHaveLength(2)
+  })
+})
+
 describe('eess-ts check: a waiver over an unsuppressable finding is refused, not stale (bug 0817)', () => {
   it('says the waiver is refused and why, and not that it may be stale', () => {
     const dir = app(

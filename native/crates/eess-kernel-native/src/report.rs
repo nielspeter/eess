@@ -135,6 +135,17 @@ pub fn warned_kept(violations: &[Violation]) -> Vec<usize> {
         .collect()
 }
 
+/// What `dispatchRule` writes of a `'warn'` rule's findings: all but those that say a waiver waives nothing. Such a finding
+/// is kept ([`warned_kept`]) and said at the preset's end, which alone knows whether a rule of its id uses the waiver (ADR-028
+/// clause 7): written here, it would tell an author to remove a comment of which the end then says nothing.
+pub fn warned_written(violations: &[Violation]) -> Vec<Violation> {
+    violations
+        .iter()
+        .filter(|v| crate::filters::stale_waiver_of(v).is_none())
+        .cloned()
+        .collect()
+}
+
 /// `validateOverrides(overrides, knownIds)`: a line on stderr for each key of the caller's overrides
 /// (`None`: no overrides) that names no rule of the preset, every known id listed.
 pub fn validate_overrides(session: &mut Session, keys: Option<&[String]>, known: &[String]) {
@@ -627,9 +638,9 @@ mod tests {
             end_line: None,
         };
         let receipt = || {
-            let words = &crate::words::TYPESCRIPT;
+            let ctx = crate::filters::RuleContext::default();
             let stale =
-                || crate::filters::stale_waiver_violation(&comment, "/r/shared.ts", true, words);
+                || crate::filters::stale_waiver_violation(&comment, "/r/shared.ts", true, &ctx);
             CollectResult::new(vec![stale(), stale()], Evidence::examined(2))
         };
         let mut session = Session::new("/r");
@@ -640,6 +651,31 @@ mod tests {
         assert!(passed.is_empty() && passed.evidence.unwrap().examined == 2);
         let failed = finish_preset(&mut Session::new("/r"), receipt(), &options).unwrap_err();
         assert_eq!(failed.violations.len(), 1, "{:?}", failed.violations);
+    }
+
+    /// What a preset's warning rule writes leaves out a waiver that waives nothing, which the preset's end says where no rule
+    /// used it (ADR-028 clause 7); it is kept, as each configuration finding is, and every other finding is written.
+    #[test]
+    fn a_warning_rule_writes_no_waiver_that_waives_nothing_and_keeps_it() {
+        let comment = crate::exclusion_comments::ExclusionComment {
+            rule_id: "r".into(),
+            reason: "why".into(),
+            file: "/r/a.ts".into(),
+            line: 3,
+            is_block: false,
+            end_line: None,
+        };
+        let ctx = crate::filters::RuleContext::default();
+        let stale = crate::filters::stale_waiver_violation(&comment, "/r/a.ts", true, &ctx);
+        let cause = Violation {
+            bypass_filters: true,
+            message: "the selector matched nothing".into(),
+            ..Violation::default()
+        };
+        let found = [Violation::default(), stale, cause.clone()];
+        let written = warned_written(&found);
+        assert_eq!(written, [Violation::default(), cause]);
+        assert_eq!(warned_kept(&found), [1, 2]);
     }
 
     /// What a verdict over nothing is told to do has each host's own names (plan 0686, task 114): no Python author has a
