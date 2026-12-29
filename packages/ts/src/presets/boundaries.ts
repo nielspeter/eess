@@ -371,9 +371,10 @@ export function strictBoundaries(
 
 /**
  * The boundary folders `folders` discovers in the project (each folder holding a file whose folder
- * the glob matches, in the files' order, once), the slice definition naming each by its last
- * segment, and for each `shared` glob whether it matches a file: the engine's reading of the
- * project's file paths, sent once (finding 5320).
+ * the glob matches, in the files' order, once), each written as a glob that names it alone, for a
+ * folder may be called `(staff)` (bug 1143); the slice definition naming each by its last segment;
+ * and for each `shared` glob whether it matches a file: the engine's reading of the project's file
+ * paths, sent once (finding 5320).
  */
 function boundaryDiscovery(
   p: ArchProject,

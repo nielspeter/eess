@@ -201,8 +201,9 @@ modules(p)
 A glob that is written like a folder that exists, and does not match it, fails its rule, and the
 finding names the folder and what to write. This holds for a selector that matches nothing
 (`resideInFolder`), for an import condition (`notImportFrom`, `notImportFromWithOptions`,
-`onlyImportFrom`, `onlyHaveTypeImportsFrom`, `dependOn`, `onlyBeImportedVia`) and for the import
-predicates (`importFrom`, `notImportFrom`). A glob over a folder that is not there is left alone:
+`onlyImportFrom`, `onlyHaveTypeImportsFrom`, `dependOn`, `onlyBeImportedVia`), for the import
+predicates (`importFrom`, `notImportFrom`), and for a slice of `assignedFrom` or a layer of
+`layeredArchitecture` and `crossLayer`. A glob over a folder that is not there is left alone:
 "nothing imports `src/legacy/**`" stays sayable after the folder is deleted. If you mean the
 pattern although a folder of that very name exists, write one glob for each path it stands for:
 `'src/a/**', 'src/b/**'` for `'src/{a,b}/**'`.
@@ -211,8 +212,16 @@ An import is compared by the name the module writes as well, so a glob over an a
 too: `'@/app/(staff)/**'` fails its rule once a module the rule examines imports
 `@/app/(staff)/layout`, and the finding gives that import's file and line.
 
-Braces or a group around such names are not caught: `'src/app/{(staff),(admin)}/**'` matches
-neither folder and passes. Write one glob for each folder, with the name escaped.
+Some spellings are not caught, and pass over the folder, so escape the name in them yourself:
+
+- braces or a group around such names: `'src/app/{(staff),(admin)}/**'` matches neither folder.
+  Write one glob for each, with the name escaped;
+- a leading `./`: `'./src/app/(staff)/**'`;
+- an intercepting route that is a parameter of one letter: `(.)[q]`;
+- one glob of several in a selection, beside one that matches: `or(resideInFolder(…),
+resideInFolder(…))`, and `inFolder(…, …)` of the smells.
+
+`slices(p).matching(…)` takes no escaped name: match that level with `*`, as `'src/app/*'` does.
 
 Two names need no escaping, because the pattern happens to match them: `[slug]` and `@slot`.
 `'src/app/[slug]/**'` is also a character class, so it matches `src/app/s/…` too; escape it

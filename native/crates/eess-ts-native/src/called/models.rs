@@ -357,9 +357,10 @@ fn given_paths<'a>(function: &str, v: &'a Value) -> Result<Vec<(&'a Value, &'a s
 
 /// `strictBoundaries(p, { folders, shared })`' discovery, read off the project's files (argument 0,
 /// `[{"file", "path"}…]`): each folder holding a file whose folder the `folders` glob matches, in
-/// the files' order, once each; the slice definition naming each by its last segment; and for each
-/// `shared` glob whether it matches a file. The tsconfig (argument 3) is the fallback root, as
-/// `matchingPaths` reads it.
+/// the files' order, once each, as a glob that names it alone (eess bug 1143: a folder may be called
+/// `(staff)`, and the preset makes a glob of it); the slice definition naming each by its last
+/// segment; and for each `shared` glob whether it matches a file. The tsconfig (argument 3) is the
+/// fallback root, as `matchingPaths` reads it.
 pub(super) fn boundary_discovery(args: &[Value]) -> Result<Called, String> {
     let function = "strictBoundaries";
     let files = given_paths(function, arg(args, 0))?;
@@ -381,8 +382,13 @@ pub(super) fn boundary_discovery(args: &[Value]) -> Result<Called, String> {
     for dir in &found {
         // `dir.split('/').pop() ?? dir`: a later folder of the same name takes the earlier's place.
         let name = dir.rsplit('/').next().unwrap_or(dir);
-        slices.insert(name.to_string(), json!(format!("{dir}/**")));
+        let folder = crate::misread::as_glob(dir);
+        slices.insert(name.to_string(), json!(format!("{folder}/**")));
     }
+    let folders: Vec<String> = found
+        .iter()
+        .map(|dir| crate::misread::as_glob(dir))
+        .collect();
     let shared = arg(args, 2)
         .as_array()
         .map_or(&[][..], Vec::as_slice)
@@ -401,7 +407,7 @@ pub(super) fn boundary_discovery(args: &[Value]) -> Result<Called, String> {
         })
         .collect::<Result<Vec<bool>, String>>()?;
     Ok(Called::Value(
-        json!({ "folders": found, "slices": slices, "shared": shared }),
+        json!({ "folders": folders, "slices": slices, "shared": shared }),
         String::new(),
     ))
 }
@@ -508,6 +514,36 @@ pub(super) fn resolver_files(args: &[Value], cwd: &str) -> Result<Called, String
 #[cfg(test)]
 mod tests {
     use crate::rest::html_tag;
+    use serde_json::json;
+
+    /// eess bug 1143: a folder found is handed over as a glob that names it, under its own name.
+    #[test]
+    fn a_boundary_is_named_by_its_folder_and_written_as_a_glob_of_it() {
+        let files: Vec<serde_json::Value> = ["(staff)", "plain"]
+            .map(|dir| format!("/p/src/app/{dir}/page.ts"))
+            .map(|path| json!({ "path": path, "file": { "path": path } }))
+            .into();
+        let args = [
+            json!(files),
+            json!("**/app/*"),
+            json!([]),
+            json!("/p/tsconfig.json"),
+        ];
+        let Ok(super::Called::Value(found, _)) = super::boundary_discovery(&args) else {
+            panic!("a value was expected");
+        };
+        assert_eq!(
+            found,
+            json!({
+                "folders": ["/p/src/app/\\(staff\\)", "/p/src/app/plain"],
+                "slices": {
+                    "(staff)": "/p/src/app/\\(staff\\)/**",
+                    "plain": "/p/src/app/plain/**",
+                },
+                "shared": [],
+            })
+        );
+    }
 
     #[test]
     fn an_html_tag_is_lowercase_and_has_no_dot() {

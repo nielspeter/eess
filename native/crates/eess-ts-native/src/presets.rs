@@ -1255,8 +1255,15 @@ impl<'c> Expander<'c, '_> {
         let mut slices = Map::new();
         for dir in &boundaries {
             let name = dir.rsplit('/').next().unwrap_or(dir);
-            slices.insert(name.to_string(), json!(format!("{dir}/**")));
+            let folder = crate::misread::as_glob(dir);
+            slices.insert(name.to_string(), json!(format!("{folder}/**")));
         }
+        // From here on each boundary is what its rules' globs are made of, and a folder may be called
+        // `(staff)` (eess bug 1143).
+        let boundaries: Vec<String> = boundaries
+            .iter()
+            .map(|dir| crate::misread::as_glob(dir))
+            .collect();
         let mut out = Self::assert_discovered(
             !boundaries.is_empty(),
             "preset/boundaries/discovery",
@@ -1637,6 +1644,37 @@ mod tests {
         ] }] });
         let call = call_of(&plan).ok_or("not a preset's call")??;
         expand(&call, None)
+    }
+
+    /// eess bug 1143: every glob `strictBoundaries` makes of a folder it found names that folder,
+    /// whatever characters its name holds, and a slice keeps the name as it is.
+    #[test]
+    fn strict_boundaries_writes_a_folder_s_name_as_a_glob_of_it() {
+        let files: Vec<Value> = ["(staff)", "(shop)"]
+            .map(|dir| json!({ "path": format!("/p/src/app/{dir}/a.test.ts"), "text": "export {}\n" }))
+            .into();
+        let held = json!({ "held": { "tsConfigPath": "/p/tsconfig.json", "options": {}, "files": files } });
+        let project = crate::loading::load(&held, &crate::reader::Matchers::none(), "/").unwrap();
+        let plan = json!({ "chain": [{ "name": "strictBoundaries", "from": PRESETS_ENTRY, "args": [
+            { "chain": [{ "name": "project", "from": ENTRY, "args": ["/p/tsconfig.json"] }] },
+            { "folders": "src/app/*", "shared": ["src/app/**"], "isolateTests": true, "report": "return" },
+        ] }] });
+        let call = call_of(&plan).unwrap().unwrap();
+        let built = expand(&call, Some(&project)).unwrap().built;
+        let rules: Vec<String> = built
+            .iter()
+            .filter_map(|b| match b {
+                Built::Rule(plan) => Some(plan.to_string()),
+                Built::Configuration(_) => None,
+            })
+            .collect();
+        // One of cycles, and for each of the two folders: its own imports, shared's, its tests'.
+        assert_eq!(rules.len(), 7, "{rules:?}");
+        for rule in &rules {
+            assert!(rule.contains(r"/p/src/app/\\(s"), "{rule}");
+            assert!(!rule.contains("/p/src/app/(s"), "{rule}");
+        }
+        assert!(rules[0].contains(r#""(staff)":"/p/src/app/\\(staff\\)/**""#));
     }
 
     /// `agentGuardrails` reads `src` only where it builds a rule with it: a call that enables no

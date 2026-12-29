@@ -530,7 +530,7 @@ impl ImportGlob<'_> {
             Reads::Importers => crate::vacuity::Kind::FilePath,
             Reads::Imports { .. } | Reads::Statements => crate::vacuity::Kind::Other,
         };
-        ground.misread_import(self.glob, &self.reading, kind)
+        ground.misread_path(self.glob, &self.reading, kind)
     }
     /// What it misreads of the imports it is asked of, those of `files`: the import that the rule
     /// passed over (eess bug 1131), by any of the names the engine matches it by.
@@ -663,21 +663,11 @@ fn misread_imports(
             ImportStep::Predicate => "predicate",
             ImportStep::Condition => "condition",
         };
-        let remedy = format!(
-            "{} If the pattern is what you mean, write one glob for each path it stands for (\"src/a/**\" and \"src/b/**\" for \"src/(a|b)/**\").",
-            misread.remedy()
+        let (message, remedy) = misread.finding(
+            &format!("A glob of this rule's import {step}"),
+            "If the pattern is what you mean, write one glob for each path it stands for (\"src/a/**\" and \"src/b/**\" for \"src/(a|b)/**\").",
         );
-        found.push(vacuity(
-            rule,
-            &rule.id,
-            held.glob,
-            format!(
-                "A glob of this rule's import {step} {}: {}. {remedy} {UNSUPPRESSABLE}",
-                misread.does(),
-                misread.cause()
-            ),
-            remedy,
-        ));
+        found.push(vacuity(rule, &rule.id, held.glob, message, remedy));
     }
     found
 }
