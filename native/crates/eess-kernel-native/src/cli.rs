@@ -900,12 +900,14 @@ mod tests {
     }
 
     /// ADR-028, a waiver that a rule of the same id uses: two rules of a run share the id `r`, and one comment of `r`
-    /// waived a finding of the second (`spent`) while the first found nothing under it. The run's end knows both, and
-    /// folds the first rule's finding: the comment is in use, nothing fails. Where no rule spent it, it is one error
-    /// of the run, said once though both rules say it, and both rules fail.
+    /// waived a finding of the second (`spent`: before the run read either receipt, as a host hands them over, or
+    /// between the two, where the first rule was judged when nothing had been waived yet) while the first found nothing
+    /// under it. The run's end knows both, and folds the first rule's finding: the comment is in use, and no rule is
+    /// counted as failing. Where no rule spent it, it is one error of the run, said once though both rules say it, and
+    /// both rules fail.
     #[test]
     fn a_run_folds_a_waiver_that_another_rule_of_its_id_spent() {
-        let run = |spent: bool, second: Vec<Violation>| {
+        let run = |spent: Option<usize>, second: Vec<Violation>| {
             let mut session = Session::new("/r");
             let mut check = Check {
                 tool: "eess-ts".to_string(),
@@ -918,22 +920,31 @@ mod tests {
                 failed_rules: 0,
                 rule_spans: Vec::new(),
             };
-            if spent {
-                spend(&mut session);
+            for (at, found) in [vec![stale()], second].into_iter().enumerate() {
+                if spent == Some(at) {
+                    spend(&mut session);
+                }
+                let receipt = CollectResult::new(found, Evidence::examined(1));
+                check.rule_file(&mut session, "rules.ts", vec![receipt]);
             }
-            let receipts = [vec![stale()], second]
-                .map(|found| CollectResult::new(found, Evidence::examined(1)));
-            check.rule_file(&mut session, "rules.ts", receipts.to_vec());
             (check.finish(&mut session, 5), session.stderr.clone())
         };
-        let (code, said) = run(true, Vec::new());
-        assert_eq!(code, 0, "{said}");
-        assert!(
-            !said.contains("This waiver waives nothing")
-                && said.contains("2 rules across 1 file · 0 failing"),
-            "{said}"
-        );
-        let (code, said) = run(false, vec![stale()]);
+        for spent in [0, 1] {
+            let (code, said) = run(Some(spent), Vec::new());
+            assert_eq!(code, 0, "{said}");
+            assert!(
+                !said.contains("This waiver waives nothing")
+                    && said.contains("2 rules across 2 files · 0 failing"),
+                "{said}"
+            );
+        }
+        // Beside a rule that does fail, the folded one is not counted with it.
+        for spent in [0, 1] {
+            let (code, said) = run(Some(spent), vec![v("/r/a.ts")]);
+            assert_eq!(code, 1, "{said}");
+            assert!(said.contains("1 of 2 rules failing"), "{said}");
+        }
+        let (code, said) = run(None, vec![stale()]);
         assert_eq!(code, 1, "{said}");
         assert_eq!(
             said.matches("This waiver waives nothing").count(),

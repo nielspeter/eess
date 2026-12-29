@@ -138,7 +138,8 @@ Left open, said plainly:
 - [ADR-018](./018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md) is narrowed: the comment half of its rule 1 is this ADR's, and its Status says so. Its `.excluding()` half and
   its rules 2 to 4 stay as they were, not ready to rule.
 - The notice "Exclusion comment for '…' at …:N suppressed nothing" is no longer said: where it was, the finding is.
-- `docs/violation-reporting.md` no longer promises that a waiver in a clean file is not reported.
+- `docs/violation-reporting.md` no longer promises that a waiver in a clean file is not reported (with the second pull
+  request of [plan 1094](../work/plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md)).
 - A source of waivers answers one more question (which files its project read, or why it names none). Each source
   that names none has a row below.
 - The recorded cases in which stock said the notice, or said nothing, are decided answers under
@@ -154,7 +155,8 @@ Decided by the coordinator under the owner's delegation, 2026-12-28, and each ca
    there. The narrower choice, to read only the files a rule selects, leaves the comment to waive a violation later.
 2. **A rule checked alone is taken as the only holder of its id** (clause 7): with two rules of one id checked apart
    (two pytest tests, two `.check()` calls), the waiver of the one is an error of the other, until they are checked
-   together or the ids part. eess-md has no other door than this one ([bug 0537](../work/bugs/0537-eess-md-alone-has-no-run-level-services.md)).
+   together or the ids part. On Node eess-md has no command and no `checkAll` ([bug 0537](../work/bugs/0537-eess-md-alone-has-no-run-level-services.md)): its rules are ended together only by
+   the kernel's `finishPreset(mergeCollectResults(…))`, which this repository's own gates use.
 3. **A waiver with no reason that waives nothing is one error** (clause 4), the one that says to remove it.
 4. **It ships as a fix, in a `minor`**, not marked breaking, by RELEASING.md's rule of 2026-12-28: "A fix that makes a
    wrongly green run red is not a break". A project with a comment left over is red on the day it upgrades.
