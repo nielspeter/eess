@@ -279,6 +279,7 @@ import {
   mergeShardReports,
   parseShard,
   selectShard,
+  shardTimes,
 } from './lib/nonvacuity-shards.mjs'
 // Plan 0662: the gate is loaded the first time a row runs it, synchronously (`require` of an ES
 // module, Node 24), never at the top. The merge job, and the shard runs its own tests start, run on
@@ -745,8 +746,11 @@ const MERMAID_MUTANTS = 'EESS_MERMAID_NATIVE_SABOTAGE'
  * row it serves fails by that reason.
  */
 let mutantLibraryPath
+/** How long that build took: the first row to ask for it waits, and it is no cost of that row's. */
+let mutantLibraryMs = 0
 function mutantLibrary() {
   if (mutantLibraryPath !== undefined) return mutantLibraryPath
+  const started = Date.now()
   // This repository's own `native/` unless the environment names another workspace.
   const workspace = process.env.EESS_NATIVE_WORKSPACE || join(repoRoot, 'native')
   if (!existsSync(join(workspace, 'Cargo.toml'))) {
@@ -807,6 +811,7 @@ function mutantLibrary() {
     )
   }
   mutantLibraryPath = node
+  mutantLibraryMs = Date.now() - started
   return node
 }
 
@@ -1291,16 +1296,21 @@ function filesUnder(dir) {
  * `clean=violating-<j>` fails at least one `clean:` test and passes every `violating-*:` test. Every
  * run must report the same titles, or a swap that broke collection would pass on nothing.
  *
- * `only` restricts the run to one example, for the rows that prove this check can fail.
+ * `only` restricts the run to one example, for the rows that prove this check can fail. `part` takes
+ * every LOAD_BEARING_PARTS-th example, starting at the `part`-th: sorted first, because the parts may
+ * run on different machines and together must be every example once.
  */
-function examplesMdLoadBearing(only) {
+function examplesMdLoadBearing({ only, part } = {}) {
   const started = Date.now()
   const dir = join(repoRoot, 'examples', 'md')
-  const top = readdirSync(dir).filter(
-    (f) =>
-      f.endsWith('.test.ts') &&
-      (only === undefined ? !f.startsWith('__nonvacuity_probe') : f === `${only}.test.ts`),
-  )
+  const every = readdirSync(dir)
+    .filter(
+      (f) =>
+        f.endsWith('.test.ts') &&
+        (only === undefined ? !f.startsWith('__nonvacuity_probe') : f === `${only}.test.ts`),
+    )
+    .sort()
+  const top = part === undefined ? every : selectShard(every, part, LOAD_BEARING_PARTS)
   const findings = []
   // A test file below the top level runs nowhere the contract expects and is proven by nothing.
   for (const path of filesUnder(dir)) {
@@ -1432,7 +1442,7 @@ function examplesMdLoadBearing(only) {
     ok,
     findings,
     detail:
-      `${String(top.length)} example(s), ${String(swapped)} of ${String(discovered)} judgement(s) proven load-bearing both ways (${String(Date.now() - started)} ms)` +
+      `${String(top.length)} of ${String(every.length)} example(s), ${String(swapped)} of ${String(discovered)} judgement(s) proven load-bearing both ways (${String(Date.now() - started)} ms)` +
       (findings.length > 0 ? ` · ${findings.join(' · ')}` : ''),
   }
 }
@@ -1591,10 +1601,19 @@ const gateCodeGroupsExcludeAForgedSpan = () =>
     ],
   })
 
-function gateExamplesMdLoadBearing() {
-  const { ok, detail } = examplesMdLoadBearing()
-  return { ok, detail }
-}
+/**
+ * The check above, as rows of its own share of the examples (bug 0552). As one row it was the dearest
+ * of the list by far, and grew with every example, so whichever shard held it ran longest. Consecutive
+ * rows go to different shards, and an example added later joins a part without anything being listed.
+ */
+const LOAD_BEARING_PARTS = 4
+const LOAD_BEARING_ROWS = Array.from({ length: LOAD_BEARING_PARTS }, (_, k) => [
+  `examples/md-fixtures-are-load-bearing (${k + 1} of ${LOAD_BEARING_PARTS})`,
+  () => {
+    const { ok, detail } = examplesMdLoadBearing({ part: k + 1 })
+    return { ok, detail }
+  },
+])
 
 /**
  * The load-bearing check must be able to fail. Each row plants a probe example, runs the check on it
@@ -1643,7 +1662,7 @@ function gateExamplesMdLoadBearingRedsOnCrossRead() {
       lbViolating('violating-a', 'violating-a'),
       lbViolating('violating-b', 'violating-a'),
     ].join('\n'),
-    () => examplesMdLoadBearing(LB_PROBE),
+    () => examplesMdLoadBearing({ only: LB_PROBE }),
   )
   const named = r.findings.some(
     (f) => f.includes(LB_PROBE) && f.includes('violating-b') && f.includes('still passes'),
@@ -1661,7 +1680,7 @@ function gateExamplesMdLoadBearingRedsOnAWeakClean() {
   const r = withLbProbe(
     { clean: LB_GUIDE_OK, 'violating-a': LB_GUIDE_BAD },
     [weakClean, lbViolating('violating-a', 'violating-a')].join('\n'),
-    () => examplesMdLoadBearing(LB_PROBE),
+    () => examplesMdLoadBearing({ only: LB_PROBE }),
   )
   const named = r.findings.some((f) => f.includes('in place of clean/, no clean: test fails'))
   return {
@@ -1674,7 +1693,7 @@ function gateExamplesMdLoadBearingRedsOnOrphanFolder() {
   const r = withLbProbe(
     { clean: LB_GUIDE_OK, 'violating-a': LB_GUIDE_BAD, 'violating-orphan': LB_GUIDE_BAD },
     [LB_CLEAN, lbViolating('violating-a', 'violating-a')].join('\n'),
-    () => examplesMdLoadBearing(LB_PROBE),
+    () => examplesMdLoadBearing({ only: LB_PROBE }),
   )
   const named = r.findings.some((f) =>
     f.includes('violating-orphan/ has no violating-orphan: test'),
@@ -1711,7 +1730,7 @@ function gateExamplesMdLoadBearingNamesAFailingCleanTest() {
         mkdirSync(join(LB_FIXTURES, folder), { recursive: true })
         writeFileSync(join(LB_FIXTURES, folder, 'g.md'), text)
       }
-      return examplesMdLoadBearing(LB_PROBE)
+      return examplesMdLoadBearing({ only: LB_PROBE })
     } finally {
       rmSync(LB_TEST, { force: true })
     }
@@ -1731,7 +1750,7 @@ function gateExamplesMdLoadBearingRedsOnNested() {
     nestedDir,
     join(nestedDir, 'nested.test.ts'),
     "import { it } from 'vitest'\nit('clean: x', () => {})\n",
-    () => examplesMdLoadBearing(LB_PROBE),
+    () => examplesMdLoadBearing({ only: LB_PROBE }),
   )
   const named = r.findings.some((f) => f.includes('below the top level'))
   return {
@@ -6456,7 +6475,7 @@ const gates = [
         'examples/does-not-compile',
       ]),
   ],
-  ['examples/md-fixtures-are-load-bearing', gateExamplesMdLoadBearing],
+  ...LOAD_BEARING_ROWS,
   ['examples/md-mention-fix-exactly-one', gateMentionFixExactlyOne],
   ['examples/md-a-renamed-reference-is-red', gateARenamedReferenceIsRed],
   ['examples/md-an-empty-name-is-not-judged', gateAnEmptyNameIsNotJudged],
@@ -6966,7 +6985,7 @@ const GATE_FOR = {
   ],
   'check:examples': [
     'examples/does-not-compile',
-    'examples/md-fixtures-are-load-bearing',
+    ...LOAD_BEARING_ROWS.map(([name]) => name),
     'examples/md-mention-fix-exactly-one',
     'examples/md-a-renamed-reference-is-red',
     'examples/md-an-empty-name-is-not-judged',
@@ -7365,8 +7384,9 @@ if (SHARD_SPEC !== undefined) {
   // has always had the same exposure.
   for (const name of selected) {
     const t0 = Date.now()
+    const built = mutantLibraryMs
     if (!runGate(name, runs.get(name))) failed.push(name)
-    durations[name] = Date.now() - t0
+    durations[name] = Date.now() - t0 - (mutantLibraryMs - built)
     await betweenRows()
   }
   if (!corpusInProcessAgreement()) allOk = false
@@ -7394,6 +7414,7 @@ if (SHARD_SPEC !== undefined) {
         failed,
         assertedRuleIds: [...ASSERTED_RULE_IDS].sort(),
         durationMs,
+        mutantLibraryMs,
         durations,
       }) + '\n',
     )
@@ -7437,6 +7458,9 @@ if (MERGE_DIR !== undefined) {
           `${merged.shards} shards, each fixture in exactly one`
       : `nonvacuity: shard partition — FAILED · ${problems.join(' · ')}`,
   )
+  // How even the split is, on every run: the durations were in the reports, read by nobody, while one
+  // shard grew to its limit (bug 0552).
+  console.log(`nonvacuity: shard times — ${shardTimes(reports.map((r) => r.report))}`)
   // The count is what the shards ran and saw fire, never the length of the list.
   gateCount = problems.length === 0 ? merged.fired : 0
   mergedRuleIds = merged.assertedRuleIds

@@ -109,5 +109,5 @@ They are kept below, each answered by what was measured.
       rows add (net 43 fewer in all) are measured by the final commit's own CI run, not here.
 
       One run on each side is not a trend against the 1.6x runner variance
-      [bug 0552](../0552-nonvacuity-shard-3-runs-near-its-timeout.md) measured; that bug's own
+      [bug 0552](./0552-nonvacuity-shard-3-runs-near-its-timeout.md) measured; that bug's own
       five-run criterion stays its own.

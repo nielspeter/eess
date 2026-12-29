@@ -90,7 +90,7 @@ reports the inline one only. The reproduction is
 - **Non-vacuity:** a fixture row per break class. _Corrected 2026-11-01 (review): a case that
   produces nothing cannot go red as a nonvacuity row; it belongs in the suite, each red under its
   own sabotage. Nonvacuity takes two or three scenarios of one fixture script, since
-  [bug 0552](../../bugs/0552-nonvacuity-shard-3-runs-near-its-timeout.md)'s shard runs near its
+  [bug 0552](../../bugs/fixed/0552-nonvacuity-shard-3-runs-near-its-timeout.md)'s shard runs near its
   timeout._
 - **Dogfooding:** this repository holds no `<a href>` in a tracked Markdown file today (PR #280's
   method review), so `check:corpus` gains nothing to read; the rows are the proof.
@@ -271,7 +271,7 @@ The submission above is kept as written. These are the defects the review found 
 - **"A fixture row per break class" is the wrong cost shape.** A case that produces nothing cannot
   go red as a nonvacuity row; it belongs in the suite, each red under its own sabotage. Nonvacuity
   takes two or three scenarios of one fixture script, as `corpus/declared-block/*` does, since
-  [bug 0552](../../bugs/0552-nonvacuity-shard-3-runs-near-its-timeout.md)'s shard is near its timeout:
+  [bug 0552](../../bugs/fixed/0552-nonvacuity-shard-3-runs-near-its-timeout.md)'s shard is near its timeout:
   a readable broken `href`, an unread `href` written in a construct the reader cannot read (so an
   emptied detector reds), and the unquoted text case. The cost per row is estimated at 1 s or
   less; the timing run was denied, so it is not measured.

@@ -10,6 +10,7 @@ import {
   corpusRuleIdSources,
   corpusRuleIds,
   duplicateNames,
+  selectShard,
 } from './nonvacuity-shards.mjs'
 
 // Plan 0509. These drive the harness itself — its shard, merge and plan modes —
@@ -94,6 +95,57 @@ test('the plan puts every fixture in exactly one shard', () => {
     assert.equal(new Set(all).size, p.fixtures)
     for (const s of p.shards) assert.ok(s.selected.length > 0, `shard ${s.shard} of ${n} is empty`)
   }
+})
+
+// Bug 0552: as one row the load-bearing check of eess-md's examples was the dearest of the list, and
+// no way to divide the rows makes the shard that holds it even. Its parts divide the examples by
+// `selectShard`, the function that divides the rows, so what holds for one holds for the other.
+test('the examples load-bearing check is rows in parts, each part in a shard of its own', () => {
+  const p = plan(4)
+  const parts = p.shards.flatMap(({ shard, selected }) =>
+    selected
+      .map((n) => /^examples\/md-fixtures-are-load-bearing \((\d+) of (\d+)\)$/.exec(n))
+      .filter((m) => m !== null)
+      .map((m) => ({ shard, part: Number(m[1]), of: Number(m[2]) })),
+  )
+  assert.deepEqual(parts.map((x) => x.part).sort(), [1, 2, 3, 4])
+  assert.ok(
+    parts.every((x) => x.of === 4),
+    JSON.stringify(parts),
+  )
+  assert.equal(new Set(parts.map((x) => x.shard)).size, 4, JSON.stringify(parts))
+})
+
+test('the parts of a list hold every item exactly once', () => {
+  for (const length of [4, 5, 22, 23]) {
+    const items = Array.from({ length }, (_, k) => `example-${k}`)
+    for (const of of [1, 2, 4]) {
+      const parts = Array.from({ length: of }, (_, k) => selectShard(items, k + 1, of))
+      assert.deepEqual(parts.flat().sort(), [...items].sort(), `${length} items in ${of} parts`)
+    }
+  }
+})
+
+test('the merge says what each shard took and which rows cost most', () => {
+  const r = merge((reports) => {
+    for (const x of reports) {
+      x.durationMs = x.shard * 100_000
+      x.durations = { [x.selected[0]]: x.shard * 10_000, [x.selected[1]]: 1 }
+    }
+    reports[3].mutantLibraryMs = 60_000
+    return reports
+  })
+  assert.equal(r.code, 0, r.out)
+  assert.match(
+    r.out,
+    /shard times — shard 1: 100 s · shard 2: 200 s · shard 3: 300 s · shard 4: 400 s \(60 s of it the mutants' library\) · the dearest rows: .+ 40 s \(shard 4\), /,
+  )
+})
+
+test('a merge of reports without a time says so and stays green', () => {
+  const r = merge()
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /shard times — no shard sent its time/)
 })
 
 test('a complete set of shard reports merges green', () => {

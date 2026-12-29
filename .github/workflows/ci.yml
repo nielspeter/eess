@@ -164,8 +164,10 @@ jobs:
   # is dropped, stops waiting for the shards, or can be skipped or softened.
   nonvacuity-shard:
     runs-on: ubuntu-latest
-    # About 10.5 min in CI at the slowest shard; a hung fixture must not hold four
-    # runners for the 6 h default.
+    # A hung fixture must not hold four runners for the 6 h default. What each shard took, and which
+    # rows cost most, is on the `shard times` line of every run's `nonvacuity` job: read it there. When
+    # a shard comes near this limit, divide the row that is far dearer than the rest, as the examples'
+    # load-bearing check is divided (bug 0552); do not raise the limit.
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -182,10 +184,12 @@ jobs:
           cache: npm
       - uses: ./.github/actions/library
       # The engine rows build a library of their own, with the engine mutants (from native/), into a
-      # target folder outside the checkout: the corpus rows index every file under it.
+      # target folder outside the checkout: the corpus rows index every file under it. It is the folder
+      # the step above builds eess's library in when no cache holds it: the profile is the same, so the
+      # crates the mutants do not change are built once, not twice.
       - name: Rust, as native/rust-toolchain.toml pins it
         working-directory: native
-        run: rustup toolchain install && echo "CARGO_TARGET_DIR=$RUNNER_TEMP/eess-mutants-target" >> "$GITHUB_ENV"
+        run: rustup toolchain install && echo "CARGO_TARGET_DIR=$RUNNER_TEMP/eess-library-target" >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm run build
       - run: npm rebuild

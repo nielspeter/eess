@@ -74,7 +74,8 @@ export function duplicateNames(names) {
 
 /**
  * @typedef {{ shard: number, of: number, digest: string, selected: string[], ran: string[],
- *   failed: string[], assertedRuleIds: string[], durationMs?: number }} ShardReport
+ *   failed: string[], assertedRuleIds: string[], durationMs?: number, mutantLibraryMs?: number,
+ *   durations?: Record<string, number> }} ShardReport
  */
 
 /**
@@ -158,6 +159,35 @@ export function mergeShardReports(names, reports) {
     if (!known.has(n)) problems.push(`a shard ran "${n}", which is not in this checkout's list`)
   }
   return { problems, assertedRuleIds, shards: seenShards.size, fired }
+}
+
+/**
+ * What each shard took and the rows that cost most, in one line for the merge to print. It decides
+ * nothing: runners differ by half again, so a limit on a time would red a pull request for its
+ * runner. A shard's time is its rows', with the engine mutants' library it built named apart. A shard
+ * that sent no time is left out here; `mergeShardReports` is what names it.
+ * @param {readonly unknown[]} reports
+ * @param {number} dearest how many rows to name
+ */
+export function shardTimes(reports, dearest = 5) {
+  const timed = reports
+    .filter((r) => isReport(r) && Number.isFinite(r.durationMs))
+    .sort((a, b) => a.shard - b.shard)
+  if (timed.length === 0) return 'no shard sent its time'
+  const seconds = (ms) => `${Math.round(ms / 1000)} s`
+  const shards = timed.map(
+    (r) =>
+      `shard ${r.shard}: ${seconds(r.durationMs)}` +
+      (r.mutantLibraryMs > 0 ? ` (${seconds(r.mutantLibraryMs)} of it the mutants' library)` : ''),
+  )
+  const rows = timed
+    .flatMap((r) => Object.entries(r.durations ?? {}).map(([name, ms]) => ({ name, ms, r })))
+    .sort((a, b) => b.ms - a.ms)
+    .slice(0, dearest)
+    .map(({ name, ms, r }) => `${name} ${seconds(ms)} (shard ${r.shard})`)
+  return [...shards, ...(rows.length > 0 ? [`the dearest rows: ${rows.join(', ')}`] : [])].join(
+    ' · ',
+  )
 }
 
 function isReport(r) {

@@ -66,7 +66,7 @@ Other measurements:
    API calls return none). So a PR can merge behind `main`, and then the push run is the only check of
    the tree that landed. It has stayed green because merges here are sequential and rebased.
 2. **Nonvacuity is the cost of every run.** It is 78%. Four shards of about 14 minutes each, against
-   about 12 for `test`. [Bug 0552](../bugs/0552-nonvacuity-shard-3-runs-near-its-timeout.md) already
+   about 12 for `test`. [Bug 0552](../bugs/fixed/0552-nonvacuity-shard-3-runs-near-its-timeout.md) already
    records the slowest shard running near its 20-minute timeout.
 3. **A PR that touches only `work/` cannot skip nonvacuity.** All three of its measured failures were
    real nonvacuity failures, rows that read the live corpus. A path filter would have shipped them.
@@ -78,21 +78,21 @@ Other measurements:
 
 ## 4. Options
 
-| #   | option                                                                                                                                                            | saves                                  | risk                                                                                                                       | needs                                                                                   |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| A1  | Push only once a review round is done; never push a fix alone mid-review                                                                                          | about 10–20%, cancelled and extra runs | none                                                                                                                       | a working-method change, no code                                                        |
-| A2  | No full local `validate`: run the change's own checks plus typecheck, lint, format and guardrails, and let CI be the gate                                         | local only                             | a fast gate missed locally costs one CI cycle                                                                              | done 2026-11-06, in the working method                                                  |
-| B1  | A ruleset on `main` requiring the PR's CI and an up-to-date branch, then drop `push: main` from `ci.yml`                                                          | about 36%                              | a direct push to `main`, or a ruleset bypass, lands untested; a PR behind `main` must be updated and re-run before merging | a repository setting (maintainer) and a `ci.yml` change                                 |
-| B2  | Keep `push: main` but run only `test`, no shards                                                                                                                  | about 29%                              | the combined tree's nonvacuity is unchecked after a merge behind `main`                                                    | a `ci.yml` change                                                                       |
-| C   | Make nonvacuity cheaper: profile the slowest rows (many start `eess-ts check arch.rules.ts`, about 16 s each), share one run between rows that read the same gate | unknown until profiled                 | a row that shares a run must still prove its own rule fires                                                                | a plan building on [bug 0552](../bugs/0552-nonvacuity-shard-3-runs-near-its-timeout.md) |
-| D   | Run only the nonvacuity rows a change can affect (a records-only PR runs the corpus rows)                                                                         | up to about 15% more                   | a row's inputs must be declared, or a skipped row hides a failure (finding 3)                                              | a design, after C                                                                       |
+| #   | option                                                                                                                                                            | saves                                  | risk                                                                                                                       | needs                                                                                         |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| A1  | Push only once a review round is done; never push a fix alone mid-review                                                                                          | about 10–20%, cancelled and extra runs | none                                                                                                                       | a working-method change, no code                                                              |
+| A2  | No full local `validate`: run the change's own checks plus typecheck, lint, format and guardrails, and let CI be the gate                                         | local only                             | a fast gate missed locally costs one CI cycle                                                                              | done 2026-11-06, in the working method                                                        |
+| B1  | A ruleset on `main` requiring the PR's CI and an up-to-date branch, then drop `push: main` from `ci.yml`                                                          | about 36%                              | a direct push to `main`, or a ruleset bypass, lands untested; a PR behind `main` must be updated and re-run before merging | a repository setting (maintainer) and a `ci.yml` change                                       |
+| B2  | Keep `push: main` but run only `test`, no shards                                                                                                                  | about 29%                              | the combined tree's nonvacuity is unchecked after a merge behind `main`                                                    | a `ci.yml` change                                                                             |
+| C   | Make nonvacuity cheaper: profile the slowest rows (many start `eess-ts check arch.rules.ts`, about 16 s each), share one run between rows that read the same gate | unknown until profiled                 | a row that shares a run must still prove its own rule fires                                                                | a plan building on [bug 0552](../bugs/fixed/0552-nonvacuity-shard-3-runs-near-its-timeout.md) |
+| D   | Run only the nonvacuity rows a change can affect (a records-only PR runs the corpus rows)                                                                         | up to about 15% more                   | a row's inputs must be declared, or a skipped row hides a failure (finding 3)                                              | a design, after C                                                                             |
 
 ## 5. Recommendation
 
 - **A1 and A2 now.** They are working-method changes, free and without risk.
 - **B1** cuts the largest repeat. It changes the repository's settings and accepts a stated risk,
   so it is the maintainer's decision.
-- **C as a plan.** Nonvacuity is the bulk of every run, and [bug 0552](../bugs/0552-nonvacuity-shard-3-runs-near-its-timeout.md) already measures its growth.
+- **C as a plan.** Nonvacuity is the bulk of every run, and [bug 0552](../bugs/fixed/0552-nonvacuity-shard-3-runs-near-its-timeout.md) already measures its growth.
 - **D only after C,** because finding 3 shows a naive filter is unsafe.
 
 ## 6. Decided, 2026-11-06
@@ -110,7 +110,7 @@ The maintainer chose these:
   - The cost accepted: a PR behind `main` is updated and runs again before it can merge.
 
 Not decided: C (cheaper nonvacuity) and D (run only the rows a change can affect).
-[Bug 0552](../bugs/0552-nonvacuity-shard-3-runs-near-its-timeout.md) keeps the nonvacuity cost
+[Bug 0552](../bugs/fixed/0552-nonvacuity-shard-3-runs-near-its-timeout.md) keeps the nonvacuity cost
 measured.
 
 ## Corrections

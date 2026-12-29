@@ -133,7 +133,7 @@ measures.
 **What it found besides.** With the suite moved, the `test` job no longer sets a PR's wait:
 **nonvacuity shard 1 does**, in every recent run (12m40s, 7m53s, 13m01s, 14m12s). It holds the
 four-minute `examples/md-fixtures-are-load-bearing` row, and the round-robin assignment puts it beside
-other heavy rows. That is [bug 0552](../bugs/0552-nonvacuity-shard-3-runs-near-its-timeout.md)'s
+other heavy rows. That is [bug 0552](../bugs/fixed/0552-nonvacuity-shard-3-runs-near-its-timeout.md)'s
 "assign by cost" candidate, now the largest lever on the wait.
 
 ## Recommended, for the maintainer's decision
@@ -144,7 +144,7 @@ other heavy rows. That is [bug 0552](../bugs/0552-nonvacuity-shard-3-runs-near-i
    required name, or a required job checks that each shard ran and passed and that together they ran
    every test file, as the nonvacuity merge does, with a sabotage row (a shard dropped reds it). This
    cuts the `test` job, but not the wait, until the next item lands.
-2. **Assign the nonvacuity rows to shards by measured cost**, [bug 0552](../bugs/0552-nonvacuity-shard-3-runs-near-its-timeout.md)'s
+2. **Assign the nonvacuity rows to shards by measured cost**, [bug 0552](../bugs/fixed/0552-nonvacuity-shard-3-runs-near-its-timeout.md)'s
    candidate, so the examples row does not sit with other heavy ones. That is what sets the wait now.
 3. Levers 2, 3 and 4: not taken, for the measured reasons above.
 

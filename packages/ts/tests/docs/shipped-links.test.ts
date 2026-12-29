@@ -18,6 +18,12 @@
  * So the property is checked from both directions: no relative link may remain
  * in a shipped file, and every absolute link into this repository must name a
  * path that exists in it.
+ *
+ * eess's packages left their changelogs out until
+ * [bug 1166](../../../../work/bugs/fixed/1166-the-npm-packages-hold-no-changelog.md), so the first
+ * row below asks every published package for its own. The changelogs are read here for all of them;
+ * the other packages' READMEs are
+ * [bug 0181](../../../../work/bugs/0181-link-checks-cover-one-package-of-six.md)'s.
  */
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
@@ -27,36 +33,62 @@ import { packageRoot, repoRoot } from '../roots.js'
 
 const BLOB = 'https://github.com/nielspeter/eess/blob/main/'
 
-/**
- * Files listed in package.json `files` that can contain links.
- *
- * **Only `README.md` in eess**, where the `ts-archunit` original also listed
- * `CHANGELOG.md`. Changesets generates this package's changelog and it carries no
- * links at all, so it is not in `files` and there is nothing in it to check. The
- * first row below derives the list from `package.json` and would fail if that
- * changed, which is how the difference was found rather than assumed.
- */
-const SHIPPED = ['README.md']
+/** Files of eess-ts's package.json `files` that can contain links. The second row derives the list. */
+const SHIPPED = ['README.md', 'CHANGELOG.md']
 
-/** The PACKAGE root: these are the files THIS package publishes to npm. */
-const read = (name: string): string => fs.readFileSync(path.join(packageRoot, name), 'utf-8')
+/** What a `package.json` says of what npm packs, `undefined` where npm publishes nothing of it. */
+function filesOf(dir: string): readonly string[] | undefined {
+  const pkg: unknown = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf-8'))
+  if (pkg === null || typeof pkg !== 'object') return undefined
+  if ('private' in pkg && pkg.private === true) return undefined
+  if (!('files' in pkg) || !Array.isArray(pkg.files)) return []
+  return pkg.files.filter((f: unknown): f is string => typeof f === 'string')
+}
+
+/** The folders of the packages npm publishes: every one under `packages/` that is not private. */
+const PUBLISHED = fs
+  .readdirSync(path.join(repoRoot, 'packages'))
+  .map((name) => path.join(repoRoot, 'packages', name))
+  .filter((dir) => filesOf(dir) !== undefined)
+
+/** Each shipped file whose links are read here, named from the repository's root. */
+const SHIPPED_FILES = [
+  ...new Set([
+    ...SHIPPED.map((name) => path.join(packageRoot, name)),
+    ...PUBLISHED.map((dir) => path.join(dir, 'CHANGELOG.md')),
+  ]),
+].map((file) => path.relative(repoRoot, file))
+
+/**
+ * A shipped file's prose: a changelog names link syntax in code (`` `[x](./b.md#gone)` ``), and that
+ * is an example, not a link. A span ends at as many backticks as it began with.
+ */
+const read = (name: string): string =>
+  fs
+    .readFileSync(path.join(repoRoot, name), 'utf-8')
+    .replace(/^```[\s\S]*?^```/gm, '')
+    .replace(/(?<!`)(`+)(?!`)(?:(?!\n\n)[\s\S])*?(?<!`)\1(?!`)/g, '')
 
 describe('files that ship inside the package', () => {
+  it('hold the changelog, in every package npm publishes', () => {
+    // What a release asks of an adopter is written there, and `node_modules` is where an agent looks.
+    const without = PUBLISHED.filter(
+      (dir) =>
+        !(filesOf(dir) ?? []).includes('CHANGELOG.md') ||
+        !fs.existsSync(path.join(dir, 'CHANGELOG.md')),
+    ).map((dir) => path.relative(repoRoot, dir))
+    expect(PUBLISHED.length).toBeGreaterThan(1)
+    expect(without).toEqual([])
+  })
+
   it('are the ones this test knows about', () => {
     // Derived from package.json rather than hard-coded, so adding a shipped
     // markdown file fails here instead of silently escaping the checks below.
-    const pkg: unknown = JSON.parse(read('package.json'))
-    const files =
-      pkg !== null && typeof pkg === 'object' && 'files' in pkg && Array.isArray(pkg.files)
-        ? pkg.files
-        : []
-    const shippedMarkdown = files.filter(
-      (f: unknown): f is string => typeof f === 'string' && f.endsWith('.md'),
-    )
+    const shippedMarkdown = (filesOf(packageRoot) ?? []).filter((f) => f.endsWith('.md'))
     expect([...shippedMarkdown].sort()).toEqual([...SHIPPED].sort())
   })
 
-  for (const name of SHIPPED) {
+  for (const name of SHIPPED_FILES) {
     it(`${name} has no relative links, because the directories they point at are not published`, () => {
       const relative = [...read(name).matchAll(/\]\((\.{1,2}\/[^)#\s]*)/g)].map((m) => m[1])
       // README's links into `docs/` are the exception this asserts against:
@@ -77,12 +109,10 @@ describe('absolute links into this repository', () => {
   // — in eess that corpus lives under `work/` and its relative links are already
   // validated by `check:corpus` (930 checks), so adding it here would be a second
   // mechanism for a fact one already covers.
-  const sources = [...SHIPPED]
-
   it('name paths that exist', () => {
     const broken: string[] = []
     let total = 0
-    for (const name of sources) {
+    for (const name of SHIPPED_FILES) {
       for (const match of read(name).matchAll(
         new RegExp(BLOB.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^)\\s#]+)', 'g'),
       )) {
@@ -99,14 +129,8 @@ describe('absolute links into this repository', () => {
     // Non-vacuity: if the regex stops matching, this test silently certifies
     // nothing.
     //
-    // The floor is 1, not the `ts-archunit` original's 15, and the difference is
-    // a fact about eess rather than a lowered bar: there the changelog ships and
-    // carries ~20 such links; here changesets writes a link-free changelog that is
-    // not in `files`, so the entire population is `README.md`'s. It holds two, both
-    // of which THIS commit created — they were `../../README.md` and
-    // `../../docs/agent-integration.md`, relative links to paths outside the
-    // tarball, which is the exact defect the row above exists to catch and which it
-    // caught the moment this test could see the real files.
+    // The floor is low, not the count of the day: a changelog only grows, and the
+    // links in it are the ones a changeset happened to carry.
     expect(total).toBeGreaterThan(0)
     expect(broken).toEqual([])
   })
