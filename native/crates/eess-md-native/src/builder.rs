@@ -10,9 +10,7 @@
 //! what is the same for all of them.
 use crate::num::{i64_of, u32_of};
 use std::collections::HashSet;
-use std::sync::Arc;
 
-use eess_kernel::exclusion_comments::parse_exclusion_comments;
 use eess_kernel::filters::{
     Exclusion, Flavor, ReadFiles, RuleContext, WaiverSource, Waivers, apply_filters,
 };
@@ -446,10 +444,7 @@ pub struct CorpusWaivers<'a> {
 
 impl WaiverSource for CorpusWaivers<'_> {
     fn waivers(&mut self, file: &str) -> Waivers {
-        match self.corpus.text_of_file(file) {
-            Some(text) => Waivers::Read(Arc::new(parse_exclusion_comments(&text, file, None))),
-            None => Waivers::Absent,
-        }
+        Waivers::of_text(self.corpus.text_of_file(file).as_deref(), file)
     }
 
     fn read_files(&mut self) -> ReadFiles {

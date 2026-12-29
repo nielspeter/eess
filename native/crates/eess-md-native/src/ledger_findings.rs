@@ -3,12 +3,10 @@
 //! `applyFilters`. What is decided is decided there; here are the two shapes and the builder's
 //! conversions between them and the kernel's.
 use crate::num::{i64_of, u32_of, u64_of};
-use std::sync::Arc;
 
 use eess_kernel::collect_result::{
     CollectResult, Evidence, merge_collect_results, merge_collect_results_in,
 };
-use eess_kernel::exclusion_comments::parse_exclusion_comments;
 use eess_kernel::filters::{Flavor, NamesNone, ReadFiles, RuleContext, WaiverSource, Waivers};
 use eess_kernel::report::with_evidence_gate;
 use eess_kernel::terminal::TerminalRule;
@@ -224,10 +222,7 @@ struct Read<'a>(&'a dyn Fn(&str) -> Option<String>);
 
 impl WaiverSource for Read<'_> {
     fn waivers(&mut self, file: &str) -> Waivers {
-        match (self.0)(file) {
-            Some(text) => Waivers::Read(Arc::new(parse_exclusion_comments(&text, file, None))),
-            None => Waivers::Absent,
-        }
+        Waivers::of_text((self.0)(file).as_deref(), file)
     }
 
     /// Asked by the ledger gate's own rules alone: those of `honestyAtClose` have no id, so no waiver applies to them.

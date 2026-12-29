@@ -290,6 +290,25 @@ fn exclude_rows(
     }
 }
 
+/// The files the rows name, each once, in the order first named: the given findings' (`all` of them, or those the
+/// exclusions left), then each the kernel made, which follow them.
+fn files_of_rows<'v>(rows: &'v [Row], columns: &'v Columns<'_>, all: bool) -> ScannedFiles<'v> {
+    let mut files = ScannedFiles::default();
+    if all {
+        for file in columns.files() {
+            files.add_file(file);
+        }
+    }
+    for r in rows {
+        match r {
+            Row::Given(_) if all => {}
+            Row::Given(k) => files.add_file(columns.file_of(*k)),
+            Row::Made(v) => files.add(v, Flavor::KERNEL),
+        }
+    }
+    files
+}
+
 /// `applyFilters(violations, ctx)` of the kernel ([`crate::filters::apply_filters_with`] with
 /// [`Flavor::KERNEL`]) over the receipt's columns, whose findings are plain: none bypasses the
 /// filters, and the host holds none of their members.
@@ -327,30 +346,7 @@ pub fn apply_filters_rows(
             stamp_after(std::slice::from_mut(v), ctx);
         }
     }
-    // Each file once, in the order first named: the given findings' (those the exclusions left),
-    // then each the kernel made, which follow them.
-    let mut files = ScannedFiles::default();
-    let given: Vec<&str> = if receipt_kept {
-        columns.files()
-    } else {
-        let mut seen = std::collections::HashSet::new();
-        result
-            .iter()
-            .filter_map(|r| match r {
-                Row::Given(k) => Some(columns.file_of(*k)),
-                Row::Made(_) => None,
-            })
-            .filter(|file| seen.insert(*file))
-            .collect()
-    };
-    for file in given {
-        files.add_file(file);
-    }
-    for r in &result {
-        if let Row::Made(v) = r {
-            files.add(v, flavor);
-        }
-    }
+    let files = files_of_rows(&result, columns, receipt_kept);
     let of_findings: HashSet<String> = match &named {
         Some(_) => files.named().map(str::to_string).collect(),
         None => HashSet::new(),

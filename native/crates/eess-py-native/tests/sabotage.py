@@ -222,14 +222,13 @@ ROWS = [
     ("stale waivers: the documents of another rule's waivers named", FILTERS, "        let of_id = self.0.iter().filter(|(_, ids)| ids.contains(id));", "        let of_id = self.0.iter().filter(|(_, ids)| ids.contains(id) || !ids.is_empty());"),
     ("stale waivers: the documents left out of the rule a host hands on", FILTERS, '            said["waiverFiles"] = json!(files);', '            said["waiverFiles"] = json!(files.len());'),
     ("stale waivers: the documents left out of the answer beside a receipt", f"{MD}/judge.rs", '                m.insert("waiverFiles".into(), files.clone());', '                m.insert("waiverFile".into(), files.clone());'),
-    ("stale waivers: the files a rule says not read by the terminal", f"{SEAM}/src/kernel.rs", "            Some(files) => ReadFiles::Named(files.clone()),", "            Some(files) => ReadFiles::Named(files.iter().take(0).cloned().collect()),"),
-    ("stale waivers: the registered text of a file a rule says not asked for", f"{SEAM}/src/kernel.rs", "        if !files.contains(&file.as_str()) {", "        if !files.contains(&file.as_str()) && file.is_empty() {"),
+    ("stale waivers: the files a rule says not read by the terminal", f"{SEAM}/src/kernel.rs", "            Some(files) => ReadFiles::Named(files.to_vec()),", "            Some(files) => ReadFiles::Named(files.iter().take(0).cloned().collect()),"),
+    ("stale waivers: the registered text of a file a rule says not asked for", f"{SEAM}/src/kernel.rs", "            if !asked.contains(&file.as_str()) {", "            if !asked.contains(&file.as_str()) && file.is_empty() {"),
     ("stale waivers: only the files its findings name read of a receipt in columns", ROWS_FILTERED, "        named_files(ctx, source)\n    };", "        named_files(ctx, source).filter(Vec::is_empty)\n    };"),
     ("stale waivers: said of a receipt in columns whose rule did not judge", ROWS_FILTERED, "    let named = if result.iter().any(made) {", "    let named = if result.iter().skip(9999).any(made) {"),
     ("stale waivers: one in use handed on by collectViolations", f"{SEAM}/src/kernel/calls.rs", "            let kept = eess_kernel::filters::without_waivers_in_use(session, given.clone());", "            let kept = given.clone();"),
     ("waivers: a relative file read where the process stands", FILTERS, "(self.mask, self.folder.join(file))", "(self.mask, std::path::PathBuf::from(file))"),
-    ("waivers: a rule's not read from the request's folder", f"{SEAM}/src/kernel.rs", "        disk: DiskWaivers::in_folder(&session.cwd),\n        files: files.clone(),\n    };\n    let format", "        disk: DiskWaivers::default(),\n        files: files.clone(),\n    };\n    let format"),
-    ("waivers: a rule's over columns not read from the request's folder", f"{SEAM}/src/kernel.rs", "        disk: DiskWaivers::in_folder(&session.cwd),\n        files: files.clone(),\n    };\n    // As over", "        disk: DiskWaivers::default(),\n        files: files.clone(),\n    };\n    // As over"),
+    ("waivers: a rule's not read from the request's folder", f"{SEAM}/src/kernel.rs", "            disk: DiskWaivers::in_folder(folder),", "            disk: DiskWaivers::in_folder(&folder[..0]),"),
     ("context: a rule's receipt as TypeScript's host takes it", READER, '    if request.get("context") == Some(&Value::Bool(true)) {', '    if request.get("context") == Some(&Value::Bool(false)) {'),
     ("context: a rule judged for a host that is not read", READER, 'Words::of_host(request.get("host"))', "Words::of_host(None)"),
     ("context: eess-gherkin's receipt without its rule", GHERKIN, "|| rule.filtered_by()", "Default::default"),
@@ -2288,6 +2287,7 @@ FLOOR = 1500
 # name is judged only while the base still holds the old), for a fault there would red every open branch the day after
 # its row's pull request merged, and a misspelt name is seen at once: its row is then reported gone.
 RETIRED: list[tuple[str, str]] = [
+    ("waivers: a rule's over columns not read from the request's folder", "a receipt in columns and one as it comes read their waivers in one place since plan 1094 (`Sources`), which the row \"waivers: a rule's not read from the request's folder\" breaks for both"),
     ('waivers: what to do about a stale one not said', "by the owner's decision of 2026-12-28 (ADR-028): a waiver that waives nothing is a finding and no longer the notice whose remedy for a Python author this row broke; the finding's remedy is held by the rows `stale waivers: …`"),
     ('targets: a stale declaration taken', 'renamed: targets: a stale declaration is no finding'),
     ('defined: a module given by importlib.import_module gives itself nothing', "out of scope by the owner's ruling of 2026-12-23 (ADR-026, amended): the guess that a module may give itself names (`may_add`) is gone with its readers; the row broke it so that a module given by importlib.import_module gives itself nothing"),

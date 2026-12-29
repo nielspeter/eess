@@ -224,12 +224,17 @@ impl Project {
 /// tsconfig over a whole repository therefore has every package of it, and one of a package has that
 /// package alone. Asked as the project is read, so that a read that is kept is read again where the
 /// answer changes.
-pub(crate) fn own_folder(root: &str, holds: &dyn Fn(&Path) -> bool) -> PathBuf {
+fn own_folder(root: &str, holds: &dyn Fn(&Path) -> bool) -> PathBuf {
     let root = Path::new(root);
     root.ancestors()
         .find(|folder| holds(&folder.join("package.json")))
         .unwrap_or(root)
         .to_path_buf()
+}
+
+/// [`own_folder`] of each of a project's `roots`.
+pub(crate) fn own_folders(roots: &[String], holds: &dyn Fn(&Path) -> bool) -> Vec<PathBuf> {
+    roots.iter().map(|root| own_folder(root, holds)).collect()
 }
 
 /// Name `project`'s read by its content: its files' paths in order, each file's text, and
@@ -1281,33 +1286,31 @@ pub fn load_through(
         &dependencies,
         &files,
     ));
+    let roots: Vec<String> = configs.iter().map(|c| c.root.clone()).collect();
     Ok(Project {
         config_path: primary.path.clone(),
         custom_conditions: primary.custom_conditions.clone(),
         maps_paths: primary.maps_paths,
         takes_js,
-        roots: configs.iter().map(|c| c.root.clone()).collect(),
-        own_folders: configs
-            .iter()
-            .map(|c| own_folder(&c.root, &|path| door.is_file(path)))
-            .collect(),
+        own_folders: own_folders(&roots, &|path| door.is_file(path)),
+        roots,
         files: ordered
             .into_iter()
             .filter_map(|path| files.remove(&path))
             .collect(),
         held: None,
         exports: OnceLock::new(),
-        type_packages: Some(
-            automatic
-                .iter()
-                .filter(|file| file.contains("/node_modules/"))
-                .cloned()
-                .collect(),
-        ),
+        type_packages: Some(type_packages_of(&automatic)),
         read: 0,
         content: String::new(),
         text_keys: Vec::new(),
     })
+}
+
+/// Those of the automatic type directives' files that are a package's, in `node_modules`.
+fn type_packages_of(automatic: &[String]) -> Vec<String> {
+    let of_a_package = |file: &&String| file.contains("/node_modules/");
+    automatic.iter().filter(of_a_package).cloned().collect()
 }
 
 /// The type packages the program reads after the root files (automatic type directives, which

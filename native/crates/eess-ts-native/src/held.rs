@@ -747,10 +747,7 @@ pub fn load_with(held: &Value, matchers: &reader::Matchers) -> Result<Project, S
         custom_conditions,
         maps_paths,
         takes_js: takes.clone(),
-        own_folders: roots
-            .iter()
-            .map(|root| project::own_folder(root, &sent))
-            .collect(),
+        own_folders: project::own_folders(&roots, &sent),
         roots,
         files: read,
         held: Some(Arc::new(Resolving {

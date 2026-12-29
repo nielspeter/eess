@@ -229,6 +229,16 @@ pub enum Waivers {
     Refused { cause: String, remedy: String },
 }
 
+impl Waivers {
+    /// The directives of a file whose `text` a project or a corpus holds, by the kernel's own masks; a file it holds no
+    /// text of is absent.
+    pub fn of_text(text: Option<&str>, file: &str) -> Self {
+        text.map_or(Waivers::Absent, |text| {
+            Waivers::Read(Arc::new(parse_exclusion_comments(text, file, None)))
+        })
+    }
+}
+
 /// Where a file's directives come from. A dialect that has the file parsed already answers from
 /// that (and applies its own mask); [`DiskWaivers`] reads the disk.
 pub trait WaiverSource {

@@ -8,9 +8,7 @@
 use crate::num::u32_of;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
-use std::sync::Arc;
 
-use eess_kernel::exclusion_comments::parse_exclusion_comments;
 use eess_kernel::filters::{Flavor, NamesNone, ReadFiles, RuleContext, WaiverSource, Waivers};
 use eess_kernel::vacuity::{self, RuleFacts};
 use eess_kernel::violation::UNSUPPRESSABLE;
@@ -232,10 +230,7 @@ struct TextWaivers<'a, 'b>(&'a Texts<'b>);
 
 impl WaiverSource for TextWaivers<'_, '_> {
     fn waivers(&mut self, file: &str) -> Waivers {
-        match self.0.read(file) {
-            Some(text) => Waivers::Read(Arc::new(parse_exclusion_comments(&text, file, None))),
-            None => Waivers::Absent,
-        }
+        Waivers::of_text(self.0.read(file).as_deref(), file)
     }
 
     fn read_files(&mut self) -> ReadFiles {

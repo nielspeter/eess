@@ -1152,15 +1152,8 @@ fn not_a_path(request: &Map<String, Value>) -> Result<Option<Value>, String> {
     .then(|| json!({ "raise": threw })))
 }
 
-/// The claimed files' texts or refusals the waiver scan reads ([`GivenWaivers`]): from the realm's
-/// registry the request carries ([`claimed_sources`]), or as an older host handed them
-/// (`"sources"`).
-fn sources_of(
-    request: &Map<String, Value>,
-    given: &[Violation],
-    named: Option<&[String]>,
-    host: Option<&mut HostFn<'_>>,
-) -> Result<Map<String, Value>, String> {
+/// The files the findings name, none of them one the host holds: each once, in the order first named.
+fn files_named(given: &[Violation]) -> Vec<&str> {
     let mut files: Vec<&str> = Vec::new();
     for v in given {
         let held = v
@@ -1171,29 +1164,51 @@ fn sources_of(
             files.push(&v.file);
         }
     }
-    sources_of_files(request, files, named, host)
+    files
 }
 
-/// [`sources_of`] the files the findings name, none of them one the host holds: each once, in the
-/// order first named; then those of the project that hold a waiver of the rule (`named`).
-fn sources_of_files<'f>(
-    request: &Map<String, Value>,
-    mut files: Vec<&'f str>,
-    named: Option<&'f [String]>,
-    host: Option<&mut HostFn<'_>>,
-) -> Result<Map<String, Value>, String> {
-    for file in named.unwrap_or_default() {
-        if !files.contains(&file.as_str()) {
-            files.push(file);
+/// What a terminal's scan of the waivers reads.
+struct Sources {
+    /// The claimed files' texts or refusals: from the realm's registry the request carries
+    /// ([`claimed_sources`]), or as an older host handed them (`"sources"`).
+    given: Map<String, Value>,
+    /// The files the engine that judged the rule says hold a waiver of it ([`waiver_files`]).
+    files: Option<Vec<String>>,
+}
+
+impl Sources {
+    /// Those of a terminal's `request` whose findings name the files `found`: the texts of these, and
+    /// of the files that hold a waiver of the rule.
+    fn of(
+        request: &Map<String, Value>,
+        found: Vec<&str>,
+        host: Option<&mut HostFn<'_>>,
+    ) -> Result<Self, String> {
+        let files = waiver_files(request.get("rule").unwrap_or(&Value::Null))?;
+        let mut asked = found;
+        for file in files.iter().flatten() {
+            if !asked.contains(&file.as_str()) {
+                asked.push(file);
+            }
         }
+        let given = match request.get("registry") {
+            Some(slot) => claimed_sources(slot, asked, host)?,
+            None => request
+                .get("sources")
+                .and_then(Value::as_object)
+                .cloned()
+                .unwrap_or_default(),
+        };
+        Ok(Self { given, files })
     }
-    match request.get("registry") {
-        Some(slot) => claimed_sources(slot, files, host),
-        None => Ok(request
-            .get("sources")
-            .and_then(Value::as_object)
-            .cloned()
-            .unwrap_or_default()),
+
+    /// The source of waivers these are, every other file read from the disk in `folder`.
+    fn waivers(&self, folder: &str) -> GivenWaivers<'_> {
+        GivenWaivers {
+            given: &self.given,
+            disk: DiskWaivers::in_folder(folder),
+            files: self.files.as_deref(),
+        }
     }
 }
 
@@ -1320,8 +1335,7 @@ fn held_lookups(request: &Map<String, Value>) -> Result<Option<Map<String, Value
 struct GivenWaivers<'a> {
     given: &'a Map<String, Value>,
     disk: DiskWaivers<'static>,
-    /// The files the engine that judged the rule says hold a waiver of it ([`waiver_files`]).
-    files: Option<Vec<String>>,
+    files: Option<&'a [String]>,
 }
 
 /// The files of the rule's project that hold a waiver of it (`"waiverFiles"`), as the engine that
@@ -1351,8 +1365,8 @@ impl WaiverSource for GivenWaivers<'_> {
     }
 
     fn read_files(&mut self) -> ReadFiles {
-        match &self.files {
-            Some(files) => ReadFiles::Named(files.clone()),
+        match self.files {
+            Some(files) => ReadFiles::Named(files.to_vec()),
             None => ReadFiles::NamesNone(NamesNone::HandedNoProject),
         }
     }
@@ -1635,18 +1649,9 @@ fn terminal(
     };
     let given = given.given();
     let ctx = context_of(request.get("rule").unwrap_or(&Value::Null), &session.words)?;
-    let files = waiver_files(request.get("rule").unwrap_or(&Value::Null))?;
-    let sources = sources_of(
-        request,
-        &receipt.violations,
-        files.as_deref(),
-        host.as_deref_mut(),
-    )?;
-    let mut waivers = GivenWaivers {
-        given: &sources,
-        disk: DiskWaivers::in_folder(&session.cwd),
-        files: files.clone(),
-    };
+    let found = files_named(&receipt.violations);
+    let sources = Sources::of(request, found, host.as_deref_mut())?;
+    let mut waivers = sources.waivers(&session.cwd);
     let format = format_of(request)?;
     let by_caller = |key: &str| request.get(key).is_some_and(|v| v["caller"] == true);
     let (baseline, diff) = known_filters(request)?;
@@ -2173,14 +2178,8 @@ fn terminal_rows(
     let answered = columns_asked(request, host.as_deref_mut())?;
     let (columns, evidence) = asked_columns(request, &answered)?;
     let ctx = context_of(request.get("rule").unwrap_or(&Value::Null), &session.words)?;
-    let files = waiver_files(request.get("rule").unwrap_or(&Value::Null))?;
-    let named = files.as_deref();
-    let sources = sources_of_files(request, columns.files(), named, host.as_deref_mut())?;
-    let mut waivers = GivenWaivers {
-        given: &sources,
-        disk: DiskWaivers::in_folder(&session.cwd),
-        files: files.clone(),
-    };
+    let sources = Sources::of(request, columns.files(), host.as_deref_mut())?;
+    let mut waivers = sources.waivers(&session.cwd);
     // As over the findings made: the format, then eess's own check options, read in that order.
     let format = format_of(request)?;
     let (baseline, diff) = known_filters(request)?;
@@ -2307,6 +2306,19 @@ fn stamped_from(was: &Violation, is: &Violation) -> bool {
 mod tests {
     use super::*;
 
+    /// What `violations()` says over the members `more` of a terminal's request, `columns` the host's answer where it is
+    /// asked for the receipt's.
+    fn violations_of(more: Value, columns: &Value) -> Value {
+        let mut request = json!({ "version": "eess-plan/1", "dialect": "eess", "op": "terminal", "terminal": "violations" });
+        for (key, value) in more.as_object().into_iter().flatten() {
+            request[key] = value.clone();
+        }
+        let mut host = |_: String| Ok(json!({ "columns": columns }).to_string());
+        let said = crate::Engine::new().judge_with(&request.to_string(), &mut host);
+        let said: Value = serde_json::from_str(&said).unwrap();
+        serde_json::from_str(said["stdout"].as_str().unwrap_or("null")).unwrap()
+    }
+
     /// A waiver of a finding whose file is a relative path is read from the request's `cwd`, wherever the
     /// process stands: from its own folder, a rule would be waived by a file of the same name there. So
     /// where the findings come as they are, and where they are asked for as columns.
@@ -2329,15 +2341,11 @@ mod tests {
             json!({ "columns": { "n": 1 }, "ask": true, "evidence": evidence }),
         ] {
             for (folder, kept) in [("bare", 1), ("waived", 0)] {
-                let request = json!({
-                    "version": "eess-plan/1", "dialect": "eess", "op": "terminal", "terminal": "violations",
-                    "cwd": base.join(folder), "rule": { "id": "r" }, "receipt": receipt,
-                });
-                let mut host = |_: String| Ok(json!({ "columns": columns }).to_string());
-                let said = crate::Engine::new().judge_with(&request.to_string(), &mut host);
-                let said: Value = serde_json::from_str(&said).unwrap();
-                let said: Value =
-                    serde_json::from_str(said["stdout"].as_str().unwrap_or("null")).unwrap();
+                let rule = json!({ "id": "r" });
+                let said = violations_of(
+                    json!({ "cwd": base.join(folder), "rule": rule, "receipt": receipt }),
+                    &columns,
+                );
                 let left = said["result"]["violations"].as_array().map(Vec::len);
                 assert_eq!(left, Some(kept), "{folder}, {receipt}: {said}");
             }
@@ -2367,14 +2375,10 @@ mod tests {
         let texts =
             json!({ "roots": [["/__t__", [["c.md", "\n<!-- eess-exclude r: left over -->\n"]]]] });
         let ended = |receipt: &Value, rule: &Value| {
-            let request = json!({
-                "version": "eess-plan/1", "dialect": "eess", "op": "terminal", "terminal": "violations",
-                "cwd": base, "rule": rule, "receipt": receipt, "registry": texts,
-            });
-            let mut host = |_: String| Ok(json!({ "columns": columns }).to_string());
-            let said = crate::Engine::new().judge_with(&request.to_string(), &mut host);
-            let said: Value = serde_json::from_str(&said).unwrap();
-            serde_json::from_str::<Value>(said["stdout"].as_str().unwrap_or("null")).unwrap()
+            violations_of(
+                json!({ "cwd": base, "rule": rule, "receipt": receipt, "registry": texts }),
+                &columns,
+            )
         };
         let stale = |said: &Value| -> Vec<String> {
             let made = said["result"]["violations"].as_array();
