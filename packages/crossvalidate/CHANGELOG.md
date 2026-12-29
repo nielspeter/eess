@@ -1,5 +1,50 @@
 # @nielspeter/eess-crossvalidate
 
+## 1.1.0
+
+### Minor Changes
+
+- 6ed8b5d: `correspondence()` and `files()` in Python (plan 1075). The kernel's own rule is written in Python as it reads
+  in TypeScript: `correspondence(left=, right=, key_by=, match_by=, suggest=)` with `be_complete()` and
+  `preserve_relations()`, each side a selection (`SelectionDict`: its `elements`, its `label` and `identify`), and
+  eess-crossvalidate's `files()` makes a selection of the files a glob names. It is a rule like any other, judged
+  by `check()`, `warn()`, `violations()` and `eess check`. A function of the author's in it answers of every
+  element it is asked about: what it raises, `CannotJudge` too, and an answer of another kind refuse the rule by
+  name, and no element is passed over for it.
+
+  A side may be what a rule selects: `select(label=, identify=)` among the filters of eess-md's, eess-gherkin's and
+  eess-mermaid's rules hands back the elements they admit, each the dialect's own record, and refuses by name where
+  a filter cannot judge one.
+
+  Nothing of the npm packages changes: the builders are Python's. The versions move because a Python
+  distribution has the version of the npm package it belongs to: `eess` gains the rule, `eess-crossvalidate`
+  gains `files()`, eess-md, eess-gherkin and eess-mermaid gain `select()`, and each dialect hands the kernel's new names on (`SelectionDict` and `ElementInfo` are
+  `eess`'s now, where eess-md had its own of the same shape), so each needs the kernel that has them.
+
+- a862113: **A class that your `scope` excludes, but that was compared, no longer is: a finding can go quiet.** The `scope` of
+  `diagramMatchesCode` and `embeddedDiagramsMatchCode`, where its last level before `/**` ends in a star, left out the
+  classes of the files directly in each folder it names. `scope: '!src/core/*/**'` compared those classes although the text
+  excludes them, and now it does not.
+
+  **A check that was green can turn red, though you changed nothing.** With `scope: 'src/core/*/**'` a diagram that lacks a
+  class of `src/core/http/backend.ts` agreed with the code. It is reported now, by default in `diagramMatchesCode`, and in
+  `embeddedDiagramsMatchCode` with `completeness: 'both'`. And a diagram that holds the class is no longer told that it "has no matching TS class".
+
+  The script in the notes of `@nielspeter/eess-ts` for this release lists the files; give it your `scope`.
+
+### Patch Changes
+
+- e0d80eb: The guide shows how to hold a site to its backend's API contract: a rule file to copy, which says that every call the site makes through its client object is an operation the backend's `openapi.json` lists. A path or a method that is not there is a finding with its file and line, and so are a path the rule cannot read and a use of the client it cannot follow (`const { get } = api`, `api[method](path)`). The backend is never read, so it can be in any language. Both READMEs link it. It is written with what the packages already have (`calls().select()`, `correspondence()` and `defineCondition()`); their code is unchanged.
+- 846b76b: eess-py's README says what an adopter of 1.0.0 needed and did not find: which command installs it in a project that uv keeps from a lock (`uv add --dev eess-py`, or `uv add --group test eess-py` where CI installs that group; the next `uv sync` removes what `uv pip install` put there), that `.rule()` takes `docs=` and where it is shown, that a glob takes alternatives in braces (`do_not_reside_in("app/{db,migrations}.py")`), what the line "the rule that looked at least" is for, and what a waiver with no reason and a waiver left over a clean line do. The package's code is unchanged. It is a `patch` and not `none` because the README is the page PyPI shows, and it is the page that misled the first adopter: with `none` it would stay up until something else shipped.
+
+  The Python packages say what "Beta" promises, where they said "in the making: what a rule says may still change": a fix can turn a run that was wrongly green red in any release, and each such change is named in the changelog; anything else that changes what a rule says is a major version. That is on the pages PyPI shows for `eess-py`, `eess-md`, `eess-gherkin`, `eess-mermaid` and `eess-crossvalidate`, and each one's summary line says "Beta". Nothing an npm consumer of the four `@nielspeter` packages can observe changes: the bump is for their Python pages.
+
+- Updated dependencies [3bb8523]
+- Updated dependencies [6ed8b5d]
+- Updated dependencies [06cc653]
+- Updated dependencies [d1a1ad4]
+  - @nielspeter/eess@1.1.0
+
 ## 1.0.6
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@nielspeter/eess-gherkin",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Architecture testing for Gherkin feature files — the Gherkin dialect of the eess family. Features and scenarios as first-class elements, ready for cross-validation against a markdown corpus.",
   "type": "module",
   "exports": {
@@ -41,6 +41,6 @@
     "eess"
   ],
   "dependencies": {
-    "@nielspeter/eess": "^1.0.6"
+    "@nielspeter/eess": "^1.1.0"
   }
 }

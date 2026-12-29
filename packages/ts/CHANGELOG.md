@@ -1,5 +1,191 @@
 # @nielspeter/eess-ts
 
+## 1.1.0
+
+### Minor Changes
+
+- 08c3a5e: **A file that your exclusion names, but that was judged, no longer is: a finding can go quiet.** `resideInFolder` with
+  a glob whose last level before `/**` ends in a star, `'src/core/*/**'` or `'src/core/h*/**'`, left out the files
+  directly in each folder it names. In an exclusion, `not(resideInFolder('src/core/*/**'))` or
+  `resideInFolder('!src/core/*/**')`, those files were judged although the text excludes them, and now they are not. Look
+  at each rule that holds such a glob before you upgrade.
+
+  **A check that was green can turn red, though you changed nothing.** In a selection the same files were passed over, and
+  are judged now: `modules(p).that().resideInFolder('src/features/*/**')` selects the files directly in each feature, and
+  not only those a level deeper. So are the layers of `layeredArchitecture({ strict: true })` written so.
+
+  No command shows which files a rule judged, so ask the release you have. Put each such glob in the list as your rule has
+  it, with its `!` where it has one:
+
+  ```ts
+  import { modules, project } from '@nielspeter/eess-ts'
+
+  const p = project('tsconfig.json')
+  for (const written of ['src/core/*/**', '!src/core/*/**']) {
+    const glob = written.replace(/^!(?!\()/, '')
+    const paths = (files: readonly { getFilePath(): string }[]) =>
+      files.map((file) => file.getFilePath())
+    const today = paths(modules(p).that().resideInFolder(glob).subjects())
+    const named = paths(modules(p).that().resideInFile(glob).subjects())
+    console.log(written, { today, added: named.filter((file) => !today.includes(file)) })
+  }
+  ```
+
+  Both lists are of the glob without its `!`: `today` is what it holds now, and `added` is what the upgrade adds to that. In
+  a selection the `added` files are judged from then on. In an exclusion, written with `!` or inside `not(…)`, they are
+  judged no longer.
+
+  **Two rules can turn red with a finding you may not expect.** `strictBoundaries({ folders: 'src/features/*/**' })` took
+  the folders inside each feature for its boundaries. It takes each feature as well now, as `'src/features/**'` always did,
+  and says that `assignedFrom(…)` "gives a file to more than one slice": write `'src/features/*'`, one boundary for each
+  feature, which reads the same on the release you have. And `should().resideInFolder('!src/core/*/**')` reports the files
+  directly in each folder too.
+
+  Some findings that were never true go away: `should().resideInFolder('src/core/*/**')` on a file directly in
+  `src/core/http`, and `restrictedPackages` of `layeredArchitecture` on the files of a layer it allows.
+
+  **Each glob of a selection is asked by itself.** One that is written like a folder of your project and does not match it,
+  `'src/app/(staff)/**'`, now fails its rule beside one that does, in `or(…)` and in repeated `inFolder(…)` calls of a
+  smells detector. The rule passed over that folder's files in silence. So does an import glob with a leading `./`, and
+  one over a folder `(.)[q]`.
+
+- 67c7758: **What your function keeps of one call is what the next call is handed.** From 1.0.0 to 1.0.7 a node was one object only within one call of your function (bug 1144). A rule whose predicate collects nodes and whose condition looks them up found none, and passed over what it forbids:
+
+  ```ts
+  const seen = new Set<SourceFile>()
+  const collect = definePredicate<SourceFile>('be collected', (file) => {
+    seen.add(file)
+    return true
+  })
+  ```
+
+  Now a node is one object per project, file and node for as long as the project's files stay unchanged, in every call, function and rule over one `project()`: in a `Set` or a `WeakSet`, as a `Map` key, with `===`. The same holds of the `ArchFunction` a `functions()` rule hands you, of the elements of `calls()` and `jsxElements()`, of a node's comment ranges, and of the files `p.getSourceFiles()` lists. It is what 0.16.0 gave. Two `project()`s over one file still hand you two objects.
+
+  **A check that was green can turn red.** Who is affected: a rule with a predicate, condition or matcher of your own that keeps a node from one call to the next, or shares nodes with another function or rule. What it now reports was there before: look at each finding, and mend the code or accept it in your baseline. And one that was red can turn green: a condition that visits each file once, by a set of its own made outside the function, finds nothing when the same rule is evaluated a second time in one process. To start afresh for each run, clear what it keeps. eess's own rules are not affected.
+
+  **One case is still wrong, as before: a file eess builds no view of** (bug 1148). What your function reaches from it (a file, a class, a type) is another object there than elsewhere, and so is that file itself in `p.getSourceFiles()`. Such a file is rare in TypeScript; in JavaScript it is most often one with a `@typedef`, `@callback`, `@overload` or `@import` in a comment. Keep what they say instead of the objects, which is right in every project: `file.getFilePath()`, for a class its file's path and its name, for a type `getText()`.
+
+### Patch Changes
+
+- f493b9d: An import rule whose glob is written with a folder's real name no longer passes over that folder when the glob
+  language reads the name as syntax. `notImportFrom('src/app/(staff)/**')` reads `(staff)` as a group and asks for
+  `src/app/staff/…`, so in every release so far it was green while a module imported a file of `src/app/(staff)`. The
+  same held for `[...rest]`, `[[...opt]]`, `(.)photo` and `{a,b}`: folder names of a Next.js App Router project.
+
+  **A check that was green can turn red, though you changed nothing.** Who:
+  - a rule with an import condition (`notImportFrom`, `notImportFromWithOptions`, `onlyHaveTypeImportsFrom`,
+    `onlyImportFrom`, `dependOn`, `onlyBeImportedVia`) or an import predicate (`importFrom`, `notImportFrom`) whose glob
+    is written like a path that exists, or like an import that a module it examines holds, and does not match it. So a
+    glob over an alias counts too: `'@/app/(staff)/**'` over a module that imports
+    `@/app/(staff)/layout`. A glob with a leading `!` counts by what it leaves out;
+  - a rule of absence over such a folder: `resideInFolder('src/app/(staff)/**').should().satisfy(notExist())`.
+
+  The finding cannot be suppressed, and says what to write:
+
+  ```
+  A glob of this rule's import condition misses the path it is written like: "(staff)" is read as pattern syntax and not as the characters of a name, so "src/app/(staff)/**" does not name "src/app/(staff)", which exists (2 paths of that name are missed). To name "src/app/(staff)", write "src/app/\\(staff\\)/**" or "src/app/[(]staff[)]/**" (each as it is written in a rule file's string). If the pattern is what you mean, write one glob for each path it stands for ("src/a/**" and "src/b/**" for "src/(a|b)/**"). …
+  ```
+
+  The dead-glob finding of a selector gives the same escaped forms where it said to "match that level with `*`", which
+  selected fewer files than the folder holds.
+
+  Where it is an import that was passed over, the finding names it with its file and line.
+
+  A glob over a folder that is not there is left alone: "nothing imports `src/legacy/**`" still passes. Not covered
+  yet, so escape the name there yourself: braces or a group around such names, `'src/app/{(staff),(admin)}/**'`. See "A
+  folder whose name holds glob characters" in `docs/core-concepts.md`.
+
+- e0d80eb: The guide shows how to hold a site to its backend's API contract: a rule file to copy, which says that every call the site makes through its client object is an operation the backend's `openapi.json` lists. A path or a method that is not there is a finding with its file and line, and so are a path the rule cannot read and a use of the client it cannot follow (`const { get } = api`, `api[method](path)`). The backend is never read, so it can be in any language. Both READMEs link it. It is written with what the packages already have (`calls().select()`, `correspondence()` and `defineCondition()`); their code is unchanged.
+- db2b738: A slice or a layer whose glob is written with a folder's real name no longer passes over that folder when the glob
+  language reads the name as syntax. `slices(p).assignedFrom({ shop: '…', staff: 'src/app/(staff)/**' })` gave `staff` no
+  file, and beside a live slice nothing said so: `notDependOn('staff')`, `beFreeOfCycles()` and `respectLayerOrder(…)`
+  were green while `shop` imported it. `layeredArchitecture` did the same with a layer.
+
+  **A check that was green can turn red, though you changed nothing.** Who: a rule with `assignedFrom`, or
+  `layeredArchitecture`, where one glob is written like a folder that exists and does not match it. The finding names the
+  slice, the folder and what to write, and cannot be suppressed:
+
+  ```
+  The glob of slice "staff" misses the path it is written like: "(staff)" is read as pattern syntax and not as the characters of a name, so "src/app/(staff)/**" does not name "src/app/(staff)", which exists (2 paths of that name are missed). To name "src/app/(staff)", write "src/app/\\(staff\\)/**" or "src/app/[(]staff[)]/**" (each as it is written in a rule file's string). …
+  ```
+
+  A layer of a `crossLayer` rule gets the same finding. Where it matched no file the rule was red already, and now says
+  this in place of "matched 0 files"; where its glob matches some files and misses the folder it is written like, the
+  rule was judged without that folder, and is red now. A slice of a folder that is not there is left alone.
+
+- e4d7370: `--format github` names a file from the repository's folder, in every dialect's command line. In a GitHub Actions run a project in a subfolder of its repository, checked from its own folder, got annotations with `file=` written from that folder, which GitHub showed on no file. The path is now written from `GITHUB_WORKSPACE` where it is set and holds the file, so the annotation is shown on the pull request's file. Where the variable is not set, or does not hold the file, the path is from the folder the command runs in, as before; `formatViolationsGitHub()` called by your own code is unchanged. Two limits: a checkout that is not at the workspace (`actions/checkout` with a `path`) gets paths that begin with that `path`, and a Windows runner, whose workspace is a path of a drive, keeps the path from the working folder. GitHub's pages do not say what `file=` is read from, so this is inferred, and a step of this repository's own CI holds it.
+- 98cf152: `strictBoundaries` works over folders whose names a glob reads as another pattern, such as the route groups `(shop)` and
+  `(staff)` of a Next.js App Router project, `[...rest]` and `{a,b}`. It made a glob of each folder's name as it is, so
+  `no-cross-boundary` failed for every such folder with a finding that told you to rewrite a glob you never wrote, and
+  the only way out was to turn the rule off.
+
+  **A check that was green can turn red, though you changed nothing.** Who: a project with such folders whose
+  `no-cross-boundary` is turned off. The preset's other rules could not fail for those folders, and now can: with
+  `folders: 'src/app/*'`, an import from shared code or a test into a route group is reported as into any other boundary.
+  If you had turned a rule off for this, turn it on again.
+
+  A folder that a glob reads by its own name, `[slug]` and `@slot` among them, is written as before, and a baseline over
+  it still holds. A project that lies in a folder of the first kind, `my-app (copy)`, could not use the preset at all; a
+  baseline taken in a checkout of another name does not match there, so take it again.
+
+- bf306a6: The summary of `check` counts as failing only a rule that has a finding left, in every dialect's command line. With `--baseline` (and with `--changed`), a rule whose every finding was held back was still counted: three rules, two of them with an accepted finding each and one new finding of the third, read `3 of 3 rules failing · 1 violation`. It now reads `1 of 3 rules failing · 1 violation`. The findings shown and the exit code were right and do not change; a run with no baseline and no `--changed` says what it said.
+- cd81e9a: The README runs the command by the package's full name, `npx @nielspeter/eess-ts …`, so npx always means
+  this package. The command and what it does are unchanged: `eess-ts …` in a `package.json` script stays
+  as it is.
+- b253be2: **Two reads of one type are one object again.** In a predicate or condition of your own, `a.getType() === b.getType()` was false from 1.0.0 to 1.0.7 for two variables of one class, and even for one variable asked twice (bug 1146). It is true now, as in 0.16.0: also for a return type, a base type, an array's element, a union's member and a type kept in a `Set`.
+
+  **A check that was green can turn red**, and one that was red without cause can turn green. Who is affected: a rule of your own that compares types with `===` or keeps them in a `Set` or as a `Map` key. Two object types written alike (`{ a: number }` twice) are two types in TypeScript itself, as they were in 0.16.0: compare those by `getText()`. So is a type reached from a file eess builds no view of (bug 1148; most often a JavaScript file with a `@typedef` in a comment): there too, compare `getText()`.
+
+- a7959db: **A rule that was refused is now judged.** A rule with a predicate, a condition or a matcher of your own was refused as soon as it read a file, or your function reached one, that holds one of these (bug 1134). So was `smells.duplicateBodies()` over a function whose body holds one:
+  - a name before a backtick or a quote in a JSDoc comment: ``{@link KeyObject `KeyObject`}``, ``@param [url] `HTTP` status``, `@see KeyObject's own words`
+  - a name in braces or with a member after `@see`: `@see {visitNode}`, `@see KeyObject#export`
+  - an accessor in an interface or an object type: `interface A { get a(): string }`
+
+  The types of `next` and `@types/node` hold the first, so a predicate that follows every import was refused in a project that imports `next` or `next/server`. Every declaration file of `next`, `@types/react`, `@types/react-dom` and `@types/node`, and every one of TypeScript's but `lib.dom.d.ts`, is now read as ts-morph reads it. Nothing in your rule needs to change, and a rule that is judged for the first time may find what it was written to find.
+
+  **A finding you have accepted in a baseline can be reported once more.** Who is affected: a baseline written by 1.0.0 to 1.0.7 that holds a finding of `property()`, `expression()` or `comment()` in a file with one of the forms above. You are likeliest to meet it through `agentGuardrails(p, { noStubs: true })` (the rule `preset/agent/no-stubs`) or `noStubComments()`, which are built of `comment()`. A check that was green can turn red by it, with nothing new in your code. Those versions built no tree of such a file, so they knew the finding by its message and not by where it stands, as they know it in every other file. It is known by where it stands now, as 0.16.0 knew it: a baseline from 0.16.0 that 1.0 no longer matched there matches again. Look at what is reported, then write the baseline again (`eess-ts baseline`).
+
+  **Some comments that were read before are read otherwise, as ts-morph reads them.** You can notice it only in a function of your own that reads the nodes of a comment:
+  - The JSDoc comment of a named member of a tuple, on a line of its own before the member, was missing: `getDescendants()` and the member's own children now hold it.
+
+    ```ts
+    type Row = [
+      /** the first */
+      first: string,
+    ]
+    ```
+
+  - The empty text between two links starts where the second link does, so `getStartLineNumber()` changes where they stand on different lines.
+  - A reserved word is no name: the name in `@see class` and `@see this.name` is empty, and so is the member's in `{@link Foo#default}`.
+  - The name in `@param label.text[]` ends after the `[]`, and a member of a parameter (`@param {Object} opts` with `@param [opts.flip]` after it) ends where its text does, not at the end of the comment. `getPos()` of each part of `@template [T = string]` is before its spaces.
+
+  A comment with `@typedef`, `@callback`, `@overload` or `@import` still refuses such a rule (bug 1140). Where `smells.duplicateBodies()` is refused for one, the finding now says that the limit is eess's and to leave the file out, not to fix the call.
+
+- 6b4298e: **A rule that was refused is now judged.** A rule with a predicate or a condition of your own was refused as soon as your function reached a file in which a JSDoc name ends in a dot: `@see button-label.` with an ordinary sentence's full stop, `{@link button-label.}`, and the same after `@param` and `@extends` (bug 1132). React's own types hold such lines, so a predicate that follows imports was refused in nearly every project that uses React:
+
+  ```
+  eess-native declined rule "…" (rule-kind-not-ported): the native view of …/@types/react/index.d.ts is not built: a dotted JSDoc @see name with no name after the dot
+  ```
+
+  Your function now reads such a name as ts-morph does: a dotted name whose last part is missing. Nothing in your rule needs to change, and a rule that is judged for the first time may find what it was written to find. If you kept the walk from resolving installed packages because of this, you can take that out again. Of eess's own rules only `smells.duplicateBodies()` was refused for this, where such a comment stands inside a function's body; it is judged now.
+
+  **A finding you have accepted in a baseline can be reported once more.** Who is affected: a baseline written by 1.0.0 to 1.0.7 that holds a finding of `property()`, `expression()` or `comment()` in a file with one of these comments. You are likeliest to meet it through `agentGuardrails(p, { noStubs: true })` (the rule `preset/agent/no-stubs`) or `noStubComments()`, which are built of `comment()`. A check that was green can turn red by it, with nothing new in your code. Those versions built no tree of such a file, so they knew the finding by its message and not by where it stands, as they know it in every other file. It is known by where it stands now, as 0.16.0 knew it: a baseline from 0.16.0 that 1.0 no longer matched there matches again. Look at what is reported, then write the baseline again (`eess-ts baseline`).
+
+  **Some comments that were read before are read a little otherwise, as ts-morph reads them.** You can notice it only in a function of your own that compares the text or the position of a JSDoc tag, or of a name in one:
+  - An `@extends` or `@augments` tag runs to the next tag or the comment's end, as an `@param` tag does: the text of `/** @extends Base */`'s has the space at its end, and where the tag stands last in a comment of several lines its text runs over the line break, so `getEndLineNumber()` is one more.
+  - `@extends Base <string>` names the class `Base` with no type argument, and the name in `@see name.default` is `name.`, since a reserved word is no name there.
+  - `getPos()` of the text between a name and a `{@link}` (after `@param [name]` or `@see name`), and of a type after `@param [name]`, is where the spaces before it start: earlier by as many as stand there.
+
+  No line a node starts on changes.
+
+  **What a refusal says to do is true.** A rule refused for a file eess cannot read was reported as misconfigured, with "Fix the call to … in this rule file", though the rule had no fault (bug 1133). It now names the file and says what to do: mend it, where it has a syntax error; else the limit is eess's, and you can leave the file out of the rule's selection, or keep a function that follows imports to the project's own specifiers. The run fails as before.
+
+- Updated dependencies [3bb8523]
+- Updated dependencies [6ed8b5d]
+- Updated dependencies [06cc653]
+- Updated dependencies [d1a1ad4]
+  - @nielspeter/eess@1.1.0
+
 ## 1.0.7
 
 ### Patch Changes
