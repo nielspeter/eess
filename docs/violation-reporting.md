@@ -269,8 +269,9 @@ doSomething()
 ```
 
 Requires a `.rule({ id })` -- exclusion comments reference the rule by ID.
-Requires a reason -- a comment with no reason waives nothing for the build: the rule it names fails
-on the comment itself ("This exclusion states no reason"), in every dialect, and nothing waives that.
+Requires a reason -- a comment with no reason, over a finding, waives nothing for the build: the rule
+it names fails on the comment itself ("This exclusion states no reason"), in every dialect, and nothing
+waives that.
 
 **Where a directive is read at all.** Only in files whose comments the kernel is given: JavaScript
 and TypeScript (including Vue and Svelte) and Markdown, which it lexes itself, and Python, whose
@@ -291,43 +292,51 @@ In any other file, such as `.feature`, `.yml` or `.mmd`, no directive is read, s
 cannot be waived and stays red. An `eess-exclude`
 written in such a file is ignored without a message today; that gap is [bug 0421](../work/bugs/0421-a-waiver-in-a-file-the-kernel-cannot-lex-is-ignored-in-silence.md).
 
-**A directive that cannot apply says so.** Two ways one goes inert, both of them
-previously silent ([bug 0255](../work/bugs/fixed/0255-an-exclusion-comment-that-cannot-apply-is-inert.md)):
+**A waiver that waives nothing is an error.** A waiver says "this rule's finding here is accepted, for
+this reason". Where the rule has no finding under the comment, it says something of the code that is not
+so, and left there it would excuse the next violation written on that line. So it is a finding of the
+rule it names, at the comment's file and line, in every file of the rule's project, whether or not the
+rule selects that file ([ADR-028](../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)). The finding names the ways it comes about:
 
-- **No rule id on the chain.** A comment matches by rule id, so a chain without
-  `.rule({ id })` has nothing to match. eess prints the file and the directive
-  lines it found there, once per file. It deliberately does **not** suggest an
-  id: from inside one rule's run there is no way to know whether a directive's id
-  already belongs to another, working rule, and prescribing it would collide the
-  two. Give the rule whatever id you meant.
+- the finding it was written for is gone: **take the waiver out with the fix**;
+- the comment is no longer on the line above it. A single-line directive covers only the _next_ line:
+  move it there, or put `eess-exclude-start`/`-end` around a region. (What "the next line" means in a
+  format where one physical line holds several logical ones, a markdown table row, say, is the
+  dialect's business: see [Markdown](./markdown.md));
+- the rule does not judge this file;
+- the rule has an `.excluding()` that takes the finding first.
 
-  The message names the rule by its own sentence — `This rule ("that extend Base
-should not import Legacy") declares no id …` — so several id-less chains over one
-  file stay distinguishable with nothing for you to add. If a builder has no
-  sentence to give, a `.because()` reason is used instead; `.because()` works
-  without `.rule({ id })`.
+Removing the comment clears it, and nothing else does: not `.warn()`, not `.excluding()`, not another
+waiver, not a baseline, not a diff-aware run. `eess-ts baseline` lists each one, with its line.
 
-- **Out of reach.** A single-line directive covers only the _next_ line, so a
-  directive that is not immediately above the finding covers nothing. eess prints
-  which directive suppressed nothing and points at `eess-exclude-start`/`-end`
-  for a region. (What "the next line" means in a format where one physical line
-  holds several logical ones — a markdown table row, say — is the dialect's
-  business, not this page's: see [Markdown](./markdown.md).)
+- **"The rule's project"** is the files under the project's own folder. For eess-ts that is the nearest
+  folder, at or above the `tsconfig.json`'s, that holds a `package.json`; for eess-py the project's
+  root; for eess-md every document of the corpus, frozen ones too. A dependency's source, or a
+  neighbouring package's that an import brought in, is not searched: a waiver there is that package's
+  rules' to answer for. eess-gherkin and eess-mermaid have none to search: no directive is read in a
+  `.feature` or `.mmd` file.
+- **Two rules that share one id.** Where eess sees both (`eess-ts check`, `eess check`, their
+  `baseline`, `checkAll()`, `collectViolations()`, a preset), a waiver that one of them uses is in use
+  for the other. A rule checked on its own (`.check()`, `.warn()`, `.violations()`) is taken as the only
+  one of its id, and says that the other's waiver waives nothing. Do not delete that comment: check the
+  two together, or give each an id of its own.
+- **A rule that could not judge** (a selector that matches nothing, a condition that threw) says nothing
+  of its waivers, and neither does another rule of its id in that run. Mend that finding first; what is
+  left over is said then.
+- **What is not said:** a waiver of an id no rule of the run holds, mistyped or removed
+  ([bug 0836](../work/bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)); and one in a file where the rule has no finding, where the rule is a builder of your
+  own that extends `TerminalBuilder`, or a binding of two dialects, for it hands eess its findings and
+  no files ([bug 1105](../work/bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md)).
 
-Both are stderr diagnostics, not findings: the violation the directive failed to
-cover is already firing, so the build is red and the author is looking at it —
-the diagnostic explains why their waiver did nothing. Directives are only read in
-files that already produced a violation, so a sanction sitting in a clean file is
-not reported today.
-
-**Take a waiver out with the fix.** Not reported is not free. A waiver left over a line that has no
-finding any more is told to nobody, in any dialect, and it waives the next finding of that rule on
-that line: a defect,
-[bug 0836](../work/bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)
-([spike 1092](../work/spikes/1092-what-a-waiver-left-over-a-clean-line-excuses-and-what-saying-so-costs.md)
-measured it and brings a design). Until it is mended, the way to catch one is the run's own list,
-"N findings suppressed by inline … eess-exclude comments", which names each finding a comment waived:
-a line there that nobody decided to waive is a stale comment that took something new.
+**A rule with no id says that no waiver can apply to it.** A comment matches by rule id, so a chain
+without `.rule({ id })` has nothing to match. eess prints the file and the directive lines it found
+there on stderr, once per file, where the rule has a finding ([bug 0255](../work/bugs/fixed/0255-an-exclusion-comment-that-cannot-apply-is-inert.md)). It deliberately does **not**
+suggest an id: from inside one rule's run there is no way to know whether a directive's id already
+belongs to another, working rule, and prescribing it would collide the two. Give the rule whatever id
+you meant. The message names the rule by its own sentence — `This rule ("that extend Base should not
+import Legacy") declares no id …` — so several id-less chains over one file stay distinguishable with
+nothing for you to add. If a builder has no sentence to give, a `.because()` reason is used instead;
+`.because()` works without `.rule({ id })`.
 
 ### Exclusions vs Baseline
 

@@ -322,10 +322,10 @@ annotation. A rule that fails or warns says them after its report. `.violations(
   waives the line below, not its own. A decorated function is found at its first decorator: write it there, or above the `def`.
   For several lines, `# eess-exclude-start db/one-driver: why` above them and `# eess-exclude-end` below. The run lists
   each finding a comment waived. A waiver with no reason turns nothing green: the rule fails on the waiver itself, until
-  it says why. A waiver left over a line that has no finding any more is told to nobody, and it waives the next finding of
-  that rule on that line. That is a defect of eess's (bug 0836 in its repository, "a reasonless waiver that waives nothing
-  is reported by no rule"), not how it is meant to be: take the comment out with the fix, and read the run's line
-  "N findings suppressed by inline # eess-exclude comments", which names each one, for a finding nobody decided to waive.
+  it says why. A waiver that waives nothing is an error of the rule it names, at the comment's line, in every file of the
+  project: it would excuse the next finding written under it. Take the comment out with the fix. Two rules that share one id
+  are judged together by `eess check`, where a waiver that one of them uses is in use for the other; under pytest each rule
+  is judged alone and says that the other's waives nothing: give each an id of its own there, and do not delete the comment.
 - **In the rule:** `.excluding("app.legacy")` waives the findings whose element, file or message is exactly that text. A module
   is written by its dotted name. `.excluding(pattern(r"_pb2\.py$", "i"))` waives those that hold the pattern: an ECMAScript
   regular expression with its flags, as in every language a rule is written in, so not a compiled `re.Pattern`. What Python's
