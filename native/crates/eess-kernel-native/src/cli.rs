@@ -509,12 +509,19 @@ impl Summary<'_> {
 
 /// A `check` run that reports each rule as it goes (eess-mermaid's `runCheck`): a rule file's own
 /// finding (it could not be loaded, or contributed no rules) and each failing rule's findings are
-/// reported at once; the run counts them and says what was checked (finding 5956).
+/// reported at once; the run counts them and says what was checked (finding 5956). But for what a
+/// rule says of a waiver that another rule of its id may use, an entry of `.excluding()` or a comment:
+/// that waits for the run's end ([`Reporting::end`]), which knows what every rule used (ADR-028 clause 7).
 #[derive(Debug, Default)]
 pub struct Reporting {
     failures: usize,
     file_findings: usize,
     rules: usize,
+    examined: i64,
+    /// Those findings, each with the place of its rule among the run's where nothing else failed it.
+    held: Vec<(Option<usize>, Violation)>,
+    /// The run's other findings about a rule itself: whose id did not judge.
+    of_rules: Vec<Violation>,
 }
 
 impl Reporting {
@@ -549,9 +556,9 @@ impl Reporting {
         if gated.is_empty() {
             return;
         }
-        self.failures += 1;
         let examined = gated.evidence.as_ref().map_or(0, |e| e.examined);
-        let attributed = gated
+        self.examined += examined;
+        let attributed: Vec<Violation> = gated
             .violations
             .into_iter()
             .map(|mut v| {
@@ -564,8 +571,38 @@ impl Reporting {
                 v
             })
             .collect();
-        let receipt = CollectResult::new(attributed, Evidence::examined(examined));
+        let (held, now): (Vec<Violation>, Vec<Violation>) = attributed
+            .into_iter()
+            .partition(crate::filters::settled_at_the_runs_end);
+        let alone = now.is_empty().then_some(self.rules);
+        self.held.extend(held.into_iter().map(|v| (alone, v)));
+        if now.is_empty() {
+            return;
+        }
+        self.failures += 1;
+        let of_rules = now.iter().filter(|v| v.bypass_filters);
+        self.of_rules.extend(of_rules.cloned());
+        let receipt = CollectResult::new(now, Evidence::examined(examined));
         let _reported = report_violations_with(session, receipt, format, None, writer);
+    }
+
+    /// The end of the run, before its summary line: of what its rules said of their waivers, what no rule of the id used is
+    /// reported, and a rule that nothing else failed is counted for it.
+    pub fn end(&mut self, session: &mut Session, format: OutputFormat) {
+        let held = std::mem::take(&mut self.held);
+        let found = held.iter().map(|(_, v)| v.clone()).collect();
+        let unloaded = self.file_findings > 0;
+        let left =
+            crate::filters::without_waivers_in_use_after(session, found, &self.of_rules, unloaded);
+        if left.is_empty() {
+            return;
+        }
+        let said: HashSet<String> = left.iter().map(told_by).collect();
+        let failed = held.iter().filter(|(_, v)| said.contains(&told_by(v)));
+        let failed: HashSet<usize> = failed.filter_map(|(rule, _)| *rule).collect();
+        self.failures += failed.len();
+        let receipt = CollectResult::new(left, Evidence::examined(self.examined));
+        let _reported = report_violations_with(session, receipt, format, None, None);
     }
 
     /// The summary line (`\n✗ eess-mermaid — 1 of 2 rules across 1 file failing (12ms)\n`) of a
@@ -1066,6 +1103,62 @@ mod tests {
             assert_eq!(remain, usize::from(!used), "{}", ran.stdout);
         }
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// eess-mermaid's run, which reports each rule as it comes, holds what a rule says of its list for the end: an entry that a
+    /// later rule of its id used is said by none, and its rule does not fail; one that none used is said then, once for a rule
+    /// file, and fails each rule that says it, one that failed already not again; and none is said of an id of which a rule
+    /// did not judge, or beside a rule file that gave no rules.
+    #[test]
+    fn a_reporting_run_says_an_entry_of_a_list_at_its_end() {
+        let receipt = |found| CollectResult::new(found, Evidence::examined(1));
+        let ran = |rules: Vec<Vec<Violation>>, used: bool, unloaded: bool| {
+            let mut session = Session::new("/r");
+            let mut run = Reporting::default();
+            for found in rules {
+                run.rule(
+                    &mut session,
+                    "rules.ts",
+                    receipt(found),
+                    OutputFormat::Terminal,
+                    None,
+                );
+            }
+            assert!(
+                !session.stderr.contains("excludes nothing"),
+                "{}",
+                session.stderr
+            );
+            if used {
+                session.exclusion_used("r", "'gone'");
+            }
+            if unloaded {
+                run.file_finding(&mut session, v("b.ts"), OutputFormat::Terminal, None);
+            }
+            run.end(&mut session, OutputFormat::Terminal);
+            let said = session
+                .stderr
+                .matches("This exclusion excludes nothing: ")
+                .count();
+            (run.failures, said)
+        };
+        assert_eq!(ran(vec![vec![unused()]], true, false), (0, 0));
+        assert_eq!(ran(vec![vec![unused()]], false, false), (1, 1));
+        assert_eq!(
+            ran(vec![vec![unused()], vec![unused()]], false, false),
+            (2, 1)
+        );
+        assert_eq!(ran(vec![vec![v("/a.ts"), unused()]], false, false), (1, 1));
+        assert_eq!(ran(vec![vec![unused()]], false, true), (0, 0));
+        let did_not_judge = Violation {
+            rule_id: Some("r".into()),
+            bypass_filters: true,
+            ..v("rules.ts")
+        };
+        assert_eq!(
+            ran(vec![vec![unused()], vec![did_not_judge]], false, false),
+            (1, 0)
+        );
     }
 
     fn summary(stdout: &str) -> serde_json::Value {

@@ -1813,6 +1813,23 @@ pub(crate) fn without_waivers_in_use_beside(
     beside: &[Violation],
 ) -> Vec<Violation> {
     let not_judged = NotJudged::of(found.iter().chain(beside));
+    settled(session, found, not_judged)
+}
+
+/// [`without_waivers_in_use_beside`] of a run that says apart whether a rule file gave it no rules (`unloaded`): then which ids
+/// did not judge is not known.
+pub(crate) fn without_waivers_in_use_after(
+    session: &Session,
+    found: Vec<Violation>,
+    beside: &[Violation],
+    unloaded: bool,
+) -> Vec<Violation> {
+    let mut not_judged = NotJudged::of(found.iter().chain(beside));
+    not_judged.unknown |= unloaded;
+    settled(session, found, not_judged)
+}
+
+fn settled(session: &Session, found: Vec<Violation>, not_judged: NotJudged) -> Vec<Violation> {
     let stopped_at: Vec<bool> = (0..found.len())
         .map(|i| {
             found

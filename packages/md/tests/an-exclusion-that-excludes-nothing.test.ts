@@ -22,6 +22,13 @@ const corpus = (): Corpus =>
     'notes/c.md': '# C\n\n[lost](./lost.md)\n',
   })
 
+/** `silent()` as JavaScript, or a rule file written for 1.x, calls it: the type requires the reason, and the call does not. */
+const {
+  silent: asBefore,
+}: { silent(this: void, pattern: string, reason?: string): SilentExclusion } = {
+  silent,
+}
+
 const GONE = /gone\.md$/
 const LOST = /lost\.md$/
 
@@ -79,7 +86,7 @@ describe('an entry of .excluding() that matches no finding, in eess-md (ADR-028)
   it('silent() with a reason declares it, and without one is told that a reason is missing', () => {
     const stated = resolving('docs/', silent(GONE, WHY), silent('gone.md', WHY))
     expect(said(() => stated.check())).toMatchObject({ stale: [], others: 0 })
-    const bare: SilentExclusion = Reflect.apply(silent, undefined, ['gone.md'])
+    const bare = asBefore('gone.md')
     const unstated = resolving('docs/', GONE, bare)
     expect(said(() => unstated.check()).stale).toEqual(["'gone.md'"])
     expect(unstated.violations()[0]?.message).toContain('states no reason')

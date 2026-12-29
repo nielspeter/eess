@@ -242,6 +242,8 @@ fn run_check(files: &[String], format: Format, plans: &Path, run: &Invocation) -
             session.flush();
         }
     }
+    tally.end(&mut session, format);
+    session.flush();
     if format == Format::Terminal {
         let line = tally.line("eess-mermaid", files.len(), started.elapsed().as_millis());
         eprint!("{line}");

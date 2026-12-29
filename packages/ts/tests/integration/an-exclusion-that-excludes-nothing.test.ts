@@ -73,6 +73,13 @@ function noEval(
   return id === null ? rule : rule.rule({ id })
 }
 
+/** `silent()` as JavaScript, or a rule file written for 1.x, calls it: the type requires the reason, and the call does not. */
+const {
+  silent: asBefore,
+}: { silent(this: void, pattern: string, reason?: string): SilentExclusion } = {
+  silent,
+}
+
 interface Said {
   /** What each finding says excludes nothing, as it names it. */
   stale: string[]
@@ -187,22 +194,24 @@ describe('silent() declares that an entry may match nothing, and says why (ADR-0
     })
   })
 
-  it.each([
+  const reasons: [string, [] | [string]][] = [
     ['none', []],
     ['an empty one', ['']],
     ['spaces', ['  ']],
-  ] as const)('without a reason (%s) it declares nothing, and that is what is said', (_, given) => {
-    const { tsconfig } = twoCalls()
-    // What the type refuses, as JavaScript or a rule file written for 1.x calls it.
-    const unreasoned: SilentExclusion = Reflect.apply(silent, undefined, ['Gone.ts', ...given])
-    const inUse: SilentExclusion = Reflect.apply(silent, undefined, ['run', ...given])
-    const rule = noEval(tsconfig, 'src', [inUse, unreasoned])
-    expect(said(() => rule.check())).toMatchObject({ stale: ["'Gone.ts'"], others: [] })
-    const [found] = rule.violations()
-    expect(found?.message).toContain('`silent()` declares that an entry may match nothing')
-    expect(found?.message).toContain('states no reason')
-    expect(found?.suggestion).toContain('give `silent()` the reason')
-  })
+  ]
+  it.each(reasons)(
+    'without a reason (%s) it declares nothing, and that is what is said',
+    (_, given) => {
+      const { tsconfig } = twoCalls()
+      const [inUse, unreasoned] = [asBefore('run', ...given), asBefore('Gone.ts', ...given)]
+      const rule = noEval(tsconfig, 'src', [inUse, unreasoned])
+      expect(said(() => rule.check())).toMatchObject({ stale: ["'Gone.ts'"], others: [] })
+      const [found] = rule.violations()
+      expect(found?.message).toContain('`silent()` declares that an entry may match nothing')
+      expect(found?.message).toContain('states no reason')
+      expect(found?.suggestion).toContain('give `silent()` the reason')
+    },
+  )
 })
 
 describe('a rule that did not judge says nothing of its entries (ADR-028 clause 1)', () => {

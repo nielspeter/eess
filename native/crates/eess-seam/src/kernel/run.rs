@@ -715,7 +715,9 @@ fn reported(
             .and_then(|n| usize::try_from(n).ok())
             .ok_or("a finished run that names no count of rule files")?;
         let elapsed_ms = elapsed_since(finish);
-        if format_of(request)? == OutputFormat::Terminal {
+        let format = format_of(request)?;
+        tally.end(session, format);
+        if format == OutputFormat::Terminal {
             let line = tally.line("eess-mermaid", files, elapsed_ms);
             session.write_stderr(&line);
         }
