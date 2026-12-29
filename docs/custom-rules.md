@@ -63,8 +63,9 @@ const collect = definePredicate<SourceFile>('be collected', (file) => {
 The same holds of the `ArchFunction` a `functions()` rule hands you, of the elements of `calls()` and `jsxElements()`, and of
 the files `p.getSourceFiles()` lists. Two `project()`s over the same file hand you two objects.
 
-**One exception: a file your function reaches from a file eess builds no view of** is another object there than elsewhere, so
-keep `file.getFilePath()` and compare that, which is right everywhere. Such a file is rare in TypeScript; in JavaScript it is
+**One exception: a file eess builds no view of.** What your function reaches from it (a file, a class, a type) is another
+object there than elsewhere, and so is that file itself in `p.getSourceFiles()`. Keep what they say instead, which is right
+everywhere: `file.getFilePath()`, for a class its file's path and its name, for a type `getText()`. Such a file is rare in TypeScript; in JavaScript it is
 one with a `@typedef`, `@callback`, `@overload` or `@import` in a comment.
 
 The view holds no TypeScript compiler objects, so ts-morph's `type.compilerType`,

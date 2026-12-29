@@ -31,9 +31,21 @@ modules(p).that().satisfy(again).should().notExist()
 
 The other face of it: the file with the `@typedef` itself is one object from `p.getSourceFiles()` and another in a rule.
 
+Three more rules that miss `b.js` in silence for the same cause, found by the review of 2026-12-29 (each finds it on 0.16.0, with
+`p.js` holding `export class K {…}` and `export const k = new K()`, and `a.js` and `b.js` each `export class … extends K {}` and
+`export const y = k`):
+
+- a file that is in `new Set(p.getSourceFiles())`;
+- a base class that another class extends too: `led.has(c.getBaseClass())`. `getFilePath()` does not tell two classes of one file
+  apart: keep the file's path and the class's name;
+- a type met twice: `led.has(d.getType())`. Keep `getText()`.
+
+**A second fault of the same file, on 1.0.7 and now:** where the file with no view itself changes between two runs of one process, with
+no `resetProjectCache()`, a rule's own function is handed its old text, and a breach written into it passes. eess's own rules read the new one.
+
 What is right in such a project since [bug 1144](./fixed/1144-a-node-a-rules-own-function-keeps-is-not-the-node-the-next-call-is-handed.md)'s fix:
 the elements a rule hands its functions are each one object, across calls, functions and rules, that file's too. Wrong is only
-a file, or a node of it, reached both by a walk that starts in a file with no view and by any other road.
+what is reached both by a walk that starts in a file with no view and by any other road: a file, a class, a type.
 
 ## Root cause
 
@@ -81,6 +93,8 @@ sent each element by its span, a matcher's candidate by its place in the walk; b
 
 - [ ] Red test written first, through the public door: the rule above, by a predicate and a condition, and across two functions of one rule.
 - [ ] The file with no view is one object from `getSourceFiles()` and in a rule.
+- [ ] A base class and a type reached from the file with no view are the objects reached from any other file.
+- [ ] The file with no view, changed between two runs of one process, is handed with its new text.
 - [ ] None of the seven rows of the table above is worse than on 1.0.7.
 
 Deferred: none
