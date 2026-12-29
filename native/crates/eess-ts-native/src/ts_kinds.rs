@@ -866,7 +866,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
 
     fn function_body(&mut self, body: &FunctionBody) {
         let (start, end) = (body.span.start, body.span.end);
-        self.open("Block", start);
+        self.open_documented("Block", start, end, Docs::Leading);
         self.leaf("OpenBraceToken", start, start + 1);
         let mut children: Vec<(u32, u32)> = body
             .directives
@@ -1193,12 +1193,11 @@ impl<'s, 'c> Emitter<'s, 'c> {
 
     fn case(&mut self, case: &SwitchCase) {
         let (start, end) = (case.span.start, case.span.end);
-        let kind = if case.test.is_some() {
-            "CaseClause"
+        if case.test.is_some() {
+            self.open_documented("CaseClause", start, end, Docs::Leading);
         } else {
-            "DefaultClause"
-        };
-        self.open_documented(kind, start, end, Docs::Leading);
+            self.open("DefaultClause", start);
+        }
         if let Some(t) = &case.test {
             self.expression(t);
         }
@@ -1343,7 +1342,12 @@ impl<'s, 'c> Emitter<'s, 'c> {
         }
         for p in &params.items {
             let (ps, pe) = (p.span.start, p.span.end);
-            self.open_documented("Parameter", ps, pe, Docs::TrailingAndLeading);
+            if parenthesized {
+                self.open_documented("Parameter", ps, pe, Docs::TrailingAndLeading);
+            } else {
+                // The comment before `x => 1` is the arrow function's alone.
+                self.open("Parameter", ps);
+            }
             if !p.decorators.is_empty() {
                 // Decorators and modifier keywords, in one list before the name.
                 let name = p.pattern.span().start;
@@ -1574,7 +1578,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
             }
             AssignmentTarget::ObjectAssignmentTarget(o) => {
                 let (start, end) = (o.span.start, o.span.end);
-                self.open_documented("ObjectLiteralExpression", start, end, Docs::Leading);
+                self.open("ObjectLiteralExpression", start);
                 let mut children: Vec<(u32, u32)> = o
                     .properties
                     .iter()
@@ -2114,7 +2118,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
 
     fn object(&mut self, o: &ObjectExpression) {
         let (start, end) = (o.span.start, o.span.end);
-        self.open_documented("ObjectLiteralExpression", start, end, Docs::Leading);
+        self.open("ObjectLiteralExpression", start);
         self.leaf("OpenBraceToken", start, start + 1);
         let children: Vec<(u32, u32)> = o
             .properties
@@ -2439,7 +2443,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
             ClassElement::StaticBlock(b) => {
                 self.open_documented("ClassStaticBlockDeclaration", start, end, Docs::Leading);
                 let brace = self.find(start, "OpenBraceToken");
-                self.open("Block", brace);
+                self.open_documented("Block", brace, end, Docs::Leading);
                 self.leaf("OpenBraceToken", brace, brace + 1);
                 let children: Vec<(u32, u32)> = b
                     .body
