@@ -750,13 +750,6 @@ fn member_names(facts: &Facts) -> HashSet<String> {
     names.0
 }
 
-/// Whether the file at `path` is a JavaScript file.
-fn is_javascript(path: &str) -> bool {
-    [".js", ".jsx", ".mjs", ".cjs"]
-        .iter()
-        .any(|e| path.ends_with(e))
-}
-
 pub fn analyze(project: &Project) -> Vec<Verdict> {
     let program = program_of(project);
     verdicts(project, &program)
@@ -773,7 +766,7 @@ fn verdicts(project: &Project, program: &Program) -> Vec<Verdict> {
         // A JavaScript file the program does not take (a project the host holds selects one
         // without `allowJs`) has no symbol, so `getExportedDeclarations()` gives it no export
         // (finding 5581).
-        if !project.takes_js.js && is_javascript(&file.path) {
+        if !project.takes_js.js && crate::project::is_javascript(&file.path) {
             continue;
         }
         let mut names = Vec::new();
@@ -1252,7 +1245,7 @@ fn namespace_use(
     // A `require()` in a JavaScript file reads, of a module, only what `exports.a = v` declares
     // (finding 5826): not an alias's export, nor an ES module's.
     let facts = program.facts(x);
-    if is_javascript(&facts.file)
+    if crate::project::is_javascript(&facts.file)
         && facts
             .import_bindings
             .iter()

@@ -1191,9 +1191,10 @@ impl ExportCollector<'_> {
 }
 
 /// What each `declare module "x" { … }` of a module augments x with (the compiler's
-/// `mergeModuleAugmentation`): the specifier as written, and the names its block exports: those
-/// it exports explicitly, else every declaration (an ambient block with no export declaration is
-/// an export context). In a script such a block declares an ambient module, not an augmentation.
+/// `mergeModuleAugmentation`): the specifier as written, and the names its block exports: every
+/// declaration, unless the block says what it exports (`export { … }`), as a declaration file does
+/// (`exports_what_it_declares`, bug 1183). In a script such a block declares an ambient module, not an
+/// augmentation.
 fn augmentations(program: &Program) -> Vec<(String, Vec<String>)> {
     if !program.body.iter().any(Statement::is_module_declaration) {
         return Vec::new();
@@ -1215,7 +1216,10 @@ fn block_exports(block: Option<&TSModuleBlock>) -> Vec<String> {
     let Some(block) = block else {
         return Vec::new();
     };
-    let explicit = block.body.iter().any(Statement::is_module_declaration);
+    let explicit = block
+        .body
+        .iter()
+        .any(super::module_kind::says_what_is_exported);
     let mut names = Vec::new();
     for statement in &block.body {
         match statement {
@@ -1692,16 +1696,15 @@ fn assigned_members(program: &Program, line_starts: &[u32]) -> Vec<(String, u32,
     functions
 }
 
-/// The module's exports, imports and the uses of its namespaces, from one walk.
+/// The module's exports, imports and the uses of its namespaces, from one walk; and the names it exports
+/// by naming them ([`super::exported_names`]).
 pub(super) fn module_tables(
     scoping: &oxc_semantic::Scoping,
     line_starts: &[u32],
     program: &Program,
     facts: &mut Facts,
-) {
-    let javascript = [".js", ".jsx", ".mjs", ".cjs"]
-        .iter()
-        .any(|e| facts.file.ends_with(e));
+) -> std::collections::HashSet<String> {
+    let javascript = crate::project::is_javascript(&facts.file);
     let mut tables = ExportCollector {
         javascript,
         scoping,
@@ -1772,12 +1775,15 @@ pub(super) fn module_tables(
     facts.typed_members = tables.typed_members;
     // A JavaScript module's CommonJS exports (finding 5826).
     let mut binds = false;
+    let mut named = Vec::new();
     if javascript {
         let read = super::commonjs::exports(program, scoping, line_starts);
         binds = read.binds;
         facts.commonjs = read.exports;
         facts.commonjs_required = read.required;
+        named = read.named;
     }
+    facts.assigned_exports = super::exported_names::assigned(program, scoping, &named);
     facts.first_token = first_token(program, scoping, !facts.commonjs.is_empty(), binds);
     super::declared::read_globals(
         program,
@@ -1797,4 +1803,5 @@ pub(super) fn module_tables(
     facts.escaped_aliases = tables.escaped_aliases;
     facts.unmodeled_type_imports = unmodeled;
     facts.assigned_requires = tables.assigned_requires;
+    super::exported_names::names(program, scoping, &named)
 }

@@ -468,6 +468,7 @@ fn exported(file: &File, symbol: Option<u32>, keyword: bool) -> bool {
                 .exports
                 .iter()
                 .any(|e| e.local == Some(s) && !e.declaration)
+                || file.facts.assigned_exports.contains(&s)
         })
 }
 

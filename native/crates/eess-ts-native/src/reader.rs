@@ -15,6 +15,8 @@ use exports::{module_tables, symbol_number};
 mod commonjs;
 /// Whether a module's first name, or a member of it, is declared (finding 5858).
 mod declared;
+/// The declarations a file exports by naming them.
+mod exported_names;
 /// The modules a JavaScript file's JSDoc comments name.
 mod jsdoc;
 /// A `.json` file read as TypeScript reads it.
@@ -23,6 +25,7 @@ pub mod json;
 mod module_kind;
 /// The literals of TypeScript's TSX parse of a file, its JSX recovery followed (finding 5870).
 mod tsx_mask;
+pub(crate) use exported_names::exported_names;
 pub(crate) use module_kind::{exports_what_it_declares, is_external_module};
 pub(crate) use tsx_mask::{
     JsDocType, OrdinaryToken, TypeEvent, jsdoc_default, jsdoc_type, jsdoc_type_arguments,
@@ -254,6 +257,10 @@ pub struct Facts {
     /// `module.exports`: a member read through the module reads `s`'s (finding 5857).
     #[serde(skip)]
     pub commonjs_required: Option<String>,
+    /// The symbols the file exports by an `export = a` or a CommonJS assignment that names them
+    /// (`module.exports = { a }`, bug 1180).
+    #[serde(skip)]
+    pub assigned_exports: Vec<u32>,
     /// Names a JavaScript file binds to a `require()` by an assignment (`m = require('s')`), no
     /// alias of the module's value (finding 5857).
     #[serde(skip)]
@@ -2744,6 +2751,7 @@ pub fn matched(path: &str, source: &str, matchers: &Matchers) -> Matched {
                 source,
                 &line_starts,
                 crate::project::is_declaration_file(path),
+                exported_names(&parsed.program, path),
                 &matchers.2,
             )
         }),
@@ -3060,13 +3068,6 @@ fn read_text(
         )
         .collect();
     reader.facts.code_lines = code_lines(&source, &not_code, &line_starts, &reader.long_tokens);
-    reader.facts.functions = crate::functions::collect(
-        &parsed.program,
-        &source,
-        &line_starts,
-        crate::project::is_declaration_file(path),
-        &matchers.2,
-    );
     reader.facts.callbacks =
         crate::functions::callbacks(&parsed.program, &source, &line_starts, &matchers.2);
     (reader.facts.fn_hits, reader.facts.decisions) =
@@ -3075,7 +3076,15 @@ fn read_text(
         class.magic.sort_by_key(|m| m.order);
     }
     member_complexity(&mut reader.facts);
-    module_tables(scoping, &line_starts, &parsed.program, &mut reader.facts);
+    let named = module_tables(scoping, &line_starts, &parsed.program, &mut reader.facts);
+    reader.facts.functions = crate::functions::collect(
+        &parsed.program,
+        &source,
+        &line_starts,
+        crate::project::is_declaration_file(path),
+        named,
+        &matchers.2,
+    );
     // What a JSDoc comment's import type and `@import` tag use of their module (finding 5777).
     for named in jsdoc_named {
         let written_mode = jsdoc_mode(named.options.as_deref());
