@@ -69,6 +69,17 @@ export class ViewWanted extends Error {
   }
 }
 
+/**
+ * A file of the project that TypeScript's program lacks: an import led there that TypeScript does not
+ * follow, `./w?worker` (bug 1168). Every rule that reads a type in it is refused, so the way out is said.
+ */
+function notInProgram(where: string, tsconfig: string): EessViewError {
+  return new EessViewError(
+    `${where}: the file is not in the program of ${tsconfig}: TypeScript follows no import that leads to it, ` +
+      "and never one with a query, such as './w?worker'. Name the file in the `files` or `include` of its tsconfig",
+  )
+}
+
 /** The kinds' names as ts-morph's `getKindName()` gives them: no `First…`/`Last…` alias. */
 function kindNames(ts: Ts): Map<number, string> {
   const names = new Map<number, string>()
@@ -155,8 +166,7 @@ class CheckerProgram {
     const path = view._file.data.path
     const sf = this.program.getSourceFile(path)
     const where = `${method}() on a ${view.getKindName()} (${path}:${String(view.getStartLineNumber())})`
-    if (sf === undefined)
-      throw new EessViewError(`${where}: the file is not in the program of ${this.tsconfig}`)
+    if (sf === undefined) throw notInProgram(where, this.tsconfig)
     if (sf.text !== view._file.data.text)
       throw new EessViewError(`${where}: the file's text in the program differs from the view's`)
     if (view._i === 0) return sf
@@ -179,8 +189,7 @@ class CheckerProgram {
   ): tsm.Node {
     const sf = this.program.getSourceFile(path)
     const where = `${method}() on a node at ${path}:${String(at.start)}-${String(at.end)}`
-    if (sf === undefined)
-      throw new EessViewError(`${where}: the file is not in the program of ${this.tsconfig}`)
+    if (sf === undefined) throw notInProgram(where, this.tsconfig)
     const list = this.ts.SyntaxKind.SyntaxList
     const ofKind =
       at.kinds.length === 0

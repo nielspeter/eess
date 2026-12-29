@@ -13,6 +13,8 @@ use std::path::{Path, PathBuf};
 
 use oxc_resolver::{FileSystem, ResolveOptions, ResolverGeneric, TsConfig, TsconfigDiscovery};
 
+use super::as_written;
+
 /// Which files a pass looks for (`Extensions`), and whether an extension is added to a name
 /// (`adding`: not in ES module mode, `EsmMode`, finding 5741).
 #[derive(Clone, Copy)]
@@ -160,14 +162,11 @@ pub(super) fn real<Fs: FileSystem + 'static>(
     resolver: &ResolverGeneric<Fs>,
     path: String,
 ) -> String {
-    resolver
-        .clone_with_options(ResolveOptions {
-            symlinks: true,
-            ..exact_options()
-        })
-        .resolve(Path::new("/"), &path)
-        .ok()
-        .map_or(path, |found| found.path().to_string_lossy().into_owned())
+    let resolver = resolver.clone_with_options(ResolveOptions {
+        symlinks: true,
+        ..exact_options()
+    });
+    as_written(&resolver, Path::new("/"), &path).unwrap_or(path)
 }
 
 /// The paths of one resolution, probed through the resolver's file system.
@@ -185,10 +184,7 @@ impl<Fs: FileSystem + 'static> Files<Fs> {
 
     /// `tryFile`: the file at `path`, if there is one.
     pub(super) fn file(&self, path: &str) -> Option<String> {
-        self.exact
-            .resolve(Path::new("/"), path)
-            .ok()
-            .map(|found| found.path().to_string_lossy().into_owned())
+        as_written(&self.exact, Path::new("/"), path).ok()
     }
 
     /// `tryResolve` of `classicNameResolver`: one pass.
@@ -222,11 +218,9 @@ impl<Fs: FileSystem + 'static> Files<Fs> {
             Some(scoped) if scoped.contains('/') => scoped.replacen('/', "__", 1),
             _ => name.to_string(),
         };
-        resolver
-            .clone_with_options(types_options())
-            .resolve(Path::new(dir), &format!("@types/{mangled}"))
+        let types = resolver.clone_with_options(types_options());
+        as_written(&types, Path::new(dir), &format!("@types/{mangled}"))
             .ok()
-            .map(|found| found.path().to_string_lossy().into_owned())
             .filter(|path| {
                 [".d.ts", ".d.mts", ".d.cts"]
                     .iter()
@@ -256,10 +250,8 @@ impl<Fs: FileSystem + 'static> Files<Fs> {
         roots.iter().find_map(|root| {
             let candidate = in_type_root(root, name);
             self.load(declarations, &candidate).or_else(|| {
-                folders
-                    .resolve(Path::new("/"), &format!("{candidate}/"))
+                as_written(&folders, Path::new("/"), &format!("{candidate}/"))
                     .ok()
-                    .map(|found| found.path().to_string_lossy().into_owned())
                     .filter(|path| {
                         [".d.ts", ".d.mts", ".d.cts"]
                             .iter()
