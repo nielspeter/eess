@@ -15,6 +15,7 @@ use super::{
     typed_conds, under, verb,
 };
 use crate::eval_rest::El;
+use crate::misread::Misread;
 use crate::project::{File, Project};
 use crate::reader::Site;
 
@@ -496,35 +497,94 @@ fn vacuity(rule: &Rule, name: &str, element: &str, message: String, suggestion: 
     }
 }
 
-/// The finding of a disk walk that gave up, the same for every rule that lost a check to it.
-fn walk_gave_up(rule: &Rule, gave_up: crate::vacuity::WalkExhausted) -> Finding {
-    const DISK_WALK: &str = "eess-ts: disk walk";
-    Finding {
-        rule_id: DISK_WALK.to_string(),
-        because: Some(gave_up.because),
-        ..Finding::about_rule(
-            rule,
-            DISK_WALK.to_string(),
-            gave_up.root,
-            gave_up.message,
-            gave_up.suggestion,
-            crate::shapes::WALK_EXHAUSTED,
-        )
-    }
-}
-
-/// Where a rule holds a glob of what a module imports.
-#[derive(Clone, Copy)]
-enum ImportSite {
+/// The step of a rule that holds a glob of what a module imports.
+#[derive(Clone, Copy, PartialEq)]
+enum ImportStep {
     Predicate,
     Condition,
 }
 
+/// Which of a module's imports a step reads.
+#[derive(Clone, Copy)]
+enum Reads {
+    /// Each but a `require`, and but a type-only one where the step ignores those.
+    Imports { ignore_type: bool },
+    /// The `import` and re-export statements alone (`onlyHaveTypeImportsFrom`).
+    Statements,
+    /// None: the glob is read against the file that imports the module (`onlyBeImportedVia`).
+    Importers,
+}
+
+/// A glob of what a module imports, or is imported by, as the rule holds it.
+struct ImportGlob<'r> {
+    glob: &'r str,
+    step: ImportStep,
+    reads: Reads,
+}
+
+impl ImportGlob<'_> {
+    /// What it misreads of the paths that exist.
+    fn misread_path(&self, ground: &crate::vacuity::Ground) -> Option<Misread> {
+        let kind = match self.reads {
+            Reads::Importers => crate::vacuity::Kind::FilePath,
+            Reads::Imports { .. } | Reads::Statements => crate::vacuity::Kind::Other,
+        };
+        ground.misread_import(self.glob, kind)
+    }
+    /// What it misreads of the imports it is asked of, those of `files`: the import that the rule
+    /// passed over (eess bug 1131), by any of the names the engine matches it by.
+    fn misread_edge<'f>(
+        &self,
+        context: &Context,
+        files: impl Iterator<Item = &'f File>,
+    ) -> Option<Misread> {
+        let reading = crate::misread::Reading::of(self.glob)?;
+        let reads = |edge: &&crate::project::ModuleEdge| match self.reads {
+            Reads::Imports { ignore_type } => {
+                edge.kind != "require" && !(ignore_type && edge.type_only)
+            }
+            Reads::Statements => matches!(edge.kind, "import" | "reexport"),
+            Reads::Importers => false,
+        };
+        let imports = files.flat_map(|file| {
+            file.edges
+                .iter()
+                .filter(reads)
+                .map(move |edge| ((file, edge), context.listed_names(&file.path, edge)))
+        });
+        let matcher = |glob: &str| {
+            let target = super::Target::import(glob);
+            move |(file, edge): (&File, &crate::project::ModuleEdge)| {
+                target.as_ref().is_ok_and(|target| {
+                    let one = std::slice::from_ref(target);
+                    context.target(&file.path, edge, one).is_some()
+                })
+            }
+        };
+        crate::misread::among(self.glob, &reading, imports, matcher, |(file, edge)| {
+            let root = context.root_of(&file.path);
+            let shown = root.and_then(|root| under(root, &file.path));
+            let shown = shown.unwrap_or(&file.path);
+            crate::misread::Seen::Import(format!("{shown}:{}", edge.line))
+        })
+    }
+}
+
 /// The globs of the import predicates in `preds`, under any `not`, `and` or `or`.
-fn predicate_globs<'r>(preds: &'r [Pred], out: &mut Vec<&'r str>) {
+fn predicate_globs<'r>(preds: &'r [Pred], out: &mut Vec<ImportGlob<'r>>) {
     for pred in preds {
         match pred {
-            Pred::Imports { written, .. } => out.extend(written.iter().map(String::as_str)),
+            Pred::Imports {
+                written,
+                ignore_type,
+                ..
+            } => out.extend(written.iter().map(|glob| ImportGlob {
+                glob,
+                step: ImportStep::Predicate,
+                reads: Reads::Imports {
+                    ignore_type: *ignore_type,
+                },
+            })),
             Pred::Not(inner) => predicate_globs(std::slice::from_ref(inner), out),
             Pred::And(list) | Pred::Or(list) => predicate_globs(list, out),
             _ => {}
@@ -533,56 +593,57 @@ fn predicate_globs<'r>(preds: &'r [Pred], out: &mut Vec<&'r str>) {
 }
 
 /// The globs of what a module imports, or is imported by, that the rule's predicates and
-/// conditions hold, each with what it is read against: an import's target, or the importing file.
-fn import_globs(rule: &Rule) -> Vec<(&str, crate::vacuity::Kind, ImportSite)> {
-    use crate::vacuity::Kind;
-    let mut selecting = Vec::new();
-    predicate_globs(&rule.preds, &mut selecting);
-    let selecting = selecting
-        .into_iter()
-        .map(|glob| (glob, Kind::Other, ImportSite::Predicate));
-    let asserting = rule.conds.iter().flat_map(|cond| {
-        let (globs, kind): (&[String], Kind) = match cond {
-            Cond::NotImportFrom { globs, .. }
-            | Cond::OnlyImportFrom { globs, .. }
-            | Cond::DependOn { globs, .. }
-            | Cond::Rest(crate::eval_rest::RestCond::TypeImportsOnly { globs, .. }) => {
-                (globs, Kind::Other)
+/// conditions hold.
+fn import_globs(rule: &Rule) -> Vec<ImportGlob<'_>> {
+    let mut held = Vec::new();
+    predicate_globs(&rule.preds, &mut held);
+    for cond in &rule.conds {
+        let (globs, reads) = match cond {
+            Cond::NotImportFrom {
+                globs, ignore_type, ..
             }
-            Cond::OnlyBeImportedVia { globs, .. } => (globs, Kind::FilePath),
-            _ => (&[], Kind::Other),
+            | Cond::OnlyImportFrom {
+                globs, ignore_type, ..
+            }
+            | Cond::DependOn {
+                globs, ignore_type, ..
+            } => (
+                globs,
+                Reads::Imports {
+                    ignore_type: *ignore_type,
+                },
+            ),
+            Cond::Rest(crate::eval_rest::RestCond::TypeImportsOnly { globs, .. }) => {
+                (globs, Reads::Statements)
+            }
+            Cond::OnlyBeImportedVia { globs, .. } => (globs, Reads::Importers),
+            _ => continue,
         };
-        globs
-            .iter()
-            .map(move |glob| (glob.as_str(), kind, ImportSite::Condition))
-    });
-    selecting.chain(asserting).collect()
+        held.extend(globs.iter().map(|glob| ImportGlob {
+            glob,
+            step: ImportStep::Condition,
+            reads,
+        }));
+    }
+    held
 }
 
-/// One finding for each glob of the rule's import predicates and conditions that reads the name of
-/// a path that is there as syntax (eess bug 1118), or the walk's own finding where the disk could
-/// not say.
-fn misread_imports(rule: &Rule, ground: &crate::vacuity::Ground) -> Vec<Finding> {
-    let named = if rule.id != NO_ID {
-        &rule.id
-    } else {
-        &rule.sentence
-    };
+/// One finding for each glob of the rule's import predicates and conditions that `misread` says
+/// reads the name of something that is there as syntax (eess bug 1118).
+fn misread_imports(rule: &Rule, misread: impl Fn(&ImportGlob) -> Option<Misread>) -> Vec<Finding> {
     let mut said = std::collections::HashSet::new();
     let mut found = Vec::new();
-    for (glob, kind, site) in import_globs(rule) {
-        let misread = match ground.misread(glob, kind, named) {
-            Ok(Some(misread)) => misread,
-            Ok(None) => continue,
-            Err(gave_up) => return vec![walk_gave_up(rule, gave_up)],
+    for held in import_globs(rule) {
+        let Some(misread) = misread(&held) else {
+            continue;
         };
         // Once for a text, however many of the rule's steps hold it.
-        if !said.insert(glob) {
+        if !said.insert(held.glob) {
             continue;
         }
-        let place = match site {
-            ImportSite::Predicate => "predicate",
-            ImportSite::Condition => "condition",
+        let step = match held.step {
+            ImportStep::Predicate => "predicate",
+            ImportStep::Condition => "condition",
         };
         let remedy = format!(
             "{} If the pattern is what you mean, write one glob for each path it stands for (\"src/a/**\" and \"src/b/**\" for \"src/(a|b)/**\").",
@@ -591,9 +652,10 @@ fn misread_imports(rule: &Rule, ground: &crate::vacuity::Ground) -> Vec<Finding>
         found.push(vacuity(
             rule,
             &rule.id,
-            glob,
+            held.glob,
             format!(
-                "A glob of this rule's import {place} misses the path it is written like: {}. {remedy} {UNSUPPRESSABLE}",
+                "A glob of this rule's import {step} {}: {}. {remedy} {UNSUPPRESSABLE}",
+                misread.does(),
                 misread.cause()
             ),
             remedy,
@@ -667,9 +729,15 @@ fn judge_selected(
         }
     }
     // A glob of what a module imports that reads the name of a folder that is there as syntax
-    // passes over it, and says so (eess bug 1118).
+    // passes over it, and says so (eess bug 1118). A predicate is asked of every module, so what it
+    // passes over among their imports is known here too.
     if !rule.queried {
-        let found = misread_imports(rule, world.ground());
+        let found = misread_imports(rule, |held| {
+            held.misread_path(world.ground()).or_else(|| {
+                (held.step == ImportStep::Predicate)
+                    .then(|| held.misread_edge(context, context.project.files.iter()))?
+            })
+        });
         if !found.is_empty() {
             return found;
         }
@@ -726,6 +794,16 @@ fn judge_selected(
     });
     if examined == 0 {
         return nothing_examined(rule, context, cardinal);
+    }
+    // What a condition's glob passes over among the imports of the modules it judges, by a name
+    // that is no path (eess bug 1131): with this no import that is there is passed over in silence,
+    // whatever is known of the disk.
+    let passed_over = misread_imports(rule, |held| {
+        let judged = selection.selected.iter().map(|(file, _)| *file);
+        (held.step == ImportStep::Condition).then(|| held.misread_edge(context, judged))?
+    });
+    if !passed_over.is_empty() {
+        return passed_over;
     }
     // What a declaration about the selection's size adds, ahead of the rule's own findings.
     let mut declared: Vec<Finding> = Vec::new();
@@ -1240,7 +1318,19 @@ fn nothing_examined(rule: &Rule, context: &Context, cardinal: bool) -> Vec<Findi
             &rule.sentence
         };
         if let Some(gave_up) = world.ground().walk_exhausted(&rule.trees, named) {
-            return vec![walk_gave_up(rule, gave_up)];
+            const DISK_WALK: &str = "eess-ts: disk walk";
+            return vec![Finding {
+                rule_id: DISK_WALK.to_string(),
+                because: Some(gave_up.because),
+                ..Finding::about_rule(
+                    rule,
+                    DISK_WALK.to_string(),
+                    gave_up.root,
+                    gave_up.message,
+                    gave_up.suggestion,
+                    crate::shapes::WALK_EXHAUSTED,
+                )
+            }];
         }
         if rule.expect_non_empty {
             return vec![never_passes(rule)];

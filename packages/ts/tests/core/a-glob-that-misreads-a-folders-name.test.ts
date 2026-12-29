@@ -12,7 +12,8 @@ import { notExist } from '../../src/conditions/structural.js'
  * The fixture holds the folders a Next.js App Router project has: route groups `(staff)` and
  * `(shop)`, the dynamic routes `[slug]`, `[...rest]` and `[[...opt]]`, an intercepting route
  * `(.)photo`, a slot `@slot`, and a folder `{a,b}`. `src/app/(shop)/home/page.ts` imports
- * `(staff)/layout.ts`; `src/probe/all.ts` imports a file of each of the others.
+ * `(staff)/layout.ts`; `src/probe/all.ts` imports a file of each of the others, and
+ * `src/alias/all.ts` imports `@/app/(staff)/layout`, by an alias of `./src/*`.
  */
 const p = project(path.resolve(import.meta.dirname, '../fixtures/folder-names/tsconfig.json'))
 
@@ -175,6 +176,28 @@ describe("a glob that reads a folder's real name as syntax (bug 1118)", () => {
       .notImportFrom('src/app/(staff)/**')
       .violations()
     misread(found, 'src/app/(staff)/**', 'src/app/(staff)')
+  })
+
+  it('names the import a glob over an alias passes over, by what the module wrote (bug 1131)', () => {
+    const alias = () => modules(p).that().resideInFile('src/alias/all.ts').should()
+    const glob = '@/app/(staff)/**'
+    for (const [written, rule] of [
+      [glob, alias().notImportFrom(glob)],
+      [glob, alias().onlyHaveTypeImportsFrom(glob)],
+      [`!${glob}`, alias().onlyImportFrom(`!${glob}`)],
+      [glob, modules(p).that().importFrom(glob).should().satisfy(notExist())],
+    ] as const) {
+      const message = misread(rule.violations(), written, '@/app/(staff)/layout.js')
+      expect(message).toContain('passes over the import it is written for')
+      expect(message).toContain('which src/alias/all.ts:1 imports')
+      expect(message).toContain('@/app/\\\\(staff\\\\)/**"')
+    }
+    const written = alias().notImportFrom('@/app/\\(staff\\)/**').violations()
+    expect(written).toHaveLength(1)
+    expect(written[0]?.message).toContain('which matches forbidden')
+    // An alias over a folder no module it judges imports is a rule of absence, and passes.
+    expect(alias().notImportFrom('@/app/(gone)/**').violations()).toHaveLength(0)
+    expect(probe().notImportFrom(glob).violations()).toHaveLength(0)
   })
 
   it('leaves a group that is meant as one alone', () => {

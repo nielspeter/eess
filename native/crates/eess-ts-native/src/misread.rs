@@ -7,6 +7,11 @@
 //! glob whose literal reading names nothing that exists is left alone, so a rule of absence over a
 //! folder that is gone still passes (ADR-018 clause 3). Of a negated glob (`!src/app/(staff)/**`)
 //! it is asked of the pattern behind its `!`: what the glob means to leave out, and does not.
+//!
+//! An import has names of its own beside its file's path, the specifier among them, and it is there
+//! as a file is: a glob that names one of them when read as text, and matches none of them as
+//! written, passed over the import it is written for. `@/app/(staff)/**` is seen so (eess bug 1131),
+//! and no alias has to be known.
 use std::collections::HashSet;
 
 use eess_kernel::glob::{Glob, negation};
@@ -93,6 +98,30 @@ impl Reading {
                 levels,
                 written,
             })
+    }
+
+    /// The place under `root` that the glob names when it is read as text: its levels, each as its
+    /// text, down to the last that `is_there`. `None` where that is short of every level that can be
+    /// misread: a level before it is a wildcard, or is not there. An absolute glob has its own root.
+    pub fn place(&self, root: &str, is_there: impl Fn(&str) -> bool) -> Option<String> {
+        let absolute = self.pattern.starts_with('/');
+        let mut place = if absolute { "" } else { root }.to_string();
+        let mut misread = false;
+        for level in &self.levels {
+            let Level::Part { text, literal, .. } = level else {
+                break;
+            };
+            if text.is_empty() {
+                continue;
+            }
+            let next = format!("{}/{text}", place.trim_end_matches('/'));
+            if !is_there(&next) {
+                break;
+            }
+            place = next;
+            misread |= literal;
+        }
+        misread.then_some(place)
     }
 
     /// Whether `path` could be one this reading names: it holds a level that is the text of a
@@ -213,34 +242,70 @@ pub fn there(name: &str, read: &Read) -> String {
         .join("/")
 }
 
-/// What is said of a glob that misreads a path's name.
+/// Where what a glob misreads was seen.
+pub enum Seen {
+    /// Among all the paths of a project, or of the disk.
+    Path,
+    /// At the one place the glob names when read as text.
+    Place,
+    /// In a module, as the import at `<file>:<line>`.
+    Import(String),
+}
+
+/// What is said of a glob that misreads a name.
 pub struct Misread {
     pub glob: String,
     /// The level of the glob that is read as syntax, as written.
     pub level: String,
-    /// The path of that name that exists, from the project's root where it is under it.
+    /// The first name that was missed, whole: a path's, from its project's root where it is under
+    /// it, or an import's.
+    pub name: String,
+    /// That name down to the level read as text: the folder of that name.
     pub there: String,
-    /// How many paths that exist the glob names when read as text, and misses as written.
+    /// How many paths, or imports, the glob names when read as text, and misses as written.
     pub missed: usize,
     /// The glob written so that it names them, matched against the first of them.
     pub write: String,
     /// The other way to write it, where that one matched too.
     pub or: Option<String>,
+    pub seen: Seen,
 }
 
 impl Misread {
+    /// What the glob does, as the finding of an import rule opens: `A glob of … <this>: <cause>`.
+    pub fn does(&self) -> &'static str {
+        match self.seen {
+            Seen::Path | Seen::Place => "misses the path it is written like",
+            Seen::Import(_) => "passes over the import it is written for",
+        }
+    }
+
     /// The cause, as a clause with no stop: what was written, how it is read, what is there.
     pub fn cause(&self) -> String {
-        let paths = if self.missed == 1 {
-            "1 path of that name is".to_string()
-        } else {
-            format!("{} paths of that name are", self.missed)
+        let of_that_name = |one: &str| {
+            let (s, are) = if self.missed == 1 {
+                ("", "is")
+            } else {
+                ("s", "are")
+            };
+            format!("({} {one}{s} of that name {are} missed)", self.missed)
+        };
+        let (named, seen) = match &self.seen {
+            Seen::Path => (
+                &self.there,
+                format!("which exists {}", of_that_name("path")),
+            ),
+            Seen::Place => (&self.there, "which exists".to_string()),
+            Seen::Import(at) => (
+                &self.name,
+                format!("which {at} imports {}", of_that_name("import")),
+            ),
         };
         format!(
-            "{} is read as pattern syntax and not as the characters of a name, so {} does not name {}, which exists ({paths} missed)",
+            "{} is read as pattern syntax and not as the characters of a name, so {} does not name {}, {seen}",
             quoted(&self.level),
             quoted(&self.glob),
-            quoted(&self.there),
+            quoted(named),
         )
     }
 
@@ -263,28 +328,30 @@ fn quoted(text: &str) -> String {
     serde_json::Value::String(text.to_string()).to_string()
 }
 
-/// What `glob` misreads among `paths`, each with the names it is read by (the first is the one a
-/// finding names it by): the paths that `reading` names by reading a level as text, that the
-/// pattern as written does not match, and that it matches once that level is escaped. The last is
-/// the literal reading as the engine makes it: a name no glob of this spelling is read by (a
-/// project-relative one from the repository's root) names no path here, and no way to write the
-/// glob is offered that was not matched. `None` where there is none.
+/// What `glob` misreads among `things` (paths, or imports), each with the names it is read by (the
+/// first is the one a finding names it by): those that `reading` names by reading a level as text,
+/// that the pattern as written does not match by any name, and that it matches once that level is
+/// escaped. The last is the literal reading as the engine makes it: a name no glob of this spelling
+/// is read by (a project-relative one from the repository's root) names nothing here, and no way to
+/// write the glob is offered that was not matched. `None` where there is none.
 ///
-/// `matcher` compiles a pattern, with no `!` before it, as the engine reads it at the glob's site.
-pub fn among<'p, M: Fn(&str) -> bool>(
+/// `matcher` compiles a pattern, with no `!` before it, as the engine reads it at the glob's site;
+/// `seen` says where the first of them was seen.
+pub fn among<'n, T: Copy, M: Fn(T) -> bool>(
     glob: &str,
     reading: &Reading,
-    paths: impl Iterator<Item = (&'p str, Vec<&'p str>)>,
+    things: impl Iterator<Item = (T, Vec<&'n str>)>,
     matcher: impl Fn(&str) -> M,
+    seen: impl Fn(T) -> Seen,
 ) -> Option<Misread> {
     let as_written = matcher(&reading.pattern);
     let mut found: Option<(Misread, M)> = None;
-    for (path, names) in paths {
-        if !reading.may_name(path) || as_written(path) {
+    for (thing, names) in things {
+        if !names.iter().any(|name| reading.may_name(name)) || as_written(thing) {
             continue;
         }
         if let Some((misread, as_text)) = &mut found {
-            misread.missed += usize::from(as_text(path));
+            misread.missed += usize::from(as_text(thing));
             continue;
         }
         found = names.iter().find_map(|name| {
@@ -293,16 +360,18 @@ pub fn among<'p, M: Fn(&str) -> bool>(
                 .escaped(&read)
                 .into_iter()
                 .map(|way| (format!("{}{way}", reading.negation), matcher(&way)))
-                .filter(|(_, matches)| matches(path));
+                .filter(|(_, matches)| matches(thing));
             let (write, as_text) = ways.next()?;
             Some((
                 Misread {
                     glob: glob.to_string(),
                     level: reading.level(&read).to_string(),
+                    name: name.to_string(),
                     there: there(name, &read),
                     missed: 1,
                     write,
                     or: ways.next().map(|(way, _)| way),
+                    seen: seen(thing),
                 },
                 as_text,
             ))
@@ -319,9 +388,20 @@ mod tests {
         Reading::of(glob).and_then(|reading| reading.read(name))
     }
 
-    fn listed<'p>(paths: &'p [&'p str]) -> impl Iterator<Item = (&'p str, Vec<&'p str>)> {
-        paths.iter().map(|path| (*path, vec![*path]))
+    /// What `glob` misreads among `paths`, matched as the engine's glob is, but for the ways to
+    /// write it that hold `refused`.
+    fn misread(glob: &str, paths: &[&str], refused: &str) -> Option<Misread> {
+        let listed = paths.iter().map(|path| (*path, vec![*path]));
+        let matcher = |glob: &str| {
+            let refused = glob.contains(refused);
+            let glob = Glob::new(glob, true);
+            move |path: &str| !refused && glob.as_ref().is_ok_and(|glob| glob.is_match(path))
+        };
+        among(glob, &Reading::of(glob)?, listed, matcher, |_| Seen::Path)
     }
+
+    /// No way to write a glob holds this.
+    const NONE_REFUSED: &str = "no such text";
 
     #[test]
     fn a_level_that_matches_its_own_text_is_never_misread() {
@@ -384,13 +464,7 @@ mod tests {
         );
         assert!(Reading::of("!src/app/staff/**").is_none());
         let paths = ["src/app/(staff)/page.ts"];
-        let glob = "!src/app/(staff)/**";
-        let found = Reading::of(glob).and_then(|reading| {
-            among(glob, &reading, listed(&paths), |glob| {
-                let glob = Glob::new(glob, true);
-                move |path: &str| glob.as_ref().is_ok_and(|glob| glob.is_match(path))
-            })
-        });
+        let found = misread("!src/app/(staff)/**", &paths, NONE_REFUSED);
         assert_eq!(
             found.as_ref().map(|m| (m.write.as_str(), m.or.as_deref())),
             Some(("!src/app/\\(staff\\)/**", Some("!src/app/[(]staff[)]/**")))
@@ -464,19 +538,8 @@ mod tests {
             "src/app/(staff)/rota/page.ts",
             "src/app/(shop)/page.ts",
         ];
-        let glob = "src/app/(staff)/**";
-        let Some(reading) = Reading::of(glob) else {
-            panic!("a reading was expected");
-        };
-        // Matching as the engine's glob does, but for the ways to write it that hold `refused`.
-        let among = |refused: &'static str| {
-            among(glob, &reading, listed(&paths), |glob| {
-                let refused = glob.contains(refused);
-                let glob = Glob::new(glob, true);
-                move |path: &str| !refused && glob.as_ref().is_ok_and(|glob| glob.is_match(path))
-            })
-        };
-        let both = among("no such text");
+        let among = |refused: &str| misread("src/app/(staff)/**", &paths, refused);
+        let both = among(NONE_REFUSED);
         let both = both.as_ref();
         assert_eq!(both.map(|m| m.missed), Some(2));
         assert_eq!(both.map(|m| m.there.as_str()), Some("src/app/(staff)"));
@@ -503,15 +566,54 @@ mod tests {
 
     #[test]
     fn a_path_the_glob_matches_as_written_is_not_missed() {
-        let glob = "**/(a|b)/**";
-        let found = Reading::of(glob).and_then(|reading| {
-            let paths = ["a/(a|b)/one.ts", "(a|b)/two.ts"];
-            among(glob, &reading, listed(&paths), |glob| {
-                let glob = Glob::new(glob, true);
-                move |path: &str| glob.as_ref().is_ok_and(|glob| glob.is_match(path))
-            })
-        });
+        let paths = ["a/(a|b)/one.ts", "(a|b)/two.ts"];
+        let found = misread("**/(a|b)/**", &paths, NONE_REFUSED);
         // `a/…` is matched by the group: one path is missed, not two.
         assert_eq!(found.map(|m| m.cause().contains("1 path of")), Some(true));
+    }
+
+    #[test]
+    fn what_was_missed_is_said_as_what_it_is() {
+        let paths = ["@/app/(staff)/rota"];
+        let Some(mut found) = misread("@/app/(staff)/**", &paths, NONE_REFUSED) else {
+            panic!("a misread was expected");
+        };
+        found.seen = Seen::Place;
+        assert_eq!(found.does(), "misses the path it is written like");
+        assert!(
+            found
+                .cause()
+                .ends_with(r#"does not name "@/app/(staff)", which exists"#)
+        );
+        found.seen = Seen::Import("src/home.ts:3".to_string());
+        assert_eq!(found.does(), "passes over the import it is written for");
+        assert!(found.cause().ends_with(
+            r#"does not name "@/app/(staff)/rota", which src/home.ts:3 imports (1 import of that name is missed)"#
+        ));
+    }
+
+    #[test]
+    fn the_place_a_glob_names_is_looked_up_level_by_level() {
+        let place = |glob: &str, there: &[&str]| {
+            Reading::of(glob)?.place("/repo", |path| there.contains(&path))
+        };
+        let there = ["/repo/src", "/repo/src/(staff)", "/repo/src/(staff)/rota"];
+        for (glob, found) in [
+            ("src/(staff)/**", Some("/repo/src/(staff)")),
+            ("src/(staff)/rota/**", Some("/repo/src/(staff)/rota")),
+            ("src/(staff)/gone/**", Some("/repo/src/(staff)")),
+            ("/repo/src/(staff)/**", None),
+            // Short of the level that is misread: a wildcard before it, or a folder not there.
+            ("**/(staff)/**", None),
+            ("src/*/(staff)/**", None),
+            ("src/(gone)/**", None),
+        ] {
+            assert_eq!(place(glob, &there).as_deref(), found, "{glob}");
+        }
+        let there = ["/repo", "/repo/src", "/repo/src/(staff)"];
+        assert_eq!(
+            place("/repo/src/(staff)/**", &there).as_deref(),
+            Some("/repo/src/(staff)")
+        );
     }
 }

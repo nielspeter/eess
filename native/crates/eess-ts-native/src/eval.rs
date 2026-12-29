@@ -1861,6 +1861,14 @@ pub(crate) fn under<'t>(root: &str, path: &'t str) -> Option<&'t str> {
     }
 }
 
+/// The names an import is matched by ([`Context::import_names`]).
+struct ImportNames<'e> {
+    specifier: Option<&'e str>,
+    /// The file it resolves to, that file from the importing module's root, and from the
+    /// repository's, each where it is under it.
+    resolved: Option<(&'e str, Option<&'e str>, Option<&'e str>)>,
+}
+
 /// `candidatesFor(specifier, resolvedPath, projectRoot)`: the names an import target is matched
 /// by. The resolved file first; then the specifier as written, unless it is a path; then the
 /// resolved file under the project root.
@@ -1945,12 +1953,10 @@ impl Context<'_> {
             .and_then(|root| name_under(root, path));
         matcher.path.holds(path, from_root, from_repo)
     }
-    /// The name of an import a message names where one of `globs` holds for it, `None` where none
-    /// does (`matchedCandidate`): each glob over every name of the target, a `!` negating over all
-    /// of them, and the resolved file named from the roots it is under, not by the folders the
-    /// checkout sits under (finding 6139).
-    pub(crate) fn target(&self, file: &str, edge: &ModuleEdge, globs: &[Target]) -> Option<String> {
-        use eess_kernel::path_universe::{TargetName, name_under};
+    /// The names an import of `file` is matched by: its resolved file with its names from the
+    /// importing module's root and from the repository's, and its specifier unless that is a path.
+    fn import_names<'e>(&self, file: &str, edge: &'e ModuleEdge) -> ImportNames<'e> {
+        use eess_kernel::path_universe::name_under;
         let resolved = edge.resolved_path.as_deref();
         let from_root =
             resolved.and_then(|r| self.root_of(file).and_then(|root| name_under(root, r)));
@@ -1959,16 +1965,39 @@ impl Context<'_> {
                 .as_deref()
                 .and_then(|root| name_under(root, r))
         });
-        let specifier = Some(edge.specifier.as_str())
-            .filter(|s| resolved.is_none() || !(s.starts_with('.') || s.starts_with('/')));
-        let names = resolved.map(|r| (r, from_root, from_repo));
+        ImportNames {
+            specifier: Some(edge.specifier.as_str())
+                .filter(|s| resolved.is_none() || !(s.starts_with('.') || s.starts_with('/'))),
+            resolved: resolved.map(|r| (r, from_root, from_repo)),
+        }
+    }
+    /// Those names in a list, the one the module writes first.
+    pub(crate) fn listed_names<'e>(&self, file: &str, edge: &'e ModuleEdge) -> Vec<&'e str> {
+        let names = self.import_names(file, edge);
+        let resolved = names
+            .resolved
+            .map(|(path, from_root, from_repo)| [from_root, from_repo, Some(path)]);
+        let resolved = resolved.into_iter().flatten().flatten();
+        names.specifier.into_iter().chain(resolved).collect()
+    }
+    /// The name of an import a message names where one of `globs` holds for it, `None` where none
+    /// does (`matchedCandidate`): each glob over every name of the target, a `!` negating over all
+    /// of them, and the resolved file named from the roots it is under, not by the folders the
+    /// checkout sits under (finding 6139).
+    pub(crate) fn target(&self, file: &str, edge: &ModuleEdge, globs: &[Target]) -> Option<String> {
+        use eess_kernel::path_universe::TargetName;
+        let ImportNames {
+            specifier,
+            resolved,
+        } = self.import_names(file, edge);
         let by = globs
             .iter()
-            .filter_map(|g| g.target(names, specifier))
+            .filter_map(|g| g.target(resolved, specifier))
             .min()?;
+        let (path, from_root) = resolved.map_or((None, None), |(path, root, _)| (Some(path), root));
         Some(
             match by {
-                TargetName::Primary => resolved.unwrap_or(&edge.specifier),
+                TargetName::Primary => path.unwrap_or(&edge.specifier),
                 TargetName::Specifier => &edge.specifier,
                 TargetName::FromRoot => from_root.unwrap_or_default(),
             }
