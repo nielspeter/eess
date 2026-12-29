@@ -183,7 +183,9 @@ fn the_view_answers_as_ts_morph_answers() {
         };
         let kind_of = |v: &Value, i: usize| -> String {
             let k = v["k"][i].as_u64().unwrap() as usize;
-            v["kinds"][k].as_str().unwrap().to_string()
+            // `exactKinds` beside `kinds` where one there is named for an older host (bug 1170).
+            let kinds = v.get("exactKinds").unwrap_or(&v["kinds"]);
+            kinds[k].as_str().unwrap().to_string()
         };
         let n = file["k"].as_array().unwrap().len();
         let got = view["k"].as_array().unwrap().len();

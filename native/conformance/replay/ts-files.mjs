@@ -44,12 +44,14 @@ const viewOf = (path, text) => {
   const line = said.stdout === undefined ? { reason: said.detail } : JSON.parse(said.stdout)
   return line.judged === true ? { view: line.files[0] } : { reason: String(line.reason).split('\n')[0] }
 }
-const nodesOfView = (v) =>
-  v.k.map((k, i) => {
+const nodesOfView = (v) => {
+  const kinds = v.exactKinds ?? v.kinds // `kinds` names one for an older host (bug 1170)
+  return v.k.map((k, i) => {
     // A comment node's `getPos()` is where it starts; the view holds its full start.
-    const pos = v.kinds[k].endsWith('CommentTrivia') ? v.start[i] : v.pos[i]
-    return `${v.kinds[k]} ${pos} ${v.start[i]}-${v.end[i]} in ${v.walk[i]}`
+    const pos = kinds[k].endsWith('CommentTrivia') ? v.start[i] : v.pos[i]
+    return `${kinds[k]} ${pos} ${v.start[i]}-${v.end[i]} in ${v.walk[i]}`
   })
+}
 const nodesOfTsMorph = (path, text) => {
   const project = new Project({
     useInMemoryFileSystem: true,
