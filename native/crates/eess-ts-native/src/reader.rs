@@ -2604,6 +2604,11 @@ impl eess_kernel::filters::WaiverSource for DiskWaivers {
             Err(message) => Waivers::Unreadable(message.clone()),
         }
     }
+
+    /// The files a project did not load, for the source that holds the project (`ProjectWaivers`), which names its own.
+    fn read_files(&mut self) -> eess_kernel::filters::ReadFiles {
+        eess_kernel::filters::ReadFiles::NamesNone(eess_kernel::filters::NamesNone::HandedNoProject)
+    }
 }
 
 /// The spans `expression()` tests in one file, with their text: a diagnostic.

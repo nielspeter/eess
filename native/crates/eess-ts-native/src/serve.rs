@@ -3048,6 +3048,12 @@ export function f() {}
         let (places, waived) = found("**/src/a.ts");
         let own = ["app/src/a.ts", "app/src/b.ts", "app/tools/c.ts"];
         assert_eq!(places, own, "{waived}");
+        // The read is kept from one rule to the next; a manifest beside the tsconfig makes that folder the project's own.
+        let manifest = dir.join("app/config/package.json");
+        std::fs::write(&manifest, r#"{ "type": "module" }"#).unwrap();
+        assert!(found("**/src/a.ts").0.is_empty());
+        std::fs::remove_file(&manifest).unwrap();
+        assert_eq!(found("**/src/a.ts").0, own);
         // The dependency's file and the neighbour's are the project's all the same, or the list above would show nothing of
         // them.
         let chain =

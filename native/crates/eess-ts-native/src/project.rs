@@ -183,6 +183,8 @@ pub struct Project {
     /// ([`resolve`], finding 5540).
     pub takes_js: TakesJs,
     pub roots: Vec<String>,
+    /// The folders whose files are the project's own ([`own_folder`]), one for each of `roots`.
+    pub own_folders: Vec<PathBuf>,
     pub files: Vec<File>,
     /// A project the host holds ([`crate::held`]): how its program reaches a file outside the
     /// files it selects. `None` for a project read from its tsconfig, whose program is the disk.
@@ -215,20 +217,19 @@ impl Project {
             .map(|f| (f.path.as_str(), f.facts.source.as_str()))
             .collect()
     }
+}
 
-    /// The folders whose files are the project's own: for each tsconfig, the nearest folder at or
-    /// above its own that holds a `package.json`, else the tsconfig's. A tsconfig over a whole
-    /// repository therefore has every package of it, and one of a package has that package alone.
-    pub fn own_folders(&self) -> Vec<PathBuf> {
-        let own = |root: &String| {
-            let root = Path::new(root);
-            root.ancestors()
-                .find(|folder| folder.join("package.json").is_file())
-                .unwrap_or(root)
-                .to_path_buf()
-        };
-        self.roots.iter().map(own).collect()
-    }
+/// The folder whose files are a project's own (ADR-028 clause 2): the nearest at or above `root`, its
+/// tsconfig's folder, where the disk or the host `holds` a `package.json`, else `root` itself. A
+/// tsconfig over a whole repository therefore has every package of it, and one of a package has that
+/// package alone. Asked as the project is read, so that a read that is kept is read again where the
+/// answer changes.
+pub(crate) fn own_folder(root: &str, holds: &dyn Fn(&Path) -> bool) -> PathBuf {
+    let root = Path::new(root);
+    root.ancestors()
+        .find(|folder| holds(&folder.join("package.json")))
+        .unwrap_or(root)
+        .to_path_buf()
 }
 
 /// Name `project`'s read by its content: its files' paths in order, each file's text, and
@@ -1151,6 +1152,7 @@ pub fn with_matchers(project: &Project, matchers: reader::Matchers) -> Project {
         maps_paths: project.maps_paths,
         takes_js: project.takes_js.clone(),
         roots: project.roots.clone(),
+        own_folders: project.own_folders.clone(),
         held: project.held.clone(),
         exports: OnceLock::new(),
         type_packages: project.type_packages.clone(),
@@ -1285,6 +1287,10 @@ pub fn load_through(
         maps_paths: primary.maps_paths,
         takes_js,
         roots: configs.iter().map(|c| c.root.clone()).collect(),
+        own_folders: configs
+            .iter()
+            .map(|c| own_folder(&c.root, &|path| door.is_file(path)))
+            .collect(),
         files: ordered
             .into_iter()
             .filter_map(|path| files.remove(&path))

@@ -137,6 +137,7 @@ fn ground() -> Ground {
         maps_paths: false,
         takes_js: eess_ts_native::project::TakesJs::NONE,
         roots: Vec::new(),
+        own_folders: Vec::new(),
         files: vec![file],
         held: None,
         exports: std::sync::OnceLock::new(),

@@ -735,17 +735,23 @@ pub fn load_with(held: &Value, matchers: &reader::Matchers) -> Result<Project, S
     );
     let holds = held_paths.iter().map(|p| (*p).to_string()).collect();
     let written = written.and_then(|path| all.iter().find(|(p, _)| *p == path).cloned());
+    // A `project()`/`workspace()` the caller took in hand names its tsconfigs' folders; any other
+    // project, its own tsconfig's.
+    let roots = match held["roots"] {
+        Value::Array(_) => strings(&held["roots"]),
+        _ => root_of(&config_path).into_iter().collect(),
+    };
+    let sent = |path: &Path| texts(&path.to_string_lossy()).is_some();
     Ok(Project {
         config_path: config_path.clone(),
         custom_conditions,
         maps_paths,
         takes_js: takes.clone(),
-        // A `project()`/`workspace()` the caller took in hand names its tsconfigs' folders; any
-        // other project, its own tsconfig's.
-        roots: match held["roots"] {
-            Value::Array(_) => strings(&held["roots"]),
-            _ => root_of(&config_path).into_iter().collect(),
-        },
+        own_folders: roots
+            .iter()
+            .map(|root| project::own_folder(root, &sent))
+            .collect(),
+        roots,
         files: read,
         held: Some(Arc::new(Resolving {
             tsconfig,
