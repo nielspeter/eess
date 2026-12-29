@@ -9,7 +9,8 @@
 // `check` trusts none of this: it reads which targets each part says Cargo ran, and compares them with
 // Cargo's own list of the workspace in this checkout. Exits: 1 a target or a part is missing, or ran twice;
 // 2 an input it cannot read. Tests: `node --test code-coverage/parts.test.mjs` (in the job `coverage`).
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -54,16 +55,18 @@ export function filterOf(part, targets, named = NAMED) {
 }
 
 // The targets Cargo says it runs: `Running [unittests] <source> (<target>/build/<crate>/<hash>/out/<file>)`.
-// Another shape of line gives no target, and the check then finds them all missing.
+// Another shape of line gives no target, and the check then finds them all missing. `file` is the target's
+// executable from the profile's folder, as run.sh packs it.
 export function ranIn(output) {
   const plain = output.replace(/\x1b\[[0-9;]*m/g, '')
-  return [...plain.matchAll(/^\s+Running (?:unittests )?(\S+) \(\S*?\bbuild\/([^/\s]+)\/[0-9a-f]+\/out\/\S+\)$/gm)].map(
-    (m) => `${m[2]} ${m[1]}`,
+  return [...plain.matchAll(/^\s+Running (?:unittests )?(\S+) \(\S*?\b(build\/([^/\s]+)\/[0-9a-f]+\/out\/\S+)\)$/gm)].map(
+    (m) => ({ key: `${m[3]} ${m[1]}`, file: m[2] }),
   )
 }
 
 // What is wrong with the parts' records, against Cargo's list: nothing, when every part handed over its
-// profiles and its objects and every target ran in exactly one part.
+// profiles and the executable of each target it ran, and every target ran in exactly one part. The report
+// counts a line only where an executable names it, so one that is missing could raise a figure.
 export function problemsOf(targets, records, parts = PARTS) {
   const problems = []
   const ranBy = new Map()
@@ -76,8 +79,10 @@ export function problemsOf(targets, records, parts = PARTS) {
     if (!parts.includes(r.part)) problems.push(`a record of "${r.part}", which is no part`)
     if (!(r.profiles > 0)) problems.push(`the part "${r.part}" collected no profiles`)
     if (!(r.profileBytes > 0)) problems.push(`the part "${r.part}" handed over no profile`)
-    if (!(r.objectBytes > 0)) problems.push(`the part "${r.part}" handed over no instrumented objects`)
-    for (const key of r.ran) ranBy.set(key, [...(ranBy.get(key) ?? []), r.part])
+    const packed = r.ran.filter(({ file }) => r.objects.includes(file)).length
+    if (packed < r.ran.length)
+      problems.push(`the part "${r.part}" handed over ${packed} of the ${r.ran.length} test executables it ran`)
+    for (const { key } of r.ran) ranBy.set(key, [...(ranBy.get(key) ?? []), r.part])
   }
   for (const { key } of targets) if (!ranBy.has(key)) problems.push(`${key}: ran in no part`)
   for (const [key, by] of ranBy) {
@@ -89,6 +94,8 @@ export function problemsOf(targets, records, parts = PARTS) {
 }
 
 const bytes = (file) => statSync(file, { throwIfNoEntry: false })?.size ?? 0
+const inArchive = (file) =>
+  existsSync(file) ? execFileSync('tar', ['--zstd', '-tf', file], { encoding: 'utf8' }).split('\n') : []
 export function readRecords(folder) {
   return readdirSync(folder)
     .filter((f) => f.endsWith('.json'))
@@ -96,7 +103,7 @@ export function readRecords(folder) {
       const r = JSON.parse(readFileSync(join(folder, f), 'utf8'))
       if (typeof r?.part !== 'string' || !Array.isArray(r.ran)) throw new Error(`${f} is no part's record`)
       const file = join(folder, r.part)
-      return { ...r, profileBytes: bytes(`${file}.profraw`), objectBytes: bytes(`${file}.tar.zst`) }
+      return { ...r, profileBytes: bytes(`${file}.profraw`), objectBytes: bytes(`${file}.tar.zst`), objects: inArchive(`${file}.tar.zst`) }
     })
 }
 
