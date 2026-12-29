@@ -353,7 +353,7 @@ modules(p)
   .should()
   .notContain(jsxText())
   .because('User-facing text must go through t()')
-  .excluding('src/components/Icon.tsx') // single-glyph icons
+  .excluding(/\/src\/components\/Icon\.tsx$/) // single-glyph icons
   .check()
 ```
 
@@ -513,7 +513,7 @@ classes(p).should().notContain(call('eval')).check({ format: detectFormat() })
 
 ## Exclusions (Permanent Exceptions)
 
-Exempt specific elements from a rule when a permanent exception is justified.
+Exempt specific elements from a rule when a permanent exception is justified. An exclusion that matches no violation, and a waiver comment over none, [fails the rule](/violation-reporting#an-exclusion-that-excludes-nothing), so a list of exceptions holds no exception that is gone.
 
 ```typescript
 // Chain-level — exclude specific elements

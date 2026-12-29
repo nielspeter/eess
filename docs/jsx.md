@@ -240,9 +240,12 @@ jsxElements(p)
   .should()
   .notExist()
   .excluding('<button>', '<input>') // suppress while migrating
+  .expectAllExcluded() // these two are all the rule finds today
   .because('use design system components')
   .check()
 ```
+
+When the last `<input>` is gone, the run fails for `'<input>'`, which excludes nothing any more: take it out, and the rule holds the ground you won.
 
 eess-ts warns when exclusions become stale (the violation was fixed but the exclusion remains).
 

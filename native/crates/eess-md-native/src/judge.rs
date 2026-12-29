@@ -43,6 +43,7 @@ use crate::terms_rule::{
     self, Allowed as TermAllowed, Source as TermSource, TermCond, TermLeaf, TermRule,
     VocabularyOptions,
 };
+use eess_kernel::filters::Silence;
 use eess_kernel::jsre::why_refused;
 use eess_kernel::report::ReportMode;
 use eess_kernel::words::{Language, TYPESCRIPT, Words};
@@ -974,6 +975,25 @@ fn text_or_pattern(v: &Value) -> Option<Result<String, (String, String)>> {
     )))
 }
 
+/// One argument of `.excluding(…)`, and what it says of itself in `silent(…)` ([`Silence`]).
+pub(crate) fn excluded(given: &Value) -> Result<(Excluded, Silence), String> {
+    let silent = given["chain"]
+        .as_array()
+        .and_then(|made| match made.as_slice() {
+            [made] if made["name"] == "silent" => Some(&made["args"]),
+            _ => None,
+        });
+    let (entry, silence) = match silent {
+        Some(args) => (&args[0], Silence::stated(args[1].as_str())),
+        None => (given, Silence::Plain),
+    };
+    match text_or_pattern(entry) {
+        Some(Ok(text)) => Ok((Excluded::Text(text), silence)),
+        Some(Err((source, flags))) => Ok((Excluded::Pattern { source, flags }, silence)),
+        None => Err("`.excluding()` with an argument that is neither text nor a pattern".into()),
+    }
+}
+
 /// `LinkResolveOptions` as recorded; `Err` names what this reader does not take.
 pub(crate) fn resolve_options(args: &[Value], words: &Words) -> Result<ResolveOptions, String> {
     let mut o = ResolveOptions::default();
@@ -1049,15 +1069,7 @@ fn terminal_word(t: &mut builder::Terminal, name: &str, args: &[Value]) -> Resul
             t.rule(meta);
         }
         "excluding" => {
-            let mut patterns = Vec::new();
-            for a in args {
-                patterns.push(match text_or_pattern(a) {
-                    Some(Ok(s)) => Excluded::Text(s),
-                    Some(Err((source, flags))) => Excluded::Pattern { source, flags },
-                    None => return Err("`.excluding()` with an argument that is neither text nor a pattern (silent())".into()),
-                });
-            }
-            t.excluding(patterns);
+            t.excluding(args.iter().map(excluded).collect::<Result<_, _>>()?);
         }
         "expectEmpty" => t.expect_empty = Some(true),
         "expectNonEmpty" => t.expect_empty = Some(false),
@@ -2872,15 +2884,7 @@ pub(crate) fn link_rule_of(chain: &[Value], words: &Words) -> Result<LinkRule, S
             "because" => r.t.because(&one_text()?),
             "rule" => r.t.rule(meta_of(&args)?),
             "excluding" => {
-                let mut patterns = Vec::new();
-                for a in &args {
-                    patterns.push(match text_or_pattern(a) {
-                        Some(Ok(s)) => Excluded::Text(s),
-                        Some(Err((source, flags))) => Excluded::Pattern { source, flags },
-                        None => return Err("`.excluding()` with an argument that is neither text nor a pattern (silent())".into()),
-                    });
-                }
-                r.t.excluding(patterns);
+                r.t.excluding(args.iter().map(excluded).collect::<Result<_, _>>()?);
             }
             "expectEmpty" => r.t.expect_empty = Some(true),
             "expectAllExcluded" => r.t.expect_all_excluded = true,

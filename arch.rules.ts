@@ -15,7 +15,6 @@ import {
   project,
   modules,
   not,
-  dependOn,
   resideInFile,
   type ExpressionMatcher,
 } from '@nielspeter/eess-ts'
@@ -393,9 +392,8 @@ export default [
   // with the JavaScript readings they reached, so their exclusions and the three pins that kept the
   // exclusions current are deleted. One edge stays, matched by its exact module so any other edge
   // from ledger.ts still reds: `findState` and `ledgerStats` are the engine's answers, asked through
-  // eess-md's `native-functions.ts`. A stale exclusion prints an "Unused exclusion" warning and does
-  // not red (ADR-018 is Proposed), so the rule after this one pins the edge: once it goes, the pin
-  // reds, and the pin and its exclusion go together.
+  // eess-md's `native-functions.ts`. Once that edge goes, the exclusion matches nothing and this rule
+  // fails for it (ADR-028 clause 6), so no pin beside it holds the edge.
   //
   // What it cannot see (ADR-016 rule 7): a dynamic import of a computed string
   // (`const s = '../model/x.js'; import(s)`) is no edge to eess-ts, here or in any edge rule.
@@ -412,18 +410,6 @@ export default [
         "ADR-022: a preset under rules/* is built from eess-md's public root, as an adopter's rule is; an internal import is a block the root does not offer (the kernel's /internal is allowed for the seam's recorder alone, ADR-025)",
       suggestion:
         "import it from '../index.js', or build it from root blocks; if the root lacks a block, add one whose every value the caller names (ADR-022 clause 1), never plumbing",
-    }),
-  modules(p)
-    .that()
-    .resideInFile('**/packages/md/src/rules/ledger.ts')
-    .should()
-    .satisfy(dependOn('**/packages/md/src/native-functions.ts'))
-    .rule({
-      id: 'md/rules-ledger-engine-edge-is-current',
-      because:
-        "ADR-022: ledger.ts's import of native-functions.ts is excluded from md/rules-import-only-the-root; once it is gone the exclusion would let it back silently",
-      suggestion:
-        "delete LEDGER_ENGINE_EDGE in arch.rules.ts, with this pin and the rule's exclusion, together",
     }),
 
   // ADR-019 C3 — one owner of the tag comparison. What it cannot see, stated rather than implied

@@ -24,7 +24,10 @@ export interface ExecuteRuleContext {
   describe?: () => string
   metadata?: RuleMetadata
   exclusions?: (string | RegExp)[]
+  /** The places of the exclusions `silent()` declares, with a reason, to match nothing in some runs. */
   silentIndices?: Set<number>
+  /** The places of those it was given no reason for, which declare nothing. */
+  unstatedIndices?: Set<number> | undefined
   /** Bug 0233: the rule declared `.expectAllExcluded()`. */
   expectAllExcluded?: boolean
 }

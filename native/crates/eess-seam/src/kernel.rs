@@ -1089,7 +1089,8 @@ fn text(request: &Map<String, Value>, key: &str) -> Option<String> {
 }
 
 /// What a rule says about its filters (`ExecuteRuleContext`): `{"id"?, "reason"?, "suggestion"?,
-/// "docs"?, "describe"?, "exclusions": [{"text"} | {"regex", "flags"}…], "silent": [<index>…]}`; what
+/// "docs"?, "describe"?, "exclusions": [{"text"} | {"regex", "flags"}…], "silent": [<index>…], "unstated":
+/// [<index>…]}` (the entries in `silent()` with a reason, and with none); what
 /// they find is said in the run's `words`. Its `"waiverFiles"?` are the source's ([`waiver_files`]).
 fn context_of(rule: &Value, words: &Words) -> Result<RuleContext, String> {
     let rule = rule.as_object().ok_or("a terminal with no rule")?;
@@ -1113,14 +1114,11 @@ fn context_of(rule: &Value, words: &Words) -> Result<RuleContext, String> {
             }
         });
     }
-    let silent = rule
-        .get("silent")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_u64)
-        .filter_map(|i| usize::try_from(i).ok())
-        .collect();
+    let places = |of: &str| {
+        let listed = rule.get(of).and_then(Value::as_array);
+        let listed = listed.into_iter().flatten().filter_map(Value::as_u64);
+        listed.filter_map(|i| usize::try_from(i).ok()).collect()
+    };
     Ok(RuleContext {
         words: words.clone(),
         reason: text(rule, "reason"),
@@ -1131,7 +1129,8 @@ fn context_of(rule: &Value, words: &Words) -> Result<RuleContext, String> {
         docs: text(rule, "docs"),
         exclusions,
         expect_all_excluded: rule.get("expectAllExcluded") == Some(&Value::Bool(true)),
-        silent,
+        silent: places("silent"),
+        unstated: places("unstated"),
     })
 }
 
@@ -1860,6 +1859,14 @@ fn run_state(
     }
     if let Some(recorded) = request.get("record") {
         for s in recorded.as_array().ok_or("a record that is not a list")? {
+            // An entry of `.excluding()` a rule of the run used (ADR-028 clause 7), beside what comments waived.
+            if let Some(entry) = s.get("excluded") {
+                let used = s["ruleId"].as_str().zip(entry.as_str());
+                let (rule_id, entry) =
+                    used.ok_or_else(|| format!("an exclusion in use that is none: {s}"))?;
+                session.exclusion_used(rule_id, entry);
+                continue;
+            }
             let (Some(rule_id), Some(file)) = (s["ruleId"].as_str(), s["file"].as_str()) else {
                 return Err(format!("a suppression that is not one: {s}"));
             };

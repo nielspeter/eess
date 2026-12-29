@@ -3322,6 +3322,7 @@ interface FilterContext {
   metadata?: { id?: string; suggestion?: string; docs?: string }
   exclusions?: (string | RegExp)[]
   silentIndices?: Set<number>
+  unstatedIndices?: Set<number> | undefined
   expectAllExcluded?: boolean
   describe?: () => string
 }
@@ -3338,6 +3339,7 @@ function ruleData(ctx: FilterContext): Record<string, unknown> {
       typeof p === 'string' ? { text: p } : { regex: p.source, flags: p.flags },
     ),
     silent: [...(ctx.silentIndices ?? [])],
+    unstated: [...(ctx.unstatedIndices ?? [])],
     expectAllExcluded: ctx.expectAllExcluded === true,
   }
 }
@@ -3540,6 +3542,7 @@ const BUILDER_FIELDS = [
   '_metadata',
   '_exclusions',
   '_silentIndices',
+  '_unstatedIndices',
   '_expectAllExcluded',
   '_predicates',
   '_conditions',

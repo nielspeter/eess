@@ -266,28 +266,46 @@ fn exclude_rows(
     columns: &Columns<'_>,
     ctx: &RuleContext,
     writer: Option<&dyn MemberWriter>,
-) {
+) -> Vec<Violation> {
     let produced = result.len();
     let mut matched = Matched::default();
-    result.retain(|r| {
-        let Row::Given(k) = *r else { return true };
-        let texts = [
+    let mut taken = Vec::new();
+    let texts = |k: usize| {
+        [
             columns.element_of(k),
             columns.file_of(k),
             columns.message_of(k),
-        ];
-        match ctx.exclusions.iter().position(|x| x.matches_texts(texts)) {
+        ]
+    };
+    result.retain(|r| {
+        let Row::Given(k) = *r else { return true };
+        match ctx
+            .exclusions
+            .iter()
+            .position(|x| x.matches_texts(texts(k)))
+        {
             Some(index) => {
                 matched.matched.insert(index);
+                taken.push(k);
                 false
             }
             None => true,
         }
     });
-    let emptied = result.is_empty();
-    if let Some(v) = excluded_said(session, ctx, produced, emptied, &matched, writer) {
-        result.push(Row::made(v));
+    // One that matches a finding another entry took is in use all the same, as in `crate::filters`.
+    for (at, entry) in ctx.exclusions.iter().enumerate() {
+        if !matched.matched.contains(&at) {
+            let entry = entry.clone();
+            if taken.iter().any(|k| entry.matches_texts(texts(*k))) {
+                matched.matched.insert(at);
+            }
+        }
     }
+    // A receipt with a configuration finding is never handed as columns, so the rule judged.
+    let found = (produced, result.is_empty(), true);
+    let said = excluded_said(session, ctx, found, &matched, writer);
+    result.extend(said.all_excluded.map(Row::made));
+    said.unused
 }
 
 /// The files the rows name, each once, in the order first named: the given findings' (`all` of them, or those the
@@ -321,9 +339,11 @@ pub fn apply_filters_rows(
 ) -> RowsFiltered {
     let flavor = Flavor::KERNEL;
     let mut result: Vec<Row> = (0..columns.len()).map(Row::Given).collect();
-    if !ctx.exclusions.is_empty() {
-        exclude_rows(session, &mut result, columns, ctx, writer);
-    }
+    let unused = if ctx.exclusions.is_empty() {
+        Vec::new()
+    } else {
+        exclude_rows(session, &mut result, columns, ctx, writer)
+    };
     let receipt_kept = ctx.exclusions.is_empty();
     // As `apply_filters_with` has it: a rule that did not judge says nothing of its waivers. Here that is one whose every
     // finding an `.excluding()` took, for a receipt with another such finding is never handed as columns.
@@ -334,10 +354,18 @@ pub fn apply_filters_rows(
         named_files(ctx, source)
     };
     if result.is_empty() {
-        let stale = stale_elsewhere(session, ctx, (&named, &HashSet::new()), source, flavor);
+        let mut kept = unused;
+        let read = HashSet::new();
+        kept.extend(stale_elsewhere(
+            session,
+            ctx,
+            (&named, &read),
+            source,
+            flavor,
+        ));
         return RowsFiltered {
-            receipt_kept: receipt_kept && stale.is_empty(),
-            kept: stale.into_iter().map(Row::made).collect(),
+            receipt_kept: receipt_kept && kept.is_empty(),
+            kept: kept.into_iter().map(Row::made).collect(),
         };
     }
     // `stamp_after`: each given finding is stamped where it is read ([`Stamps`]).
@@ -412,7 +440,7 @@ pub fn apply_filters_rows(
     let elsewhere = stale_elsewhere(session, ctx, (&named, &of_findings), source, flavor);
     receipt_kept &= elsewhere.is_empty();
     stale.extend(elsewhere);
-    result.extend(stale.into_iter().map(Row::made));
+    result.extend(unused.into_iter().chain(stale).map(Row::made));
     RowsFiltered {
         kept: result,
         receipt_kept,

@@ -304,7 +304,7 @@ pub fn finish_run(
     let mut failed = FailedRules::of(ending, filters, &collected);
     let mut left = dedupe_config_findings(collected);
     failed.before(&left);
-    // A waiver that a rule of the run spent is in use, whatever another rule of its id found under it (ADR-028):
+    // A waiver or an exclusion that a rule of the run used is in use, whatever another rule of its id found (ADR-028):
     // folded here, where every rule of the run has waived what it waives, and before the filters, which take none.
     left = crate::filters::without_waivers_in_use(session, left);
     // What a baseline may hold back is what the filters may take: before it and after it, counted.
@@ -408,10 +408,10 @@ struct FailedRules {
 
 impl FailedRules {
     fn of(ending: &Ending, filters: &RunFilters, collected: &[Violation]) -> Self {
-        // Something may take a rule's findings: a filter, or the fold of a waiver another rule of the run spent.
+        // Something may take a rule's findings: a filter, or the fold of a waiver or an exclusion another rule of the run used.
         let folded = collected
             .iter()
-            .any(|v| crate::filters::stale_waiver_of(v).is_some());
+            .any(crate::filters::settled_at_the_runs_end);
         let filtered = filters.known.is_some() || filters.changed.is_some() || folded;
         let of_rules = match ending {
             Ending::Command(summary) if filtered => summary
@@ -683,10 +683,12 @@ pub fn baseline_found_as(
         "{}\nWritten to: {output}\n",
         format_baseline_delta(&delta)
     ));
-    let (waivers, refused): (Vec<&Violation>, Vec<&Violation>) = violations
-        .iter()
-        .filter(|v| v.bypass_filters)
-        .partition(|v| crate::filters::stale_waiver_of(v).is_some());
+    let own = violations.iter().filter(|v| v.bypass_filters);
+    let (waivers, own): (Vec<&Violation>, Vec<&Violation>) =
+        own.partition(|v| crate::filters::stale_waiver_of(v).is_some());
+    let (unused, refused): (Vec<&Violation>, Vec<&Violation>) = own
+        .into_iter()
+        .partition(|v| crate::filters::unused_exclusion_of(v).is_some());
     if !refused.is_empty() {
         session.write_stdout(&format!("\n{} finding(s) could NOT be baselined — each reports a rule whose verdict cannot be checked, so accepting it would hide the gap. Fix these:\n", refused.len()));
         for v in &refused {
@@ -711,7 +713,20 @@ pub fn baseline_found_as(
             ));
         }
     }
-    Ok(i32::from(!refused.is_empty() || !waivers.is_empty()))
+    // The same of an entry of `.excluding()`: the edit is in the rule file, at the entry its message names.
+    if !unused.is_empty() {
+        session.write_stdout(&format!("\n{} exclusion(s) could NOT be baselined — each excludes nothing, so it excuses the next finding it matches. Fix these:\n", unused.len()));
+        for v in &unused {
+            let fix = v.suggestion.as_deref().unwrap_or_default();
+            let named = v.rule_id.as_deref().unwrap_or(&v.rule);
+            session.write_stdout(&format!(
+                "  - {}: {named}: {}\n    Fix: {fix}\n",
+                v.file, v.message
+            ));
+        }
+    }
+    let mended = refused.is_empty() && waivers.is_empty() && unused.is_empty();
+    Ok(i32::from(!mended))
 }
 
 /// `runFix` (`check --fix [--apply]`, plan 0066), over rule files as they were found: three
@@ -976,6 +991,81 @@ mod tests {
             crate::filters::without_waivers_in_use(&session, vec![stale()]).len(),
             1
         );
+    }
+
+    /// What a rule of the id `r` says of the entry `'gone'` of its list, which matched nothing (ADR-028 clause 6).
+    fn unused() -> Violation {
+        let ctx = crate::filters::RuleContext {
+            id: Some("r".into()),
+            exclusions: vec![crate::filters::Exclusion::Text("gone".into())],
+            ..Default::default()
+        };
+        crate::filters::unused_exclusion_violation(&ctx, None, 0)
+    }
+
+    /// The same of an entry of `.excluding()` that another rule of its id uses, at the end of `check`, `baseline` and
+    /// `check --fix`: in use, said by none of them, and its rule is not counted as failing. One that none uses is said by each,
+    /// by the rule file and the entry; `baseline` lists it apart with what to do.
+    #[test]
+    fn a_run_folds_an_entry_of_a_list_that_another_rule_of_its_id_used() {
+        let receipt = || CollectResult::new(vec![unused()], Evidence::examined(1));
+        let loaded = || {
+            let builders = vec![Ok(receipt()), Ok(receipt())];
+            vec![("rules.ts".to_string(), RuleFile::Loaded(builders))]
+        };
+        let dir = std::env::temp_dir().join(format!("eess-unused-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let known = dir.join("known.json").to_string_lossy().into_owned();
+        for used in [true, false] {
+            let session = || {
+                let mut session = Session::new("/r");
+                if used {
+                    session.exclusion_used("r", "'gone'");
+                }
+                session
+            };
+            let mut ran = session();
+            let mut check = Check {
+                tool: "eess-ts".to_string(),
+                format: OutputFormat::Terminal,
+                baseline: None,
+                diff: None,
+                collected: Vec::new(),
+                files: 0,
+                rule_count: 0,
+                failed_rules: 0,
+                rule_spans: Vec::new(),
+            };
+            check.rule_file(&mut ran, "rules.ts", vec![receipt(), receipt()]);
+            let code = check.finish(&mut ran, 5);
+            let said = &ran.stderr;
+            assert_eq!(code, i32::from(!used), "{said}");
+            let failing = if used {
+                "0 failing"
+            } else {
+                "2 of 2 rules failing"
+            };
+            assert!(said.contains(failing), "{said}");
+            assert_eq!(said.contains("rules.ts:1"), !used, "{said}");
+
+            let mut ran = session();
+            let code = baseline_found(&mut ran, "eess-ts", loaded(), &known).unwrap();
+            let said = &ran.stdout;
+            assert_eq!(code, i32::from(!used), "{said}");
+            let row = "\n1 exclusion(s) could NOT be baselined — each excludes nothing, so it excuses the next finding it matches. Fix these:\n  - rules.ts: r: This exclusion excludes nothing: 'gone' matches";
+            assert_eq!(said.contains(row), !used, "{said}");
+            assert_eq!(
+                said.contains("\n    Fix: Take it out of this rule's exclusions"),
+                !used,
+                "{said}"
+            );
+            assert!(!said.contains("whose verdict cannot be checked"), "{said}");
+
+            let mut ran = session();
+            let remain = run_fix_found(&mut ran, "eess-ts", loaded(), false, &dir).unwrap();
+            assert_eq!(remain, usize::from(!used), "{}", ran.stdout);
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     fn summary(stdout: &str) -> serde_json::Value {

@@ -96,6 +96,49 @@ impl Exclusion {
             Exclusion::Pattern { display, .. } => display,
         }
     }
+    /// The entry as its host writes it, so that an author finds it by it: a text in quotes, a pattern with its flags. No
+    /// text is written as a pattern is, so it also tells one entry of a rule's list from another.
+    fn shown(&self, words: &crate::words::Words) -> String {
+        match self {
+            Exclusion::Text(text) => words.text(text),
+            Exclusion::Pattern {
+                source,
+                flags,
+                display,
+                ..
+            } => words.pattern(source, flags, display),
+        }
+    }
+}
+
+/// What an entry of `.excluding()` declares of the day it matches nothing (ADR-028 clause 6).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Silence {
+    /// A plain entry: it matches a finding of its rule, or it is one.
+    Plain,
+    /// `silent(pattern, reason)`: it may match nothing, and the rule file says why.
+    Stated,
+    /// `silent(pattern)`, or with a reason of no words: it declares nothing, and is told what is missing.
+    Unstated,
+}
+
+impl Silence {
+    /// Of an entry in `silent()`, by the reason it was given.
+    pub fn stated(reason: Option<&str>) -> Self {
+        if reason.is_some_and(|why| !js::trim(why).is_empty()) {
+            Silence::Stated
+        } else {
+            Silence::Unstated
+        }
+    }
+
+    /// The places in a rule's list of the entries that declare `self`, as [`RuleContext`] holds them.
+    pub fn places(self, list: &[(Exclusion, Silence)]) -> HashSet<usize> {
+        let said = list.iter().enumerate();
+        said.filter(|(_, (_, silence))| *silence == self)
+            .map(|(at, _)| at)
+            .collect()
+    }
 }
 
 /// `ExecuteRuleContext`
@@ -111,8 +154,10 @@ pub struct RuleContext {
     pub suggestion: Option<String>,
     pub docs: Option<String>,
     pub exclusions: Vec<Exclusion>,
-    /// The exclusions wrapped in `silent()`: no advice when they match nothing.
+    /// The exclusions wrapped in `silent()` with a reason: they may match nothing.
     pub silent: HashSet<usize>,
+    /// Those wrapped in `silent()` with none, which declares nothing ([`Silence::Unstated`]).
+    pub unstated: HashSet<usize>,
     /// `.expectAllExcluded()`: the rule declares that its exclusions may suppress every finding it
     /// produced (eess bug 0233); undeclared, that is a configuration finding.
     pub expect_all_excluded: bool,
@@ -136,10 +181,12 @@ impl RuleContext {
         }
         let exclusions = self.exclusions.iter().map(Exclusion::said).collect();
         said.insert("exclusions".into(), Value::Array(exclusions));
-        let mut silent: Vec<usize> = self.silent.iter().copied().collect();
-        if !silent.is_empty() {
-            silent.sort_unstable();
-            said.insert("silent".into(), json!(silent));
+        for (name, places) in [("silent", &self.silent), ("unstated", &self.unstated)] {
+            let mut places: Vec<usize> = places.iter().copied().collect();
+            if !places.is_empty() {
+                places.sort_unstable();
+                said.insert(name.into(), json!(places));
+            }
         }
         said.insert("expectAllExcluded".into(), json!(self.expect_all_excluded));
         Value::Object(said)
@@ -414,9 +461,12 @@ pub fn apply_filters_with(
     if flavor.stamp_first {
         stamp_first(&mut result, ctx);
     }
-    if !ctx.exclusions.is_empty() {
-        exclude(session, &mut result, ctx, flavor, writer);
-    }
+    // The entries of the rule's list that match nothing, kept apart: they are said last, and the rule judged all the same.
+    let unused = if ctx.exclusions.is_empty() {
+        Vec::new()
+    } else {
+        exclude(session, &mut result, ctx, flavor, writer)
+    };
     // Writing a member a pattern tested threw: `applyFilters` ends there.
     if session.has_raised() {
         return Filtered::ended();
@@ -428,10 +478,18 @@ pub fn apply_filters_with(
     if result.is_empty() {
         // A rule with no finding left read no waiver (bug 0255): it reads those of its project now,
         // and each of its own that waives nothing is a finding (ADR-028), which makes a new list.
-        let stale = stale_elsewhere(session, ctx, (&named, &HashSet::new()), source, flavor);
+        let mut kept = unused;
+        let read = HashSet::new();
+        kept.extend(stale_elsewhere(
+            session,
+            ctx,
+            (&named, &read),
+            source,
+            flavor,
+        ));
         return Filtered {
-            receipt_kept: receipt_kept && stale.is_empty(),
-            kept: stale,
+            receipt_kept: receipt_kept && kept.is_empty(),
+            kept,
             waived_by_comment: Vec::new(),
         };
     }
@@ -493,6 +551,7 @@ pub fn apply_filters_with(
     let elsewhere = stale_elsewhere(session, ctx, (&named, &of_findings), source, flavor);
     receipt_kept &= elsewhere.is_empty();
     stale.extend(elsewhere);
+    result.extend(unused);
     if judged {
         result.extend(stale);
     }
@@ -673,14 +732,15 @@ pub(crate) fn stamp_after(result: &mut [Violation], ctx: &RuleContext) {
 }
 
 /// `.excluding()`: what no exclusion matches is kept, a configuration finding always; then, for
-/// each exclusion, what is said of it (refused, unused, or absorbing several cycle edges).
+/// each exclusion, what is said of it (refused, or absorbing several cycle edges). Answers the finding
+/// for each that matches none ([`unused_exclusion_violation`]).
 fn exclude(
     session: &mut Session,
     result: &mut Vec<Violation>,
     ctx: &RuleContext,
     flavor: Flavor,
     writer: Option<&dyn MemberWriter>,
-) {
+) -> Vec<Violation> {
     let host = writer;
     let mut matched: HashSet<usize> = HashSet::new();
     let mut refused: HashSet<usize> = HashSet::new();
@@ -718,7 +778,8 @@ fn exclude(
         }
         None
     };
-    result.retain(|v| {
+    let mut taken: Vec<Violation> = Vec::new();
+    let mut keeps = |v: &Violation| {
         // A configuration finding is matched only by the copy that says it was refused: the
         // kernel's never tests one, so a `g` or `y` pattern's `lastIndex` is not moved by it.
         if v.bypass_filters {
@@ -747,24 +808,45 @@ fn exclude(
             }
         }
         false
-    });
+    };
+    for v in std::mem::take(result) {
+        if keeps(&v) {
+            result.push(v);
+        } else {
+            taken.push(v);
+        }
+    }
+    // Each finding is taken by the first entry that matches it. One that matches a finding another took is in use all the
+    // same, as each of two comments over one finding is: the order of a list decides nothing.
+    let rest = |at: &usize| !matched.contains(at) && !refused.contains(at);
+    for at in (0..ctx.exclusions.len()).filter(rest).collect::<Vec<_>>() {
+        // A copy: the entry matched nothing, so its `lastIndex` is where it stood, and stays there.
+        let entry = ctx.exclusions[at].clone();
+        for v in taken.iter().take_while(|_| threw.is_none()) {
+            match entry.matches(v, writer) {
+                Ok(false) => continue,
+                Ok(true) => {
+                    matched.insert(at);
+                }
+                Err(thrown) => threw = Some(thrown),
+            }
+            break;
+        }
+    }
     if let Some(thrown) = threw {
         session.raise(thrown);
-        return;
+        return Vec::new();
     }
     let matched = Matched {
         matched,
         refused,
         cycle_edges,
     };
-    result.extend(excluded_said(
-        session,
-        ctx,
-        produced,
-        result.is_empty(),
-        &matched,
-        host,
-    ));
+    let judged = !result.iter().any(|v| v.bypass_filters);
+    let found = (produced, result.is_empty(), judged);
+    let said = excluded_said(session, ctx, found, &matched, host);
+    result.extend(said.all_excluded);
+    said.unused
 }
 
 /// Which of a rule's exclusions matched a finding, matched a configuration finding they cannot
@@ -776,16 +858,27 @@ pub(crate) struct Matched {
     pub cycle_edges: Vec<(usize, BTreeSet<Vec<u16>>)>,
 }
 
-/// What `.excluding()` says once its findings are tested: the finding that every finding the rule
-/// produced was excluded (`emptied`, eess bug 0233), unless declared, and each exclusion's notice.
+/// The findings `.excluding()` makes ([`excluded_said`]).
+#[derive(Default)]
+pub(crate) struct ExcludedSaid {
+    /// Every finding the rule produced was excluded, and the rule does not declare it (eess bug 0233).
+    pub all_excluded: Option<Violation>,
+    /// One for each entry that matches no finding ([`unused_exclusion_violation`]).
+    pub unused: Vec<Violation>,
+}
+
+/// What `.excluding()` says once its findings are tested, of which the rule `produced` so many and left none
+/// (`emptied`): the finding that every one was excluded (eess bug 0233), unless declared; the finding for each entry that
+/// matches none, where the rule `judged` (ADR-028 clauses 1 and 6: a rule that did not says nothing of its list, for
+/// what it left unread may be what an entry is for); and the notice of each other. What the entries in use excused is
+/// kept in the session, for the run to fold a rule's finding of the same entry by (clause 7).
 pub(crate) fn excluded_said(
     session: &mut Session,
     ctx: &RuleContext,
-    produced: usize,
-    emptied: bool,
+    (produced, emptied, judged): (usize, bool, bool),
     matched: &Matched,
     writer: Option<&dyn MemberWriter>,
-) -> Option<Violation> {
+) -> ExcludedSaid {
     let Matched {
         matched,
         refused,
@@ -793,14 +886,25 @@ pub(crate) fn excluded_said(
     } = matched;
     // Every finding the rule produced was excluded (eess bug 0233): unless declared, a finding.
     // A configuration finding left beside them already fails the rule by name.
-    let all_excluded = if produced > 0 && !ctx.expect_all_excluded && emptied {
-        let described = match described(ctx, session, writer) {
+    let all = produced > 0 && !ctx.expect_all_excluded && emptied;
+    let unused = |at: &usize| !matched.contains(at) && !ctx.silent.contains(at);
+    let unused: Vec<usize> = if judged && !all {
+        (0..ctx.exclusions.len()).filter(unused).collect()
+    } else {
+        Vec::new()
+    };
+    let described = if all || !unused.is_empty() {
+        match described(ctx, session, writer) {
             Ok(described) => described,
             Err(thrown) => {
                 session.raise(thrown);
-                return None;
+                return ExcludedSaid::default();
             }
-        };
+        }
+    } else {
+        None
+    };
+    let all_excluded = if all {
         let facts = crate::vacuity::RuleFacts {
             rule: described.as_deref(),
             id: ctx.id.as_deref(),
@@ -817,12 +921,6 @@ pub(crate) fn excluded_said(
         let shown = pattern.display();
         if refused.contains(&index) {
             session.write_stderr(&format!("[eess] Exclusion '{shown}' in rule '{rule_id}' matched a configuration finding, which cannot be excluded — that finding reports the rule enforces nothing. Fix the fault it names instead."));
-        } else if !matched.contains(&index) && !ctx.silent.contains(&index) {
-            let mend = match ctx.words.language() {
-                Language::Python => " Remove it, or correct it.",
-                Language::TypeScript => "",
-            };
-            session.write_stderr(&format!("[eess] Unused exclusion '{shown}' in rule '{rule_id}'. It matched zero violations — it may be stale after a rename.{mend}"));
         } else if let Some((_, edges)) = cycle_edges
             .iter()
             .find(|(i, set)| *i == index && set.len() > 1)
@@ -837,7 +935,22 @@ pub(crate) fn excluded_said(
             ));
         }
     }
-    all_excluded
+    if let Some(id) = &ctx.id {
+        for (_, entry) in (0..)
+            .zip(&ctx.exclusions)
+            .filter(|(at, _)| matched.contains(at))
+        {
+            session.exclusion_used(id, &entry.shown(&ctx.words));
+        }
+    }
+    let unused = unused
+        .into_iter()
+        .map(|at| unused_exclusion_violation(ctx, described.as_deref(), at))
+        .collect();
+    ExcludedSaid {
+        all_excluded,
+        unused,
+    }
 }
 
 /// A file the waiver scan reads: the finding's own, one the host holds and reads (findings 5863,
@@ -1610,6 +1723,8 @@ pub fn undocumented_violation_in(
 /// What each finding the filters make of a waiver says first: how it is known again where a run ends, among findings a host
 /// handed back ([`stale_waiver_of`], [`did_not_judge`]).
 const WAIVES_NOTHING: &str = "This waiver waives nothing: ";
+/// …and what the finding for an entry of `.excluding()` that matches nothing says first ([`unused_exclusion_violation`]).
+const EXCLUDES_NOTHING: &str = "This exclusion excludes nothing: ";
 const STATES_NO_REASON: &str = "This exclusion states no reason";
 const WAIVERS_NOT_READ: &str = "This rule's waivers for ";
 
@@ -1628,12 +1743,30 @@ fn waives_nothing(v: &Violation) -> bool {
     v.bypass_filters && v.message.starts_with(WAIVES_NOTHING)
 }
 
+/// The entry of `.excluding()` a finding says matches nothing ([`unused_exclusion_violation`]): the id of its rule, where it
+/// has one, and the entry as written. `None`: another finding.
+pub fn unused_exclusion_of(v: &Violation) -> Option<(Option<&str>, &str)> {
+    let made = v.bypass_filters && v.message.starts_with(EXCLUDES_NOTHING);
+    made.then_some((v.rule_id.as_deref(), v.element.as_str()))
+}
+
+/// Whether `v` is a finding that the end of a run may still drop ([`without_waivers_in_use`]): of a waiver comment or an
+/// entry of `.excluding()` that another rule of its id may use.
+pub fn settled_at_the_runs_end(v: &Violation) -> bool {
+    stale_waiver_of(v).is_some() || unused_exclusion_of(v).is_some()
+}
+
 /// Whether `v` says that its rule did not judge what it names: a configuration finding, but for those the filters make
 /// of a waiver, whose rule judged. Such a rule says nothing of its waivers (ADR-028 clause 1): what it left unread may be
 /// what they waive, and an author told to remove a waiver that is in use loses the reason it states. The rule is red for
 /// that finding, and once it is mended, each waiver that waives nothing is said.
 fn did_not_judge(v: &Violation) -> bool {
-    let of_a_waiver = [WAIVES_NOTHING, STATES_NO_REASON, WAIVERS_NOT_READ];
+    let of_a_waiver = [
+        WAIVES_NOTHING,
+        EXCLUDES_NOTHING,
+        STATES_NO_REASON,
+        WAIVERS_NOT_READ,
+    ];
     v.bypass_filters && !of_a_waiver.iter().any(|says| v.message.starts_with(says))
 }
 
@@ -1663,11 +1796,12 @@ impl NotJudged {
     }
 }
 
-/// The findings of a run without those that say a waiver waived nothing where a rule of the run spent that waiver
-/// (ADR-028 clause 7: a waiver a rule of its id uses is in use), or where a rule of its id did not judge ([`NotJudged`]: it may
+/// The findings of a run without those that say a waiver waived nothing, a comment or an entry of `.excluding()`, where a
+/// rule of the run spent that waiver (ADR-028 clause 7: a waiver a rule of its id uses is in use), or where a rule of its id did not judge ([`NotJudged`]: it may
 /// be the one that uses it); and each such finding once for a comment. Decided where the whole run is seen, for the first of two
 /// rules that share an id is judged before the second has waived anything. The one that a rule file stopped at is said
-/// whatever else did not judge: the file's own finding says to clear what is above it.
+/// whatever else did not judge: the file's own finding says to clear what is above it. So is an entry of a rule with no id,
+/// which no other rule can share.
 pub fn without_waivers_in_use(session: &Session, found: Vec<Violation>) -> Vec<Violation> {
     without_waivers_in_use_beside(session, found, &[])
 }
@@ -1688,6 +1822,14 @@ pub(crate) fn without_waivers_in_use_beside(
         .collect();
     let mut said: HashSet<(String, String, u32)> = HashSet::new();
     let mut kept = |v: &Violation, stopped_at: bool| {
+        if let Some((id, entry)) = unused_exclusion_of(v) {
+            let Some(id) = id else { return true };
+            // Once for a list: two rule files may each hold one, and each is to be mended.
+            let once = (id.to_owned(), format!("{entry}\0{}", v.file), 0);
+            return (stopped_at || !not_judged.holds(Some(id)))
+                && !session.was_used(id, entry)
+                && said.insert(once);
+        }
         if !waives_nothing(v) {
             return true;
         }
@@ -1801,6 +1943,78 @@ pub fn stale_waiver_violation(
     }
 }
 
+/// The finding for the entry at `at` of a rule's `.excluding()` that matches no finding of it (ADR-028 clause 6, bug 1124):
+/// the one constructor of it. The rule is `described` by its sentence, and named by its id where it has one. The entry is
+/// its `element`, as written ([`Exclusion::shown`]), which is what a run folds it by and what an author searches for: it is
+/// in no file the kernel knows, and a command gives it the rule file. The kernel cannot tell whether the entry is left over,
+/// written otherwise than the finding names itself, or in use for a rule or a run it does not see, so the remedy is one for
+/// each, and none of them is to delete what another uses. A configuration finding, as every finding about a rule is.
+pub(crate) fn unused_exclusion_violation(
+    ctx: &RuleContext,
+    described: Option<&str>,
+    at: usize,
+) -> Violation {
+    let words = &ctx.words;
+    let entry = &ctx.exclusions[at];
+    let shown = entry.shown(words);
+    let unstated = ctx.unstated.contains(&at);
+    let silent = words.step("silent");
+    let declared = format!(
+        "{silent}({shown}, {})",
+        words.text("<why it may match nothing here>")
+    );
+    let of = match &ctx.id {
+        Some(id) => format!("'{id}'"),
+        None => "this rule".to_owned(),
+    };
+    let compared = match entry {
+        Exclusion::Text(_) => {
+            "a text is compared whole with a finding's element, its file (the absolute path) and its message"
+        }
+        Exclusion::Pattern { .. } => {
+            "a pattern is tested on a finding's element, its file (the absolute path) and its message"
+        }
+    };
+    let missing = if unstated {
+        format!(
+            " `{silent}()` declares that an entry may match nothing, and this one states no reason, so it declares nothing."
+        )
+    } else {
+        String::new()
+    };
+    let several =
+        "Where it runs over several projects or environments and only some have the finding,";
+    let declare = if unstated {
+        format!("{several} give `{silent}()` the reason: {declared}.")
+    } else {
+        format!("{several} declare that with the reason: {declared}.")
+    };
+    let sibling = ctx.id.as_ref().map_or_else(String::new, |id| {
+        format!(
+            " If another rule shares the id '{id}' and uses it, check the two together ({}) or give each an id of its own.",
+            words.together()
+        )
+    });
+    let facts = crate::vacuity::RuleFacts {
+        rule: described,
+        id: ctx.id.as_deref(),
+        class_name: "unnamed",
+        reason: ctx.reason.as_deref(),
+        words,
+    };
+    let message = format!(
+        "{EXCLUDES_NOTHING}{shown} matches no finding of {of}. Either the finding it was written for is gone, or it is not written as the finding names itself: {compared}.{missing} Left in the list, it excuses the next finding it matches."
+    );
+    let suggestion = format!(
+        "Take it out of this rule's exclusions, or correct it; where several rules are given one list, give each rule the entries it uses, for another may use this one.{sibling} {declare} {}",
+        words.unsuppressable()
+    );
+    Violation {
+        element: shown,
+        ..crate::vacuity::configuration_finding(&facts, message, Some(suggestion))
+    }
+}
+
 /// What is said of a waiver comment that waived nothing.
 pub fn stale_comment_notice(rule_id: &str, file: &str, line: u32) -> String {
     format!(
@@ -1853,6 +2067,7 @@ mod tests {
                 })
                 .unwrap_or_default(),
             expect_all_excluded: false,
+            unstated: HashSet::new(),
             silent: ctx["silent"]
                 .as_array()
                 .map(|l| l.iter().map(|n| n.as_u64().unwrap() as usize).collect())
@@ -2274,7 +2489,8 @@ mod tests {
     /// eess bug 0233: exclusions that suppress every finding a rule produced are a configuration
     /// finding naming the rule and the count, unsuppressable; `silent()` does not quiet it, and
     /// `.expectAllExcluded()` declares it. Exclusions that leave a finding, or a rule that found
-    /// nothing, say nothing of the kind.
+    /// nothing, say nothing of the kind. Beside it an entry that matches nothing is not said (ADR-028
+    /// clause 1), nor is one with a reason in `silent()` ever.
     #[test]
     fn exclusions_that_suppress_every_finding_fail_by_name_unless_declared() {
         let all = excluded(&["x1", "x2"], &[], false);
@@ -2295,7 +2511,309 @@ mod tests {
         let some = excluded(&["x1"], &[], false);
         let left: Vec<&str> = some.iter().map(|v| v.element.as_str()).collect();
         assert_eq!(left, ["x2"]);
-        assert_eq!(excluded(&["nothing"], &[], false).len(), 2);
+        assert_eq!(excluded(&["nothing"], &[0], false).len(), 2);
+        assert_eq!(excluded(&["x1", "x2", "nothing"], &[], false).len(), 1);
+    }
+
+    /// What the filters say of a list over `found`, and what the run is told of it.
+    fn listed(
+        ctx: &RuleContext,
+        found: Vec<Violation>,
+        flavor: Flavor,
+    ) -> (Vec<Violation>, Session) {
+        let mut session = Session::new("/");
+        let kept = apply_filters(&mut session, found, ctx, &mut Text("const a = 1\n"), flavor).kept;
+        (kept, session)
+    }
+
+    /// A finding of the element `element`, in `a.ts`.
+    fn of(element: &str) -> Violation {
+        Violation {
+            rule: "r".into(),
+            element: element.into(),
+            file: "/p/a.ts".into(),
+            line: 1,
+            message: format!("{element} calls eval"),
+            ..Violation::default()
+        }
+    }
+
+    /// A rule of the id `r` whose list is `entries`, and which declares that it may excuse all it finds.
+    fn listing(entries: Vec<Exclusion>) -> RuleContext {
+        RuleContext {
+            exclusions: entries,
+            expect_all_excluded: true,
+            describe: Some("functions should not call eval".into()),
+            ..rule(Some("r"))
+        }
+    }
+
+    fn unused(kept: &[Violation]) -> Vec<&str> {
+        let each = kept.iter().filter_map(unused_exclusion_of);
+        each.map(|(_, entry)| entry).collect()
+    }
+
+    /// ADR-028 clause 6 (bug 1124): an entry of `.excluding()` that matches no finding of its rule is a finding of it, beside
+    /// one in use, beside a finding that stays and where the rule finds nothing; it is said after the rule's own, on no
+    /// stream, and the entries in use are kept for the run. Each copy of the filters alike.
+    #[test]
+    fn an_entry_that_matches_no_finding_is_a_finding_of_its_rule() {
+        let text = |t: &str| Exclusion::Text(t.into());
+        for flavor in [Flavor::KERNEL, Flavor::TS] {
+            let ctx = listing(vec![
+                text("run"),
+                text("gone"),
+                Exclusion::pattern("old$", "i").unwrap(),
+            ]);
+            let (kept, session) = listed(&ctx, vec![of("run"), of("stays")], flavor);
+            assert_eq!(kept[0].element, "stays", "{flavor:?}");
+            assert_eq!(unused(&kept), ["'gone'", "/old$/i"], "{flavor:?}");
+            assert_eq!(kept.len(), 3);
+            assert!(
+                kept[1..]
+                    .iter()
+                    .all(|v| v.bypass_filters && v.is_error() && v.file.is_empty())
+            );
+            assert_eq!(kept[1].rule_id.as_deref(), Some("r"));
+            assert_eq!(kept[1].rule, "functions should not call eval");
+            assert_eq!(session.stderr, "", "{flavor:?}");
+            assert!(session.was_used("r", "'run'") && !session.was_used("r", "'gone'"));
+            let (kept, _) = listed(&ctx, Vec::new(), flavor);
+            assert_eq!(unused(&kept), ["'run'", "'gone'", "/old$/i"], "{flavor:?}");
+        }
+    }
+
+    /// The finding says which entry of which rule, how such an entry is compared, and what to do: never only to delete it,
+    /// for another rule may use it, or another run. A rule with no id has no sibling, and `silent()` with no reason is told
+    /// that a reason is what is missing.
+    #[test]
+    fn an_entry_that_matches_nothing_is_told_as_written_and_what_to_do() {
+        let one = |ctx: RuleContext| {
+            let (mut kept, _) = listed(&ctx, Vec::new(), Flavor::KERNEL);
+            let said = kept.remove(0);
+            (said.message, said.suggestion.unwrap_or_default())
+        };
+        let (text, pattern) = (
+            Exclusion::Text("a.ts".into()),
+            Exclusion::pattern("a$", "").unwrap(),
+        );
+        let (said, fix) = one(listing(vec![text.clone()]));
+        assert!(
+            said.starts_with("This exclusion excludes nothing: 'a.ts' matches no finding of 'r'.")
+                && said.contains("a text is compared whole with")
+                && !said.contains("silent"),
+            "{said}"
+        );
+        for part in [
+            "Take it out of this rule's exclusions, or correct it",
+            "give each rule the entries it uses, for another may use this one",
+            "If another rule shares the id 'r' and uses it, check the two together (`checkAll()`",
+            "declare that with the reason: silent('a.ts', '<why it may match nothing here>').",
+            "This finding cannot be suppressed",
+        ] {
+            assert!(fix.contains(part), "`{part}` is not in: {fix}");
+        }
+        let (said, fix) = one(listing(vec![pattern]));
+        assert!(said.contains("a pattern is tested on"), "{said}");
+        assert!(
+            fix.contains("silent(/a$/, '<why it may match nothing here>')"),
+            "{fix}"
+        );
+        let nameless = RuleContext {
+            id: None,
+            ..listing(vec![text.clone()])
+        };
+        let (said, fix) = one(nameless);
+        assert!(said.contains("matches no finding of this rule."), "{said}");
+        assert!(!fix.contains("shares the id"), "{fix}");
+        let unstated = RuleContext {
+            unstated: HashSet::from([0]),
+            ..listing(vec![text])
+        };
+        let (said, fix) = one(unstated);
+        assert!(
+            said.contains("this one states no reason, so it declares nothing."),
+            "{said}"
+        );
+        assert!(
+            fix.contains("give `silent()` the reason: silent('a.ts', "),
+            "{fix}"
+        );
+    }
+
+    /// An entry is in use where it matches a finding of the rule, whichever entry of the list takes it: the first does, and
+    /// the order of a list decides nothing. A pattern that keeps its place (`g`) keeps it.
+    #[test]
+    fn an_entry_that_matches_a_finding_another_entry_took_is_in_use() {
+        let entry = |t: &str| Exclusion::pattern(t, "g").unwrap();
+        for flavor in [Flavor::KERNEL, Flavor::TS] {
+            for list in [["ru", "^run"], ["^run", "ru"]] {
+                let ctx = listing(list.map(entry).to_vec());
+                let (kept, session) = listed(&ctx, vec![of("run")], flavor);
+                assert_eq!(unused(&kept), [""; 0], "{flavor:?} {list:?}");
+                assert!(session.was_used("r", "/ru/g") && session.was_used("r", "/^run/g"));
+            }
+        }
+    }
+
+    /// `silent()` declares that an entry may match nothing where it says why, and only there: a reason of no words is none.
+    #[test]
+    fn silent_declares_with_a_reason_alone() {
+        for (reason, said) in [
+            (Some("only the api has one"), Silence::Stated),
+            (Some(" \n"), Silence::Unstated),
+            (Some(""), Silence::Unstated),
+            (None, Silence::Unstated),
+        ] {
+            assert_eq!(Silence::stated(reason), said, "{reason:?}");
+        }
+        let entry = |t: &str, silence| (Exclusion::Text(t.into()), silence);
+        let list = [
+            entry("a", Silence::Plain),
+            entry("b", Silence::Stated),
+            entry("c", Silence::Unstated),
+        ];
+        assert_eq!(Silence::Stated.places(&list), HashSet::from([1]));
+        assert_eq!(Silence::Unstated.places(&list), HashSet::from([2]));
+        let ctx = RuleContext {
+            silent: Silence::Stated.places(&list),
+            unstated: Silence::Unstated.places(&list),
+            ..listing(list.iter().map(|(entry, _)| entry.clone()).collect())
+        };
+        let (kept, _) = listed(&ctx, Vec::new(), Flavor::KERNEL);
+        assert_eq!(unused(&kept), ["'a'", "'c'"]);
+    }
+
+    /// ADR-028 clause 1: a rule that did not judge says nothing of its list either, for what it left unread may be what an
+    /// entry is for; and a list that takes every finding, undeclared, is that finding alone. An entry that matches nothing is
+    /// itself no such finding: the rule judged, and its waivers that waive nothing are said beside it.
+    #[test]
+    fn a_rule_that_did_not_judge_says_nothing_of_its_list() {
+        for flavor in [Flavor::KERNEL, Flavor::TS] {
+            let ctx = listing(vec![Exclusion::Text("gone".into())]);
+            let (kept, session) = listed(&ctx, vec![of("run"), cause("r", Some("r"))], flavor);
+            assert_eq!(unused(&kept), [""; 0], "{flavor:?}");
+            assert_eq!(session.stderr, "", "{flavor:?}");
+            let mut project = Project::of(&[("b.ts", "// eess-exclude r: left over\nx\n")]);
+            let session = &mut Session::new("/");
+            let kept = apply_filters(session, Vec::new(), &ctx, &mut project, flavor).kept;
+            assert_eq!(unused(&kept), ["'gone'"], "{flavor:?}");
+            assert_eq!(places(&kept), [("b.ts", 1)], "{flavor:?}");
+        }
+    }
+
+    /// ADR-028 clause 7 for a list: at a run's end an entry that any rule of the id used is in use, one that none did is said
+    /// once for each rule file that holds it, and none is said of an id of which a rule did not judge, or beside a rule file
+    /// that did not load; but where a file stopped at it, and of a rule with no id, which no other shares, always.
+    #[test]
+    fn a_run_folds_an_entry_that_another_rule_of_its_id_used() {
+        let entry = |id: Option<&str>, file: &str| Violation {
+            file: file.into(),
+            ..unused_exclusion_violation(
+                &RuleContext {
+                    id: id.map(str::to_owned),
+                    ..listing(vec![Exclusion::Text("gone".into())])
+                },
+                None,
+                0,
+            )
+        };
+        let own = || entry(Some("r"), "/r/a.rules.ts");
+        let left = |session: &Session, found| without_waivers_in_use(session, found).len();
+        let none = Session::new("/r");
+        assert_eq!(left(&none, vec![own(), own()]), 1);
+        assert_eq!(
+            left(&none, vec![own(), entry(Some("r"), "/r/b.rules.ts")]),
+            2
+        );
+        let mut used = Session::new("/r");
+        used.exclusion_used("other", "'gone'");
+        used.exclusion_used("r", "/gone/");
+        assert_eq!(
+            left(&used, vec![own()]),
+            1,
+            "another id's, or a pattern written alike"
+        );
+        used.exclusion_used("r", "'gone'");
+        assert_eq!(left(&used, vec![own()]), 0);
+        let nameless = || entry(None, "/r/a.rules.ts");
+        assert_eq!(left(&used, vec![nameless()]), 1);
+        assert_eq!(left(&none, vec![own(), cause("r", Some("r"))]), 1);
+        assert_eq!(left(&none, vec![own(), cause("s", Some("s"))]), 2);
+        let command = crate::rule_file::Command {
+            tool: "eess-ts",
+            language: Language::TypeScript,
+        };
+        let met = crate::rule_file::Met::at_first_line("/r/broken.rules.ts", 2.0);
+        let threw = crate::rule_file::Thrown::Error {
+            message: "no registry".into(),
+        };
+        let broken = || command.failure(&met, &threw);
+        assert_eq!(left(&none, vec![own(), nameless(), broken()]), 2);
+        assert_eq!(
+            left(&none, vec![own(), command.truncated(&met), broken()]),
+            3
+        );
+        // It is no rule that did not judge: a waiver of the id that waives nothing is said beside it.
+        assert!(!did_not_judge(&own()) && settled_at_the_runs_end(&own()));
+        assert!(!settled_at_the_runs_end(&cause("r", Some("r"))));
+    }
+
+    /// An entry whose second reading calls the host: a member it holds is written for each entry that has matched nothing,
+    /// and what writing it throws ends the terminal.
+    #[test]
+    fn an_entry_read_again_of_a_member_the_host_holds_may_throw() {
+        struct Host(std::cell::Cell<u32>);
+        impl MemberWriter for Host {
+            fn text(&self, _: u64, _: Writing) -> Result<String, Thrown> {
+                self.0.set(self.0.get() + 1);
+                if self.0.get() < 3 {
+                    return Ok("held run".into());
+                }
+                Err(Thrown {
+                    name: "Error".into(),
+                    message: "gone".into(),
+                })
+            }
+            fn json(&self, _: u64, _: &str) -> Result<Option<Value>, Thrown> {
+                Ok(None)
+            }
+            fn before(&self, _: &[(&'static str, &str)]) {}
+        }
+        let mut held = of("");
+        held.written = Some(std::sync::Arc::new(crate::violation::Written {
+            members: vec![(
+                "element",
+                crate::violation::WrittenMember {
+                    text: Ok(String::new()),
+                    json: Ok(None),
+                    held: Some(0),
+                    lookup: None,
+                    disk: false,
+                    falsy: false,
+                    refused: None,
+                },
+            )],
+        }));
+        let entry = |t: &str| Exclusion::pattern(t, "").unwrap();
+        // The first entry takes the finding (one reading); the second is read over it again (the next), and matches.
+        let ctx = listing(vec![entry("run"), entry("held")]);
+        let judged = |host: &Host| {
+            let (mut session, mut source) = (Session::new("/"), Text("const a = 1\n"));
+            let found = vec![held.clone()];
+            let filtered = apply_filters_with(
+                &mut session,
+                found,
+                &ctx,
+                &mut source,
+                Flavor::KERNEL,
+                Some(host),
+            );
+            (filtered.kept.len(), session.take_raised())
+        };
+        assert_eq!(judged(&Host(std::cell::Cell::new(0))), (0, None));
+        let (kept, raised) = judged(&Host(std::cell::Cell::new(1)));
+        assert_eq!((kept, raised.map(|t| t.message)), (0, Some("gone".into())));
     }
 
     /// The findings `text` leaves of `found` under the rule `id`, in either flavour, and what was said.

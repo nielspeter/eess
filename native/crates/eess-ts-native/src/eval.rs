@@ -4,7 +4,9 @@ use std::path::Path;
 
 use eess_kernel::Session;
 use eess_kernel::collect_result::{CollectResult, Evidence};
-use eess_kernel::filters::{Flavor, RuleContext, WaiverSource, Waivers, apply_filters};
+use eess_kernel::filters::{
+    Exclusion, Flavor, RuleContext, Silence, WaiverSource, Waivers, apply_filters,
+};
 use eess_kernel::jsre::why_refused;
 use eess_kernel::violation::{Severity, Violation, stamp_severity};
 use eess_kernel::words::TYPESCRIPT;
@@ -599,9 +601,8 @@ pub struct Rule {
     project_key: String,
     pub(crate) preds: Vec<Pred>,
     conds: Vec<Cond>,
-    /// `.excluding()`, and which of its arguments are `silent()`.
-    exclusions: Vec<eess_kernel::filters::Exclusion>,
-    silent: std::collections::HashSet<usize>,
+    /// `.excluding()`, each argument with what it says of itself in `silent()`.
+    exclusions: Vec<(Exclusion, Silence)>,
     /// `.expectAllExcluded()`: the exclusions may suppress every finding (eess bug 0233).
     expect_all_excluded: bool,
     /// `.asSeverity(level)`
@@ -1368,7 +1369,6 @@ fn read_plan(
         preds: Vec::new(),
         conds: Vec::new(),
         exclusions: Vec::new(),
-        silent: Default::default(),
         expect_all_excluded: false,
         severity: None,
         sentence: String::new(),
@@ -1747,27 +1747,24 @@ pub(crate) fn step_for_any_builder(rule: &mut Rule, step: &Value) -> Result<(), 
         }
         _ => {
             for pattern in args(step) {
-                // `silent(pattern)` excludes as the pattern does; it only quiets the advice
-                // about an exclusion that matched nothing.
-                let (pattern, silent) = match steps(pattern).and_then(|c| c.first()) {
+                // `silent(pattern, reason)` excludes as the pattern does, and declares that it may match nothing.
+                let (pattern, silence) = match steps(pattern).and_then(|c| c.first()) {
                     Some(inner) if name(inner) == "silent" => {
-                        (args(inner).first().unwrap_or(pattern), true)
+                        let given = args(inner);
+                        let reason = given.get(1).and_then(Value::as_str);
+                        (given.first().unwrap_or(pattern), Silence::stated(reason))
                     }
-                    _ => (pattern, false),
+                    _ => (pattern, Silence::Plain),
                 };
-                if let Some(text) = pattern.as_str() {
-                    rule.exclusions
-                        .push(eess_kernel::filters::Exclusion::Text(text.to_string()));
+                let entry = if let Some(text) = pattern.as_str() {
+                    Exclusion::Text(text.to_string())
                 } else if let Some(source) = pattern.get("regex").and_then(Value::as_str) {
                     let flags = pattern.get("flags").and_then(Value::as_str).unwrap_or("");
-                    rule.exclusions
-                        .push(eess_kernel::filters::Exclusion::pattern(source, flags)?);
+                    Exclusion::pattern(source, flags)?
                 } else {
                     continue;
-                }
-                if silent {
-                    rule.silent.insert(rule.exclusions.len() - 1);
-                }
+                };
+                rule.exclusions.push((entry, silence));
             }
         }
     }
@@ -3833,9 +3830,10 @@ fn filtered(
             because: None,
             suggestion: rule.suggestion.clone(),
             docs: rule.docs.clone(),
-            exclusions: rule.exclusions.clone(),
+            exclusions: rule.exclusions.iter().map(|(e, _)| e.clone()).collect(),
             expect_all_excluded: rule.expect_all_excluded,
-            silent: rule.silent.clone(),
+            silent: Silence::Stated.places(&rule.exclusions),
+            unstated: Silence::Unstated.places(&rule.exclusions),
         },
         accepted: rule.accepted.as_deref(),
         severity: rule.severity,

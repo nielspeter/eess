@@ -369,6 +369,7 @@ fn apply_filters_with(
             .flatten()
             .filter_map(|n| n.as_u64().map(|n| n as usize))
             .collect(),
+        unstated: Default::default(),
     };
     let mut session = Session::new(case["cwd"].as_str().unwrap_or("/"));
     let filtered = apply_filters(&mut session, violations, &context, source, Flavor::TS);

@@ -135,13 +135,14 @@ pub fn warned_kept(violations: &[Violation]) -> Vec<usize> {
         .collect()
 }
 
-/// What `dispatchRule` writes of a `'warn'` rule's findings: all but those that say a waiver waives nothing. Such a finding
-/// is kept ([`warned_kept`]) and said at the preset's end, which alone knows whether a rule of its id uses the waiver (ADR-028
-/// clause 7): written here, it would tell an author to remove a comment of which the end then says nothing.
+/// What `dispatchRule` writes of a `'warn'` rule's findings: all but those that say a waiver waives nothing, a comment or an
+/// entry of `.excluding()`. Such a finding is kept ([`warned_kept`]) and said at the preset's end, which alone knows whether a
+/// rule of its id uses the waiver (ADR-028 clause 7): written here, it would tell an author to remove what the end then says
+/// nothing of.
 pub fn warned_written(violations: &[Violation]) -> Vec<Violation> {
     violations
         .iter()
-        .filter(|v| crate::filters::stale_waiver_of(v).is_none())
+        .filter(|v| !crate::filters::settled_at_the_runs_end(v))
         .cloned()
         .collect()
 }
@@ -652,6 +653,30 @@ mod tests {
         assert!(passed.is_empty() && passed.evidence.unwrap().examined == 2);
         let failed = finish_preset(&mut Session::new("/r"), receipt(), &options).unwrap_err();
         assert_eq!(failed.violations.len(), 1, "{:?}", failed.violations);
+    }
+
+    /// The same of an entry of `.excluding()` that another of its rules used, and of what its warning rule writes.
+    #[test]
+    fn a_preset_folds_an_entry_of_a_list_that_another_of_its_rules_used() {
+        let ctx = crate::filters::RuleContext {
+            id: Some("preset/r".into()),
+            exclusions: vec![crate::filters::Exclusion::Text("gone".into())],
+            ..Default::default()
+        };
+        let unused = || crate::filters::unused_exclusion_violation(&ctx, None, 0);
+        let receipt = || CollectResult::new(vec![unused(), unused()], Evidence::examined(2));
+        let options = PresetReportOptions::default();
+        let mut session = Session::new("/r");
+        session.exclusion_used("preset/r", "'gone'");
+        assert!(
+            finish_preset(&mut session, receipt(), &options)
+                .unwrap()
+                .is_empty()
+        );
+        let failed = finish_preset(&mut Session::new("/r"), receipt(), &options).unwrap_err();
+        assert_eq!(failed.violations.len(), 1, "{:?}", failed.violations);
+        assert_eq!(warned_written(&[unused()]), []);
+        assert_eq!(warned_kept(&[unused()]), [0]);
     }
 
     /// What a preset's warning rule writes leaves out a waiver that waives nothing, which the preset's end says where no rule

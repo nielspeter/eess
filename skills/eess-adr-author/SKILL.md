@@ -115,7 +115,8 @@ This is the failure the validator hunts for, so pre-empt it:
   them. So exclude by path with a **regex** (`.excluding(/\/generated\//)`), give
   it a written reason, and keep it narrow — an over-broad regex like `/./`
   suppresses every violation and neuters the rule. A glob string
-  (`.excluding('**/*.ts')`) is a dead line: it matches nothing and only warns.
+  (`.excluding('**/*.ts')`) matches nothing, and an entry that matches nothing
+  fails the rule.
 - **Enforce the _whole_ clause.** If the clause says "no `as` AND no `satisfies`",
   one condition covering `as` leaves half unenforced. Either add a second
   mechanism or narrow the clause to what you actually gate.

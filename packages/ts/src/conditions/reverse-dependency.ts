@@ -31,13 +31,13 @@ export function onlyBeImportedVia(..._globs: string[]): Condition<SourceFile> {
  * Module must be imported by at least one other file in the project.
  *
  * Detects dead/orphaned modules that nobody references.
- * Use `.excluding('index.ts', 'main.ts')` to skip entry points.
+ * Use `.excluding('main.ts')` to skip an entry point the project has.
  *
  * **A module referenced by any kind of edge is not dead**, including
  * `export … from`, `import()`, a type-only reference, and `require()` in either
  * spelling. Since v0.28.0 that means **fewer** false orphans than before — if
  * you carry `.excluding()` entries for modules only reachable via `require()` or
- * a re-export, they are no longer needed.
+ * a re-export, they are no longer needed, and fail the rule until they are taken out.
  *
  * Two shapes are still invisible and will be falsely reported: a computed
  * specifier (`import('./' + name)`), and a module referenced only from a

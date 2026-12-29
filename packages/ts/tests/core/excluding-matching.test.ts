@@ -6,10 +6,11 @@ afterEach(() => {
 })
 
 describe('BUG-0001: .excluding() matches element, file, and message', () => {
-  describe('silent exclusions suppress unused-exclusion warnings', () => {
-    it('silent() helper creates correct SilentExclusion shape', () => {
-      const s = silent(/\.d\.ts$/)
+  describe('silent exclusions declare that they may match nothing', () => {
+    it('silent() keeps the pattern and the reason', () => {
+      const s = silent(/\.d\.ts$/, 'one of the projects has none')
       expect(s.pattern).toEqual(/\.d\.ts$/)
+      expect(s.reason).toBe('one of the projects has none')
     })
   })
 })

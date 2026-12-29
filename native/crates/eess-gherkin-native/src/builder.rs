@@ -1,7 +1,7 @@
 //! `builder.ts`: the rule builder over a feature set's scenarios, on the kernel's `RuleBuilder`.
 use crate::load::{FeatureSet, Scenario};
 use eess_kernel::collect_result::{CollectResult, Evidence};
-use eess_kernel::filters::{DiskWaivers, Exclusion, Flavor, RuleContext, apply_filters};
+use eess_kernel::filters::{DiskWaivers, Exclusion, Flavor, RuleContext, Silence, apply_filters};
 use eess_kernel::glob::Glob;
 use eess_kernel::recorded_rule::{self, ConditionContext, Host, Stopped};
 use eess_kernel::report::{OutputFormat, RuleError};
@@ -77,7 +77,7 @@ pub struct ScenarioRule {
     /// `.expectAllExcluded()` (eess bug 0233).
     pub expect_all_excluded: bool,
     /// `.excluding(…)`, in the order written; `true` for one wrapped in `silent()`.
-    pub exclusions: Vec<(Exclusion, bool)>,
+    pub exclusions: Vec<(Exclusion, Silence)>,
     /// The words of the host that wrote the rule (plan 0686, task 43): how what is said of it names a
     /// step or a waiver.
     pub words: Words,
@@ -450,21 +450,25 @@ mod tests {
                 "a.feature",
             )],
         };
-        let said = |silent: bool| {
+        let said = |silent: Silence| {
             let rule = ScenarioRule {
                 exclusions: vec![(Exclusion::Text("no such finding".to_string()), silent)],
                 ..ScenarioRule::unique_titles()
             };
             let mut session = Session::new("/".to_string());
-            let _ = rule.violations(&set, &mut session);
-            session.stderr
+            let found = rule.violations(&set, &mut session);
+            assert_eq!(session.stderr, "");
+            let unused = found
+                .violations
+                .iter()
+                .filter_map(eess_kernel::filters::unused_exclusion_of);
+            unused
+                .map(|(_, entry)| entry.to_owned())
+                .collect::<Vec<_>>()
         };
-        assert!(
-            said(false).contains("Unused exclusion 'no such finding'"),
-            "{}",
-            said(false)
-        );
-        assert_eq!(said(true), "");
+        assert_eq!(said(Silence::Plain), ["'no such finding'"]);
+        assert_eq!(said(Silence::Unstated), ["'no such finding'"]);
+        assert_eq!(said(Silence::Stated), [""; 0]);
     }
 
     /// A finding's line is a `u32`: a scenario past it is refused by name, and the command line's

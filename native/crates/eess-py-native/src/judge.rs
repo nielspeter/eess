@@ -2291,7 +2291,9 @@ pub fn terminal_answer(
         "terminal": terminal,
         "writes": writes,
         // Each with the waivers that made it, for the run to fold what another rule of the id says of them (ADR-028).
-        "suppressions": session.comment_suppressions().iter().map(eess_kernel::session::Suppression::relayed).collect::<Vec<_>>(),
+        // What its comments waived, and the entries of `.excluding()` it used: the run folds another rule of its id by them.
+        "suppressions": session.comment_suppressions().iter().map(eess_kernel::session::Suppression::relayed)
+            .chain(session.used_exclusions_relayed()).collect::<Vec<_>>(),
         "result": ended.as_ref().ok().map(|(found, evidence)| json!({ "violations": listed(found), "evidence": evidence })),
         "threw": ended.as_ref().err().map(|error| json!({ "violations": listed(&error.violations), "reason": error.reason, "evidence": error.evidence })),
     }))
@@ -4348,27 +4350,35 @@ mod tests {
         let excluding = step("excluding", json!(["tools/check.py"]));
         let (all_waived, _, _) = asked(json!([excluding.clone()]));
         let (waived, left, _) = asked(json!([excluding, step("expectAllExcluded", json!([]))]));
-        // An exclusion that waives nothing is the kernel's notice and no finding, so the rule passes, as it does in
-        // every dialect (`filters.rs`); whether it should fail is ADR-018's question, for all of them.
+        // An exclusion that waives nothing is the kernel's finding, so the rule fails, as it does in every dialect
+        // (`filters.rs`, ADR-028 clause 6).
         let unused = step("excluding", json!(["tools/check.py", "tools/gone.py"]));
         let (stale, stale_left, _) = asked(json!([unused, step("expectAllExcluded", json!([]))]));
-        let notice = "[eess] Unused exclusion 'tools/gone.py' in rule 'unnamed'. It matched zero violations — it may be stale after a rename.\n";
-        for said in [&stale, &stale_left] {
-            let wrote = said["writes"].as_array().unwrap();
-            assert!(wrote.contains(&json!(["stderr", notice])), "{said}");
+        assert!(stale["result"].is_null(), "{stale}");
+        for found in [
+            &stale["threw"]["violations"],
+            &stale_left["result"]["violations"],
+        ] {
+            let [one] = found.as_array().unwrap().as_slice() else {
+                panic!("not the one finding of the exclusion: {found}");
+            };
+            let message = one["message"].as_str().unwrap();
+            assert!(
+                message.starts_with("This exclusion excludes nothing: 'tools/gone.py'"),
+                "{one}"
+            );
         }
+        assert!(
+            !stale["writes"].to_string().contains("Unused exclusion"),
+            "{stale}"
+        );
         // A rule that passed returned, and its answer says so: a host takes none that says neither for a pass (task 82).
-        assert!(stale["threw"].is_null(), "{stale}");
+        assert!(waived["threw"].is_null(), "{waived}");
         assert_eq!(
-            stale["result"],
+            waived["result"],
             json!({ "violations": [], "evidence": null })
         );
         assert!(all_waived["result"].is_null(), "{all_waived}");
-        assert_eq!(
-            stale_left["result"]["violations"],
-            json!([]),
-            "{stale_left}"
-        );
         // A pattern waives as a text does (task 112), by its flag too; one that is not read is refused by its text and its step.
         let pattern = |regex: &str, flags: &str| {
             step("excluding", json!([{ "regex": regex, "flags": flags }]))

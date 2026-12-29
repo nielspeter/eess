@@ -47,7 +47,7 @@ describe('exclusions that suppress every finding (bug 0233)', () => {
 
   it('silent() does not quiet it', () => {
     vi.spyOn(process.stderr, 'write').mockReturnValue(true)
-    const found = abstracts().excluding(silent('BaseService')).violations()
+    const found = abstracts().excluding(silent('BaseService', 'a base class')).violations()
     expect(found.map((v) => v.message)).toEqual([expect.stringMatching(FOUND)])
   })
 

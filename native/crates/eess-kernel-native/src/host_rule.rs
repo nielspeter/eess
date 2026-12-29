@@ -49,7 +49,7 @@ use std::collections::{HashMap, HashSet};
 use serde_json::{Map, Value, json};
 
 use crate::collect_result::{CollectResult, Evidence, with_source_empty};
-use crate::filters::{Exclusion, RuleContext};
+use crate::filters::{Exclusion, RuleContext, Silence};
 use crate::recorded_rule::{
     ConditionContext, RuleStep, read_rule_steps, stopped_answer, terminal_answer,
 };
@@ -1276,10 +1276,10 @@ const SAID_BY_STEPS: [&str; 7] = [
     "checks",
 ];
 
-/// What a rule's steps say it is filtered by: each `.excluding(…)`, `true` in `silent()`, and
+/// What a rule's steps say it is filtered by: each `.excluding(…)`, with what it says in `silent()`, and
 /// `.expectAllExcluded()`.
 struct Filters {
-    exclusions: Vec<(Exclusion, bool)>,
+    exclusions: Vec<(Exclusion, Silence)>,
     expect_all_excluded: bool,
 }
 
@@ -1472,13 +1472,8 @@ fn with_context(
             None => return Err(refused("a finding the host answered by its count alone")),
         }
     }
-    let silent = filtered
-        .exclusions
-        .iter()
-        .enumerate()
-        .filter(|(_, (_, silent))| *silent)
-        .map(|(at, _)| at)
-        .collect();
+    let silent = Silence::Stated.places(&filtered.exclusions);
+    let unstated = Silence::Unstated.places(&filtered.exclusions);
     let context = RuleContext {
         reason: rule.reason,
         describe: Some(described),
@@ -1487,6 +1482,7 @@ fn with_context(
         docs: rule.docs,
         exclusions: filtered.exclusions.into_iter().map(|(e, _)| e).collect(),
         silent,
+        unstated,
         expect_all_excluded: filtered.expect_all_excluded,
         words: words.clone(),
         ..RuleContext::default()

@@ -204,7 +204,51 @@ Patterns are tested against three fields — the first match wins:
 - `violation.file` — absolute file path
 - `violation.message` — full violation description
 
-If an exclusion pattern matches zero violations, a warning is emitted to help detect stale exclusions after renames.
+An exclusion that matches nothing is an error, below: so a list of exceptions can only name what the rule finds today.
+
+#### An exclusion that excludes nothing
+
+**An entry of `.excluding()` that matches no violation of its rule fails the rule** ([ADR-028](../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)).
+It says "this violation is accepted", and there is none; left in the list, it would excuse the next violation it matches.
+The finding names the rule and the entry as you wrote it, and `eess-ts check` names the rule file:
+
+```text
+This exclusion excludes nothing: 'legacy-bridge.ts' matches no finding of 'app/no-legacy'.
+```
+
+It comes about in one of three ways:
+
+- **The violation it was written for is gone.** Take the entry out with the fix.
+- **It is not written as the violation names itself.** A string must be the whole of the violation's element, its file or its
+  message, and a violation's file is an absolute path. So `'src/legacy-bridge.ts'` matches nothing. Write the end of the
+  path as a pattern: `/\/src\/legacy-bridge\.ts$/`.
+- **It is in use, but not in this run or not by this rule.** Do not delete it there:
+  - _Several rules are given one list._ Give each rule the entries it uses. A preset of your own can take the list by rule id,
+    as the presets of `eess-ts` take `overrides`.
+  - _Two rules share one id._ Where eess sees both (`eess-ts check`, `eess check`, their `baseline`, `checkAll()`,
+    `collectViolations()`, a preset), an entry that one of them uses is in use for the other. A rule checked on its own
+    (`.check()`, `.warn()`, `.violations()`) is taken as the only one of its id, and says that the other's entries match
+    nothing. Check the two together, or give each an id of its own.
+  - _One rule runs over several projects_, or under two interpreters, and only some of them have the violation. Declare the
+    entry with `silent()` and the reason:
+
+```typescript
+import { functions, newExpr, silent } from '@nielspeter/eess-ts'
+
+functions(p)
+  .should()
+  .notContain(newExpr('URLSearchParams'))
+  .excluding('Asset.getImageUrl', silent('Worker.sign', 'only the api workspace has a worker'))
+  .check()
+```
+
+`silent()` needs the reason: without one it declares nothing, and the entry is judged like any other. No run can tell you
+that such an entry matches nothing _anywhere_, so read those when you read the list.
+
+Nothing else removes the finding: not `.warn()`, not another exclusion, not a waiver comment, not a baseline, not a
+diff-aware run. `eess-ts baseline` lists each one with what to do. Two entries that match the same violation are both in use,
+and so is an entry over a violation that a comment or a baseline would take, for an exclusion is asked first. A rule that could
+not judge (a selector that matches nothing, say) says nothing of its list: mend that first.
 
 **Exclusions that suppress every finding fail the rule** unless it declares
 `.expectAllExcluded()` ([bug 0233](../work/bugs/fixed/0233-an-exclusion-that-suppresses-every-violation-is-silent.md)).
@@ -230,12 +274,14 @@ modules(p)
   .resideInFolder('src/**')
   .should()
   .notImportFrom('**/legacy/**')
-  .excluding('src/legacy-bridge.ts')
+  .excluding(/\/src\/legacy-bridge\.ts$/)
   .expectAllExcluded()
   .check()
 ```
 
-A rule that finds nothing, or whose exclusions leave a finding, is not affected.
+A rule whose exclusions leave a finding is not affected, and one that finds nothing fails for each exclusion instead. So a
+rule that declares `.expectAllExcluded()` and passes has an exact list: every violation it finds is excused, and every entry
+excuses one.
 
 ### Inline exclusion comments
 

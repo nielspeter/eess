@@ -9,10 +9,9 @@
 //! A builder (`link_rule.rs`) owns its predicates and conditions and their texts; this module owns
 //! what is the same for all of them.
 use crate::num::{i64_of, u32_of};
-use std::collections::HashSet;
 
 use eess_kernel::filters::{
-    Exclusion, Flavor, ReadFiles, RuleContext, WaiverSource, Waivers, apply_filters,
+    Exclusion, Flavor, ReadFiles, RuleContext, Silence, WaiverSource, Waivers, apply_filters,
 };
 use eess_kernel::terminal::assertion_less_violation_in;
 use eess_kernel::vacuity::{self, RuleFacts};
@@ -96,7 +95,7 @@ impl Ctx {
 pub struct Terminal {
     pub reason: Option<String>,
     pub metadata: Option<Meta>,
-    pub exclusions: Vec<Excluded>,
+    pub exclusions: Vec<(Excluded, Silence)>,
     pub expect_empty: Option<bool>,
     /// `.expectAllExcluded()` (eess bug 0233).
     pub expect_all_excluded: bool,
@@ -117,12 +116,16 @@ pub struct Terminal {
 impl Terminal {
     /// The rule as the kernel's filters read it, its sentence among it: what they are run with here,
     /// and what the kernel's `terminal` is asked with (`RuleContext::said`). Every member a rule can
-    /// say; what this reader refuses (`silent()`, `imperative`) never gets here.
+    /// say; what this reader refuses (`imperative`) never gets here.
     fn filtered_by(&self, sentence: &str) -> Result<RuleContext, String> {
-        let exclusions = self.exclusions.iter().map(|x| match x {
-            Excluded::Text(text) => Ok(Exclusion::Text(text.clone())),
-            Excluded::Pattern { source, flags } => Exclusion::pattern(source, flags),
+        let exclusions = self.exclusions.iter().map(|(x, silence)| {
+            let entry = match x {
+                Excluded::Text(text) => Exclusion::Text(text.clone()),
+                Excluded::Pattern { source, flags } => Exclusion::pattern(source, flags)?,
+            };
+            Ok((entry, *silence))
         });
+        let exclusions: Vec<_> = exclusions.collect::<Result<_, String>>()?;
         let m = self.metadata.clone().unwrap_or_default();
         Ok(RuleContext {
             words: self.words.clone(),
@@ -132,9 +135,10 @@ impl Terminal {
             because: m.because,
             suggestion: m.suggestion,
             docs: m.docs,
-            exclusions: exclusions.collect::<Result<_, _>>()?,
+            silent: Silence::Stated.places(&exclusions),
+            unstated: Silence::Unstated.places(&exclusions),
+            exclusions: exclusions.into_iter().map(|(entry, _)| entry).collect(),
             expect_all_excluded: self.expect_all_excluded,
-            silent: HashSet::new(),
         })
     }
     /// `.that()`
@@ -167,7 +171,7 @@ impl Terminal {
         self.metadata = Some(meta);
     }
     /// `.excluding(...patterns)`
-    pub fn excluding(&mut self, patterns: Vec<Excluded>) {
+    pub fn excluding(&mut self, patterns: Vec<(Excluded, Silence)>) {
         self.exclusions.extend(patterns);
     }
     pub fn id(&self) -> Option<&str> {

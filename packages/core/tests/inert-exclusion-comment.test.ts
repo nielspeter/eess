@@ -9,8 +9,8 @@ import type { ArchViolation } from '../src/violation.js'
 /**
  * Bug 0255 — an exclusion comment that cannot possibly apply says nothing.
  *
- * `.excluding()` patterns already get this: a pattern matching zero violations
- * writes "Unused exclusion … it may be stale after a rename." A comment
+ * `.excluding()` patterns already got this: a pattern matching zero violations
+ * wrote "Unused exclusion … it may be stale after a rename" (a finding since ADR-028). A comment
  * directive had no equivalent, so the two documented ways of the same failure
  * were silent:
  *

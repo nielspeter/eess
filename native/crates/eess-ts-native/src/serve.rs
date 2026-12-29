@@ -1528,6 +1528,8 @@ pub(crate) fn terminal_answer_with(
     let recorded: Vec<Value> = session.comment_suppressions()[before..]
         .iter()
         .map(eess_kernel::session::Suppression::relayed_as_stock)
+        // And the entries of `.excluding()` it used, for the run to fold another rule of its id by (ADR-028 clause 7).
+        .chain(session.used_exclusions_relayed())
         .collect();
     let mut answer = serde_json::json!({
         "writes": session.writes_in_order(),

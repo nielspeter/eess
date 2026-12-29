@@ -8,7 +8,9 @@ use serde_json::Value;
 
 use eess_kernel::code_frame::generate_code_frame;
 use eess_kernel::collect_result::{CollectResult, Evidence};
-use eess_kernel::filters::{Exclusion, Flavor, RuleContext, WaiverSource, Waivers, apply_filters};
+use eess_kernel::filters::{
+    Exclusion, Flavor, RuleContext, Silence, WaiverSource, Waivers, apply_filters,
+};
 use eess_kernel::recorded_rule::{self, ConditionContext, Host, Stopped, read_exclusion};
 use eess_kernel::terminal::{
     TerminalRule, assertion_advice, assertion_less_violation_in, evidenced, filter_context,
@@ -135,7 +137,7 @@ pub struct Rule {
     misplaced: Vec<String>,
     reason: Option<String>,
     metadata: Option<Metadata>,
-    exclusions: Vec<(Exclusion, bool)>,
+    exclusions: Vec<(Exclusion, Silence)>,
     expect_empty: Option<bool>,
     /// `.expectAllExcluded()` (eess bug 0233).
     expect_all_excluded: bool,

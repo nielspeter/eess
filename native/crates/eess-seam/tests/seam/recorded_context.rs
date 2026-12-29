@@ -138,10 +138,17 @@ fn a_stale_exclusion_is_told_and_a_silent_one_is_not() {
     for of in &BOTH {
         let gone =
             |x: Value| ended(of, "context-silent", &[step("excluding", json!([x]))]).to_string();
-        assert!(gone(json!("gone")).contains("Unused exclusion 'gone'"));
-        let silent = json!({ "chain": [{ "name": "silent", "args": ["gone"] }] });
-        let told = gone(silent);
-        assert!(!told.contains("Unused exclusion"), "{told}");
+        let nothing = "This exclusion excludes nothing: 'gone' matches no finding";
+        assert!(gone(json!("gone")).contains(nothing));
+        let silent = |args: Value| json!({ "chain": [{ "name": "silent", "args": args }] });
+        let told = gone(silent(json!(["gone", "only one of the workspaces has it"])));
+        assert!(!told.contains("excludes nothing"), "{told}");
+        // With no reason it declares nothing, and the finding says what is missing.
+        let told = gone(silent(json!(["gone"])));
+        assert!(
+            told.contains(nothing) && told.contains("states no reason"),
+            "{told}"
+        );
     }
 }
 

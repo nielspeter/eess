@@ -69,7 +69,7 @@ class Condition(Value, Generic[T_contra]):
 
 
 class SilentExclusion(Value):
-    """An exclusion that may waive nothing without a notice (`silent()`)."""
+    """An exclusion declared to waive nothing in some runs, with the reason (`silent()`)."""
 
 
 class _Written(InPlan):

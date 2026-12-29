@@ -34,7 +34,8 @@
  *                 rules/ledger.ts gains a second edge, `../model/fields.js` → the
  *                 same rule on ledger.ts naming it (the exclusion stays per module);
  *                 rules/ledger.ts loses its `../native-functions.js` import, leaving its
- *                 exclusion stale → md/rules-ledger-engine-edge-is-current.
+ *                 exclusion with nothing to match → the same rule, naming the exclusion
+ *                 (ADR-028 clause 6).
  *   arch/one-code-block-tag-comparison (bug 0426, ADR-019 C3)
  *                 packages/md/src/__nonvacuity_probe_tag__.ts compares `.lang`
  *                 three ways (`===`, a bare method call on it, `switch`), one probe
@@ -1018,7 +1019,7 @@ function gateArchMdLayersPointDown() {
 // naming that module; a second edge planted in ledger.ts must red it too, so an exclusion widened
 // past its own module reddens this row (PR #246's review measured that the first two stay green
 // then); and ledger.ts dropping its excluded edge to native-functions.ts (the exclusion left
-// behind) must red that edge's pin, since a stale `.excluding()` entry only warns. The three model
+// behind) must red it for the exclusion, which matches nothing then (ADR-028 clause 6). The three model
 // edges the debt once held are paid (ADR-025): label.ts is deleted, so the adr.ts probe imports
 // prose.ts.
 function gateArchMdRulesRootOnly() {
@@ -1048,14 +1049,20 @@ function gateArchMdRulesRootOnly() {
     (original) => original.replace(/^import \{[^}]*\} from '\.\.\/native-functions\.js'\n/m, ''),
     () => sh(EESS_TS, ['check', 'arch.rules.ts', '--format', 'json']),
   )
-  const pinFired =
-    paid.code === 1 && firedOn(paid, 'md/rules-ledger-engine-edge-is-current', 'rules/ledger.ts')
+  const leftOverFired =
+    paid.code === 1 &&
+    firedNamingPayload(
+      paid,
+      'md/rules-import-only-the-root',
+      'arch.rules.ts',
+      'This exclusion excludes nothing: ',
+    )
   return {
-    ok: allowlistFired && fourthFired && pinFired,
+    ok: allowlistFired && fourthFired && leftOverFired,
     detail:
       `adr.ts imports model/prose.ts → exit ${bad.code}${allowlistFired ? '' : ' (did not fire)'} · ` +
       `ledger.ts imports model/fields.ts → exit ${fourth.code}${fourthFired ? '' : ' (did not fire)'} · ` +
-      `ledger.ts drops native-functions.ts → exit ${paid.code}${pinFired ? '' : ' (pin did not fire)'}`,
+      `ledger.ts drops native-functions.ts → exit ${paid.code}${leftOverFired ? '' : ' (its exclusion did not fire)'}`,
   }
 }
 

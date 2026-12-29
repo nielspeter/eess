@@ -149,7 +149,9 @@ describe('eess-ts: an entry of .excluding() that matches no finding (bug 1124)',
   })
 
   it('baseline lists it apart, with the rule file and what to do, and holds none', () => {
-    const dir = app({ 'arch.rules.ts': `export default [${over('a', "'a', 'Gone.tsx', /Old/")}]\n` })
+    const dir = app({
+      'arch.rules.ts': `export default [${over('a', "'a', 'Gone.tsx', /Old/")}]\n`,
+    })
     const r = eessTs(dir, 'baseline', 'arch.rules.ts')
     expect(r.status).toBe(1)
     expect(r.out).toContain('2 exclusion(s) could NOT be baselined')

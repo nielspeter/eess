@@ -18,7 +18,7 @@
 //!   {"base": "RuleBuilder" | "TerminalBuilder", "class", "hooks": [<method>…],
 //!    "id"?, "suggestion"?, "docs"?, "declarationSpelling"?, "reason"?,
 //!    "expectEmpty", "requireNonEmpty", "severity"?, "accepted"?,
-//!    "exclusions": [<text> | {"regex", "flags"}…], "silent": [<index>…],
+//!    "exclusions": [<text> | {"regex", "flags"}…], "silent": [<index>…], "unstated": [<index>…],
 //!    and for a `RuleBuilder`: "project": {"tsConfigPath", "loaded"} | null (its own `project`),
 //!    "predicates": [{"description"}…], "conditions": [{"description", "cardinality"}…],
 //!    "misplaced": [<text>…], "reachedShould", "globs" (whether a predicate or condition declares one)}
@@ -909,15 +909,12 @@ impl Outside<'_, '_, '_> {
                 },
             });
         }
-        let silent = self
-            .plan
-            .get("silent")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-            .filter_map(Value::as_u64)
-            .map(|i| i as usize)
-            .collect();
+        let places = |of: &str| {
+            let listed = self.plan.get(of).and_then(Value::as_array);
+            let listed = listed.into_iter().flatten().filter_map(Value::as_u64);
+            listed.map(|i| i as usize).collect()
+        };
+        let (silent, unstated) = (places("silent"), places("unstated"));
         let severity = match self.plan.get("severity").and_then(Value::as_str) {
             Some("warn") => Some(Severity::Warn),
             Some("error") => Some(Severity::Error),
@@ -944,6 +941,7 @@ impl Outside<'_, '_, '_> {
             exclusions,
             expect_all_excluded: self.plan.get("expectAllExcluded") == Some(&Value::Bool(true)),
             silent,
+            unstated,
         };
         Ok(Filters {
             context,

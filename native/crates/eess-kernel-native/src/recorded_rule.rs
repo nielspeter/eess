@@ -13,7 +13,7 @@
 use serde_json::{Map, Value, json};
 
 use crate::collect_result::CollectResult;
-use crate::filters::{Exclusion, RuleContext};
+use crate::filters::{Exclusion, RuleContext, Silence};
 pub use crate::host_rule::{Host, Stopped};
 use crate::jsre::why_refused;
 use crate::violation::{Violation, from_host, host_answer};
@@ -225,8 +225,8 @@ pub struct RuleSteps<T> {
     pub suggestion: Option<String>,
     pub docs: Option<String>,
     pub imperative: Option<String>,
-    /// What `.excluding(…)` was given, in order, each `true` in `silent()` ([`read_exclusion`]).
-    pub exclusions: Vec<(Exclusion, bool)>,
+    /// What `.excluding(…)` was given, in order, each with what it says of itself ([`read_exclusion`]).
+    pub exclusions: Vec<(Exclusion, Silence)>,
     /// `.expectEmpty()` is `Some(true)`, `.expectNonEmpty()` is `Some(false)`.
     pub expect_empty: Option<bool>,
     pub expect_all_excluded: bool,
@@ -287,12 +287,15 @@ fn rule_metadata<T>(
     Ok(because)
 }
 
-/// One argument of `.excluding(…)`: the element, file or message it waives, as a text or as a pattern; `true` where it
-/// is wrapped in `silent()`, which gives no advice where it waives nothing.
-pub fn read_exclusion(arg: &Value) -> Result<(Exclusion, bool), String> {
+/// One argument of `.excluding(…)`: the element, file or message it waives, as a text or as a pattern; and what it says of
+/// itself where it is wrapped in `silent(…)` ([`Silence`]).
+pub fn read_exclusion(arg: &Value) -> Result<(Exclusion, Silence), String> {
     let (given, silent) = match arg["chain"].as_array().map(Vec::as_slice) {
-        Some([made]) if made["name"] == "silent" => (&made["args"][0], true),
-        _ => (arg, false),
+        Some([made]) if made["name"] == "silent" => {
+            let args = &made["args"];
+            (&args[0], Silence::stated(args[1].as_str()))
+        }
+        _ => (arg, Silence::Plain),
     };
     let exclusion = match (given, given["regex"].as_str(), given["flags"].as_str()) {
         (Value::String(text), ..) => Exclusion::Text(text.clone()),
@@ -422,6 +425,7 @@ mod tests {
             ],
             expect_all_excluded: true,
             silent: [2, 0].into(),
+            unstated: [1].into(),
             ..RuleContext::default()
         };
         let receipt = CollectResult::new(Vec::new(), Evidence::examined(3));
@@ -435,6 +439,7 @@ mod tests {
                     "id": "a/b", "reason": "why", "suggestion": "do", "docs": "https://d", "describe": "should hold",
                     "exclusions": [{ "text": "one" }, { "regex": "T.O", "flags": "i" }, { "text": "three" }],
                     "silent": [0, 2],
+                    "unstated": [1],
                     "expectAllExcluded": true,
                 },
             })
@@ -534,7 +539,10 @@ mod tests {
             step("excluding", json!(["a", { "regex": "^b", "flags": "i" }])),
             step(
                 "excluding",
-                json!([{ "chain": [{ "name": "silent", "args": ["c"] }] }])
+                json!([
+                    { "chain": [{ "name": "silent", "args": ["c", "why"] }] },
+                    { "chain": [{ "name": "silent", "args": ["d"] }] }
+                ])
             ),
             step("expectNonEmpty", json!([])),
             step("expectAllExcluded", json!([])),
@@ -549,7 +557,7 @@ mod tests {
                 RuleStep::That
             ]
         );
-        let excluded: Vec<(String, bool)> = r
+        let excluded: Vec<(String, Silence)> = r
             .exclusions
             .iter()
             .map(|(e, silent)| match e {
@@ -557,7 +565,12 @@ mod tests {
                 Exclusion::Pattern { display, .. } => (display.clone(), *silent),
             })
             .collect();
-        let written = [("a", false), ("/^b/i", false), ("c", true)];
+        let written = [
+            ("a", Silence::Plain),
+            ("/^b/i", Silence::Plain),
+            ("c", Silence::Stated),
+            ("d", Silence::Unstated),
+        ];
         assert_eq!(excluded, written.map(|(e, silent)| (e.to_string(), silent)));
         assert_eq!((r.expect_empty, r.expect_all_excluded), (Some(false), true));
     }

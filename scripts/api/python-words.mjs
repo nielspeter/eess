@@ -132,7 +132,7 @@ export const WORDS = new Map([
   ],
   [
     'TerminalBuilder.excluding',
-    'Waives the findings whose element, file or message is one of these texts, or holds one of these patterns (`pattern`), as the kernel matches them (a file by the absolute path a finding names); one that waives nothing is noted, `Unused exclusion`, as in every dialect, unless it is `silent()`. To waive what is found in one file, write the end of its path as a pattern, `pattern(r"/docs/index\\.md$")`: a text is the whole of what it waives, and that of a file is its absolute path.',
+    'Waives the findings whose element, file or message is one of these texts, or holds one of these patterns (`pattern`), as the kernel matches them (a file by the absolute path a finding names); one that matches no finding of the rule fails it, for it would waive the next it matches, unless it is `silent(…, reason)`. To waive what is found in one file, write the end of its path as a pattern, `pattern(r"/docs/index\\.md$")`: a text is the whole of what it waives, and that of a file is its absolute path.',
   ],
   [
     'TerminalBuilder.expectEmpty',
@@ -240,7 +240,7 @@ export const WORDS = new Map([
   ['not', 'A predicate that holds where this one does not.'],
   [
     'silent',
-    'An exclusion that may waive nothing without a notice, for one that is broad on purpose.',
+    'An exclusion that may waive nothing, and why: for one that is in use in some runs of the rule and not in others, such as a list that several projects share.',
   ],
   ['RuleMetadata.id', 'What a report, a waiver and a baseline name the rule by: `app/no-raw-sql`.'],
   ['RuleMetadata.because', 'Why the rule holds.'],

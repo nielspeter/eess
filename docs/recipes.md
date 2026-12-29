@@ -107,7 +107,7 @@ Some rules should apply to most files in a folder but skip specific ones — agg
 | When you want to say…                                                                 | Use                                                       | Why                                                                                                                   |
 | ------------------------------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | _"This specific line is a known exception, annotated at the call site"_               | Inline `// eess-exclude` comment                          | The code author owns the justification; the comment stays next to the code it excuses.                                |
-| _"These violations are expected — drop them, and warn me if they disappear"_          | `.excluding(pattern)` after `.should()`                   | Stale-detection keeps the exclusion honest: if the excluded code is renamed or deleted, the next run emits a warning. |
+| _"These violations are expected — drop them, and fail if they disappear"_             | `.excluding(pattern)` after `.should()`                   | The list stays honest: if the excluded code is renamed or deleted, the next run fails until the entry is taken out.   |
 | _"This file is not part of what I'm testing at all — don't even evaluate against it"_ | `.and().satisfy(not(<predicate>))` in the `.that()` chain | The rule never walks the file. Use when the exclusion is a structural property, not a suppressed violation.           |
 
 ### Excluding a file from a rule's scope (predicate-phase)
@@ -132,7 +132,7 @@ The `not()` / `and()` / `or()` combinators are exported from the top-level packa
 
 ### Excluding violations with stale-detection (post-filter)
 
-Same shape, different intent: evaluate the rule normally, then drop violations matching the pattern. If the excluded file is ever removed or renamed, the next run warns that the exclusion is stale.
+Same shape, different intent: evaluate the rule normally, then drop violations matching the pattern. If the excluded file is ever removed or renamed, or its violation mended, the next run [fails for the exclusion](/violation-reporting#an-exclusion-that-excludes-nothing), which excludes nothing.
 
 ```typescript
 functions(p)
@@ -147,7 +147,7 @@ functions(p)
 
 `.excluding()` patterns match against the violation's `element`, `file`, or `message` fields. Prefer anchored regexes over short substrings — a pattern like `/index/` would match any violation whose element name, file path, or message contains the word "index".
 
-**When to pick which:** if the excluded file is a structural fact about your architecture (a barrel file that will always exist), `satisfy(not(...))` reads closer to intent. If the exclusion is a known, deliberate exception you want cleanup warnings for, `.excluding()` gives you stale-detection for free.
+**When to pick which:** if the excluded file is a structural fact about your architecture (a barrel file that will always exist), `satisfy(not(...))` reads closer to intent. If the exclusion is a known, deliberate exception that should go when its violation goes, `.excluding()` holds you to it.
 
 ## Safety
 
@@ -194,18 +194,24 @@ Dead code accumulates silently — files nobody imports, exports nobody referenc
 ### No orphaned files
 
 ```typescript
+import { modules, not, resideInFile } from '@nielspeter/eess-ts'
+
 modules(p)
   .that()
   .resideInFolder('src/**')
+  .and()
+  .satisfy(not(resideInFile('src/**/*.d.ts')))
   .should()
   .satisfy(noDeadModules())
-  .excluding('index.ts', 'main.ts', 'config.ts', /\.d\.ts$/)
+  .excluding('main.ts')
   .check()
 ```
 
+Name the entry points your project has, and only those: an entry that matches no violation [fails the rule](/violation-reporting#an-exclusion-that-excludes-nothing), so a list copied with `config.ts` in it is red in a project that has none. A whole kind of file that the rule is not about, such as declaration files, is left out of what it selects, as above.
+
 ### Shared exclusions across workspaces
 
-When the same exclusion pattern is shared across multiple workspaces, some workspaces may not have matching violations. Use `silent()` to suppress the "unused exclusion" warning for intentionally broad patterns:
+When one rule file runs in several workspaces, an entry may be in use in some of them only. Declare it with `silent()`, and say why:
 
 ```typescript
 import { silent } from '@nielspeter/eess-ts'
@@ -215,11 +221,11 @@ modules(p)
   .resideInFolder('src/**')
   .should()
   .satisfy(noDeadModules())
-  .excluding(silent(/\.d\.ts$/), 'index.ts', 'main.ts')
+  .excluding('main.ts', silent('worker.ts', 'only the api workspace has a worker'))
   .check()
 ```
 
-The `silent()` wrapper only suppresses the warning — the pattern still filters violations when it matches.
+An entry in `silent()` still filters violations when it matches. Without the reason it declares nothing, and fails like any other where it matches nothing. If the workspaces are judged in one run (`checkAll()`, one `eess-ts check`) by rules of one id, you do not need it: what one of them uses is in use for all.
 
 ### No unused exports
 

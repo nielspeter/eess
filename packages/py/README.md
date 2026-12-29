@@ -344,8 +344,11 @@ annotation. A rule that fails or warns says them after its report. `.violations(
   is written by its dotted name. `.excluding(pattern(r"_pb2\.py$", "i"))` waives those that hold the pattern: an ECMAScript
   regular expression with its flags, as in every language a rule is written in, so not a compiled `re.Pattern`. What Python's
   `re` reads otherwise (`(?P<name>…)`, `(?i)`, `\Z`, a backreference) is refused where it is written, with what to write, and
-  `\d`, `\w` and `\b` know ASCII alone. An exclusion that waives nothing is said to be unused, and
-  fails nothing. A rule whose every finding is waived so fails, unless it says `.expect_all_excluded()`.
+  `\d`, `\w` and `\b` know ASCII alone. An exclusion that matches no finding fails the rule,
+  for it would waive the next finding it matches: take it out with the fix. Where it is in use for another rule of the same id,
+  `eess check` sees both and says nothing; where only some projects have the finding, declare it with the reason:
+  `silent("app.worker", "only the api has a worker")`. A rule whose every finding is waived so fails, unless it says
+  `.expect_all_excluded()`.
 
 ## What it cannot judge
 

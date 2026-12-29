@@ -72,8 +72,9 @@ fn fixture(name: &str) -> (PathBuf, PathBuf, PathBuf) {
 }
 
 /// `check` over a receipt: `.excluding()` and an `eess-exclude` comment remove what they match, the
-/// unused pattern is said on stderr, the rule's metadata is stamped where it was absent, the report
-/// is written, and what is left is thrown, each finding named as the receipt's own.
+/// pattern that matches nothing is a finding of the kernel's own (ADR-028), the rule's metadata is stamped
+/// where it was absent, the report is written, and what is left is thrown, each finding named as the
+/// receipt's own.
 #[test]
 fn check_filters_reports_and_throws_the_receipts_own_findings() {
     let (schema, engine) = (schema(), Engine::new());
@@ -92,21 +93,20 @@ fn check_filters_reports_and_throws_the_receipts_own_findings() {
         json!({ "terminal": "check", "receipt": receipt, "rule": rule }),
     );
     let w = writes(&line);
-    assert_eq!(w.len(), 2, "{line}");
-    assert_eq!(
-        w[0],
-        (
-            "stderr".into(),
-            "[eess] Unused exclusion '/^Z/' in rule 'my/rule'. It matched zero violations — it may be stale after a rename.\n".into()
-        )
-    );
-    assert_eq!(w[1].0, "stderr");
+    assert_eq!(w.len(), 1, "{line}");
+    assert_eq!(w[0].0, "stderr");
     assert!(
-        w[1].1.starts_with("Architecture Violation [1 of 1]"),
+        w[0].1.starts_with("Architecture Violation [1 of 2]"),
         "{}",
-        w[1].1
+        w[0].1
     );
     assert_eq!(line["result"], Value::Null);
+    let mut line = line;
+    let made = line["threw"]["violations"][1].take();
+    line["threw"]["violations"].as_array_mut().unwrap().pop();
+    let made = &made["violation"];
+    assert_eq!(made["element"], "/^Z/", "{made}");
+    assert_eq!(made["bypassFilters"], true, "{made}");
     assert_eq!(
         line["threw"],
         json!({ "violations": [{ "at": 2, "set": { "ruleId": "my/rule", "because": "it matters", "docs": "https://d" } }], "reason": "it matters", "evidence": null, "from": "terminal" })
@@ -506,8 +506,9 @@ fn a_suppression_is_handed_back_with_what_opened_its_comment() {
     );
 }
 
-/// A `silent()` exclusion that matches nothing says nothing, a field the receipt's finding already
-/// has is not stamped over, and `format: "terminal"` is the default's report.
+/// A `silent()` exclusion with a reason that matches nothing says nothing, one with none (`unstated`) is told that a
+/// reason is missing, a field the receipt's finding already has is not stamped over, and `format: "terminal"` is the
+/// default's report.
 #[test]
 fn a_silent_exclusion_and_a_findings_own_fields_are_left_alone() {
     let (schema, engine) = (schema(), Engine::new());
@@ -536,13 +537,23 @@ fn a_silent_exclusion_and_a_findings_own_fields_are_left_alone() {
         "terminal",
         body("my/said", json!([])),
     );
-    assert_eq!(
-        writes(&said),
-        vec![(
-            "stderr".to_string(),
-            "[eess] Unused exclusion 'Z' in rule 'my/said'. It matched zero violations — it may be stale after a rename.\n".to_string()
-        )]
-    );
+    assert_eq!(writes(&said), vec![], "{said}");
+    let nothing = |line: &Value| {
+        let violations = line["result"]["violations"].as_array().unwrap();
+        let [_, made] = violations.as_slice() else {
+            panic!("not the receipt's finding and one of the kernel's: {line}");
+        };
+        let message = made["violation"]["message"].as_str().unwrap();
+        assert!(
+            message.starts_with("This exclusion excludes nothing: 'Z'"),
+            "{line}"
+        );
+        message.contains("states no reason")
+    };
+    assert!(!nothing(&said));
+    let mut unstated = body("my/unstated", json!([]));
+    unstated["rule"]["unstated"] = json!([0]);
+    assert!(nothing(&ask(&engine, &schema, &dir, "terminal", unstated)));
 }
 
 /// `warn` over findings it can soften throws nothing and returns nothing: the report is written.

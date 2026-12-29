@@ -61,7 +61,7 @@ function noEval(
   tsconfig: string,
   folder: string,
   list: readonly (string | RegExp | SilentExclusion)[],
-  id: string | undefined = ID,
+  id: string | null = ID,
 ) {
   const rule = functions(project(tsconfig))
     .that()
@@ -70,7 +70,7 @@ function noEval(
     .notContain(call('eval'))
     .excluding(...list)
     .expectAllExcluded()
-  return id === undefined ? rule : rule.rule({ id })
+  return id === null ? rule : rule.rule({ id })
 }
 
 interface Said {
@@ -149,7 +149,7 @@ describe('an entry of .excluding() that matches no finding of its rule is an err
 
   it('a rule with no id is named by its sentence', () => {
     const { tsconfig } = twoCalls()
-    const [found] = noEval(tsconfig, 'src', ['run', 'Gone.ts'], undefined).violations()
+    const [found] = noEval(tsconfig, 'src', ['run', 'Gone.ts'], null).violations()
     expect(found?.message).toContain("'Gone.ts' matches no finding of this rule")
     expect(found?.rule).toContain("not contain call to 'eval'")
     expect(found?.suggestion).not.toContain('shares the id')
@@ -210,7 +210,7 @@ describe('a rule that did not judge says nothing of its entries (ADR-028 clause 
     const { tsconfig } = twoCalls()
     const misspelt = noEval(tsconfig, 'srk', ['run'])
     for (const door of [() => misspelt.check(), () => misspelt.warn()]) {
-      expect(said(door)).toMatchObject({ stale: [], others: [ID] })
+      expect(said(door)).toMatchObject({ stale: [], others: ['**/srk'] })
     }
   })
 
@@ -286,7 +286,7 @@ describe('two rules of one id, one list (ADR-028 clause 7)', () => {
     const rules = [noEval(tsconfig, 'src', LIST), noEval(tsconfig, 'toolz', LIST)]
     for (const [, end] of doors) {
       for (const order of [rules, [...rules].reverse()]) {
-        expect(said(() => end(order))).toMatchObject({ stale: [], others: [ID] })
+        expect(said(() => end(order))).toMatchObject({ stale: [], others: ['**/toolz'] })
         resetCommentSuppression()
       }
     }
@@ -310,7 +310,10 @@ describe('rules of different ids, one list', () => {
   it('each is told of the entries it does not use, for they would excuse its next finding', () => {
     const { tsconfig } = twoCalls()
     const list = ['run', 'tool']
-    const rules = [noEval(tsconfig, 'src', list, 'demo/a'), noEval(tsconfig, 'tools', list, 'demo/b')]
+    const rules = [
+      noEval(tsconfig, 'src', list, 'demo/a'),
+      noEval(tsconfig, 'tools', list, 'demo/b'),
+    ]
     expect(said(() => checkAll(rules)).stale).toEqual(["'tool'", "'run'"])
   })
 })

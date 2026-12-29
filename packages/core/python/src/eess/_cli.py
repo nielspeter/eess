@@ -278,7 +278,7 @@ def _rule_file(file: str, waived: list[dict[str, Any]], notes: list[dict[str, An
         except BaseException as error:  # noqa: BLE001 - what judging a rule raised is a finding of the file's, never a stack, and `sys.exit(0)` no pass
             builders.append({"threw": _threw(error, file)})
             continue
-        # What the kernel's terminal wrote of the rule (an exclusion's notice, for one) is written here too.
+        # What the kernel's terminal wrote of the rule (that a waiver names another rule, for one) is written here too.
         _written(said)
         waived.extend(s for s in said.get("suppressions", []) if isinstance(s, dict))
         builders.append({"receipt": {"violations": said["result"]["violations"], "evidence": said["result"]["evidence"]}})

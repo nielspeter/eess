@@ -1771,6 +1771,7 @@ fn rule_context(ctx: &Value) -> Result<RuleContext, String> {
         exclusions,
         expect_all_excluded: false,
         silent,
+        unstated: HashSet::new(),
     })
 }
 

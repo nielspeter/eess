@@ -207,6 +207,28 @@ impl Words {
         }
     }
 
+    /// The pattern of `source` and `flags` as the host writes one: `/_pb2\.py$/i` in TypeScript, which is `display`
+    /// (`String(pattern)`), and `pattern(r"_pb2\.py$", "i")` in Python.
+    pub fn pattern(&self, source: &str, flags: &str, display: &str) -> String {
+        if self.language == Language::TypeScript {
+            return display.to_owned();
+        }
+        // A raw text holds a backslash as it is, and neither the quote that would end it nor a backslash before that one.
+        let raw =
+            source.contains('\\') && !source.contains(['"', '\n', '\r']) && !source.ends_with('\\');
+        let source = if raw {
+            format!("r\"{source}\"")
+        } else {
+            self.text(source)
+        };
+        let flags = if flags.is_empty() {
+            String::new()
+        } else {
+            format!(", {}", self.text(flags))
+        };
+        format!("{}({source}{flags})", self.step("pattern"))
+    }
+
     /// The step `name` called with the texts `args`: `expectMissing('openai')`, `expect_missing("openai")`.
     pub fn called(&self, name: &str, args: &[&str]) -> String {
         let args: Vec<String> = args.iter().map(|arg| self.text(arg)).collect();
@@ -334,6 +356,22 @@ mod tests {
     use super::*;
     use crate::violation::UNSUPPRESSABLE;
     use serde_json::json;
+
+    /// A pattern as each host writes one, which an author finds in the rule file by it.
+    #[test]
+    fn a_pattern_is_written_as_the_host_writes_one() {
+        let host = json!({ "language": "python", "spelling": {} });
+        let python = Words::of_host(Some(&host)).unwrap();
+        for (source, flags, written) in [
+            (r"_pb2\.py$", "i", r#"pattern(r"_pb2\.py$", "i")"#),
+            ("^app", "", r#"pattern("^app")"#),
+            (r#"\.call\(""#, "", r#"pattern("\\.call\\(\"")"#),
+            ("a\\", "", r#"pattern("a\\")"#),
+        ] {
+            assert_eq!(python.pattern(source, flags, ""), written);
+        }
+        assert_eq!(TYPESCRIPT.pattern("a", "i", "/a/i"), "/a/i");
+    }
 
     fn python() -> Words {
         Words::of_host(Some(&json!({
