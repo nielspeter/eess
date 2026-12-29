@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 /**
- * Bugs 1175 and 1174: a waiver's comment that a mask hid. Where it hid the end of one region and the
+ * Bugs 1175, 1174 and 1176: a waiver's comment that a mask hid. Where it hid the end of one region and the
  * start of the next of the same rule, the two were read as one, and a finding between them, which
  * nobody had waived, was waived: exit 0. Driven through the BUILT command line; `bad(2)` is the one
  * call no waiver stands over.
@@ -63,6 +63,20 @@ const JOINED: Record<string, [file: string, ...lines: string[]]> = {
     `// ${END}`,
     'export { a, b }',
   ],
+  'the hole of a template': [
+    'a.ts',
+    `// ${START}: the first`,
+    'const a = `${',
+    `  bad(1) // ${END}`,
+    '}`',
+    'bad(2)',
+    'const b = `${',
+    `  // ${START}: the second`,
+    '  bad(3)',
+    '}`',
+    `// ${END}`,
+    'export { a, b }',
+  ],
 }
 
 let dir = ''
@@ -103,7 +117,7 @@ function checked(file: string, lines: readonly string[]): { exit: number | null;
   return { exit: run.status, lines: at }
 }
 
-describe('a region ends where its end is written (bugs 1175 and 1174)', () => {
+describe('a region ends where its end is written (bugs 1175, 1174 and 1176)', () => {
   it.each(Object.entries(JOINED))('behind %s', (_why, [file, ...lines]) => {
     const between = lines.findIndex((line) => line.trim() === 'bad(2)') + 1
     expect(checked(file, lines)).toEqual({ exit: 1, lines: [between] })
@@ -116,6 +130,8 @@ describe('a region ends where its end is written (bugs 1175 and 1174)', () => {
       ['b.tsx', `export const a = <i>x</i> ${waiver}`, 'bad(1)'],
       ['c.tsx', `export const a = <i a={1} /> ${waiver}`, 'bad(1)'],
       ['d.ts', `export const half = [4].length / 2 ${waiver}`, 'bad(1)'],
+      ['e.tsx', 'export const a = <i a={`x ${', `  ${waiver}`, '  bad(1)', '}`} />'],
+      ['f.ts', 'export type R = `/api/${string}/*`', waiver, 'bad(1)'],
     ] as const) {
       expect(checked(file, lines), file).toEqual({ exit: 0, lines: [] })
       fs.rmSync(path.join(dir, 'src', file))
