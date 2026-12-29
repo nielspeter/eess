@@ -74,11 +74,11 @@ fn the_body_kinds_command_answers_every_recorded_file_as_ts_morph() {
 
 #[test]
 fn a_body_this_engine_does_not_rebuild_is_declined_by_its_reason() {
-    let text = "export function f() {\n  type T = { get x(): number }\n  return 1\n}\n";
-    let rows = body_kinds("body-kinds-decline", "accessor-signature.ts", text);
+    let text = "export function f() {\n  namespace N { \"use strict\"; g() }\n  return 1\n}\n";
+    let rows = body_kinds("body-kinds-decline", "namespace-directive.ts", text);
     assert_eq!(
         rows,
-        serde_json::json!([[20, text.len() - 1, null, "an accessor signature"]])
+        serde_json::json!([[20, text.len() - 1, null, "a directive in a module block"]])
     );
 }
 

@@ -22,6 +22,8 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::*;
 use oxc_span::GetSpan;
 
+use crate::reader::ordinary_token;
+
 /// One node of the walk: its kind (TypeScript's name) and its span in bytes.
 pub type Item = (&'static str, u32, u32);
 
@@ -135,6 +137,9 @@ struct Emitter<'s, 'c> {
     source: &'s str,
     /// Inside a JSDoc type: a line's leading `*` is trivia.
     in_jsdoc_type: bool,
+    /// In a JSDoc name that is an ordinary node, or a type parameter outside its default: a token's
+    /// trivia is its own, as TypeScript's is, and the tree reads its start past it.
+    in_jsdoc_name: bool,
     /// A `.tsx` file: TypeScript's scanner reads `</` as one token there.
     jsx: bool,
     bytes: &'s [u8],
@@ -145,6 +150,9 @@ struct Emitter<'s, 'c> {
     /// Each ts-morph comment node's start and full start (`getFullStart()`), and each name of a JSDoc tag's class,
     /// whose full start is its start.
     full_starts: Vec<(u32, u32)>,
+    /// Each type a JSDoc type parameter defaults to (`@template [T=string]`), which the type
+    /// parser reads.
+    defaults: Vec<(u32, u32)>,
     /// Each node opened, by its place in `out`, and the node it was opened in.
     opened_in: Vec<(usize, usize)>,
 }
@@ -347,6 +355,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
         Emitter {
             source,
             in_jsdoc_type: false,
+            in_jsdoc_name: false,
             jsx: false,
             bytes: source.as_bytes(),
             comments,
@@ -354,6 +363,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
             frames: Vec::new(),
             err: None,
             full_starts: Vec::new(),
+            defaults: Vec::new(),
             opened_in: Vec::new(),
         }
     }
@@ -394,6 +404,18 @@ impl<'s, 'c> Emitter<'s, 'c> {
         }
     }
 
+    /// The first character from `at` that is no space, `end` where there is none before it.
+    fn skip_spaces(&self, at: u32, end: u32) -> u32 {
+        let mut at = at;
+        while at < end
+            && let Some(c) = self.char_at(at)
+            && (is_js_whitespace(c) || c == '\u{85}')
+        {
+            at += c.len_utf8() as u32;
+        }
+        at
+    }
+
     /// Inside a JSDoc type, nothing but spaces and lines' leading `*` from `from` to `to`: the
     /// leading trivia of a node there (TypeScript's JSDoc parser skips such a `*` before a token
     /// it parses; `getChildren()` scans one before a token it did not, as an `AsteriskToken`).
@@ -422,6 +444,16 @@ impl<'s, 'c> Emitter<'s, 'c> {
         }
         if let Some((kind, len)) = punctuation(rest) {
             return Ok((kind, start, start + len));
+        }
+        // `#name`, or a number that starts with a dot, after a JSDoc name.
+        let token = ordinary_token(self.source, start);
+        let kind = match rest.first() {
+            Some(b'#') if token.private => Some("PrivateIdentifier"),
+            Some(b'.') => Some("NumericLiteral"),
+            _ => None,
+        };
+        if let Some(kind) = kind {
+            return Ok((kind, start, token.end));
         }
         let word: String = self.source[start as usize..]
             .chars()
@@ -459,7 +491,8 @@ impl<'s, 'c> Emitter<'s, 'c> {
                         break;
                     }
                     self.place_comments(start);
-                    self.out.push((kind, start, end));
+                    let from = if self.in_jsdoc_name { at } else { start };
+                    self.out.push((kind, from, end));
                     at = end;
                 }
                 Err(reason) => self.fail(reason),
@@ -2721,7 +2754,7 @@ impl<'s, 'c> Emitter<'s, 'c> {
                 self.close(end);
             }
             TSType::TSNamedTupleMember(m) => {
-                self.open("NamedTupleMember", start);
+                self.open_documented("NamedTupleMember", start, end, Docs::Leading);
                 self.leaf("Identifier", m.label.span.start, m.label.span.end);
                 self.tuple_element(&m.element_type);
                 self.close(end);
@@ -2937,7 +2970,12 @@ impl<'s, 'c> Emitter<'s, 'c> {
                 if matches!(r.type_annotation, TSType::TSNamedTupleMember(_)) =>
             {
                 if let TSType::TSNamedTupleMember(m) = &r.type_annotation {
-                    self.open("NamedTupleMember", r.span.start);
+                    self.open_documented(
+                        "NamedTupleMember",
+                        r.span.start,
+                        r.span.end,
+                        Docs::Leading,
+                    );
                     self.leaf("Identifier", m.label.span.start, m.label.span.end);
                     self.tuple_element(&m.element_type);
                     self.close(r.span.end);
@@ -2972,10 +3010,14 @@ impl<'s, 'c> Emitter<'s, 'c> {
                 self.close(end);
             }
             TSSignature::TSMethodSignature(p) => {
-                self.open_documented("MethodSignature", start, end, Docs::Leading);
-                if p.kind != TSMethodSignatureKind::Method {
-                    self.fail("an accessor signature");
-                }
+                // An accessor's is a class's accessor with no body (`parseAccessorDeclaration`), its
+                // `get` or `set` a token.
+                let kind = match p.kind {
+                    TSMethodSignatureKind::Method => "MethodSignature",
+                    TSMethodSignatureKind::Get => "GetAccessor",
+                    TSMethodSignatureKind::Set => "SetAccessor",
+                };
+                self.open_documented(kind, start, end, Docs::Leading);
                 self.property_key(&p.key, start);
                 self.signature(
                     p.type_parameters.as_deref(),
