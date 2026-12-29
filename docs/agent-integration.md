@@ -33,7 +33,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx eess-ts check arch.rules.ts --format github
+      - run: npx @nielspeter/eess-ts check arch.rules.ts --format github
 ```
 
 That's the whole job for a normal consumer project: `@nielspeter/eess-ts`
@@ -60,7 +60,7 @@ the same session that introduced it. In `.claude/settings.json`:
         "hooks": [
           {
             "type": "command",
-            "command": "npx eess-ts check arch.rules.ts --changed 2>&1 | tail -40"
+            "command": "npx @nielspeter/eess-ts check arch.rules.ts --changed 2>&1 | tail -40"
           }
         ]
       }
@@ -105,7 +105,7 @@ advice would un-detect the problem instead of fixing it.
 # update-agents-block.sh — regenerate the eess block in AGENTS.md (idempotent)
 set -euo pipefail
 
-npx eess-ts explain arch.rules.ts --format agent > /tmp/eess-agent-block.md
+npx @nielspeter/eess-ts explain arch.rules.ts --format agent > /tmp/eess-agent-block.md
 # Guard: a failed/empty explain must never wipe the existing block.
 [ -s /tmp/eess-agent-block.md ] || { echo "explain produced no output — AGENTS.md untouched" >&2; exit 1; }
 
