@@ -39,7 +39,7 @@ TypeScript gives an import no file where it follows none (`.css`, `.vue`, a `.js
 
 **Known limits.** A name under `paths` that leads to no file (`@/a.css`) is known by its text, which `**/*.css` finds and `src/**` does not. `**/*?raw` does not find `./a.css?raw`; `./*?raw` does.
 A `.js` file that is imported without its extension and is not taken in (`./old` of `old.js`) has the path `src/old`. None of the 140 is one of these.
-The rules that go from file to file still pass over the import of a script: [bug 1190](../1190-an-import-of-a-file-that-exports-nothing-is-no-dependency.md).
+The rules that go from file to file passed over the import of a script until [bug 1190](./1190-an-import-of-a-file-that-exports-nothing-is-no-dependency.md).
 
 ## Verification
 

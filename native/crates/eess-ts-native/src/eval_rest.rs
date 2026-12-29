@@ -3230,8 +3230,8 @@ fn judge_slices(
         for slice in &slices {
             for file in &slice.files {
                 for edge in slice_edges(file, cycles, ignore_type) {
-                    let Some(target) = edge.resolved_path.as_deref().and_then(|p| owner.get(p))
-                    else {
+                    // A file of the project that TypeScript calls no module is one all the same (bug 1190).
+                    let Some(target) = edge.path().and_then(|p| owner.get(p)) else {
                         continue;
                     };
                     if *target != slice.name && !edges.contains(&(slice.name.as_str(), *target)) {
@@ -3248,8 +3248,7 @@ fn judge_slices(
             for file in &slice.files {
                 for edge in slice_edges(file, cycles, ignore_type) {
                     if edge
-                        .resolved_path
-                        .as_deref()
+                        .path()
                         .and_then(|p| owner.get(p))
                         .is_some_and(|t| *t == to)
                     {

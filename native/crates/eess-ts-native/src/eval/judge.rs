@@ -1639,8 +1639,9 @@ fn importers<'p>(rule: &Rule, project: &'p Project) -> HashMap<&'p str, Vec<usiz
     {
         for (i, file) in project.files.iter().enumerate() {
             for edge in &file.edges {
-                if let Some(target) = &edge.resolved_path {
-                    let list = importers.entry(target.as_str()).or_default();
+                // A file that TypeScript calls no module is imported too (bug 1190).
+                if let Some(target) = edge.path() {
+                    let list = importers.entry(target).or_default();
                     if !list.contains(&i) {
                         list.push(i);
                     }
