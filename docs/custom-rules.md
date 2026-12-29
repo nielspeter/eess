@@ -48,6 +48,26 @@ own checker. A member of ts-morph the view does not answer fails the rule with a
 method when you call it, a property when you read it. It is never guessed, and a function that catches
 the error is failed all the same.
 
+**A node is one object per project, file and node for as long as the project's files stay unchanged**, so what you
+keep of it in one call (in a `Set` or a `WeakSet`, as a `Map` key, to compare with `===`) is what the next call, another
+function and another rule over the same `project()` are handed. So a predicate can collect and a condition look up:
+
+```ts
+const seen = new Set<SourceFile>()
+const collect = definePredicate<SourceFile>('be collected', (file) => {
+  seen.add(file)
+  return true
+})
+```
+
+The same holds of the `ArchFunction` a `functions()` rule hands you, of the elements of `calls()` and `jsxElements()`, and of
+the files `p.getSourceFiles()` lists. Two `project()`s over the same file hand you two objects.
+
+**One exception: a file eess builds no view of.** What your function reaches from it (a file, a class, a type) is another
+object there than elsewhere, and so is that file itself in `p.getSourceFiles()`. Keep what they say instead, which is right
+everywhere: `file.getFilePath()`, for a class its file's path and its name, for a type `getText()`. Such a file is rare in TypeScript; in JavaScript it is
+one with a `@typedef`, `@callback`, `@overload` or `@import` in a comment.
+
 The view holds no TypeScript compiler objects, so ts-morph's `type.compilerType`,
 `symbol.compilerSymbol`, a comment range's `compilerObject` and what a node's `compilerNode` holds are
 refused. Ask the view itself:

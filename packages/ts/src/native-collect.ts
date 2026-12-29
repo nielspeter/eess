@@ -70,6 +70,8 @@ import {
   filesOf,
   projectDataOf,
   whileAnswering,
+  isNativeView,
+  type Listed,
   type NodeView,
 } from './native-view.js'
 import { ViewWanted } from './native-checker.js'
@@ -1736,15 +1738,13 @@ function subjectsNatively(builder: object): unknown[] {
     return nativeDecline(SUBJECTS_TALLY, subject, 'rule-kind-not-ported', String(line['reason']))
   }
   const held = heldIdOf(plan)
-  // The project a node's `getProject()` names: the one the engine read the selection from, named
-  // before its views are held, so each is shared with that project's checker alone (finding 6022).
-  views.project = held === undefined ? projectDataOf(line['project']) : { held }
-  heldAsOf(views, line)
   // The plan's project built by hand in hand while its elements are found (finding 6028).
   const elements = withHeld(handsOf(heldRefs(plan)), () => {
+    // The project a node's `getProject()` names: the one the engine read the selection from, named
+    // before its views are held, so each is shared with that project's checker alone (finding 6022).
+    views.project = held === undefined ? projectDataOf(line['project']) : { held }
+    heldAsOf(views, line)
     for (const data of filesOf(line['files'])) views.add(data)
-    // The node objects of any earlier callback go first; these are the adopter's to keep.
-    views.release()
     return list(line['subjects']).map((e) => elementOf(views, handed(e)))
   })
   nativeJudged(SUBJECTS_TALLY)
@@ -1764,12 +1764,7 @@ function elementOf(views: Views, e: Handed): unknown {
   if (wrapped !== undefined) return wrapped
   if (e.fn === undefined) return node
   const fn = e.fn === null ? undefined : views.node(e.file, e.fn)
-  return viewFunction(
-    node,
-    fn === undefined ? undefined : (real?.(fn) ?? fn),
-    e.name ?? undefined,
-    e,
-  )
+  return functionOver(node, fn === undefined ? undefined : (real?.(fn) ?? fn), e)
 }
 
 /**
@@ -1786,10 +1781,43 @@ function modelOf(node: unknown, e: Handed): unknown {
       `the engine handed a ${e.call === true ? 'call' : 'JSX element'} of ${e.file} without its facts`,
     )
   const facts = e.facts
-  return Reflect.apply(e.call === true ? archCallOf : archJsxElementOf, undefined, [
-    node,
-    () => facts,
-  ])
+  return elementOver(node, e.call === true ? 'call' : 'jsx', () =>
+    Reflect.apply(e.call === true ? archCallOf : archJsxElementOf, undefined, [node, () => facts]),
+  )
+}
+
+/** The `ArchFunction`, `ArchCall` or `ArchJsxElement` handed over a node, by the node, then by what it is of. */
+const elementsOver = new WeakMap<object, Map<string, { of: readonly unknown[]; made: unknown }>>()
+
+/**
+ * The one object `make` makes over `node` as a `kind` (bug 1144): what a rule's functions are handed
+ * over a node is the object they were handed before, as eess-ts's collections kept theirs. `of` is
+ * what else it is made of; it is made again where that is another, or where the caller edited the
+ * node's file (its compiler node is another).
+ */
+function elementOver(
+  node: unknown,
+  kind: string,
+  make: () => unknown,
+  ...of: readonly unknown[]
+): unknown {
+  if (typeof node !== 'object' || node === null) return make()
+  const kinds =
+    elementsOver.get(node) ?? new Map<string, { of: readonly unknown[]; made: unknown }>()
+  elementsOver.set(node, kinds)
+  const from = isNativeView(node) ? of : [member(node, 'compilerNode'), ...of]
+  const kept = kinds.get(kind)
+  if (kept?.of.length === from.length && kept.of.every((x, i) => x === from[i])) return kept.made
+  const made = make()
+  kinds.set(kind, { of: from, made })
+  return made
+}
+
+/** {@link viewFunction}, one object per function-like node and name ({@link elementOver}). */
+function functionOver(node: object, fn: object | undefined, e: Handed): unknown {
+  const name = e.name ?? undefined
+  const make = (): unknown => viewFunction(node, fn, name, e)
+  return elementOver(node, `function ${name ?? ''}`, make, fn, e.exported, e.async, e.scope)
 }
 
 /** A span the engine names (`eess-plan-1.schema.json`'s `eess-ts-span-kinds`), read. */
@@ -1829,12 +1857,7 @@ function spannedElementOf(views: Views, e: Handed, at: Spanned | null): unknown 
         `the engine named a function's body at ${String(e.fnAt.body.start)}-${String(e.fnAt.body.end)} of ${e.file}, which lies in no function-like node`,
       )
   }
-  return viewFunction(
-    node,
-    typeof fn === 'object' && fn !== null ? fn : undefined,
-    e.name ?? undefined,
-    e,
-  )
+  return functionOver(node, typeof fn === 'object' && fn !== null ? fn : undefined, e)
 }
 
 /**
@@ -1900,14 +1923,16 @@ function ownElementsOf(views: Views, own: Record<string, unknown>): unknown[] {
             kinds: [...JSX_KINDS],
           }) ?? wantedOwn(file)
         const facts = flat[at + 2]
-        out.push(Reflect.apply(archJsxElementOf, undefined, [node, () => facts]))
+        const make = (): unknown => Reflect.apply(archJsxElementOf, undefined, [node, () => facts])
+        out.push(elementOver(node, 'jsx', make))
       }
       continue
     }
     const calls = nodesOfKind(sf, 'CallExpression')
     for (const at of callPlacesOf(flat)) {
       const node = calls?.(`${String(flat[at])}:${String(flat[at + 1])}`) ?? wantedOwn(file)
-      out.push(Reflect.apply(archCallAt, undefined, [node, flat, at]))
+      const make = (): unknown => Reflect.apply(archCallAt, undefined, [node, flat, at])
+      out.push(elementOver(node, 'call', make))
     }
   }
   return out
@@ -1937,12 +1962,7 @@ function ownSpanned(sf: object, e: Handed, at: Spanned | null): unknown {
       fn = callMethod(fn, 'getParent')
     if (typeof fn !== 'object' || fn === null) return undefined
   }
-  return viewFunction(
-    node,
-    typeof fn === 'object' && fn !== null ? fn : undefined,
-    e.name ?? undefined,
-    e,
-  )
+  return functionOver(node, typeof fn === 'object' && fn !== null ? fn : undefined, e)
 }
 
 /**
@@ -2208,14 +2228,13 @@ function viewsOf(handle: object): Views {
  */
 let outsideViews = new Map<string, OutsideViews>()
 /**
- * A project's record of views outside any rule: the views, the stand-in of each file the engine
- * sends no view of, and the stand-in of each file a `getSourceFiles()` handed out before its view was
- * asked (finding 6149).
+ * A project's record of views outside any rule: the views, and the stand-in of each file the engine
+ * sends no view of. What `getSourceFiles()` handed for a file before its view was asked is with the
+ * project's files (`HandedFiles.listed`).
  */
 interface OutsideViews {
   views: Views
   unviewed: Map<string, object>
-  listed: Map<string, object>
 }
 
 /** A project's new record of views outside any rule, of the read whose content is `content`. */
@@ -2227,7 +2246,9 @@ function outsideRecord(
   views.project = project
   views.outside = true
   views.content = content
-  return { views, unviewed: new Map(), listed: new Map() }
+  // What an older read's list handed stands for no view of this one.
+  views.handed.listed.clear()
+  return { views, unviewed: new Map() }
 }
 /** How many files' views one request outside a rule asks for. */
 const OUTSIDE_BATCH = 64
@@ -2248,10 +2269,7 @@ export function nativeProjectFiles(
   // of the read the engine answers now, or made again (bug 0722).
   if (held.views.content !== content) held = outsideRecord(project, content)
   outsideViews.set(key, held)
-  const { views, unviewed, listed } = held
-  // What the handle was already sent for a rule's functions, of this read, is not asked again.
-  const sent = viewsOf(nativeHandle())
-  for (const path of paths) views.takeFrom(sent, path, content)
+  const { views, unviewed } = held
   const unviewedOf = (path: string): object => {
     let own = unviewed.get(path)
     if (own === undefined) {
@@ -2260,50 +2278,49 @@ export function nativeProjectFiles(
     }
     return own
   }
+  // A file whose view the project's functions were handed is that view, not asked again; one they
+  // were handed of another read has its text asked now, as its nodes may be the caller's already.
+  const other = paths.filter((path) => views.takeKnown(path, content))
+  if (other.length > 0) views.fetchPaths(other, content, refuse)
+  const { listed } = views.handed
   // The views of the files it holds none of are asked when the caller first reads more of one of
   // them than its path (finding 6149): a caller that reads only the files' paths, as a rule file
   // listing its project does, asks for no view.
-  const unasked = paths.filter((path) => views.file(path) === undefined && !listed.has(path))
-  const resolvers: (() => object)[] = []
   let asked = false
   const ask = (): void => {
     if (asked) return
     asked = true
+    for (const path of paths) views.takeKnown(path, content)
     // Asked in batches, so a project of thousands of files is never one answer of hundreds of
-    // megabytes held as text and as objects at once.
+    // megabytes held as text and as objects at once. Each file of the list is its `SourceFile` from
+    // then on, so a node's `getSourceFile()` hands the list's object.
     for (let at = 0; at < paths.length; at += OUTSIDE_BATCH)
       views.fetchPaths(paths.slice(at, at + OUTSIDE_BATCH), content, refuse)
-    // Each file of the list is its `SourceFile` from now on, so a node's `getSourceFile()` hands the
-    // list's object whichever of them the caller reads first.
-    for (const resolve of resolvers) resolve()
   }
-  for (const path of unasked) {
-    const { standIn, resolve } = listedFile(path, views, ask, unviewedOf)
-    listed.set(path, standIn)
-    resolvers.push(resolve)
-  }
-  return paths.map((path) => listed.get(path) ?? views.file(path)?.node(0) ?? unviewedOf(path))
+  for (const path of paths)
+    if (views.file(path) === undefined && !listed.has(path))
+      listed.set(path, listedFile(path, content, ask, unviewedOf))
+  return paths.map(
+    (path) => views.file(path)?.node(0) ?? listed.get(path)?.standIn ?? unviewedOf(path),
+  )
 }
 
 /**
  * A file `getSourceFiles()` hands out before its view is asked (finding 6149): its path is answered
  * as the view would answer it; anything else asks the views of the list's files (`ask`) and is the
- * file's own `SourceFile`, its view where the engine sent one (which then hands this object for it,
- * {@link Views.handAs}) or else ts-morph's (`unviewedOf`), as the list would have handed it.
+ * file's own `SourceFile`, its view where the engine sent one, to the list or to a rule of the same
+ * read (`content`), which then hands this object for it; or else ts-morph's (`unviewedOf`).
  */
 function listedFile(
   path: string,
-  views: Views,
+  content: string | undefined,
   ask: () => void,
   unviewedOf: (path: string) => object,
-): { standIn: object; resolve: () => object } {
+): Listed {
   let real: object | undefined
   const sf = (): object => {
-    if (real === undefined) ask() // which resolves every file of the list, this one among them
-    if (real === undefined) {
-      real = views.file(path)?.made(0) ?? unviewedOf(path)
-      views.handAs(path, standIn)
-    }
+    if (real === undefined) ask() // which binds every file of the list, this one among them
+    real ??= unviewedOf(path)
     return real
   }
   const standIn: object = new Proxy(
@@ -2322,7 +2339,14 @@ function listedFile(
       getPrototypeOf: () => protoOf(sf()),
     },
   )
-  return { standIn, resolve: sf }
+  return {
+    standIn,
+    standsFor: (root, of) => {
+      if (real !== undefined || of !== content) return false
+      real = root
+      return true
+    },
+  }
 }
 
 /**
@@ -2480,7 +2504,7 @@ function answerHost(
   owning = own
   let answered: Record<string, unknown>
   try {
-    answered = whileAnswering(views.project, () => answerCall(call, hosts, views))
+    answered = whileAnswering(views.project, () => answerCall(call, hosts, views), views)
   } finally {
     views.calling = false
     owning = outer
@@ -2552,7 +2576,6 @@ function answerCall(
     throw error
   } finally {
     if (handing) handedNow.pop()
-    views.release()
   }
 }
 
@@ -2704,15 +2727,13 @@ function selectedNatively<T>(
     return nativeDecline(SELECT_TALLY, subject, 'rule-kind-not-ported', String(line['reason']))
   }
   const held = heldIdOf(plan)
-  // The project a node's `getProject()` names: the one the engine read the selection from, named
-  // before its views are held, so each is shared with that project's checker alone (finding 6022).
-  views.project = held === undefined ? projectDataOf(line['project']) : { held }
-  heldAsOf(views, line)
   // The plan's project built by hand in hand while its elements are found (finding 6028).
   const elements = withHeld(handsOf(heldRefs(plan)), () => {
+    // The project a node's `getProject()` names: the one the engine read the selection from, named
+    // before its views are held, so each is shared with that project's checker alone (finding 6022).
+    views.project = held === undefined ? projectDataOf(line['project']) : { held }
+    heldAsOf(views, line)
     for (const data of filesOf(line['files'])) views.add(data)
-    // The node objects of any earlier callback go first; these are the caller's to keep.
-    views.release()
     return standIns<T>(list(selected['elements']).map((e) => elementOf(views, handed(e))))
   })
   nativeJudged(SELECT_TALLY)
