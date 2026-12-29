@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Draft — recorded 2026-12-28 from the build of [plan 1094](../plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md), which met it; the cause read in the three runners named below, and met by a run in one of them. No red test written.
+- **State:** Draft — recorded 2026-12-28 from the build of [plan 1094](../plans/completed/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md), which met it; the cause read in the three runners named below, and met by a run in one of them. No red test written.
 - **Severity:** Low — no false green: the replay is red either way, and once every unlisted case is pinned the next run names the changed pins. What it does is give a false count: whoever reads the red run as the whole of what an engine change moved plans and reports on too few answers.
 - **Origin:** self-found · pinning the answers that [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) moved
 - **Reported:** 2026-12-28

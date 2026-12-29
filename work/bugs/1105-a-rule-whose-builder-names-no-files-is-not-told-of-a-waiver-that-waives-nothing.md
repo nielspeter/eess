@@ -3,12 +3,12 @@
 ## Status
 
 - **State:** Draft. Read at the sources on 2026-12-28, run on 2026-12-29 (Reproduction), and not yet true of any release: it is what
-  [plan 1094](../plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md) leaves when it is built. Recorded now because
+  [plan 1094](../plans/completed/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md) leaves when it is built. Recorded now because
   [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) names it under what it leaves open.
 - **Severity:** High where it holds, by [bug 0836](./0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)'s measure: a waiver left over a clean line waives a later
   violation and the run is green. How many rules it holds for is not measured.
 - **Origin:** self-found · the enforcement review of [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) and
-  [plan 1094](../plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md), 2026-12-28
+  [plan 1094](../plans/completed/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md), 2026-12-28
 - **Reported:** 2026-12-28
 - **Scope:** the kernel's terminal as a host calls it for a receipt its own code made: a builder of the author's own,
   a class that extends the `TerminalBuilder` that `@nielspeter/eess` or eess-ts exports and answers its own receipt; a
@@ -27,7 +27,7 @@ waives the next violation that lands under it.
 
 ## Reproduction
 
-Run on 2026-12-29 on [plan 1094](../plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md)'s first pull request, `.violations()` of a rule `demo/r` over one file that begins with
+Run on 2026-12-29 on [plan 1094](../plans/completed/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md)'s first pull request, `.violations()` of a rule `demo/r` over one file that begins with
 `// eess-exclude demo/r: left over` and has nothing under it:
 
 | The rule                                                                        | Examined | Told of the comment |
@@ -43,11 +43,11 @@ On the Node host a builder that ends in the kernel's `TerminalBuilder` hands its
 (`packages/core/src/native-seam.ts`, `terminalRequest`), and the seam's source of waivers, `GivenWaivers`
 (`native/crates/eess-seam/src/kernel.rs`), answers from the registered texts of the findings' files, else from the
 disk. Nothing in the request names the files of a project. The family's own dialects hand theirs in under
-[plan 1094](../plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md); a builder that does not is answered "handed no project", by name.
+[plan 1094](../plans/completed/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md); a builder that does not is answered "handed no project", by name.
 
 ## Fix
 
-Not decided. A builder would say which files its rule read (the member [plan 1094](../plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md) adds to what a dialect hands the kernel), or declare that it reads none. Whether a builder that says neither is refused, warned or left is the
+Not decided. A builder would say which files its rule read (the member [plan 1094](../plans/completed/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md) adds to what a dialect hands the kernel), or declare that it reads none. Whether a builder that says neither is refused, warned or left is the
 question, and it is a change to what the kernel's public builders ask of an author.
 
 ## Verification

@@ -113,7 +113,7 @@ comment' make no sense if the code chages and should be an error?" and "a 'warni
 agent". So [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) (Proposed until the owner has read its wording): a waiver that names a rule and waives nothing is
 a finding of that rule wherever its project read the file, an error at every door from the release that ships it.
 (The coordinator had first decided, under the owner's delegation, a warning until a major release; that was built
-once and taken out again.) Built by [plan 1094](../plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md).
+once and taken out again.) Built by [plan 1094](../plans/completed/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md).
 
 Not decided. It needs a place that sees every rule of the run (the run's summary, as the
 comment-suppression list already is), which no single rule's filters are. Whether a waiver of an id
@@ -124,6 +124,6 @@ run separately, is the question.
 
 - [ ] Red first through `eess-ts check`: a waiver of an id no rule in the run holds is named.
 - [x] Red first through `eess check` (a Python host): a waiver with a reason, over a line its rule finds nothing on, in a file where that rule has no finding, is named; red on eess-py 1.0.0, where the run says nothing and exits 0. The test: `packages/py/tests/test_waivers.py`.
-- [ ] The same waiver does not waive in silence a finding that later appears under it: what it does then (named as stale before, or the finding left) is decided with the fix, and measured.
+- [x] The same waiver does not waive in silence a finding that later appears under it. Decided: it is named before, and stays an error in every run until the comment is gone; a comment that waives a finding again is in use, and is in the run's list as before. Measured on both hosts, in eess-py, eess-ts and eess-md: `packages/py/tests/test_waivers.py`, `packages/ts/tests/integration/a-waiver-that-waives-nothing.test.ts`, `packages/md/tests/a-waiver-that-waives-nothing.test.ts`.
 
 Deferred: none

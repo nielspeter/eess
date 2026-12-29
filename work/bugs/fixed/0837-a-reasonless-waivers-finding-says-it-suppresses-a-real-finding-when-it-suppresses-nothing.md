@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-28, on `warn-a-waiver-that-waives-nothing`, by [plan 1094](../../plans/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md)
+- **State:** Fixed — 2026-12-28, on `warn-a-waiver-that-waives-nothing`, by [plan 1094](../../plans/completed/1094-a-waiver-that-waives-nothing-is-said-as-a-warning.md)
   under [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 4: one comment is one finding, that it waives nothing and to remove it. Before that:
   Draft, recorded 2026-12-19 from the enforcement review of the pull request that fixed
   [bug 0815](./0815-a-reasonless-waiver-of-one-rule-fails-every-rule-with-a-finding-in-its-file.md),

@@ -2,26 +2,27 @@
 
 ## Status
 
-- **State:** Ready — the decision is [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s (Proposed). That the finding is an error at every door from the
+- **State:** Done — built 2026-12-28 and 29, both parts on one branch and in one pull request into `eess-py-next`, so that the
+  error ships in every dialect at once. The decision is [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s (Proposed). That the finding is an error at every door from the
   release that ships it is the owner's decision of 2026-12-28, in the owner's words as the coordinator relayed them:
   "dont we agree that a 'waiver comment' make no sense if the code chages and should be an error?" and "a 'warning'
   can and will be ignored by a ai agent". This plan was first written, and its first pull request first built, for a
   warning until a major release (the coordinator's decision under the owner's delegation); it was revised on
-  2026-12-28 and the warning's machinery taken out again. Nothing of it merges before the owner has read [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md).
+  2026-12-28 and the warning's machinery taken out again. Nothing of it merges before the owner has read [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md).
 - **Priority:** High — a green over a violation, excused by a comment written for another
-  ([bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md), regraded High on its evidence of 2026-12-28).
+  ([bug 0836](../../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md), regraded High on its evidence of 2026-12-28).
 - **Effort:** Medium — two pull requests on one branch, about eight and about seven tasks of an hour or two.
 - **Created:** 2026-12-28
-- **Context:** [bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md), met by the adoption of eess-py 1.0.0 in a second Python adopter's project;
-  [spike 1092](../spikes/1092-what-a-waiver-left-over-a-clean-line-excuses-and-what-saying-so-costs.md); [bug 0255](../bugs/fixed/0255-an-exclusion-comment-that-cannot-apply-is-inert.md), whose boundary this reverses;
-  [bug 0837](../bugs/fixed/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md), which it closes.
+- **Context:** [bug 0836](../../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md), met by the adoption of eess-py 1.0.0 in a second Python adopter's project;
+  [spike 1092](../../spikes/1092-what-a-waiver-left-over-a-clean-line-excuses-and-what-saying-so-costs.md); [bug 0255](../../bugs/fixed/0255-an-exclusion-comment-that-cannot-apply-is-inert.md), whose boundary this reverses;
+  [bug 0837](../../bugs/fixed/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md), which it closes.
 
 ## Problem
 
 A waiver comment with a reason, left over a line where its rule finds nothing, in a file where that rule has no
 finding, is told to nobody. When a violation of that rule later lands on the line, it is waived and the run exits 0.
 Measured on eess-py 1.0.0, eess-ts 1.0.7 and eess-md 1.0.6, for the line and the block waiver; through `.check()` the
-waived finding is then said by nothing ([spike 1092](../spikes/1092-what-a-waiver-left-over-a-clean-line-excuses-and-what-saying-so-costs.md), with reproductions to paste).
+waived finding is then said by nothing ([spike 1092](../../spikes/1092-what-a-waiver-left-over-a-clean-line-excuses-and-what-saying-so-costs.md), with reproductions to paste).
 
 The cause is where the kernel reads waivers. In `native/crates/eess-kernel-native/src/filters.rs`, as released:
 
@@ -41,7 +42,7 @@ The cause is where the kernel reads waivers. In `native/crates/eess-kernel-nativ
 and `read_waivers` names the files to read from the findings alone. So a rule with no finding reads no waiver, and a
 rule with findings reads the waivers of their files only. The same two steps are written a second time for findings
 held as columns (`native/crates/eess-kernel-native/src/rows.rs`, `apply_filters_rows`), and a third time in eess-md's
-mention commands ([bug 0835](../bugs/0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md)).
+mention commands ([bug 0835](../../bugs/0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md)).
 
 Where the rule does have a finding in the file, a waiver that waived nothing is said by a notice on stderr
 ("Exclusion comment for '…' at …:N suppressed nothing") and the run's verdict is what the findings make it.
@@ -61,13 +62,13 @@ Where the rule does have a finding in the file, a waiver that waived nothing is 
   every comment that names `eess-exclude` among a file's facts). A rule of eess-md's or eess-gherkin's is judged by
   its engine and **ended by the kernel's terminal through the seam, on both hosts** (`terminalRequest` in
   `packages/core/src/native-seam.ts`; `reported(...)` in `packages/core/python/src/eess/_runtime.py`), where the
-  source is `GivenWaivers`: the registered text of a finding's file ([ADR-024](../../adr/024-a-claimed-files-waivers-are-read-from-its-registered-text.md)), else the disk. Nothing there names
+  source is `GivenWaivers`: the registered text of a finding's file ([ADR-024](../../../adr/024-a-claimed-files-waivers-are-read-from-its-registered-text.md)), else the disk. Nothing there names
   the files of a project. eess-crossvalidate's bindings end in the kernel's `terminal::violations`, with the kernel's
   `DiskWaivers`.
 - **The finding that is this one's model.** `undocumented_violation_in` (`filters.rs`): a configuration finding at
   the comment's file and line, `bypass_filters: true`, its remedy in the host's words, made for the rule the comment
-  names and no other ([bug 0815](../bugs/fixed/0815-a-reasonless-waiver-of-one-rule-fails-every-rule-with-a-finding-in-its-file.md)). Such a finding already leaves by every door on both hosts as
-  [ADR-014](../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) §5 says: in the array, on the throw, thrown by `.warn()`, kept by a baseline and a diff, counted as an error.
+  names and no other ([bug 0815](../../bugs/fixed/0815-a-reasonless-waiver-of-one-rule-fails-every-rule-with-a-finding-in-its-file.md)). Such a finding already leaves by every door on both hosts as
+  [ADR-014](../../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) §5 says: in the array, on the throw, thrown by `.warn()`, kept by a baseline and a diff, counted as an error.
 - **The word has one owner.** `parse_classified` returns at once for a text that does not hold `eess-exclude`
   (`native/crates/eess-kernel-native/src/exclusion_comments.rs`).
 - **The notice.** 19 recorded case files hold "suppressed nothing" (152 times), in `native/conformance/cases`: 3 the
@@ -76,7 +77,7 @@ Where the rule does have a finding in the file, a waiver that waived nothing is 
 
 ## The cost, measured
 
-[Bug 0255](../bugs/fixed/0255-an-exclusion-comment-that-cannot-apply-is-inert.md) chose silence for cost, so the cost is measured before it is paid (2026-12-28, one search of each text for the
+[Bug 0255](../../bugs/fixed/0255-an-exclusion-comment-that-cannot-apply-is-inert.md) chose silence for cost, so the cost is measured before it is paid (2026-12-28, one search of each text for the
 directive's word, the texts already in memory, the best of five; a search in Python, not the built scan):
 
 | Corpus                                                            | Files | Size    | One search of every text | Files that hold the word |
@@ -91,7 +92,7 @@ for a rule only if the list of files and each file's parse are kept for the corp
 
 ## Decisions
 
-Each is [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s unless it says "here"; those were decided from the code and can be overruled.
+Each is [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s unless it says "here"; those were decided from the code and can be overruled.
 
 1. **A source answers with a type** (clause 2):
 
@@ -119,7 +120,7 @@ Each is [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-findin
    widens or the file is unfrozen, and a source is built for a project, not for a rule. They are the project's own
    files, those under its own folder (decision 12). Kept on 2026-12-28 by
    the coordinator, under the owner's delegation, against a narrower scan of the files a rule selects: a waiver in a
-   file its rule does not judge is an error, since its author can remove it and it is [bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)'s own shape the day
+   file its rule does not judge is an error, since its author can remove it and it is [bug 0836](../../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)'s own shape the day
    the file comes into reach.
 3. **One finding, made once, in the kernel, and it is an error** (clauses 1 and 3). `stale_waiver_violation`, beside
    `undocumented_violation_in` and written as that one is: `bypass_filters`, the comment's file and line, the three
@@ -131,11 +132,11 @@ Each is [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-findin
    (a file with no finding of the rule) waits for that source to answer.
 5. **A waiver with no reason that waives nothing is one error, the stale one** (clause 4; the coordinator's decision
    of 2026-12-28 on this plan's proposal). Today's "This exclusion states no reason … it is silently suppressing a
-   real finding" is false where it suppresses nothing. It closes [bug 0837](../bugs/fixed/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md), and is a decided answer wherever a
+   real finding" is false where it suppresses nothing. It closes [bug 0837](../../bugs/fixed/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md), and is a decided answer wherever a
    recorded case holds one.
 6. **A refused lookup of a source-named file adds nothing** (clause 2).
-7. **The recorded cases that change are decided answers** under [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md), [bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md) and
-   [bug 0837](../bugs/fixed/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md), each written by running native in the pull request that changes the engine; a stock answer is never
+7. **The recorded cases that change are decided answers** under [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md), [bug 0836](../../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md) and
+   [bug 0837](../../bugs/fixed/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md), each written by running native in the pull request that changes the engine; a stock answer is never
    edited (`native/conformance/SCHEMA.md`). **Every replay is run and what moves is counted before one answer is
    decided.** A moved verdict that is not "a waiver that waived nothing" stops the work.
 8. **A fixture that is stale on purpose stays stale, and its test expects the error; one that is stale by accident is
@@ -144,14 +145,14 @@ Each is [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-findin
    nothing is removed in the pull request that makes its rule say so. The two in done plans were to go with pull
    request 2 (eess-md names its files) and go in this one (the coordinator's decision of 2026-12-28); neither file is
    one of the pinned records of `scripts/lib/record-mention.mjs`. The three accidental directives in records name ids no rule holds, so they are
-   not this finding ([ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 5) and are left as they are.
-10. **The version is the owner's to say** ([ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s list for the owner, item 4). The changeset is written as a `minor`,
+   not this finding ([ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 5) and are left as they are.
+10. **The version is the owner's to say** ([ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s list for the owner, item 4). The changeset is written as a `minor`,
     not marked breaking, which RELEASING.md's rule gives for a comment left over ("A fix that makes a wrongly green run
     red is not a break"); it says "A check that was green can turn red", for whom, and the remedy (delete the comment).
     Two rules of one id checked apart were rightly green, so that rule does not cover them; the changeset says so in a
     paragraph of its own, with the way out.
 
-11. **Two rules that share one id** ([ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 7; the coordinator's decision of 2026-12-28 under the owner's
+11. **Two rules that share one id** ([ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) clause 7; the coordinator's decision of 2026-12-28 under the owner's
     delegation). Each rule makes its finding; the end of a run drops one whose comment a rule of that id spent, by the
     family's fold (the per-rule finding settled at run level, as `dedupe_config_findings` does): a suppression
     carries the waivers that made it from a rule's filters to the run, on both hosts. The ends that fold: a command's
@@ -175,7 +176,7 @@ Each is [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-findin
 
 ## Pull request 1 — the error wherever it is already knowable
 
-- **Task 1 — red first.** [Bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)'s reproduction as written, which must exit 1 and name the comment. In
+- **Task 1 — red first.** [Bug 0836](../../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)'s reproduction as written, which must exit 1 and name the comment. In
   `packages/py/tests/test_waivers.py`: case A is a finding of the rule (`.violations()`), `.check()` and `.warn()`
   raise, `eess check` exits 1 in three formats; two clean files and one the rule's selectors do not choose; case B
   (the comment waives, and is no finding); the block; the three ways, with the comment removed; a waiver with no
@@ -191,7 +192,7 @@ Each is [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-findin
 - **Task 6 — the fixtures and the tests that read the notice**, by decision 8.
 - **Task 7 — the sabotage rows.**
 - **Task 8 — two rules of one id** (decision 11): the fold at each end of a run, the sentence a rule alone says.
-- **Task 9 — the records**: [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) and this plan revised; the changeset; [bug 0837](../bugs/fixed/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md) closed.
+- **Task 9 — the records**: [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) and this plan revised; the changeset; [bug 0837](../../bugs/fixed/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md) closed.
 
 ## Pull request 2 — eess-md and eess-gherkin in clean files, the pages, the close
 
@@ -204,14 +205,14 @@ Its one open design is written below before it is built, and read first.
   findings exactly: they gain this one when eess-md names its files.
 - Every gate of this repository run once and read, now that its two waivers that waived nothing are gone (pull request
   1): a finding of this kind that is left is a third stale waiver or a false one, and a false one is a Draft bug with
-  its case (the two-runs case of [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) is measured here).
+  its case (the two-runs case of [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md) is measured here).
 - The default of `read_files` and `NotBuilt` deleted; a test pins each final reason (eess-mermaid's, the kernel's
   own).
 - The pages: `docs/violation-reporting.md` (the paragraph that ends "a sanction sitting in a clean file is not
   reported (and costs nothing)", and the "Out of reach" item), `docs/python.md` beside "A comment that waives a
   finding still waives it", `docs/markdown.md` where it describes the notice: a waiver left over a mended line is an
   error; remove it with the fix.
-- [Bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md): its second and third boxes done, its first (an id no rule holds) stays open. [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s rows from
+- [Bug 0836](../../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md): its second and third boxes done, its first (an id no rule holds) stays open. [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)'s rows from
   `pending` to `gated`. This plan to `completed/`.
 
 ## Pull request 2's open design: how eess-md's and eess-gherkin's files reach the seam's terminal
@@ -225,7 +226,7 @@ on as they came: read by one reader, the rule cannot lose an exclusion between t
 `terminalRequest` (`packages/core/src/native-seam.ts`) sends the receipt, the rule as the TypeScript builder holds it
 (`ruleData(ctx)`), and the realm's registry of texts. In the seam the source is `GivenWaivers`
 (`native/crates/eess-seam/src/kernel.rs`): the registered text of a file a finding names
-([ADR-024](../../adr/024-a-claimed-files-waivers-are-read-from-its-registered-text.md)), else the disk.
+([ADR-024](../../../adr/024-a-claimed-files-waivers-are-read-from-its-registered-text.md)), else the disk.
 
 **Who knows the corpus's files today.** The engine: eess-md's native corpus holds every document and its text, and
 its own source (`CorpusWaivers`, `native/crates/eess-md-native/src/builder.rs`) answers a file's waivers from it. On
@@ -235,8 +236,8 @@ languages.
 
 **Way 1: each host's builder says its files.** The TypeScript and the Python builder each put the corpus's paths in
 what they hand the terminal. Two implementations of one fact, in generated and hand-written host code, for each
-dialect that has a project; a third host ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)'s others) writes it again. A builder that forgets is the hole of
-[bug 1105](../bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md).
+dialect that has a project; a third host ([ADR-027](../../../adr/027-every-host-language-writes-every-dialect.md)'s others) writes it again. A builder that forgets is the hole of
+[bug 1105](../../bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md).
 
 **Way 2: the engine's answer names the files, and each host relays it.** The engine that judged the rule says, in the
 rule it already answers for the kernel (`RuleContext::said()`, which the seam reads back with `context_of`: "every
@@ -251,7 +252,7 @@ code, but it reads every registered root for a rule that runs over one, and a wa
 corpus would be an error it does not deserve; and the Python host has no registry of that kind.
 
 **Choice: way 2.** It is the family's mechanism for this (the engine materialises the fact, as
-[ADR-013](../../adr/013-the-kernel-takes-the-fact-not-the-project.md) has it, and the rule's context is the one thing both engines already read); it is written once
+[ADR-013](../../../adr/013-the-kernel-takes-the-fact-not-the-project.md) has it, and the rule's context is the one thing both engines already read); it is written once
 for each dialect, in Rust, where the corpus is; and the list is the engine's own, so it cannot disagree with what the
 rule was judged over. Its cost is the one relay on Node, and that the kernel's row filters (`apply_filters_rows`,
 which a receipt handed as columns goes through) must ask the source as `apply_filters_with` does.
@@ -261,7 +262,7 @@ which a receipt handed as columns goes through) must ask the source as `apply_fi
 - **The Python host is not free of it.** `reported()` names each finding's file as the rule's author does and sends the
   registered texts of the files the findings name; the list goes the same two ways, in one place.
 - **The rows' filters** (`apply_filters_rows`) ask the source, as foreseen: a host may hand a receipt's findings as columns.
-- **eess-gherkin has no file to name.** The kernel reads no comment of a `.feature` file ([bug 0421](../bugs/0421-a-waiver-in-a-file-the-kernel-cannot-lex-is-ignored-in-silence.md)), so no file of a
+- **eess-gherkin has no file to name.** The kernel reads no comment of a `.feature` file ([bug 0421](../../bugs/0421-a-waiver-in-a-file-the-kernel-cannot-lex-is-ignored-in-silence.md)), so no file of a
   feature set can hold a waiver. Its engine is unchanged, and a test there fails the day the kernel reads one.
 
 A rule is handed the documents that hold a waiver of its own id and no other (`WaiverIndex`), read once for a corpus, so
@@ -280,46 +281,49 @@ changeset of decision 10.
 
 ## Out of scope
 
-- **`.excluding()`.** [Spike 0386](../spikes/0386-strings-that-name-code.md)'s ruling.
-- **A waiver of an id no rule of the run holds.** [Bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)'s first box.
-- **A waiver bound to the identity of what it waived.** A proposal, after [plan 0346](./0346-a-finding-is-identified-by-the-code-it-matched.md).
-- **A rule whose builder names no files.** [Bug 1105](../bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md).
-- **eess-md's mention commands' own copy of the filters**, which still says the notice: [bug 0835](../bugs/0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md). No host, gate or
+- **`.excluding()`.** [Spike 0386](../../spikes/0386-strings-that-name-code.md)'s ruling.
+- **A waiver of an id no rule of the run holds.** [Bug 0836](../../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md)'s first box.
+- **A waiver bound to the identity of what it waived.** A proposal, after [plan 0346](../0346-a-finding-is-identified-by-the-code-it-matched.md).
+- **A rule whose builder names no files.** [Bug 1105](../../bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md).
+- **eess-md's mention commands' own copy of the filters**, which still says the notice: [bug 0835](../../bugs/0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md). No host, gate or
   adopter reaches those two commands, so nothing this plan claims rests on them.
-- **What `.check()` says of a waived finding.** [Bug 0537](../bugs/0537-eess-md-alone-has-no-run-level-services.md).
+- **What `.check()` says of a waived finding.** [Bug 0537](../../bugs/0537-eess-md-alone-has-no-run-level-services.md).
 
 ## Progress
 
-- [x] Pull request 1 — the error wherever it is already knowable (built 2026-12-28 and 29; it merges when [ADR-028](../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)
+- [x] Pull request 1 — the error wherever it is already knowable (built 2026-12-28 and 29; it merges, with part 2, when [ADR-028](../../../adr/028-a-waiver-comment-that-waives-nothing-is-a-finding.md)
       is Accepted)
-- [ ] Pull request 2 — eess-md and eess-gherkin in clean files, the pages, the close
+- [x] Pull request 2 — eess-md in clean documents, eess-gherkin's answer, the pages, the close (built 2026-12-29 on the same
+      branch; "As built" above)
+
+Deferred: none
 
 ## Notes
 
 **2026-12-29, what moved** (task 4's table, decision 7), every replay of the engines run:
 
-| Answers                                                          | Moved | Pinned before under                                                                                                                                                                                                                               | Why                                                                                                                                                                            |
-| ---------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| eess-ts's command lines (`eess-ts-cli`, `-commands`)             | 65    | [bug 0815](../bugs/fixed/0815-a-reasonless-waiver-of-one-rule-fails-every-rule-with-a-finding-in-its-file.md) 58, finding 6086 6, [bug 1088](../bugs/fixed/1088-the-summary-counts-a-rule-whose-findings-the-baseline-holds-back-as-failing.md) 1 | two waivers of the fixture that waive nothing, 59; three of eess's own sources at stock's commit, 6                                                                            |
-| eess-ts's rule cases (`eess-ts`)                                 | 16    | finding 6086 8, none 8                                                                                                                                                                                                                            | a fixture shared by rules of one id, or a waiver finding 6086 had already put out of reach, 13; one out of reach on purpose, 1; one on the second of a duplicate pair, 2       |
-| The gates (`gates`)                                              | 8     | none                                                                                                                                                                                                                                              | each case plants the comment                                                                                                                                                   |
-| The kernel's pool and `applyFilters`                             | 7     | none                                                                                                                                                                                                                                              | stock's own scenarios of the notice; two of them [bug 0837](../bugs/fixed/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md)'s |
-| eess-md's rule cases (`eess-md`)                                 | 2     | none                                                                                                                                                                                                                                              | an unused waiver, on disk and as a text                                                                                                                                        |
-| eess-crossvalidate's bindings (`crossval`)                       | 1     | finding 6075                                                                                                                                                                                                                                      | its stale-waiver document, and the preset of two rules of one id (decision 11)                                                                                                 |
-| eess-md through its Node host (`host`)                           | 9     | none                                                                                                                                                                                                                                              | a finding whose line or file is the caller's own object; in six only the notice is gone, for writing the file throws as in stock                                               |
-| The same rule cases as an adopter's rule files (`ts-rule-files`) | 6     | finding 6086 5, none 1                                                                                                                                                                                                                            | the shared fixture again, through the built `eess-ts check`                                                                                                                    |
+| Answers                                                          | Moved | Pinned before under                                                                                                                                                                                                                                     | Why                                                                                                                                                                               |
+| ---------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| eess-ts's command lines (`eess-ts-cli`, `-commands`)             | 65    | [bug 0815](../../bugs/fixed/0815-a-reasonless-waiver-of-one-rule-fails-every-rule-with-a-finding-in-its-file.md) 58, finding 6086 6, [bug 1088](../../bugs/fixed/1088-the-summary-counts-a-rule-whose-findings-the-baseline-holds-back-as-failing.md) 1 | two waivers of the fixture that waive nothing, 59; three of eess's own sources at stock's commit, 6                                                                               |
+| eess-ts's rule cases (`eess-ts`)                                 | 16    | finding 6086 8, none 8                                                                                                                                                                                                                                  | a fixture shared by rules of one id, or a waiver finding 6086 had already put out of reach, 13; one out of reach on purpose, 1; one on the second of a duplicate pair, 2          |
+| The gates (`gates`)                                              | 8     | none                                                                                                                                                                                                                                                    | each case plants the comment                                                                                                                                                      |
+| The kernel's pool and `applyFilters`                             | 7     | none                                                                                                                                                                                                                                                    | stock's own scenarios of the notice; two of them [bug 0837](../../bugs/fixed/0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md)'s |
+| eess-md's rule cases (`eess-md`)                                 | 2     | none                                                                                                                                                                                                                                                    | an unused waiver, on disk and as a text                                                                                                                                           |
+| eess-crossvalidate's bindings (`crossval`)                       | 1     | finding 6075                                                                                                                                                                                                                                            | its stale-waiver document, and the preset of two rules of one id (decision 11)                                                                                                    |
+| eess-md through its Node host (`host`)                           | 9     | none                                                                                                                                                                                                                                                    | a finding whose line or file is the caller's own object; in six only the notice is gone, for writing the file throws as in stock                                                  |
+| The same rule cases as an adopter's rule files (`ts-rule-files`) | 6     | finding 6086 5, none 1                                                                                                                                                                                                                                  | the shared fixture again, through the built `eess-ts check`                                                                                                                       |
 
-114 in all, each decided under [bug 0836](../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md). Each was read, and then proven by a script over every one of them: the new
+114 in all, each decided under [bug 0836](../../bugs/0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md). Each was read, and then proven by a script over every one of them: the new
 findings taken out of the new answer, with the counts, the numbering and the exit code that follow from them put
 back, what is left equals the answer pinned or recorded before. For the bindings, kept as hashes, each of the 725
 variants gives stock's own hash again. The first count of this plan's build was 95 and
 wrong: three runners stop at the unlisted cases before they name a changed pin
-([bug 1135](../bugs/1135-a-replay-that-stops-at-an-unlisted-case-names-no-pinned-answer-that-changed.md)).
+([bug 1135](../../bugs/1135-a-replay-that-stops-at-an-unlisted-case-names-no-pinned-answer-that-changed.md)).
 
 **2026-12-29, after the enforcement review** (decisions 12 and 13, and what it found beside them): `baseline` lists these
 comments apart, each with its line and what to do; `collectViolations` (the kernel's and eess-ts's) folds as a run does;
 what `dispatchRule` writes of a warning rule leaves the comment to the preset's end; the message names a fourth way, an
-`.excluding()` that takes the finding first; [bug 1105](../bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md)'s scope measured and corrected.
+`.excluding()` that takes the finding first; [bug 1105](../../bugs/1105-a-rule-whose-builder-names-no-files-is-not-told-of-a-waiver-that-waives-nothing.md)'s scope measured and corrected.
 
 **2026-12-29, the sabotage rows** (task 7): 26 rows named "stale waivers: …", each run red once against the tests its file
 is routed to. Two survived first and mended their test: the end of a run folds what a rule's own gate cannot, a waiver
