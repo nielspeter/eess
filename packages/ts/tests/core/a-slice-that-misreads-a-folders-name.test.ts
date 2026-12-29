@@ -61,6 +61,22 @@ describe("a slice or layer whose glob misreads a folder's name (bug 1142)", () =
     ])
   })
 
+  it('names a slice that is empty for another reason beside the misread one', () => {
+    // `src/ap` is mistyped. Mended as the first finding says, `staff` alone would be live, and one
+    // empty slice among live ones is said by nothing: `shop` is named while both are empty.
+    const both = slices(p)
+      .assignedFrom({ staff: MISREAD, shop: 'src/ap/shop/**' })
+      .should()
+      .beFreeOfCycles()
+    const found = said(both.violations())
+    expect(found).toEqual([
+      expect.stringContaining('The glob of slice "staff" misses'),
+      expect.stringContaining('Every slice in assignedFrom(...) is empty'),
+    ])
+    expect(found[1]).toContain('shop: "src/ap/shop/**"')
+    expect(found[1]).not.toContain('staff:')
+  })
+
   it('still judges the live slices beside a misread one', () => {
     const found = slices(p)
       .assignedFrom({

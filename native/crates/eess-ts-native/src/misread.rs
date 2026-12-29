@@ -242,17 +242,19 @@ fn each_escaped(text: &str, escape: fn(char) -> String) -> String {
         .collect()
 }
 
-/// The path `path`, read from a project or the disk, as a glob that names it and nothing else: what
-/// a preset writes before `/**` where it makes a glob of a folder it found (eess bug 1143). A level
-/// with no character that a glob reads as syntax wherever it stands is left as it is: `@slot`,
-/// `+page` and `a,b` read as themselves.
+/// The path `path`, read from a project or the disk, as a glob of it: what a preset writes before
+/// `/**` where it makes a glob of a folder it found (eess bug 1143). A level is escaped where it is
+/// misread as written, which is where it does not match its own text: `(staff)`. One that does is
+/// left as it is, `@scope` and `[slug]` among them (picomatch reads such a class as its text too):
+/// its rule worked, and a rule's words are part of what a baseline knows its findings by.
 pub fn as_glob(path: &str) -> String {
     path.split('/')
         .map(|level| {
-            if level.contains(['*', '?', '[', ']', '{', '}', '(', ')', '|', '\\']) {
-                each_escaped(level, behind_a_backslash)
-            } else {
+            let as_written = Glob::new(&format!("{level}/**"), true).ok();
+            if level.is_empty() || level_matches(as_written.as_ref(), level) {
                 level.to_string()
+            } else {
+                each_escaped(level, behind_a_backslash)
             }
         })
         .collect::<Vec<String>>()
@@ -645,24 +647,26 @@ mod tests {
     }
 
     #[test]
-    fn a_path_from_the_disk_is_written_as_a_glob_that_names_it_alone() {
+    fn a_path_from_the_disk_is_written_as_a_glob_that_names_it() {
         for (path, glob) in [
             ("/w/src/(staff)", "/w/src/\\(staff\\)"),
-            ("/w/src/[slug]", "/w/src/\\[slug\\]"),
             ("/w/src/[[...opt]]", "/w/src/\\[\\[...opt\\]\\]"),
             ("/w/src/{a,b}", "/w/src/\\{a\\,b\\}"),
             ("/w/a|b/@(x)", "/w/a\\|b/\\@\\(x\\)"),
-            // Read as themselves already, and left as they are.
+            ("/w/loc (copy)/\"q\"", "/w/loc \\(copy\\)/\\\"q\\\""),
+            // Read as themselves already, and left as they are, letter for letter.
+            ("/w/src/[slug]/[id]", "/w/src/[slug]/[id]"),
+            ("/w/loc [ab]/src", "/w/loc [ab]/src"),
             ("/w/@scope/+page", "/w/@scope/+page"),
             ("/w/!bang/a,b/$x/~y", "/w/!bang/a,b/$x/~y"),
-            ("/w/plain-name_1.x/é ø", "/w/plain-name_1.x/é ø"),
+            ("/w/plain-name_1.x/é ø/.dot", "/w/plain-name_1.x/é ø/.dot"),
         ] {
             assert_eq!(as_glob(path), glob);
             let matches = |name: &str| {
                 Glob::new(&format!("{glob}/**"), false).is_ok_and(|glob| glob.is_match(name))
             };
             assert!(matches(&format!("{path}/file.ts")), "{path}");
-            for other in ["/w/src/staff/f.ts", "/w/src/s/f.ts", "/w/src/a/f.ts"] {
+            for other in ["/w/src/staff/f.ts", "/w/src/a/f.ts", "/w/loc copy/q/f.ts"] {
                 assert!(!matches(other), "{glob} matches {other}");
             }
         }

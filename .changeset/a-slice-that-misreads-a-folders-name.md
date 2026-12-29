@@ -16,5 +16,6 @@ slice, the folder and what to write, and cannot be suppressed:
 The glob of slice "staff" misses the path it is written like: "(staff)" is read as pattern syntax and not as the characters of a name, so "src/app/(staff)/**" does not name "src/app/(staff)", which exists (2 paths of that name are missed). To name "src/app/(staff)", write "src/app/\\(staff\\)/**" or "src/app/[(]staff[)]/**" (each as it is written in a rule file's string). …
 ```
 
-A `crossLayer` rule over such a layer was red already, and now says this in place of "matched 0 files". A slice of a
-folder that is not there is left alone.
+A layer of a `crossLayer` rule gets the same finding. Where it matched no file the rule was red already, and now says
+this in place of "matched 0 files"; where its glob matches some files and misses the folder it is written like, the
+rule was judged without that folder, and is red now. A slice of a folder that is not there is left alone.
