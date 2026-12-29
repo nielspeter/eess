@@ -193,7 +193,7 @@ with the fix, none of them different.
 - [x] Each escaped form the finding gives finds the import, in the same tests.
 - [x] A glob over an alias fails the rule and names the import it passed over (reported as part of [bug 1131](../1131-an-import-glob-with-braces-around-route-groups-passes-over-them.md), closed here): `names the import a glob over an alias passes over, by what the module wrote` in the same file, red on the branch before this half was built ("examined 1", no finding), green with it.
 - [x] An import glob never asks the walk of the disk, and a walk's budget changes none of its answers: `an_import_s_glob_looks_at_one_place_on_disk_and_never_walks_it`.
-- [x] The branches that decide are held by tests: the engine of eess-ts has no sabotage matrix, so each of 26 deciding branches was broken on its own and the engine's tests run against it: 26 of 26 red.
+- [x] The branches that decide are held by tests: the engine of eess-ts has no sabotage matrix, so each of 27 deciding branches was broken on its own and the engine's tests run against it: 27 of 27 red.
 - [x] The reproduction above, run on a build of the branch, fails `notImportFrom`, `notImportFromWithOptions` and `onlyHaveTypeImportsFrom` with the finding, and `eess-ts check` over one such rule exits 1.
 
 Deferred: none
