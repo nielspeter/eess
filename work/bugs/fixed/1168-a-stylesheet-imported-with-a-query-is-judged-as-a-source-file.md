@@ -46,15 +46,16 @@ Following TypeScript to the letter would have mended the stylesheet and made suc
 
 - `resolve_through` (`native/crates/eess-ts-native/src/project.rs`) asks for the whole name first (`./C#/named` is a file in a folder with a `#`), and where that leads nowhere for the name before the mark, by every step an import without one takes.
 - `as_written` beside it is the one place that asks the resolver, and what the resolver found by dropping something is no answer there. Fourteen places asked it before, each for itself; clippy refuses the resolver's own method everywhere else now.
-- `import_names` (`eval.rs`) gives a rule the text of such an import beside its path.
+- `import_names` (`eval.rs`) gives a rule the text of such an import beside its path, for a `#` as for a `?`: under `node16` and `classic` such a name led nowhere before, and so was known by its text.
+- A rule on types is refused where the project has a file that TypeScript's program lacks. It was so under `bundler` and `node10` in 1.2.0, and is so under `node16`, `nodenext` and `classic` now. The refusal (`packages/ts/src/native-checker.ts`) names the way out: the file in the `files` or `include` of the tsconfig.
 
 What a function of one's own reads is ts-morph's, as before: `getModuleSpecifierSourceFile()` of such an import is `undefined`.
 
-**A known limit**, as before: a file with a `?` in its own name (`a?b.ts`, which Windows does not allow) is not found by an import. TypeScript finds it.
+**Known limits.** A file with a `?` in its own name (`a?b.ts`, which Windows does not allow) is not found by an import, as before; TypeScript finds it. And a mark in the target of `imports` or `paths` (`"#w": "./src/w.ts?x"`) leads to no file now, as in TypeScript, where 1.2.0 found `w.ts`.
 
 ## Verification
 
-- [x] Red test written first, through the public door: `packages/ts/tests/an-import-with-a-query.test.ts`: fifteen imports with a mark take in the files the same imports take in without it, and each is found by its path and by its text, under `bundler`, `node16`, `node10` and `classic`. All eight red on the engine before.
+- [x] Red test written first, through the public door: `packages/ts/tests/an-import-with-a-query.test.ts`: sixteen imports with a mark take in the files the same imports take in without it, and each is found by its path and by its text, under `bundler`, `node16`, `node10` and `classic`; `#internal/x` of a package's own `imports` stays what it was; the refusal names the way out. Sabotage: `import_names` asking for `?` alone turns the four that read by text red.
 - [x] The table, asked of 0.16.0, of the released 1.0.0 with its own engine, of 1.1.0, and of this tree.
 - [x] The files of 352 tsconfigs at hand and what each of their imports leads to, before and after: 174,473 lines and 174,472. One is gone, the stylesheet imported with `?raw`; no other differs.
 

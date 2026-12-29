@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
-import { modules, project } from '../src/index.js'
+import { functions, isString, modules, project } from '../src/index.js'
 import { resetProjectCache } from '../src/core/project.js'
 
 /**
@@ -14,7 +14,7 @@ import { resetProjectCache } from '../src/core/project.js'
 const IMPORTS = [
   ['./worker.js', '?worker'],
   ['./no-extension', '?worker'],
-  ['./part.js', '#one'],
+  ['../src/part.js', '#one'],
   ['@/by-path.js', '?raw&inline'],
   ['library', '?x'],
   ['typed', '?x#y'],
@@ -24,6 +24,7 @@ const IMPORTS = [
   ['./d.json', '?raw'],
   ['./icons.svg', '#home'],
   ['./LICENSE', '?raw'],
+  ['#internal/internal.js', '?x'],
 ] as const
 /** The module of all of them, of a type, a star and one imported when it is asked for. */
 const uses = (marked: boolean) =>
@@ -35,13 +36,12 @@ const uses = (marked: boolean) =>
     `export const later = import('./later.js${marked ? '?x' : ''}')`,
   ].join('\n')
 const SOURCES = ['by-path', 'later', 'named', 'part', 'star', 'type', 'uses', 'worker']
-const CODE = 'export default 1\nexport type Z = unknown\n'
+const CODE = 'export default 1\nexport type Z = unknown\nexport function one() {\n  return 1\n}\n'
 const FILES: Record<string, string> = {
   ...Object.fromEntries(
-    ['by-path', 'later', 'no-extension', 'part', 'star', 'type', 'worker'].map((name) => [
-      `src/${name}.ts`,
-      CODE,
-    ]),
+    ['by-path', 'internal', 'later', 'no-extension', 'part', 'star', 'type', 'worker'].map(
+      (name) => [`src/${name}.ts`, CODE],
+    ),
   ),
   // A folder with the mark in its name, and a file named as what stands before it.
   'src/C#/named.ts': CODE,
@@ -52,7 +52,8 @@ const FILES: Record<string, string> = {
   'node_modules/library/index.d.ts': CODE,
   'node_modules/@types/typed/package.json': '{ "name": "@types/typed", "types": "index.d.ts" }',
   'node_modules/@types/typed/index.d.ts': CODE,
-  'package.json': '{ "name": "app", "type": "module" }',
+  'package.json':
+    '{ "name": "app", "type": "module", "imports": { "#internal/*.js": "./src/*.ts" } }',
 }
 
 let dir = ''
@@ -116,5 +117,31 @@ describe.each([
     expect(found('**/src/C#/named.ts')).toEqual(['uses.ts'])
     expect(found('./a.css?raw')).toEqual(['uses.ts'])
     expect(found('**/src/a.css')).toEqual([])
+    // A fragment as a query (`../src/part.js#one`).
+    expect(found('../src/part*')).toEqual(['uses.ts'])
+    expect(found('../src/part.js#one')).toEqual(['uses.ts'])
+    expect(found('**/src/part.ts')).toEqual(['uses.ts'])
+    expect(found('./icons.svg#home')).toEqual(['uses.ts'])
+  })
+
+  it("a package's own import, `#internal/x`, is found by its name with a mark and without", () => {
+    const found = (marked: boolean, glob: string) =>
+      filesOf(
+        modules(imported(marked)).that().resideInFile('**/uses.ts').should().notImportFrom(glob),
+      )
+    for (const marked of [true, false]) {
+      expect(found(marked, '#internal/*')).toEqual(['uses.ts'])
+      // `imports` of package.json is read by these two alone.
+      const read = moduleResolution === 'bundler' || moduleResolution === 'node16'
+      expect(found(marked, '**/src/internal.ts')).toEqual(read ? ['uses.ts'] : [])
+    }
+  })
+
+  it('a rule on types that meets a file TypeScript does not follow says how to take it in', () => {
+    const rule = functions(imported(true)).should().haveReturnTypeMatching(isString())
+    // TypeScript's program holds no `worker.ts`: `files` names `uses.ts` alone.
+    expect(() => rule.violations()).toThrow(
+      /src\/[a-z-]+\.ts:\d+\): the file is not in the program of .*tsconfig\.json: TypeScript follows no import that leads to it, .* Name the file in the `files` or `include` of its tsconfig/,
+    )
   })
 })
