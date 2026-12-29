@@ -48,26 +48,28 @@ export default [
 ]
 `
 
-/** What `check --watch` has written once `text` is in it, or by its end or 25 s without it. */
+/**
+ * What `check --watch` has written once `text` is in it, or by its end or 25 s without it. Its stdout and
+ * its stderr are one file, so what is read stands in the order it was written in, however late it is read.
+ */
 async function watched(text: string, ...more: string[]): Promise<string> {
   // `--format terminal`: on CI the default is GitHub's, which writes nothing for a clean run.
   const args = [BIN, 'check', 'arch.rules.mjs', '--watch', '--format', 'terminal', ...more]
+  const file = path.join(dir, 'said.txt')
+  const both = fs.openSync(file, 'a')
   const child = spawn(process.execPath, args, {
     cwd: dir,
     env: { ...process.env, NO_COLOR: '1' },
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: ['ignore', both, both],
   })
-  let said = ''
-  for (const stream of [child.stdout, child.stderr])
-    stream.setEncoding('utf8').on('data', (part: string) => {
-      said += part
-    })
+  fs.closeSync(both)
+  const said = (): string => fs.readFileSync(file, 'utf8')
   try {
     for (let waited = 0; waited < 25_000 && child.exitCode === null; waited += 25) {
-      if (said.includes(text)) break
+      if (said().includes(text)) break
       await new Promise((done) => setTimeout(done, 25))
     }
-    return said
+    return said()
   } finally {
     child.kill()
   }

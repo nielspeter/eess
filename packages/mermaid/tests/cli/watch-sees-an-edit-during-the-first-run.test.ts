@@ -45,18 +45,19 @@ describe('check --watch, and an edit saved while its first run goes on (bug 1177
   it('runs again and reports what the edit broke', { timeout: 60_000 }, async () => {
     // `--format terminal`: on CI the default is GitHub's, which writes nothing for a clean run.
     const args = [BIN, 'check', 'mermaid.rules.mjs', '--watch', '--format', 'terminal']
+    // Its stdout and its stderr are one file: what is read stands in the order it was written in.
+    const file = path.join(dir, 'said.txt')
+    const both = fs.openSync(file, 'a')
     const child = spawn(process.execPath, args, {
       cwd: dir,
       env: { ...process.env, NO_COLOR: '1' },
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio: ['ignore', both, both],
     })
+    fs.closeSync(both)
     let said = ''
-    for (const stream of [child.stdout, child.stderr])
-      stream.setEncoding('utf8').on('data', (part: string) => {
-        said += part
-      })
     try {
       for (let waited = 0; waited < 25_000 && child.exitCode === null; waited += 25) {
+        said = fs.readFileSync(file, 'utf8')
         if (said.includes('1 of 2 rules across 1 file failing')) break
         await new Promise((done) => setTimeout(done, 25))
       }

@@ -38,11 +38,14 @@ still said below the first run's findings.
 A watcher is live as soon as it is made: an edit in the same turn of the event loop was seen 20 times of 20, in a folder watched with its subfolders and in one alone (Linux).
 Ctrl-C ends the first run at once, as before: the watch answers it itself only from the end of that run.
 
+**A known limit.** A rule file that writes a watched file on every run keeps the watch running without end, now from the start, where it did from the first edit on before (24 runs in 6 s without an edit,
+where eess-ts 1.2.0 made one). `docs/cli.md` says so, with the way out: write only when the text differs, or outside `watchDirs`.
+
 An older dialect on this kernel does not ask for `runFirst` and watches as it did: eess-ts 1.2.0 was run on it.
 
 ## Verification
 
-- [x] Red tests written first, through the commands themselves: `packages/ts/tests/cli/watch-sees-an-edit-during-the-first-run.test.ts` (a source file, the rule file, an error of the first run; Ctrl-C ends that run, red where the watch's own handler is set before it) and `packages/mermaid/tests/cli/watch-sees-an-edit-during-the-first-run.test.ts`. A rule of the first run saves the edit, so no clock decides whether it is in time.
+- [x] Red tests written first, through the commands themselves: `packages/ts/tests/cli/watch-sees-an-edit-during-the-first-run.test.ts` (a source file, the rule file, an error of the first run; Ctrl-C ends that run, red where the watch's own handler is set before it) and `packages/mermaid/tests/cli/watch-sees-an-edit-during-the-first-run.test.ts`. A rule of the first run saves the edit, so no clock decides whether it is in time. The command's stdout and stderr go to one file, so the order read is the order written; as two pipes, two of these tests failed where the reader stood still for four seconds.
 - [x] The scheduler alone: `packages/ts/tests/cli/watch.test.ts`.
 
 Deferred: none
