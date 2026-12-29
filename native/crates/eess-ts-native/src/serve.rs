@@ -3042,7 +3042,8 @@ export function f() {}
             (places, said["terminal"]["run"]["suppressions"].clone())
         };
         let (places, waived) = found("**/src/a.ts");
-        let own = ["app/src/a.ts", "app/src/b.ts", "tools/c.ts"];
+        // In the project's own order: the shallower folder first.
+        let own = ["tools/c.ts", "app/src/a.ts", "app/src/b.ts"];
         assert_eq!(places, own, "{waived}");
         // The dependency's file and the imported one are the project's all the same, or the list above would show nothing of
         // them.
