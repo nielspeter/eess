@@ -778,9 +778,9 @@ impl Parser<'_> {
         }
     }
 
-    /// `parseTemplateExpression`: masked whole, from its head to where it ends.
+    /// `parseTemplateExpression`: its own text is masked, the head, each middle and the tail, and not what its holes hold.
     fn parse_template_expression(&mut self) {
-        let start = self.scanner.start();
+        self.literal();
         self.next_token();
         loop {
             self.with_context(DISALLOW_IN, false, Parser::parse_expression);
@@ -791,6 +791,7 @@ impl Parser<'_> {
                 break;
             }
             self.token = self.scanner.rescan_template();
+            self.literal();
             let middle = self.at(TEMPLATE_MIDDLE);
             self.close_unterminated();
             self.next_token();
@@ -798,8 +799,6 @@ impl Parser<'_> {
                 break;
             }
         }
-        self.spans
-            .push(super::span(start, self.scanner.full_start()));
     }
 
     /// `parseArrayLiteralExpression`.
