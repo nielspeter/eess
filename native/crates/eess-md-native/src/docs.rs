@@ -476,7 +476,9 @@ impl FieldSpec {
                 let value = string(cut.as_deref().unwrap_or(&h.raw));
                 let values = match (&self.split, cut.is_some()) {
                     (Some(split), true) if !value.is_empty() => {
-                        match split.want(&serde_json::Value::String(value.clone())) {
+                        match split.want_as_written(&serde_json::Value::String(value.clone())) {
+                            // Not answered yet: the value as read meanwhile.
+                            None => vec![value.clone()],
                             Some(serde_json::Value::Array(parts)) => {
                                 let kept: Vec<String> = parts
                                     .iter()
@@ -492,7 +494,18 @@ impl FieldSpec {
                                     kept
                                 }
                             }
-                            _ => vec![value.clone()],
+                            // An answer of another kind is never the value unsplit for good:
+                            // its parts would go unjudged (bug 1122).
+                            Some(other) => {
+                                crate::host::decline(format!(
+                                    "value-not-data: `split` of the field {label} answered {answered} for the value {of} at line {line}. It answers a list of texts, the values the one value holds. An answer of another kind is not read as the value unsplit, since its parts would not be judged: correct the function.",
+                                    label = h.label,
+                                    answered = crate::host::shown(&other, self.words.language()),
+                                    of = serde_json::Value::String(value.clone()),
+                                    line = h.line,
+                                ));
+                                vec![value.clone()]
+                            }
                         }
                     }
                     _ => vec![value.clone()],
