@@ -48,6 +48,25 @@ own checker. A member of ts-morph the view does not answer fails the rule with a
 method when you call it, a property when you read it. It is never guessed, and a function that catches
 the error is failed all the same.
 
+**A node is one object per project, file and node for as long as the project's files stay unchanged**, so what you
+keep of it in one call (in a `Set` or a `WeakSet`, as a `Map` key, to compare with `===`) is what the next call, another
+function and another rule over the same `project()` are handed. So a predicate can collect and a condition look up:
+
+```ts
+const seen = new Set<SourceFile>()
+const collect = definePredicate<SourceFile>('be collected', (file) => {
+  seen.add(file)
+  return true
+})
+```
+
+The same holds of the `ArchFunction` a `functions()` rule hands you, of the elements of `calls()` and `jsxElements()`, and of
+the files `p.getSourceFiles()` lists. Two `project()`s over the same file hand you two objects; compare `getFilePath()` there.
+
+In a project that holds a file eess builds no view of, a rare form of source, every node is ts-morph's own instead. eess says
+once which file it is, on stderr, and reads a ts-morph project for it, which can take some seconds. Without `ts-morph`
+installed, a rule with a function of your own is refused there.
+
 The view holds no TypeScript compiler objects, so ts-morph's `type.compilerType`,
 `symbol.compilerSymbol`, a comment range's `compilerObject` and what a node's `compilerNode` holds are
 refused. Ask the view itself:
@@ -128,8 +147,9 @@ What is not seen, and can still pass wrongly, for a number and a class alike:
 - the nodes of `project()._project`, and of a project you built yourself (`new Project(…)`): they are
   that ts-morph's own nodes and answer its own numbers, so compare them with its constants and its classes. A named type
   check of eess-ts over such a project is read with the ts-morph that made it;
-- the nodes of a file eess-ts's engine has no view of, a rare form of source. eess-ts hands you the project's ts-morph's own nodes
-  there. If your rule imports another copy, `instanceof` is false for them, also where both are one version;
+- the nodes of a project that holds a file eess-ts's engine has no view of, a rare form of source. eess-ts hands you the
+  project's ts-morph's own nodes there, for every file, and says so on stderr. If your rule imports another copy, `instanceof`
+  is false for them, also where both are one version, and a number the two give otherwise is compared unseen;
 - a constant no loaded ts-morph shows: one written as a number, or by a bundler, into your rule's file, and so a
   class of a ts-morph bundled into it whole;
 - a ts-morph that a condition loads itself, with `require()`, after it has read its first number or asked its first

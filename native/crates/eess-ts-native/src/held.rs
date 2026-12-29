@@ -763,6 +763,7 @@ pub fn load_with(held: &Value, matchers: &reader::Matchers) -> Result<Project, S
         read: 0,
         content: String::new(),
         text_keys: Vec::new(),
+        unviewed: std::sync::Arc::default(),
     })
 }
 

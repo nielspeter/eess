@@ -20,6 +20,25 @@ const UNREAD =
   'export function outer(): void { namespace N { "use strict"; run() } }\n' +
   'function run() {}\nexport class C { m() { run() } }\n'
 
+/** An installed package whose declarations hold the form, and a file of the project that imports it. */
+function installUnread(
+  text = 'export namespace N { "use strict"; }\nexport declare const outer: 1\n',
+): string {
+  const at = path.join(dir, 'node_modules/unread')
+  fs.mkdirSync(at)
+  fs.writeFileSync(
+    path.join(at, 'package.json'),
+    JSON.stringify({ name: 'unread', version: '1.0.0', types: 'index.d.ts' }),
+  )
+  fs.writeFileSync(path.join(at, 'index.d.ts'), text)
+  fs.writeFileSync(
+    path.join(dir, 'src/uses.ts'),
+    "import { outer } from 'unread'\nexport const own = outer\n",
+  )
+  fs.unlinkSync(path.join(dir, 'src/outer.ts'))
+  return `the native view of ${path.join(at, 'index.d.ts')} is not built`
+}
+
 /** A rule file: `rules`, each a rule in the words of eess-ts. */
 const ruleFile = (...rules: string[]): string =>
   "import { calls, classes, definePredicate, modules, project, smells } from '@nielspeter/eess-ts'\n" +
@@ -34,6 +53,8 @@ const FOLLOWS_AN_IMPORT =
   ".should().notImportFrom('**/nowhere/**').rule({ id: 'walk/right' })"
 
 let dir = ''
+/** What the last check wrote on stderr. */
+let told = ''
 beforeEach(() => {
   dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'eess-1133-')))
   fs.mkdirSync(path.join(dir, 'src'))
@@ -65,6 +86,7 @@ function check(...rules: string[]): { status: number | null; findings: Finding[]
     cwd: dir,
     encoding: 'utf8',
   })
+  told = r.stderr
   const report: unknown = JSON.parse(r.stdout)
   const violations =
     typeof report === 'object' && report !== null && 'violations' in report
@@ -98,13 +120,26 @@ function refusal(...rules: string[]): Finding {
 const notViewed = (): string => `the native view of ${path.join(dir, 'src/outer.ts')} is not built`
 
 describe('a rule refused for a file eess cannot read', () => {
-  it('says whose limit it is, and how to keep a function that walks imports from the file', () => {
+  it('says whose limit it is, and how to keep a function that walks imports from an installed file', () => {
+    const notRead = installUnread()
     const { said, remedy } = refusal(FOLLOWS_AN_IMPORT)
     expect(said).toContain('walk/right could not be judged')
-    expect(said).toContain(notViewed())
+    expect(said).toContain(notRead)
     expect(remedy).toContain('a limit of eess, not a fault of the rule')
     expect(remedy).toContain('follows only the project and no installed package')
     expect(remedy).toContain('Please report it')
+  })
+
+  it("judges a function that walks to a file of the project, whose every file is then ts-morph's own", () => {
+    expect(check(FOLLOWS_AN_IMPORT)).toEqual({ status: 0, findings: [] })
+    const breach = FOLLOWS_AN_IMPORT.replace('**/nowhere/**', '**/outer*')
+    expect(check(breach).findings.map((f) => f.said)).toEqual([expect.stringContaining('outer')])
+    expect(told).toContain(
+      `[eess] eess builds no view of ${path.join(dir, 'src/outer.ts')} (a directive in a module block), ` +
+        `so the functions you write yourself over ${path.join(dir, 'tsconfig.json')} are handed ts-morph's own nodes`,
+    )
+    expect(told).toContain('Nothing need be done')
+    expect(told.split('[eess]')).toHaveLength(2)
   })
 
   it.each([
@@ -140,21 +175,35 @@ describe('a rule refused for a file eess cannot read', () => {
   })
 
   it('says to mend the file, where the file has a syntax error', () => {
-    fs.writeFileSync(path.join(dir, 'src/outer.ts'), 'export const outer = (1 +\n')
+    const notRead = installUnread('export const outer = (1 +\n')
     const { said, remedy } = refusal(FOLLOWS_AN_IMPORT)
-    expect(said).toContain(`${notViewed()}: the file does not parse`)
+    expect(said).toContain(`${notRead}: the file does not parse`)
     expect(remedy).toContain('mend the syntax error in the file named above')
     expect(remedy).not.toContain('a limit of eess')
   })
 
-  it('says to add ts-morph, where the file is handed by the ts-morph that is not there', () => {
+  it.each([
+    ['that file', 'modules(p)'],
+    ['another file', "modules(p).that().resideInFile('**/uses.ts').and()"],
+  ])('says to add ts-morph, where %s is handed by the ts-morph that is not there', (_, from) => {
     fs.unlinkSync(path.join(dir, 'node_modules/ts-morph'))
+    const that = from.endsWith('and()') ? from : `${from}.that()`
     const { said, remedy } = refusal(
-      "modules(p).that().satisfy(definePredicate('be a file', () => true))" +
+      `${that}.satisfy(definePredicate('be a file', () => true))` +
         ".should().notImportFrom('**/nowhere/**').rule({ id: 'every/file' })",
     )
     expect(said).toContain('no ts-morph resolves from')
     expect(remedy).toBe("add `ts-morph` to your project's devDependencies.")
+    expect(told).not.toContain("ts-morph's own nodes")
+  })
+
+  it('lists the files by their paths with no ts-morph, and refuses to read one', () => {
+    fs.unlinkSync(path.join(dir, 'node_modules/ts-morph'))
+    const listing = (read: string): string =>
+      `modules(p).that().resideInFile(p.getSourceFiles().map((f) => ${read})[1])` +
+      ".should().notImportFrom('**/nowhere/**').rule({ id: 'by/path' })"
+    expect(check(listing('f.getFilePath()'))).toEqual({ status: 0, findings: [] })
+    expect(check(listing('f.getFullText()')).status).toBe(1)
   })
 
   it('leaves a rule refused for its own fault the words that say so', () => {

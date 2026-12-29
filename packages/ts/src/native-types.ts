@@ -420,7 +420,5 @@ export function typeReads(call: Record<string, unknown>, views: Views): Record<s
     // A file the checker named that this handle holds no view of: asked of the engine (`answerHost`).
     if (error instanceof ViewWanted) return { results: [] }
     return { threw: messageOf(error) }
-  } finally {
-    views.release()
   }
 }

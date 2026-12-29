@@ -119,7 +119,6 @@ try {
         }
       }
     })
-    all.release()
   })
 } finally {
   if (external === undefined) rmSync(root, { recursive: true, force: true })

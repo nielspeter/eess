@@ -12,8 +12,9 @@
  * does not have. Never a guess. A refusal declines the rule even when the adopter's function catches
  * it ({@link refusals}): a caught refusal must not become a verdict.
  *
- * The file data stays for the handle it was sent to; a node's object lives for one callback only
- * ({@link Views.release}), so identity (`a.getParent() === b.getParent()`) holds within a call.
+ * The file data stays for the handle it was sent to. A node is one object per project, file and node
+ * while the file's text is as it was read ({@link HandedFiles}), as ts-morph's is: a node a function
+ * keeps is the node the next call, another function or another rule is handed (bug 1144).
  */
 import type * as tsMorph from 'ts-morph'
 import {
@@ -27,7 +28,7 @@ import { loadedMayChange, readerAnchor, readers, tsMorphAnchorOf } from './nativ
 import { CLASSES, KINDS, NODE, OBJECTS, PROPERTIES, PROTOS } from './ts-morph-shape.js'
 import type { ts } from 'ts-morph'
 import type { Checker, SymbolView, TypeView } from './native-checker.js'
-import { isRecord, nativeAskRead } from '@nielspeter/eess/internal'
+import { isRecord, nativeAskRead, registerCacheReset } from '@nielspeter/eess/internal'
 import { callMethod } from './native-read.js'
 import {
   argumentOutOfRange,
@@ -62,13 +63,13 @@ function anchorOf(p: ProjectData): string {
 
 // ─── A matcher's kinds: the numbers its rule's project's views answer (bug 0736) ──────────────────
 
-/** The project of the call being answered now; `undefined` outside any. */
-let answering: { readonly project: ProjectData } | undefined
+/** The project of the call being answered now, and the record of views it is answered from; `undefined` outside any. */
+let answering: { readonly project: ProjectData; readonly views: Views | undefined } | undefined
 
 /** `run`, a call back over `project`: the kinds a matcher of eess-ts names in it are numbered as that project's views are. */
-export function whileAnswering<T>(project: ProjectData, run: () => T): T {
+export function whileAnswering<T>(project: ProjectData, run: () => T, views?: Views): T {
   const outer = answering
-  answering = { project }
+  answering = { project, views }
   loadedMayChange()
   try {
     return run()
@@ -371,8 +372,141 @@ class FileKinds {
   }
 }
 
-class FileView {
-  readonly nodes: (NodeView | undefined)[]
+/**
+ * The files of one project as its rules' functions and its caller are handed them (bug 1144): each
+ * file's view by its path, whichever handle was sent it and whichever record asked for it, so a node
+ * is one object per project, file and node; and what `getSourceFiles()` handed for a file before its
+ * view was asked. Another `project()` over the same files is another tree, as another ts-morph project
+ * is. Kept as `project()` keeps its projects, until `resetProjectCache()`; a project built by hand's
+ * while the caller holds it.
+ */
+class HandedFiles {
+  readonly views = new Map<string, FileView>()
+  readonly listed = new Map<string, Listed>()
+}
+
+/** A file `getSourceFiles()` handed out before its view was asked: the object handed, and how it is told its view. */
+export interface Listed {
+  readonly standIn: object
+  /** Whether the object stands for `view` from now on: not where it stands for another already, or was listed of another read. */
+  readonly standsFor: (root: NodeView, content: string | undefined) => boolean
+}
+
+let handedByProject = new Map<string, HandedFiles>()
+let handedByHeld = new WeakMap<object, HandedFiles>()
+registerCacheReset(() => {
+  handedByProject = new Map<string, HandedFiles>()
+  handedByHeld = new WeakMap<object, HandedFiles>()
+})
+
+/** The files of the project a call names, as they are handed; for a call that names none, or a project no longer held, new ones. */
+function handedFilesOf(p: ProjectData): HandedFiles {
+  if (p === undefined || p === null) return new HandedFiles()
+  if ('held' in p) {
+    const tsm = heldProjectOf(p.held)
+    if (tsm === undefined) return new HandedFiles()
+    const kept = handedByHeld.get(tsm) ?? new HandedFiles()
+    handedByHeld.set(tsm, kept)
+    return kept
+  }
+  const key = projectKey(p)
+  const kept = handedByProject.get(key) ?? new HandedFiles()
+  handedByProject.set(key, kept)
+  return kept
+}
+
+/**
+ * What one file's view hands, each one object for as long as the project keeps the file (bug 1144):
+ * its nodes and their comments; and the record of views its nodes ask their project by.
+ */
+abstract class FileObjects {
+  private readonly nodes: (NodeView | undefined)[]
+  private readonly comments = new Map<string, CommentRangeView[]>()
+  /**
+   * What {@link node} hands for the file's `SourceFile` where a project's `getSourceFiles()` handed
+   * the file out before its view was asked (finding 6149): the object that list holds, so a node's
+   * `getSourceFile()` is the very object the list handed, as ts-morph's is.
+   */
+  private root: NodeView | undefined
+  /** The project's files this is one of; none for a view made without a handle. */
+  readonly among: HandedFiles | undefined
+  private readContent: string | undefined
+  /** The content of the read this view's text was last handed of. */
+  get content(): string | undefined {
+    return this.readContent
+  }
+
+  constructor(
+    readonly data: HeldData,
+    private handedBy: Views | undefined,
+  ) {
+    this.among = handedBy?.handed
+    this.nodes = new Array<NodeView | undefined>(data.k.length)
+  }
+
+  protected abstract viewOf(i: number): NodeView
+  protected abstract commentOf(range: ts.CommentRange): CommentRangeView
+
+  /**
+   * The record of views this file's nodes ask their project by: the call's being answered now, where
+   * it is of this project and holds the file; else the one that handed the file last.
+   */
+  get owner(): Views | undefined {
+    const now = answering?.views
+    return now !== undefined && now.handed === this.among && now.holds(this.data)
+      ? now
+      : this.handedBy
+  }
+
+  /**
+   * Handed by `views`, of the read whose content is `content`. A record outside any rule keeps the
+   * file while that read does: its project is named for good, where a handle's is its last call's.
+   */
+  handOf(views: Views, content: string | undefined): void {
+    if (this.handedBy?.outside !== true || views.outside || this.readContent !== content)
+      this.handedBy = views
+    this.readContent = content
+    const listed = this.among?.listed.get(this.data.path)
+    if (this.root === undefined && this.nodes[0] === undefined && listed !== undefined) {
+      const { standIn } = listed
+      // Bound first: a stand-in read before it stands for a view asks for one.
+      if (listed.standsFor(this.made(0), content) && isNativeView(standIn)) this.root = standIn
+    }
+  }
+
+  /** The view of node `i`: {@link root} for the `SourceFile` where it is set, else {@link made}'s. */
+  node(i: number): NodeView {
+    if (i === 0 && this.root !== undefined) return this.root
+    return this.made(i)
+  }
+
+  /** The view's own object for node `i`, made on the first ask. */
+  private made(i: number): NodeView {
+    let v = this.nodes[i]
+    if (v === undefined) {
+      v = this.viewOf(i)
+      this.nodes[i] = v
+    }
+    return v
+  }
+
+  /** The comments before or after node `i`, as ts-morph's node keeps them: `read` once. */
+  commentsOf(
+    side: 'leading' | 'trailing',
+    i: number,
+    read: () => readonly ts.CommentRange[],
+  ): CommentRangeView[] {
+    const key = `${side} ${String(i)}`
+    let kept = this.comments.get(key)
+    if (kept === undefined) {
+      kept = read().map((r) => this.commentOf(r))
+      this.comments.set(key, kept)
+    }
+    return [...kept]
+  }
+}
+
+class FileView extends FileObjects {
   /** Each node's children, in walk order: those of `i` are `kidList[kidStart[i]..kidStart[i + 1]]`. */
   private kidStart: Int32Array | undefined
   private kidList: Int32Array | undefined
@@ -382,25 +516,12 @@ class FileView {
   readonly kindNumber: number[]
   /** The kind numbers of this file's views, and where one crosses to or from the caller. */
   readonly kinds: FileKinds
-  /** Whether a node object was made in the callback in progress. */
-  private touched = false
   /** The nodes by their span, `start` then `end`, then walk order: what {@link at} searches. */
   private bySpan: Int32Array | undefined
-  readonly data: HeldData
-  /**
-   * What {@link node} hands for the file's `SourceFile` where a project's `getSourceFiles()` handed
-   * the file out before its view was asked (finding 6149): the object that list holds, so a node's
-   * `getSourceFile()` is the very object the list handed, as ts-morph's is.
-   */
-  private root: NodeView | undefined
 
-  constructor(
-    data: FileData | HeldData,
-    readonly owner?: Views,
-  ) {
-    this.data = sharedHeld(data)
-    this.nodes = new Array<NodeView | undefined>(data.k.length)
-    this.kinds = new FileKinds(anchorOf(owner?.project), data.path)
+  constructor(data: FileData | HeldData, handedBy?: Views) {
+    super(sharedHeld(data), handedBy)
+    this.kinds = new FileKinds(anchorOf(handedBy?.project), data.path)
     this.kindNumber = data.kinds.map((name) => {
       const n = this.kinds.table[name]
       if (typeof n !== 'number')
@@ -409,33 +530,12 @@ class FileView {
     })
   }
 
-  /** Hand `standIn` for the file's `SourceFile` from now on, where nothing stands in for it yet (finding 6149). */
-  standIn(standIn: NodeView): void {
-    this.root ??= standIn
+  protected viewOf(i: number): NodeView {
+    return viewOf(this, i)
   }
 
-  /** The view of node `i`: {@link root} for the `SourceFile` where it is set, else {@link made}'s. */
-  node(i: number): NodeView {
-    if (i === 0 && this.root !== undefined) return this.root
-    return this.made(i)
-  }
-
-  /** The view's own object for node `i`, made on the first ask in a callback and kept until {@link release}. */
-  made(i: number): NodeView {
-    let v = this.nodes[i]
-    if (v === undefined) {
-      v = viewOf(this, i)
-      this.nodes[i] = v
-      this.touched = true
-    }
-    return v
-  }
-
-  /** Forget the node objects made in a callback: none outlives it. */
-  release(): void {
-    if (!this.touched) return
-    this.nodes.fill(undefined)
-    this.touched = false
+  protected commentOf(range: ts.CommentRange): CommentRangeView {
+    return new CommentRangeView(this, range)
   }
 
   /** Node `i`'s kind number, as ts-morph's `getKind()` answers it. */
@@ -925,19 +1025,24 @@ export class NodeCore {
    */
   getLeadingCommentRanges(): CommentRangeView[] {
     if (this.getKindName() === 'SourceFile') return []
-    const found =
-      scanningTypescript().getLeadingCommentRanges(this._file.data.text, this.getFullStart()) ?? []
-    const own = this.getKindName().endsWith('CommentTrivia')
-      ? found.filter((r) => r.pos < this.getPos())
-      : found
-    return own.map((r) => new CommentRangeView(this._file, r))
+    return this._file.commentsOf('leading', this._i, () => {
+      const found =
+        scanningTypescript().getLeadingCommentRanges(this._file.data.text, this.getFullStart()) ??
+        []
+      return this.getKindName().endsWith('CommentTrivia')
+        ? found.filter((r) => r.pos < this.getPos())
+        : found
+    })
   }
   /** ts-morph's `Node.getTrailingCommentRanges()`, as the native view answers it: TypeScript's own scan from the node's end. */
   getTrailingCommentRanges(): CommentRangeView[] {
     if (this.getKindName() === 'SourceFile') return []
-    return (
-      scanningTypescript().getTrailingCommentRanges(this._file.data.text, this.getEnd()) ?? []
-    ).map((r) => new CommentRangeView(this._file, r))
+    return this._file.commentsOf(
+      'trailing',
+      this._i,
+      () =>
+        scanningTypescript().getTrailingCommentRanges(this._file.data.text, this.getEnd()) ?? [],
+    )
   }
   /** ts-morph's `Node.getStartLineNumber()`, as the native view answers it. */
   getStartLineNumber(includeJsDocComments?: boolean): number {
@@ -2693,12 +2798,18 @@ class ViewsState {
     this.outsideRule = on
   }
   protected callProject: ProjectData
+  private handedFiles = new HandedFiles()
+  /** The files of the project of the call in progress, as they are handed. */
+  get handed(): HandedFiles {
+    return this.handedFiles
+  }
   /** The project of the call in progress. */
   get project(): ProjectData {
     return this.callProject
   }
   set project(p: ProjectData) {
     this.callProject = p
+    this.handedFiles = handedFilesOf(p)
   }
   /** The files a checker named in this call that this handle holds no view of, each with the program's text: asked of the engine. */
   readonly wanted = new Map<string, string>()
@@ -2788,10 +2899,14 @@ export class Views extends ViewsState {
    */
   stillHolds(file: FileView, refuse: (why: string) => never): void {
     // Named for the element, inside a call back too: running the rule again does not renew it.
-    if (this.natively() !== undefined && this.files.get(file.data.path) !== file)
+    if (this.natively() !== undefined && !this.holds(file.data))
       refuse(
         "the project changed on the disk since the engine read this element: ask for the rule's elements again",
       )
+  }
+  /** Whether this holds the text of the file held as `data`. */
+  holds(data: HeldData): boolean {
+    return this.files.get(data.path)?.data === data
   }
   /**
    * The views of the files at `paths` that this handle holds none of, or holds one asked for of
@@ -2854,11 +2969,22 @@ export class Views extends ViewsState {
       this.heldCheckers = new WeakMap()
       this.changed = true
     }
-    const view = new FileView(data, this)
+    const view = this.viewed(data, this.readOf.get(data.path)?.content)
     for (const c of this.checkers.values()) this.share(view, c)
     const held = this.heldChecker()
     if (held !== undefined) this.share(view, held)
     this.files.set(data.path, view)
+  }
+  /** The project's one view of `data`'s file with this text, whoever handed it before (bug 1144); made where there is none. */
+  private viewed(data: FileData | HeldData, content: string | undefined): FileView {
+    const { views } = this.handed
+    let view = views.get(data.path)
+    if (view === undefined || view.data.text !== data.text) {
+      view = new FileView(data, this)
+      views.set(data.path, view)
+    }
+    view.handOf(this, content)
+    return view
   }
   /**
    * The checker of the call's project built by hand, where one was made. No other project's is
@@ -2871,33 +2997,33 @@ export class Views extends ViewsState {
     return tsm === undefined ? undefined : this.heldCheckers.get(tsm)?.get(p.held)
   }
   /**
-   * The view of `path` that `other` holds (a handle's, sent for a rule's functions), held here too
-   * without asking the engine again (finding 4345), where this holds none and `other`'s came from
-   * the read whose content is `content` (spike 0726).
+   * The view of `path` the project's functions were handed (a handle's, sent for a rule), held here
+   * too without asking the engine again (finding 4345), where this holds none and that one is of the
+   * read whose content is `content` (spike 0726). Whether one of another read is there, whose nodes
+   * may be the caller's already: its text is to be asked before anything stands in for the file.
    */
-  takeFrom(other: Views, path: string, content: string | undefined): void {
-    if (content === undefined || this.files.has(path)) return
-    const f = other.file(path)
-    if (f !== undefined && other.readOf.get(path)?.content === content)
-      this.add(f.data, { content, sent: false })
+  takeKnown(path: string, content: string | undefined): boolean {
+    if (this.files.has(path)) return false
+    const f = this.handed.views.get(path)
+    if (f === undefined) return false
+    if (content === undefined || f.content !== content) return true
+    this.add(f.data, { content, sent: false })
+    return false
   }
   /** The view's text, the program's own where its file there has the same: held once (finding 4523). */
   private share(view: FileView, c: Checker): void {
     const sf = c.program.getSourceFile(view.data.path)
     if (sf !== undefined && sf.text === view.data.text) view.data.text = sf.text
   }
-  /** The view of the file at `path`, if this handle was sent one. */
+  /** The view of the file at `path`, if this handle was sent one: the project's of the call in progress, of the text another project's call may have brought. */
   file(path: string): FileView | undefined {
-    return this.files.get(path)
-  }
-  /**
-   * Hand `standIn` for the `SourceFile` of `path` from now on, where this handle holds its view
-   * (finding 6149): the object a project's `getSourceFiles()` handed out before the view was asked,
-   * which stands in for that view.
-   */
-  handAs(path: string, standIn: object): void {
     const f = this.files.get(path)
-    if (f !== undefined && isNativeView(standIn)) f.standIn(standIn)
+    if (f === undefined || f.among === this.handed) return f
+    const from = this.readOf.get(path)
+    // Sent for another project's call, a view holds this one's text too (`Sent::meet`).
+    const mine = this.viewed(f.data, from?.sent === false ? from.content : this.content)
+    this.files.set(path, mine)
+    return mine
   }
   /** Each project view a node's `getProject()` answered, by the project the call names. */
   private readonly projectViews = new Map<string, object>()
@@ -2955,16 +3081,12 @@ export class Views extends ViewsState {
     for (const view of this.files.values()) this.share(view, made)
     return made
   }
-  /** The view of node `i`, made on the first ask in a callback and kept until {@link release}. */
+  /** The view of node `i` of the file at `path`. */
   node(path: string, i: number): NodeView {
-    const f = this.files.get(path)
+    const f = this.file(path)
     if (f === undefined)
       throw new EessViewError(`the engine named a file it sent no view of: ${path}`)
     return f.node(i)
-  }
-  /** The end of a callback: no node object made in it is kept. */
-  release(): void {
-    for (const f of this.files.values()) f.release()
   }
 }
 
@@ -3021,7 +3143,12 @@ interface NativeProjectReads {
   files: (
     project: object,
     refuse: (why: string) => never,
-  ) => { paths: string[]; content: string | undefined }
+  ) => {
+    paths: string[]
+    content: string | undefined
+    /** The first file no view is built of, and why: every file of the project is then ts-morph's own (bug 1144). */
+    unviewed?: { file: string; reason: string } | undefined
+  }
 }
 
 /** ts-morph's `getExportedDeclarations()` of the file at `path`, as the engine answers it for `views`' handle, each declaration as its view. */
@@ -3074,10 +3201,10 @@ function nativeProjectFiles(
   )
 }
 
-/** What a project the engine names is kept by: its tsconfig, its workspace's, or its number. */
+/** What a project the engine names is kept by: its tsconfig, its workspace's in one order (a call names them as written, a list sorted), or its number. */
 function projectKey(p: NonNullable<ProjectData>): string {
   if ('held' in p) return `(held ${String(p.held)})`
-  return 'tsconfig' in p ? p.tsconfig : `(workspace ${p.tsconfigs.join(', ')})`
+  return 'tsconfig' in p ? p.tsconfig : `(workspace ${[...p.tsconfigs].sort().join(', ')})`
 }
 
 /** The tsconfigs of each project view of a `project()` or a `workspace()`, by the view (finding 4345). */

@@ -2002,3 +2002,124 @@ fn a_read_of_another_text_of_a_file_sent_makes_the_host_forget_its_views() {
     assert!(!sent.take_forget(), "nothing held to forget");
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// Bug 1144: a project that holds a file no view is built of is handed whole from the host's own
+/// tree, so no file is a view beside ts-morph's node. Every element goes by its span, a matcher's
+/// candidate by its place in the walk, no view is sent, and each call names the file and why.
+#[test]
+fn a_project_with_a_file_no_view_is_built_of_is_handed_by_spans_alone() {
+    // UTF-16 text (`é`) before the nodes, so their places are not their bytes; a comment, whose own
+    // `getPos()` is its start; two syntax lists at one place (the type arguments, and the union).
+    const TEXT: &str = "// é\n// b\nexport class K {}\nnew Array<string | undefined>(1);\n";
+    let source = sources(&[("f.ts", F), ("k.ts", TEXT)]);
+    let tree = file_tree("k.ts", TEXT).unwrap();
+    let nodes = |kind: &str| -> Vec<usize> {
+        (0..tree.nodes.len())
+            .filter(|&i| tree.nodes[i].kind == kind)
+            .collect()
+    };
+    let comment = nodes("SingleLineCommentTrivia")[1];
+    let union = nodes("UnionType")[0];
+    let lists: Vec<usize> = nodes("SyntaxList")
+        .into_iter()
+        .filter(|&i| {
+            (tree.nodes[i].start, tree.nodes[i].end)
+                == (tree.nodes[union].start, tree.nodes[union].end)
+        })
+        .collect();
+    assert_eq!(lists.len(), 2, "two lists at the union's place");
+    let elements: Vec<Value> = [comment, lists[0], lists[1]]
+        .iter()
+        .map(|n| json!({ "file": "k.ts", "node": n }))
+        .chain([json!({ "file": "f.ts", "node": 1 })])
+        .collect();
+    let unviewed = crate::project::Unviewed {
+        path: "/p/t.js".to_string(),
+        reason: "a form".to_string(),
+    };
+    let mut calls = Vec::new();
+    let mut sent = Sent::default();
+    sent.from_own_tree(Some(&unviewed));
+    {
+        let mut host = host_saying(
+            &[
+                r#"{"results": [true, false, true, false]}"#,
+                r#"{"results": ["a"]}"#,
+            ],
+            &mut calls,
+        );
+        let mut ask = asking(&source, &mut host, &mut sent);
+        let (_, kept) = matched(
+            &json!({ "match": 1, "elements": elements }).to_string(),
+            &mut ask,
+        )
+        .unwrap();
+        assert_eq!(
+            kept["k.ts"],
+            std::collections::HashSet::from([comment, lists[1]])
+        );
+        let class = json!({ "file": "k.ts", "class": 0, "span": [12, 29] });
+        keyed(
+            &json!({ "key": 2, "elements": [class] }).to_string(),
+            &mut ask,
+        )
+        .unwrap();
+    }
+    assert!(sent.is_empty(), "no view was sent");
+    for call in &calls {
+        assert_eq!(call["files"], json!([]));
+        assert_eq!(
+            call["unviewed"],
+            json!({ "file": "/p/t.js", "reason": "a form" })
+        );
+    }
+    let at = |i: usize| calls[0]["elements"][i]["at"].clone();
+    assert_eq!(
+        at(0),
+        json!({ "walk": comment, "pos": 5, "start": 5, "end": 9, "kinds": ["SingleLineCommentTrivia"] })
+    );
+    assert_eq!(
+        (at(1)["nth"].clone(), at(2)["nth"].clone()),
+        (Value::Null, json!(1))
+    );
+    assert_eq!(at(1)["pos"], at(2)["pos"]);
+    assert_eq!(
+        calls[1]["elements"],
+        json!([{ "file": "k.ts", "at": { "start": 11, "end": 28, "kinds": ["ClassDeclaration"] } }])
+    );
+    // The next project's every file has a view: handed as before.
+    sent.from_own_tree(None);
+    let mut calls = Vec::new();
+    {
+        let mut host = host_saying(&[r#"{"results": [true]}"#], &mut calls);
+        let marker = json!({ "match": 1, "elements": [{ "file": "f.ts", "node": 1 }] }).to_string();
+        matched(&marker, &mut asking(&source, &mut host, &mut sent)).unwrap();
+    }
+    assert_eq!(views_sent(&calls[0]), ["f.ts"]);
+    assert_eq!(calls[0].get("unviewed"), None);
+}
+
+/// A candidate of the file no view is built of has no node to be named by: refused by that reason.
+#[test]
+fn a_candidate_in_the_file_no_view_is_built_of_is_refused_by_name() {
+    let source = sources(&[("bad.ts", "let = ;\n"), ("f.ts", F)]);
+    let mut sent = Sent::default();
+    sent.from_own_tree(Some(&crate::project::Unviewed {
+        path: "bad.ts".to_string(),
+        reason: "a form".to_string(),
+    }));
+    for (file, node, says) in [
+        ("bad.ts", 1, "the native view of bad.ts is not built"),
+        ("f.ts", 9999, "node 9999 is none of the walk's"),
+    ] {
+        let mut calls = Vec::new();
+        let mut host = host_saying(&[], &mut calls);
+        let marker = json!({ "match": 1, "elements": [{ "file": file, "node": node }] });
+        let err = matched(
+            &marker.to_string(),
+            &mut asking(&source, &mut host, &mut sent),
+        )
+        .unwrap_err();
+        assert!(err.contains(says), "{err}");
+    }
+}

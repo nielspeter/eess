@@ -3,7 +3,7 @@
 ## Status
 
 - **State:** Draft, decided. The way is chosen (below: the comments are read, in five steps and one release); nothing is built, and no red test is written.
-- **Severity:** High. **The first run of a JavaScript project that writes its types in comments breaks**: `@typedef` and `@import` are how such a project says its types, and the first rule of its own that walks an import into one of those files, or searches it with a matcher of its own, is refused, over code that is ordinary and a rule that is right. 0.16.0 judged every one of them. It fails closed: nothing passes by a refusal. (A false pass that was found with it is [bug 1144](./1144-a-file-is-two-objects-to-a-rules-own-function-where-eess-builds-no-view-of-one.md).) A project of TypeScript alone meets it seldom.
+- **Severity:** Medium, by the board's words a **false red** and a missing capability, since [bug 1144](./fixed/1144-a-node-a-rules-own-function-keeps-is-not-the-node-the-next-call-is-handed.md)'s fix of 2026-12-29. It was High until then: the first rule of its own that walked an import into such a file was refused, so the first run of a JavaScript project that writes its types in comments broke. That rule is judged now, on ts-morph's tree of the project. What is left is the section below. It fails closed: nothing passes by a refusal. A project of TypeScript alone meets it seldom.
 - **Origin:** self-found · the fix of [bug 1134](./fixed/1134-eight-type-files-most-projects-have-are-still-refused-and-five-jsdoc-forms-are-placed-otherwise.md), which asked every installed JSDoc comment of the engine, 2026-12-29
 - **Reported:** 2026-12-29
 
@@ -36,6 +36,21 @@ of each kind over each. The four tags answer alike (the rule over bodies was ask
 | a predicate that walks an import into the file, and reads nothing     | judged | **refused**         | **refused**                           |
 | a predicate that walks an import into it and reads its functions      | judged | **refused**         | **refused**                           |
 | a matcher written by hand, over the calls of the file                 | judged | **refused**         | **refused**                           |
+
+**Since [bug 1144](./fixed/1144-a-node-a-rules-own-function-keeps-is-not-the-node-the-next-call-is-handed.md)** the same project is
+judged so, and the plan below is kept for what is left:
+
+| the rule                                                              | with `ts-morph` | with no `ts-morph` where the project finds it         |
+| --------------------------------------------------------------------- | --------------- | ----------------------------------------------------- |
+| eess's own rules but `duplicateBodies()`                              | judged          | judged                                                |
+| **any** predicate or condition of its own, over any file              | judged          | **refused**, where one handed another file was judged |
+| a matcher written by hand, over the calls of the file                 | **refused**     | **refused**                                           |
+| eess's own `smells.duplicateBodies()`, a tag inside a function's body | **refused**     | **refused**                                           |
+
+A package outside the project that holds such a file still refuses a function that walks into it. With pnpm the peer is
+installed where eess-ts finds it and the project does not, so "no `ts-morph`" is every such project that does not declare it
+itself; to look beside eess-ts as well is not decided ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
+clause 6 numbers a view by the project's own). And the run reads a ts-morph project it would not need: 2 to 5 s.
 
 **And a baseline.** In such a file a finding of eess's own `property()`, `expression()` or `comment()` matcher has no identity, since the
 engine names it off the walk it does not have, and a baseline knows it by its message: one written by 0.16.0 matches none
@@ -178,8 +193,9 @@ because the five steps leave it 15 files. Whether to build it is asked again of 
 
 ## Verification
 
+- [x] A rule whose own predicate walks an import into a file of the project with one of the four tags is judged, by ts-morph's tree ([bug 1144](./fixed/1144-a-node-a-rules-own-function-keeps-is-not-the-node-the-next-call-is-handed.md)).
 - [x] The decision, recorded with what was measured (above).
-- [ ] Red test written first, through the public door: a rule whose own predicate walks an import into a file with `@typedef` is judged.
+- [ ] Red test written first, through the public door: a matcher written by hand over a file with `@typedef`, and with no `ts-morph` a predicate that walks into it, are judged.
 - [ ] The same for a predicate, a condition and a matcher written by hand, and for each of the four tags, and it reads the comment's nodes as ts-morph does.
 - [ ] 404 of the 419 files are read, by the count above asked again.
 - [ ] No installed comment that is judged today is refused or answered otherwise, unless ts-morph answers it so.
