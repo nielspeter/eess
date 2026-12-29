@@ -614,10 +614,7 @@ impl<'s> Parser<'s> {
             "author" | "implements" | "augments" | "extends" | "this" | "enum" | "arg"
             | "argument" | "param" | "return" | "returns" | "template" | "type" | "satisfies"
             | "see" | "exception" | "throws" => None,
-            "import" | "typedef" => None,
-            "callback" | "overload" => {
-                return Err(format!("a JSDoc @{name} tag inside a body"));
-            }
+            "import" | "typedef" | "callback" | "overload" => None,
             _ => Some("JSDocTag"),
         };
         let mut end = None;
@@ -684,6 +681,18 @@ impl<'s> Parser<'s> {
                 children.extend(rest);
                 end = Some(ends);
                 "JSDocTypedefTag"
+            }
+            (None, "callback" | "overload") => {
+                let kind = if name == "callback" {
+                    children.extend(self.name_with_namespace()?);
+                    "JSDocCallbackTag"
+                } else {
+                    "JSDocOverloadTag"
+                };
+                let (rest, ends) = self.signature_tag(start, margin, &indent_text)?;
+                children.extend(rest);
+                end = Some(ends);
+                kind
             }
             (None, "import") => {
                 children.extend(self.import_tag()?);

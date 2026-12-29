@@ -25,6 +25,10 @@ const FORMS: Record<string, string> = {
     '/**\n * A shape.\n *\n * @typedef {Object} Shape of {@link area}\n * @property {string} name its name\n * @property {Object} [size]\n * @property {number} size.width\n */',
   'a @typedef with a @type':
     '/**\n * @typedef Shape\n * @type {{ name: string }} and {@link area}\n */',
+  'a @callback':
+    '/**\n * @callback Visit what it does\n * @param {string} name of {@link area}\n * @param {number} [depth]\n * @returns {boolean}\n */',
+  'an @overload, two of them':
+    '/**\n * @overload\n * @param {string} name\n * @returns {string}\n *\n * @overload\n * @param {number} name\n * @returns {number}\n */',
   'a type predicate': '/** @returns {value is Shape} whether it is one */',
   'any type in a union and a list': '/** @param {string|*} a @param {*[]} b */',
   "JSDoc's function type in a union":

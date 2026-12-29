@@ -1,6 +1,7 @@
 //! The JSDoc tags that hold other tags, as TypeScript parses them: `@typedef` with its `@property`
-//! tags (`parseTypedefTag`), and the members of a `@param` or `@property` whose type is `Object`
-//! (`parseNestedTypeLiteral`).
+//! tags (`parseTypedefTag`), `@callback` and `@overload` with their `@param` and `@returns`
+//! (`parseCallbackTag`, `parseOverloadTag`), and the members of a `@param` or `@property` whose type
+//! is `Object` (`parseNestedTypeLiteral`).
 use super::{Comment, Node, Parsed, Parser, T, TypeEvent};
 
 /// What a tag's child tags are asked to be (`PropertyLikeParse`).
@@ -90,8 +91,56 @@ impl Parser<'_> {
         Ok((children, end))
     }
 
+    /// `parseCallbackTag` after its name, and `parseOverloadTag`: the signature and the comment, and
+    /// the tag's end.
+    pub(super) fn signature_tag(
+        &mut self,
+        start: u32,
+        margin: i64,
+        indent_text: &str,
+    ) -> Parsed<(Vec<Node>, u32)> {
+        self.skip_ws();
+        let mut comment = self.tag_comment(margin, None)?;
+        let signature = self.signature(start, margin)?;
+        let signature_end = signature.end();
+        if matches!(comment, Comment::None) {
+            comment = self.trailing_from(start, self.full, margin, indent_text)?;
+        }
+        let end = match comment {
+            Comment::None => signature_end,
+            _ => self.full,
+        };
+        let mut children = vec![signature];
+        children.extend(comment.nodes());
+        Ok((children, end))
+    }
+
+    /// `parseJSDocSignature`: the `@param` tags that follow, up to another tag, and a `@returns`
+    /// right after them. A `@template` ends them, and is read and no node.
+    fn signature(&mut self, start: u32, margin: i64) -> Parsed<Node> {
+        let mut children = Vec::new();
+        while let Some(child) = self.child_tag(Target::Parameter, margin, None)? {
+            match child {
+                Child::Template => break,
+                Child::Type(node) | Child::Member(node) | Child::This(node) => children.push(node),
+            }
+        }
+        let saved = self.save();
+        let mut returns = None;
+        // The comment before an `@` stops at it, and it is read again.
+        if self.tok == T::At && self.next() == T::At {
+            let tag = self.tag(margin)?;
+            returns = matches!(tag, Node::Doc("JSDocReturnTag", ..)).then_some(tag);
+        }
+        if returns.is_none() {
+            self.restore(saved);
+        }
+        children.extend(returns);
+        Ok(Node::Doc("JSDocSignature", start, self.full, children))
+    }
+
     /// `parseJSDocTypeNameWithNamespace`: `Name`, or `NS.Inner.Name`, a namespace in a namespace.
-    fn name_with_namespace(&mut self) -> Parsed<Option<Node>> {
+    pub(super) fn name_with_namespace(&mut self) -> Parsed<Option<Node>> {
         if self.tok != T::Ident {
             return Ok(None);
         }
