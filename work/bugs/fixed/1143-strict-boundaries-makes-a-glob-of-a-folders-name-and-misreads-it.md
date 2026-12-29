@@ -16,7 +16,9 @@
   folder matching "/…/src/app/(staff)/\*\*" can never match anything in this project".
 - With [bug 1118](./1118-a-conditions-glob-with-an-unescaped-parenthesis-passes-over-the-import-it-forbids.md)'s fix, one more for each, of `preset/boundaries/shared-isolation`, which was green and could not
   fail for those folders. That finding is true, and has no place to be acted on: `folders` takes a pattern of folders.
-- `[slug]` is misread the other way: `/…/[slug]/**` also matches `src/app/s`, so that boundary held another's files.
+
+`[slug]` is no such folder: a glob reads a class with no range in it as its own text too, so its boundary worked. (It
+also matches `src/app/s`, a folder of that one letter. That stays as it was.)
 
 ## Root cause
 
@@ -29,8 +31,14 @@ The preset finds the real folders that `folders` matches and writes `${dir}/**` 
 Each folder found is written as a glob that names it alone (`as_glob`, `native/crates/eess-ts-native/src/misread.rs`), where
 the engine reads the project for both: `boundary_discovery` (`native/crates/eess-ts-native/src/called/models.rs`), which the
 TypeScript asks, and the expansion. All four rules made of a folder take it from there: `no-cycles`, `no-cross-boundary`,
-`shared-isolation`, `test-isolation`. A name with no character that a glob reads as syntax is written as before, `@scope` and
-`+page` among them, so no other project's findings change a letter.
+`shared-isolation`, `test-isolation`. A name is escaped only where it is misread as written, which is where the name as a glob does not match itself: the
+property of [bug 1118](./1118-a-conditions-glob-with-an-unescaped-parenthesis-passes-over-the-import-it-forbids.md), and
+no list of characters. `[slug]`, `@scope` and `+page` match themselves and are written letter for letter as before. That
+matters beyond the words of a finding: a finding's identity holds its rule's words, the glob among them, so an escape
+that was not needed would have made each accepted finding of a baseline new. For `(staff)` the rules could not work
+before, so there is no baseline to lose. The one that is left: a project that itself lies in a folder such as
+`my-app (copy)`, where the preset could not work, does not match a baseline carried there from a checkout of another
+name, for the root's own name is escaped too and is not found in the rule's words. The changeset says to take it again.
 
 No other preset or builder makes a glob of a real name: the engine and the packages were searched for each glob made of a
 value ([bug 1142](./1142-a-slice-or-layer-whose-glob-misreads-a-folders-name-is-empty-and-says-nothing.md)'s table names the one that writes it into a file instead).
@@ -38,7 +46,8 @@ value ([bug 1142](./1142-a-slice-or-layer-whose-glob-misreads-a-folders-name-is-
 ## Verification
 
 - [x] Red test written first, through the preset: `packages/ts/tests/presets/boundaries-over-folders-named-like-globs.test.ts`; both cases red on the engine of [bug 1118](./1118-a-conditions-glob-with-an-unescaped-parenthesis-passes-over-the-import-it-forbids.md)'s branch, green with the fix: no finding of a glob the preset wrote, and the import from one route group into another is found.
-- [x] A folder's name written as a glob matches that folder and not what the name alone would: `a_path_from_the_disk_is_written_as_a_glob_that_names_it_alone`.
+- [x] A folder's name written as a glob matches that folder, and is changed only where it would not: `a_path_from_the_disk_is_written_as_a_glob_that_names_it`.
+- [x] A baseline that 1.0.7 wrote over a boundary `[slug]` still matches, in the preset's test; red while every name with a bracket was escaped, which the review of pull request 521 found.
 - [x] No recorded case of the preset moves.
 
 Deferred: none

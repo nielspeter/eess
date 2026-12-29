@@ -55,8 +55,9 @@ and the glob as written does not match it.
   the slice, the folder and the ways to write it. The live slices are still judged beside it, as they are beside globs
   that overlap.
 - **A layer of `crossLayer`:** the same words, in place of "matched 0 files", whose cause it is.
-- **One cause, one finding.** Where the misread slice leaves no slice with a file, "Every slice … is empty" is not said as
-  well. A slice of a folder that is gone keeps today's words, or silence among live ones.
+- **One cause, one finding.** Where the misread slice leaves no slice with a file, "Every slice … is empty" is not said of
+  it as well. A slice that is empty for another reason is still named there, by its own cause: once the misread one is
+  mended it would be one empty slice among live ones, which nothing says. A slice of a folder that is gone keeps today's words, or silence among live ones.
 - A slice has one glob, so where the pattern is meant the finding gives another form of it (`'src/@(a|b)/**'`), and not one
   glob for each path.
 
@@ -77,7 +78,7 @@ From the API description (`native/api/eess-ts.json`: each parameter that is a gl
 | `slices().matching`                                                                                                                                            | red: resolved no slices                    | the same. Its prefix is searched as plain text, so an escaped name finds nothing; its advice, `*` for that level, works              |
 | `crossLayer().layer`                                                                                                                                           | red: matched 0 files                       | red, says why                                                                                                                        |
 | `resolvers(p, glob)`                                                                                                                                           | red: can never match                       | the same                                                                                                                             |
-| `schema(p, glob)`                                                                                                                                              | throws: no files found                     | the same                                                                                                                             |
+| `schema(p, glob)`, `loadSchemaFromGlob(rootDir, glob)`                                                                                                         | throws: no files found                     | the same                                                                                                                             |
 | `smells.….inFolder`, alone                                                                                                                                     | red                                        | the same                                                                                                                             |
 | `smells.….inFolder`, beside a live one                                                                                                                         | **passed over its files** (3 of 5)         | the same: [bug 1131](../1131-some-globs-that-misread-a-folders-name-still-pass.md)                                                   |
 | `smells.….ignorePaths`                                                                                                                                         | ignores nothing: judges more               | the same, the safe way                                                                                                               |
@@ -94,53 +95,55 @@ the source folder of the tsconfig into the rule file it makes (`'**/src/**'`), w
 ## The branches that decide, and what holds them
 
 eess-ts's engine has no sabotage matrix. Each branch that decides in the fixes of [bug 1118](./1118-a-conditions-glob-with-an-unescaped-parenthesis-passes-over-the-import-it-forbids.md), this one and
-[bug 1143](./1143-strict-boundaries-makes-a-glob-of-a-folders-name-and-misreads-it.md) was broken on its own and the engine's tests run against it; with nothing broken all are green. 38 of 38 turn
+[bug 1143](./1143-strict-boundaries-makes-a-glob-of-a-folders-name-and-misreads-it.md) was broken on its own and the engine's tests run against it; with nothing broken all are green. 40 of 40 turn
 a test red, the first of them named here.
 
-| broken                                                          | red                                                                            |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| a level is never read as text                                   | `a_level_no_regex_can_be_made_of_is_read_as_its_text`                          |
-| an escaped name is read with its escapes                        | `a_glob_that_escapes_a_name_is_never_misread`                                  |
-| a name the glob matches as written is a miss                    | `a_path_the_glob_matches_as_written_is_not_missed`                             |
-| a way to write it is offered unmatched                          | `each_way_to_write_a_glob_is_compiled_once`                                    |
-| a glob with characters to misread is answered at once           | `a_layer_whose_glob_misreads_a_folder_s_name_says_so_and_not_that_it_is_empty` |
-| a level matched as a glob counts as read as text                | `a_path_the_glob_matches_as_a_glob_is_not_read_as_text`                        |
-| the way to write a negated glob loses its bang                  | `a_negated_glob_is_read_by_the_pattern_it_leaves_out`                          |
-| a misread path is not asked for                                 | `a_condition_s_glob_that_misreads_a_folder_s_name_fails_the_rule`              |
-| a predicate is not asked                                        | `a_predicate_s_glob_that_misreads_a_folder_s_name_fails_the_rule`              |
-| a predicate under and() or or() is not asked                    | `a_predicate_s_glob_that_misreads_a_folder_s_name_fails_the_rule`              |
-| a way to write a glob is compiled again for each thing          | `each_way_to_write_a_glob_is_compiled_once`                                    |
-| a slice is not asked                                            | `a_slice_whose_glob_misreads_a_folder_s_name_is_said`                          |
-| a rule of misread slices alone is told only that they are empty | `a_slice_whose_glob_misreads_a_folder_s_name_is_said`                          |
-| a layer is not asked                                            | `a_layer_whose_glob_misreads_a_folder_s_name_says_so_and_not_that_it_is_empty` |
-| a condition of the caller is handed a misread layer             | `a_layer_whose_glob_misreads_a_folder_s_name_says_so_and_not_that_it_is_empty` |
-| a folder is written as a glob as it is called                   | `a_boundary_is_named_by_its_folder_and_written_as_a_glob_of_it`                |
-| the engine's preset writes the slices by the name as it is      | `strict_boundaries_writes_a_folder_s_name_as_a_glob_of_it`                     |
-| the engine's preset writes the other rules by the name as it is | `strict_boundaries_writes_a_folder_s_name_as_a_glob_of_it`                     |
-| the discovery hands over the names as they are                  | `a_boundary_is_named_by_its_folder_and_written_as_a_glob_of_it`                |
-| the discovery's slices are globs of the names as they are       | `a_boundary_is_named_by_its_folder_and_written_as_a_glob_of_it`                |
-| a predicate under not() is not asked                            | `a_predicate_s_glob_that_misreads_a_folder_s_name_fails_the_rule`              |
-| said again for each step that holds the text                    | `a_condition_s_glob_that_misreads_a_folder_s_name_fails_the_rule`              |
-| asked of a query                                                | `a_predicate_s_glob_that_misreads_a_folder_s_name_fails_the_rule`              |
-| a path is named from the first project alone                    | `a_glob_is_misread_by_the_names_the_engine_reads_it_by`                        |
-| a rule of absence is not admitted by what its selector misreads | `a_dead_selector_that_misreads_a_folder_s_name_says_how_to_write_it`           |
-| the dead-glob finding keeps the wildcard remedy                 | `a_dead_selector_that_misreads_a_folder_s_name_says_how_to_write_it`           |
-| a selector does not ask the walk                                | `an_import_s_glob_looks_at_one_place_on_disk_and_never_walks_it`               |
-| an import glob does not look at its place                       | `an_import_s_glob_looks_at_one_place_on_disk_and_never_walks_it`               |
-| a place that is a file is not seen                              | `an_import_s_glob_looks_at_one_place_on_disk_and_never_walks_it`               |
-| a place short of the misread level is looked at                 | `the_place_a_glob_names_is_looked_up_level_by_level`                           |
-| an absolute glob is looked for under the project                | `the_place_a_glob_names_is_looked_up_level_by_level`                           |
-| a place is looked for past a level that is not there            | `a_layer_whose_glob_misreads_a_folder_s_name_says_so_and_not_that_it_is_empty` |
-| a condition is not asked of the imports it judges               | `a_glob_that_passes_over_an_import_by_its_specifier_names_that_import`         |
-| a predicate is not asked of the imports                         | `a_glob_that_passes_over_an_import_by_its_specifier_names_that_import`         |
-| a type-only import is asked where the step ignores those        | `a_glob_that_passes_over_an_import_by_its_specifier_names_that_import`         |
-| a require is asked                                              | `a_glob_that_passes_over_an_import_by_its_specifier_names_that_import`         |
-| onlyHaveTypeImportsFrom is asked of a dynamic import            | `a_glob_that_passes_over_an_import_by_its_specifier_names_that_import`         |
-| an import is not read by its specifier                          | `a_glob_that_passes_over_an_import_by_its_specifier_names_that_import`         |
+| broken                                                             | red                                                                            |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| a level is never read as text                                      | `a_layer_whose_glob_misreads_a_folder_s_name_says_so_and_not_that_it_is_empty` |
+| an escaped name is read with its escapes                           | `a_glob_that_escapes_a_name_is_never_misread`                                  |
+| a name the glob matches as written is a miss                       | `a_path_the_glob_matches_as_written_is_not_missed`                             |
+| a way to write it is offered unmatched                             | `each_way_to_write_a_glob_is_compiled_once`                                    |
+| a glob with characters to misread is answered at once              | `a_level_no_regex_can_be_made_of_is_read_as_its_text`                          |
+| a level matched as a glob counts as read as text                   | `a_path_the_glob_matches_as_a_glob_is_not_read_as_text`                        |
+| the way to write a negated glob loses its bang                     | `a_negated_glob_is_read_by_the_pattern_it_leaves_out`                          |
+| a misread path is not asked for                                    | `a_condition_s_glob_that_misreads_a_folder_s_name_fails_the_rule`              |
+| a predicate is not asked                                           | `a_predicate_s_glob_that_misreads_a_folder_s_name_fails_the_rule`              |
+| a predicate under and() or or() is not asked                       | `a_predicate_s_glob_that_misreads_a_folder_s_name_fails_the_rule`              |
+| a way to write a glob is compiled again for each thing             | `each_way_to_write_a_glob_is_compiled_once`                                    |
+| a slice is not asked                                               | `a_slice_whose_glob_misreads_a_folder_s_name_is_said`                          |
+| a misread slice alone is told that it is empty too                 | `a_slice_whose_glob_misreads_a_folder_s_name_is_said`                          |
+| a slice empty for another reason is not named beside a misread one | `a_slice_whose_glob_misreads_a_folder_s_name_is_said`                          |
+| a layer is not asked                                               | `a_layer_whose_glob_misreads_a_folder_s_name_says_so_and_not_that_it_is_empty` |
+| a condition of the caller is handed a misread layer                | `a_layer_whose_glob_misreads_a_folder_s_name_says_so_and_not_that_it_is_empty` |
+| a folder that is misread is written as it is called                | `a_boundary_is_named_by_its_folder_and_written_as_a_glob_of_it`                |
+| a folder that a glob reads as itself is escaped                    | `a_path_from_the_disk_is_written_as_a_glob_that_names_it`                      |
+| the engine's preset writes the slices by the name as it is         | `strict_boundaries_writes_a_folder_s_name_as_a_glob_of_it`                     |
+| the engine's preset writes the other rules by the name as it is    | `strict_boundaries_writes_a_folder_s_name_as_a_glob_of_it`                     |
+| the discovery hands over the names as they are                     | `a_boundary_is_named_by_its_folder_and_written_as_a_glob_of_it`                |
+| the discovery's slices are globs of the names as they are          | `a_boundary_is_named_by_its_folder_and_written_as_a_glob_of_it`                |
+| a predicate under not() is not asked                               | `a_predicate_s_glob_that_misreads_a_folder_s_name_fails_the_rule`              |
+| said again for each step that holds the text                       | `a_condition_s_glob_that_misreads_a_folder_s_name_fails_the_rule`              |
+| asked of a query                                                   | `a_predicate_s_glob_that_misreads_a_folder_s_name_fails_the_rule`              |
+| a path is named from the first project alone                       | `a_glob_is_misread_by_the_names_the_engine_reads_it_by`                        |
+| a rule of absence is not admitted by what its selector misreads    | `a_dead_selector_that_misreads_a_folder_s_name_says_how_to_write_it`           |
+| the dead-glob finding keeps the wildcard remedy                    | `a_dead_selector_that_misreads_a_folder_s_name_says_how_to_write_it`           |
+| a selector does not ask the walk                                   | `an_import_s_glob_looks_at_one_place_on_disk_and_never_walks_it`               |
+| an import glob does not look at its place                          | `an_import_s_glob_looks_at_one_place_on_disk_and_never_walks_it`               |
+| a place that is a file is not seen                                 | `an_import_s_glob_looks_at_one_place_on_disk_and_never_walks_it`               |
+| a place short of the misread level is looked at                    | `the_place_a_glob_names_is_looked_up_level_by_level`                           |
+| an absolute glob is looked for under the project                   | `the_place_a_glob_names_is_looked_up_level_by_level`                           |
+| a place is looked for past a level that is not there               | `a_layer_whose_glob_misreads_a_folder_s_name_says_so_and_not_that_it_is_empty` |
+| a condition is not asked of the imports it judges                  | `a_glob_that_passes_over_an_import_by_its_specifier_names_that_import`         |
+| a predicate is not asked of the imports                            | `a_glob_that_passes_over_an_import_by_its_specifier_names_that_import`         |
+| a type-only import is asked where the step ignores those           | `a_glob_that_passes_over_an_import_by_its_specifier_names_that_import`         |
+| a require is asked                                                 | `a_glob_that_passes_over_an_import_by_its_specifier_names_that_import`         |
+| onlyHaveTypeImportsFrom is asked of a dynamic import               | `a_glob_that_passes_over_an_import_by_its_specifier_names_that_import`         |
+| an import is not read by its specifier                             | `a_glob_that_passes_over_an_import_by_its_specifier_names_that_import`         |
 
 ## Verification
 
-- [x] Red test written first, through `rule.violations()`: `packages/ts/tests/core/a-slice-that-misreads-a-folders-name.test.ts`; 5 of its 7 cases red on the engine of [bug 1118](./1118-a-conditions-glob-with-an-unescaped-parenthesis-passes-over-the-import-it-forbids.md)'s branch, all green with the fix. The other two say what must not change.
+- [x] Red test written first, through `rule.violations()`: `packages/ts/tests/core/a-slice-that-misreads-a-folders-name.test.ts`; 6 of its 8 cases red on the engine of [bug 1118](./1118-a-conditions-glob-with-an-unescaped-parenthesis-passes-over-the-import-it-forbids.md)'s branch, all green with the fix. The other two say what must not change.
 - [x] The escaped form the finding gives finds the import, in the same test, for `assignedFrom` and `layeredArchitecture`.
 - [x] A slice of a folder that is gone, and a group that is meant, are left alone; no cause is said twice.
 - [x] The engine's own tests: `a_slice_whose_glob_misreads_a_folder_s_name_is_said`, `a_layer_whose_glob_misreads_a_folder_s_name_says_so_and_not_that_it_is_empty`.
