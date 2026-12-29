@@ -639,8 +639,9 @@ mod tests {
         };
         let receipt = || {
             let ctx = crate::filters::RuleContext::default();
-            let stale =
-                || crate::filters::stale_waiver_violation(&comment, "/r/shared.ts", true, &ctx);
+            let stale = || {
+                crate::filters::stale_waiver_violation((&comment, &[]), "/r/shared.ts", true, &ctx)
+            };
             CollectResult::new(vec![stale(), stale()], Evidence::examined(2))
         };
         let mut session = Session::new("/r");
@@ -666,7 +667,7 @@ mod tests {
             end_line: None,
         };
         let ctx = crate::filters::RuleContext::default();
-        let stale = crate::filters::stale_waiver_violation(&comment, "/r/a.ts", true, &ctx);
+        let stale = crate::filters::stale_waiver_violation((&comment, &[]), "/r/a.ts", true, &ctx);
         let cause = Violation {
             bypass_filters: true,
             message: "the selector matched nothing".into(),

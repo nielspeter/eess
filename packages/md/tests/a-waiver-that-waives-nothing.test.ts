@@ -162,3 +162,38 @@ describe.each(CORPORA)('a waiver that waives nothing, in a corpus %s (ADR-028)',
     })
   })
 })
+
+describe('an example of a waiver that a page shows (bug 0291)', () => {
+  const WAIVER = `<!-- eess-exclude ${ID}: why -->`
+  const SLASHES = `// eess-exclude ${ID}: why`
+  const shown = (text: string) => {
+    const c = corpusFromText({ 'docs/a.md': `${text}\n\n[b](./b.md)\n`, 'docs/b.md': B })
+    return links(c).that().areInternal().should().resolve().rule({ id: ID }).violations()
+  }
+
+  it.each([
+    ['a fence', `# A\n\n\`\`\`markdown\n${WAIVER}\n\`\`\``],
+    ['backticks', `# A\n\nWrite \`${SLASHES}\` above it.`],
+    ['backticks in a quote', `# A\n\n> Write \`${WAIVER}\` above it.`],
+    ['backticks in front matter', `---\ndescription: "\`${SLASHES}\`"\n---\n\n# A`],
+    [
+      'an id no rule holds',
+      `# A\n\n> \`\`\`markdown\n> ${WAIVER.replace(ID, 'your/rule')}\n> \`\`\``,
+    ],
+  ])('in %s it is text', (_way, text) => {
+    expect(shown(text)).toHaveLength(0)
+    expect(shown(text).examined).toBe(1)
+  })
+
+  it.each([
+    ['a fence in a quote', `# A\n\n> \`\`\`markdown\n> ${WAIVER}\n> \`\`\``],
+    ['prose', `# A\n\nWrite ${SLASHES} above it.`],
+    ['front matter', `---\ndescription: ${SLASHES}\n---\n\n# A`],
+  ])('in %s it is read as one, and the finding says the way out', (_where, text) => {
+    const found = shown(text)
+    expect(found.map((v) => v.message.startsWith(STALE))).toEqual([true])
+    expect(found[0]?.suggestion).toContain(
+      'If the page shows it as an example, write it in backticks, or with an id no rule holds.',
+    )
+  })
+})

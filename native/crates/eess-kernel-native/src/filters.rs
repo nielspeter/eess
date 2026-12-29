@@ -612,7 +612,8 @@ pub(crate) fn stale_elsewhere(
         };
         let own = parsed.exclusions.iter().filter(|c| &c.rule_id == rule_id);
         let stamped = flavor.undocumented_is_stamped_error;
-        out.extend(own.map(|c| stale_waiver_violation(c, &c.file, stamped, ctx)));
+        let among = &parsed.exclusions;
+        out.extend(own.map(|c| stale_waiver_violation((c, among), &c.file, stamped, ctx)));
     }
     out
 }
@@ -1350,7 +1351,7 @@ pub(crate) fn stale_said(
             session.write_stderr(&said);
             continue;
         }
-        let mut v = stale_waiver_violation(c, &file, stamped_error, ctx);
+        let mut v = stale_waiver_violation((c, comments), &file, stamped_error, ctx);
         if let Some(at) = held_file_place(&c.file) {
             hold_file(&mut v, at);
         }
@@ -1704,6 +1705,30 @@ pub(crate) fn without_waivers_in_use_beside(
         .collect()
 }
 
+/// What to do about a waiver that waives nothing: remove its comment, or, where the comment names other rules too, whose
+/// waivers it may be in use for, take the one id out of it. `among`: the waivers read beside it.
+fn taken_out(waiver: &ExclusionComment, among: &[ExclusionComment]) -> String {
+    let beside = |c: &ExclusionComment| {
+        c.rule_id != waiver.rule_id && (&c.file, c.line) == (&waiver.file, waiver.line)
+    };
+    if among.iter().any(beside) {
+        let id = &waiver.rule_id;
+        format!("Take '{id}' out of the comment, which names other rules too")
+    } else {
+        "Remove the comment".to_string()
+    }
+}
+
+/// The way out for a waiver that a Markdown page shows and does not mean, in a place where the kernel does not see that it
+/// is code (a fence in a quote, front matter, bug 0291).
+fn shown_as_an_example(file: &str) -> &'static str {
+    if crate::exclusion_comments::is_markdown_like(file) {
+        " If the page shows it as an example, write it in backticks, or with an id no rule holds."
+    } else {
+        ""
+    }
+}
+
 /// The finding for a waiver of a rule that waived nothing (ADR-028 clause 1), at the comment's file
 /// (`file`, as a finding names it) and line: the one constructor of it. The kernel cannot tell why
 /// it waives nothing, so the message names the ways: three, and a fourth where the rule has an
@@ -1711,7 +1736,7 @@ pub(crate) fn without_waivers_in_use_beside(
 /// one for a waiver with no reason is: an error that no waiver, exclusion, baseline, diff or
 /// `.warn()` removes (ADR-021 clause 5), written as that one is ([`undocumented_violation_in`]).
 pub fn stale_waiver_violation(
-    comment: &ExclusionComment,
+    (comment, among): (&ExclusionComment, &[ExclusionComment]),
     file: &str,
     stamped_error: bool,
     ctx: &RuleContext,
@@ -1761,7 +1786,9 @@ pub fn stale_waiver_violation(
             "{WAIVES_NOTHING}'{rule_id}' has no finding{left} {under}. Either the finding it was written for is gone, or {excluded}{moved}, or '{rule_id}' does not judge this file. A waiver left where nothing is waived excuses the next violation written there."
         ),
         suggestion: Some(format!(
-            "Remove the comment; or, {away}. If another rule shares the id '{rule_id}' and this waiver is its, check the two together ({}) or give each an id of its own. {}",
+            "{}; or, {away}.{} If another rule shares the id '{rule_id}' and this waiver is its, check the two together ({}) or give each an id of its own. {}",
+            taken_out(comment, among),
+            shown_as_an_example(file),
             words.together(),
             words.unsuppressable()
         )),
@@ -2792,6 +2819,48 @@ mod tests {
         assert_eq!(said(Some("r"), none), Value::Null);
     }
 
+    /// What to do about it is true of the comment it is: one that names other rules too keeps their waivers, which may be in
+    /// use, and loses this id alone; in a Markdown page, one that is an example has a way out of its own.
+    #[test]
+    fn what_to_do_about_a_waiver_that_waives_nothing_is_true_of_its_comment() {
+        let texts = [
+            (
+                "a.ts",
+                "// eess-exclude r, other: why\nx\n// eess-exclude r: why\nx\n",
+            ),
+            ("b.md", "<!-- eess-exclude r: why -->\nx\n"),
+        ];
+        let example = "If the page shows it as an example, write it in backticks, or with an id no rule holds.";
+        // In a file with no finding of the rule, and beside one.
+        for beside in [false, true] {
+            let out_of_reach = || Violation {
+                line: 9,
+                ..finding().remove(0)
+            };
+            let found: Vec<Violation> = beside.then(out_of_reach).into_iter().collect();
+            let project = &mut Project::of(&texts);
+            let mut session = Session::new("/");
+            let ctx = rule(Some("r"));
+            let kept = apply_filters(&mut session, found, &ctx, project, Flavor::KERNEL).kept;
+            let stale = kept.iter().filter(|v| v.message.starts_with(STALE));
+            let fixes: Vec<&str> = stale.filter_map(|v| v.suggestion.as_deref()).collect();
+            assert_eq!(fixes.len(), 3, "{fixes:?}");
+            assert!(
+                fixes[0]
+                    .starts_with("Take 'r' out of the comment, which names other rules too; or, "),
+                "{}",
+                fixes[0]
+            );
+            assert!(
+                fixes[1].starts_with("Remove the comment; or, "),
+                "{}",
+                fixes[1]
+            );
+            let shown: Vec<bool> = fixes.iter().map(|f| f.contains(example)).collect();
+            assert_eq!(shown, [false, false, true]);
+        }
+    }
+
     /// The finding of a rule that did not judge: a configuration finding of its own.
     fn cause(rule: &str, rule_id: Option<&str>) -> Violation {
         Violation {
@@ -2854,14 +2923,17 @@ mod tests {
     fn a_run_says_none_of_an_id_of_which_a_rule_did_not_judge() {
         let waiver = |file: &str, line| {
             stale_waiver_violation(
-                &ExclusionComment {
-                    rule_id: "r".into(),
-                    reason: "why".into(),
-                    file: file.into(),
-                    line,
-                    is_block: false,
-                    end_line: None,
-                },
+                (
+                    &ExclusionComment {
+                        rule_id: "r".into(),
+                        reason: "why".into(),
+                        file: file.into(),
+                        line,
+                        is_block: false,
+                        end_line: None,
+                    },
+                    &[],
+                ),
                 file,
                 true,
                 &rule(Some("r")),

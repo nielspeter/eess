@@ -902,7 +902,7 @@ mod tests {
             end_line: None,
         };
         crate::filters::stale_waiver_violation(
-            &comment,
+            (&comment, &[]),
             "/r/shared.ts",
             true,
             &crate::filters::RuleContext::default(),
