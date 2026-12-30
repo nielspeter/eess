@@ -43,7 +43,7 @@ steps: .onlyImportFrom("src/**").andShould().notImportFrom("src/infra/**").
 
 **It rests on proof, never on a guess of what was meant.** The step finds what every `!` names and no other glob allows. By the text of the globs, their braces expanded, that is nothing in two cases:
 
-- **another glob covers a `!`**: it is some names and then `/**`, and the `!` goes on from the same names, `'src/**', '!src/infra/**'`, or it is `'**'`. What to write is two steps. In the second a glob that may be an exception to the `!` is beside it: `.onlyImportFrom("!src/infra/**", "src/infra/index.ts")`;
+- **another glob covers a `!`**: it is some names and then `/**`, and the `!` goes on from the same names, `'src/**', '!src/infra/**'`, or it is `'**'`. What to write is two steps. A glob that may be an exception to the `!`, by its text or because an import of the project is named by both, stays beside it in the second: `.onlyImportFrom("!src/infra/**", "src/infra/index.ts")`;
 - **no import meets two of the `!`s**: they have the same names up to one that is written in letters in both and is another, `'!src/infra/**', '!src/old/**'`, or each is the name of a package and no more, `'!zod', '!lodash'`. What to write is one glob in the place of those, `"!{src/infra/**,src/old/**}"`, which leaves the others and the options as they are.
 
 A folder's own path and a scope are written with `/**`, for an import is of neither by itself ([bug 1207](./1207-an-import-glob-that-names-a-folder-or-a-scope-without-its-stars-bans-nothing.md)).
@@ -72,7 +72,7 @@ The code is `native/crates/eess-ts-native/src/eval/allows_all.rs`.
 ## Verification
 
 - [x] Red first, through the public door of eess-ts 1.4.0: `'src/**', '!src/infra/**'` and two `!` globs found 0 over the import, and the two steps found 1.
-- [x] **The first design was wrong, and a review found it.** It told of each `!` beside another glob but for a part of it, and so of nine forms that find what they are meant to: `'!src/features/**', '**/index.ts'`, `'!**/node_modules/**', 'zod'`, an alias, the same braces in both globs. Its advice forbade the exception itself, and of a folder with an index it advised a glob that finds nothing. The review's table is a test now, each row with the answer of 1.4.0: `packages/ts/tests/a-negated-glob-beside-another-is-told.test.ts`.
+- [x] **The first design was wrong, and a review found it.** It told of each `!` beside another glob but for a part of it, and so of nine forms that find what they are meant to: `'!src/features/**', '**/index.ts'`, `'!**/node_modules/**', 'zod'`, an alias, the same braces in both globs. Its advice forbade the exception itself, and of a folder with an index it advised a glob that finds nothing. The review's table is a test now, each quiet row with the answer of 1.4.0: `packages/ts/tests/a-negated-glob-beside-another-is-told.test.ts`. Of the review's own 89 cases, run on 1.4.0 and on this, the answers differ in the 9 that are told, and in one that is bug 1207's.
 - [x] Each form that is told, with what the finding says to write put in its place, over an import that had passed: there, and in `native/crates/eess-ts-native/src/eval/allows_all/tests.rs`. A folder with an index and one with none, the step with its options, and both presets are among them.
 - [x] Each branch that decides, broken by itself: ROWS, each red.
 - [x] No recorded answer changed: none of the recorded rules has the form.
