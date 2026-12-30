@@ -2,7 +2,7 @@
 project is run by Python, which says of every handler what brings it in and what it does (`rules.py`, `ran_as_caught`), and of
 every name of a module or a class whether it has a hint, and of every class whether it is an enumeration (`ran_as_hinted`); the
 reference evaluator must say the same, and the engine what the evaluator says. Of a comment it is known as it is made whether
-it gives a reason.
+it gives a reason, and of an enumeration whether its source says that it is one (`enumerations`).
 
 `random_rules.py` runs it. A module gives names to exceptions in every way `random_names.py` gives them to functions, in modules
 that take them from each other, and in tuples. Of each name it is known as it is made whether the source says what it holds: a handler of
@@ -42,6 +42,8 @@ class Module:
         self.given = {}
         # The functions whose handler may be said not to be known, and those whose handler is broad and not said to be.
         self.unknown, self.either, self.limits = [], [], []
+        # The classes that Python has as an enumeration here, and whose source does not say that they are one.
+        self.unsure = []
         for _ in range(rnd.choice((2, 4, 6))):
             rnd.choice((self.take, self.take, self.builtin, self.assign, self.assign, self.several, self.several, self.twice, self.by_function, self.its_own, self.maker))()
         for _ in range(rnd.choice((2, 4))):
@@ -173,10 +175,36 @@ class Module:
             imports = f"import {module}\n"
         elif above and self.rnd.random() < 0.5:
             base, imports = above, ""
+        held = self.held.get(base) or self.others.get(base.rpartition(".")[0], {}).get(base.rpartition(".")[2]) or ("no enum" if base == "object" else "enum")
+        if self.rnd.random() < 0.4:
+            base, imports, held = self.one_of_two(mine, base, imports, held)
         self.lines.append(f"{imports}class {mine}({base}):\n    pass")
         self.lines.append(f"class {mine}Last({mine}):\n    ONE = 1\n    TWO = 2")
         self.enums.append(mine)
-        self.held[mine] = "enum"
+        self.held[mine] = held
+        self.unsure += [f"{self.name}.{mine}", f"{self.name}.{mine}Last"] if held == "perhaps enum, is" else []
+
+    def one_of_two(self, mine: str, base: str, imports: str, held: str) -> tuple:
+        """A base that is one thing where a condition holds, or an import does not fail, and another where not: its name, what binds
+        it, and whether that is an enumeration: not known where one of the two is and the other is not, or is not found."""
+        name, runs, other = f"{mine}Base", self.rnd.random() < 0.5, self.rnd.choice(("Enum", "object"))
+        way = self.rnd.choice(("if", "if", "try"))
+        if way == "try":
+            # The import fails here, and what its module would give is not known: nobody has it.
+            self.unsure += [f"{self.name}.{name}"] if held == "perhaps enum, is" else []
+            return name, f"{imports}try:\n    from nowhere import Kind as {name}\nexcept ImportError:\n    class {name}({base}):\n        pass\n", self.perhaps(held, None, True)
+        both = [f"class {name}({base}):\n        pass", f"class {name}({other}):\n        pass"]
+        first, last = both if runs else both[::-1]
+        of_the_other = "enum" if other == "Enum" else "no enum"
+        lines = f"{imports}from enum import Enum\nif __name__:\n    {first}\nelse:\n    {last}\n"
+        return name, lines, self.perhaps(held, of_the_other, runs)
+
+    def perhaps(self, one: str, other: str | None, is_one: bool) -> str:
+        """Whether a class is an enumeration that is `one` or `other`, by which of them it is as Python runs it."""
+        if one == other and not one.startswith("perhaps"):
+            return one
+        ran = one if is_one else other
+        return "perhaps enum, is" if ran in ("enum", "perhaps enum, is") else "perhaps enum, is not"
 
     def fields(self) -> None:
         one = lambda: self.rnd.choice(("{n} = 1", "{n}: int = 1", "{n}: int", "{n} = 1\n    {n}: int = 2", "{n}: int\n    {n} = 1", "{n}, {n}z = 1, 2", "if True:\n        {n}: int = 1\n    else:\n        {n} = 2",
@@ -284,7 +312,7 @@ def in_two_roots(rnd: random.Random) -> tuple:
 def write(base: pathlib.Path, seed: str) -> dict:
     """Makes a project under `base`; its modules, and each of their comments with whether it gives a reason."""
     rnd = random.Random(seed)
-    others, sources, comments, unknown, either, limits = {}, {"pack.__init__": ""}, {}, [], [], []
+    others, sources, comments, unknown, either, limits, unsure = {}, {"pack.__init__": ""}, {}, [], [], [], []
     # A module that two roots hold, which of them is found turning on which comes first.
     (others["both"], both) = in_two_roots(rnd)
     for name in MODULES:
@@ -294,6 +322,7 @@ def write(base: pathlib.Path, seed: str) -> dict:
         unknown += made.unknown
         either += made.either
         limits += made.limits
+        unsure += made.unsure
     for name, source in sources.items():
         path = base / "runs" / (name.replace(".", "/") + ".py")
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -301,4 +330,5 @@ def write(base: pathlib.Path, seed: str) -> dict:
     for root, source in zip(ROOTS, both):
         (base / root).mkdir(exist_ok=True)
         (base / root / "both.py").write_text(source, encoding="utf-8")
-    return {"root": "runs", "roots": list(ROOTS), "modules": list(MODULES), "limits": [], "held": limits, "unknown": unknown, "either": either, "comments": comments}
+    return {"root": "runs", "roots": list(ROOTS), "modules": list(MODULES), "limits": [], "held": limits, "unknown": unknown, "either": either, "comments": comments,
+            "enumerations": unsure}

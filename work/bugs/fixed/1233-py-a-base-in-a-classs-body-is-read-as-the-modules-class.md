@@ -49,11 +49,12 @@ Task 2 of [plan 1235](../../plans/1235-eess-py-a-class-is-a-subject-of-its-own.m
 
 [Bug 0880](../0880-an-import-in-a-class-s-body-is-read-as-the-module-s-own.md) is another path to a kindred fault, what another module takes of this one, and stays open.
 
-**What it leaves open.** Only a statement that stands directly in the class's body binds a name for certain; one within a `with`, a loop or a `try` does not, and there both are read. Three shapes stay as they were in 1.1.3:
+**What it leaves open.** Only a statement that stands directly in the class's body binds a name for certain; one within a `with`, a loop or a `try` does not, and there both are read. Two shapes stay as they were in 1.1.3:
 
 - `run()` above a `from other import run` of the same body is passed over, though Python calls the module's there.
 - From Python 3.14 on an annotation is read once the body has run, so `x: run` above the class's own `def run` is the class's. `not_read("subprocess.run")` reports it. One below the `def` is read as the class's on every version.
-- `have_type_hints()` asks no hint where a base may be one of two classes and one is an enumeration (`if …: class Colour: …`, then `class Of(Colour)`).
+
+A third was closed by task 3 of the plan: `have_type_hints()` asked no hint where a base may be one of two classes and one is an enumeration (`if …: class Colour: …`, then `class Of(Colour)`).
 
 ## Verification
 
