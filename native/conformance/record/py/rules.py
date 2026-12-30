@@ -972,7 +972,7 @@ def variable_hints(variable, facts, options, project, file: str, own):
         return []
     if variable["made_by"] and project.asks(read_at(facts, variable["made_by"]), file, own, DECLARES, False)[0] is True:
         return []
-    if variable["class"] is not None and (os.path.realpath(file), variable["class"]) in project.enumerations():
+    if variable["class"] is not None and project.enumerations()[os.path.realpath(file), variable["class"]] == YES:
         return []
     return [f"`{called}` has no type hint"]
 
@@ -2945,34 +2945,47 @@ class Project:
             why_not = why_not or held
         return why_not or False
 
-    def enumerations(self) -> set:
-        """The classes of the project that are enumerations, each by its file and its place among its definitions: those of
-        `enum`'s, then those of these, until there are no more."""
+    def enumerations(self) -> dict:
+        """Whether each class of the project is an enumeration (`YES`, `NO` or `UNKNOWN`), by its file and its place among its definitions."""
         if self.enums is None:
-            self.enums, bases = set(), {}
-            for path, facts in self.facts_by_file.items():
-                at = self.inside(pathlib.Path(path), self.real)
-                if at is None:
-                    continue
-                file = str(self.root / self.kept.get(path, [at])[0])
-                own, _ = module_name(pathlib.Path(file), self.roots)
-                for at, each in enumerate(facts["defs"]):
-                    for base in (each["base_names"] if each["kind"] == "class" else []):
-                        if base is None:
-                            continue
-                        read = read_at(facts, base)
-                        if self.asks(read, file, own, ENUMERATIONS, False)[0] is True:
-                            self.enums.add((path, at))
-                        bases.setdefault((path, at), []).extend(self.classes_named(read, file, own))
-            while more := {each for each, of in bases.items() if set(of) & self.enums} - self.enums:
-                self.enums |= more
+            self.enums = self.extends(ENUMERATIONS)
         return self.enums
 
-    def classes_named(self, read, file: str, own) -> list:
-        """The classes of the project that a name may be, each by its file and its place there."""
-        defined = {each for _, held in self.means(read, file, own, (), False, False) for each in held["defined"]}
-        return sorted({(os.path.realpath(path), at) for path, name in defined for at, each in enumerate(self.read_at_path(path)["defs"])
-                       if each["kind"] == "class" and each["qualname"] == name})
+    def extends(self, names: list) -> dict:
+        """Whether each class of the project extends one of some names (ADR-017 rule 8, plan 1235's decision 5). It does where some base
+        does, whichever of the things it may be it is; it may where some thing that some base may be does or may. Both are asked of
+        the bases alone first, then by the classes found so far, until there are no more."""
+        bases = {}
+        for path, facts in self.facts_by_file.items():
+            at = self.inside(pathlib.Path(path), self.real)
+            if at is None:
+                continue
+            file = str(self.root / self.kept.get(path, [at])[0])
+            own, _ = module_name(pathlib.Path(file), self.roots)
+            for at, each in enumerate(facts["defs"]):
+                if each["kind"] == "class":
+                    bases[path, at] = [(False, True, []) if base is None else self.of_a_base(read_at(facts, base), file, own, names, (path, at))
+                                       for base in each["base_names"]]
+        does, may = set(), set()
+        while more := {each for each, above in bases.items() if any((it or ours) and not other and does.issuperset(ours) for it, other, ours in above)} - does:
+            does |= more
+        while more := {each for each, above in bases.items() if any(it or other or not may.isdisjoint(ours) for it, other, ours in above)} - may:
+            may |= more
+        return {each: YES if each in does else UNKNOWN if each in may else NO for each in bases}
+
+    def of_a_base(self, read, file: str, own, names: list, below: tuple) -> tuple:
+        """What a base of the class `below` may be: whether one of `names`; whether anything that the project defines nowhere; and the
+        definitions of the project, each by its file and its place there. The class itself is none of its own bases, so that of
+        `class Order(Order)` those above it are meant."""
+        asked, one, another, found = self.meanings(tuple(names), False)[0], False, False, []
+        for meaning, held in self.means(read, file, own, tuple(names), False, False):
+            it, ours, other = meaning.it_or_ours(held["things"], asked.sure, asked.doubted)
+            one, another = one or it, another or other
+            for path, name in ours:
+                real = os.path.realpath(path)
+                at_name = [(real, at) for at, each in enumerate(self.read_at_path(path)["defs"]) if each["qualname"] == name]
+                found += [each for each in at_name if below not in at_name or each < below]
+        return one, another, found
 
     def module_names_of(self, file: str) -> set:
         return self.place(file, False)["names"]
@@ -5668,14 +5681,14 @@ print("\n" + repr(out))
 
 def ran_as_hinted(python: str, fixture: pathlib.Path, runs: dict, environment: dict, facts: dict) -> collections.Counter:
     """Imports some modules of the fixture, and stops the recording where Python has a hint for a name that this evaluator
-    says has none, or none for one it says has; where a class is an enumeration and not said to be, or the other way, or has no such
-    member; and where a name holds a type its module declares by a call, and is not said to, or the other way."""
+    says has none, or none for one it says has; where a class is an enumeration and not said to be, but for those that `unknown` lists,
+    or the other way, or has no such member; and where a name holds a type its module declares by a call, and is not said to, or the other way."""
     root, at_roots, project = run_from(fixture, runs)
     kept = {path: read for path, read in facts.items() if any(pathlib.Path(path).is_relative_to(each) for each in at_roots)}
     resolved = resolutions(python, fixture, runs.get("roots", [runs["root"]]), environment, kept, [])
     answer = ast.literal_eval(interpreter(python, HELD, repr({"search": [*map(str, at_roots), *environment["sys_path"]], "modules": runs["modules"]})).strip().splitlines()[-1])
     project = Project(fixture, root, project, [str(pathlib.Path(path).relative_to(root)) for path in kept], [], {"ignored": [], "others": []}, at_roots, resolved)
-    wrong, counted = [], collections.Counter()
+    wrong, unknown, counted = [], [], collections.Counter()
     for path, read in kept.items():
         own, _ = module_name(pathlib.Path(path), at_roots)
         held = answer.get(own)
@@ -5685,7 +5698,15 @@ def ran_as_hinted(python: str, fixture: pathlib.Path, runs: dict, environment: d
             real = held["classes"].get(each["qualname"])
             if each["kind"] == "class" and real:
                 counted["enumerations"] += real["members"] is not None
-                if ((os.path.realpath(path), at) in project.enumerations()) != (real["members"] is not None):
+                said = project.enumerations()[os.path.realpath(path), at]
+                of_the_name = {project.enumerations()[os.path.realpath(path), n] for n, other in enumerate(read["defs"])
+                               if other["kind"] == "class" and other["qualname"] == each["qualname"]}
+                if len(of_the_name) > 1:
+                    # One of an `if` and its `else`: the run holds one class of the name, and does not say which.
+                    counted["one of several"] += 1
+                elif said == UNKNOWN and real["members"] is not None:
+                    unknown.append(f"{own}.{each['qualname']}")
+                elif (said == YES) != (real["members"] is not None):
                     wrong.append(f"{own}.{each['qualname']}: whether it is an enumeration is read otherwise")
         for variable in read["variables"]:
             of, name = held, variable["name"]
@@ -5703,6 +5724,8 @@ def ran_as_hinted(python: str, fixture: pathlib.Path, runs: dict, environment: d
             if variable["class"] is None and variable["first"] and variable["made_by"] and declares != (name in held["declares"]):
                 wrong.append(f"{own}:{variable['line']} {variable['qualname']}: whether it is a type declared by a call is read otherwise")
             counted["declared"] += declares
+    wrong += [f"{each}: an enumeration that is not known to be one, and is not said to be" for each in unknown if each not in runs.get("unknown", ())]
+    wrong += [f"{each}: said to be an enumeration that is not known to be one" for each in runs.get("unknown", ()) if each not in unknown]
     if wrong:
         raise SystemExit(f"{len(wrong)} names Python has otherwise than the evaluator reads them:\n" + "\n".join(sorted(wrong)))
     return counted
