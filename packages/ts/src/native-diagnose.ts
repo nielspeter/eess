@@ -10,7 +10,7 @@ import type { GlobPosition } from '@nielspeter/eess'
 import type { GlobFault } from './core/glob-diagnosis.js'
 import type { OnDisk } from './core/disk-set.js'
 import { TerminalBuilder } from './core/terminal-builder.js'
-import { nativeProjectPlan, nativeAskTs } from './native-collect.js'
+import { nativeForbiddenTargets, nativeProjectPlan, nativeAskTs } from './native-collect.js'
 import { recs, str, num, member, callMethod } from './native-read.js'
 
 /** What the denominator counts a native `diagnose()` under. */
@@ -108,6 +108,8 @@ function answerOf(rule: object, method: string): unknown {
       const answer = callMethod(rule, method)
       return typeof answer === 'number' ? answer : null
     }
+    case 'forbiddenTargets':
+      return nativeForbiddenTargets(rule)
     case 'zeroSubjectsAdvice':
     case 'inertAdvice':
     case 'deferredWarningAdvice': {
@@ -215,11 +217,22 @@ export function nativeOrphanExclusions(
   return kept
 }
 
+/** What `diagnose()` says, and for `doctor` what meets each glob that the rules forbid an import by, as the engine writes it. */
+interface Diagnosis {
+  readonly findings: Finding[]
+  readonly targets: Record<string, unknown>[]
+}
+
 /**
  * `diagnose(rules, project)` by the engine; `undefined` only in the survey, where `diagnose.ts`
  * answers and is counted. A rule's method that throws throws here, as it would there.
  */
 export function nativeDiagnose(rules: readonly object[], project: object | undefined): Finding[] {
+  return nativeDiagnosis(rules, project).findings
+}
+
+/** {@link nativeDiagnose}, whole. */
+export function nativeDiagnosis(rules: readonly object[], project?: object): Diagnosis {
   // `rule.getProject?.() ?? project`: each project object once, by its number.
   const numbered = new Map<object, number>()
   const projects: { plan: unknown; tsConfigPath: string }[] = []
@@ -265,7 +278,7 @@ export function nativeDiagnose(rules: readonly object[], project: object | undef
       'a finding the schema does not allow',
     )
   nativeJudged(TALLY)
-  return kept
+  return { findings: kept, targets: recs(line['targets']) }
 }
 
 /**

@@ -263,6 +263,14 @@ It is asked of the files that eess-py reads. A folder that the walk leaves out i
 
 Each run lists what its rules declare: ``the rules declare missing: `app/legacy/**` (`app/no-legacy`)``.
 
+Some mistakes it cannot tell:
+
+- **A wrong name with nothing close to it.** Your folder is `app/store` and you ban `files("app/persistence/**")`. The rule is red until you declare it, and quiet for good after. Before you declare, find the file that the rule's reason is about.
+- **A folder that a build makes.** Where it was built eess-py reads it, and a declaration has expired; in a fresh clone the glob is dead without one. Build first, then run the rules.
+- **A folder left over on your machine** makes a ban look alive. A fresh clone in CI has none, so what CI says counts.
+
+A function that makes rules for several projects cannot have one fixed declaration for them all. Take the list as an argument, and hand it on: `.expect_missing(*missing)`.
+
 ## What eess-py judges
 
 Your project as its source is written. What a name is, and which module an import names, are read from the statements of your files: an import, an assignment, a definition, `__all__`, a module's `__getattr__`. Nothing is run. So code that changes itself while it runs is passed over, with no finding and no word of doubt, as eess-ts passes over the same in TypeScript ([ADR-026](https://github.com/NielsPeter/eess/blob/main/adr/026-eess-py-reads-its-environment-from-the-interpreter.md), clause 7):

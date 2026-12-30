@@ -188,6 +188,18 @@ A run lists what its rules declare, so that a pass that rests on a declaration i
 
 In `--format json` it is one of the document's `notes`, and in `rules` the rule has an entry with `declaredMissing`. In a test, it is `declaredMissing` on what `violations()` answers.
 
+A glob that nothing meets and that no rule declares is told by [`eess-ts doctor`](/cli#doctor-—-diagnose-rules), not by `check`. Run it when you write a ban, and when you move a folder.
+
+Some mistakes neither of them can tell:
+
+- **A wrong name with nothing close to it.** Your folder is `src/store` and you ban `src/persistence/**`. `doctor` says that nothing is there; declare it, and it is quiet for good. Before you declare, find the file that the rule's reason is about.
+- **A slip in the first folder.** `scr/infra/**` may be a path in a package named `scr`, so it is not asked. Write `**/src/infra/**`, which is asked as a path.
+- **A name that eess does not look into.** `**/out/**`, where `**/output/**` was meant, is not told. Write the path to it, `packages/app/out/**`: then its first part is asked.
+- **A folder that a build makes.** Where it was built the project reads it, and a declaration has expired; in a fresh clone it is dead without one. Build first, then run the rules.
+- **A folder left over on your machine** makes a ban look alive. A fresh clone in CI has none, so what CI says counts.
+
+A preset or a rule file that runs over several projects cannot have one fixed declaration for them all. Take the list as an argument, and hand it on: `.expectMissing(...missing)`.
+
 ### Required Dependencies
 
 ```typescript

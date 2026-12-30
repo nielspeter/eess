@@ -128,7 +128,10 @@ export interface DiagnosticFinding {
   /**
    * `'project-empty'` — the project loaded no files, so nothing can match and
    * the globs are not the fault (bug 0031); `'dead-glob'` — a glob that can
-   * never match; `'no-condition'` — a rule
+   * never match, or one that forbids an import (`notImportFrom()`,
+   * `onlyHaveTypeImportsFrom()`; `position` is `'condition'`) and that nothing
+   * meets: no file of the project, no import, no package, no file on disk (plan
+   * 1248); `'no-condition'` — a rule
    * that asserts nothing; `'project-unknown'` — a rule whose globs could not
    * be checked because it cannot name the project it was built against.
    */

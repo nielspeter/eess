@@ -5,7 +5,7 @@
 //! The disk answers last, and alone where nothing else does: a folder that a build left, or a second checkout, is on one machine
 //! and not on another, so a reader is shown which target rests on it.
 use std::cell::OnceCell;
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 
 use eess_kernel::glob::negation;
 use eess_kernel::glob_syntax::dead_halves;
@@ -183,6 +183,21 @@ impl<'c, 'p> Targets<'c, 'p> {
             return Met::NotAsked("a path that goes up, which an import's text alone can meet");
         }
         let ground = self.context.world.ground();
+        // `moment/locale/**` is a path in a package, installed or not, and so is `scr/infra/**` to a reader that knows no folder of
+        // the name. One that is there is a folder.
+        if let Some(package) = package_of(glob) {
+            let folder = format!("**/{package}");
+            let read = !ground.folders_named(&folder, &HashSet::new()).is_empty();
+            match ground.folder_on_disk(&folder) {
+                Err(why) if !read => return Met::Unknown(why),
+                Ok(false) if !read => {
+                    return Met::NotAsked(
+                        "a package that is not installed, for no folder is of the name",
+                    );
+                }
+                _ => {}
+            }
+        }
         let left_out = names.iter().position(|name| is_left_out(name));
         if let Some(at) = left_out {
             let before = &names[..at];
@@ -207,13 +222,7 @@ impl<'c, 'p> Targets<'c, 'p> {
     /// with the package's name in letters.
     fn package(&self, glob: &str) -> Option<&str> {
         let whole = Target::import(glob).ok()?;
-        let mut names = glob.split('/');
-        let mut first = names.next().unwrap_or_default().to_string();
-        let lettered = !matches!(&*first, "" | "." | "..") && bare_folder::in_letters(&first);
-        if first.starts_with('@') {
-            first = format!("{first}/{}", names.next().unwrap_or("*"));
-        }
-        let first = lettered.then(|| Target::import(&first).ok()).flatten();
+        let first = package_of(glob).and_then(|name| Target::import(name).ok());
         let holds = |target: &Target, text: &str| target.target(None, Some(text)).is_some();
         let ground = self.context.world.ground();
         let in_modules = ground.matcher(glob, Kind::Other);
@@ -289,6 +298,20 @@ impl<'c, 'p> Targets<'c, 'p> {
             "{nothing}{meant} If it is right that nothing is there, not yet or no longer, {apart}: .{declared}."
         ))
     }
+}
+
+/// The name in letters that `glob` begins with where it goes on after it, and so may be a path in a package: `moment` of
+/// `moment/locale/**`, `@acme/kit` of `@acme/kit/internal/**`, and none of `@acme/**`.
+fn package_of(glob: &str) -> Option<&str> {
+    let mut ends = glob.match_indices('/').map(|(at, _)| at);
+    let end = if glob.starts_with('@') {
+        ends.nth(1)?
+    } else {
+        ends.next()?
+    };
+    let name = &glob[..end];
+    let lettered = !matches!(name, "" | "." | "..") && bare_folder::in_letters(name);
+    lettered.then_some(name)
 }
 
 /// What is said of `glob` where what meets it is not known.

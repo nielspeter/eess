@@ -23,6 +23,7 @@ fn repository(test: &str) -> PathBuf {
         ("a/src/infra/k.ts", "export const k = 1\n"),
         // On disk, and none of the project's.
         ("a/generated/api.ts", "export const api = 1\n"),
+        ("a/tools/gen/api.ts", "export const api = 1\n"),
         ("b/src/other.ts", "export const other = 1\n"),
         ("a/dist/out.js", ""),
         ("node_modules/lodash/package.json", "{}"),
@@ -129,8 +130,27 @@ fn each_ground_keeps_a_target_alive_by_itself() {
             "not-asked",
             "in a folder that eess does not look into",
         ),
-        ("generatde/dist/**", "none", ""),
+        ("tools/gne/dist/**", "none", ""),
         ("src/infar/**", "none", ""),
+        // A path in a package that is not installed, and a slip in the first folder is read so too.
+        (
+            "moment/locale/**",
+            "not-asked",
+            "a package that is not installed, for no folder is of the name",
+        ),
+        (
+            "@old/kit/internal/**",
+            "not-asked",
+            "a package that is not installed, for no folder is of the name",
+        ),
+        (
+            "scr/infra/**",
+            "not-asked",
+            "a package that is not installed, for no folder is of the name",
+        ),
+        ("@old/**", "none", ""),
+        // The folder is in `src`.
+        ("infra/k.ts", "none", ""),
         // A folder is no file, so nothing in it is met.
         ("**/infra", "none", ""),
         // The first name is a set, so it is no package's.
@@ -216,9 +236,9 @@ fn a_dead_target_says_what_to_write_and_how_to_declare_it() {
         ),
         // On the disk alone.
         (
-            "generatde/**",
+            "tools/gne/**",
             format!(
-                "nothing meets \"generatde/**\", {NOTHING} \"generated\" is there (generated): if it is meant, write \"generated/**\". {DECLARE} .expectMissing('generatde/**', {{ not: 'generated' }})."
+                "nothing meets \"tools/gne/**\", {NOTHING} \"tools/gen\" is there (tools/gen): if it is meant, write \"tools/gen/**\". {DECLARE} .expectMissing('tools/gne/**', {{ not: 'tools/gen' }})."
             ),
         ),
     ];
