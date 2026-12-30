@@ -15,6 +15,9 @@ use crate::reader::leads::{Lead, Start};
 
 /// How many names one question asks before it gives up, which is said ([`World::ran_out`]).
 const MOST: usize = 200_000;
+/// How long a path of names may be: with each constant a member of the next, it grows by one at each, and what
+/// is asked of it by its length. At more, the question gives up too.
+const LONGEST: u32 = 1_000;
 
 /// What a name is read as, for a type and a value may have one name: `interface X {}` beside `const X = Y`.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -55,6 +58,7 @@ struct Part {
     /// Its number in the question, and the number of its name: two parts of one name are two.
     id: u32,
     word: u32,
+    length: u32,
     rest: Path,
     /// The [`Goal::floor`] of the rest, where one was looking for it when this name was put before it.
     rest_floor: Option<usize>,
@@ -68,8 +72,6 @@ struct Goal<'p> {
     /// How many goals waited when the first name of `path` was first looked for. The later ones are other
     /// places to look for it: where one has the name, they are not asked.
     floor: Option<usize>,
-    /// How many goals waited when the first of the objects that are asked by what they spread was reached.
-    object: Option<usize>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -88,8 +90,6 @@ struct Question<'w, 'p> {
     meaning: Meaning,
     /// What is still to be asked, the next last.
     waiting: Vec<Goal<'p>>,
-    /// The [`Goal::object`] of what is asked now, and of what that leads to.
-    object: Option<usize>,
     /// What was asked: a file by its address, a name of it, or a name that it has as a module, and the part to be
     /// read after that. The question ends at the first answer, so what is asked again had none. And as long as that
     /// part is still to be read, what stands before it is being asked.
@@ -247,7 +247,6 @@ impl<'w, 'p> Question<'w, 'p> {
             world,
             meaning,
             waiting: Vec::new(),
-            object: None,
             asked: HashSet::new(),
             parts: 0,
             words: HashMap::new(),
@@ -272,7 +271,6 @@ impl<'w, 'p> Question<'w, 'p> {
             if goal.path.is_some() {
                 goal.floor.get_or_insert(self.waiting.len());
             }
-            self.object = goal.object.map(|object| object.min(self.waiting.len()));
             if matches!(goal.of, Of::Module) && self.waiting.is_empty() {
                 let names = parts(&goal.path).map(|p| p.name.to_string()).collect();
                 let key = (goal.at.address(), names, self.meaning);
@@ -315,11 +313,6 @@ impl<'w, 'p> Question<'w, 'p> {
     fn has(&mut self, goal: &Goal<'p>) {
         self.waiting.truncate(goal.floor.unwrap_or(usize::MAX));
     }
-    /// What is asked now is not known. An object that spreads it may have the name by it, so what stands before
-    /// that in the object is not asked: a base that is not known is none, and never another.
-    fn unknown(&mut self) {
-        self.waiting.truncate(self.object.unwrap_or(usize::MAX));
-    }
     /// `path` with one more name to read before it.
     fn before(&mut self, name: &str, path: &Path, floor: Option<usize>) -> Path {
         self.parts += 1;
@@ -331,10 +324,15 @@ impl<'w, 'p> Question<'w, 'p> {
                 (name, self.parts)
             }
         };
+        let length = path.as_ref().map_or(1, |part| part.length + 1);
+        if length > LONGEST {
+            self.left = 0;
+        }
         Some(Rc::new(Part {
             name,
             id: self.parts,
             word,
+            length,
             rest: path.clone(),
             rest_floor: floor,
         }))
@@ -345,7 +343,6 @@ impl<'w, 'p> Question<'w, 'p> {
             of,
             path: path.clone(),
             floor,
-            object: self.object,
         });
     }
     /// Asks for `path` of a name of the file; true where the name is what is looked for.
@@ -356,11 +353,9 @@ impl<'w, 'p> Question<'w, 'p> {
         let facts = at.facts();
         if let Some(import) = facts.import_bindings.iter().find(|b| b.symbol == symbol) {
             match self.world.target(at, &import.specifier) {
-                None => {
-                    let why = "the module a name is imported from was not found";
-                    self.world.lose(why);
-                    self.unknown();
-                }
+                None => self
+                    .world
+                    .lose("the module a name is imported from was not found"),
                 Some(module) if import.namespace => self.wait(&module, Of::Module, path, *floor),
                 Some(module) => {
                     let name = import.imported.as_deref().unwrap_or("default");
@@ -387,21 +382,13 @@ impl<'w, 'p> Question<'w, 'p> {
         let named: Vec<_> = named.filter(|(name, _)| **name == *part.name).collect();
         if !named.is_empty() {
             self.has(goal);
-        } else if facts.leads.unknown.contains(&symbol) {
-            self.unknown();
         }
         for (_, lead) in named {
-            self.led_to(at, lead.as_ref(), &part.rest, part.rest_floor);
+            self.led(at, lead, &part.rest, part.rest_floor);
         }
         false
     }
-    /// Asks for `path` of what a name leads to, where that is known.
-    fn led_to(&mut self, at: &At<'p>, lead: Option<&Lead>, path: &Path, floor: Option<usize>) {
-        match lead {
-            Some(lead) => self.led(at, lead, path, floor),
-            None => self.unknown(),
-        }
-    }
+    /// Asks for `path` of what a name leads to.
     fn led(&mut self, at: &At<'p>, lead: &Lead, path: &Path, floor: Option<usize>) {
         let of = match &lead.start {
             Start::Symbol(symbol) => Some((at.clone(), Of::Name(*symbol))),
@@ -411,7 +398,7 @@ impl<'w, 'p> Question<'w, 'p> {
             }
         };
         let Some((at, of)) = of else {
-            return self.unknown();
+            return;
         };
         let (mut path, mut floor) = (path.clone(), floor);
         for name in lead.path.iter().rev() {
@@ -419,20 +406,10 @@ impl<'w, 'p> Question<'w, 'p> {
         }
         self.wait(&at, of, &path, floor);
     }
-    /// Asks for `path` of the name `name` that is imported from a module. A CommonJS module's default is the
-    /// module, unless it says that it was an ES module.
+    /// Asks for `path` of the name `name` that is imported from a module.
     fn imported(&mut self, module: &At<'p>, name: &str, path: &Path, floor: Option<usize>) {
-        let commonjs = &module.facts().commonjs;
-        let whole = name == "default"
-            && self.world.project.takes_js.synthetic_default
-            && !commonjs.is_empty()
-            && !commonjs.iter().any(|e| e.name == "__esModule");
-        if whole {
-            self.wait(module, Of::Module, path, floor);
-        } else {
-            let path = self.before(name, path, floor);
-            self.wait(module, Of::Module, &path, None);
-        }
+        let path = self.before(name, path, floor);
+        self.wait(module, Of::Module, &path, None);
     }
     /// Asks for `path` of a module; with none, of the value that the module is.
     fn module(&mut self, goal: &Goal<'p>) {
@@ -468,25 +445,12 @@ impl<'w, 'p> Question<'w, 'p> {
             }
             return;
         }
-        let handed = leads.handed.get(&**name);
-        let named = || facts.commonjs.iter().any(|e| *e.name == **name);
-        if handed.is_some() || leads.whole.is_none() && named() {
-            self.has(goal);
-            self.led_to(at, handed.and_then(Option::as_ref), rest, *rest_floor);
-            return;
-        }
         // What is asked first waits last. An `export *` hands on no `default`, and a module that hands out no
         // `default` is its own.
         if &**name != "default" {
             self.wait(at, Of::Stars(0), path, *floor);
-        } else if leads.whole.is_some() || !leads.handed.is_empty() {
+        } else if leads.whole.is_some() {
             self.wait(at, Of::Module, rest, *rest_floor);
-        }
-        if !leads.spread.is_empty() {
-            self.object.get_or_insert(self.waiting.len());
-        }
-        for lead in &leads.spread {
-            self.led_to(at, lead.as_ref(), path, *floor);
         }
         if let Some(lead) = &leads.whole {
             self.led(at, lead, path, *floor);
@@ -500,8 +464,10 @@ impl<'w, 'p> Question<'w, 'p> {
             return;
         };
         self.wait(&goal.at, Of::Stars(at + 1), &goal.path, goal.floor);
+        // An `export *` hands on nothing of what an `export =` names (TypeScript's error 2498).
         let source = star.from.as_deref();
-        if let Some(module) = source.and_then(|from| self.world.target(&goal.at, from)) {
+        let module = source.and_then(|from| self.world.target(&goal.at, from));
+        if let Some(module) = module.filter(|module| module.facts().leads.whole.is_none()) {
             self.wait(&module, Of::Module, &goal.path, goal.floor);
         }
     }
@@ -620,26 +586,34 @@ mod tests {
         assert_eq!(found.as_deref(), Some("Base"));
         // `v` is asked for the name, and then the name is asked what it is.
         assert_eq!(count, [once, vec![2]].concat());
-
-        let each = |o: &String| format!("...require('./{o}'), ");
-        let of = |others: &[String]| others.iter().map(each).collect::<String>();
-        let spread = ring(8, "js", |others| {
-            format!("module.exports = {{ {} }}\n", of(others))
-        });
-        assert_eq!(steps("spread", &spread), (None, vec![1; 9]));
     }
     /// A module that is a member of what is being asked for has no answer: it would be asked for ever longer names.
     #[test]
     fn a_name_that_grows_on_its_way_ends() {
-        let default = ring(2, "js", |others| {
-            format!("module.exports = require('./{}').default\n", others[0])
-        });
-        assert_eq!(steps("default", &default), (None, vec![1, 3, 2]));
-        let grown = ring(2, "js", |others| {
+        let grown = ring(2, "ts", |others| {
             let other = &others[0];
-            format!("module.exports = {{ ...require('./{other}').x, ...require('./{other}').y }}\n")
+            format!("import * as o from './{other}'\nexport import Base = o.Base.x\n")
         });
-        assert_eq!(steps("grown", &grown), (None, vec![1, 6, 4]));
+        assert_eq!(steps("grown", &grown), (None, vec![1, 3, 3]));
+    }
+    /// Each constant is a member of the next, and none has it: the path grows, up to a length that is said.
+    #[test]
+    fn a_path_that_grows_too_long_gives_up() {
+        let line = |count: usize| -> Files {
+            let next = |i: usize| format!("const c{} = c{i}.x\n", i + 1);
+            let line = (0..count).map(next).collect::<String>();
+            let text = format!("class c0 {{}}\n{line}class A extends c{count} {{}}\n");
+            vec![("a.ts".to_string(), text)]
+        };
+        let ends = |count: usize| {
+            over(&format!("line-{count}"), &line(count), |world, at| {
+                let clause = at.facts().classes[1].extra.extends.clone().unwrap();
+                assert!(world.follow(at, &clause, Meaning::Value).is_none());
+                world.ran_out().is_none()
+            })
+        };
+        assert!(ends(1_000));
+        assert!(!ends(1_001));
     }
     /// The answer of a module is kept for the next that asks it the same.
     #[test]
@@ -719,74 +693,7 @@ mod tests {
             files
         };
         let import = "import { X } from './m'\nclass A extends X {}";
-        let forms: [(Files, &str, &str); 37] = [
-            (
-                object(),
-                "import { Base as X } from './n'\nclass A extends X {}",
-                "Root",
-            ),
-            (
-                object(),
-                "import n from './n'\nclass A extends n.Base {}",
-                "Root",
-            ),
-            (
-                object(),
-                "import n = require('./n')\nclass A extends n['Base'] {}",
-                "",
-            ),
-            (
-                also(
-                    object(),
-                    "m.js",
-                    "module.exports = { ...require('./n'), X: 1 }\n",
-                ),
-                "import { Base } from './m'\nclass A extends Base {}",
-                "Root",
-            ),
-            (
-                also(object(), "m.js", "exports.X = require('./n').Base\n"),
-                import,
-                "Root",
-            ),
-            (
-                also(object(), "m.js", "exports.X = require('./n')['Base']\n"),
-                import,
-                "Root",
-            ),
-            (
-                also(
-                    object(),
-                    "m.js",
-                    "const { Base: X } = require('./n')\nmodule.exports = { X }\n",
-                ),
-                import,
-                "Root",
-            ),
-            (
-                also(
-                    object(),
-                    "m.js",
-                    "const [X] = require('./n')\nmodule.exports = { X }\n",
-                ),
-                import,
-                "",
-            ),
-            (
-                with("n.js", "exports.default = Base\n"),
-                "import n from './n'\nclass A extends n.default {}",
-                "Root",
-            ),
-            (
-                with("n.js", "module.exports = Base\nBase.X = Base\n"),
-                "import X from './n'\nclass A extends X.X {}",
-                "Root",
-            ),
-            (
-                with("n.js", "module.exports = Base\n"),
-                "import * as X from './n'\nclass A extends X {}",
-                "Root",
-            ),
+        let forms: [(Files, &str, &str); 31] = [
             (
                 with("n.ts", "export = Base\n"),
                 "import X = require('./n')\nclass A extends X {}",
@@ -835,11 +742,6 @@ mod tests {
             (
                 module(),
                 "import * as n from './n'\nconst X = n.Base\nclass A extends X {}",
-                "Root",
-            ),
-            (
-                module(),
-                "import * as n from './n'\nconst o = { X: n.Base, y: 1 }\nclass A extends o.X {}",
                 "Root",
             ),
             (
@@ -923,6 +825,46 @@ mod tests {
                 "type P = Q\ntype Q = P\nclass A implements P {}",
                 "",
             ),
+            // What an object has is not followed, nor what a CommonJS module exports (bug 1197).
+            (
+                object(),
+                "import { Base as X } from './n'\nclass A extends X {}",
+                "",
+            ),
+            (
+                object(),
+                "import n = require('./n')\nclass A extends n.Base {}",
+                "",
+            ),
+            (
+                with("n.js", "module.exports = Base\n"),
+                "import X from './n'\nclass A extends X {}",
+                "",
+            ),
+            (
+                with("n.js", "exports.X = Base\n"),
+                "import { X } from './n'\nclass A extends X {}",
+                "",
+            ),
+            (
+                object(),
+                "import * as n from './n'\nconst o = { ...n, X: n.Base }\nclass A extends o.X {}",
+                "",
+            ),
+            // An `export *` hands on nothing of an `export =`, so the next one is asked.
+            (
+                also(
+                    also(
+                        module(),
+                        "s.d.ts",
+                        "declare namespace N { const Base: number }\nexport = N\n",
+                    ),
+                    "m.ts",
+                    "export * from './s'\nexport * from './n'\n",
+                ),
+                "import { Base as X } from './m'\nclass A extends X {}",
+                "Root",
+            ),
         ];
         for (i, (files, text, expected)) in forms.into_iter().enumerate() {
             let files = also(files, "a.ts", &format!("{text}\n"));
@@ -936,52 +878,6 @@ mod tests {
                 names.collect::<Vec<_>>().join(" ")
             });
             assert_eq!(found, expected, "{text}");
-        }
-    }
-
-    /// Bug 1199: of an object, what stands before a spread or a value that is not followed is no base: the later
-    /// one may have the name. What stands after it is.
-    #[test]
-    fn what_an_object_may_have_later_is_not_known() {
-        const HEAD: &str = "class Root {}\nclass Other {}\nclass Base extends Root {}\nclass Second extends Other {}\nconst y = { Base }\nconst none = { q: 1 }\nconst called = f()\nconst gone = require('./gone')\nconst spread = { ...called }\nconst own = { Base: class {} }\n";
-        let forms = [
-            ("{ Base: Second, ...y }", ""),
-            ("{ ...y, Base: Second, ...none }", ""),
-            ("{ ...y, Base: Second }", "Other"),
-            ("{ ...y, ...none }", "Root"),
-            ("{ ...f(), ...y }", "Root"),
-            ("{ ...y, ...f() }", ""),
-            ("{ ...y, ...called }", ""),
-            ("{ ...y, ...gone }", ""),
-            ("{ ...y, ...spread }", ""),
-            ("{ ...y, ...own }", ""),
-            ("{ ...y, ...require('./gone') }", ""),
-            ("{ ...y, ...require('./named') }", ""),
-            ("{ ...y, ...require('./value') }", ""),
-            ("{ ...y, ...require('./handed') }", ""),
-            ("{ ...y, Base: class {} }", ""),
-        ];
-        for (i, (object, expected)) in forms.into_iter().enumerate() {
-            let files = [
-                ("named.js", "exports.Base = class {}\n".to_string()),
-                ("value.js", "module.exports = f()\n".to_string()),
-                (
-                    "handed.ts",
-                    "import { Base } from './gone'\nexport { Base }\n".to_string(),
-                ),
-                ("m.js", format!("{HEAD}module.exports = {object}\n")),
-                (
-                    "a.ts",
-                    "import { Base } from './m'\nclass A extends Base {}\n".to_string(),
-                ),
-            ];
-            let files = files.map(|(file, text)| (file.to_string(), text)).to_vec();
-            let found = over(&format!("object-{i}"), &files, |world, at| {
-                let is = |name: &&str| world.extends(at, 0, name);
-                let names = ["Root", "Other"].into_iter().filter(is);
-                names.collect::<Vec<_>>().join(" ")
-            });
-            assert_eq!(found, expected, "{object}");
         }
     }
 

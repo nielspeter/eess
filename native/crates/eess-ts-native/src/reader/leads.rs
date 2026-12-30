@@ -1,20 +1,21 @@
 //! What the names of a file lead to, as the walk over a class's ancestors follows them (bug 1191): a name
-//! that is another name, what a namespace holds, and what a module is or hands out by a value and not by an
-//! `export`. What an `import` or an `export` writes is in the module's tables ([`super::exports`]).
-use std::collections::{HashMap, HashSet};
+//! that is another name, what a namespace exports, and what an `export =` names. What an `import` or an `export`
+//! writes is in the module's tables ([`super::exports`]). What an object has is not followed, nor what a CommonJS
+//! module exports (bug 1197).
+use std::collections::HashMap;
 
 use oxc_ast::ast::*;
 use oxc_semantic::Scoping;
 use oxc_syntax::scope::ScopeId;
 
-use super::exports::{awaited_import, import_source, literal_key, require_source, symbol_number};
+use super::exports::{awaited_import, import_source, literal_key, symbol_number};
 
 /// Where a name starts.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Start {
     /// A name of the file, by its symbol.
     Symbol(u32),
-    /// A module, by its specifier: `require('s')` in a JavaScript file, `await import('s')`.
+    /// A module, by its specifier: `await import('s')`.
     Module(String),
 }
 
@@ -33,7 +34,7 @@ impl Lead {
         }
     }
     /// The dotted name that `expression` is, where it is one.
-    pub(super) fn of(expression: &Expression, scoping: &Scoping, javascript: bool) -> Option<Lead> {
+    pub(super) fn of(expression: &Expression, scoping: &Scoping) -> Option<Lead> {
         let mut path = Vec::new();
         let mut at = expression.without_parentheses();
         let start = loop {
@@ -50,12 +51,7 @@ impl Lead {
                     let symbol = scoping.get_reference(id.reference_id()).symbol_id()?;
                     break Start::Symbol(symbol_number(symbol));
                 }
-                other => {
-                    let required = javascript.then(|| require_source(other)).flatten();
-                    let source =
-                        required.or_else(|| awaited_import(other).and_then(import_source))?;
-                    break Start::Module(source);
-                }
+                other => break Start::Module(awaited_import(other).and_then(import_source)?),
             }
         };
         path.reverse();
@@ -73,63 +69,27 @@ impl Lead {
 /// What the names of a file lead to.
 #[derive(Clone, Debug, Default)]
 pub struct Leads {
-    /// Each name that is another, whatever that is: `import X = N.Base`, `const { Base: X } = require('s')`.
+    /// Each name that is another, whatever that is: `import X = N.Base`.
     pub aliases: HashMap<u32, Lead>,
     /// Each name whose value is another's, and that is no type: `const X = Base`, `declare const X: typeof Base`.
     pub constants: HashMap<u32, Lead>,
-    /// What is read of a name by a member: what a namespace exports, what an object literal or a member
-    /// assignment gives a name of the file. None where an object has the member and what it is is not known.
-    pub members: HashMap<u32, Vec<(String, Option<Lead>)>>,
-    /// Each name whose value is not followed: `const x = f()`, and an object that spreads another.
-    pub unknown: HashSet<u32>,
-    /// The value that the module is: `export = N`, `module.exports = Base`.
+    /// What a namespace exports.
+    pub members: HashMap<u32, Vec<(String, Lead)>>,
+    /// The value that the module is: `export = N`.
     pub whole: Option<Lead>,
-    /// Each name a CommonJS module hands out as another: `exports.X = Base`, `module.exports = { X: Base }`.
-    /// None as in [`Leads::members`].
-    pub handed: HashMap<String, Option<Lead>>,
-    /// Each `...require('s')` of a `module.exports = { … }`. None for one that is not followed, and for a module
-    /// that is a value which is not: `module.exports = f()`.
-    pub spread: Vec<Option<Lead>>,
 }
 
 impl Leads {
-    /// `const X = Base`, `const { Base: X } = n`: a name bound to another name, or to a member of it; and the
-    /// members of an object literal that are names.
-    pub(super) fn declarator(
-        &mut self,
-        it: &VariableDeclarator,
-        scoping: &Scoping,
-        javascript: bool,
-    ) {
+    /// `const X = Base`, `const { Base: X } = n`: a name bound to another name, or to a member of it.
+    pub(super) fn declarator(&mut self, it: &VariableDeclarator, scoping: &Scoping) {
         if let Some(annotation) = &it.type_annotation {
             if let Some(lead) = typeof_one(&annotation.type_annotation, scoping) {
                 bind(&mut self.constants, &it.id, &lead);
             }
             return;
         }
-        let init = it.init.as_ref().map(Expression::without_parentheses);
-        if let (BindingPattern::BindingIdentifier(id), Some(Expression::ObjectExpression(object))) =
-            (&it.id, init)
-        {
-            let symbol = symbol_number(id.symbol_id());
-            let properties = named_properties(object, scoping, javascript);
-            self.members.entry(symbol).or_default().extend(properties);
-            if object.properties.iter().any(ObjectPropertyKind::is_spread) {
-                self.unknown.insert(symbol);
-            }
-            return;
-        }
-        if let Some(lead) = init.and_then(|init| Lead::of(init, scoping, javascript)) {
-            // TypeScript reads what a `require()` gives as it reads an import.
-            let required = javascript && matches!(lead.start, Start::Module(_));
-            let names = if required {
-                &mut self.aliases
-            } else {
-                &mut self.constants
-            };
-            bind(names, &it.id, &lead);
-        } else if let BindingPattern::BindingIdentifier(id) = &it.id {
-            self.unknown.insert(symbol_number(id.symbol_id()));
+        if let Some(lead) = it.init.as_ref().and_then(|init| Lead::of(init, scoping)) {
+            bind(&mut self.constants, &it.id, &lead);
         }
     }
     /// `import X = N.Base`.
@@ -146,40 +106,19 @@ impl Leads {
             self.aliases.insert(symbol_number(it.id.symbol_id()), lead);
         }
     }
-    /// With what the file's namespaces export, what the assignments of a CommonJS module say, and what an
-    /// `export =` names.
+    /// With what the file's namespaces export, and what an `export =` names.
     pub(super) fn with_module(
         mut self,
-        commonjs: Leads,
         program: &Program,
         scoping: &Scoping,
         namespaces: &Namespaces,
     ) -> Leads {
-        // A namespace of types may have the name of an object: what it exports is its own first.
-        let objects = std::mem::take(&mut self.members);
-        for (owner, members) in &namespaces.members {
-            for (name, lead) in members {
-                self.member(*owner, name.clone(), lead.clone());
-            }
-        }
-        for (owner, members) in objects.into_iter().chain(commonjs.members) {
-            self.members.entry(owner).or_default().extend(members);
-        }
-        let assigned = || {
-            let mut statements = program.body.iter();
-            statements.find_map(|statement| match statement {
-                Statement::TSExportAssignment(it) => Lead::of(&it.expression, scoping, false),
-                _ => None,
-            })
-        };
-        self.whole = commonjs.whole.or_else(assigned);
-        self.handed = commonjs.handed;
-        self.spread = commonjs.spread;
+        self.members = namespaces.members.clone();
+        self.whole = program.body.iter().find_map(|statement| match statement {
+            Statement::TSExportAssignment(it) => Lead::of(&it.expression, scoping),
+            _ => None,
+        });
         self
-    }
-    pub(super) fn member(&mut self, owner: u32, name: String, lead: Lead) {
-        let members = self.members.entry(owner).or_default();
-        members.push((name, Some(lead)));
     }
 }
 
@@ -238,29 +177,6 @@ fn typeof_one(ty: &TSType, scoping: &Scoping) -> Option<Lead> {
         }
         _ => None,
     }
-}
-
-/// The names of an object literal, each with the name that its value is. None where that is not known: the value
-/// is no name, or a spread after it may have the name too.
-pub(super) fn named_properties(
-    object: &ObjectExpression,
-    scoping: &Scoping,
-    javascript: bool,
-) -> Vec<(String, Option<Lead>)> {
-    let last_spread = object
-        .properties
-        .iter()
-        .rposition(ObjectPropertyKind::is_spread);
-    let properties = object.properties.iter().enumerate();
-    let properties = properties.filter_map(|(at, property)| {
-        let ObjectPropertyKind::ObjectProperty(property) = property else {
-            return None;
-        };
-        let name = property.key.static_name()?.as_str()?.to_string();
-        let lead = Lead::of(&property.value, scoping, javascript);
-        Some((name, lead.filter(|_| last_spread < Some(at))))
-    });
-    properties.collect()
 }
 
 /// The namespaces of a file: what each exports, and which block of the file is whose.

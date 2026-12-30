@@ -579,7 +579,10 @@ impl<'a> Visit<'a> for ExportCollector<'_> {
         }
     }
     fn visit_variable_declarator(&mut self, it: &VariableDeclarator<'a>) {
-        self.leads.declarator(it, self.scoping, self.javascript);
+        // In a JavaScript file a constant is what a `require()` or an object gives (bug 1197).
+        if !self.javascript {
+            self.leads.declarator(it, self.scoping);
+        }
         self.required_declarator(it);
         // `const m: typeof import('s')` (or an alias of it) binds `m` to that module.
         if let Some(module) = self.module_type(it.type_annotation.as_deref()) {
@@ -1821,17 +1824,18 @@ pub(super) fn module_tables(
     facts.typed_by_import = tables.typed_by_import;
     facts.typed_members = tables.typed_members;
     // A JavaScript module's CommonJS exports (finding 5826).
-    let read = if javascript {
-        super::commonjs::exports(program, scoping, line_starts)
-    } else {
-        super::commonjs::Read::default()
-    };
-    let handed = tables.leads;
-    facts.leads = handed.with_module(read.leads, program, scoping, namespaces);
-    facts.commonjs = read.exports;
-    facts.commonjs_required = read.required;
-    facts.assigned_exports = super::exported_names::assigned(program, scoping, &read.named);
-    facts.first_token = first_token(program, scoping, !facts.commonjs.is_empty(), read.binds);
+    let mut binds = false;
+    let mut named = Vec::new();
+    if javascript {
+        let read = super::commonjs::exports(program, scoping, line_starts);
+        binds = read.binds;
+        facts.commonjs = read.exports;
+        facts.commonjs_required = read.required;
+        named = read.named;
+    }
+    facts.assigned_exports = super::exported_names::assigned(program, scoping, &named);
+    facts.first_token = first_token(program, scoping, !facts.commonjs.is_empty(), binds);
+    facts.leads = tables.leads.with_module(program, scoping, namespaces);
     super::declared::read_globals(
         program,
         scoping,
@@ -1850,5 +1854,5 @@ pub(super) fn module_tables(
     facts.escaped_aliases = tables.escaped_aliases;
     facts.unmodeled_type_imports = unmodeled;
     facts.assigned_requires = tables.assigned_requires;
-    super::exported_names::names(program, scoping, &read.named)
+    super::exported_names::names(program, scoping, &named)
 }

@@ -19,8 +19,7 @@ import type { ArchProject } from '../src/index.js'
 
 /**
  * Bug 1191: `extend()` and `implement()` followed a base through `export` declarations alone. Behind an
- * `export =`, as the types of React have it, behind `module.exports`, in a namespace, or by a name that is
- * another name, the walk of ADR-017 ended in silence: `extend('Component')` was green over
+ * `export =`, as the types of React have it, in a namespace, or by a name that is another name, the walk of ADR-017 ended in silence: `extend('Component')` was green over
  * `class A extends React.PureComponent`. What is expected is what ts-morph's `getBaseClass()` and the type of
  * an `implements` clause say, at each level by the text and by the name it leads to.
  */
@@ -35,8 +34,6 @@ const NAMESPACE = `namespace N {
 }
 export = N
 `
-const object = { 'n.js': `${DECLARED}module.exports = { Base }\n` }
-const one = { 'n.js': `${DECLARED}module.exports = Base\n` }
 const equals = { 'n.ts': `${DECLARED}export = Base\n` }
 const space = { 'n.ts': NAMESPACE }
 /** `X` and `P`, each a type and a value. */
@@ -50,72 +47,8 @@ const barrel = {
   's.ts': 'export const s = 1\n',
   'i.ts': "export * from './s'\nexport * from './n'\n",
 }
-/** `Base` of `x` is a class, and `Base` of `y` is a value and no class. */
-const twice = {
-  'n.js':
-    'class Root { r = 1 }\nclass Other { o = 1 }\nclass Base extends Root {}\nconst Mixed = Math.random() > 1 ? Root : Other\nconst x = { Base }\nconst y = { Base: Mixed }\nmodule.exports = { x, y }\n',
-}
-
 /** A file that names a base, the files that it is in, and each name that selects a class of it. */
 const FORMS: [string, Record<string, string>, string, string][] = [
-  // `module.exports = { Base }`
-  ['a.ts', object, "import { Base as X } from './n'\nclass A extends X {}", 'Root:A Base:A X:A'],
-  ['a.ts', object, "import n from './n'\nclass A extends n.Base {}", 'Root:A Base:A'],
-  ['a.ts', object, "import * as n from './n'\nclass A extends n.Base {}", 'Root:A Base:A'],
-  ['a.ts', object, "import n = require('./n')\nclass A extends n.Base {}", 'Root:A Base:A'],
-  ['a.js', object, "const { Base: X } = require('./n')\nclass A extends X {}", 'Root:A Base:A X:A'],
-  ['a.js', object, "const X = require('./n').Base\nclass A extends X {}", 'Root:A Base:A X:A'],
-  // `tsc` writes this.
-  ['a.js', object, "const n_1 = require('./n')\nclass A extends n_1.Base {}", 'Root:A Base:A'],
-  [
-    'a.ts',
-    { 'n.js': `${DECLARED}module.exports = { X: Base }\n` },
-    "import { X } from './n'\nclass A extends X {}",
-    'Root:A Base:A X:A',
-  ],
-  [
-    'a.ts',
-    { ...object, 'm.js': "module.exports = { ...require('./n') }\n" },
-    "import { Base as X } from './m'\nclass A extends X {}",
-    'Root:A Base:A X:A',
-  ],
-  [
-    'a.ts',
-    { ...object, 'm.js': "exports.X = require('./n').Base\n" },
-    "import { X } from './m'\nclass A extends X {}",
-    'Root:A Base:A X:A',
-  ],
-  [
-    'a.ts',
-    {
-      'n.js': `Object.defineProperty(exports, '__esModule', { value: true })\n${DECLARED}exports.default = Base\n`,
-    },
-    "import { default as X } from './n'\nclass A extends X {}",
-    'Root:A Base:A X:A',
-  ],
-  // With no `__esModule`, the default import is the whole module.
-  [
-    'a.ts',
-    { 'n.js': `${DECLARED}exports.default = Base\n` },
-    "import n, { default as X } from './n'\nclass A extends X {}\nclass B extends n.default {}",
-    'Root:B Base:B X:A',
-  ],
-  // `module.exports = Base`
-  ['a.ts', one, "import X from './n'\nclass A extends X {}", 'Root:A Base:A X:A'],
-  ['a.ts', one, "import X = require('./n')\nclass A extends X {}", 'Root:A Base:A X:A'],
-  ['a.js', one, "const X = require('./n')\nclass A extends X {}", 'Root:A Base:A X:A'],
-  [
-    'a.ts',
-    { ...one, 'm.js': "module.exports = require('./n')\n" },
-    "import X from './m'\nclass A extends X {}",
-    'Root:A Base:A X:A',
-  ],
-  [
-    'a.ts',
-    { 'n.js': `${DECLARED}class Other extends Base {}\nmodule.exports = Base\nBase.X = Other\n` },
-    "import X from './n'\nclass A extends X.X {}",
-    'Root:A Base:A Other:A',
-  ],
   // `export = Base`, a class
   ['a.ts', equals, "import X from './n'\nclass A extends X {}", 'Root:A Base:A X:A'],
   ['a.ts', equals, "import X = require('./n')\nclass A extends X {}", 'Root:A Base:A X:A'],
@@ -224,12 +157,6 @@ const FORMS: [string, Record<string, string>, string, string][] = [
   [
     'a.ts',
     module,
-    "import * as n from './n'\nconst o = { X: n.Base }\nclass A extends o.X {}",
-    'Root:A Base:A',
-  ],
-  [
-    'a.ts',
-    module,
     "const { Base: X } = await import('./n')\nclass A extends X {}\nexport {}",
     'Root:A Base:A X:A',
   ],
@@ -287,43 +214,9 @@ const FORMS: [string, Record<string, string>, string, string][] = [
   ],
   [
     'a.ts',
-    {
-      'n.ts': `${TYPE_AND_VALUE}namespace N { export interface Base extends Top {} }\nconst N = { Base: Other }\nexport = N\n`,
-    },
-    "import { Base as Y } from './n'\nclass A implements Y {}\nclass B extends Y {}",
-    'Root:B Base:A Other:B Top:A',
-  ],
-  [
-    'a.ts',
     {},
     `${TYPE_AND_VALUE}namespace N { export const Base = Other }\nnamespace N { export interface Base extends Top {} }\nclass A implements N.Base {}\nclass B extends N.Base {}`,
     'Root:B,Other Base:A Other:B Top:A',
-  ],
-  [
-    'a.ts',
-    {},
-    `${TYPE_AND_VALUE}namespace N { export interface Base extends Top {} }\nconst M = { Base: Other }\nconst N = M\nclass A implements N.Base {}\nclass B extends N.Base {}`,
-    'Root:B,Other Base:A Other:B Top:A',
-  ],
-  // What a `require()` gives is an alias, and stands for a type too
-  [
-    'a.ts',
-    { ...object, 'm.js': "const { Base: X } = require('./n')\nmodule.exports = { X }\n" },
-    "import { X } from './m'\nclass A extends X {}\nclass B implements X {}",
-    'Root:A Base:A,B X:A,B',
-  ],
-  // Of two spreads the later one has the name, whether or not it is a class there
-  [
-    'a.ts',
-    { ...twice, 'm.js': "module.exports = { ...require('./n').x, ...require('./n').y }\n" },
-    "import { Base as X } from './m'\nclass A extends X {}",
-    'X:A',
-  ],
-  [
-    'a.ts',
-    { ...twice, 'm.js': "module.exports = { ...require('./n').y, ...require('./n').x }\n" },
-    "import { Base as X } from './m'\nclass A extends X {}",
-    'Root:A Base:A X:A',
   ],
   // What one star has not is no answer for the barrel, nor the barrel's for the star
   [
@@ -477,11 +370,11 @@ describe('a base is followed as TypeScript follows it', () => {
 
 describe('a base that is not found ends the walk', () => {
   /** Files that lead to each other, and what holds the name in the end. */
-  const ring = (count: number, text: (i: number, others: string[]) => string, js = false) => {
+  const ring = (count: number, text: (i: number, others: string[]) => string) => {
     const all = Array.from({ length: count }, (_, i) => `s${String(i)}`)
     return Object.fromEntries(
       all.map((own, i) => [
-        `${own}.${js ? 'js' : 'ts'}`,
+        `${own}.ts`,
         text(
           i,
           all.filter((o) => o !== own),
@@ -490,18 +383,9 @@ describe('a base that is not found ends the walk', () => {
     )
   }
   const stars = (of: string[]) => of.map((o) => `export * from './${o}'\n`).join('')
-  const spread = (of: string[]) => `module.exports = { ${of.map((o) => `...${o}`).join(', ')} }\n`
-  const required = (of: string[]) => of.map((o) => `require('./${o}')`)
   /** Files that hand on each other, the last of them also what holds the names. */
-  const last = (count: number, js = false) =>
-    ring(
-      count,
-      (i, others) => {
-        const all = i === count - 1 ? [...others, 'v'] : others
-        return js ? spread(required([...all].reverse())) : stars(all)
-      },
-      js,
-    )
+  const last = (count: number) =>
+    ring(count, (i, others) => stars(i === count - 1 ? [...others, 'v'] : others))
   /** `Mixed` is a value and no class. `Base` is a class, which stands after the files of the ring. */
   const VALUES =
     'class Root { r = 1 }\nclass Other { o = 1 }\nexport class Base extends Root {}\nexport const Mixed = Math.random() > 1 ? Root : Other\n'
@@ -560,38 +444,6 @@ describe('a base that is not found ends the walk', () => {
       'index.ts': stars(['c0']),
       'v.ts': VALUES,
     },
-    'CommonJS files that spread each other, the class behind the last': {
-      ...last(8, true),
-      'index.js': spread(required(['s0'])),
-      'v.ts': VALUES,
-    },
-    'CommonJS files that spread each other': {
-      ...ring(8, (_, others) => spread(required(others)), true),
-      'index.js': spread(required(['v', 's0'])),
-      'v.ts': VALUES,
-    },
-    'CommonJS files that spread a member of each other': {
-      ...ring(
-        2,
-        (_, others) => {
-          const [other = '', v = ''] = required([...others, 'v'])
-          return spread([`${other}.x`, `${other}.y`, v])
-        },
-        true,
-      ),
-      'index.ts': "export * from './s0'\n",
-      'v.ts': VALUES,
-    },
-    'CommonJS files that are the default of each other': {
-      ...ring(
-        2,
-        (_, [other = '']) =>
-          `module.exports = require('./${other}').default\nexports.Base = require('./v').Base\n`,
-        true,
-      ),
-      'index.ts': "export * from './s0'\n",
-      'v.ts': VALUES,
-    },
   }
   const USES =
     "import { Mixed, Base } from './index'\nexport class A extends Mixed {}\nexport class B extends Base {}\n"
@@ -603,9 +455,7 @@ describe('a base that is not found ends the walk', () => {
     '%s',
     (what, files) => {
       const config = write(join(dir, what), { ...files, 'a.ts': USES })
-      // TypeScript itself gives up on objects that spread each other: each is `any`.
-      const said = what.includes('spread') ? '' : 'Root:B'
-      expect(checked(new Project({ tsConfigFilePath: config }), 'a.ts', ['Root'])).toBe(said)
+      expect(checked(new Project({ tsConfigFilePath: config }), 'a.ts', ['Root'])).toBe('Root:B')
       const asked = `
       import { classes, project } from ${JSON.stringify(INDEX)}
       const p = project(${JSON.stringify(config)})
@@ -623,75 +473,70 @@ describe('a base that is not found ends the walk', () => {
   )
 })
 
-/** An object with `Base` in more than one place: what stands before `Base`, and what it is by JavaScript. */
+/** What `m.js` or `m.ts` writes after these, and which of `Root` and `Other` its `Base` extends. */
 const HEAD =
-  'class Root { r = 1 }\nclass Other { o = 1 }\nclass Base extends Root {}\nclass Second extends Other {}\nconst y = { Base }\nconst none = { q: 1 }\nfunction f() { return { Base } }\nfunction g() { return { Base: Second } }\nconst called = g()\nconst spread = { ...{ Base: Second } }\nconst own = { Base: class extends Other { p = 1 } }\n'
-const OBJECTS: [string, string, 'found' | 'not known'][] = [
-  // A name with a spread after it: the spread may have the name
-  ['{ Base: Second, ...y }', 'Root', 'not known'],
-  ['{ Base: Second, ...none }', 'Other', 'not known'],
-  ['{ Base: Second, ...none, ...y }', 'Root', 'not known'],
-  ['{ Base: Second, ...f() }', 'Root', 'not known'],
-  ["{ Base: Second, ...require('./gone') }", '', 'not known'],
-  ['{ ...y, Base: Second, ...none }', 'Other', 'not known'],
-  // The name last, or in the last spread
-  ['{ ...y, Base: Second }', 'Other', 'found'],
-  ['{ ...y, ...none }', 'Root', 'found'],
-  ['{ ...y, ...{ q: 1 }, Base: Second }', 'Other', 'found'],
-  ['{ ...f(), ...y }', 'Root', 'found'],
-  // A later spread, or a later name, that is not read to its end
-  ['{ ...y, ...g() }', 'Other', 'not known'],
-  ['{ ...y, ...called }', 'Other', 'not known'],
-  ['{ ...y, ...spread }', 'Other', 'not known'],
-  ['{ ...y, ...own }', 'Other', 'not known'],
-  ["{ ...y, ...require('./own') }", 'Other', 'not known'],
-  ["{ ...y, ...require('./named') }", 'Other', 'not known'],
-  ["{ ...y, ...require('./gone') }", '', 'not known'],
-  ['{ ...y, Base: class extends Other { p = 1 } }', 'Other', 'not known'],
+  'class Root { r = 1 }\nclass Other { o = 1 }\nclass Base extends Root {}\nclass Second extends Other {}\nconst y = { Base }\nfunction g() { return { Base: Second } }\nconst { h } = { h: { Base: Second } }\n'
+const OBJECTS: [string, string, string][] = [
+  ['m.js', 'module.exports = { Base }', 'Root'],
+  ['m.js', 'exports.Base = Base', 'Root'],
+  ['m.js', 'module.exports = { ...y }', 'Root'],
+  ['m.js', 'module.exports = { Base: Second, ...y }', 'Root'],
+  ['m.js', 'module.exports = { ...y, ...g() }', 'Other'],
+  ['m.js', 'module.exports = { ...y, ...h }', 'Other'],
+  ['m.js', 'module.exports = { Base: Second }\nmodule.exports.Base = Base', 'Root'],
+  ['m.ts', 'const o = { Base: Second, ...y }\nconst X = o.Base\nexport { X as Base }', 'Root'],
 ]
-it.each(OBJECTS)('module.exports = %s: no base that the class has not', (object, root, how) => {
-  const own = 'class Other { o = 1 }\n'
-  const config = write(join(dir, `object-${String(OBJECTS.findIndex(([o]) => o === object))}`), {
-    'own.js': `${own}module.exports = { Base: class extends Other { p = 1 } }\n`,
-    'named.js': `${own}exports.Base = class extends Other { p = 1 }\n`,
-    'm.js': `${HEAD}module.exports = ${object}\n`,
-    'k.ts': `${HEAD}export const o = ${object.includes('require') ? 'y' : object}\n`,
+it.each(OBJECTS)('what an object has is not followed (bug 1197): %s, %s', (file, text, root) => {
+  const config = write(join(dir, `object-${String(OBJECTS.findIndex(([, o]) => o === text))}`), {
+    [file]: `${HEAD}${text}\n`,
     'a.ts': "import { Base } from './m'\nexport class A extends Base {}\n",
-    'b.ts': "import { o } from './k'\nexport class B extends o.Base {}\n",
   })
   const p = project(config)
-  const file = p._project.getSourceFileOrThrow('a.ts')
-  const type = file.getClassOrThrow('A').getType()
-  const has = ['Root', 'Other'].filter((_, i) => type.getProperty(i === 0 ? 'r' : 'o'))
-  expect(has.join()).toBe(root)
+  const type = p._project.getSourceFileOrThrow('a.ts').getClassOrThrow('A').getType()
+  expect(type.getProperty('r') ? 'Root' : type.getProperty('o') ? 'Other' : '').toBe(root)
   for (const name of ['Root', 'Other']) {
     const a = () => classes(p).that().resideInFile('**/a.ts')
-    const filtered = a().and().extend(name).should().notExist().violations().length === 1
-    const required = a().should().extend(name).violations().length === 0
-    const expected = how === 'found' && name === root
-    expect([name, filtered, required]).toEqual([name, expected, expected])
-    // The same object as a `const` of a TypeScript file, whose spreads are not read at all (bug 1199)
-    const b = classes(p).that().resideInFile('**/b.ts').and().extend(name)
-    if (name !== root && !object.includes('require'))
-      expect(b.should().notExist().violations()).toHaveLength(0)
+    expect(a().and().extend(name).should().notExist().violations()).toHaveLength(0)
+    expect(a().should().extend(name).violations()).toHaveLength(1)
   }
 })
 
-it('a base is found however many classes and interfaces stand between', () => {
+// TypeScript reports error 2498 on the line, and hands on nothing of such a file.
+it.each([
+  ['v.d.ts', 'declare namespace N { const Base: number }\nexport = N\n'],
+  ['v.js', 'const q = 1\nmodule.exports = { Base: q }\n'],
+  ['v.js', 'module.exports = { Base: Math.max(1, 2) }\n'],
+  ['v.js', 'module.exports = class { static Base = 1 }\n'],
+])('an `export *` of %s, %s, leaves the name to the next', (file, text) => {
+  const config = write(join(dir, `star-${String(text.length)}`), {
+    ...module,
+    [file]: text,
+    'i.ts': "export * from './v'\nexport * from './n'\n",
+    'a.ts': "import { Base } from './i'\nexport class A extends Base {}\n",
+  })
+  expect(checked(new Project({ tsConfigFilePath: config }), 'a.ts', ['Root'])).toBe('Root:A')
+  expect(selected(project(config), 'a.ts', ['Root'])).toBe('Root:A')
+})
+
+it('a base is found however many classes, interfaces and aliases stand between', () => {
   const line = (kind: string, name: string) =>
     Array.from(
       { length: 90 },
       (_, i) =>
         `${kind} ${name}${String(i)} ${i === 0 ? '' : `extends ${name}${String(i - 1)} `}{}`,
     )
+  const aliases = Array.from(
+    { length: 90 },
+    (_, i) => `type T${String(i)} = ${i === 0 ? 'I0' : `T${String(i - 1)}`}`,
+  )
   const uses =
-    'export class A extends C89 {}\nexport class B implements I89 {}\nexport class D extends A {}'
-  const text = [...line('class', 'C'), ...line('interface', 'I'), uses, ''].join('\n')
+    'export class A extends C89 {}\nexport class B implements I89 {}\nexport class D extends A {}\nexport class E implements T89 {}'
+  const text = [...line('class', 'C'), ...line('interface', 'I'), ...aliases, uses, ''].join('\n')
   const config = write(join(dir, 'long'), { 'a.ts': text })
   const that = () =>
     classes(project(config))
       .that()
-      .haveNameMatching(/^[ABD]$/)
+      .haveNameMatching(/^[ABDE]$/)
   const of = (rule: ReturnType<typeof that>) =>
     rule
       .should()
@@ -699,23 +544,20 @@ it('a base is found however many classes and interfaces stand between', () => {
       .violations()
       .map((v) => v.element)
   expect(of(that().extend('C0'))).toEqual(['A', 'D'])
-  expect(of(that().implement('I0'))).toEqual(['B'])
+  expect(of(that().implement('I0'))).toEqual(['B', 'E'])
 })
 
 it('a base that is not found out is told, and the rule does not pass', () => {
-  // Each file is an object of twelve members of the other: more ways than can be asked, and none is a class.
-  const members = (of: string) =>
-    Array.from({ length: 12 }, (_, i) => `...require('./${of}').${of}${String(i)}`).join(', ')
+  // Each constant is a member of the next, and the name that is asked grows by one at each.
+  const line = Array.from({ length: 1001 }, (_, i) => `const c${String(i + 1)} = c${String(i)}.x`)
   const config = write(join(dir, 'told'), {
-    'x.js': `module.exports = { ${members('y')} }\n`,
-    'y.js': `module.exports = { ${members('x')} }\n`,
-    'a.ts': "import { Base } from './x'\nexport class A extends Base {}\n",
+    'a.ts': `class c0 {}\n${line.join('\n')}\nexport class A extends c1001 {}\n`,
   })
   const rule = classes(project(config)).that().extend('Root').should().notExist()
   expect(() => rule.violations()).toThrow(
-    /what `Base` in \S+a\.ts names was not found out: 200000 names were asked.* The most of them in \S+[xy]\.js \(\d+\).*\nFix: have these files import what they use from where it is declared/,
+    /what `c1001` in \S+a\.ts names was not found out: 1001 names were asked.* The most of them in \S+a\.ts \(\d+\)\nFix: have these files import what they use from where it is declared/,
   )
-}, 100_000)
+})
 
 /** Files `m0`, `m1` and on, each with a class of its own and up to four lines that hand on names of the others. */
 function graph(random: (below: number) => number): Record<string, string> {

@@ -10,11 +10,9 @@ use oxc_semantic::Scoping;
 use oxc_syntax::symbol::{SymbolFlags, SymbolId};
 
 use super::exports::{require_source, symbol_number};
-use super::leads::{Lead, Leads, named_properties};
 use super::{CommonJsExport, CommonJsForm};
 
 /// What a JavaScript module exports by CommonJS forms.
-#[derive(Default)]
 pub(super) struct Read {
     /// Its CommonJS exports, in the order the binder binds them.
     pub exports: Vec<CommonJsExport>,
@@ -26,23 +24,27 @@ pub(super) struct Read {
     /// The declarations it exports by naming them (bug 1180), a class inside a function too, as a UMD
     /// module has them.
     pub named: Vec<SymbolId>,
-    /// What its assignments make another name (bug 1191).
-    pub leads: Leads,
 }
 
 /// What a JavaScript module exports by CommonJS forms ([`Read`]).
 pub(super) fn exports(program: &Program, scoping: &Scoping, line_starts: &[u32]) -> Read {
+    let none = || Read {
+        exports: Vec::new(),
+        binds: false,
+        required: None,
+        named: Vec::new(),
+    };
     if program
         .body
         .iter()
         .any(super::module_kind::indicates_module)
     {
-        return Read::default();
+        return none();
     }
     let mut collector = Collector::new(program, scoping, line_starts);
     collector.visit_program(program);
     if collector.import_meta {
-        return Read::default();
+        return none();
     }
     let (first, required) = collector.assigned_members();
     let mut exports = first;
@@ -56,7 +58,6 @@ pub(super) fn exports(program: &Program, scoping: &Scoping, line_starts: &[u32])
         binds: true,
         required,
         named: collector.named.into_values().flatten().collect(),
-        leads: collector.leads,
     }
 }
 
@@ -79,8 +80,6 @@ struct Collector<'s> {
     /// By the name of an export the binder makes an alias (`exports.a = g`, `module.exports = g`,
     /// `module.exports = { g }`): the declaration the last of its aliases names.
     named: HashMap<String, Option<SymbolId>>,
-    /// The same of every export that is another name, a member of a `require()` too.
-    leads: Leads,
     import_meta: bool,
     /// Each `module.exports = …`, with the offset of its assignment.
     assigned: Vec<(Assigned, u32)>,
@@ -243,7 +242,6 @@ impl<'s> Collector<'s> {
             scoping,
             found: Vec::new(),
             named: HashMap::new(),
-            leads: Leads::default(),
             import_meta: false,
             assigned: Vec::new(),
             expandos: Vec::new(),
@@ -313,16 +311,6 @@ impl<'s> Collector<'s> {
     /// `exports.name = value`: an alias where `value` is one (bug 1180). A value beside it leaves the
     /// alias as it is.
     fn names(&mut self, name: &str, value: &Expression) {
-        if let Some(lead) = Lead::of(rightmost(value), self.scoping, true) {
-            if name == "export=" {
-                self.leads.whole = Some(lead);
-            } else {
-                self.leads.handed.insert(name.to_string(), Some(lead));
-            }
-        } else if name == "export=" && !matches!(rightmost(value), Expression::ObjectExpression(_))
-        {
-            self.leads.spread.push(None);
-        }
         if aliasable(value) {
             let named = match value {
                 Expression::Identifier(id) => {
@@ -396,14 +384,6 @@ impl<'s> Collector<'s> {
         let value = rightmost(value);
         let assigned = match value {
             Expression::ObjectExpression(object) => {
-                let properties = named_properties(object, self.scoping, true);
-                self.leads.handed.extend(properties);
-                for property in &object.properties {
-                    if let ObjectPropertyKind::SpreadProperty(spread) = property {
-                        let of = Lead::of(&spread.argument, self.scoping, true);
-                        self.leads.spread.push(of);
-                    }
-                }
                 let shorthand: Option<Vec<(String, u32)>> = object
                     .properties
                     .iter()
@@ -602,11 +582,6 @@ impl<'a> Visit<'a> for Collector<'_> {
                     } else if member.property.name == "exports" && is_module(&member.object) {
                         self.module_exports_assigned(&it.right, it.span.start);
                     } else if let Expression::Identifier(root) = &member.object {
-                        if let Some(symbol) = self.top_symbol(root)
-                            && let Some(lead) = Lead::of(&it.right, self.scoping, true)
-                        {
-                            self.leads.member(symbol, name.clone(), lead);
-                        }
                         self.expando(root, name, member.span.start, CommonJsForm::Expando);
                     }
                 }

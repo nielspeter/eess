@@ -2714,22 +2714,12 @@ export function f() {}
     fn a_base_that_is_not_found_out_refuses_the_rule_at_every_door() {
         let dir = std::env::temp_dir().join(format!("eess-ts-serve-1191-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let members = |of: &str| {
-            let each = |i: usize| format!("...require('./{of}').{of}{i}");
-            let all: Vec<String> = (0..12).map(each).collect();
-            format!("module.exports = {{ {} }}\n", all.join(", "))
-        };
+        let line = |i: usize| format!("const c{} = c{i}.x\n", i + 1);
+        let line = (0..1_001).map(line).collect::<String>();
+        let class = format!("class c0 {{}}\n{line}export class A extends c1001 {{}}\n");
         for (file, text) in [
-            (
-                "tsconfig.json",
-                r#"{ "compilerOptions": { "allowJs": true, "module": "commonjs", "moduleResolution": "node10" } }"#,
-            ),
-            ("x.js", &members("y")),
-            ("y.js", &members("x")),
-            (
-                "a.ts",
-                "import { Base } from './x'\nexport class A extends Base {}\n",
-            ),
+            ("tsconfig.json", r#"{ "compilerOptions": { "types": [] } }"#),
+            ("a.ts", &class),
         ] {
             std::fs::write(dir.join(file), text).unwrap();
         }
@@ -2749,11 +2739,8 @@ export function f() {}
             let answer = link.answer(&request);
             assert_eq!(answer["judged"], false, "{door}: {answer}");
             let reason = answer["reason"].as_str().unwrap();
-            assert!(reason.starts_with("what `Base` in "), "{door}: {reason}");
-            assert!(
-                reason.contains("200000 names were asked"),
-                "{door}: {reason}"
-            );
+            assert!(reason.starts_with("what `c1001` in "), "{door}: {reason}");
+            assert!(reason.contains("1001 names were asked"), "{door}: {reason}");
         }
         std::fs::remove_dir_all(&dir).unwrap();
     }
