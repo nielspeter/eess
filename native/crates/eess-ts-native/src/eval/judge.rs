@@ -19,7 +19,7 @@ use crate::misread::Misread;
 use crate::project::{File, Project};
 use crate::reader::Site;
 
-mod host_order;
+pub(super) mod host_order;
 
 const UNSUPPRESSABLE: &str = eess_kernel::violation::UNSUPPRESSABLE;
 
@@ -680,6 +680,14 @@ fn misread_imports(
     found
 }
 
+/// One finding for each of the rule's globs that passes over an import written as it is (bug 1181).
+fn by_text(rule: &Rule, found: Vec<super::by_text::Told>) -> Vec<Finding> {
+    found
+        .into_iter()
+        .map(|t| vacuity(rule, &rule.id, &t.glob, t.message, t.remedy))
+        .collect()
+}
+
 /// Each glob that can never match, as a vacuity finding that names it and why.
 fn dead(rule: &Rule, found: Vec<crate::vacuity::Dead>) -> Vec<Finding> {
     found
@@ -792,6 +800,12 @@ fn judge_selected(
     if let Some(asked) = host_order::next_asked(rule, context) {
         return vec![asked];
     }
+    // A predicate's glob written as the import is, `./x*`, that leaves out a module it is written for
+    // (bug 1181): asked with every predicate answered, for only then is it known which are left out.
+    let found = by_text(rule, super::by_text::of_predicates(rule, context));
+    if !found.is_empty() {
+        return found;
+    }
     // The selection settled, what its conditions ask, of the subjects it keeps (finding 5877).
     let selection = select(rule, context);
     if let Some(mark) = undecided(rule, context, &selection) {
@@ -835,6 +849,11 @@ fn judge_selected(
         let judged = selection.selected.iter().map(|(file, _)| *file);
         (held.step == ImportStep::Condition).then(|| held.misread_edge(context, judged))?
     });
+    if !passed_over.is_empty() {
+        return passed_over;
+    }
+    let told = super::by_text::of_conditions(rule, context, &selection.selected);
+    let passed_over = by_text(rule, told);
     if !passed_over.is_empty() {
         return passed_over;
     }
@@ -1621,8 +1640,9 @@ fn importers<'p>(rule: &Rule, project: &'p Project) -> HashMap<&'p str, Vec<usiz
     {
         for (i, file) in project.files.iter().enumerate() {
             for edge in &file.edges {
-                if let Some(target) = &edge.resolved_path {
-                    let list = importers.entry(target.as_str()).or_default();
+                // A file that TypeScript calls no module is imported too (bug 1190).
+                if let Some(target) = edge.path() {
+                    let list = importers.entry(target).or_default();
                     if !list.contains(&i) {
                         list.push(i);
                     }
@@ -1847,6 +1867,12 @@ impl Modules<'_, '_> {
                         let candidates = context.candidates(&file.path, edge);
                         *notes.identity.borrow_mut() =
                             Some(edge_identity(&file.path, edge, &candidates[0]));
+                        *notes.remedy.borrow_mut() = super::by_text::remedy_of(
+                            context,
+                            globs,
+                            file,
+                            std::slice::from_ref(edge),
+                        );
                         push(
                             file,
                             base,
@@ -1875,6 +1901,8 @@ impl Modules<'_, '_> {
                     !skipped && context.target(&file.path, e, matchers).is_some()
                 });
                 if !depends {
+                    *notes.remedy.borrow_mut() =
+                        super::by_text::remedy_of(context, globs, file, &file.edges);
                     // A requirement not met, so the globs (in code-unit order) and not an edge.
                     let mut sorted: Vec<&str> = globs.iter().map(String::as_str).collect();
                     sorted.sort_by(|a, b| eess_kernel::js::compare(a, b));

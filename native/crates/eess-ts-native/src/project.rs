@@ -83,6 +83,9 @@ pub struct ModuleEdge {
     pub kind: &'static str,
     pub specifier: String,
     pub resolved_path: Option<String>,
+    /// Where its name leads, of an import that TypeScript gives no file ([`ModuleEdge::leads`]).
+    #[serde(skip)]
+    pub leads_to: Option<String>,
     pub line: u32,
     pub type_only: bool,
     pub erases_module_request: bool,
@@ -95,6 +98,39 @@ pub struct ModuleEdge {
     /// The offset of its name: its place among the file's imports.
     #[serde(skip)]
     pub pos: u32,
+}
+
+impl ModuleEdge {
+    /// The path its name leads to: the file TypeScript gives the import, else [`ModuleEdge::leads`]'s.
+    pub fn path(&self) -> Option<&str> {
+        self.resolved_path.as_deref().or(self.leads_to.as_deref())
+    }
+    /// TypeScript gives this import no file, though its name leads to one: that one is where it leads.
+    fn withhold(&mut self) {
+        self.leads_to = self.resolved_path.take();
+    }
+    /// Where the name of this import of `file` leads, whether or not a file is there: the one it was
+    /// not given, else the path a relative name is, `./a.css` a stylesheet's (bug 1189). `None` for a
+    /// name that is no path and leads to nothing.
+    fn leads(&mut self, file: &str) {
+        if self.resolved_path.is_none() && self.leads_to.is_none() {
+            self.leads_to = classic::is_relative(&self.specifier).then(|| {
+                let name = without_mark(&self.specifier);
+                classic::normalized(&classic::joined(&parent(file), name))
+            });
+        }
+    }
+}
+
+/// A name as a bundler reads it, where no file says whether a mark is a letter of it: up to its `?`, or to
+/// a `#` in its last part (`./icons.svg#home`), for one before that is in a folder's name (`./C#/a.css`).
+fn without_mark(specifier: &str) -> &str {
+    let name = specifier.split('?').next().unwrap_or(specifier);
+    let last = name.rfind('/').map_or(0, |at| at + 1);
+    match name[last..].find('#') {
+        Some(at) if at > 0 => &name[..last + at],
+        _ => name,
+    }
 }
 
 pub struct File {
@@ -391,7 +427,8 @@ pub fn is_module_text(path: &str, text: &str) -> bool {
 /// gives the module specifier no symbol (`resolveExternalModule`: "is not a module"), and eess-ts's
 /// edge names none (`edgesOf` reads the specifier's symbol). The program holds the file all the
 /// same, so the files it reads are what they were. A file of the project is told by its facts, one
-/// outside it by `outside`.
+/// outside it by `outside`. This is the last a load does to its imports, so where each leads is
+/// settled here too ([`ModuleEdge::leads`]).
 pub(crate) fn unresolve_scripts<'f>(
     files: impl IntoIterator<Item = &'f mut File>,
     outside: &dyn Fn(&str) -> bool,
@@ -409,8 +446,9 @@ pub(crate) fn unresolve_scripts<'f>(
                     .copied()
                     .unwrap_or_else(|| outside(target))
             {
-                edge.resolved_path = None;
+                edge.withhold();
             }
+            edge.leads(&file.path);
         }
     }
 }
@@ -1705,6 +1743,7 @@ pub(crate) fn module_edges(
                 kind: edge.kind,
                 specifier: edge.specifier,
                 resolved_path,
+                leads_to: None,
                 line: edge.line,
                 type_only: edge.type_only,
                 erases_module_request: edge.type_only
@@ -1736,7 +1775,7 @@ fn unresolve_unheld(automatic: &[String], files: &mut HashMap<String, File>) {
                 && !held.contains(target)
                 && !automatic.contains(target)
             {
-                edge.resolved_path = None;
+                edge.withhold();
             }
         }
     }
@@ -1757,7 +1796,7 @@ fn unresolve_unheld_jsx(takes_js: &TakesJs, files: &mut HashMap<String, File>) {
                 && takes_js.wants_jsx(target)
                 && !held.contains(target)
             {
-                edge.resolved_path = None;
+                edge.withhold();
             }
         }
     }

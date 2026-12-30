@@ -7,7 +7,7 @@ import type { ImportOptions } from '../core/import-options.js'
 /**
  * Matches modules that import from a path matching any of the given globs.
  *
- * Each import contributes the resolved file, by the names a path glob reads, **and**,
+ * Each import contributes the path it leads to, by the names a path glob reads, **and**,
  * when the specifier is non-relative, the specifier as written; a glob matches the
  * import if it matches any, and a `!` negates over all. So a bare package name works
  * whether or not the package is installed. See `importCandidates` for why.

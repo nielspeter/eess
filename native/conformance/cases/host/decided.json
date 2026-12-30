@@ -609,6 +609,1250 @@
      "stderr": ""
     }
    }
+  },
+  "eess-ts.json#a-project-built-by-hand-resolves-imports-as-its-options-say": {
+   "record": "bug 1189",
+   "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+   "answer": {
+    "none": {
+     "targets": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 1,
+        "message": "main.ts imports \"/w/lib/s/index.ts\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts imports \"/w/lib/only\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 3,
+        "message": "main.ts imports \"/w/lib/v.tsx\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 4,
+        "message": "main.ts imports \"/w/lib/w.jsx\" which matches forbidden [**/lib/**]"
+       }
+      ],
+      "stderr": ""
+     },
+     "unused": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 5,
+        "message": "main.ts exports \"all\" which is not referenced by any other file"
+       },
+       {
+        "element": "v.tsx",
+        "file": "/w/lib/v.tsx",
+        "line": 2,
+        "message": "v.tsx exports \"vTsx\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 2,
+        "message": "index.ts exports \"sTs\" which is not referenced by any other file"
+       }
+      ],
+      "stderr": ""
+     }
+    },
+    "allowJs": {
+     "targets": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 1,
+        "message": "main.ts imports \"/w/lib/s/index.ts\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts imports \"/w/lib/only.js\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 3,
+        "message": "main.ts imports \"/w/lib/v.tsx\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 4,
+        "message": "main.ts imports \"/w/lib/w.jsx\" which matches forbidden [**/lib/**]"
+       }
+      ],
+      "stderr": ""
+     },
+     "unused": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 5,
+        "message": "main.ts exports \"all\" which is not referenced by any other file"
+       },
+       {
+        "element": "only.js",
+        "file": "/w/lib/only.js",
+        "line": 2,
+        "message": "only.js exports \"onlyJs\" which is not referenced by any other file"
+       },
+       {
+        "element": "s.js",
+        "file": "/w/lib/s.js",
+        "line": 1,
+        "message": "s.js exports \"s\" which is not referenced by any other file"
+       },
+       {
+        "element": "s.js",
+        "file": "/w/lib/s.js",
+        "line": 2,
+        "message": "s.js exports \"sJs\" which is not referenced by any other file"
+       },
+       {
+        "element": "v.tsx",
+        "file": "/w/lib/v.tsx",
+        "line": 2,
+        "message": "v.tsx exports \"vTsx\" which is not referenced by any other file"
+       },
+       {
+        "element": "w.jsx",
+        "file": "/w/lib/w.jsx",
+        "line": 2,
+        "message": "w.jsx exports \"wJsx\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 2,
+        "message": "index.ts exports \"sTs\" which is not referenced by any other file"
+       }
+      ],
+      "stderr": ""
+     }
+    },
+    "allowJsNode10": {
+     "targets": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 1,
+        "message": "main.ts imports \"/w/lib/s/index.ts\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts imports \"/w/lib/only.js\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 3,
+        "message": "main.ts imports \"/w/lib/v.tsx\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 4,
+        "message": "main.ts imports \"/w/lib/w.jsx\" which matches forbidden [**/lib/**]"
+       }
+      ],
+      "stderr": ""
+     },
+     "unused": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 5,
+        "message": "main.ts exports \"all\" which is not referenced by any other file"
+       },
+       {
+        "element": "only.js",
+        "file": "/w/lib/only.js",
+        "line": 2,
+        "message": "only.js exports \"onlyJs\" which is not referenced by any other file"
+       },
+       {
+        "element": "s.js",
+        "file": "/w/lib/s.js",
+        "line": 1,
+        "message": "s.js exports \"s\" which is not referenced by any other file"
+       },
+       {
+        "element": "s.js",
+        "file": "/w/lib/s.js",
+        "line": 2,
+        "message": "s.js exports \"sJs\" which is not referenced by any other file"
+       },
+       {
+        "element": "v.tsx",
+        "file": "/w/lib/v.tsx",
+        "line": 2,
+        "message": "v.tsx exports \"vTsx\" which is not referenced by any other file"
+       },
+       {
+        "element": "w.jsx",
+        "file": "/w/lib/w.jsx",
+        "line": 2,
+        "message": "w.jsx exports \"wJsx\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 2,
+        "message": "index.ts exports \"sTs\" which is not referenced by any other file"
+       }
+      ],
+      "stderr": ""
+     }
+    },
+    "allowJsCommonJs": {
+     "targets": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 1,
+        "message": "main.ts imports \"/w/lib/s/index.ts\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts imports \"/w/lib/only.js\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 3,
+        "message": "main.ts imports \"/w/lib/v.tsx\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 4,
+        "message": "main.ts imports \"/w/lib/w.jsx\" which matches forbidden [**/lib/**]"
+       }
+      ],
+      "stderr": ""
+     },
+     "unused": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 5,
+        "message": "main.ts exports \"all\" which is not referenced by any other file"
+       },
+       {
+        "element": "only.js",
+        "file": "/w/lib/only.js",
+        "line": 2,
+        "message": "only.js exports \"onlyJs\" which is not referenced by any other file"
+       },
+       {
+        "element": "s.js",
+        "file": "/w/lib/s.js",
+        "line": 1,
+        "message": "s.js exports \"s\" which is not referenced by any other file"
+       },
+       {
+        "element": "s.js",
+        "file": "/w/lib/s.js",
+        "line": 2,
+        "message": "s.js exports \"sJs\" which is not referenced by any other file"
+       },
+       {
+        "element": "v.tsx",
+        "file": "/w/lib/v.tsx",
+        "line": 2,
+        "message": "v.tsx exports \"vTsx\" which is not referenced by any other file"
+       },
+       {
+        "element": "w.jsx",
+        "file": "/w/lib/w.jsx",
+        "line": 2,
+        "message": "w.jsx exports \"wJsx\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 2,
+        "message": "index.ts exports \"sTs\" which is not referenced by any other file"
+       }
+      ],
+      "stderr": ""
+     }
+    },
+    "allowJsBundler": {
+     "targets": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 1,
+        "message": "main.ts imports \"/w/lib/s.js\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts imports \"/w/lib/only.js\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 3,
+        "message": "main.ts imports \"/w/lib/v.tsx\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 4,
+        "message": "main.ts imports \"/w/lib/w.jsx\" which matches forbidden [**/lib/**]"
+       }
+      ],
+      "stderr": ""
+     },
+     "unused": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 5,
+        "message": "main.ts exports \"all\" which is not referenced by any other file"
+       },
+       {
+        "element": "only.js",
+        "file": "/w/lib/only.js",
+        "line": 2,
+        "message": "only.js exports \"onlyJs\" which is not referenced by any other file"
+       },
+       {
+        "element": "s.js",
+        "file": "/w/lib/s.js",
+        "line": 2,
+        "message": "s.js exports \"sJs\" which is not referenced by any other file"
+       },
+       {
+        "element": "v.tsx",
+        "file": "/w/lib/v.tsx",
+        "line": 2,
+        "message": "v.tsx exports \"vTsx\" which is not referenced by any other file"
+       },
+       {
+        "element": "w.jsx",
+        "file": "/w/lib/w.jsx",
+        "line": 2,
+        "message": "w.jsx exports \"wJsx\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 1,
+        "message": "index.ts exports \"s\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 2,
+        "message": "index.ts exports \"sTs\" which is not referenced by any other file"
+       }
+      ],
+      "stderr": ""
+     }
+    },
+    "checkJsBundler": {
+     "targets": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 1,
+        "message": "main.ts imports \"/w/lib/s.js\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts imports \"/w/lib/only.js\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 3,
+        "message": "main.ts imports \"/w/lib/v.tsx\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 4,
+        "message": "main.ts imports \"/w/lib/w.jsx\" which matches forbidden [**/lib/**]"
+       }
+      ],
+      "stderr": ""
+     },
+     "unused": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 5,
+        "message": "main.ts exports \"all\" which is not referenced by any other file"
+       },
+       {
+        "element": "only.js",
+        "file": "/w/lib/only.js",
+        "line": 2,
+        "message": "only.js exports \"onlyJs\" which is not referenced by any other file"
+       },
+       {
+        "element": "s.js",
+        "file": "/w/lib/s.js",
+        "line": 2,
+        "message": "s.js exports \"sJs\" which is not referenced by any other file"
+       },
+       {
+        "element": "v.tsx",
+        "file": "/w/lib/v.tsx",
+        "line": 2,
+        "message": "v.tsx exports \"vTsx\" which is not referenced by any other file"
+       },
+       {
+        "element": "w.jsx",
+        "file": "/w/lib/w.jsx",
+        "line": 2,
+        "message": "w.jsx exports \"wJsx\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 1,
+        "message": "index.ts exports \"s\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 2,
+        "message": "index.ts exports \"sTs\" which is not referenced by any other file"
+       }
+      ],
+      "stderr": ""
+     }
+    },
+    "allowJsJsxBundler": {
+     "targets": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 1,
+        "message": "main.ts imports \"/w/lib/s.js\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts imports \"/w/lib/only.js\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 3,
+        "message": "main.ts imports \"/w/lib/v.tsx\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 4,
+        "message": "main.ts imports \"/w/lib/w.jsx\" which matches forbidden [**/lib/**]"
+       }
+      ],
+      "stderr": ""
+     },
+     "unused": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 5,
+        "message": "main.ts exports \"all\" which is not referenced by any other file"
+       },
+       {
+        "element": "only.js",
+        "file": "/w/lib/only.js",
+        "line": 2,
+        "message": "only.js exports \"onlyJs\" which is not referenced by any other file"
+       },
+       {
+        "element": "s.js",
+        "file": "/w/lib/s.js",
+        "line": 2,
+        "message": "s.js exports \"sJs\" which is not referenced by any other file"
+       },
+       {
+        "element": "v.tsx",
+        "file": "/w/lib/v.tsx",
+        "line": 2,
+        "message": "v.tsx exports \"vTsx\" which is not referenced by any other file"
+       },
+       {
+        "element": "w.jsx",
+        "file": "/w/lib/w.jsx",
+        "line": 2,
+        "message": "w.jsx exports \"wJsx\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 1,
+        "message": "index.ts exports \"s\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 2,
+        "message": "index.ts exports \"sTs\" which is not referenced by any other file"
+       }
+      ],
+      "stderr": ""
+     }
+    },
+    "jsxBundler": {
+     "targets": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 1,
+        "message": "main.ts imports \"/w/lib/s\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts imports \"/w/lib/only\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 3,
+        "message": "main.ts imports \"/w/lib/v.tsx\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 4,
+        "message": "main.ts imports \"/w/lib/w.jsx\" which matches forbidden [**/lib/**]"
+       }
+      ],
+      "stderr": ""
+     },
+     "unused": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 5,
+        "message": "main.ts exports \"all\" which is not referenced by any other file"
+       },
+       {
+        "element": "v.tsx",
+        "file": "/w/lib/v.tsx",
+        "line": 2,
+        "message": "v.tsx exports \"vTsx\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 1,
+        "message": "index.ts exports \"s\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 2,
+        "message": "index.ts exports \"sTs\" which is not referenced by any other file"
+       }
+      ],
+      "stderr": ""
+     }
+    },
+    "bundler": {
+     "targets": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 1,
+        "message": "main.ts imports \"/w/lib/s\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts imports \"/w/lib/only\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 3,
+        "message": "main.ts imports \"/w/lib/v.tsx\" which matches forbidden [**/lib/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 4,
+        "message": "main.ts imports \"/w/lib/w.jsx\" which matches forbidden [**/lib/**]"
+       }
+      ],
+      "stderr": ""
+     },
+     "unused": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 5,
+        "message": "main.ts exports \"all\" which is not referenced by any other file"
+       },
+       {
+        "element": "v.tsx",
+        "file": "/w/lib/v.tsx",
+        "line": 2,
+        "message": "v.tsx exports \"vTsx\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 1,
+        "message": "index.ts exports \"s\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 2,
+        "message": "index.ts exports \"sTs\" which is not referenced by any other file"
+       }
+      ],
+      "stderr": ""
+     }
+    }
+   }
+  },
+  "eess-ts.json#a-project-built-by-hand-resolves-an-import-call-as-an-es-module": {
+   "record": "bug 1189",
+   "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+   "answer": {
+    "node16": {
+     "targets": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 1,
+        "message": "main.ts imports \"/w/src/rel.ts\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts dynamically imports \"/w/src/rel\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts dynamically imports \"/w/src/rel.ts\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts dynamically imports \"/w/src/dir\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts dynamically imports \"/w/types/foo.d.ts\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts dynamically imports \"/w/node_modules/@types/tq/index.d.ts\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts dynamically imports \"/w/node_modules/pexp/esm.d.ts\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts dynamically imports \"/w/lib/i-esm.ts\" which matches forbidden [/w/**]"
+       }
+      ],
+      "stderr": ""
+     },
+     "unused": {
+      "value": [
+       {
+        "element": "i-cjs.ts",
+        "file": "/w/lib/i-cjs.ts",
+        "line": 1,
+        "message": "i-cjs.ts exports \"icjs\" which is not referenced by any other file"
+       },
+       {
+        "element": "i-esm.ts",
+        "file": "/w/lib/i-esm.ts",
+        "line": 1,
+        "message": "i-esm.ts exports \"iesm\" which is not referenced by any other file"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts exports \"load\" which is not referenced by any other file"
+       },
+       {
+        "element": "rel.ts",
+        "file": "/w/src/rel.ts",
+        "line": 2,
+        "message": "rel.ts exports \"relOnly\" which is not referenced by any other file"
+       },
+       {
+        "element": "foo.d.ts",
+        "file": "/w/types/foo.d.ts",
+        "line": 1,
+        "message": "foo.d.ts exports \"foo\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/src/dir/index.ts",
+        "line": 1,
+        "message": "index.ts exports \"dir\" which is not referenced by any other file"
+       }
+      ],
+      "stderr": ""
+     }
+    },
+    "nodenext": {
+     "targets": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 1,
+        "message": "main.ts imports \"/w/src/rel.ts\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts dynamically imports \"/w/src/rel\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts dynamically imports \"/w/src/rel.ts\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts dynamically imports \"/w/src/dir\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts dynamically imports \"/w/types/foo.d.ts\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts dynamically imports \"/w/node_modules/@types/tq/index.d.ts\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts dynamically imports \"/w/node_modules/pexp/esm.d.ts\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts dynamically imports \"/w/lib/i-esm.ts\" which matches forbidden [/w/**]"
+       }
+      ],
+      "stderr": ""
+     },
+     "unused": {
+      "value": [
+       {
+        "element": "i-cjs.ts",
+        "file": "/w/lib/i-cjs.ts",
+        "line": 1,
+        "message": "i-cjs.ts exports \"icjs\" which is not referenced by any other file"
+       },
+       {
+        "element": "i-esm.ts",
+        "file": "/w/lib/i-esm.ts",
+        "line": 1,
+        "message": "i-esm.ts exports \"iesm\" which is not referenced by any other file"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts exports \"load\" which is not referenced by any other file"
+       },
+       {
+        "element": "rel.ts",
+        "file": "/w/src/rel.ts",
+        "line": 2,
+        "message": "rel.ts exports \"relOnly\" which is not referenced by any other file"
+       },
+       {
+        "element": "foo.d.ts",
+        "file": "/w/types/foo.d.ts",
+        "line": 1,
+        "message": "foo.d.ts exports \"foo\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/src/dir/index.ts",
+        "line": 1,
+        "message": "index.ts exports \"dir\" which is not referenced by any other file"
+       }
+      ],
+      "stderr": ""
+     }
+    }
+   }
+  },
+  "eess-ts.json#a-project-built-by-hand-resolves-an-import-in-the-mode-its-resolution-mode-names": {
+   "record": "bug 1189",
+   "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+   "answer": {
+    "nodenext": {
+     "value": [
+      {
+       "file": "/w/src/main.ts",
+       "line": 1,
+       "message": "main.ts references the type from \"/w/src/rel\" which matches forbidden [/w/**]"
+      },
+      {
+       "file": "/w/src/main.ts",
+       "line": 2,
+       "message": "main.ts references the type from \"/w/node_modules/pexp/cjs.d.ts\" which matches forbidden [/w/**]"
+      },
+      {
+       "file": "/w/src/main.ts",
+       "line": 3,
+       "message": "main.ts imports \"/w/node_modules/pexp/esm.d.ts\" which matches forbidden [/w/**]"
+      },
+      {
+       "file": "/w/src/main.ts",
+       "line": 4,
+       "message": "main.ts imports \"/w/node_modules/pexp/cjs.d.ts\" which matches forbidden [/w/**]"
+      },
+      {
+       "file": "/w/src/main.ts",
+       "line": 5,
+       "message": "main.ts re-exports \"/w/node_modules/pexp/cjs.d.ts\" which matches forbidden [/w/**]"
+      }
+     ],
+     "stderr": ""
+    },
+    "bundler": {
+     "value": [
+      {
+       "file": "/w/src/main.ts",
+       "line": 1,
+       "message": "main.ts references the type from \"/w/src/rel.ts\" which matches forbidden [/w/**]"
+      },
+      {
+       "file": "/w/src/main.ts",
+       "line": 2,
+       "message": "main.ts references the type from \"/w/node_modules/pexp/cjs.d.ts\" which matches forbidden [/w/**]"
+      },
+      {
+       "file": "/w/src/main.ts",
+       "line": 3,
+       "message": "main.ts imports \"/w/node_modules/pexp/esm.d.ts\" which matches forbidden [/w/**]"
+      },
+      {
+       "file": "/w/src/main.ts",
+       "line": 4,
+       "message": "main.ts imports \"/w/node_modules/pexp/esm.d.ts\" which matches forbidden [/w/**]"
+      },
+      {
+       "file": "/w/src/main.ts",
+       "line": 5,
+       "message": "main.ts re-exports \"/w/node_modules/pexp/cjs.d.ts\" which matches forbidden [/w/**]"
+      }
+     ],
+     "stderr": ""
+    }
+   }
+  },
+  "eess-ts.json#a-project-built-by-hand-resolves-imports-as-classic-does": {
+   "record": "bug 1189",
+   "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+   "answer": {
+    "esnext": {
+     "targets": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 1,
+        "message": "main.ts imports \"/w/lib/s\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts imports \"/w/lib/t.ts\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 3,
+        "message": "main.ts imports \"/w/src/near.ts\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 4,
+        "message": "main.ts imports \"/w/far.ts\" which matches forbidden [/w/**]"
+       }
+      ],
+      "stderr": ""
+     },
+     "unused": {
+      "value": [
+       {
+        "element": "far.ts",
+        "file": "/w/far.ts",
+        "line": 2,
+        "message": "far.ts exports \"farOnly\" which is not referenced by any other file"
+       },
+       {
+        "element": "t.ts",
+        "file": "/w/lib/t.ts",
+        "line": 2,
+        "message": "t.ts exports \"tOnly\" which is not referenced by any other file"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 5,
+        "message": "main.ts exports \"all\" which is not referenced by any other file"
+       },
+       {
+        "element": "near.ts",
+        "file": "/w/src/near.ts",
+        "line": 2,
+        "message": "near.ts exports \"nearOnly\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 1,
+        "message": "index.ts exports \"s\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 2,
+        "message": "index.ts exports \"sOnly\" which is not referenced by any other file"
+       }
+      ],
+      "stderr": ""
+     }
+    },
+    "target": {
+     "targets": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 1,
+        "message": "main.ts imports \"/w/lib/s\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts imports \"/w/lib/t.ts\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 3,
+        "message": "main.ts imports \"/w/src/near.ts\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 4,
+        "message": "main.ts imports \"/w/far.ts\" which matches forbidden [/w/**]"
+       }
+      ],
+      "stderr": ""
+     },
+     "unused": {
+      "value": [
+       {
+        "element": "far.ts",
+        "file": "/w/far.ts",
+        "line": 2,
+        "message": "far.ts exports \"farOnly\" which is not referenced by any other file"
+       },
+       {
+        "element": "t.ts",
+        "file": "/w/lib/t.ts",
+        "line": 2,
+        "message": "t.ts exports \"tOnly\" which is not referenced by any other file"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 5,
+        "message": "main.ts exports \"all\" which is not referenced by any other file"
+       },
+       {
+        "element": "near.ts",
+        "file": "/w/src/near.ts",
+        "line": 2,
+        "message": "near.ts exports \"nearOnly\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 1,
+        "message": "index.ts exports \"s\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 2,
+        "message": "index.ts exports \"sOnly\" which is not referenced by any other file"
+       }
+      ],
+      "stderr": ""
+     }
+    },
+    "written": {
+     "targets": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 1,
+        "message": "main.ts imports \"/w/lib/s\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts imports \"/w/lib/t.ts\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 3,
+        "message": "main.ts imports \"/w/src/near.ts\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 4,
+        "message": "main.ts imports \"/w/far.ts\" which matches forbidden [/w/**]"
+       }
+      ],
+      "stderr": ""
+     },
+     "unused": {
+      "value": [
+       {
+        "element": "far.ts",
+        "file": "/w/far.ts",
+        "line": 2,
+        "message": "far.ts exports \"farOnly\" which is not referenced by any other file"
+       },
+       {
+        "element": "t.ts",
+        "file": "/w/lib/t.ts",
+        "line": 2,
+        "message": "t.ts exports \"tOnly\" which is not referenced by any other file"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 5,
+        "message": "main.ts exports \"all\" which is not referenced by any other file"
+       },
+       {
+        "element": "near.ts",
+        "file": "/w/src/near.ts",
+        "line": 2,
+        "message": "near.ts exports \"nearOnly\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 1,
+        "message": "index.ts exports \"s\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 2,
+        "message": "index.ts exports \"sOnly\" which is not referenced by any other file"
+       }
+      ],
+      "stderr": ""
+     }
+    },
+    "node10": {
+     "targets": {
+      "value": [
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 1,
+        "message": "main.ts imports \"/w/lib/s/index.ts\" which matches forbidden [/w/**]"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 2,
+        "message": "main.ts imports \"/w/lib/t.ts\" which matches forbidden [/w/**]"
+       }
+      ],
+      "stderr": ""
+     },
+     "unused": {
+      "value": [
+       {
+        "element": "far.ts",
+        "file": "/w/far.ts",
+        "line": 1,
+        "message": "far.ts exports \"far\" which is not referenced by any other file"
+       },
+       {
+        "element": "far.ts",
+        "file": "/w/far.ts",
+        "line": 2,
+        "message": "far.ts exports \"farOnly\" which is not referenced by any other file"
+       },
+       {
+        "element": "t.ts",
+        "file": "/w/lib/t.ts",
+        "line": 2,
+        "message": "t.ts exports \"tOnly\" which is not referenced by any other file"
+       },
+       {
+        "element": "main.ts",
+        "file": "/w/src/main.ts",
+        "line": 5,
+        "message": "main.ts exports \"all\" which is not referenced by any other file"
+       },
+       {
+        "element": "near.ts",
+        "file": "/w/src/near.ts",
+        "line": 1,
+        "message": "near.ts exports \"near\" which is not referenced by any other file"
+       },
+       {
+        "element": "near.ts",
+        "file": "/w/src/near.ts",
+        "line": 2,
+        "message": "near.ts exports \"nearOnly\" which is not referenced by any other file"
+       },
+       {
+        "element": "index.ts",
+        "file": "/w/lib/s/index.ts",
+        "line": 2,
+        "message": "index.ts exports \"sOnly\" which is not referenced by any other file"
+       }
+      ],
+      "stderr": ""
+     }
+    }
+   }
+  },
+  "eess-ts.json#a-project-built-by-hand-names-no-file-for-an-import-of-a-script": {
+   "record": "bug 1189",
+   "cause": "bug 1189: intended, a difference from stock: an import that TypeScript gives no source file (a script with no import and no export, a file that the options leave out, a name with no file) has the path it leads to, so the glob finds it; stock 8595143 knows it by its text alone and passes over it. Every finding of stock is there",
+   "answer": {
+    "value": [
+     {
+      "file": "/w/p/src/main.ts",
+      "line": 1,
+      "message": "main.ts imports \"/w/p/lib/rel.d.ts\" which matches forbidden [/w/**]"
+     },
+     {
+      "file": "/w/p/src/main.ts",
+      "line": 2,
+      "message": "main.ts imports \"/w/p/lib/rels.ts\" which matches forbidden [/w/**]"
+     },
+     {
+      "file": "/w/p/src/main.ts",
+      "line": 3,
+      "message": "main.ts imports \"/w/p/lib/s.ts\" which matches forbidden [/w/**]"
+     },
+     {
+      "file": "/w/p/src/main.ts",
+      "line": 4,
+      "message": "main.ts imports \"/w/p/lib/mod.ts\" which matches forbidden [/w/**]"
+     },
+     {
+      "file": "/w/p/src/main.ts",
+      "line": 5,
+      "message": "main.ts imports \"/w/p/lib/meta.ts\" which matches forbidden [/w/**]"
+     },
+     {
+      "file": "/w/p/src/main.ts",
+      "line": 6,
+      "message": "main.ts dynamically imports \"/w/p/lib/rels.ts\" which matches forbidden [/w/**]"
+     },
+     {
+      "file": "/w/p/src/main.ts",
+      "line": 6,
+      "message": "main.ts dynamically imports \"/w/p/lib/s.ts\" which matches forbidden [/w/**]"
+     }
+    ],
+    "stderr": ""
+   }
   }
  }
 }
