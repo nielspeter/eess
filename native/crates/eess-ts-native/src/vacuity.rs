@@ -930,7 +930,7 @@ impl Ground {
         })
     }
     /// A path's name from each project's folder it is under, and from the repository's root.
-    fn names_from_roots<'p>(&self, path: &'p str) -> (Vec<&'p str>, Option<&'p str>) {
+    pub fn names_from_roots<'p>(&self, path: &'p str) -> (Vec<&'p str>, Option<&'p str>) {
         let named = |root: &String| {
             Some(root)
                 .filter(|r| !r.is_empty())

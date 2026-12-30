@@ -167,7 +167,7 @@ Write the glob as the rule has it. The declaration turns nothing off: an import 
 
 - **stale**: the rule names no such glob;
 - **expired**: a file that the project reads is there now, or an import leads there. Take the declaration out. It has expired too where your glob names a folder that is there and nothing in it, `**/infra` or `src/inf*`: write `**/infra/**`;
-- **there further in**: `src/legacy/db.ts` is there, and the rule and the declaration say `legacy/**`, as an import in `src` would. A glob is read from the project's folder, so the ban reaches none of it. Write `src/legacy/**` in the rule and take the declaration out. If another folder of that name may be there, say so with `{ not: 'src/legacy/**' }`, or `{ not: '**/legacy/**' }` for any of them;
+- **written from another folder**: `src/legacy/db.ts` is there, and the rule and the declaration say `legacy/**`, as an import in `src` would. A glob is read from the project's folder, so the ban reaches none of it. Write `src/legacy/**` in the rule and take the declaration out. In a package's own project, `packages/a/src/legacy/**` is written from the repository's folder: write `src/legacy/**`, or `**/packages/a/src/legacy/**`. If another folder of that name may be there, say so with `{ not: 'src/legacy/**' }`, or `{ not: '**/legacy/**' }` for any of them;
 - **a near name**: `src/infra` is there, and the rule and the declaration say `src/infar/**`. Correct the rule. If your glob is right as it is, say that the other is something else:
 
 ```typescript

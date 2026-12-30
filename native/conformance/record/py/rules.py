@@ -862,10 +862,10 @@ def declared_glob_faults(rule, files: list, at_fault):
         elif further_in(text, others, files):
             path, written, answer, more = further_in(text, others, files)
             one, are = ("one of them is", "they are") if more else ("that is", "it is")
-            folders = f", and so in {more} more folder{'s' * (more > 1)}" if more else ""
+            folders = f", with what is in {more} more folder{'s' * (more > 1)}" if more else ""
             answers = ", ".join(f"'{other}'" for other in [*others, answer])
             answers = answers if not others else f"[{answers}]"
-            yield (f"{said} misses what is there further in, {path}{folders}: a glob is read from the project's folder",
+            yield (f"{said} hides {path}, which is there{folders}: a glob is read from the project's folder, and '{text}' is written from another",
                    f"If {one} meant, write '{written}' in the rule and remove the declaration. If '{text}' is "
                    f"right as it is, say that {are} something else: .expectMissing('{text}', {{ not: {answers} }}).")
         else:

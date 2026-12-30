@@ -177,8 +177,11 @@ def test_a_place_in_braces_that_matches_no_file_is_red_whatever_the_others_match
     (found,) = failed.value.violations
     assert found.message.startswith(says), found.message
     assert found.message.endswith(f"; near it is `{near}`"), found.message
+    # A place that is forbidden may be meant to be missing: a declaration is of a whole glob.
+    declare = ('Where it is meant to name nothing here, write it as a glob of its own and declare that with .expect_missing("app/domian/**"). '
+               if "target" in says else "")
     assert found.suggestion == ("Correct it, or take it out of the braces; where one name is left, write that name without braces. "
-                                "No waiver applies to this."), found.suggestion
+                                f"{declare}No waiver applies to this."), found.suggestion
 
 
 @pytest.mark.parametrize("rule", QUIET)

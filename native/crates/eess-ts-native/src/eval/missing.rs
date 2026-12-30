@@ -7,7 +7,7 @@
 use std::collections::BTreeSet;
 
 use eess_kernel::glob::negation;
-use eess_kernel::missing::{Declared, Declares, Fault, Missing, elsewhere, folder_met};
+use eess_kernel::missing::{Declared, Declares, Fault, Missing, Named, elsewhere, folder_met};
 use eess_kernel::violation::UNSUPPRESSABLE;
 use eess_kernel::words::TYPESCRIPT;
 
@@ -217,12 +217,14 @@ pub(super) fn of(rule: &Rule, context: &Context) -> Vec<Finding> {
         // A slice is no path: its name is all of it.
         if asked != Asked::Slices {
             let ground = context.world.ground();
-            let names = files(context, asked).map(|path| {
-                let mut names: Vec<&str> = ground.names_in_the_project(path).collect();
-                names.sort_by_key(|name| name.len());
-                names
+            let files = files(context, asked).map(|path| {
+                let (read_from, repository) = ground.names_from_roots(path);
+                Named {
+                    read_from,
+                    repository,
+                }
             });
-            if let Ok(Some(there)) = elsewhere(glob, &missing.not, names) {
+            if let Ok(Some(there)) = elsewhere(glob, &missing.not, files) {
                 return Some(missing.elsewhere(glob, &there, &TYPESCRIPT));
             }
         }
