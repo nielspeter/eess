@@ -3,7 +3,9 @@
 //! records nothing; each is denied to the modules of a project's read (`native/clippy.toml`), where a
 //! call must say why it is outside a read.
 use crate::disk::Door;
-use crate::project::{Mode, Resolver, TakesJs, Texts, resolve_through, resolver_through};
+use crate::project::{
+    Mode, Resolver, TakesJs, Texts, file_mode, resolve_through, resolver_through,
+};
 
 /// A resolver of the disk outside any project's read (a rule's judgement): [`resolver_through`]
 /// [`crate::disk::plain`].
@@ -47,14 +49,9 @@ pub fn resolve_imported(
     specifier: &str,
     takes_js: &TakesJs,
 ) -> Option<String> {
-    resolve_imported_in(
-        resolver,
-        file,
-        specifier,
-        takes_js,
-        Mode::Plain,
-        &crate::disk::disk_text,
-    )
+    let texts = crate::disk::disk_text;
+    let mode = file_mode(file, takes_js.resolution, &texts);
+    resolve_imported_in(resolver, file, specifier, takes_js, mode, &texts)
 }
 
 /// [`resolve_imported`], in the mode of the import ([`Mode`]); `texts` reads a file of the
