@@ -304,8 +304,13 @@ pub fn near<'p>(
                     continue;
                 }
                 met |= named.is_match(own);
+                // Two names are at least as far apart as one is longer than the other.
+                let far = letters.div_ceil(3);
+                if own.chars().count().abs_diff(letters) > far {
+                    continue;
+                }
                 let (apart, slip) = (distance(name, own), one_slip(name, own));
-                if !slip && apart > letters.div_ceil(3) {
+                if !slip && apart > far {
                     continue;
                 }
                 let mut written = before.to_vec();
