@@ -15,7 +15,7 @@ use eess_kernel::violation::UNSUPPRESSABLE;
 
 use super::bare_folder::{as_folder, as_scope};
 use super::by_text::Told;
-use super::{Cond, Context, Rule, Target};
+use super::{Cond, Context, PathGlob, Rule, Target};
 use crate::misread::{as_glob, quoted};
 use crate::vacuity::Kind;
 
@@ -136,6 +136,15 @@ fn finds_one(context: &Context, matchers: &[Target]) -> bool {
     })
 }
 
+/// [`finds_one`], of the files of the project that import another.
+fn finds_an_importer(context: &Context, matchers: &[PathGlob]) -> bool {
+    let mut files = context.project.files.iter();
+    files.any(|file| {
+        let allows = |glob: &PathGlob| context.matches_path(glob, &file.path, &file.path);
+        file.edges.iter().any(|edge| edge.path().is_some()) && !matchers.iter().any(allows)
+    })
+}
+
 /// What to write for a step with `allowed` and the `!…`s that `forbidden` has, always the same: the step without them, and what
 /// forbids what they name. An exception to one that the author has beside it is forbidden too then, which is seen, and how to
 /// keep one is said where there may be one.
@@ -250,7 +259,10 @@ pub(super) fn of(rule: &Rule, context: &Context) -> Vec<Told> {
             let found = of_globs(context, Thing::Import { types }, preset, asked);
             found.filter(|_| !finds_one(context, matchers))
         }
-        Cond::OnlyBeImportedVia { globs, .. } => of_globs(context, Thing::Importer, false, globs),
+        Cond::OnlyBeImportedVia { globs, matchers } => {
+            let found = of_globs(context, Thing::Importer, false, globs);
+            found.filter(|_| !finds_an_importer(context, matchers))
+        }
         _ => None,
     };
     let found = rule.conds.iter().filter_map(of_a_step);

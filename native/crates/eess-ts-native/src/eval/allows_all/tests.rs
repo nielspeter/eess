@@ -295,6 +295,34 @@ fn a_rule_that_finds_an_import_is_not_told_that_it_can_find_none() {
     ));
 }
 
+/// And one that finds a file that imports says so: here the line break is in the name of the file.
+#[test]
+fn a_rule_that_finds_an_importer_is_not_told_that_it_can_find_none() {
+    let imports = "import { db } from '/p/src/infra/db.js'\nexport const it = db\n";
+    let found = |file: &str, text: &str| {
+        let files = [
+            ("/p/src/infra/db.ts", "export const db = 1\n"),
+            (file, text),
+        ];
+        let steps = vec![
+            step("should", &json!([])),
+            step("onlyBeImportedVia", &json!(["src/**", "!src/old/*"])),
+        ];
+        let found = Held::in_memory(&files, &json!({})).found(steps, Err);
+        let [only] = found.as_slice() else {
+            panic!("{found:?}");
+        };
+        only["message"].as_str().unwrap().to_string()
+    };
+    assert!(found("/p/src/old/a\nb.ts", imports).contains("is imported by src/old/a\nb.ts "));
+    for (file, text) in [
+        ("/p/src/old/way.ts", imports),
+        ("/p/src/old/a\nb.ts", "export const it = 1\n"),
+    ] {
+        assert!(found(file, text).contains("takes nothing out"), "{file:?}");
+    }
+}
+
 /// A right rule is as green in a project that does as it says, where no import shows that it can find one.
 #[test]
 fn a_right_rule_is_not_told_where_there_is_nothing_to_find() {
