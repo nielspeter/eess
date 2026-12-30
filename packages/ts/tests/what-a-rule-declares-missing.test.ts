@@ -147,6 +147,14 @@ describe('a glob that a rule forbids', () => {
       /names a package, and a ban on a package is never held to be dead/,
     )
   })
+
+  it.each(['legacy', 'knex'])('is stale for %s where the rule names another text', (name) => {
+    expect(judged(forbids('src/legacy/**').expectMissing(name)).own).toEqual([
+      expect.stringContaining(
+        `.expectMissing('${name}') is stale: the rule names 'src/legacy/**', and not '${name}'`,
+      ),
+    ])
+  })
 })
 
 describe('a layer', () => {

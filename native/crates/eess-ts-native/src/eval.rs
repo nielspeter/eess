@@ -1457,7 +1457,7 @@ fn read_plan(
                 }
                 "expectNonEmpty" => rule.expect_non_empty = true,
                 "expectEmpty" => rule.expect_empty = true,
-                "expectMissing" if name(head) == "modules" => rule.declares_globs_missing(step)?,
+                "expectMissing" if name(head) == "modules" => rule.declares_missing(step)?,
                 "asSeverity" | "excluding" | "expectAllExcluded" => {
                     step_for_any_builder(&mut rule, step)?
                 }
@@ -1553,6 +1553,8 @@ fn read_plan(
         )?;
         // The reads of `classes()` and `types()` likewise (finding 4682).
         number_element_reads(&rule, registry)?;
+        // Asked of the whole rule: what it forbids may be written after what it declares.
+        missing::declares_no_package(&rule)?;
         rule.preds.iter_mut().for_each(|p| mark_negated(p, false));
         mark_reading(&mut rule.preds, true);
         Ok(())

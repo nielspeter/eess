@@ -11,8 +11,6 @@ use eess_kernel::missing::{Fault, Missing, folder_met};
 use eess_kernel::violation::UNSUPPRESSABLE;
 use eess_kernel::words::TYPESCRIPT;
 
-use serde_json::Value;
-
 use super::{Cond, Context, Finding, Rule, Target};
 use crate::eval_rest::{Discovery, RestCond, SliceCond, Whole};
 use crate::misread::quoted;
@@ -49,13 +47,13 @@ fn is_a_package(text: &str) -> Option<String> {
     })
 }
 
-impl Rule {
-    /// Takes in what one `.expectMissing()` of a rule over modules declares: globs, and no name of a package.
-    pub(super) fn declares_globs_missing(&mut self, step: &Value) -> Result<(), String> {
-        self.declares_missing(step)?;
-        let mut texts = self.missing.iter().map(|missing| missing.text.as_str());
-        texts.find_map(is_a_package).map_or(Ok(()), Err)
-    }
+/// That `rule`, over modules, declares no package missing that it forbids. A name that it does not have is another matter: `legacy`,
+/// said of `src/legacy/**`, is stale ([`of`]), and what the author meant is to be declared.
+pub(super) fn declares_no_package(rule: &Rule) -> Result<(), String> {
+    let globs = forbidden(rule);
+    let texts = rule.missing.iter().map(|missing| missing.text.as_str());
+    let mut texts = texts.filter(|text| globs.contains(text));
+    texts.find_map(is_a_package).map_or(Ok(()), Err)
 }
 
 /// What of the project may meet a declared text.
