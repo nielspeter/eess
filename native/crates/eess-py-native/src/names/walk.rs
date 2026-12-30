@@ -248,9 +248,9 @@ impl Said {
     }
 
     /// Takes in which of the names asked for one of its names is, and why that may be another.
-    fn is_named(&mut self, named: Option<(usize, Option<Word>)>) {
+    fn is_named(&mut self, named: Option<&(usize, Option<Word>)>) {
         match named {
-            Some((of, None)) => self.asked = Some(self.asked.map_or(of, |known| known.min(of))),
+            Some((of, None)) => self.asked = Some(self.asked.map_or(*of, |known| known.min(*of))),
             Some((_, Some(_))) => self.doubted = true,
             None => {}
         }
@@ -716,11 +716,12 @@ impl Seeking<'_, '_, '_> {
     fn itself(&self, goal: GoalId, names: &[String], whole: bool) -> Said {
         let mut said = Said::default();
         for name in names {
-            said.is_named(if whole {
+            let named = if whole {
                 self.named_whole(goal, name)
             } else {
                 self.named(goal, name)
-            });
+            };
+            said.is_named(named.as_ref());
         }
         said
     }
@@ -753,7 +754,7 @@ impl Seeking<'_, '_, '_> {
             Node::Dotted(name) => {
                 let placed = self.walk.placed(id, name);
                 for name in &placed.spelled {
-                    said.is_named(self.named(goal, name));
+                    said.is_named(self.named(goal, name).as_ref());
                 }
                 if said.asked.is_some() {
                     return said;
