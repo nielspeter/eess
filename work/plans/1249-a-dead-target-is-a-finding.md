@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Draft — not Ready: the ruling on [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md) rules 2 and 3, and [plan 1248](./1248-expect-missing-names-a-glob-and-a-layer.md) released in a 1.x.
+- **State:** Draft — not Ready: [plan 1248](./1248-expect-missing-names-a-glob-and-a-layer.md) released in a 1.x, and "To settle before Ready".
 - **Priority:** High — a ban that never worked is green, in released code. It turns a right rule red as well (a ban written before the folder is there), so it goes into a `major`: 2.0, if both conditions are met by then. If not, 2.0 goes without it.
 - **Effort:** Large — eight pieces of about an hour, each reviewed in one sitting; three pull requests.
 - **Created:** 2026-12-30
@@ -20,6 +20,7 @@
 - **Each argument by itself, and each alternative in braces**, but for a file's ending (`*.{ts,tsx}`). That closes [bug 1241](../bugs/1241-a-brace-with-one-half-that-names-nothing-is-green.md) for what a rule forbids. In a selection it stays that bug's.
 - **An error that nothing lowers.** It shows the rule's reason, the nearest name, and the two ways out: mend it, or declare it.
 - **A search that ends "not determined" is a finding**, never "there" ([ADR-016](../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md)). A declared target is not searched for, so there is always a way out.
+- **Not asked: `**/dist/**`**, and every glob with nothing but `**/` before a folder that the walk leaves out. `pakcages/a/dist/**` is asked, for its first part.
 - **The host asks for the guard in its plan**, so that the engine's part can be merged, and released in a 1.x, before the `major` that turns it on ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 3).
 
 ## Pieces
@@ -41,6 +42,7 @@
 
 - for each ground, a target alive by it alone, through the public door;
 - a layer with a folder on disk and outside the tsconfig: red, and the finding names what keeps it out;
+- `**/dist/**` quiet with and without a `dist` on disk, and `pakcages/a/dist/**` red;
 - a selection as it was: a dead one red with `expectMissing` beside it, and `or(live, dead)` quiet;
 - `onlyImportFrom()`, `dependOn()` and `onlyBeImportedVia()` answer as before;
 - a project of one feature under `strictBoundaries` with `isolateTests`, and one with no `*.rules.ts` under `agentGuardrails`: green;
@@ -49,8 +51,7 @@
 
 ## To settle before Ready
 
-- **The ruling**, and which release.
-- **A glob that names a folder which the walk leaves out**, `**/dist/**`: dead in a clean clone, and not determined after a build. By this text it is a finding on both, and a declaration answers both. The review would rather not ask it, as `**/node_modules/…` is not asked.
+- **Which release.**
 - **What a rule file with many dead globs costs.** The walk is made once for a run.
 
 ## Out of scope
