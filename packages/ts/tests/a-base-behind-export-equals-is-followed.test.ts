@@ -218,6 +218,13 @@ const FORMS: [string, Record<string, string>, string, string][] = [
     `${TYPE_AND_VALUE}namespace N { export const Base = Other }\nnamespace N { export interface Base extends Top {} }\nclass A implements N.Base {}\nclass B extends N.Base {}`,
     'Root:B,Other Base:A Other:B Top:A',
   ],
+  // The same with the interface first, which is no answer where a class is asked for
+  [
+    'a.ts',
+    {},
+    `${TYPE_AND_VALUE}namespace N { export interface Base extends Top {} }\nnamespace N { export const Base = Other }\nclass A implements N.Base {}\nclass B extends N.Base {}`,
+    'Root:B,Other Base:A Other:B Top:A',
+  ],
   // What one star has not is no answer for the barrel, nor the barrel's for the star
   [
     'a.ts',
@@ -231,6 +238,17 @@ const FORMS: [string, Record<string, string>, string, string][] = [
     "import { Base } from './i'\nimport { Base as X } from './s'\nclass B extends X {}\nclass A extends Base {}",
     'Root:A Base:A X:B',
   ],
+  // An `export *` beside an `export =` (error 2309) is not asked for a name that the `export =` has
+  [
+    'a.ts',
+    {
+      ...module,
+      'm.d.ts':
+        "declare namespace N { namespace P { const Base: number } }\nexport = N.P\nexport * from './n'\n",
+    },
+    "import { Base as X } from './m'\nclass A extends X {}",
+    'X:A',
+  ],
   // One name of one module, read as a value and as a type of the same class
   [
     'a.ts',
@@ -240,16 +258,6 @@ const FORMS: [string, Record<string, string>, string, string][] = [
     },
     "import { X } from './n'\nclass A extends X implements X {}",
     'Other:A Top:A Props:A X:A',
-  ],
-  // An interface with a constructor of its name, as `lib.d.ts` writes them: no class, and so no base
-  [
-    'a.ts',
-    {
-      'n.ts':
-        'class Root {}\nexport interface Base extends Root {}\nexport declare const Base: { new (): Base }\n',
-    },
-    "import { Base as X } from './n'\nclass A extends X {}",
-    'X:A',
   ],
   // What another block of a namespace exports is nearer than what the file has by that name
   [

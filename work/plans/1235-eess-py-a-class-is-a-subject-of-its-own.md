@@ -8,7 +8,7 @@
 - **Effort:** Medium — ten tasks of about an hour each, of which three (2, 3 and 5) may take two.
 - **Created:** 2026-12-30
 - **Needs:** the amendment of [ADR-017](../../adr/017-a-heritage-predicate-names-a-relation-not-a-clause.md) of 2026-12-30 (rule 8), written with this plan; an amendment of [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 1 for task 7; the build of
-  [plan 1069](./1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md) merged first, which changes the same files.
+  [plan 1069](./completed/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md), which changes the same files: done, 2026-12-30.
 
 ## Problem
 

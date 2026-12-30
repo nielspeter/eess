@@ -17,7 +17,7 @@ from eess import or_ as or_
 from eess import pattern as pattern
 from eess import silent as silent
 
-from eess_py._elements import Function
+from eess_py._elements import Call, Function
 from eess_py._runtime import UNSET as _UNSET
 from eess_py._runtime import Chain, Condition, Made, Pattern, Predicate, Project, Terminals
 from eess_py._runtime import Takes as _Takes
@@ -258,6 +258,10 @@ class CallsFilters(Chain):
         """Keeps the calls of these dotted names, however the file imports them: for a call that must be there, `reside_in("app/main.py").call("logging.config.dictConfig").should().expect_non_empty()`. To forbid a call, write `not_call`. Several names go in one `call()`. A method of a class's objects (`subprocess.Popen.wait`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.commit`). Passed over in silence: a library's second name for a function, whether it is installed or not (name both: `sqlalchemy.create_engine`, `sqlalchemy.engine.create_engine`), a function handed on (`partial(subprocess.run)`) or reached through a parameter, `getattr` or an attribute of an object or a class (`self.run()`), and a module that `import_module` gives. `references(p).should().not_read(…)` finds more of these."""
         return self._step("call", name, *names)
 
+    def satisfy(self, predicate: Predicate[Call], /) -> Self:
+        """Keeps the ones that a predicate of your own (`define_predicate`) answers `True` for. It is asked of what the other filters keep, those written after it too."""
+        return self._step("satisfy", _Takes(value=Predicate)("predicate", predicate))
+
     def and_(self) -> Self:
         """Another filter."""
         return self._step("and")
@@ -281,6 +285,10 @@ class CallsConditions(Chain):
     def not_call(self, name: str, /, *names: str) -> CallsRule:
         """Calls none of these dotted names, however the file imports them. A method of a class's objects (`subprocess.Popen.wait`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.commit`). Passed over in silence: a library's second name for a function, whether it is installed or not (name both: `sqlalchemy.create_engine`, `sqlalchemy.engine.create_engine`), a function handed on (`partial(subprocess.run)`) or reached through a parameter, `getattr` or an attribute of an object or a class (`self.run()`), and a module that `import_module` gives. `references(p).should().not_read(…)` finds more of these, for it asks wherever the name is read."""
         return self._to(CallsRule, "notCall", name, *names)
+
+    def satisfy(self, condition: Condition[Call], /) -> CallsRule:
+        """What a condition of your own (`define_condition`) asks of each. One it answers `False` for is a finding."""
+        return self._to(CallsRule, "satisfy", _Takes(value=Condition)("condition", condition), asked=True)
 
     def not_exist(self) -> CallsRule:
         """No call is one of these: each that the filters select is a finding, at its line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen."""

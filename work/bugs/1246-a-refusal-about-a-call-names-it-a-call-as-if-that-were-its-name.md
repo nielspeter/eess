@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Draft. In no release: it comes with `satisfy()` on `calls`, which is in review as pull request 547 (branch `a-rule-asks-what-a-call-is-given`, at 60e13f53) and not in this branch. Read there, and held by a test of its own (`packages/py/tests/test_calls_by_hand.py` of that branch expects the words, and its CI is green); not run here.
+- **State:** Draft. In no release: it comes with `satisfy()` on `calls` (pull request 547). A test of its own expects the words (`packages/py/tests/test_calls_by_hand.py`).
 - **Severity:** Low. The refusal is right and names the call's file and line; its words are wrong.
 - **Origin:** self-found · the comparison of eess-ts and eess-py, 2026-12-30
 - **Reported:** 2026-12-30
@@ -20,8 +20,8 @@ with its place. A finding of the same rule names the call by what it calls, `sub
 
 ## Root cause
 
-The record of a call says no name (`Call`, [plan 1069](../plans/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)), so the
-dialect hands the runtime the words "a call" in the place of one (`_of_a_call`, in that branch's `packages/py/src/eess_py/_runtime.py`),
+The record of a call says no name (`Call`, [plan 1069](../plans/completed/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)), so the
+dialect hands the runtime the words "a call" in the place of one (`_of_a_call`, `packages/py/src/eess_py/_runtime.py`),
 and the runtime writes backticks around whatever stands there (`packages/core/python/src/eess/_functions.py:365`).
 
 ## Fix

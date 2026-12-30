@@ -110,7 +110,8 @@
       "name": "satisfy",
       "kind": "filter",
       "subjects": [
-        "functions"
+        "functions",
+        "calls"
       ],
       "args": "written"
     },
@@ -118,7 +119,8 @@
       "name": "satisfy",
       "kind": "condition",
       "subjects": [
-        "functions"
+        "functions",
+        "calls"
       ],
       "args": "written"
     },
@@ -409,6 +411,69 @@
           "name": "hasDefault",
           "type": {
             "is": "flag"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Call",
+      "subject": "calls",
+      "fields": [
+        {
+          "name": "arguments",
+          "type": {
+            "list": {
+              "element": {
+                "name": "Argument"
+              }
+            }
+          }
+        },
+        {
+          "name": "file",
+          "type": {
+            "is": "text"
+          }
+        },
+        {
+          "name": "path",
+          "type": {
+            "is": "text"
+          }
+        },
+        {
+          "name": "line",
+          "type": {
+            "is": "number"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Argument",
+      "fields": [
+        {
+          "name": "name",
+          "type": {
+            "is": "text"
+          },
+          "optional": true
+        },
+        {
+          "name": "kind",
+          "type": {
+            "oneOf": [
+              "positional",
+              "keyword",
+              "var-positional",
+              "var-keyword"
+            ]
+          }
+        },
+        {
+          "name": "value",
+          "type": {
+            "is": "text"
           }
         }
       ]

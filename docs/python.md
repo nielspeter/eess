@@ -1280,6 +1280,148 @@ What a baseline is, and is not:
 
 To leave out a few findings by name instead, a rule takes `.excluding()`: an element as a finding names it, after the `—` on the line of its file (`.excluding("docs/legacy.md → old-notes.md")`), or a `pattern()`. It cannot hide a rule: an exclusion that matches nothing is reported, and one that takes every finding of its rule fails the rule. In Markdown and in Python a comment on the line above a finding leaves that one out, and the run lists what comments left out: `<!-- eess-exclude docs/links: the page comes with the next release -->`, and in a `.py` file `# eess-exclude app/plain-queries: the price list is replaced in March` ([Waiving a finding](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#waiving-a-finding)). A feature file and a diagram have no such comment. A rule that is not to fail anything yet is run by `.warn()`, in a test.
 
+### What a call is given
+
+eess-py's `.call("subprocess.run")` says which function a call is of, and follows the file's imports. What the call gives it is for a function of your own to judge, which is handed the call's arguments as the file writes them:
+
+```python
+# app/jobs.py
+import subprocess
+from subprocess import run
+
+from app.db import store
+
+
+def archive(folder, **options):
+    subprocess.run(["tar", "-cf", "old.tar", folder], check=True)
+    run(["rm", "-r", folder])
+    subprocess.run(["sync"], **options)
+
+
+def prices():
+    return store.fetch("clerk", "select price from item")
+
+
+def clerks():
+    return store.fetch(query="clerk", role="owner")
+```
+
+```python
+# app/db.py
+class Store:
+    def fetch(self, role, query): ...
+
+
+store = Store()
+
+
+def drop_prices():
+    return store.fetch("owner", "delete from item")
+```
+
+```python
+# call_rules.py
+from eess_py import Call, CannotJudge, calls, define_condition, each, project
+
+
+def says_check(call: Call) -> bool:
+    if any(argument.name == "check" for argument in call.arguments):
+        return True
+    if any(argument.kind == "var-keyword" for argument in call.arguments):
+        raise CannotJudge("its keywords come from a `**`: write `check=` beside it")
+    return False
+
+
+def is_read_as_the_clerk(call: Call) -> bool:
+    for at, argument in enumerate(call.arguments):
+        if argument.name == "role" or (at == 0 and argument.kind == "positional"):
+            return argument.value == '"clerk"'
+    if any(argument.kind.startswith("var-") for argument in call.arguments):
+        raise CannotJudge("its role comes from a `*` or a `**`: write it out")
+    return False
+
+
+RULES = [
+    calls(project()).that().call("subprocess.run")
+    .should().satisfy(define_condition("say `check=`", each(says_check, "does not say `check=`")))
+    .rule(id="process/says-check", because="a command that failed goes unseen"),
+
+    calls(project()).that().call("app.db.store.fetch")
+    .should().satisfy(define_condition("be read as the role `clerk`", each(is_read_as_the_clerk, "is not read as the role `clerk`")))
+    .rule(id="store/clerk", because="another role may write"),
+]
+```
+
+```sh
+eess check call_rules.py
+```
+
+```
+Architecture Violation [1 of 4]
+
+  Rule: process/says-check — calls that call 'subprocess.run' should say `check=`
+
+  does not say `check=`
+  app/jobs.py:10 — run
+…
+  its keywords come from a `**`: write `check=` beside it
+  app/jobs.py:11 — subprocess.run
+…
+  is not read as the role `clerk`
+  app/db.py:10 — store.fetch
+…
+  is not read as the role `clerk`
+  app/jobs.py:19 — store.fetch
+…
+✗ eess — 2 rules across 1 file · 2 of 2 rules failing · 4 violations (154ms)
+```
+
+- **`arguments` holds what the call writes, in its order.** Each has a `name` (its keyword; `None` for one given by its place, and for `*rest` and `**more`), a `kind` (`positional`, `keyword`, `var-positional` for `*rest`, `var-keyword` for `**more`) and a `value`, the text of the expression. A decorator that is a name alone (`@functools.cache`) is a call that writes none.
+- **An argument may be given by its place in one call and by its name in another.** Ask for both, as `is_read_as_the_clerk` does. The last call of `app/jobs.py` holds `"clerk"` first, and gives it as the `query`.
+- **A text is not what it means.** `store.fetch(ROLE, …)` is a finding of `store/clerk`, whatever `ROLE` holds, and so is `'clerk'` in single quotes. Python's own `ast.literal_eval(f"({argument.value})")` reads a string in any quotes, and one written in several parts. For what is none it raises a `ValueError`, and a function that raises stops its whole rule: no call is judged. So catch it, and raise `CannotJudge`.
+- **What is not written, nobody can judge.** What `**options` holds, no file says, so the third call of `subprocess.run` is neither right nor wrong. A function that cannot judge raises `CannotJudge("why")`: the rule fails there with those words, and nothing waives it. Without that branch the finding would say that the call does not say `check=`, which nobody knows.
+- **A `Call` does not say what it calls.** `run` and `subprocess.run` are one function here, which the text before the bracket does not show: leave that to `.call()`. What `.call()` passes over in silence ([`banned-calls`](#banned-calls)), your function is not asked about.
+
+As a filter, a function of yours keeps the calls it answers `True` for, and the rule says nothing of the others. Under `.not_exist()` an answer of `False` is therefore a pass, and a `**` that the function does not ask about is a pass that nobody sees:
+
+```python
+# shell_rules.py
+from eess_py import Call, CannotJudge, calls, define_predicate, project
+
+
+def asks_for_a_shell(call: Call) -> bool:
+    for argument in call.arguments:
+        if argument.name == "shell":
+            if argument.value in ("True", "False"):
+                return argument.value == "True"
+            raise CannotJudge("what its `shell=` holds is not written there: write `True` or `False`")
+    if any(argument.kind == "var-keyword" for argument in call.arguments):
+        raise CannotJudge("its keywords come from a `**`: write `shell=` beside it")
+    return False
+
+
+RULES = [
+    calls(project()).that().call("subprocess.run").and_().satisfy(define_predicate("ask for a shell", asks_for_a_shell))
+    .should().not_exist()
+    .rule(id="process/no-shell", because="a shell runs what a file name says"),
+]
+```
+
+```sh
+eess check shell_rules.py
+```
+
+```
+Architecture Violation [1 of 1]
+
+  Rule: process/no-shell — calls that call 'subprocess.run' and ask for a shell should not exist
+
+  its keywords come from a `**`: write `shell=` beside it
+  app/jobs.py:11 — subprocess.run
+…
+✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (50ms)
+```
+
 ### Predicates of your own, combined
 
 A predicate of your own is a function of one element (`define_predicate()`), and `and_()`, `or_()` and `not_()` make one predicate of several, as the three of those names do in TypeScript. Each dialect has them. Here they are eess-py's, over the functions of a module:
