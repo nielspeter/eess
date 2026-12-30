@@ -5558,8 +5558,9 @@ def ends_of(path: str, calls: bool) -> dict:
 def ran_as_named(python: str, fixture: pathlib.Path, runs: dict, environment: dict, facts: dict) -> collections.Counter:
     """Runs a project of the fixture, and stops the recording where what it called or read is not what this evaluator
     says: a call or a read of what is asked for that it does not find, nor says is not known; and one it finds that is of
-    something else. `limits` lists what is not followed, which the plan states: each is missed, and nothing else. The files of `wider`
-    hold what is read as what a scope around gives it, for nothing says whether the class has bound it yet (spike 0693)."""
+    something else. `limits` lists what is not followed, which the plan states: each is missed, and nothing else. The files of `wider`,
+    which a project made at random may give (`random_names.py`), hold what may be the class's and may be what a scope around gives it,
+    where the statement of the class's body that binds the name may not have run (spike 0693)."""
     root, names = fixture / runs["root"], tuple(runs["names"])
     roots, kept = [root], {path: read for path, read in facts.items() if pathlib.Path(path).is_relative_to(root)}
     resolved = resolutions(python, fixture, [str(root.relative_to(fixture))], environment, kept, list(names), names)
@@ -5596,7 +5597,7 @@ def ran_as_named(python: str, fixture: pathlib.Path, runs: dict, environment: di
                     counted[kind] += truly
                     if truly and said is False:
                         missed.append(f"{pathlib.Path(path).name}:{each['line']} {'.'.join(each['parts'])} is {name}")
-                    elif said is True and at in done and not truly and not unsaid(each, read, path, own) and pathlib.Path(path).stem not in runs["wider"]:
+                    elif said is True and at in done and not truly and not unsaid(each, read, path, own) and pathlib.Path(path).stem not in runs.get("wider", ()):
                         wrong.append(f"{where} is not {name}, and it is found")
     counted["missed"] = len(missed)
     # What Python called or read of what is asked for where the facts have nothing: it is compared with nothing, so it stops the recording.
@@ -5782,7 +5783,8 @@ def hinted(held):
 
 def classes(held, over):
     for each in vars(held).values():
-        if inspect.isclass(each) and each.__qualname__ == over + each.__name__ and each.__module__ == module.__name__:
+        # One that a function defines is met where the module holds it.
+        if inspect.isclass(each) and each.__qualname__ in (over + each.__name__, f"makes.<locals>.{each.__name__}") and each.__module__ == module.__name__:
             yield each
             yield from classes(each, each.__qualname__ + ".")
 

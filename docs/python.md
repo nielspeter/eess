@@ -573,6 +573,8 @@ with contextlib.suppress(Exception):  # not seen
     ...
 ```
 
+What is taken of a value is passed over, whatever holds it: `except held.Error`, where `held` is what a call gives, is not seen either.
+
 `contextlib.suppress` is a call, so ban it as one: `.not_call("contextlib.suppress")`. That bans `suppress(FileNotFoundError)` too.
 
 ### `no-broad-handler`

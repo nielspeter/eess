@@ -2,13 +2,15 @@
 
 ## Status
 
-- **State:** Draft — the design is the review's of [proposal 045](../proposals/045-py-a-class-is-a-subject-of-its-own.md), 2026-12-30; task 4 built, not frozen.
+- **State:** Ready — frozen 2026-12-30, the day its one need outside itself was met ([plan 1069](./completed/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)); tasks 1, 2 and 4 are built. The design is the review's of
+  [proposal 045](../proposals/045-py-a-class-is-a-subject-of-its-own.md): what it settled stands in the decisions below, and nothing a task needs is read from there. **The freeze corrected task 2:** it closes one bug and not two, since a count
+  showed that telling an exception taken of a value would find next to nothing but narrow ones.
 - **Implements:** [proposal 045](../proposals/045-py-a-class-is-a-subject-of-its-own.md)
 - **Priority:** Medium — a missing capability and no false green. An adopter's decision records speak of classes, and no rule can.
 - **Effort:** Medium — ten tasks of about an hour each, of which three (2, 3 and 5) may take two.
 - **Created:** 2026-12-30
-- **Needs:** the amendment of [ADR-017](../../adr/017-a-heritage-predicate-names-a-relation-not-a-clause.md) of 2026-12-30 (rule 8), written with this plan; an amendment of [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 1 for task 7; the build of
-  [plan 1069](./completed/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md), which changes the same files: done, 2026-12-30.
+- **Needs:** nothing that is not here. Met: the amendment of [ADR-017](../../adr/017-a-heritage-predicate-names-a-relation-not-a-clause.md) of 2026-12-30 (rule 8), written with this plan, and the build of
+  [plan 1069](./completed/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md), done 2026-12-30. The amendment of [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 1 is task 7's own first step.
 
 ## Problem
 
@@ -76,9 +78,10 @@ not. "Not known" is right where the two differ, and "no" where both say no.
 
 Each carries its recorded cases, Rust tests and a sabotage row for each branch that decides, and each is safe to merge alone: until task 6 a base outside the project that could lead to the class named is a cause.
 
-- [ ] **1. The base under a subscript is a fact.** `Repository[Order]` has the name `Repository` in `base_names` (`native/crates/eess-py-native/src/facts.rs`, `native/conformance/record/py/facts.py`), recorded on four Pythons.
-- [ ] **2. `names/` says what else a name may be:** a base that stands in a class's body or in a function, and what is taken of a value (`held.Error`). Closes [bug 1233](../bugs/1233-py-a-base-in-a-classs-body-is-read-as-the-modules-class.md) and
-      [bug 1234](../bugs/1234-py-an-exception-taken-of-a-value-is-passed-over.md), red first through `variables` and `except_handlers`.
+- [x] **1. The base under a subscript is a fact.** `Repository[Order]` has the name `Repository` in `base_names` (`native/crates/eess-py-native/src/facts.rs`, `native/conformance/record/py/facts.py`), recorded on four Pythons.
+- [x] **2. `names/` says what else a name may be:** a base that stands in a class's body or in a function, which closes [bug 1233](../bugs/fixed/1233-py-a-base-in-a-classs-body-is-read-as-the-modules-class.md), red first through `variables`; and that
+      what is taken of a value (`held.Error`, `db.Model`) is taken of one, which task 5 needs and no word asks yet. `except_handlers` keeps passing it over, a limit that the page states, and
+      [bug 1234](../bugs/rejected/1234-py-an-exception-taken-of-a-value-is-passed-over.md) is closed as that limit, with the counts.
 - [ ] **3. `heritage.rs` over the project's own classes**, with `is_enumeration` as its first caller, and the evaluator's half. The recorded `variables` cases stay as they are.
 - [x] **4. `classes(p)`** with the folder filters, `have_name_matching` as a filter, `not_exist`, `expect_empty` and `expect_non_empty`, and the count of decision 7. Beside 2 and 3. `expect_missing` moved to task 5: no step of
       this one asks for a name that could be missing, so the word could only have been red.
