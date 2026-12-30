@@ -286,6 +286,15 @@ What is still said, as a finding that nothing waives, is what is missing or left
 
 A rule that a project can switch on to flag such code, so that it is seen where it is not wanted, is planned for after the first release.
 
+**Which files it reads.** The `.py` files. Four kinds of file hold Python too and are judged by no rule: a notebook (`.ipynb`), a Cython source (`.pyx`), a `.pyw` file, and a script whose name has no suffix and whose first line names Python (`#!/usr/bin/env python3`). `eess check` names them under its summary, for a rule is green over what it did not read, and with them a file with no suffix that cannot be read, which may be such a script:
+
+```
+✓ eess — 1 rule across 1 file · 0 failing (75ms)
+  read 57 Python files under `/work/shop`; not read, for eess-py reads only `.py` files: 2 notebooks (`docs/prices.ipynb`, `docs/stock.ipynb`), 1 script whose first line names Python (`bin/import-orders`)
+```
+
+A rule about nothing but such files fails, one of `.should().not_exist()` too: `reside_in("bin/**")` where `bin/` holds only `import-orders`. To have a script judged, name it `import-orders.py`, or keep its code in a module of your project and let the script import that. What no rule is to judge, leave out: `project(".", ignore=["docs/**/*.ipynb"])`, and the run counts it. That quiets the note alone: a rule that nothing is in the folder still fails, and a glob that ends in `.py` is its way out. Nothing is said of a stub (`.pyi`), which Python never runs, of a script with another suffix, or of one whose first line does not name Python (`#!/usr/bin/env -S uv run --script`). A first line names Python where the word `python` stands anywhere in it, so a shell script that begins `#!/bin/sh /opt/python/run` is named too. Nor is anything said of a script in a folder that the walk leaves out, a hidden one such as `.tools/`: a rule that nothing is there passes over it ([bug 1220](../work/bugs/1220-eess-py-judges-no-script-whose-name-has-no-suffix.md)).
+
 ## What each rule finds
 
 In the examples a finding stands on each line marked `found`, and on no other. A line marked `not seen` does what the rule forbids, and passes.

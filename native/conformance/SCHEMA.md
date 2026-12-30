@@ -1287,7 +1287,9 @@ kernel's, a subject or an element the rule cannot judge (spike 0695 point 8); `t
 that a condition's target names nothing, or that a `.expectMissing()` has expired, is stale, is contradicted by what the project bears, or declares what cannot be missing (spike 0695 point 7; spike 1048);
 `config`, the kernel's finding of the rule's shape; `none`; and, for a green one, `leftOut`, each path
 the walk left out with its count (`files`; or `moreThan`, the entries it was read up to, of a folder
-that holds more and was not counted), which the pass rests on) and, while the engine refuses it,
+that holds more and was not counted; or neither, for a file that holds Python and is no `.py` file: a
+notebook, a `.pyx` or `.pyw` file, or one with no suffix whose first line names Python, bug 0931), which
+the pass rests on) and, while the engine refuses it,
 `pending`, the task of plan 0686 that judges it. `cases.json` holds, by `major.minor`, the
 `environment` each request carries, and for each rule either `{"examined", "sourceEmpty",
 "undecided", "kernel", "findings", "red", "leftOut"}`, `{"selected", "sourceEmpty", "leftOut"}`,
@@ -1312,7 +1314,8 @@ its facts (`eess-py-facts/1`, by the same oracle), and which module each import,
 names, is found as (`eess-py-resolve/1`, by the non-executing oracle over the case's roots and path). **What is eess-py's rule semantics**, which the recorder
 writes from spike 0695 and the kernel's rules for a rule's shape, apart from the engine's code: the walk
 (a folder left out only by a marker; a folder the rule names, a `scriptDirs` entry or a root, walked
-whatever marks it, and each folder on the way to one), the globs (picomatch's rules, implemented in the recorder) and
+whatever marks it, and each folder on the way to one; a file that holds Python and is no `.py` file,
+named and not judged), the globs (picomatch's rules, implemented in the recorder) and
 why one matches no file (what it matches of what the walk left out or is not Python, or how it is
 written otherwise than a glob is read), the filters (`haveDecorator` by the name the scopes and
 imports give a decorator once its calls are taken off, `builtins.x` and `x` one name, a name the

@@ -129,6 +129,7 @@ TOLD_AGAIN = "crates/eess-kernel-native/src/dedupe.rs"
 CALLS = f"{SEAM}/src/kernel/calls.rs"
 VACUITY = "crates/eess-kernel-native/src/vacuity.rs"
 RESTS = f"{CRATE}/src/judge/rests.rs"
+UNREAD = f"{CRATE}/src/unread.rs"
 NOTHING_KEPT = f"{CRATE}/src/judge/kept_nothing.rs"
 FRAMES = "crates/eess-kernel-native/src/code_frame.rs"
 SESSION = "crates/eess-kernel-native/src/session.rs"
@@ -223,6 +224,7 @@ ROWS = [
     ("door: a host's two stamps of one path not compared", DOOR, "                Some(first) => torn |= *first != stamp,", "                Some(_) => {}"),
     ("door: a host's stamp of a folder kept with its times", DOOR, "            let stamp = stamp.map(|stamp| asked.seen(stamp));", "            let stamp = stamp;"),
     ("door: a host's path asked of itself asked through its link", DOOR, "            Seen::Unfollowed => How::Unfollowed,", "            Seen::Unfollowed => How::Follow,"),
+    ("door: a file whose beginning was read is not recorded", DOOR, "        self.0.stamp(path, How::Follow);\n        let mut begins", "        let mut begins"),
     # The runs a handle keeps with a project's read for the rules after it (spike 0800, and the enforcement review of its build).
     ("keep: no runs kept for the next rule", JUDGE, "            *held.runs.borrow_mut() = Some(runs);", "            let _ = runs;"),
     ("keep: the runs kept by no environment", JUDGE, 'let key = format!("{environment:?} {shared:?} {runs:?} {version:?} {words:?} {install:?}");', 'let key = format!("{shared:?} {runs:?} {version:?} {words:?} {install:?}");'),
@@ -347,6 +349,19 @@ ROWS = [
     ("rule: a link whose target is walked disclosed as left out", PROJECT, "    if left_out {\n        LeftOut {", "    if true {\n        LeftOut {"),
     ("rule: a left-out count passes links over", PROJECT, "is_python() && (*kind == Kind::File || reading.is_file(entry))", "is_python() && *kind == Kind::File"),
     ("rule: a left-out count takes a link to a folder for a file", PROJECT, "is_python() && (*kind == Kind::File || reading.is_file(entry))", "is_python()"),
+    # What holds Python and is no `.py` file (bug 0931): named beside a green, each kind by its name or by its first line.
+    ("unread: a notebook passed over", UNREAD, 'Some((_, "ipynb")) => Some(Unread::Notebook),', 'Some((_, "ipynb")) => None,'),
+    ("unread: a Cython source passed over", UNREAD, 'Some((_, "pyx")) => Some(Unread::Cython),', 'Some((_, "pyx")) => None,'),
+    ("unread: a `.pyw` file passed over", UNREAD, 'Some((_, "pyw")) => Some(Unread::Pyw),', 'Some((_, "pyw")) => None,'),
+    ("unread: a script with no suffix passed over", UNREAD, "names_python(begins).then_some(Unread::Script)", "names_python(begins).then_some(Unread::Script).filter(|_| false)"),
+    ("unread: any program's script taken for Python's", UNREAD, 'program.windows(6).any(|part| part == b"python")', '!program.is_empty()'),
+    ("unread: a line below the first read as it", UNREAD, "begins.split(|byte| *byte == b'\\n').next();", "Some(begins);"),
+    ("unread: a first line that is no `#!` line names Python", UNREAD, 'line.strip_prefix(b"#!")', 'Some(line)'),
+    ("unread: a file that cannot be read holds no Python", UNREAD, "            None => Some(Unread::Closed),", "            None => None,"),
+    ("unread: a first line as long as a virtual environment's cut short", UNREAD, "FIRST_LINE: u64 = 256", "FIRST_LINE: u64 = 24"),
+    ("unread: a script beside the way counted as a `.py` file", PROJECT, "            if !is_read {\n", "            if !is_read && what.is_none() {\n"),
+    ("unread: what is not read is in no `leftOut`", PROJECT, "    project.left_out.extend(unread);\n", "    drop(unread);\n"),
+    ("unread: a script the project's ignore leaves out bears a module's name", PROJECT, '            .chain(self.ignored.iter().cloned())\n            .filter(|path| path.ends_with(".py"))\n', '            .filter(|path| path.ends_with(".py"))\n            .chain(self.ignored.iter().cloned())\n'),
     ("rule: doNotResideIn read as resideIn", JUDGE, '            inside: step.name == "resideIn",', "            inside: true,"),
     ("rule: sourceEmpty never set", JUDGE, "            source_empty: project.source_empty(),", "            source_empty: false,"),
     ("rule: a step's arguments read as a glob", PLAN, "    let args = read_args(name, def.args, args, words)?;", "    let args = read_args(name, Args::Glob, args, words)?;"),
@@ -435,6 +450,9 @@ ROWS = [
     ("globs: a link not named", GLOBS, 'if glob == left.path || glob.starts_with(&format!("{}/", left.path)) {', "if false {"),
     ("globs: left-out files not named", GLOBS, "        if matched > 0 {", "        if false {"),
     ("globs: files that are not Python not named", GLOBS, "    if let Some(first) = other.first() {", "    if let Some(first) = other.first().filter(|_| false) {"),
+    ("globs: what clears a rule of absence said of every glob", GLOBS, "it matches `{first}`, {}{more}\",", "it matches `{first}`, {}{more}, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`\","),
+    ("rule: a rule of absence not told what clears it", JUDGE, '&format!("{}{}", glob.diagnosis, glob.of_absence),', "&glob.diagnosis,"),
+    ("globs: Python that is not read taken for what is not there", GLOBS, "    let (first, what) = unread.next()?;", "    let (first, what) = unread.next().filter(|_| false)?;"),
     ("globs: a folder not named", GLOBS, "    if names_kept {\n        return Why::broken(format!(\n            \"it names a folder", "    if false {\n        return Why::broken(format!(\n            \"it names a folder"),
     ("globs: a hidden name not named", GLOBS, "    let hidden = Glob::new(glob, true)?;", "    let hidden = Glob::new(glob, false)?;"),
     ("globs: a glob from the working directory not named", GLOBS, "        && matches_any(rest, &kept().collect::<Vec<_>>())?\n", "        && false\n"),
@@ -1364,6 +1382,10 @@ ROWS = [
     ("rests: a path left out written from the project's root", RESTS, "                    from_cwd(&project.root, &left.path)\n", "                    left.path.clone()\n"),
     ("rests: folders that hold no Python listed with those that do", RESTS, 'left.files != Some(0) && left.what', 'left.what'),
     ("rests: more listed than named", NOTES, 'items.iter().take(NAMED)', 'items.iter().take(usize::MAX)'),
+    ("rests: every file that is not read named", RESTS, "        names.truncate(OTHERS);\n", "        names.truncate(usize::MAX);\n"),
+    ("rests: a file that is not read said as a folder left out", RESTS, "\n        .filter(|left| !matches!(left.what, Left::Unread(_)));", ";"),
+    ("rests: a green says nothing of the Python it did not read", RESTS, "        named(&normal(&project.root_path)),\n        not_read(project)\n", "        named(&normal(&project.root_path)),\n        \"\"\n"),
+    ("rests: a project of nothing but Python that is not read says none is there", RESTS, "        project.root,\n        not_read(project)\n", "        project.root,\n        \"\"\n"),
     ("rests: a package nothing holds not said", RESTS, '    if lacking > 0 {', '    if lacking > usize::MAX - 1 {'),
     ("rests: what a package that sets its path holds said to be missing", RESTS, '            Found::Declined { .. } => not_known = true,', '            Found::Declined { .. } => {}'),
     ("rests: the file of a start-up line not named", REQUEST, 'Some(files) => texts(Some(files), "pth_import_files")?,', 'Some(_) => Vec::new(),'),
@@ -1372,7 +1394,7 @@ ROWS = [
     ("rests: every finder of the environment named", RESTS, '    each.truncate(OTHERS);\n', '    each.truncate(usize::MAX);\n'),
     ("rests: what may serve the missing not named", RESTS, 'let what = match servers(environment) {', 'let what = match servers(environment).filter(|by| by.is_empty()) {'),
     ("rests: what a start-up line may serve said with no word of what to do", RESTS, 'reason: Decline::MetaPathFinder | Decline::PthImport,', 'reason: Decline::MetaPathFinder,'),
-    ("rests: a venv said to be left out", RESTS, ' && left.what != Left::Folder(Marker::Venv));', ');'),
+    ("rests: a venv said to be left out", RESTS, ' && left.what != Left::Folder(Marker::Venv))', ')'),
     ("rests: a module asked by its first part alone", RESTS, 'or_insert_with(|| lacking(module, runs));', "or_insert_with(|| lacking(module.split('.').next().unwrap_or(module), runs));"),
     ("rests: a part of a module that is no package said to be missing", RESTS, 'Some(Found::File { package: false, .. }) => not_known = true,', 'Some(Found::File { package: false, .. }) => {}'),
     ("rests: what the project's own package lacks said to be missing", RESTS, '                    Some(found) if is_ours(&found, modules) => apart = Apart::Own,\n', ''),
@@ -1492,7 +1514,7 @@ ROWS = [
     ("absence: a selector at fault passes", JUDGE, "let broken = dead.iter().find(|glob| glob.selects && glob.broken);", "let broken = dead.iter().find(|_| false);"),
     ("absence: a glob of what is not there is a selector at fault", JUDGE, "let broken = dead.iter().find(|glob| glob.selects && glob.broken);", "let broken = dead.iter().find(|glob| glob.selects);"),
     ("absence: a glob that leaves nothing out is a selector at fault", JUDGE, "let broken = dead.iter().find(|glob| glob.selects && glob.broken);", "let broken = dead.iter().find(|glob| glob.broken);"),
-    ("absence: no dead glob is at fault", GLOBS, "        Ok(Why { said, broken: true })", "        Ok(Why { said, broken: false })"),
+    ("absence: no dead glob is at fault", GLOBS, "            said,\n            broken: true,\n", "            said,\n            broken: false,\n"),
     ('absence: a glob of what is not there is at fault', GLOBS, '    Why::absent(\n        "no file under', '    Why::broken(\n        "no file under'),
     ('absence: a glob of what holds no Python is at fault', GLOBS, '        return Why::absent(format!(\n            "it matches no Python file', '        return Why::broken(format!(\n            "it matches no Python file'),
     # Each kind of fault alone (the review of pull request 464, its S2), and the three the review added: `\\` for `/`, a module's name, a
