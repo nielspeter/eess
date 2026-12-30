@@ -37,6 +37,6 @@ Where declarations alone are looked for, the extension as it is named is tried t
 - [x] Every `@types` package with `exports` in 25 projects, 9 versions of 6 packages (`react`, `react-dom`, `pg`, `markdown-it`, `linkify-it`, `mdurl`), each name that it exports, from five kinds of file: 108 imports have a path that had none, each the one TypeScript gives. None is gone or missed.
 - [x] The 6,968 imports of a package in 108 configurations of those projects: none changes. None of them has an ES module under `nodenext` or `node16` with such a package.
 
-What the comparison found beside it is [bug 1252](../1252-where-the-first-condition-of-exports-names-no-file-an-import-has-no-path.md).
+What the comparison found beside it is [bug 1252](./1252-where-the-first-condition-of-exports-names-no-file-an-import-has-no-path.md).
 
 Deferred: none

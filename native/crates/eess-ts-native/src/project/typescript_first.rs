@@ -99,8 +99,8 @@ pub(super) fn node10<Fs: FileSystem + 'static>(
     nearest_package(resolver, dir, specifier)
 }
 
-/// Where a package search found a file, the first pass's answer in place of it where it has one:
-/// TypeScript's files and declarations in every ancestor's `node_modules` come first (`pkg/sub` with
+/// The first pass's answer where it has one, else `found`, what the resolver finds for `specifier` from a file
+/// in `dir`: TypeScript's files and declarations in every ancestor's `node_modules` come first (`pkg/sub` with
 /// `sub.js` and `sub/index.d.ts` is `sub/index.d.ts`; a package's JavaScript in a nearer
 /// `node_modules` loses to its declarations in a farther one), and a nearer `@types` package before
 /// a farther package's declarations. A declaration found where no `@types` package of the name is
@@ -109,22 +109,25 @@ pub(super) fn package<Fs: FileSystem + 'static>(
     resolver: &ResolverGeneric<Fs>,
     dir: &Path,
     specifier: &str,
-    found: String,
-) -> String {
-    if !found.contains("/node_modules/") || classic::is_relative_or_rooted(specifier) {
+    found: Option<String>,
+    at: &super::Asking,
+) -> Option<String> {
+    let settled = |found: &String| {
+        if !found.contains("/node_modules/") {
+            return super::is_declared(found);
+        }
+        is_typescript(found)
+            && as_written(
+                &resolver.clone_with_options(level_options(resolver.options(), None)),
+                dir,
+                &types_name(specifier),
+            )
+            .is_err()
+    };
+    if classic::is_relative_or_rooted(specifier) || found.as_ref().is_some_and(settled) {
         return found;
     }
-    if is_typescript(&found)
-        && as_written(
-            &resolver.clone_with_options(level_options(resolver.options(), None)),
-            dir,
-            &types_name(specifier),
-        )
-        .is_err()
-    {
-        return found;
-    }
-    nearest_package(resolver, dir, specifier).unwrap_or(found)
+    super::esm::first_pass(resolver, dir, specifier, at).or(found)
 }
 
 /// `@types/<name>` of a package name, a scoped one mangled (`@scope/name` is `scope__name`), with
