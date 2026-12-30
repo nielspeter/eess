@@ -1145,7 +1145,8 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   (what it does as it runs: a `raise` or an `assert`, a call, a read of the exception by the name after `as`; what a
   function defined in it does, it does later), each `except` clause in source order;
 - `all`: `line`, `op`, `names`, each change of `__all__`; `lazy_modules`, the same of `__lazy_modules__`, whose
-  names may be a set's too;
+  names may be a set's too; `pytest_plugins` (bug 0775), the same of `pytest_plugins`, whose names may be one text's,
+  parted at its commas as pytest parts it, left out where there is none;
 - `comments`: `line`, `kind`, `text`;
 - `scopes`: the module's scope (`kind`, `name`, `line`, `symbols`, `children`), each symbol its
   `name` and the `symtable.Symbol` answers true of it (`parameter`, `imported`, `assigned`,
