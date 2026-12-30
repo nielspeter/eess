@@ -1413,9 +1413,10 @@ impl PyRule {
         // A glob at fault is why, and the kernel says it of a rule of absence, which a glob of what is not there
         // leaves green.
         // One half of a brace is why of a rule of absence alone: the others may select.
-        let broken = dead
+        let mut selecting = dead
             .iter()
-            .find(|glob| glob.selects && glob.broken && (!glob.half || self.asserts_cardinality()));
+            .filter(|glob| glob.selects && (!glob.half || self.asserts_cardinality()));
+        let broken = selecting.find_map(|glob| Some((glob, glob.of_absence?)));
         // So is a filter that leaves out all the rule selects, whatever files there are: such a rule of absence finds
         // nothing ever. Of a rule that asserts something, the kernel's finding names the filter that kept nothing.
         let covered = match self.asserts_cardinality() && !project.source_empty() {
@@ -1423,9 +1424,9 @@ impl PyRule {
             false => None,
         };
         Ok(match (broken, covered) {
-            (Some(glob), _) => Some(self.broken(
+            (Some((glob, clears)), _) => Some(self.broken(
                 &glob.site,
-                &format!("{}{}", glob.diagnosis, glob.of_absence),
+                &format!("{}{clears}", glob.diagnosis),
                 "Correct the glob, so that the rule looks through the files it is about.",
             )),
             (None, Some((site, said))) => Some(self.broken(

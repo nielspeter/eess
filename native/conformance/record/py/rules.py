@@ -4194,8 +4194,11 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
     if slashed and any(matches(slashed, path) for path in files):
         return f"a `\\` is an escape in a glob, not a path separator: write '{slashed}'"
     behind = from_a_source_root(glob, files, seen["roots"])
+    behind = behind and f"{NOT_FROM} `{behind[0]}`, which modules are imported from: write '{behind[1]}'"
     others = [path for path in seen["others"] if read.match(path)]
-    if others and not behind:
+    if others and behind:
+        return behind
+    if others:
         more = f" and {len(others) - 1} more" if len(others) > 1 else ""
         return (f"it matches no Python file, only others (`{others[0]}`{more})",)
     if names_kept:
@@ -4206,12 +4209,10 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
             return f"`*` and `**` pass over a name that starts with a dot (`{path}`): write that name out"
     if glob.startswith(base + "/") and any(matches(glob[len(base) + 1:], path) for path in files):
         return f"a glob is read from the project's root `{base}`: write '{glob[len(base) + 1:]}'"
-    if behind:
-        return f"{NOT_FROM} `{behind[0]}`, which modules are imported from: write '{behind[1]}'"
     written = as_a_module(glob, files)
     if written:
         return f"it is a module's name, and a glob is a path from the project's root: write '{written}'"
-    return ("no file under the project's root has such a path: a segment is misspelt, or names what is not there",)
+    return behind or ("no file under the project's root has such a path: a segment is misspelt, or names what is not there",)
 
 
 # How the diagnosis of a glob begins that is written from a source root.
@@ -4287,9 +4288,13 @@ def clears(why: str) -> str:
     """What clears a rule of absence of a glob that is at fault as `diagnose` says, which is said to that rule alone."""
     if why.startswith("it matches no `.py` file, and eess-py reads only those"):
         return ", so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
-    if why.startswith(NOT_FROM):
-        return "; or, where what lies outside that folder is meant, have the project ignore the folder"
     return ""
+
+
+def fails_absence(why: str, *asked) -> bool:
+    """Whether a rule of absence fails for a glob that `diagnose` says `why` of: it is at fault, and not only for being written from a
+    source root, which is also how one says that nothing is to be where the code was before it moved into that folder."""
+    return is_broken(*asked) and not why.startswith(NOT_FROM)
 
 
 def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict):
@@ -4310,13 +4315,13 @@ def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict
                 why = diagnose_half(half, root, project, files, left_out, seen)
                 site = f"'{half}', from the braces of {name}('{args[0]}'),"
                 halves.append(f"{site} matches no file, so it selects nothing — {why}")
-                if is_broken(half, root, project, files, left_out, seen):
+                if fails_absence(why, half, root, project, files, left_out, seen):
                     broken.append(f"{site}: {why}{clears(why)}")
             continue
         why = diagnose(glob, root, project, files, left_out, seen)
         if (name == "resideIn") != negated:
             selecting.append(f"{name}('{args[0]}') matches no file: {why}")
-            if is_broken(glob, root, project, files, left_out, seen):
+            if fails_absence(why, glob, root, project, files, left_out, seen):
                 broken.append(f"{name}('{args[0]}'): {why}{clears(why)}")
         else:
             excluding.append(f"{name}('{args[0]}') matches no file, so it leaves nothing out — {why}")

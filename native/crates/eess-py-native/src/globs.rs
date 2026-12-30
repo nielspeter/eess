@@ -24,10 +24,8 @@ pub(crate) struct DeadGlob {
     pub site: String,
     pub diagnosis: String,
     pub selects: bool,
-    /// Whether it is at fault ([`Why::broken`]), rather than a name of what is not there.
-    pub broken: bool,
-    /// What a rule of absence is told beside the diagnosis ([`Why::of_absence`]).
-    pub of_absence: &'static str,
+    /// What a rule of absence is told beside the diagnosis, where such a rule does not stand ([`Why::of_absence`]).
+    pub of_absence: Option<&'static str>,
     /// Whether it is one half of the braces of a selecting glob that matches a file ([`dead_halves`]).
     pub half: bool,
 }
@@ -69,7 +67,6 @@ pub(crate) fn dead<'r>(
                 site,
                 diagnosis: why.said,
                 selects,
-                broken: why.broken,
                 of_absence: why.of_absence,
                 half: false,
             });
@@ -86,7 +83,6 @@ pub(crate) fn dead<'r>(
                 site: of_the_braces(&half, &site, words),
                 diagnosis: why.said,
                 selects,
-                broken: why.broken,
                 of_absence: why.of_absence,
                 half: true,
             });
@@ -240,11 +236,12 @@ pub(crate) struct Why {
     pub said: String,
     /// Whether the glob is at fault: its text can never match, or what it was written for is there, Python that the
     /// project or the walk leaves out, or that it is written otherwise than a glob is read to match. One that is not names
-    /// what is not there, or holds no Python, which is what a rule of absence asserts (ADR-018 clause 3): the family's
-    /// routes of a selector fault (eess-ts's `unchecked_absence`, eess-md's `selector_fault`).
+    /// what is not there, or holds no Python.
     pub broken: bool,
-    /// What goes on after `said` where a rule of absence is told it: what clears that rule, and no other.
-    pub of_absence: &'static str,
+    /// What goes on after `said` where a rule of absence is told it: what clears that rule, and no other. None where such a rule
+    /// stands, for nothing is where the glob is read from, which is what the rule asserts (ADR-018 clause 3): the family's routes of
+    /// a selector fault (eess-ts's `unchecked_absence`, eess-md's `selector_fault`).
+    pub of_absence: Option<&'static str>,
 }
 
 impl Why {
@@ -252,7 +249,7 @@ impl Why {
         Ok(Why {
             said,
             broken: true,
-            of_absence: "",
+            of_absence: Some(""),
         })
     }
 
@@ -261,7 +258,7 @@ impl Why {
         Ok(Why {
             said,
             broken: false,
-            of_absence: "",
+            of_absence: None,
         })
     }
 }
@@ -284,7 +281,9 @@ fn matches_unread(glob: &Glob, project: &Project) -> Option<Why> {
             what.one()
         ),
         broken: true,
-        of_absence: ", so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`",
+        of_absence: Some(
+            ", so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`",
+        ),
     })
 }
 
@@ -476,7 +475,10 @@ pub(crate) fn why_dead(
     // Asked before what is not Python: a text beside the tests of a package is not what a rule on its modules is about.
     let behind = from_a_source_root(glob, project)?;
     let other: Vec<&String> = project.others.iter().filter(|p| read.is_match(p)).collect();
-    if let Some(first) = other.first().filter(|_| behind.is_none()) {
+    if let Some(first) = other.first() {
+        if let Some(behind) = behind {
+            return Ok(behind);
+        }
         let more = if other.len() == 1 {
             String::new()
         } else {
@@ -500,19 +502,13 @@ pub(crate) fn why_dead(
     if let Some(rooted) = from_root(glob, project)? {
         return Why::broken(rooted);
     }
-    if let Some((root, written)) = behind {
-        return Ok(Why {
-            said: format!(
-                "a glob is read from the project's root, and not from `{root}`, which modules are imported from: write '{written}'"
-            ),
-            broken: true,
-            of_absence: "; or, where what lies outside that folder is meant, have the project ignore the folder",
-        });
-    }
     if let Some(as_a_path) = as_a_module(glob, project) {
         return Why::broken(as_a_path);
     }
-    Why::absent(NOT_THERE.to_owned())
+    match behind {
+        Some(behind) => Ok(behind),
+        None => Why::absent(NOT_THERE.to_owned()),
+    }
 }
 
 /// What to write for `glob` where it is written from the working directory and would match from the
@@ -530,9 +526,10 @@ fn from_root(glob: &str, project: &Project) -> Result<Option<String>, String> {
     Ok(None)
 }
 
-/// The source root, `src`, from which `glob` would match a file that the walk kept, or name a folder of one, with what to write for it
-/// from the project's root. An import is written from there, `shop.legacy.db`, and a glob is not.
-fn from_a_source_root(glob: &str, project: &Project) -> Result<Option<(String, String)>, String> {
+/// What is said of a `glob` that would match a file that the walk kept, or name a folder of one, from a source root, `src`. An import
+/// is written from there, `shop.legacy.db`, and a glob is not. A rule of absence stands: a project whose code has moved into `src`
+/// says by the same text that nothing is to be at the old place.
+fn from_a_source_root(glob: &str, project: &Project) -> Result<Option<Why>, String> {
     let text = text_of(glob).trim_end_matches('/');
     for root in &project.source_roots {
         let files = project.files.iter().map(|file| file.path.as_str());
@@ -550,7 +547,13 @@ fn from_a_source_root(glob: &str, project: &Project) -> Result<Option<(String, S
         } else {
             continue;
         };
-        return Ok(Some((root.clone(), written)));
+        return Ok(Some(Why {
+            said: format!(
+                "a glob is read from the project's root, and not from `{root}`, which modules are imported from: write '{written}'"
+            ),
+            broken: true,
+            of_absence: None,
+        }));
     }
     Ok(None)
 }

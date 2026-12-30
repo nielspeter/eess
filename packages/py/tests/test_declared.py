@@ -330,11 +330,8 @@ def test_what_is_there_is_told_with_the_declaration_that_stands(at: Write) -> No
     missed, = forbids(p, "legacy/**").expect_missing("legacy/**").violations()
     assert stands in f"{missed.suggestion}", missed
     forbids(p, "legacy/**").expect_missing("legacy/**", not_="src/shop/legacy/**").check()
-    # A rule of absence looks past it too; where the folder at the top is meant, the other is ignored.
-    gone = "and not from `src`, which modules are imported from: write 'src/shop/legacy/**'; or, where what lies outside that folder is meant"
-    with pytest.raises(ArchRuleError, match=re.escape(gone)):
-        modules(p).that().reside_in("shop/legacy/**").should().not_exist().check()
-    modules(project(script_dirs=["src"], ignore=["src/**"])).that().reside_in("shop/legacy/**").should().not_exist().check()
+    # A rule of absence stands: by the same text a project whose code moved into `src` says that nothing is at the old place.
+    modules(p).that().reside_in("shop/legacy/**").should().not_exist().check()
 
 
 def test_one_place_in_braces_is_declared_as_a_glob_of_its_own(at: Write) -> None:

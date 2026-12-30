@@ -11344,7 +11344,7 @@
    }
   },
   {
-   "name": "no module may be in a folder that is written from a source root",
+   "name": "no module may be where the code was before it moved into the source root",
    "plan": {
     "chain": [
      {
@@ -11393,17 +11393,34 @@
     ]
    },
    "verdict": {
-    "red": true,
-    "kind": "config",
-    "note": "it is there, and the rule looks past it",
-    "because": [
+    "red": false,
+    "kind": "none",
+    "note": "nothing is at the old place, and the source root has the folder",
+    "leftOut": [
      {
-      "file": "",
-      "line": 0,
-      "says": [
-       "and not from `src`",
-       "have the project ignore the folder"
-      ]
+      "path": ".deps",
+      "files": 1
+     },
+     {
+      "path": ".old",
+      "files": 1
+     },
+     {
+      "path": "extra/spread"
+     },
+     {
+      "path": "src/app/old",
+      "files": 1
+     },
+     {
+      "path": "src/app/outside"
+     },
+     {
+      "path": "src/app/vendored"
+     },
+     {
+      "path": "src/vend",
+      "files": 1
      }
     ]
    }

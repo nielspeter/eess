@@ -1004,6 +1004,48 @@ fn a_rule_of_absence_is_red_where_the_walk_of_a_folder_left_out_gives_up() {
     );
 }
 
+/// A project whose code moved into `src` says that nothing is to be at the old place by the text that an import is written by, so a
+/// rule of absence stands where its glob is written from a source root, as it did before targets were told of that (bug 1264).
+#[test]
+fn a_rule_of_absence_stands_where_the_code_has_moved_into_the_source_root() {
+    let moved = ("src/shop/legacy/db.py", "x = 1\n");
+    let absent = |name: &str, glob: &str, beside: &[(&str, &str)]| {
+        let dir = project(name, &[&[moved], beside].concat());
+        let steps = that(json!([["resideIn", [glob]]]), "notExist", json!([]));
+        let mut request = the_request(&dir, "modules", json!({ "root": "." }), steps);
+        request["roots"] = json!([{ "path": "src", "reason": "the test's" }]);
+        let cwd = dir.to_string_lossy().into_owned();
+        let answer = rule_request(request.as_object().unwrap(), false, &cwd).unwrap();
+        let (rule, collected, held) = answer.judged.unwrap();
+        let at = ("violations", &*held, &*answer.notes);
+        let said = terminal_answer(&rule, collected, at, OutputFormat::Terminal, &cwd).unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+        said["result"]["violations"].as_array().unwrap().clone()
+    };
+    for (name, glob) in [
+        ("moved-whole", "shop/**"),
+        ("moved-folder", "shop/legacy"),
+        ("moved-module", "shop.legacy"),
+        ("moved-braces", "{shop,lib}/**"),
+    ] {
+        assert!(absent(name, glob, &[]).is_empty(), "{glob}");
+    }
+    let half = absent("moved-half", "{shop,lib}/legacy/**", &[("lib/a.py", "")]);
+    assert!(half.is_empty(), "{half:?}");
+    let text = [("shop/legacy/README.md", "gone\n")];
+    assert!(absent("moved-text", "shop/legacy/**", &text).is_empty());
+    // What is at the old place is found, and a module's name of it is no glob, whatever `src` has by that name.
+    let again = [("shop/legacy/old.py", "")];
+    let found = absent("moved-back", "shop/legacy/**", &again);
+    assert_eq!(one(&found)[0], "`shop.legacy.old` should not exist");
+    let found = absent("moved-name", "shop.legacy", &again);
+    let [message, _] = one(&found);
+    assert!(
+        message.contains("it is a module's name, and a glob is a path from the project's root: write 'shop/legacy/**'"),
+        "{message}"
+    );
+}
+
 /// The folder's fault and the separator's are asked of what the walk left out as of what it kept (bug 1053): a folder left
 /// out that is named without `/**`, or written with `\\` between its folders, is no name of what is not there, for the folder
 /// holds Python, or the glob with its `\\` written as `/` matches Python there, by the files the bounded walk lists. A rule of absence over
