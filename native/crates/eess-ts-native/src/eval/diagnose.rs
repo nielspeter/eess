@@ -495,6 +495,7 @@ pub fn diagnose(subjects: &[Subject], one_per_key: bool) -> Result<Vec<Finding>,
         if let Some(finding) = deferred_warning(rule, &name, Some(target))? {
             findings.push(finding);
         }
+        target.world.followed_all(Ok(()))?;
     }
     Ok(findings)
 }

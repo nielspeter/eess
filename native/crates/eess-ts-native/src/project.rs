@@ -407,6 +407,13 @@ pub(crate) fn is_declaration_file(path: &str) -> bool {
         || (name.ends_with(".ts") && name.contains(".d."))
 }
 
+/// A `.js`, `.jsx`, `.mjs` or `.cjs` file.
+pub(crate) fn is_javascript(path: &str) -> bool {
+    [".js", ".jsx", ".mjs", ".cjs"]
+        .iter()
+        .any(|e| path.ends_with(e))
+}
+
 /// Whether the file at `path`, whose text is `text`, is a module, as TypeScript reads it
 /// ([`reader::is_external_module`], finding 5790); one the parser gives up on is one, as a file that
 /// cannot be read is ([`crate::disk::Door::is_module`]).
