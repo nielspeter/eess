@@ -579,7 +579,7 @@ class ClassesFilters(Chain):
         """Keeps the elements in files the glob does not match."""
         return self._step("doNotResideIn", glob)
 
-    def have_name_matching(self, pattern: Pattern) -> Self:
+    def have_name_matching(self, pattern: Pattern, /) -> Self:
         """Keeps the classes whose own name the pattern is found in: `pattern("Repository$")`. A class in another is asked by its own name, `Meta` of `Order.Meta`."""
         return self._step("haveNameMatching", _Takes(value=Pattern)("pattern", pattern))
 

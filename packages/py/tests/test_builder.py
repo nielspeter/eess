@@ -19,12 +19,14 @@ import eess_py
 from eess import internal
 from eess_py import (
     calls,
+    classes,
     comments,
     except_handlers,
     files,
     functions,
     modules,
     modules_named,
+    pattern,
     project,
     references,
     variables,
@@ -136,6 +138,20 @@ def test_every_step_has_its_method_on_each_subject_it_applies_to() -> None:
 MADE: dict[str, Callable[..., Made]] = {
     "files": eess_py.files, "modulesNamed": eess_py.modules_named, "stdlib": eess_py.stdlib, "thirdParty": eess_py.third_party,
 }
+
+
+def test_the_one_thing_a_step_takes_is_written_by_its_place() -> None:
+    # The word for it is then no part of what an author writes, and may be mended.
+    asked = 0
+    for made in API["classes"]:
+        for step in made["methods"]:
+            if step["role"] == "step" and len(step["params"]) == 1 and "options" not in step["params"][0]["type"]:
+                _, param = inspect.signature(getattr(getattr(eess_py, made["name"]), snake(step["name"]))).parameters.values()
+                assert param.kind is inspect.Parameter.POSITIONAL_ONLY, (made["name"], step["name"])
+                asked += 1
+    assert asked > 0
+    with pytest.raises(TypeError, match="positional-only"):
+        classes(project()).that().have_name_matching(pattern=pattern("Order$"))  # type: ignore[call-arg]
 
 
 def rebuilt(plan: dict[str, Any]) -> Chain:

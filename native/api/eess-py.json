@@ -1893,7 +1893,8 @@
        "name": "pattern",
        "type": {
         "is": "pattern"
-       }
+       },
+       "by": "position"
       }
      ],
      "returns": {
