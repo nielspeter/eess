@@ -147,12 +147,16 @@ IN_BRACES = [
     pytest.param(lambda: modules(project()).that().reside_in("app/db.py").should().not_import(files("app/{domian,legacy}/**")),
                  """this rule's target "app/domian/**", from the braces of files("app/{domian,legacy}/**"), names no file""",
                  "app/domain", id="a folder that is forbidden"),
+]
+
+#: The same rules, with a glob in braces of which a place that matches no file leaves more to judge, or allows less.
+QUIET = [
     pytest.param(lambda: modules(project()).that().do_not_reside_in("app/{db,migrtaions}.py").should().not_import(files("app/domain/**")),
-                 """this rule's "app/migrtaions.py", from the braces of do_not_reside_in("app/{db,migrtaions}.py"), matches no file, so it leaves nothing out""",
-                 "app/migrations.py", id="a file of do_not_reside_in"),
-    pytest.param(lambda: modules(project(ignore=["app/{legcay,domain}/**"])).should().not_import(files("app/db.py")),
-                 """this rule's "app/legcay/**", from the braces of project(ignore=…) glob "app/{legcay,domain}/**", matches no file, so it leaves nothing out""",
-                 "app/legacy", id="a folder of ignore"),
+                 id="a file of do_not_reside_in"),
+    pytest.param(lambda: modules(project(ignore=["app/{legcay,domain}/**"])).should().not_import(files("app/db.py")), id="a folder of ignore"),
+    pytest.param(lambda: modules(project()).should().only_import(files("app/{domian,legacy}/**")), id="a folder that is allowed"),
+    # Where a folder may be missing in one of the projects that share the rule, the guide says to write the group.
+    pytest.param(lambda: modules(project()).that().reside_in("@(app|jobs)/**").should().not_import(files("@(lib|app)/db.py")), id="the names of a group"),
 ]
 
 
@@ -173,7 +177,17 @@ def test_a_place_in_braces_that_matches_no_file_is_red_whatever_the_others_match
     (found,) = failed.value.violations
     assert found.message.startswith(says), found.message
     assert found.message.endswith(f"; near it is `{near}`"), found.message
-    assert found.suggestion is not None and "No waiver applies to this." in found.suggestion, found.suggestion
+    assert found.suggestion == ("Correct it, or take it out of the braces; where one name is left, write that name without braces. "
+                                "No waiver applies to this."), found.suggestion
+
+
+@pytest.mark.parametrize("rule", QUIET)
+def test_a_place_in_braces_that_can_make_no_import_pass_is_not_told(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch,
+                                                                    rule: Callable[[], Rule]) -> None:
+    """A release within one major turns red only what was green and should not have been."""
+    braces_tree(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    rule().check()
 
 
 @pytest.mark.parametrize("glob", ["app/{domain,legacy}/**", "app/{db,migrations}.py", "app/domain/*.{py,pyi}", "app/{domain,legacy}/{a,old}.py"])

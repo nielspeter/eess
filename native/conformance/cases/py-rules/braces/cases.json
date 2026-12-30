@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "587bfe14fa9b09126ece37195f67d65b976510215674645fbe9d3fe3fc2c7570",
+  "rules.json": "9e8401726282b8bbfecc6ae21873b6a8e308c2ed80db8ed42ca497e8cb5daa50",
   "fixture": "f48ec1c2ecc67526d5fa42f7426eb2ad4a4ffaaec692aaf08d6711d5dc01012c"
  },
  "rules": [
@@ -771,7 +771,7 @@
        "message": "this rule's 'app/domian/**', from the braces of resideIn('app/{domian,legacy}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -843,7 +843,7 @@
        "message": "this rule's target 'app/infar/**', from the braces of files('app/{infar,domain}/**'), names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -899,7 +899,7 @@
        "message": "this rule's target 'env/**', from the braces of files('{app/domain,env}/**'), names no file: it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -917,21 +917,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'app/legacy/**' should only import files 'app/{infra,lgeacy}/**' or the standard library",
-       "ruleId": null,
-       "file": "",
-       "element": "modules that reside in 'app/legacy/**' should only import files 'app/{infra,lgeacy}/**' or the standard library",
-       "line": 0,
-       "message": "this rule's target 'app/lgeacy/**', from the braces of files('app/{infra,lgeacy}/**'), names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/legacy`",
-       "because": null,
-       "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -959,11 +946,9 @@
      "examined": 4,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "dead-exclusion: 'app/migrtaions.py', from the braces of doNotResideIn('app/{db,migrtaions}.py'), matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/migrations.py`"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -976,11 +961,9 @@
      "examined": 23,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "dead-exclusion: 'app/domian/**', from the braces of resideIn('!app/{infra,domian}/**'), matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -1004,7 +987,7 @@
        "message": "this rule's 'app/domian/**', from the braces of doNotResideIn('!app/{infra,domian}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1032,7 +1015,7 @@
        "message": "this rule's 'app/domian/**', from the braces of resideIn('app/{domian,legacy,infar,domian}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -1044,7 +1027,7 @@
        "message": "this rule's 'app/infar/**', from the braces of resideIn('app/{domian,legacy,infar,domian}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1072,7 +1055,7 @@
        "message": "this rule's 'app/infar/**', from the braces of resideIn('app/{domain,{legacy,infar}}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1100,7 +1083,7 @@
        "message": "this rule's 'app/infar/**', from the braces of resideIn('app/{domain,inf{ra,ar}}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1128,7 +1111,7 @@
        "message": "this rule's 'app/{lgeacy,infar}/**', from the braces of resideIn('app/{domain,{lgeacy,infar}}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1171,7 +1154,7 @@
        "message": "this rule's 'app/legacy/{a,odl}.py', from the braces of resideIn('app/{domain,legacy}/{a,odl}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -1183,7 +1166,7 @@
        "message": "this rule's 'app/{domain,legacy}/odl.py', from the braces of resideIn('app/{domain,legacy}/{a,odl}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1211,7 +1194,7 @@
        "message": "this rule's '{app/domain,app/legacy}/odl.py', from the braces of resideIn('{app/domain,app/legacy}/{a,old,odl}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1239,7 +1222,7 @@
        "message": "this rule's 'app/legcay/**', from the braces of resideIn('{app/domain,app/legcay}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/legacy`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1267,7 +1250,7 @@
        "message": "this rule's '**/domian/**', from the braces of resideIn('**/{domian,legacy}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it are `app/domain` and `odd/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1295,7 +1278,7 @@
        "message": "this rule's 'vendored/**', from the braces of resideIn('{app/legacy,vendored}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1323,7 +1306,7 @@
        "message": "this rule's 'app/da.py', from the braces of resideIn('app/{migrations,da}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it are `app/db.py` and `app/dc.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1351,7 +1334,7 @@
        "message": "this rule's 'app/sub/d0.py', from the braces of resideIn('app/sub/{data,d0}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it are `app/sub/d1.py`, `app/sub/d2.py`, `app/sub/d3.py`, `app/sub/d4.py` and `app/sub/d5.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1409,7 +1392,7 @@
        "message": "this rule's 'app/domian/*.{py,pyi}', from the braces of resideIn('app/{legacy,domian}/*.{py,pyi}'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1452,7 +1435,7 @@
        "message": "this rule's 'app/sbu/d*.py', from the braces of resideIn('app/{,sbu/}d*.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1480,7 +1463,7 @@
        "message": "this rule's 'domain/a.py', from the braces of resideIn('{,app/}domain/a.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `domains`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1555,7 +1538,7 @@
        "message": "this rule's 'app/domain', from the braces of resideIn('{app/domain,app/legacy/**}'), matches no file, so it selects nothing — it names a folder, and a glob matches files: write 'app/domain/**'",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1583,7 +1566,7 @@
        "message": "this rule's 'env/**', from the braces of resideIn('{app/legacy,env}/**'), matches no file, so it selects nothing — it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1611,7 +1594,7 @@
        "message": "this rule's 'odds/**', from the braces of resideIn('{app/legacy,odds}/**'), matches no file, so it selects nothing — it matches no Python file, only others (`odds/read.txt`)",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1639,7 +1622,7 @@
        "message": "this rule's '/app/domain/**', from the braces of resideIn('{app/legacy,/app/domain}/**'), matches no file, so it selects nothing — a leading `/` can never match a path relative to the project's root: write 'app/domain/**'",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1754,7 +1737,7 @@
        "message": "this rule's 'app/domian/**', from the braces of resideIn('app/{domian,legacy}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1784,7 +1767,7 @@
        "message": "this rule's 'app/domain', from the braces of resideIn('{app/domain,app/legacy/**}'), matches no file, so it selects nothing — it names a folder, and a glob matches files: write 'app/domain/**'",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1821,11 +1804,9 @@
      "examined": 5,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "dead-exclusion: 'app/sbu/**', from the braces of project({ ignore }) glob 'app/{gen,sbu}/**', matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -1854,7 +1835,7 @@
        "message": "this rule's 'app/gen/**', from the braces of resideIn('app/{legacy,gen}/**'), matches no file, so it selects nothing — it matches 2 Python files the project's ignore leaves out",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2579,7 +2560,7 @@
        "message": "this rule's 'app/domian/**', from the braces of resideIn('app/{domian,legacy}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2651,7 +2632,7 @@
        "message": "this rule's target 'app/infar/**', from the braces of files('app/{infar,domain}/**'), names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2707,7 +2688,7 @@
        "message": "this rule's target 'env/**', from the braces of files('{app/domain,env}/**'), names no file: it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2725,21 +2706,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'app/legacy/**' should only import files 'app/{infra,lgeacy}/**' or the standard library",
-       "ruleId": null,
-       "file": "",
-       "element": "modules that reside in 'app/legacy/**' should only import files 'app/{infra,lgeacy}/**' or the standard library",
-       "line": 0,
-       "message": "this rule's target 'app/lgeacy/**', from the braces of files('app/{infra,lgeacy}/**'), names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/legacy`",
-       "because": null,
-       "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -2767,11 +2735,9 @@
      "examined": 4,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "dead-exclusion: 'app/migrtaions.py', from the braces of doNotResideIn('app/{db,migrtaions}.py'), matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/migrations.py`"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -2784,11 +2750,9 @@
      "examined": 23,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "dead-exclusion: 'app/domian/**', from the braces of resideIn('!app/{infra,domian}/**'), matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -2812,7 +2776,7 @@
        "message": "this rule's 'app/domian/**', from the braces of doNotResideIn('!app/{infra,domian}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2840,7 +2804,7 @@
        "message": "this rule's 'app/domian/**', from the braces of resideIn('app/{domian,legacy,infar,domian}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -2852,7 +2816,7 @@
        "message": "this rule's 'app/infar/**', from the braces of resideIn('app/{domian,legacy,infar,domian}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2880,7 +2844,7 @@
        "message": "this rule's 'app/infar/**', from the braces of resideIn('app/{domain,{legacy,infar}}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2908,7 +2872,7 @@
        "message": "this rule's 'app/infar/**', from the braces of resideIn('app/{domain,inf{ra,ar}}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2936,7 +2900,7 @@
        "message": "this rule's 'app/{lgeacy,infar}/**', from the braces of resideIn('app/{domain,{lgeacy,infar}}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2979,7 +2943,7 @@
        "message": "this rule's 'app/legacy/{a,odl}.py', from the braces of resideIn('app/{domain,legacy}/{a,odl}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -2991,7 +2955,7 @@
        "message": "this rule's 'app/{domain,legacy}/odl.py', from the braces of resideIn('app/{domain,legacy}/{a,odl}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3019,7 +2983,7 @@
        "message": "this rule's '{app/domain,app/legacy}/odl.py', from the braces of resideIn('{app/domain,app/legacy}/{a,old,odl}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3047,7 +3011,7 @@
        "message": "this rule's 'app/legcay/**', from the braces of resideIn('{app/domain,app/legcay}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/legacy`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3075,7 +3039,7 @@
        "message": "this rule's '**/domian/**', from the braces of resideIn('**/{domian,legacy}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it are `app/domain` and `odd/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3103,7 +3067,7 @@
        "message": "this rule's 'vendored/**', from the braces of resideIn('{app/legacy,vendored}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3131,7 +3095,7 @@
        "message": "this rule's 'app/da.py', from the braces of resideIn('app/{migrations,da}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it are `app/db.py` and `app/dc.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3159,7 +3123,7 @@
        "message": "this rule's 'app/sub/d0.py', from the braces of resideIn('app/sub/{data,d0}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it are `app/sub/d1.py`, `app/sub/d2.py`, `app/sub/d3.py`, `app/sub/d4.py` and `app/sub/d5.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3217,7 +3181,7 @@
        "message": "this rule's 'app/domian/*.{py,pyi}', from the braces of resideIn('app/{legacy,domian}/*.{py,pyi}'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3260,7 +3224,7 @@
        "message": "this rule's 'app/sbu/d*.py', from the braces of resideIn('app/{,sbu/}d*.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3288,7 +3252,7 @@
        "message": "this rule's 'domain/a.py', from the braces of resideIn('{,app/}domain/a.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `domains`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3363,7 +3327,7 @@
        "message": "this rule's 'app/domain', from the braces of resideIn('{app/domain,app/legacy/**}'), matches no file, so it selects nothing — it names a folder, and a glob matches files: write 'app/domain/**'",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3391,7 +3355,7 @@
        "message": "this rule's 'env/**', from the braces of resideIn('{app/legacy,env}/**'), matches no file, so it selects nothing — it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3419,7 +3383,7 @@
        "message": "this rule's 'odds/**', from the braces of resideIn('{app/legacy,odds}/**'), matches no file, so it selects nothing — it matches no Python file, only others (`odds/read.txt`)",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3447,7 +3411,7 @@
        "message": "this rule's '/app/domain/**', from the braces of resideIn('{app/legacy,/app/domain}/**'), matches no file, so it selects nothing — a leading `/` can never match a path relative to the project's root: write 'app/domain/**'",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3562,7 +3526,7 @@
        "message": "this rule's 'app/domian/**', from the braces of resideIn('app/{domian,legacy}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3592,7 +3556,7 @@
        "message": "this rule's 'app/domain', from the braces of resideIn('{app/domain,app/legacy/**}'), matches no file, so it selects nothing — it names a folder, and a glob matches files: write 'app/domain/**'",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3629,11 +3593,9 @@
      "examined": 5,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "dead-exclusion: 'app/sbu/**', from the braces of project({ ignore }) glob 'app/{gen,sbu}/**', matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -3662,7 +3624,7 @@
        "message": "this rule's 'app/gen/**', from the braces of resideIn('app/{legacy,gen}/**'), matches no file, so it selects nothing — it matches 2 Python files the project's ignore leaves out",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4397,7 +4359,7 @@
        "message": "this rule's 'app/domian/**', from the braces of resideIn('app/{domian,legacy}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4469,7 +4431,7 @@
        "message": "this rule's target 'app/infar/**', from the braces of files('app/{infar,domain}/**'), names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4525,7 +4487,7 @@
        "message": "this rule's target 'env/**', from the braces of files('{app/domain,env}/**'), names no file: it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4543,21 +4505,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'app/legacy/**' should only import files 'app/{infra,lgeacy}/**' or the standard library",
-       "ruleId": null,
-       "file": "",
-       "element": "modules that reside in 'app/legacy/**' should only import files 'app/{infra,lgeacy}/**' or the standard library",
-       "line": 0,
-       "message": "this rule's target 'app/lgeacy/**', from the braces of files('app/{infra,lgeacy}/**'), names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/legacy`",
-       "because": null,
-       "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -4585,11 +4534,9 @@
      "examined": 4,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "dead-exclusion: 'app/migrtaions.py', from the braces of doNotResideIn('app/{db,migrtaions}.py'), matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/migrations.py`"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -4602,11 +4549,9 @@
      "examined": 23,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "dead-exclusion: 'app/domian/**', from the braces of resideIn('!app/{infra,domian}/**'), matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -4630,7 +4575,7 @@
        "message": "this rule's 'app/domian/**', from the braces of doNotResideIn('!app/{infra,domian}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4658,7 +4603,7 @@
        "message": "this rule's 'app/domian/**', from the braces of resideIn('app/{domian,legacy,infar,domian}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -4670,7 +4615,7 @@
        "message": "this rule's 'app/infar/**', from the braces of resideIn('app/{domian,legacy,infar,domian}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4698,7 +4643,7 @@
        "message": "this rule's 'app/infar/**', from the braces of resideIn('app/{domain,{legacy,infar}}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4726,7 +4671,7 @@
        "message": "this rule's 'app/infar/**', from the braces of resideIn('app/{domain,inf{ra,ar}}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4754,7 +4699,7 @@
        "message": "this rule's 'app/{lgeacy,infar}/**', from the braces of resideIn('app/{domain,{lgeacy,infar}}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4797,7 +4742,7 @@
        "message": "this rule's 'app/legacy/{a,odl}.py', from the braces of resideIn('app/{domain,legacy}/{a,odl}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -4809,7 +4754,7 @@
        "message": "this rule's 'app/{domain,legacy}/odl.py', from the braces of resideIn('app/{domain,legacy}/{a,odl}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4837,7 +4782,7 @@
        "message": "this rule's '{app/domain,app/legacy}/odl.py', from the braces of resideIn('{app/domain,app/legacy}/{a,old,odl}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4865,7 +4810,7 @@
        "message": "this rule's 'app/legcay/**', from the braces of resideIn('{app/domain,app/legcay}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/legacy`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4893,7 +4838,7 @@
        "message": "this rule's '**/domian/**', from the braces of resideIn('**/{domian,legacy}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it are `app/domain` and `odd/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4921,7 +4866,7 @@
        "message": "this rule's 'vendored/**', from the braces of resideIn('{app/legacy,vendored}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4949,7 +4894,7 @@
        "message": "this rule's 'app/da.py', from the braces of resideIn('app/{migrations,da}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it are `app/db.py` and `app/dc.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4977,7 +4922,7 @@
        "message": "this rule's 'app/sub/d0.py', from the braces of resideIn('app/sub/{data,d0}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it are `app/sub/d1.py`, `app/sub/d2.py`, `app/sub/d3.py`, `app/sub/d4.py` and `app/sub/d5.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5035,7 +4980,7 @@
        "message": "this rule's 'app/domian/*.{py,pyi}', from the braces of resideIn('app/{legacy,domian}/*.{py,pyi}'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5078,7 +5023,7 @@
        "message": "this rule's 'app/sbu/d*.py', from the braces of resideIn('app/{,sbu/}d*.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5106,7 +5051,7 @@
        "message": "this rule's 'domain/a.py', from the braces of resideIn('{,app/}domain/a.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `domains`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5181,7 +5126,7 @@
        "message": "this rule's 'app/domain', from the braces of resideIn('{app/domain,app/legacy/**}'), matches no file, so it selects nothing — it names a folder, and a glob matches files: write 'app/domain/**'",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5209,7 +5154,7 @@
        "message": "this rule's 'env/**', from the braces of resideIn('{app/legacy,env}/**'), matches no file, so it selects nothing — it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5237,7 +5182,7 @@
        "message": "this rule's 'odds/**', from the braces of resideIn('{app/legacy,odds}/**'), matches no file, so it selects nothing — it matches no Python file, only others (`odds/read.txt`)",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5265,7 +5210,7 @@
        "message": "this rule's '/app/domain/**', from the braces of resideIn('{app/legacy,/app/domain}/**'), matches no file, so it selects nothing — a leading `/` can never match a path relative to the project's root: write 'app/domain/**'",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5380,7 +5325,7 @@
        "message": "this rule's 'app/domian/**', from the braces of resideIn('app/{domian,legacy}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5410,7 +5355,7 @@
        "message": "this rule's 'app/domain', from the braces of resideIn('{app/domain,app/legacy/**}'), matches no file, so it selects nothing — it names a folder, and a glob matches files: write 'app/domain/**'",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5447,11 +5392,9 @@
      "examined": 5,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "dead-exclusion: 'app/sbu/**', from the braces of project({ ignore }) glob 'app/{gen,sbu}/**', matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -5480,7 +5423,7 @@
        "message": "this rule's 'app/gen/**', from the braces of resideIn('app/{legacy,gen}/**'), matches no file, so it selects nothing — it matches 2 Python files the project's ignore leaves out",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6223,7 +6166,7 @@
        "message": "this rule's 'app/domian/**', from the braces of resideIn('app/{domian,legacy}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6295,7 +6238,7 @@
        "message": "this rule's target 'app/infar/**', from the braces of files('app/{infar,domain}/**'), names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6351,7 +6294,7 @@
        "message": "this rule's target 'env/**', from the braces of files('{app/domain,env}/**'), names no file: it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6369,21 +6312,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'app/legacy/**' should only import files 'app/{infra,lgeacy}/**' or the standard library",
-       "ruleId": null,
-       "file": "",
-       "element": "modules that reside in 'app/legacy/**' should only import files 'app/{infra,lgeacy}/**' or the standard library",
-       "line": 0,
-       "message": "this rule's target 'app/lgeacy/**', from the braces of files('app/{infra,lgeacy}/**'), names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/legacy`",
-       "because": null,
-       "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -6411,11 +6341,9 @@
      "examined": 4,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "dead-exclusion: 'app/migrtaions.py', from the braces of doNotResideIn('app/{db,migrtaions}.py'), matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/migrations.py`"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -6428,11 +6356,9 @@
      "examined": 23,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "dead-exclusion: 'app/domian/**', from the braces of resideIn('!app/{infra,domian}/**'), matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -6456,7 +6382,7 @@
        "message": "this rule's 'app/domian/**', from the braces of doNotResideIn('!app/{infra,domian}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6484,7 +6410,7 @@
        "message": "this rule's 'app/domian/**', from the braces of resideIn('app/{domian,legacy,infar,domian}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -6496,7 +6422,7 @@
        "message": "this rule's 'app/infar/**', from the braces of resideIn('app/{domian,legacy,infar,domian}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6524,7 +6450,7 @@
        "message": "this rule's 'app/infar/**', from the braces of resideIn('app/{domain,{legacy,infar}}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6552,7 +6478,7 @@
        "message": "this rule's 'app/infar/**', from the braces of resideIn('app/{domain,inf{ra,ar}}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/infra`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6580,7 +6506,7 @@
        "message": "this rule's 'app/{lgeacy,infar}/**', from the braces of resideIn('app/{domain,{lgeacy,infar}}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6623,7 +6549,7 @@
        "message": "this rule's 'app/legacy/{a,odl}.py', from the braces of resideIn('app/{domain,legacy}/{a,odl}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -6635,7 +6561,7 @@
        "message": "this rule's 'app/{domain,legacy}/odl.py', from the braces of resideIn('app/{domain,legacy}/{a,odl}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6663,7 +6589,7 @@
        "message": "this rule's '{app/domain,app/legacy}/odl.py', from the braces of resideIn('{app/domain,app/legacy}/{a,old,odl}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6691,7 +6617,7 @@
        "message": "this rule's 'app/legcay/**', from the braces of resideIn('{app/domain,app/legcay}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/legacy`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6719,7 +6645,7 @@
        "message": "this rule's '**/domian/**', from the braces of resideIn('**/{domian,legacy}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it are `app/domain` and `odd/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6747,7 +6673,7 @@
        "message": "this rule's 'vendored/**', from the braces of resideIn('{app/legacy,vendored}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6775,7 +6701,7 @@
        "message": "this rule's 'app/da.py', from the braces of resideIn('app/{migrations,da}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it are `app/db.py` and `app/dc.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6803,7 +6729,7 @@
        "message": "this rule's 'app/sub/d0.py', from the braces of resideIn('app/sub/{data,d0}.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it are `app/sub/d1.py`, `app/sub/d2.py`, `app/sub/d3.py`, `app/sub/d4.py` and `app/sub/d5.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6861,7 +6787,7 @@
        "message": "this rule's 'app/domian/*.{py,pyi}', from the braces of resideIn('app/{legacy,domian}/*.{py,pyi}'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6904,7 +6830,7 @@
        "message": "this rule's 'app/sbu/d*.py', from the braces of resideIn('app/{,sbu/}d*.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6932,7 +6858,7 @@
        "message": "this rule's 'domain/a.py', from the braces of resideIn('{,app/}domain/a.py'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `domains`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7007,7 +6933,7 @@
        "message": "this rule's 'app/domain', from the braces of resideIn('{app/domain,app/legacy/**}'), matches no file, so it selects nothing — it names a folder, and a glob matches files: write 'app/domain/**'",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7035,7 +6961,7 @@
        "message": "this rule's 'env/**', from the braces of resideIn('{app/legacy,env}/**'), matches no file, so it selects nothing — it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7063,7 +6989,7 @@
        "message": "this rule's 'odds/**', from the braces of resideIn('{app/legacy,odds}/**'), matches no file, so it selects nothing — it matches no Python file, only others (`odds/read.txt`)",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7091,7 +7017,7 @@
        "message": "this rule's '/app/domain/**', from the braces of resideIn('{app/legacy,/app/domain}/**'), matches no file, so it selects nothing — a leading `/` can never match a path relative to the project's root: write 'app/domain/**'",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7206,7 +7132,7 @@
        "message": "this rule's 'app/domian/**', from the braces of resideIn('app/{domian,legacy}/**'), matches no file, so it selects nothing — no file under the project's root has such a path: a segment is misspelt, or names what is not there; near it is `app/domain`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7236,7 +7162,7 @@
        "message": "this rule's 'app/domain', from the braces of resideIn('{app/domain,app/legacy/**}'), matches no file, so it selects nothing — it names a folder, and a glob matches files: write 'app/domain/**'",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7273,11 +7199,9 @@
      "examined": 5,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "dead-exclusion: 'app/sbu/**', from the braces of project({ ignore }) glob 'app/{gen,sbu}/**', matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": "env",
@@ -7306,7 +7230,7 @@
        "message": "this rule's 'app/gen/**', from the braces of resideIn('app/{legacy,gen}/**'), matches no file, so it selects nothing — it matches 2 Python files the project's ignore leaves out",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

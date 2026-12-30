@@ -1542,7 +1542,7 @@
        "message": "this rule's 'only/**', from the braces of resideIn('{app,only}/**'), matches no file, so it selects nothing — it matches no `.py` file, and eess-py reads only those: it matches `only/four.ipynb`, a notebook, and 5 more that are not read",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3142,7 +3142,7 @@
        "message": "this rule's 'only/**', from the braces of resideIn('{app,only}/**'), matches no file, so it selects nothing — it matches no `.py` file, and eess-py reads only those: it matches `only/four.ipynb`, a notebook, and 5 more that are not read",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4759,7 +4759,7 @@
        "message": "this rule's 'only/**', from the braces of resideIn('{app,only}/**'), matches no file, so it selects nothing — it matches no `.py` file, and eess-py reads only those: it matches `only/four.ipynb`, a notebook, and 5 more that are not read",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6387,7 +6387,7 @@
        "message": "this rule's 'only/**', from the braces of resideIn('{app,only}/**'), matches no file, so it selects nothing — it matches no `.py` file, and eess-py reads only those: it matches `only/four.ipynb`, a notebook, and 5 more that are not read",
        "because": null,
        "docs": null,
-       "suggestion": "Correct it, or take it out of the braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or take it out of the braces; where one name is left, write that name without braces. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

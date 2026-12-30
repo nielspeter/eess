@@ -782,10 +782,15 @@ def misread_targets(name: str, args: list):
     return None
 
 
+def targets_judged(rule) -> list:
+    """The made values of the rule's import conditions, each its factory, its texts, and whether the condition forbids it."""
+    return [(arg["chain"][0]["name"], arg["chain"][0]["args"], name == "notImport")
+            for name, args in rule["steps"] if name in ("notImport", "onlyImport") for arg in args]
+
+
 def targets_of(rule) -> list:
     """The made values of the rule's import conditions, each its factory and its texts."""
-    return [(arg["chain"][0]["name"], arg["chain"][0]["args"])
-            for name, args in rule["steps"] if name in ("notImport", "onlyImport") for arg in args]
+    return [(kind, texts) for kind, texts, _ in targets_judged(rule)]
 
 
 def target_said(kind: str, texts: list) -> str:
@@ -3706,14 +3711,14 @@ def target_faults(rule, project: Project, cwd: pathlib.Path, root: pathlib.Path,
     the causes' messages."""
     faults, causes = [], []
     missing = missing_of(rule)
-    for kind, texts in targets_of(rule):
+    for kind, texts, forbids in targets_judged(rule):
         for text in texts:
             if kind == "files":
                 if not any(matches(text, path) for path in files):
                     why = diagnose(text, root, rule["project"], files, left_out, seen)
                     faults.append((f"this rule's target files('{text}') names no file: {why}", "Correct the glob."))
                     continue
-                for half in dead_halves(text, files):
+                for half in dead_halves(text, files) if forbids else []:
                     why = diagnose_half(half, root, rule["project"], files, left_out, seen)
                     faults.append((f"this rule's target '{half}', from the braces of files('{text}'), names no file: {why}", MEND_HALF))
                 continue
@@ -3912,7 +3917,7 @@ def diagnose(glob: str, root: pathlib.Path, project: dict, files: list, left_out
 
 
 #: What a finding of one half of a glob's braces says to do.
-MEND_HALF = "Correct it, or take it out of the braces."
+MEND_HALF = "Correct it, or take it out of the braces; where one name is left, write that name without braces."
 
 
 def diagnose_half(glob: str, root: pathlib.Path, project: dict, files: list, left_out: list, seen: dict) -> str:
@@ -4061,8 +4066,8 @@ def clears(why: str) -> str:
 def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict):
     """The kernel's finding for each glob that leaves nothing out, and the diagnosis of those that select
     nothing; of the first of those that is at fault, how the rule writes it and why (`is_broken`); and what is said of each half
-    of a selecting glob's braces that selects nothing, where the glob selects something. A half that leaves nothing out is said as
-    a glob that does."""
+    of a selecting glob's braces that selects nothing, where the glob selects something. A half that leaves nothing out is not said:
+    the rule judges more for it."""
     selecting, excluding, broken, halves = [], [], [], []
     if not files:
         return selecting, excluding, None, halves
@@ -4072,12 +4077,9 @@ def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict
             continue
         glob, negated = negation(args[0])
         if any(matches(glob, path) for path in files):
-            for half in dead_halves(glob, files):
+            for half in dead_halves(glob, files) if (name == "resideIn") != negated else []:
                 why = diagnose_half(half, root, project, files, left_out, seen)
                 site = f"'{half}', from the braces of {name}('{args[0]}'),"
-                if (name == "resideIn") == negated:
-                    excluding.append(f"{site} matches no file, so it leaves nothing out — {why}")
-                    continue
                 halves.append(f"{site} matches no file, so it selects nothing — {why}")
                 if is_broken(half, root, project, files, left_out, seen):
                     broken.append(f"{site}: {why}{clears(why)}")
@@ -4093,10 +4095,6 @@ def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict
         if not any(matches(glob, path) for path in files + seen["ignored"]):
             why = diagnose(glob, root, project, files, left_out, seen)
             excluding.append(f"project({{ ignore }}) glob '{glob}' matches no file, so it leaves nothing out — {why}")
-            continue
-        for half in dead_halves(glob, files + seen["ignored"]):
-            why = diagnose_half(half, root, project, files, left_out, seen)
-            excluding.append(f"'{half}', from the braces of project({{ ignore }}) glob '{glob}', matches no file, so it leaves nothing out — {why}")
     return selecting, excluding, (broken or [None])[0], halves
 
 

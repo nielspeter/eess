@@ -934,7 +934,7 @@ impl PyRule {
                 imports::of_the_runs(runs, |run| defined::fault(wanted, run, &self.words))
             })
             .collect();
-        for fault in imports::faults(self.targets(), &missing, runs, &self.words)?
+        for fault in imports::faults(self.targets_judged(), &missing, runs, &self.words)?
             .into_iter()
             .chain(named)
         {
@@ -3753,7 +3753,7 @@ mod tests {
     }
 
     /// Whether a half of a glob's braces that may match in a folder that cannot be read matches a file is not known: it is not told
-    /// as one that matches none, in a filter and in `ignore`, and the half beside it that cannot is (bug 1241).
+    /// as one that matches none, and the half beside it that cannot is (bug 1241).
     #[cfg(unix)]
     #[test]
     fn a_half_that_may_be_in_a_folder_that_cannot_be_read_is_not_told() {
@@ -3766,32 +3766,18 @@ mod tests {
                 step("onlyImport", json!([os]))
             ])
         };
-        for (name, options, glob, told) in [
-            (
-                "filter",
-                json!({}),
-                "app/{a.py,locked/**,gone/**}",
-                "this rule's 'app/gone/**'",
-            ),
-            (
-                "ignore",
-                json!({ "ignore": ["app/{gone.py,locked/c.py}"] }),
-                "app/a.py",
-                "this rule's 'app/gone.py'",
-            ),
-        ] {
-            let said = over_a_locked_folder(&format!("braces-{name}"), options, steps(glob), false);
-            let findings = said["findings"].as_array().unwrap();
-            let halves: Vec<&str> = findings
-                .iter()
-                .filter_map(|finding| finding["message"].as_str())
-                .filter(|message| message.contains("from the braces of"))
-                .collect();
-            assert!(
-                halves.len() == 1 && halves[0].starts_with(told),
-                "{name}: {said}"
-            );
-        }
+        let glob = "app/{a.py,locked/**,gone/**}";
+        let said = over_a_locked_folder("braces", json!({}), steps(glob), false);
+        let findings = said["findings"].as_array().unwrap();
+        let halves: Vec<&str> = findings
+            .iter()
+            .filter_map(|finding| finding["message"].as_str())
+            .filter(|message| message.contains("from the braces of"))
+            .collect();
+        assert!(
+            halves.len() == 1 && halves[0].starts_with("this rule's 'app/gone/**'"),
+            "{said}"
+        );
     }
 
     /// A uv workspace of two members whose tests run apart (plan 0686, task 97): each member's

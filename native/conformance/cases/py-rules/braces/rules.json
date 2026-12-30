@@ -2402,5 +2402,128 @@
    },
    "select": true
   }
+ ],
+ "remedies": [
+  {
+   "rule": "braces round paths of several names",
+   "file": "",
+   "line": 0,
+   "try": "correct it",
+   "says": "Correct it",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "resideIn",
+     "args": [
+      "{app/domain,app/legacy}/**"
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "braces round paths of several names",
+   "file": "",
+   "line": 0,
+   "try": "take it out of the braces, and write the one name left without them",
+   "says": "where one name is left, write that name without braces",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "resideIn",
+     "args": [
+      "app/domain/**"
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a half that names a folder",
+   "file": "",
+   "line": 0,
+   "try": "correct it",
+   "says": "Correct it",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "resideIn",
+     "args": [
+      "{app/domain/**,app/legacy/**}"
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a target with one folder misspelt",
+   "file": "",
+   "line": 0,
+   "try": "correct it, and the rule finds what it forbids",
+   "says": "Correct it",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "notImport",
+     "args": [
+      {
+       "chain": [
+        {
+         "name": "files",
+         "args": [
+          "app/{infra,domain}/**"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "left": "violation"
+  },
+  {
+   "rule": "a target with one folder misspelt",
+   "file": "",
+   "line": 0,
+   "try": "take it out of the braces, and write the one name left without them",
+   "says": "where one name is left, write that name without braces",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "notImport",
+     "args": [
+      {
+       "chain": [
+        {
+         "name": "files",
+         "args": [
+          "app/domain/**"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "three folders and two of them misspelt, one said twice",
+   "file": "",
+   "line": 0,
+   "try": "take both out of the braces, and write the one name left without them",
+   "says": "where one name is left, write that name without braces",
+   "edits": [],
+   "clears": 2,
+   "steps": [
+    {
+     "name": "resideIn",
+     "args": [
+      "app/legacy/**"
+     ]
+    }
+   ]
+  }
  ]
 }

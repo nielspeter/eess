@@ -28,7 +28,7 @@ pub(crate) struct DeadGlob {
     pub broken: bool,
     /// What a rule of absence is told beside the diagnosis ([`Why::of_absence`]).
     pub of_absence: &'static str,
-    /// Whether it is one half of the braces of a glob that matches a file ([`dead_halves`]).
+    /// Whether it is one half of the braces of a selecting glob that matches a file ([`dead_halves`]).
     pub half: bool,
 }
 
@@ -45,10 +45,11 @@ pub(crate) fn of_the_braces(half: &str, site: &str, words: &Words) -> String {
 }
 
 /// What a finding of one half of a glob's braces says to do.
-pub(crate) const MEND_HALF: &str = "Correct it, or take it out of the braces.";
+pub(crate) const MEND_HALF: &str = "Correct it, or take it out of the braces; where one name is left, write that name without braces.";
 
 /// The dead globs of the rule's path filters, then of its project's `ignore`, in the order written: a glob that matches no file, and of
-/// one that matches some, each half of its braces that matches none (bug 1241).
+/// one that selects and matches some, each half of its braces that matches none (bug 1241). A half that leaves nothing out is not told:
+/// the rule judges more for it, and not less.
 /// None where the walk kept no Python file: the kernel's zero-loaded finding says that.
 pub(crate) fn dead<'r>(
     reading: &Reading,
@@ -74,7 +75,12 @@ pub(crate) fn dead<'r>(
             });
             return Ok::<(), String>(());
         }
-        for half in dead_halves(glob, &lives)? {
+        let halves = if selects {
+            dead_halves(glob, &lives)?
+        } else {
+            Vec::new()
+        };
+        for half in halves {
             let why = why_half(reading, &half, project)?;
             dead.push(DeadGlob {
                 site: of_the_braces(&half, &site, words),
@@ -192,17 +198,18 @@ pub(crate) fn admit_under<'r>(
     Ok(true)
 }
 
-/// What the glob of a condition's target names nothing by, and why: the whole of it, or each half of its braces that names no file
-/// the walk kept.
+/// What the glob of a condition's target names nothing by, and why: the whole of it, or, of one that is forbidden, each half of its
+/// braces that names no file the walk kept.
 pub(crate) enum NamesNothing {
     Whole(String),
     Halves(Vec<(String, String)>),
 }
 
-/// Why the glob of a condition's target names no file the walk kept, or a half of its braces names none.
+/// Why the glob of a condition's target names no file the walk kept, or, where the condition `forbids` what it names, a half of its
+/// braces names none: a half that allows nothing passes no import.
 pub(crate) fn names_nothing(
     reading: &Reading,
-    glob: &str,
+    (glob, forbids): (&str, bool),
     project: &Project,
 ) -> Result<NamesNothing, String> {
     let kept: Vec<&str> = project.files.iter().map(|f| f.path.as_str()).collect();
@@ -210,7 +217,11 @@ pub(crate) fn names_nothing(
         let why = why_dead(reading, glob, project)?;
         return Ok(NamesNothing::Whole(why.said));
     }
-    let halves = dead_halves(glob, &|half| matches_any(half, &kept))?;
+    let halves = if forbids {
+        dead_halves(glob, &|half| matches_any(half, &kept))?
+    } else {
+        Vec::new()
+    };
     let said = halves.into_iter().map(|half| {
         let why = why_half(reading, &half, project)?;
         Ok((half, why.said))
