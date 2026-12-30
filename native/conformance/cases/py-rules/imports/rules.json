@@ -8465,7 +8465,34 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "nothing is there, and the rule says so"
+    "note": "nothing is there, and the rule says so",
+    "leftOut": [
+     {
+      "path": ".deps",
+      "files": 1
+     },
+     {
+      "path": ".old",
+      "files": 1
+     },
+     {
+      "path": "extra/spread"
+     },
+     {
+      "path": "src/app/old",
+      "files": 1
+     },
+     {
+      "path": "src/app/outside"
+     },
+     {
+      "path": "src/app/vendored"
+     },
+     {
+      "path": "src/vend",
+      "files": 1
+     }
+    ]
    }
   },
   {
@@ -9040,7 +9067,34 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "each is something else"
+    "note": "each is something else",
+    "leftOut": [
+     {
+      "path": ".deps",
+      "files": 1
+     },
+     {
+      "path": ".old",
+      "files": 1
+     },
+     {
+      "path": "extra/spread"
+     },
+     {
+      "path": "src/app/old",
+      "files": 1
+     },
+     {
+      "path": "src/app/outside"
+     },
+     {
+      "path": "src/app/vendored"
+     },
+     {
+      "path": "src/vend",
+      "files": 1
+     }
+    ]
    }
   },
   {
@@ -9370,7 +9424,34 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "another checkout may have no such folder"
+    "note": "another checkout may have no such folder",
+    "leftOut": [
+     {
+      "path": ".deps",
+      "files": 1
+     },
+     {
+      "path": ".old",
+      "files": 1
+     },
+     {
+      "path": "extra/spread"
+     },
+     {
+      "path": "src/app/old",
+      "files": 1
+     },
+     {
+      "path": "src/app/outside"
+     },
+     {
+      "path": "src/app/vendored"
+     },
+     {
+      "path": "src/vend",
+      "files": 1
+     }
+    ]
    }
   },
   {
@@ -9520,7 +9601,34 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "it is a glob of the rule's, and no module's name"
+    "note": "it is a glob of the rule's, and no module's name",
+    "leftOut": [
+     {
+      "path": ".deps",
+      "files": 1
+     },
+     {
+      "path": ".old",
+      "files": 1
+     },
+     {
+      "path": "extra/spread"
+     },
+     {
+      "path": "src/app/old",
+      "files": 1
+     },
+     {
+      "path": "src/app/outside"
+     },
+     {
+      "path": "src/app/vendored"
+     },
+     {
+      "path": "src/vend",
+      "files": 1
+     }
+    ]
    }
   },
   {
@@ -9593,7 +9701,34 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "no Python is there"
+    "note": "no Python is there",
+    "leftOut": [
+     {
+      "path": ".deps",
+      "files": 1
+     },
+     {
+      "path": ".old",
+      "files": 1
+     },
+     {
+      "path": "extra/spread"
+     },
+     {
+      "path": "src/app/old",
+      "files": 1
+     },
+     {
+      "path": "src/app/outside"
+     },
+     {
+      "path": "src/app/vendored"
+     },
+     {
+      "path": "src/vend",
+      "files": 1
+     }
+    ]
    }
   },
   {
@@ -9675,7 +9810,34 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "it allows what is to come"
+    "note": "it allows what is to come",
+    "leftOut": [
+     {
+      "path": ".deps",
+      "files": 1
+     },
+     {
+      "path": ".old",
+      "files": 1
+     },
+     {
+      "path": "extra/spread"
+     },
+     {
+      "path": "src/app/old",
+      "files": 1
+     },
+     {
+      "path": "src/app/outside"
+     },
+     {
+      "path": "src/app/vendored"
+     },
+     {
+      "path": "src/vend",
+      "files": 1
+     }
+    ]
    }
   },
   {
