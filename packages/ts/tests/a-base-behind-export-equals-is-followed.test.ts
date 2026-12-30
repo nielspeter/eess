@@ -522,8 +522,10 @@ it.each(OBJECTS)('what is not followed, as before (bug 1197): %s, %s', (file, te
   expect(type.getProperty('r') ? 'Root' : type.getProperty('o') ? 'Other' : '').toBe(root)
   for (const name of ['Root', 'Other']) {
     const a = () => classes(p).that().resideInFile('**/a.ts')
-    expect(a().and().extend(name).should().notExist().violations()).toHaveLength(0)
-    expect(a().should().extend(name).violations()).toHaveLength(1)
+    const selected = a().and().extend(name).should().notExist().violations()
+    const without = a().should().extend(name).violations()
+    expect(selected.map((v) => v.element)).toEqual([])
+    expect(without.map((v) => v.element)).toEqual(['A'])
   }
 })
 
