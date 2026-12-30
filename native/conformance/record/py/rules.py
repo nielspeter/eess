@@ -538,6 +538,11 @@ def named_folders(root: pathlib.Path, fixture: pathlib.Path, project: dict, root
     return relative, None
 
 
+def under(root: pathlib.Path, folders: list) -> list:
+    """The folders that lie under the project's root, each by its path from it, in the order given."""
+    return list(dict.fromkeys(folder.relative_to(root).as_posix() for folder in folders if folder != root and folder.is_relative_to(root)))
+
+
 def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
     """The `.py` files under `root` (paths from it, in the order the engine lists them: names by their
     bytes), and what is not walked, each with why. A folder the rule names, and each on the way to one,
@@ -682,13 +687,15 @@ def read_rule(plan):
             elif name == "because":
                 rule["because"] = step["args"][0]
         elif name in JUDGED[subject]:
-            refused = misread_targets(name, step["args"]) if name in ("notImport", "onlyImport") else misread_options(name, step["args"], subject)
+            refused = (misread_targets(name, step["args"]) if name in ("notImport", "onlyImport")
+                       else None if name == "expectMissing" and declares_one_with_not(step["args"]) else misread_options(name, step["args"], subject))
             if refused:
                 return None, refused
             if name in (*DEFINED, "expectMissing") and not step["args"]:
                 return None, {"refusedFor": "takes at least one name", "path": f"{name}()"}
             # A name is compared with the project's own, so it is one.
-            misnamed = [arg for arg in step["args"] if name in (*DEFINED, "expectMissing") and not dotted(arg)]
+            misnamed = [arg for arg in step["args"] if name in DEFINED and not dotted(arg)
+                        or name == "expectMissing" and not (isinstance(arg, dict) or dotted(arg) or may_be_a_glob(arg))]
             if misnamed:
                 return None, {"refusedFor": "takes dotted names", "path": f'"{misnamed[0]}"'}
             if name == "haveNameMatching" and [type(arg) for arg in step["args"]] != [dict]:
@@ -708,9 +715,170 @@ def stale_of(rule) -> list:
     """The names `.expectMissing()` declares that declare nothing, in the order written: one that no condition of the rule has in
     `modulesNamed()` and no step of it asks for. Each is a finding of the rule itself where it is judged, which nothing lowers,
     and no refusal at the reading of the plan (plan 0686, task 92, its first step: spike 1048)."""
+    named = asked_for(rule)
+    return [missing for missing in names_missing(rule) if missing not in named]
+
+
+def asked_for(rule) -> set:
+    """The names that a condition of the rule has in `modulesNamed()`, or that a step of it asks for."""
     named = {text for kind, texts in targets_of(rule) for text in texts if kind == "modulesNamed"}
-    named |= {text for name, args in rule["steps"] if name in DEFINED for text in args}
-    return [missing for name, args in rule["steps"] if name == "expectMissing" for missing in args if missing not in named]
+    return named | {text for name, args in rule["steps"] if name in DEFINED for text in args}
+
+
+def declarations(rule) -> list:
+    """Each text that `.expectMissing()` declares, in the order written, with the names its `not` says are something else."""
+    declared = []
+    for name, args in rule["steps"]:
+        if name == "expectMissing":
+            answers = [arg["not"] for arg in args if isinstance(arg, dict)]
+            others = [answers[0]] if answers and isinstance(answers[0], str) else answers[0] if answers else []
+            declared += [(text, others) for text in args if isinstance(text, str)]
+    return declared
+
+
+def globs_of(rule) -> list:
+    """The globs of the rule's `files()`, as written."""
+    return [text for kind, texts in targets_of(rule) for text in texts if kind == "files"]
+
+
+def names_missing(rule) -> list:
+    """The declared texts that are dotted names, but for one that the rule has as a glob of `files()` alone (`legacy.py`)."""
+    named, globs = asked_for(rule), globs_of(rule)
+    return [text for text, _ in declarations(rule) if dotted(text) and (text in named or text not in globs)]
+
+
+def globs_missing(rule) -> list:
+    """The declared texts that are globs of the rule's `files()`, or no names, each with what its `not` says (plan 1248)."""
+    globs = globs_of(rule)
+    return [(text, others) for text, others in declarations(rule) if not dotted(text) or text in globs]
+
+
+def declares_one_with_not(args: list) -> bool:
+    """Whether a declaration is one text and `not`: a name, or a list of them."""
+    if len(args) != 2 or not isinstance(args[1], dict) or list(args[1]) != ["not"]:
+        return False
+    others = args[1]["not"] if isinstance(args[1]["not"], list) else [args[1]["not"]]
+    return bool(others) and all(isinstance(text, str) and text for text in [args[0], *others])
+
+
+def may_be_a_glob(text) -> bool:
+    """Whether a declared text that is no name may be a glob: a path, a pattern or a Python file's name."""
+    return isinstance(text, str) and (any(sign in text for sign in "/*?[{") or text.endswith(".py"))
+
+
+def slip_beside(text: str, others: list, files: list):
+    """The nearest name one slip from the first name of a declared glob that nothing there has, in the folders that the names
+    before it match, but for those that `others` answers: the name as far as it, the whole glob with it, where it is, and which
+    slip it is. None where that name is a pattern or one letter."""
+    names = in_the_project(text).split("/")
+    for n, name in enumerate(names):
+        over = glob_regex("/".join(names[:n]), dot=True)
+        beside = {}
+        for path in files:
+            parts = path.split("/")
+            for at in range(len(parts)):
+                folder = "/".join(parts[:at])
+                if set(names[:n]) <= {"**"} if not folder else n and over.match(folder):
+                    beside.setdefault("/".join(parts[:at + 1]), parts[at])
+        if any(glob_regex(name, dot=True).match(own) for own in beside.values()):
+            continue
+        if len(name) < 2 or any(sign in name for sign in "*?[({\\"):
+            return None
+        turned = {name[:at] + name[at + 1] + name[at] + name[at + 2:] for at in range(len(name) - 1)}
+        slips = sorted((letters_apart(name, own), at) for at, own in beside.items() if letters_apart(name, own) == 1 or own in turned)
+        for apart, at in slips:
+            written = "/".join([*names[:n], beside[at]])
+            if written not in others:
+                # A glob that ends with a folder's name reaches nothing in it.
+                rest = names[n + 1:] or ["**"] * (at not in files)
+                return written, "/".join([written, *rest]), at, "one letter off" if apart == 1 else "with two letters the other way round"
+        return None
+    return None
+
+
+def in_the_project(glob: str) -> str:
+    """A glob without the leading `./` and the trailing `/` that no name of a file has."""
+    return glob.removeprefix("./").rstrip("/")
+
+
+def further_in(text: str, others: list, files: list):
+    """Where the files that a glob names lie behind some folder, for its author reckoned from there: the first such file, the glob
+    from the project's folder that names it, what `not` answers it by, and how many more folders have one. None where `others`,
+    each a glob or a folder, answers for every such file."""
+    glob, there = in_the_project(text), {}
+    folder = None if glob.endswith("**") else glob_regex(glob, dot=True)
+    answers = [glob_regex(in_the_project(other), dot=True) for other in others]
+    for path in files:
+        parts = path.split("/")
+        if any(answer.match("/".join(parts[:n])) for answer in answers for n in range(1, len(parts) + 1)):
+            continue
+        for at in range(1, len(parts)):
+            over, inside = "/".join(parts[:at]), parts[at:]
+            if matches(glob, "/".join(inside)):
+                there.setdefault(f"{over}/{glob}", (path, ""))
+                break
+            if folder and any(folder.match("/".join(inside[:n])) for n in range(1, len(inside))):
+                there.setdefault(f"{over}/{glob}/**", (path, "/**"))
+                break
+    if not there:
+        return None
+    written = min(there)
+    path, ending = there[written]
+    return path, written, written if len(there) == 1 else f"**/{glob}{ending}", len(there) - 1
+
+
+def folder_met(text: str, files: list):
+    """The first folder of the files that a glob matches as it is written, reaching nothing in it (`**/infra`, `src/inf*`)."""
+    glob = in_the_project(text)
+    read = glob_regex(glob, dot=True)
+    folders = ("/".join(path.split("/")[:n]) for path in files for n in range(1, path.count("/") + 1))
+    return None if glob.endswith("**") else next((folder for folder in folders if read.match(folder)), None)
+
+
+# What is said of a file that is there now, where it may be one that a build makes (ADR-018).
+MADE_BY_A_BUILD = ("Where a build makes that file, run the build before the rules in a fresh clone too: no text of the rule is right both "
+                   "with it and without it.")
+
+
+def declared_glob_faults(rule, files: list, at_fault):
+    """What is wrong with the globs a rule declares missing (ADR-018 rule 3, plan 1248), with what to do: one that no `files()` of
+    the rule has is stale, one that a file meets has expired, one that is met further in is written from there, and one that is one
+    slip from what is there says which is meant. Of one that is at fault itself (`at_fault`) the target is told."""
+    globs = globs_of(rule)
+    for text, others in globs_missing(rule):
+        said = f"this rule's .expectMissing('{text}')"
+        met = next((path for path in files if matches(text, path)), None)
+        if text not in globs:
+            has = "names " + ", ".join(f"'{glob}'" for glob in globs) if globs else "names nothing that can be declared missing"
+            yield f"{said} is stale: the rule {has}, and not '{text}'", "Write the text as the rule has it, or remove the declaration."
+        elif met:
+            yield f"{said} has expired: {met} is there", f"Remove the declaration. {MADE_BY_A_BUILD}"
+        elif folder_met(text, files):
+            alone = " If files alone are meant, write their ending in the glob." if "*" in text.rpartition("/")[2] else ""
+            yield (f"{said} has expired: the folder {folder_met(text, files)} is there, and the glob matches it and nothing in it",
+                   f"Remove the declaration, and write '{text.rstrip('/')}/**' in the rule to reach what is in it.{alone}")
+        elif at_fault(text):
+            continue
+        elif further_in(text, others, files):
+            path, written, answer, more = further_in(text, others, files)
+            one, are = ("one of them is", "they are") if more else ("that is", "it is")
+            folders = f", with what is in {more} more folder{'s' * (more > 1)}" if more else ""
+            answers = ", ".join(f"'{other}'" for other in [*others, answer])
+            answers = answers if not others else f"[{answers}]"
+            yield (f"{said} hides {path}, which is there{folders}: a glob is read from the project's folder, and '{text}' is written from another",
+                   f"If {one} meant, write '{written}' in the rule and remove the declaration. If '{text}' is "
+                   f"right as it is, say that {are} something else: .expectMissing('{text}', {{ not: {answers} }}).")
+        else:
+            near = slip_beside(text, others, files)
+            if near:
+                written, whole, at, slip = near
+                then = ("write it in the rule and remove the declaration" if any(matches(whole, path) for path in files)
+                        else "write it in the rule and declare that missing, for nothing meets it either")
+                answers = ", ".join(f"'{other}'" for other in [*others, written])
+                answers = answers if not others else f"[{answers}]"
+                yield (f"{said} has a near name: '{written}' is there ({at}), {slip}",
+                       f"If '{whole}' is meant, {then}. If '{text}' is right as it is, say that "
+                       f"'{written}' is something else: .expectMissing('{text}', {{ not: {answers} }}).")
 
 
 # Whether the set being recorded excuses files from Python's own run of their imports (`rewritten_at_run_time`).
@@ -3734,21 +3902,36 @@ def importable_stems(top: pathlib.Path, suffixes: list, skipped=lambda folder: i
     return stems, whole
 
 
+def declarable(left_out: list) -> list:
+    """What the walk left out and knows of without reading a folder: a file it does not read, a link, what the ignore names."""
+    return [left for left in left_out if is_unread(left) or "a symbolic link" in left["reason"] or left["reason"] == "the project's ignore"]
+
+
 def target_faults(rule, project: Project, cwd: pathlib.Path, root: pathlib.Path, files: list, left_out: list, seen: dict):
     """What is wrong with the rule's targets themselves: the findings' messages and what each says to do, and
     the causes' messages."""
     faults, causes = [], []
-    missing = missing_of(rule)
+    missing, globs_not_there = missing_of(rule), {text for text, _ in globs_missing(rule)}
     for kind, texts, forbids in targets_judged(rule):
         for text in texts:
             if kind == "files":
                 if not any(matches(text, path) for path in files):
-                    why = diagnose(text, root, rule["project"], files, left_out, seen)
-                    faults.append((f"this rule's target files('{text}') names no file: {why}", "Correct the glob."))
+                    # Of a declared one no folder that the walk leaves out is asked: another checkout has none.
+                    asked = text, root, rule["project"], files, declarable(left_out) if text in globs_not_there else left_out, seen
+                    broken = is_broken(*asked)
+                    if text in globs_not_there and not broken:
+                        continue
+                    there = further_in(text, [], files)
+                    correct = f"Correct the glob: '{there[1]}' names {there[0]}." if there and not broken else "Correct the glob."
+                    option = f", {{ not: '{there[2]}' }}" if there else ""
+                    declare = "" if broken else f" Where it is meant to name nothing here, declare it with .expectMissing('{text}'{option})."
+                    faults.append((f"this rule's target files('{text}') names no file: {diagnose(*asked)}", f"{correct}{declare}"))
                     continue
                 for half in dead_halves(text, files) if forbids else []:
                     why = diagnose_half(half, root, rule["project"], files, left_out, seen)
-                    faults.append((f"this rule's target '{half}', from the braces of files('{text}'), names no file: {why}", MEND_HALF))
+                    alone = "" if is_broken(half, root, rule["project"], files, left_out, seen) else (
+                        f" Where it is meant to name nothing here, write it as a glob of its own and declare that with .expectMissing('{half}').")
+                    faults.append((f"this rule's target '{half}', from the braces of files('{text}'), names no file: {why}", MEND_HALF + alone))
                 continue
             found = project.found(text)
             found = [answer for answer in found if not project.only_folders(answer)]
@@ -3844,7 +4027,7 @@ def names_faults(rule, project: Project):
 
 def missing_of(rule) -> set:
     """The names `.expectMissing()` declares."""
-    return {name for step, args in rule["steps"] if step == "expectMissing" for name in args}
+    return set(names_missing(rule))
 
 
 def module_name(path: pathlib.Path, roots: list):
@@ -4023,7 +4206,11 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
     slashed = as_separators(glob)
     if slashed and any(matches(slashed, path) for path in files):
         return f"a `\\` is an escape in a glob, not a path separator: write '{slashed}'"
+    behind = from_a_source_root(glob, files, seen["roots"])
+    behind = behind and f"{NOT_FROM} `{behind[0]}`, which modules are imported from: write '{behind[1]}'"
     others = [path for path in seen["others"] if read.match(path)]
+    if others and behind:
+        return behind
     if others:
         more = f" and {len(others) - 1} more" if len(others) > 1 else ""
         return (f"it matches no Python file, only others (`{others[0]}`{more})",)
@@ -4035,13 +4222,36 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
             return f"`*` and `**` pass over a name that starts with a dot (`{path}`): write that name out"
     if glob.startswith(base + "/") and any(matches(glob[len(base) + 1:], path) for path in files):
         return f"a glob is read from the project's root `{base}`: write '{glob[len(base) + 1:]}'"
+    written = as_a_module(glob, files)
+    if written:
+        return f"it is a module's name, and a glob is a path from the project's root: write '{written}'"
+    return behind or ("no file under the project's root has such a path: a segment is misspelt, or names what is not there",)
+
+
+# How the diagnosis of a glob begins that is written from a source root.
+NOT_FROM = "a glob is read from the project's root, and not from"
+
+
+def as_a_module(name: str, files: list):
+    """The glob of the package's folder or of the file that a module's name is among the files, or None."""
     # A file's name is one, though each part of it could be a module's: `legacy.py` is the file that stays gone.
-    if "." in glob and dotted(glob) and not glob.endswith(".py"):
-        path = glob.replace(".", "/")
-        written = f"{path}/**" if any(file.startswith(path + "/") for file in files) else f"{path}.py" if f"{path}.py" in files else None
+    if "." not in name or not dotted(name) or name.endswith(".py"):
+        return None
+    path = name.replace(".", "/")
+    return f"{path}/**" if any(file.startswith(path + "/") for file in files) else f"{path}.py" if f"{path}.py" in files else None
+
+
+def from_a_source_root(glob: str, files: list, roots: list):
+    """The first of the folders that modules are imported from in which a glob, a folder's path or a module's name is of a file, and
+    what to write for it from the project's root; or None."""
+    text = in_the_project(glob)
+    for root in roots:
+        inside = [path[len(root) + 1:] for path in files if path.startswith(root + "/")]
+        written = (text if any(matches(text, path) for path in inside)
+                   else as_a_module(text, inside) or (f"{text}/**" if any(path.startswith(text + "/") for path in inside) else None))
         if written:
-            return f"it is a module's name, and a glob is a path from the project's root: write '{written}'"
-    return ("no file under the project's root has such a path: a segment is misspelt, or names what is not there",)
+            return root, f"{root}/{written}"
+    return None
 
 
 def text_problem(glob: str):
@@ -4094,6 +4304,12 @@ def clears(why: str) -> str:
     return ""
 
 
+def fails_absence(why: str, *asked) -> bool:
+    """Whether a rule of absence fails for a glob that `diagnose` says `why` of: it is at fault, and not only for being written from a
+    source root, which is also how one says that nothing is to be where the code was before it moved into that folder."""
+    return is_broken(*asked) and not why.startswith(NOT_FROM)
+
+
 def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict):
     """The kernel's finding for each glob that leaves nothing out, and the diagnosis of those that select
     nothing; of the first of those that is at fault, how the rule writes it and why (`is_broken`); and what is said of each half
@@ -4112,13 +4328,13 @@ def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict
                 why = diagnose_half(half, root, project, files, left_out, seen)
                 site = f"'{half}', from the braces of {name}('{args[0]}'),"
                 halves.append(f"{site} matches no file, so it selects nothing — {why}")
-                if is_broken(half, root, project, files, left_out, seen):
+                if fails_absence(why, half, root, project, files, left_out, seen):
                     broken.append(f"{site}: {why}{clears(why)}")
             continue
         why = diagnose(glob, root, project, files, left_out, seen)
         if (name == "resideIn") != negated:
             selecting.append(f"{name}('{args[0]}') matches no file: {why}")
-            if is_broken(glob, root, project, files, left_out, seen):
+            if fails_absence(why, glob, root, project, files, left_out, seen):
                 broken.append(f"{name}('{args[0]}'): {why}{clears(why)}")
         else:
             excluding.append(f"{name}('{args[0]}') matches no file, so it leaves nothing out — {why}")
@@ -4201,6 +4417,11 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     selected, undecided, causes = [], [], []
     root = pathlib.Path(os.path.normpath(root))
     at_roots = [pathlib.Path(os.path.normpath(fixture / r)) for r in roots]
+    seen["roots"] = under(root, at_roots)
+
+    def at_fault(text):
+        return is_broken(text, root, project, files, declarable(left_out), seen)
+
     imports = Project(fixture, root, project, files, left_out, seen, at_roots, resolved, named) if resolved and files else None
     if imports:
         imports.declared, imports.met, imports.settled = missing_of(rule), set(), set()
@@ -4298,9 +4519,11 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                                      "message": message, **meant,
                                      "suggestion": rule["suggestion"] or (fix or [fix_of(name, rule, False)])[0]})
     if rule["select"]:
-        return select(rule, selected, undecided, selecting + halves, excluding, project, root, at_roots, files, left_out)
+        return select(rule, selected, undecided, selecting + halves, excluding, project, root, at_roots, files, left_out, at_fault)
     # A stale declaration is said whatever the project holds, as the refusal it was: of a project with no Python too.
     faults = [fault for name in stale_of(rule) for fault in [declaration_fault(rule, name, imports, fixture)] if fault] + faults
+    # Of what is declared, as `target_faults` asks it: of no folder that the walk leaves out.
+    faults += declared_glob_faults(rule, files, at_fault)
     if imports and imports.settled and EXCUSED:
         # What Python says of a declared import is the oracle for "missing": no file that changes itself as it runs may excuse it.
         raise SystemExit(f"{rule['id'] or sentence(rule)}: an import is settled by a declaration in a set that excuses files (`rewritten_at_run_time`): "
@@ -4400,12 +4623,14 @@ def kept_nothing(rule, files, root, reads, facts, imports, at_roots) -> str:
     raise SystemExit(f"{rule['id']}: examined nothing, and each of its filters leaves a subject")
 
 
-def select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out):
+def select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out, at_fault):
     """What `.select()` hands back: the elements the filters hold of, or why it cannot: it reports no
     finding, so it refuses what a rule would report (ADR-021 clause 6)."""
     stale = stale_of(rule)
     if stale:
         return {"refusedFor": "select() cannot answer: a declaration of the rule names no target and no step", "path": f"expectMissing('{stale[0]}')"}
+    for fault, _ in declared_glob_faults(rule, files, at_fault):
+        return {"refusedFor": f"select() cannot answer: {fault}", "path": ""}
     if undecided:
         return {"refusedFor": "select() cannot answer: a predicate cannot judge a subject", "path": undecided[0]["message"]}
     dead = excluding + ([] if rule["expect"] == "expectEmpty" else selecting)

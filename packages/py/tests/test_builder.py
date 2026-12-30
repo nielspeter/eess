@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import keyword
 import pathlib
 from collections.abc import Callable
 from typing import Any
@@ -58,6 +59,12 @@ def args_of(params: list[dict[str, Any]]) -> Any:
     """A step's parameters in `steps.json`'s words for the arguments it takes."""
     if not params:
         return "none"
+    if {"names": "missing"} in [p["type"] for p in params]:
+        # Texts, and `not`: what the engine reads together, and refuses where there are several texts and a `not`.
+        one, rest, options = params
+        assert one["type"] == rest["type"] and rest["rest"] is True and options["by"] == "keyword", params
+        assert [(o["name"], o["optional"]) for o in options["type"]["options"]] == [("not", True)], params
+        return "missing"
     *first, param = params
     kind = param["type"]
     # One and then the rest of them: at least one, as the engine reads each (`plan.rs`; plan 0686, task 60).
@@ -176,7 +183,8 @@ def rebuilt(plan: dict[str, Any]) -> Chain:
             elif isinstance(arg, dict) and "regex" in arg:
                 args.append(eess_py.pattern(arg["regex"], *([arg["flags"]] if arg["flags"] else [])))
             elif isinstance(arg, dict):
-                kwargs.update({snake(k): v for k, v in arg.items()})
+                # A name that is a word of Python's is written with an underscore after it (`not_`).
+                kwargs.update({snake(k) + "_" * keyword.iskeyword(snake(k)): v for k, v in arg.items()})
             else:
                 args.append(arg)
         chain = getattr(chain, snake(step["name"]))(*args, **kwargs)

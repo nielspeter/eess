@@ -8,8 +8,11 @@ import {
   ArchRuleError,
   crossLayer,
   defineCondition,
+  dispatchRule,
+  finishPreset,
   haveConsistentExports,
   haveMatchingCounterpart,
+  mergeCollectResults,
   modules,
   project,
   satisfyPairCondition,
@@ -35,6 +38,8 @@ let dir = ''
 let p: ArchProject
 beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), 'eess-1248-'))
+  // A repository of its own: a finding names a folder from its root, and the temporary folder may be in one.
+  mkdirSync(join(dir, '.git'))
   for (const [name, text] of Object.entries(FILES)) {
     mkdirSync(dirname(join(dir, name)), { recursive: true })
     writeFileSync(join(dir, name), text)
@@ -83,6 +88,48 @@ describe('a glob that a rule forbids', () => {
       ),
     ])
     expect(code).toEqual([expect.stringContaining('matches forbidden [src/infra/**]')])
+  })
+
+  it('is written from another folder, and the declaration does not hide what is there', () => {
+    // `src/app/order.ts` imports `../infra/db.js`: read from the project's folder, this glob reaches none of it.
+    const [finding, ...others] = forbids('infra/**').expectMissing('infra/**').violations()
+    expect(others).toEqual([])
+    expect(finding?.bypassFilters).toBe(true)
+    expect(finding?.message).toContain(
+      "hides src/infra/db.ts, which is there: a glob is read from the project's folder",
+    )
+    expect(finding?.suggestion).toContain("write 'src/infra/**' in the rule")
+    expect(judged(forbids('src/infra/**')).code).toHaveLength(1)
+    // Another folder of that name is right to be there.
+    for (const not of ['src/infra/**', 'src/infra', '**/infra/**'])
+      expect(judged(forbids('infra/**').expectMissing('infra/**', { not }))).toEqual(nothing)
+  })
+
+  it("is written from the repository's folder, for the project of a package in it", () => {
+    const files = { ...FILES, 'src/app/kit.ts': "export { kit } from '../../../b/src/kit.js'\n" }
+    for (const [name, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, 'packages/a', name)), { recursive: true })
+      writeFileSync(join(dir, 'packages/a', name), text)
+    }
+    mkdirSync(join(dir, 'packages/b/src'), { recursive: true })
+    writeFileSync(join(dir, 'packages/b/src/kit.ts'), 'export const kit = 1\n')
+    const a = project(join(dir, 'packages/a/tsconfig.json'))
+    for (const [glob, place] of [
+      ['packages/a/src/infra/**', 'packages/a/src/infra/db.ts'],
+      // A file of another package that this one imports has a name from the repository's folder alone.
+      ['packages/b/**', 'packages/b/src/kit.ts'],
+    ] as const) {
+      const rule = modules(a).should().notImportFrom(glob)
+      expect(judged(rule)).toEqual(nothing)
+      const [finding, ...others] = rule.expectMissing(glob).violations()
+      expect(others).toEqual([])
+      expect(finding?.message).toContain(`hides ${place}, which is there`)
+      expect(finding?.suggestion).toContain(`write '**/${glob}' in the rule`)
+      expect(judged(modules(a).should().notImportFrom(`**/${glob}`)).code).toHaveLength(1)
+      const not = `**/${glob}`
+      const answered = modules(a).should().notImportFrom(glob).expectMissing(glob, { not })
+      expect(judged(answered)).toEqual(nothing)
+    }
   })
 
   it('is judged beside a condition that the rule file writes itself', () => {
@@ -289,5 +336,63 @@ describe('at the doors that end a rule', () => {
     const held = run('check', 'arch.rules.mjs', '--baseline', 'arch-baseline.json')
     expect(`${held.stdout}${held.stderr}`).toContain('has a near name')
     expect(held.status).toBe(1)
+  })
+})
+
+describe('what rests on a declaration says so', () => {
+  const declared = (id: string, glob: string) => forbids(glob).expectMissing(glob).rule({ id })
+
+  it('in the receipt, which a merge keeps', () => {
+    const [v1, old] = [declared('no/v1', 'src/v1/**'), declared('no/old', 'src/old/**')]
+    const entry = (ruleId: string, glob: string) => ({
+      rule: `should not import from "${glob}"`,
+      ruleId,
+      examined: 3,
+      missing: [glob],
+    })
+    expect(v1.violations().declaredMissing).toEqual([entry('no/v1', 'src/v1/**')])
+    expect(forbids('src/v1/**').violations().declaredMissing).toBeUndefined()
+    const parts = [v1.violations(), forbids('src/x/**').violations(), old.violations()]
+    const all = [entry('no/v1', 'src/v1/**'), entry('no/old', 'src/old/**')]
+    expect(mergeCollectResults(parts).declaredMissing).toEqual(all)
+    const finished = finishPreset(mergeCollectResults(parts), { report: 'return' })
+    expect(finished.declaredMissing).toEqual(all)
+    const warned = dispatchRule(forbids('src/v1/**').expectMissing('src/v1/**'), 'no/v1', 'error', {
+      'no/v1': 'warn',
+    })
+    expect(warned.declaredMissing).toEqual([entry('no/v1', 'src/v1/**')])
+  })
+
+  const line = 'the rules declare missing: `src/v1/**` (`no/v1`); `src/old/**` (`no/old`)'
+  const check = (format: string) => {
+    const index = pathToFileURL(resolve(import.meta.dirname, '../dist/index.js')).href
+    const rule = (id: string, glob: string) =>
+      `modules(p).should().notImportFrom('${glob}').expectMissing('${glob}').rule({ id: '${id}' })`
+    const rules = [rule('no/v1', 'src/v1/**'), rule('no/old', 'src/old/**')]
+    writeFileSync(
+      join(dir, 'declared.rules.mjs'),
+      `import { modules, project } from '${index}'\nconst p = project('tsconfig.json')\nexport default [${rules.join(', ')}]\n`,
+    )
+    const cli = resolve(import.meta.dirname, '../dist/cli/bin.js')
+    const args = [cli, 'check', 'declared.rules.mjs', '--format', format]
+    const run = spawnSync(process.execPath, args, { cwd: dir, encoding: 'utf8' })
+    expect(run.status, run.stderr).toBe(0)
+    return run
+  }
+
+  it('at the end of a run, on the terminal and on GitHub', () => {
+    expect(check('terminal').stderr).toContain(`\n  ${line}\n`)
+    expect(check('github').stdout).toContain(`  ${line}\n`)
+  })
+
+  it('and in the document of a run, on the entry of each rule', () => {
+    const said: unknown = JSON.parse(check('json').stdout)
+    expect(said).toMatchObject({
+      notes: [{ text: line, warns: false }],
+      rules: [
+        { ruleId: 'no/v1', examined: 3, declaredMissing: { 'src/v1/**': 0 } },
+        { ruleId: 'no/old', examined: 3, declaredMissing: { 'src/old/**': 0 } },
+      ],
+    })
   })
 })

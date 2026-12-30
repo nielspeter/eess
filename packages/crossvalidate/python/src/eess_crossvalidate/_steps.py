@@ -19,6 +19,7 @@ SPELLING: dict[str, str] = {
     "deadGlob": "dead_glob",
     "declarationSpelling": "declaration_spelling",
     "declaredEmpty": "declared_empty",
+    "declaredMissing": "declared_missing",
     "defaultExtract": "default_extract",
     "defineCondition": "define_condition",
     "definePredicate": "define_predicate",

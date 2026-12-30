@@ -4,6 +4,8 @@
 //! and what its project holds.
 use serde_json::Value;
 
+use serde::{Deserialize, Serialize};
+
 use crate::glob::Glob;
 use crate::words::Words;
 
@@ -12,6 +14,37 @@ use crate::words::Words;
 pub struct Missing {
     pub text: String,
     pub not: Vec<String>,
+}
+
+/// What one rule declares missing, as its receipt carries it beside the verdict (ADR-014, plan 1248): nothing met the rule's
+/// target, and here is where the rule says that this is right.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Declares {
+    /// The rule in words, and its id.
+    pub rule: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rule_id: Option<String>,
+    pub examined: i64,
+    /// The texts, as the rule writes them.
+    pub missing: Vec<String>,
+}
+
+/// What several rules declare missing, an entry for each that declares anything: behind a pointer in the evidence, which every
+/// receipt and every thrown error holds and few have any of.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct Declared(Vec<Declares>);
+
+impl Declared {
+    /// `rules`, or none where there are none.
+    pub fn of(rules: Vec<Declares>) -> Option<Box<Declared>> {
+        (!rules.is_empty()).then(|| Box::new(Declared(rules)))
+    }
+
+    pub fn rules(&self) -> impl Iterator<Item = &Declares> {
+        self.0.iter()
+    }
 }
 
 /// What is wrong with a declaration: what is said of it after "this rule's", and what to do.
@@ -36,6 +69,21 @@ pub struct Near {
     /// with a folder's name gets a `/**`, or it would reach nothing in it.
     pub whole: String,
 }
+
+/// What a declared glob names, there from another folder than the one it is read from: `src/legacy/db.ts` for `legacy/**`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Elsewhere {
+    /// The first file there, and how many more folders have one.
+    pub place: String,
+    pub more: usize,
+    /// The glob that reaches it, `src/legacy/**`, or `**/packages/a/src/legacy/**` of what is written from the repository's folder.
+    pub written: String,
+    /// What `not` says of it where it is something else: that glob, or `**/legacy/**` of several.
+    pub answer: String,
+}
+
+/// What is said, where a file is there now, of one that a build makes (ADR-018).
+const MADE_BY_A_BUILD: &str = "Where a build makes that file, run the build before the rules in a fresh clone too: no text of the rule is right both with it and without it.";
 
 impl Missing {
     /// What the arguments of one step declare: one text or more, or one text and `{ not }`, a name or a list of them.
@@ -104,6 +152,15 @@ impl Missing {
         }
     }
 
+    /// [`Missing::expired`], where a file of the project is what meets it.
+    pub fn expired_file(&self, file: &str, words: &Words) -> Fault {
+        let expired = self.expired(file, words);
+        Fault {
+            fix: format!("{} {MADE_BY_A_BUILD}", expired.fix),
+            ..expired
+        }
+    }
+
     /// Of a text whose glob a folder meets, and nothing in it: `folder` is there, and `glob` never reaches what it holds.
     pub fn expired_folder(&self, folder: &str, glob: &str, words: &Words) -> Fault {
         let glob = glob.trim_end_matches('/');
@@ -157,6 +214,33 @@ impl Missing {
         }
     }
 
+    /// Of a text whose `glob` is met from another folder ([`elsewhere`]).
+    pub fn elsewhere(&self, glob: &str, there: &Elsewhere, words: &Words) -> Fault {
+        let written = words.text(&there.written);
+        let mut answered: Vec<&str> = self.not.iter().map(String::as_str).collect();
+        answered.push(&there.answer);
+        let (more, one, are) = match there.more {
+            0 => (String::new(), "that is", "it is"),
+            more => {
+                let folders = if more == 1 { "folder" } else { "folders" };
+                let more = format!(", with what is in {more} more {folders}");
+                (more, "one of them is", "they are")
+            }
+        };
+        let of = words.text(glob);
+        Fault {
+            message: format!(
+                ".{} hides {}, which is there{more}: a glob is read from the project's folder, and {of} is written from another",
+                self.declared(words),
+                there.place
+            ),
+            fix: format!(
+                "If {one} meant, write {written} in the rule and remove the declaration. If {of} is right as it is, say that {are} something else: .{}.",
+                words.called_with_option("expectMissing", &self.text, "not", &answered)
+            ),
+        }
+    }
+
     /// The nearest name to `glob`, which the declared text stands for, that is one slip off, that is there, and that the
     /// declaration does not answer.
     ///
@@ -192,6 +276,90 @@ pub fn folder_met<'p>(
     Ok(folders
         .into_iter()
         .find(|folder| !folder.is_empty() && named.is_match(folder)))
+}
+
+/// A file, by its names from each folder that a glob is read from, and by its name from the repository's folder, from which a glob is
+/// read where it begins with `**/` alone.
+pub struct Named<'p> {
+    pub read_from: Vec<&'p str>,
+    pub repository: Option<&'p str>,
+}
+
+/// Where a file of `files` meets `glob` from another folder than one that a glob is read from: its author reckoned from there, from
+/// `src`, from a package's own folder or from the repository's, and the rule reaches none of it. But for what `not` answers, a glob
+/// or a folder; a glob from any folder, `**/legacy/**`, is met where it is.
+///
+/// # Errors
+/// `glob` is none.
+pub fn elsewhere<'p>(
+    glob: &str,
+    not: &[String],
+    files: impl Iterator<Item = Named<'p>>,
+) -> Result<Option<Elsewhere>, String> {
+    let glob = in_the_project(glob);
+    let in_a_file = Glob::new(glob, false)?;
+    // One that ends in `**` reaches what is in a folder that it names.
+    let in_a_folder = match glob.ends_with("**") {
+        true => None,
+        false => Some(Glob::new(glob, true)?),
+    };
+    let answers: Vec<Glob> = not
+        .iter()
+        .filter_map(|not| Glob::new(in_the_project(not), true).ok())
+        .collect();
+    let folders =
+        |path: &str| -> Vec<usize> { path.match_indices('/').map(|(at, _)| at).collect() };
+    // The glob from the folder of `path` where it meets the file, or a folder of it.
+    let from = |path: &str, starts: Vec<usize>| {
+        starts.into_iter().find_map(|at| {
+            let (over, inside) = path.split_at(at);
+            if in_a_file.is_match(inside) {
+                return Some(format!("{over}{glob}"));
+            }
+            let named = in_a_folder.as_ref()?;
+            let mut ends = folders(inside).into_iter();
+            ends.any(|end| named.is_match(&inside[..end]))
+                .then(|| format!("{over}{glob}/**"))
+        })
+    };
+    let below = |path: &str| -> Vec<usize> { folders(path).iter().map(|at| at + 1).collect() };
+    let mut there: Vec<(String, &str)> = Vec::new();
+    for file in files {
+        let names = || file.read_from.iter().chain(&file.repository).copied();
+        let answered = |path: &str| {
+            let folders = folders(path).into_iter().map(|end| &path[..end]);
+            let mut places = folders.chain([path]);
+            places.any(|place| answers.iter().any(|answer| answer.is_match(place)))
+        };
+        if names().any(answered) {
+            continue;
+        }
+        let mut read = file.read_from.iter();
+        let read = read.find_map(|path| Some((from(path, below(path))?, *path)));
+        let met = read.or_else(|| {
+            let path = file.repository?;
+            let mut starts = below(path);
+            starts.insert(0, 0);
+            Some((format!("**/{}", from(path, starts)?), path))
+        });
+        if let Some((written, path)) = met
+            && there.iter().all(|(had, _)| *had != written)
+        {
+            there.push((written, path));
+        }
+    }
+    there.sort_unstable();
+    let more = there.len().saturating_sub(1);
+    Ok(there.into_iter().next().map(|(written, place)| Elsewhere {
+        place: place.to_owned(),
+        more,
+        answer: match (more, written.ends_with("/**") && !glob.ends_with("**")) {
+            (0, _) => written.clone(),
+            (_, false) => format!("**/{glob}"),
+            (_, true) => format!("**/{glob}/**"),
+        },
+        written,
+    }))
 }
 
 /// `glob` without the leading `./` and the trailing `/` that no name of a file has.
@@ -374,6 +542,17 @@ mod tests {
             declared.expired("src/v1/a.ts", &python()).message,
             ".expect_missing(\"src/v1/**\") has expired: src/v1/a.ts is there"
         );
+        let (by, file) = (
+            declared.expired("src/v1/a.ts", &TYPESCRIPT),
+            declared.expired_file("src/v1/a.ts", &TYPESCRIPT),
+        );
+        assert_eq!(
+            (&by.message, &*by.fix),
+            (&file.message, "Remove the declaration.")
+        );
+        assert!(file.fix.starts_with(
+            "Remove the declaration. Where a build makes that file, run the build before"
+        ));
         let told = declared.near(&near, true, &TYPESCRIPT);
         assert_eq!(
             told.message,
@@ -487,6 +666,153 @@ mod tests {
             assert_eq!(
                 told.fix,
                 "Remove the declaration, and write \"**/infra/**\" in the rule to reach what is in it."
+            );
+        }
+    }
+
+    /// A file is there that the glob would meet from another folder than the one it is read from.
+    #[test]
+    fn a_glob_is_met_from_another_folder() {
+        fn named<'p>(read_from: &[&'p str], repository: Option<&'p str>) -> Named<'p> {
+            Named {
+                read_from: read_from.to_vec(),
+                repository,
+            }
+        }
+        let files = || {
+            [
+                named(&["src/app.ts"], None),
+                named(&["src/shop/legacy/db.ts"], None),
+                // Of a project in `packages/a`, and a file that it imports from the package beside it.
+                named(
+                    &["src/old/legacy/a.ts"],
+                    Some("packages/a/src/old/legacy/a.ts"),
+                ),
+                named(&[], Some("packages/b/src/new/c.ts")),
+                named(&["lib/old/legacy/legacy/b.ts"], None),
+            ]
+        };
+        let told = |glob: &str, not: &[&str]| {
+            let not: Vec<String> = not.iter().map(|name| (*name).to_owned()).collect();
+            elsewhere(glob, &not, files().into_iter()).unwrap()
+        };
+        let is = |place: &str, more: usize, written: &str, answer: &str| {
+            Some(Elsewhere {
+                place: place.to_owned(),
+                more,
+                written: written.to_owned(),
+                answer: answer.to_owned(),
+            })
+        };
+        let db = "src/shop/legacy/db.ts";
+        for (glob, written) in [
+            ("shop/legacy/**", "src/shop/legacy/**"),
+            ("./shop/legacy/**", "src/shop/legacy/**"),
+            ("shop/*/db.ts", "src/shop/*/db.ts"),
+            ("db.ts", "src/shop/legacy/db.ts"),
+            // The folder's name reaches nothing in it.
+            ("shop/legacy", "src/shop/legacy/**"),
+            ("shop/legacy/", "src/shop/legacy/**"),
+            ("shop/leg*", "src/shop/leg*/**"),
+        ] {
+            assert_eq!(told(glob, &[]), is(db, 0, written, written), "{glob}");
+        }
+        // From the repository's folder, or from one between it and the project's: a glob reaches that behind `**/` alone.
+        let a = "packages/a/src/old/legacy/a.ts";
+        for (glob, place, written) in [
+            ("packages/a/src/old/**", a, "**/packages/a/src/old/**"),
+            ("a/src/old/legacy", a, "**/packages/a/src/old/legacy/**"),
+            (
+                "packages/b/**",
+                "packages/b/src/new/c.ts",
+                "**/packages/b/**",
+            ),
+            (
+                "new/**",
+                "packages/b/src/new/c.ts",
+                "**/packages/b/src/new/**",
+            ),
+        ] {
+            assert_eq!(told(glob, &[]), is(place, 0, written, written), "{glob}");
+            assert_eq!(told(glob, &[written]), None, "{glob}");
+        }
+        // Several: the first is what may be meant, and one answer is for them all.
+        let all = is(
+            "lib/old/legacy/legacy/b.ts",
+            2,
+            "lib/old/legacy/**",
+            "**/legacy/**",
+        );
+        assert_eq!(told("legacy/**", &[]), all);
+        assert_eq!(told("legacy", &[]), all);
+        // By the first folder of a path that has it twice, and by the name that the glob is read from.
+        let a = is(
+            "src/old/legacy/a.ts",
+            0,
+            "src/old/legacy/**",
+            "src/old/legacy/**",
+        );
+        assert_eq!(told("legacy/**", &["lib/**", "src/shop/legacy"]), a);
+        for not in [
+            [
+                "src/shop/legacy/**",
+                "lib/old/legacy/legacy",
+                "src/old/legacy/",
+            ],
+            ["./src/**", "lib/**", "x"],
+            ["**/legacy/**", "x", "{"],
+            // By the name from the repository's folder.
+            ["packages/a/**", "src/shop/**", "lib/**"],
+        ] {
+            assert_eq!(told("legacy/**", &not), None, "{not:?}");
+        }
+        // What is near one is no answer to this.
+        assert_eq!(
+            told("shop/legacy/**", &["src/shop/legaci"]).unwrap().place,
+            db
+        );
+        for none in [
+            "gone/**",
+            "src/legacy/**",
+            "leg/**",
+            "shop/legacy/*.tsx",
+            "a/legacy/**",
+        ] {
+            assert_eq!(told(none, &[]), None, "{none}");
+        }
+    }
+
+    #[test]
+    fn what_a_declaration_hides_is_told_with_what_to_write_and_how_to_answer() {
+        let one = Elsewhere {
+            place: "src/legacy/db.ts".to_owned(),
+            more: 0,
+            written: "src/legacy/**".to_owned(),
+            answer: "src/legacy/**".to_owned(),
+        };
+        let told = missing("old", &[]).elsewhere("legacy/**", &one, &TYPESCRIPT);
+        assert_eq!(
+            told.message,
+            ".expectMissing('old') hides src/legacy/db.ts, which is there: a glob is read from the project's folder, and 'legacy/**' is written from another"
+        );
+        assert_eq!(
+            told.fix,
+            "If that is meant, write 'src/legacy/**' in the rule and remove the declaration. If 'legacy/**' is right as it is, say that it is something else: .expectMissing('old', { not: 'src/legacy/**' })."
+        );
+        for (more, folders) in [
+            (1, ", with what is in 1 more folder:"),
+            (2, ", with what is in 2 more folders:"),
+        ] {
+            let several = Elsewhere {
+                more,
+                answer: "**/legacy/**".to_owned(),
+                ..one.clone()
+            };
+            let told = missing("legacy/**", &["x"]).elsewhere("legacy/**", &several, &python());
+            assert!(told.message.contains(folders), "{}", told.message);
+            assert_eq!(
+                told.fix,
+                "If one of them is meant, write \"src/legacy/**\" in the rule and remove the declaration. If \"legacy/**\" is right as it is, say that they are something else: .expect_missing(\"legacy/**\", not_=[\"x\", \"**/legacy/**\"])."
             );
         }
     }

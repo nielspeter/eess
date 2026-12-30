@@ -403,8 +403,11 @@ impl Session {
             .any(|s| kept_file_place(&s.file).is_some())
     }
 
+    /// Forget what the comments of a run suppressed and what its verdict rested on, as the next one begins: a process may make
+    /// several (`eess-ts check --watch`, a test that calls `checkAll()` twice).
     pub fn reset_comment_suppression(&mut self) {
         self.suppressions.clear();
+        self.notes.clear();
     }
 
     /// `commentSuppressionNotice`, where no host writes a kept file (none is kept without one).
@@ -941,6 +944,17 @@ mod tests {
         joined.append(apart);
         let said: Vec<&str> = joined.notes().iter().map(|n| n.text.as_str()).collect();
         assert_eq!(said, ["read 2 files", "2 imports not known"]);
+    }
+
+    /// Two runs of one process (`eess-ts check --watch`): the second says what it rests on, and not the first's again.
+    #[test]
+    fn a_run_begins_with_no_note_of_the_one_before() {
+        let mut session = Session::new("/r");
+        for read in ["read 2 files", "read 3 files"] {
+            session.reset_comment_suppression();
+            session.note(Note::says(read.to_owned()));
+        }
+        assert_eq!(session.notes(), [Note::says("read 3 files".to_owned())]);
     }
 
     #[test]

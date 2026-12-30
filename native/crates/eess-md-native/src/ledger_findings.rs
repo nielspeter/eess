@@ -126,7 +126,7 @@ impl Receipt {
                 not_run: self.not_run,
                 dead_glob: self.dead_glob.clone(),
                 undecided: i64_of(self.undecided.unwrap_or(0)),
-                why_nothing: None,
+                ..Evidence::default()
             },
         )
     }

@@ -95,6 +95,7 @@ import {
   nativeAdopterWrote,
   isRecord,
   registerCacheReset,
+  declaredMissingOf,
 } from '@nielspeter/eess/internal'
 import { Baseline } from './helpers/baseline.js'
 import { archCallAt, archCallOf, callPlacesOf } from './models/arch-call.js'
@@ -1524,6 +1525,7 @@ export function replay(
     examined: num(result?.['examined']) ?? 0,
     ...(result?.['sourceEmpty'] === true ? { sourceEmpty: true } : {}),
     ...(result?.['declaredEmpty'] === true ? { declaredEmpty: true } : {}),
+    declaredMissing: declaredMissingOf(result?.['declaredMissing']),
   })
   receipts.set(held, held)
   return held

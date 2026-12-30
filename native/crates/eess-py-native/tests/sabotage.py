@@ -3,7 +3,7 @@
 
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/scopes/refusals.rs`, `src/scopes/code.rs`, `src/resolve.rs`, `src/plan.rs`,
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/arguments.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
-`src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/body.rs`, `src/own_path.rs`, `src/defined.rs`, `src/classes.rs`, `src/handlers.rs`, `src/variables.rs`,
+`src/imports.rs`, `src/missing.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/body.rs`, `src/own_path.rs`, `src/defined.rs`, `src/classes.rs`, `src/handlers.rs`, `src/variables.rs`,
 `src/comments.rs`, `src/waivers.rs`, `src/targets.rs`, `src/words.rs`, `src/disk.rs`, `src/text.rs`, `src/escapes.rs`, `src/characters.rs` or `src/lib.rs`, or of the kernel's walk, rule reader, terminal,
 filters, causes (`undecided.rs`), a run's fold of what is told again (`dedupe.rs`, bug 0782), patterns (`jsre.rs`), exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) and its bounded map's entry let go (`bounded.rs`) where eess-py is the
 first to use them, by one text
@@ -75,6 +75,7 @@ MEANT = f"{CRATE}/src/names/meant.rs"
 SETTLE = f"{CRATE}/src/settle.rs"
 IMPORTS = f"{CRATE}/src/imports.rs"
 MODULES = f"{CRATE}/src/modules.rs"
+MISSING = f"{CRATE}/src/missing.rs"
 BINDINGS = f"{CRATE}/src/bindings.rs"
 BODY = f"{CRATE}/src/body.rs"
 TARGETS = f"{CRATE}/src/targets.rs"
@@ -370,7 +371,7 @@ ROWS = [
     ("rule: sourceEmpty never set", JUDGE, "            source_empty: project.source_empty(),", "            source_empty: false,"),
     ("rule: a step's arguments read as a glob", PLAN, "    let args = read_args(name, def.args, args, words)?;", "    let args = read_args(name, Args::Glob, args, words)?;"),
     ("rule: a refusal names its path from the project's root", PROJECT, '    if root == "." || root.is_empty() {\n        return path.to_owned();', '    if true {\n        return path.to_owned();'),
-    ("rule: an ignore glob reads a hidden name", PROJECT, "        .map(|g| Glob::new(g, false).map(|glob| (g.clone(), glob)))", "        .map(|g| Glob::new(g, true).map(|glob| (g.clone(), glob)))"),
+    ("rule: an ignore glob reads a hidden name", PROJECT, "globs.map(|g| Glob::new(g, false).map(|glob| (g.clone(), glob)))", "globs.map(|g| Glob::new(g, true).map(|glob| (g.clone(), glob)))"),
     ("rule: a passed-through count stays at one", PROJECT, "                Some(LeftOut { files: Some(n), .. }) => *n += 1,\n                _ => passed.push", "                Some(LeftOut { files: Some(_), .. }) => {}\n                _ => passed.push"),
     ("rule: only the nearest folder beside the way", PROJECT, "            at = ancestor;\n        }\n        None", "            at = ancestor;\n            break;\n        }\n        None"),
     ("rule: a scriptDirs entry outside the root walked", PROJECT, "            if !path.starts_with(&root) {\n", "            if false {\n"),
@@ -453,13 +454,20 @@ ROWS = [
     ("globs: ignored files not named", GLOBS, "    if ignored > 0 {", "    if false {"),
     ("globs: a link not named", GLOBS, 'if glob == left.path || glob.starts_with(&format!("{}/", left.path)) {', "if false {"),
     ("globs: left-out files not named", GLOBS, "        if matched > 0 {", "        if false {"),
-    ("globs: files that are not Python not named", GLOBS, "    if let Some(first) = other.first() {", "    if let Some(first) = other.first().filter(|_| false) {"),
+    ("globs: files that are not Python not named", GLOBS, "    if let Some(others) = only_others(&read, project) {", "    if let Some(others) = only_others(&read, project).filter(|_| false) {"),
     ("globs: what clears a rule of absence said of every glob", GLOBS, "it matches `{first}`, {}{more}\",", "it matches `{first}`, {}{more}, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`\","),
-    ("rule: a rule of absence not told what clears it", JUDGE, '&format!("{}{}", glob.diagnosis, glob.of_absence),', "&glob.diagnosis,"),
+    ("rule: a rule of absence not told what clears it", JUDGE, '&format!("{}{clears}", glob.diagnosis),', "&glob.diagnosis,"),
     ("globs: Python that is not read taken for what is not there", GLOBS, "    let (first, what) = unread.next()?;", "    let (first, what) = unread.next().filter(|_| false)?;"),
     ("globs: a folder not named", GLOBS, "    if names_kept {\n        return Why::broken(format!(\n            \"it names a folder", "    if false {\n        return Why::broken(format!(\n            \"it names a folder"),
     ("globs: a hidden name not named", GLOBS, "    let hidden = Glob::new(glob, true)?;", "    let hidden = Glob::new(glob, false)?;"),
     ("globs: a glob from the working directory not named", GLOBS, "        && matches_any(rest, &kept().collect::<Vec<_>>())?\n", "        && false\n"),
+    ("globs: a glob written from a source root taken for what is not there", GLOBS, "    let behind = from_a_source_root(glob, project)?;", "    let behind = from_a_source_root(glob, project)?.filter(|_| false);"),
+    ("globs: a glob written from a source root taken for what is not Python", GLOBS, "behind.map_or_else(|| Why::absent(others), Ok)", "Why::absent(others)"),
+    ("globs: the first source root alone asked", GLOBS, "    for root in &project.source_roots {", "    for root in project.source_roots.iter().take(1) {"),
+    ("globs: a module's name from a source root not named", GLOBS, "module_among(text, &inside) {", "module_among(text, &inside).filter(|_| false) {"),
+    ("globs: a folder from a source root not named", GLOBS, "            .any(|path| path.starts_with(&format!(\"{text}/\")))\n", "            .any(|path| path.starts_with(&format!(\"{text}/\")) && false)\n"),
+    ("globs: a glob written from a source root fails a rule of absence", GLOBS, "            broken: true,\n            of_absence: None,\n", "            broken: true,\n            of_absence: Some(\"\"),\n"),
+    ("globs: a module's name at the project's root is asked after a source root's", GLOBS, "    if let Some(as_a_path) = as_a_module(glob, project) {", "    if let Some(as_a_path) = as_a_module(glob, project).filter(|_| behind.is_none()) {"),
     # Each half of a glob's braces is asked by itself (bug 1241): which halves there are, which are asked, where one is told, and what is near it.
     ("braces: a dead half passed over", GLOB_SYNTAX, "                dead.push(half.glob.clone());\n", ""),
     ("braces: a file's ending told", GLOB_SYNTAX, "!endings.contains(&but_for_ending(&half.glob)) && ", ""),
@@ -485,9 +493,9 @@ ROWS = [
     ("braces: a half told of a rule declared to select nothing", JUDGE, "        if self.steps.expect_empty == Some(true) || self.asserts_cardinality() {\n            return Vec::new();", "        if self.asserts_cardinality() {\n            return Vec::new();"),
     ("braces: a half that is not there told of a rule of absence", JUDGE, "        if self.steps.expect_empty == Some(true) || self.asserts_cardinality() {\n            return Vec::new();", "        if self.steps.expect_empty == Some(true) {\n            return Vec::new();"),
     ("braces: a half taken for the whole glob that selects nothing", JUDGE, ".filter(|glob| glob.selects && !glob.half)", ".filter(|glob| glob.selects)"),
-    ("braces: a half at fault is why any rule examined nothing", JUDGE, "glob.selects && glob.broken && (!glob.half || self.asserts_cardinality())", "glob.selects && glob.broken"),
-    ("braces: a half at fault passes a rule of absence", JUDGE, "glob.selects && glob.broken && (!glob.half || self.asserts_cardinality())", "glob.selects && glob.broken && !glob.half"),
-    ("braces: what clears a rule of absence not said of a half", GLOBS, "                of_absence: why.of_absence,\n                half: true,", "                of_absence: \"\",\n                half: true,"),
+    ("braces: a half at fault is why any rule examined nothing", JUDGE, "glob.selects && (!glob.half || self.asserts_cardinality())", "glob.selects"),
+    ("braces: a half at fault passes a rule of absence", JUDGE, "glob.selects && (!glob.half || self.asserts_cardinality())", "glob.selects && !glob.half"),
+    ("braces: what clears a rule of absence not said of a half", GLOBS, "                of_absence: why.of_absence,\n                half: true,", "                of_absence: why.of_absence.and(Some(\"\")),\n                half: true,"),
     ("near: no name said", GLOBS, "    if why.said == NOT_THERE {", "    if false {"),
     ("near: a name said of a half that matches something else", GLOBS, "    if why.said == NOT_THERE {", "    if true {"),
     ("near: several names said as one", GLOBS, "            [_] => why.said +=", "            [_, ..] => why.said +="),
@@ -526,6 +534,34 @@ ROWS = [
     # The imports and what a rule asks of them (task 36).
     ("imports: a module with no name has no element", MODULES, "named.unwrap_or_else(|| file.file.clone())", "named.unwrap_or_default()"),
     ("targets: a name no module has passed over", IMPORTS, '        (Found::NotFound, false) => {\n            let (why, fix) = no_module(name, modules, &declared);', '        (Found::NotFound, false) if !name.is_empty() => None,\n        (Found::NotFound, false) => {\n            let (why, fix) = no_module(name, modules, &declared);'),
+    # A glob of `files()` that is declared missing (plan 1248): each finding of its own, what it quiets, and which text is a glob.
+    ('declared glob: one that the rule does not have is no finding', MISSING, 'if !globs.contains(&glob) {', 'if false {'),
+    ('declared glob: one that a file meets holds', MISSING, '.find(|path| read.is_match(path))', '.find(|path| read.is_match(path) && false)'),
+    ('declared glob: a folder that it meets is not told', MISSING, 'folder_met(glob, kept.clone())? {', 'folder_met(glob, kept.clone())?.filter(|_| false) {'),
+    ('declared glob: a name one slip away is not told', MISSING, 'missing.unanswered(glob, &kept)? else', 'missing.unanswered(glob, &kept)?.filter(|_| false) else'),
+    ('declared glob: one at fault itself is told twice', MISSING, 'if why_dead(None, glob, project)?.broken {', 'if false {'),
+    ('declared glob: what it hides is not told', MISSING, 'met_elsewhere(glob, &missing.not, project)? {', 'met_elsewhere(glob, &missing.not, project)?.filter(|_| false) {'),
+    ('declared glob: what `not` answers of what it hides is told', MISSING, 'met_elsewhere(glob, &missing.not, project)? {', 'met_elsewhere(glob, &[], project)? {'),
+    ('declared glob: advised without what it would hide', MISSING, 'match met_elsewhere(glob, &[], project)? {', 'match met_elsewhere(glob, &[], project)?.filter(|_| false) {'),
+    ('declared glob: the glob to write is always taken to find something', MISSING, '.any(|path| whole.is_match(path))', '.any(|path| whole.is_match(path) || true)'),
+    ('declared glob: one at fault itself is quieted', IMPORTS, 'NamesNothing::Whole(why) if declared && !why.broken => {}', 'NamesNothing::Whole(why) if declared && (!why.broken || true) => {}'),
+    ('declared glob: quiets nothing', IMPORTS, 'NamesNothing::Whole(why) if declared && !why.broken => {}', 'NamesNothing::Whole(why) if false && !why.broken => {}'),
+    ('declared glob: a declaration is advised of one at fault itself', IMPORTS, 'let fix = if why.broken {\n                                "Correct the glob."', 'let fix = if false {\n                                "Correct the glob."'),
+    ('declared glob: a declaration is advised of a half at fault itself', IMPORTS, 'let fix = if why.broken {\n                                    globs::MEND_HALF', 'let fix = if false {\n                                    globs::MEND_HALF'),
+    ('declared glob: a half is not told how it is declared', IMPORTS, 'missing::half_or_declared(&half, words)', 'globs::MEND_HALF.to_owned()'),
+    ('declared glob: what lies in a folder left out is read for it', IMPORTS, '(!declared).then_some(modules.resolver.reading())', '(!declared || true).then_some(modules.resolver.reading())'),
+    ('declared glob: no finding of its own', JUDGE, '        violations.extend(self.declared_globs_findings(project)?);\n', '        let _ = self.declared_globs_findings(project)?;\n'),
+    ('declared glob: select() answers over a wrong one', JUDGE, 'self.declared_globs_findings(project)?.first() {', 'self.declared_globs_findings(project)?.first().filter(|_| false) {'),
+    ('declared glob: a run does not say what is declared', JUDGE, '            .chain(self.declares(examined, &declared))\n', ''),
+    ('declared glob: what an import was let by on is said twice', JUDGE, 'texts.filter(|text| !declared.passed.contains_key(*text))', 'texts.filter(|text| !declared.passed.contains_key(*text) || true)'),
+    ("declared glob: not on the rule's entry", JUDGE, '            let_by.entry(missing.text.clone()).or_default();\n', '            let _ = missing;\n'),
+    ('declared glob: a text that is no name is not asked', PLAN, '            !is_dotted(&missing.text) || self.globs()', '            self.globs()'),
+    ('declared glob: a file at the root is a name', PLAN, '|| self.globs().any(|glob| *glob == missing.text)', '|| self.globs().any(|_| false)'),
+    ('declared glob: a file at the root is asked as a name too', PLAN, '(self.asks_for(text) || !self.globs().any(|glob| glob == *text))', '(self.asks_for(text) || !self.globs().any(|_| false))'),
+    ('declared glob: a name that is also a glob is not asked as a name', PLAN, '(self.asks_for(text) || !self.globs()', '(!self.globs()'),
+    ('declared glob: a file with a hyphen is refused', PLAN, """text.contains(['/', '*', '?', '[', '{']) || text.ends_with(".py")""", """text.contains(['/', '*', '?', '[', '{'])"""),
+    ('declared glob: a call is taken for a glob', PLAN, '!is_dotted(text) && !may_be_a_glob(text)', '!is_dotted(text) && !may_be_a_glob(text) && false'),
+    ('declared glob: the texts of the line are not listed by rule', NOTES, "            told: Told::Together(vec![declares.listed()]),", "            told: Told::Together(vec![declares.rule.clone()]),"),
     # An import declared missing (task 92, step 2; spike 1048's table): which import a declaration is of, when it may settle one, each cell,
     # and the four ways a declaration declares nothing.
     ('declared missing: a name under the one declared is not of it', IMPORTS, "under.is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))", 'under.is_some_and(|rest| rest.is_empty())'),
@@ -570,8 +606,8 @@ ROWS = [
     # A stale declaration is a finding of the rule itself where it is judged, and a refusal where a selection is asked (task 92, step 1).
     ('targets: a stale declaration is no finding', JUDGE, '        violations.extend(self.declared_findings(&declared, &in_use));\n', ''),
     ('targets: a stale declaration handed a selection', JUDGE, '        if let Some(name) = self.stale().next() {', '        if let Some(name) = self.stale().next().filter(|_| false) {'),
-    ("targets: a declaration of a target's name is stale", PLAN, 'Target::ModulesNamed(names) if names.contains(name)))\n                && !self.definitions()', 'Target::ModulesNamed(names) if names.contains(name) && false))\n                && !self.definitions()'),
-    ('targets: a declaration of what a step asks for is stale', PLAN, '                && !self.definitions().any(|(_, names)| names.contains(name))\n        })\n    }\n\n    /// What is said of a stale', '                && !self.definitions().any(|_| false)\n        })\n    }\n\n    /// What is said of a stale'),
+    ("targets: a declaration of a target's name is stale", PLAN, 'Target::ModulesNamed(names) if names.contains(name)))\n            || self.definitions()', 'Target::ModulesNamed(names) if names.contains(name) && false))\n            || self.definitions()'),
+    ('targets: a declaration of what a step asks for is stale', PLAN, '            || self.definitions().any(|(_, names)| names.contains(name))\n', '            || self.definitions().any(|_| false)\n'),
     ("targets: only the first condition's", PLAN, "                _ => None,\n            })\n            .flat_map(|(forbids, targets)|", "                _ => None,\n            })\n            .take(1)\n            .flat_map(|(forbids, targets)|"),
     ("targets: said of a project with no Python", JUDGE, "        if !project.source_empty() {\n            let faults", "        if true {\n            let faults"),
     ("targets: a negated glob taken", TARGETS, "if glob.is_empty() || glob.starts_with('!') {", "if glob.is_empty() {"),
@@ -809,7 +845,7 @@ ROWS = [
     ('settled: 4. one that what is forbidden holds', MODULES, '                    && !folders.iter().any(|folder| {', '                    && !folders.iter().take(0).any(|folder| {'),
     ('settled: never', IMPORTS, '} else if *missing && self.settles(target.target, first) == Settled::Yes {', '} else if *missing && false {'),
     # The targets.
-    ("targets: a glob that names no file passed over", IMPORTS, "                        NamesNothing::Whole(why) => faults.push(dead(\n", "                        NamesNothing::Whole(_) if true => {}\n                        NamesNothing::Whole(why) => faults.push(dead(\n"),
+    ("targets: a glob that names no file passed over", IMPORTS, "                        NamesNothing::Whole(why) => {\n", "                        NamesNothing::Whole(_) if true => {}\n                        NamesNothing::Whole(why) => {\n"),
     ('targets: an expired declaration passed over', IMPORTS, '        (_, false) => None,\n', '        (_, _) => None,\n'),
     ("targets: a glob taken for a module's name", TARGETS, 'texts.iter().find(|name| !is_dotted(name))', 'texts.iter().find(|name| name.is_empty())'),
     ('targets: an argument of stdlib() passed over', TARGETS, '(texts.is_empty() == (def.args == ValueArgs::None)).then_some(texts)', '(def.args == ValueArgs::None || !texts.is_empty()).then_some(texts)'),
@@ -1072,7 +1108,7 @@ ROWS = [
     ('dead names: a name as written is dead', DEFINED, '    if wanted.as_written && is_bound_somewhere(&first, modules) {', '    if wanted.as_written && false {'),
     ('dead names: what a method binds not seen', DEFINED, '        here || scope.children.iter().any(|inner| binds(inner, name))', '        here'),
     ('dead names: a file that is not read binds nothing', DEFINED, '        _ => true,\n    })', '        _ => false,\n    })'),
-    ('plan: a declaration of a missing name no step asks for', PLAN, '                && !self.definitions().any(|(_, names)| names.contains(name))', '                && true'),
+    ('plan: a declaration of a missing name no step asks for', PLAN, 'self.missing().filter(|name| !self.asks_for(name))', 'self.missing().filter(|_| false)'),
     ("targets: a folder with no Python shown as what an import found", IMPORTS, "(!is_it(module, place, path), no_python, first, at, path)", "(!is_it(module, place, path), false, first, at, path)"),
     ("targets: a folder shown that the rule is not about", IMPORTS, "(!is_it(module, place, path), no_python, first, at, path)", "(false, no_python, first, at, path)"),
     ("targets: an allowed folder shown as what is not", IMPORTS, "                        !self.targets.iter().any(names)\n", "                        self.targets.iter().any(names)\n"),
@@ -1645,12 +1681,12 @@ ROWS = [
     ("absence: a rule with no condition asserts cardinality", PLAN, "conditions.peek().is_some() && conditions.all(|condition| condition.name == NOT_EXIST)", "conditions.all(|condition| condition.name == NOT_EXIST)"),
     ("absence: a handler shown by the function that holds it", JUDGE, "        What::Handler(handler, _) => handlers::shown(handler),\n        _ => named(element, modules).0,", "        _ => named(element, modules).0,"),
     ("absence: a call shown as a name", JUDGE, "        What::Call(call) => as_called(call),\n        What::Handler(handler, _) => handlers::shown(handler),", "        What::Handler(handler, _) => handlers::shown(handler),"),
-    ("absence: a selector at fault passes", JUDGE, ".find(|glob| glob.selects && glob.broken && (!glob.half || self.asserts_cardinality()))", ".find(|_| false)"),
-    ("absence: a glob of what is not there is a selector at fault", JUDGE, ".find(|glob| glob.selects && glob.broken && (!glob.half || self.asserts_cardinality()))", ".find(|glob| glob.selects && (!glob.half || self.asserts_cardinality()))"),
-    ("absence: a glob that leaves nothing out is a selector at fault", JUDGE, ".find(|glob| glob.selects && glob.broken && (!glob.half || self.asserts_cardinality()))", ".find(|glob| glob.broken && (!glob.half || self.asserts_cardinality()))"),
-    ("absence: no dead glob is at fault", GLOBS, "            said,\n            broken: true,\n", "            said,\n            broken: false,\n"),
-    ('absence: a glob of what is not there is at fault', GLOBS, "    Why::absent(NOT_THERE.to_owned())", "    Why::broken(NOT_THERE.to_owned())"),
-    ('absence: a glob of what holds no Python is at fault', GLOBS, '        return Why::absent(format!(\n            "it matches no Python file', '        return Why::broken(format!(\n            "it matches no Python file'),
+    ("absence: a selector at fault passes", JUDGE, "Some((glob, glob.of_absence?))", "Some((glob, glob.of_absence.filter(|_| false)?))"),
+    ("absence: a glob of what is not there is a selector at fault", JUDGE, "Some((glob, glob.of_absence?))", "Some((glob, glob.of_absence.unwrap_or_default()))"),
+    ("absence: a glob that leaves nothing out is a selector at fault", JUDGE, ".filter(|glob| glob.selects && (!glob.half || self.asserts_cardinality()))", ".filter(|glob| !glob.half || self.asserts_cardinality())"),
+    ("absence: no dead glob is at fault", GLOBS, "            said,\n            broken: true,\n            of_absence: Some(\"\"),\n", "            said,\n            broken: false,\n            of_absence: None,\n"),
+    ("absence: a glob of what is not there is at fault", GLOBS, "            broken: false,\n            of_absence: None,\n", "            broken: true,\n            of_absence: Some(\"\"),\n"),
+    ("absence: a glob of what holds no Python is at fault", GLOBS, "Why::absent(others)", "Why::broken(others)"),
     # Each kind of fault alone (the review of pull request 464, its S2), and the three the review added: `\\` for `/`, a module's name, a
     # filter that leaves out all the rule selects.
     ('absence: a glob whose text can never match is none at fault', GLOBS, 'return Why::broken(format!("{}: {mend}", problem.cause));', 'return Why::absent(format!("{}: {mend}", problem.cause));'),
@@ -1663,8 +1699,8 @@ ROWS = [
     ('absence: a glob written with backslashes is none at fault', GLOBS, '    if let Some((written, _)) = backslashes_as_separators(glob)\n', '    if let Some((written, _)) = backslashes_as_separators(glob).filter(|_| false)\n'),
     ('absence: a glob written with backslashes, of what is not there, is at fault', GLOBS, '        && matches_any(&written, &kept().collect::<Vec<_>>())?\n', '        && (matches_any(&written, &kept().collect::<Vec<_>>())? || true)\n'),
     ("absence: a module's name where a glob is read is none at fault", GLOBS, '        return Why::broken(as_a_path);', '        return Why::absent(as_a_path);'),
-    ("absence: a package's name is read as a file's", GLOBS, '    let written = if kept().any(|file| file.starts_with(&format!("{path}/"))) {', '    let written = if false {'),
-    ("absence: a module's name of what is not there is at fault", GLOBS, '    } else if kept().any(|file| file == format!("{path}.py")) {', '    } else if true {'),
+    ("absence: a package's name is read as a file's", GLOBS, '        .any(|file| file.starts_with(&format!("{path}/")))\n', '        .any(|file| file.starts_with(&format!("{path}/")) && false)\n'),
+    ("absence: a module's name of what is not there is at fault", GLOBS, '    files.contains(&file.as_str()).then_some(file)', '    Some(file)'),
     # A filter whose text is a selecting glob's own leaves out all it selects; no other covering is asked (the third look at pull request
     # 464: bug 1046).
     ("absence: a selector's own text left out passes", GLOBS, 'text_of(selects) == text_of(glob);', 'false;'),

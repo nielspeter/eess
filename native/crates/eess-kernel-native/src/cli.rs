@@ -9,6 +9,8 @@ use crate::collect_result::{CollectResult, Evidence};
 use crate::dedupe::dedupe_config_findings;
 use crate::diff_aware::{DiffFilter, diff_aware};
 use crate::emitter::is_emitter_finding;
+use crate::missing::Declared;
+use crate::notes::Note;
 use crate::report::{
     OutputFormat, PresetReportOptions, ReportMode, finish_preset, report_violations_with,
     write_report_with,
@@ -21,7 +23,14 @@ use std::collections::HashSet;
 
 /// `finishPreset(receipt, { report: 'return' })`: the evidence gate, what a run that reports itself
 /// (ADR-008) does with a receipt before it filters (`checkAll`'s merged one).
+///
+/// What the receipt's rules declare missing the run says at its end, with what else its verdict rests on.
 pub fn gate(session: &mut Session, receipt: CollectResult) -> CollectResult {
+    let evidence = receipt.evidence.as_ref();
+    let declared = evidence.and_then(|evidence| evidence.declared_missing.as_deref());
+    for declares in declared.into_iter().flat_map(Declared::rules) {
+        session.note(Note::declares(declares.clone()));
+    }
     let options = PresetReportOptions {
         report: ReportMode::Return,
         ..PresetReportOptions::default()

@@ -95,6 +95,8 @@ export type GlobSite = DeclaredGlob & {
   readonly position: GlobPosition
   /** For the message: `resideInFolder("**\/src/x/**") in rule "adr005/no-any"`. */
   readonly origin: string
+  /** `true` where the rule declares that nothing meets it (`.expectMissing()`): that is then no fault. */
+  readonly declaredMissing?: true
 }
 
 /**

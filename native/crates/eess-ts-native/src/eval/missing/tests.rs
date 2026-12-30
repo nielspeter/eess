@@ -112,7 +112,7 @@ fn a_text_that_a_file_or_an_import_meets_has_expired() {
     let (own, code) = forbids(&json!(["src/infra/**"]), &json!(["src/infra/**"]));
     one(
         &own,
-        "This rule's .expectMissing('src/infra/**') has expired: src/infra/db.ts is there. Remove the declaration. ",
+        "This rule's .expectMissing('src/infra/**') has expired: src/infra/db.ts is there. Remove the declaration. Where a build makes that file, ",
     );
     assert!(
         code[0].contains("matches forbidden [src/infra/**]"),
@@ -360,6 +360,61 @@ fn a_layer_with_no_file_is_declared_by_its_name() {
     );
 }
 
+/// A glob is read from the project's folder. One that its author reckoned from another names what is there, and reaches none of it.
+#[test]
+fn a_glob_that_is_written_from_another_folder_is_told() {
+    let hides = |text: &str, place: &str| {
+        format!("This rule's .expectMissing('{text}') hides {place}, which is there: ")
+    };
+    // `src/app/order.ts` imports the first by `../infra/db.js`, and the ban finds nothing of it.
+    let infra = json!(["infra/**"]);
+    assert_eq!(forbids(&infra, &json!(["src/none/**"])).1, [""; 0]);
+    let (own, code) = forbids(&infra, &infra);
+    one(&own, &hides("infra/**", "src/infra/db.ts"));
+    assert!(code.is_empty() && own[0].contains("write 'src/infra/**' in the rule"));
+    assert_eq!(
+        forbids(&json!(["src/infra/**"]), &json!(["src/none/**"]))
+            .1
+            .len(),
+        1
+    );
+    for (glob, not) in [
+        ("infra/**", "src/infra/**"),
+        ("infra/**", "**/infra/**"),
+        ("v2/**", "**/v2/**"),
+        ("app/v2", "src/app/v2"),
+    ] {
+        assert_eq!(forbids(&json!([glob]), &json!([glob])).0.len(), 1, "{glob}");
+        let answered = forbids(&json!([glob]), &json!([glob, { "not": not }]));
+        assert_eq!(answered, (vec![], vec![]), "{glob} {not}");
+    }
+    let types = |missing: &Value| {
+        let steps = vec![
+            step("should", &json!([])),
+            step("onlyHaveTypeImportsFrom", &infra),
+            step("expectMissing", missing),
+        ];
+        found("modules", steps).0
+    };
+    one(&types(&infra), &hides("infra/**", "src/infra/db.ts"));
+    // A layer is told by its glob.
+    let steps = vec![
+        step(
+            "assignedFrom",
+            &json!([{ "app": "src/app/**", "data": "store/**" }]),
+        ),
+        step("should", &json!([])),
+        step("respectLayerOrder", &json!(["app", "data"])),
+        step("expectMissing", &json!(["data"])),
+    ];
+    let (own, _) = found("slices", steps);
+    one(&own, &hides("data", "src/store/a.ts"));
+    assert!(
+        own[0].contains("If 'store/**' is right as it is"),
+        "{own:?}"
+    );
+}
+
 /// After `matching()` a name stands for the folder that the glob would find by it.
 #[test]
 fn a_slice_that_is_not_there_is_declared_by_its_name() {
@@ -367,13 +422,15 @@ fn a_slice_that_is_not_there_is_declared_by_its_name() {
         let steps = vec![
             step("matching", &json!(["src/*/"])),
             step("should", &json!([])),
-            step("notDependOn", &json!(["legacy", "infra", "stoer"])),
+            step("notDependOn", &json!(["legacy", "infra", "stoer", "v2"])),
             step("expectMissing", &missing),
         ];
         found("slices", steps)
     };
     let (own, code) = of(json!(["legacy"]));
     assert_eq!((own.len(), code.len()), (0, 1), "{code:?}");
+    // The folder `src/app/v2` is no slice, and a name is read from no folder.
+    assert_eq!(of(json!(["v2"])).0, [""; 0]);
     one(
         &of(json!(["infra"])).0,
         "This rule's .expectMissing('infra') has expired: \"infra\" is there.",
@@ -384,7 +441,7 @@ fn a_slice_that_is_not_there_is_declared_by_its_name() {
     );
     one(
         &of(json!(["app"])).0,
-        "This rule's .expectMissing('app') is stale: the rule names 'legacy', 'infra', 'stoer', and not 'app'.",
+        "This rule's .expectMissing('app') is stale: the rule names 'legacy', 'infra', 'stoer', 'v2', and not 'app'.",
     );
 }
 
@@ -545,6 +602,22 @@ fn a_pair_with_a_layer_that_is_declared_compares_nothing() {
     );
 }
 
+/// A rule that is no pairs of layers says by no declaration that it is empty on purpose: one that examined nothing is told so.
+#[test]
+fn a_declaration_makes_no_other_rule_empty_on_purpose() {
+    let layers = json!([{ "ui": "src/ui/**", "data": "src/data/**" }]);
+    let steps = vec![
+        step("assignedFrom", &layers),
+        step("should", &json!([])),
+        step("beFreeOfCycles", &json!([])),
+        step("expectMissing", &json!(["ui", "data"])),
+    ];
+    let receipt = answered("slices", steps)["receipt"].clone();
+    assert_eq!(receipt["examined"], 0, "{receipt}");
+    assert_ne!(receipt["declaredEmpty"], true, "{receipt}");
+    assert_ne!(receipt["violations"], json!([]), "{receipt}");
+}
+
 /// A layer with no file is a finding, which answers before a condition that this engine cannot ask; declared, it is none, and
 /// the rule is refused as it is with files in each layer.
 #[test]
@@ -624,5 +697,73 @@ fn another_rule_or_another_way_to_write_it_is_refused() {
             .unwrap()
             .contains("expectMissing() takes the texts"),
         "{said}"
+    );
+}
+
+/// The receipt says what a rule declares, by the rule's id or, where it has none, by its words; it says nothing of a rule that
+/// declares nothing.
+#[test]
+fn the_receipt_says_what_is_declared() {
+    let options = json!({});
+    let held = Held::in_memory(&FILES, &options);
+    let asked = |id: &str, terminal: Option<&str>, missing: Option<Value>| {
+        let mut steps = vec![
+            step("should", &json!([])),
+            step("notImportFrom", &json!(["src/old/**"])),
+        ];
+        steps.extend(missing.map(|missing| step("expectMissing", &missing)));
+        held.answered_as((id, terminal), "modules", steps, |_| {
+            Err("nothing is asked".to_string())
+        })
+    };
+    let of = |id: &str, missing: Option<Value>| {
+        asked(id, None, missing)["receipt"]["declaredMissing"].clone()
+    };
+    assert_eq!(of("no/old", None), Value::Null);
+    let old = || Some(json!(["src/old/**"]));
+    let words = "should not import from \"src/old/**\"";
+    let said = json!({ "rule": words, "examined": 5, "missing": ["src/old/**"] });
+    assert_eq!(of(super::super::NO_ID, old()), json!([said]));
+    let mut named = said.clone();
+    named["ruleId"] = json!("no/old");
+    assert_eq!(of("no/old", old()), json!([named]));
+    // `.violations()` hands it on as well, past the filters.
+    let filtered = |missing: Option<Value>| {
+        let said = asked("no/old", Some("violations"), missing);
+        said["terminal"]["result"]["declaredMissing"].clone()
+    };
+    assert_eq!(filtered(old()), json!([named]));
+    assert_eq!(filtered(None), Value::Null);
+    // A rule over layers with no id is `unnamed` wherever it is named, as eess-ts names it.
+    let pairs = own_pairs("haveMatchingCounterpart", &json!([]));
+    let layers = [("store", "src/store/**"), ("data", "src/data/**")];
+    let steps = pairs_of(&layers, &pairs, Some(json!(["data"])));
+    let said = held.answered_as((super::super::NO_ID, None), "crossLayer", steps, |_| {
+        Err("nothing is asked".to_string())
+    });
+    let slices = |id: &str| {
+        let steps = vec![
+            step(
+                "assignedFrom",
+                &json!([{ "store": "src/store/**", "infra": "src/infra/*", "data": "src/data/**" }]),
+            ),
+            step("should", &json!([])),
+            step("respectLayerOrder", &json!(["store", "infra", "data"])),
+            step("expectMissing", &json!(["data"])),
+        ];
+        let said = held.answered_as((id, None), "slices", steps, |_| {
+            Err("nothing is asked".to_string())
+        });
+        said["receipt"]["declaredMissing"][0]["rule"].clone()
+    };
+    let words = "slices [store, infra, data] should respect layer order [store -> infra -> data]";
+    assert_eq!(
+        [slices("no/data"), slices(super::super::NO_ID)],
+        [words, words]
+    );
+    let named = &said["receipt"]["declaredMissing"][0];
+    assert_eq!(
+        (&named["rule"], &named["missing"]),
+        (&json!("unnamed"), &json!(["data"]))
     );
 }

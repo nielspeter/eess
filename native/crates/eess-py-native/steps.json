@@ -283,9 +283,7 @@
         "calls",
         "references"
       ],
-      "args": {
-        "names": "missing"
-      }
+      "args": "missing"
     }
   ],
   "project": {

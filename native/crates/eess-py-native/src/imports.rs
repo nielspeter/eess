@@ -16,6 +16,7 @@ use crate::facts::{
     AllChange, ByName, Call, Facts, Import, ImportContext, ImportKind, PYTEST_PLUGINS, Reference,
 };
 use crate::globs::{self, NamesNothing};
+use crate::missing;
 use crate::modules::{
     Asked, Borne, Declarable, Dependency, INSTALL_OR_CORRECT, Module, Modules, Named, Place,
     Settled, Thing, WhereBorne, folder_over,
@@ -1455,10 +1456,11 @@ fn forbids_module(asks: &Asks, module: &Module) -> Answer {
 /// matches no file the walk kept, a `modulesNamed` name no module has, but for one `missing`
 /// declares, and a `missing` name that has one after all. A name eess-py declines is a cause: it
 /// may be misspelt, and only the caller can say it is meant. A name is asked of each run of `runs`
-/// ([`of_the_runs`]); a glob is matched to the project's files, the same in each. Beside each target, whether its condition forbids it.
+/// ([`of_the_runs`]); a glob is matched to the project's files, the same in each, and passes where `missing` has it too, unless it is
+/// at fault itself: what it says of the project's own files no declaration answers. Beside each target, whether its condition forbids it.
 pub(crate) fn faults<'t>(
     targets: impl Iterator<Item = (&'t Target, bool)>,
-    missing: &BTreeSet<&String>,
+    (missing, missing_globs): (&BTreeSet<&String>, &BTreeSet<&str>),
     runs: &[&Modules<'_>],
     words: &Words,
 ) -> Result<Vec<Fault>, String> {
@@ -1478,21 +1480,33 @@ pub(crate) fn faults<'t>(
                         continue;
                     }
                     let named = words.called("files", &[glob]);
-                    let dead = |message: String, fix: &str| Fault::Dead {
+                    let dead = |message: String, fix: String| Fault::Dead {
                         message,
-                        fix: fix.to_owned(),
+                        fix,
                         found: 0,
                     };
-                    let reading = modules.resolver.reading();
+                    let declared = missing_globs.contains(glob.as_str());
+                    let reading = (!declared).then_some(modules.resolver.reading());
                     match globs::names_nothing(reading, (glob, forbids), modules.project)? {
-                        NamesNothing::Whole(why) => faults.push(dead(
-                            format!("{named} names no file: {why}"),
-                            "Correct the glob.",
-                        )),
+                        NamesNothing::Whole(why) if declared && !why.broken => {}
+                        NamesNothing::Whole(why) => {
+                            // What it was written for is there, so that no declaration answers it.
+                            let fix = if why.broken {
+                                "Correct the glob.".to_owned()
+                            } else {
+                                missing::or_declared(glob, modules.project, words)?
+                            };
+                            faults.push(dead(format!("{named} names no file: {}", why.said), fix));
+                        }
                         NamesNothing::Halves(halves) => {
                             faults.extend(halves.into_iter().map(|(half, why)| {
+                                let fix = if why.broken {
+                                    globs::MEND_HALF.to_owned()
+                                } else {
+                                    missing::half_or_declared(&half, words)
+                                };
                                 let half = globs::of_the_braces(&half, &named, words);
-                                dead(format!("{half} names no file: {why}"), globs::MEND_HALF)
+                                dead(format!("{half} names no file: {}", why.said), fix)
                             }));
                         }
                     }

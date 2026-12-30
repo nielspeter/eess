@@ -175,9 +175,9 @@ class FunctionsRule(Rule):
         """Another condition they must meet as well."""
         return self._to(FunctionsConditions, "andShould")
 
-    def expect_missing(self, name: str, /, *names: str) -> Self:
-        """Declares names that no environment that runs these rules holds: a target or a step may then name one, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing: each is a finding of the rule itself that nothing lowers."""
-        return self._step("expectMissing", name, *names)
+    def expect_missing(self, name: str, /, *names: str, not_: str | list[str] | tuple[str, ...] = _UNSET) -> Self:
+        """Declares what is not there, not yet or no longer. It turns nothing off: an import that the rule forbids is found, declared or not. Each text is a dotted name, or a glob of the rule's `files()`, written as the rule has it. A name says that no environment that runs these rules holds it: a target or a step may then name it, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing. A glob says that no file of the project meets it. One that no `files()` of the rule has, that a file meets, or that has a near name (`app/infra` beside `app/infar/**`) declares nothing; if the glob is right as it is, `not_` names the other. Each that declares nothing is a finding of the rule itself that nothing lowers."""
+        return self._step("expectMissing", name, *names, *_given(not_=("not", not_)))
 
 
 class ModulesFilters(Chain):
@@ -243,9 +243,9 @@ class ModulesRule(Rule):
         """Another condition they must meet as well."""
         return self._to(ModulesConditions, "andShould")
 
-    def expect_missing(self, name: str, /, *names: str) -> Self:
-        """Declares names that no environment that runs these rules holds: a target or a step may then name one, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing: each is a finding of the rule itself that nothing lowers."""
-        return self._step("expectMissing", name, *names)
+    def expect_missing(self, name: str, /, *names: str, not_: str | list[str] | tuple[str, ...] = _UNSET) -> Self:
+        """Declares what is not there, not yet or no longer. It turns nothing off: an import that the rule forbids is found, declared or not. Each text is a dotted name, or a glob of the rule's `files()`, written as the rule has it. A name says that no environment that runs these rules holds it: a target or a step may then name it, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing. A glob says that no file of the project meets it. One that no `files()` of the rule has, that a file meets, or that has a near name (`app/infra` beside `app/infar/**`) declares nothing; if the glob is right as it is, `not_` names the other. Each that declares nothing is a finding of the rule itself that nothing lowers."""
+        return self._step("expectMissing", name, *names, *_given(not_=("not", not_)))
 
 
 class CallsFilters(Chain):
@@ -315,9 +315,9 @@ class CallsRule(Rule):
         """Another condition they must meet as well."""
         return self._to(CallsConditions, "andShould")
 
-    def expect_missing(self, name: str, /, *names: str) -> Self:
-        """Declares names that no environment that runs these rules holds: a target or a step may then name one, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing: each is a finding of the rule itself that nothing lowers."""
-        return self._step("expectMissing", name, *names)
+    def expect_missing(self, name: str, /, *names: str, not_: str | list[str] | tuple[str, ...] = _UNSET) -> Self:
+        """Declares what is not there, not yet or no longer. It turns nothing off: an import that the rule forbids is found, declared or not. Each text is a dotted name, or a glob of the rule's `files()`, written as the rule has it. A name says that no environment that runs these rules holds it: a target or a step may then name it, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing. A glob says that no file of the project meets it. One that no `files()` of the rule has, that a file meets, or that has a near name (`app/infra` beside `app/infar/**`) declares nothing; if the glob is right as it is, `not_` names the other. Each that declares nothing is a finding of the rule itself that nothing lowers."""
+        return self._step("expectMissing", name, *names, *_given(not_=("not", not_)))
 
 
 class ReferencesFilters(Chain):
@@ -375,9 +375,9 @@ class ReferencesRule(Rule):
         """Another condition they must meet as well."""
         return self._to(ReferencesConditions, "andShould")
 
-    def expect_missing(self, name: str, /, *names: str) -> Self:
-        """Declares names that no environment that runs these rules holds: a target or a step may then name one, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing: each is a finding of the rule itself that nothing lowers."""
-        return self._step("expectMissing", name, *names)
+    def expect_missing(self, name: str, /, *names: str, not_: str | list[str] | tuple[str, ...] = _UNSET) -> Self:
+        """Declares what is not there, not yet or no longer. It turns nothing off: an import that the rule forbids is found, declared or not. Each text is a dotted name, or a glob of the rule's `files()`, written as the rule has it. A name says that no environment that runs these rules holds it: a target or a step may then name it, and an import of the modules selected whose first part nothing holds is judged by its name. A name that has a module, that no target, step or import is of, that a file of the project bears, or whose first part is found declares nothing. A glob says that no file of the project meets it. One that no `files()` of the rule has, that a file meets, or that has a near name (`app/infra` beside `app/infar/**`) declares nothing; if the glob is right as it is, `not_` names the other. Each that declares nothing is a finding of the rule itself that nothing lowers."""
+        return self._step("expectMissing", name, *names, *_given(not_=("not", not_)))
 
 
 class ExceptHandlersFilters(Chain):

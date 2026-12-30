@@ -5,6 +5,7 @@
 use eess_kernel::collect_result::{CollectResult, Evidence, WhyNothing};
 use eess_kernel::glob::Glob;
 use eess_kernel::jsre::{JsRegex, why_refused};
+use eess_kernel::missing::Declares;
 use eess_kernel::notes::{Looked, Note};
 use eess_kernel::recorded_rule::{Host, RuleStep, Stopped, receipt_answer, stopped_answer};
 use eess_kernel::terminal;
@@ -30,6 +31,7 @@ use crate::globs::{self, DeadGlob};
 use crate::handlers::{self, Broad};
 use crate::hints;
 use crate::imports::{self, Condition, Declared, Fault};
+use crate::missing;
 use crate::modules::{Memo, Modules};
 use crate::names::{Asked, Asks, Meant, Names, OfItsOwn, Read as NameRead};
 use crate::plan::{Kind, NOT_EXIST, PyArgs, PyRule, PyStep, read};
@@ -961,7 +963,8 @@ impl PyRule {
     /// and not about a file, or a cause. Each is asked of each of `runs` (bug 0915).
     fn faults(&self, runs: &[&Modules<'_>]) -> Result<Judged, String> {
         let rule = self.terminal();
-        let missing = self.missing().collect();
+        let globs: BTreeSet<&str> = self.missing_globs().map(|glob| &*glob.text).collect();
+        let missing = (&self.missing().collect(), &globs);
         let mut judged = Judged::default();
         let wanted = self.definitions().flat_map(|(step, names)| {
             names.iter().map(|name| Wanted {
@@ -977,7 +980,7 @@ impl PyRule {
                 imports::of_the_runs(runs, |run| defined::fault(wanted, run, &self.words))
             })
             .collect();
-        for fault in imports::faults(self.targets_judged(), &missing, runs, &self.words)?
+        for fault in imports::faults(self.targets_judged(), missing, runs, &self.words)?
             .into_iter()
             .chain(named)
         {
@@ -1022,11 +1025,42 @@ impl PyRule {
         self.stale().filter_map(finding).collect()
     }
 
+    /// A finding of the rule itself for each glob it declares missing that is not as declared ([`missing::faults`]), which nothing
+    /// suppresses.
+    fn declared_globs_findings(&self, project: &Project) -> Result<Vec<Violation>, String> {
+        let globs: Vec<&str> = self.globs().map(String::as_str).collect();
+        let faults = missing::faults(self.missing_globs(), &globs, project, &self.words)?;
+        let rule = self.terminal();
+        let finding = |fault: eess_kernel::missing::Fault| {
+            configuration_finding(
+                &rule.facts(),
+                format!("this rule's {}", fault.message),
+                Some(format!("{} {}", fault.fix, self.words.unsuppressable())),
+            )
+        };
+        Ok(faults.into_iter().map(finding).collect())
+    }
+
     /// What the rule passed because it declares a name missing, said beside its verdict: a pass that rests on a declaration
     /// names it (spike 1048).
     fn passed_as_declared(&self, declared: &Declared) -> Option<Note> {
         let named = self.steps.id.clone().unwrap_or_else(|| self.description());
         rests::passed_as_declared(&named, &declared.passed)
+    }
+
+    /// What the rule declares missing and no import was let by on, beside its verdict: the pass of a ban on it says so.
+    fn declares(&self, examined: usize, declared: &Declared) -> Option<Note> {
+        let texts = self.declared().map(|missing| &missing.text);
+        let left = texts.filter(|text| !declared.passed.contains_key(*text));
+        let missing: Vec<String> = left.cloned().collect();
+        (!missing.is_empty()).then(|| {
+            Note::together(&Declares {
+                rule: self.description(),
+                rule_id: self.steps.id.clone(),
+                examined: i64::try_from(examined).unwrap_or(i64::MAX),
+                missing,
+            })
+        })
     }
 
     /// The kernel's finding for a rule that asserts nothing, where it does and declares nothing of
@@ -1242,6 +1276,7 @@ impl PyRule {
             causes.extend(said.causes);
             undecided.extend(left);
         }
+        violations.extend(self.declared_globs_findings(project)?);
         // A declaration that declares nothing is said whatever the project holds, as the refusal it was.
         violations.extend(self.declared_findings(&declared, &in_use));
         // An element is examined where any run selects it, and counted once however many do (bug 0960).
@@ -1280,15 +1315,18 @@ impl PyRule {
                 used.insert(name.clone());
             }
         }
-        let (looked, no_hint) = self.looked(
-            project,
-            (examined, files.len(), none_asked.len()),
-            &declared.passed,
-        )?;
+        // Each text the rule declares, and how often an import was let by on it.
+        let mut let_by = declared.passed.clone();
+        for missing in self.declared() {
+            let_by.entry(missing.text.clone()).or_default();
+        }
+        let (looked, no_hint) =
+            self.looked(project, (examined, files.len(), none_asked.len()), &let_by)?;
         let rests = [looked]
             .into_iter()
             .chain(rests::not_checked(&not_checked, &used))
             .chain(self.passed_as_declared(&declared))
+            .chain(self.declares(examined, &declared))
             .chain(no_hint)
             .collect();
         Ok((CollectResult::new(violations, evidence), rests))
@@ -1375,9 +1413,10 @@ impl PyRule {
         // A glob at fault is why, and the kernel says it of a rule of absence, which a glob of what is not there
         // leaves green.
         // One half of a brace is why of a rule of absence alone: the others may select.
-        let broken = dead
+        let mut selecting = dead
             .iter()
-            .find(|glob| glob.selects && glob.broken && (!glob.half || self.asserts_cardinality()));
+            .filter(|glob| glob.selects && (!glob.half || self.asserts_cardinality()));
+        let broken = selecting.find_map(|glob| Some((glob, glob.of_absence?)));
         // So is a filter that leaves out all the rule selects, whatever files there are: such a rule of absence finds
         // nothing ever. Of a rule that asserts something, the kernel's finding names the filter that kept nothing.
         let covered = match self.asserts_cardinality() && !project.source_empty() {
@@ -1385,9 +1424,9 @@ impl PyRule {
             false => None,
         };
         Ok(match (broken, covered) {
-            (Some(glob), _) => Some(self.broken(
+            (Some((glob, clears)), _) => Some(self.broken(
                 &glob.site,
-                &format!("{}{}", glob.diagnosis, glob.of_absence),
+                &format!("{}{clears}", glob.diagnosis),
                 "Correct the glob, so that the rule looks through the files it is about.",
             )),
             (None, Some((site, said))) => Some(self.broken(
@@ -1506,6 +1545,12 @@ impl PyRule {
             return Err(format!(
                 "select() cannot answer: a declaration of the rule names no target and no step of it, so what it declares is asked of the imports the rule judges, and select() hands back no findings to report it: {}. Use the rule's check(), warn() or violations(), which report it.",
                 self.words.called("expectMissing", &[name])
+            ));
+        }
+        if let Some(finding) = self.declared_globs_findings(project)?.first() {
+            return Err(format!(
+                "select() cannot answer: {}. select() hands back no findings to report it: correct the declaration, or use the rule's check(), warn() or violations(), which report it.",
+                finding.message
             ));
         }
         let (mut selected, mut undecided) = (Vec::new(), Vec::new());
