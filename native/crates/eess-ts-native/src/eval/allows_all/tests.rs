@@ -265,6 +265,30 @@ fn it_is_told_beside_a_condition_with_an_empty_list() {
     assert!(empty.contains("names no glob"), "{empty}");
 }
 
+/// `**` matches no `..`, and `?.` does: `"zod/**"` does not allow `zod/../lodash`. A rule that finds an import says so.
+#[test]
+fn a_rule_that_finds_an_import_is_not_told_that_it_can_find_none() {
+    let globs = ["zod/**", "!zod/?./lodash"];
+    let told = |text: &str| {
+        let steps = vec![
+            step("should", &json!([])),
+            step("onlyImportFrom", &json!(globs)),
+        ];
+        let found = Held::in_memory(&[("/p/src/app/order.ts", text)], &json!({})).found(steps, Err);
+        let [only] = found.as_slice() else {
+            panic!("{found:?}");
+        };
+        only["message"]
+            .as_str()
+            .unwrap()
+            .contains("takes nothing out")
+    };
+    assert!(!told(
+        "import { a } from 'zod/../lodash'\nexport const b = a\n"
+    ));
+    assert!(told("export const b = 1\n"));
+}
+
 /// The step's own option is in what it says to write, and a preset's rule is told of the caller's globs alone.
 #[test]
 fn what_it_says_to_write_is_of_the_step_as_it_is_written() {

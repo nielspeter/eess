@@ -45,6 +45,8 @@ steps: .onlyImportFrom("src/**").andShould().notImportFrom("src/infra/**").
 
 **What to write is always the same two steps**: this one without its `!`s, and `.notImportFrom()` of each of them as it was written. A folder's own path and a scope are written with `/**`, for an import is of neither by itself ([bug 1207](./1207-an-import-glob-that-names-a-folder-or-a-scope-without-its-stars-bans-nothing.md)). Where the list has a glob besides the one that covers, that may be an exception to a `!`. The second step forbids it too, which is a red that is seen, and the finding says how to keep one: `.onlyImportFrom("!src/infra/**", "<the exception>")` in its place.
 
+Nothing is told of a glob that begins with a brace and has a glob from anywhere or from the root of the disk in it, `'{**/app/**,x}'`: such a glob is not read as those are ([bug 1225](../1225-a-glob-that-begins-with-a-brace-is-read-as-a-path-from-the-project-whatever-is-in-it.md)).
+
 **In the presets** it is asked of the caller's `shared` alone. `layeredArchitecture()` and `strictBoundaries()` write the folder of the rule before it. Of `shared: ['!src/features/**']` the rule of `src/features` finds nothing, and those of the other folders find each import of it, which is what is meant.
 
 ### Known limits
@@ -56,7 +58,10 @@ Each of these is as silent as before. It finds fewer imports than it reads as, a
 - `'src/**', '!**/infra/**'`: finds one of an `infra` outside `src`;
 - `'!src/**', '!src/infra/**'`: finds what is in `src/infra`, and nothing else of `src`;
 - `'!src/infra/**', '!src/old/**'`: finds an import that is in both by its two names, of the package or alias that it is written as and of the file that it leads to. A project may have none, and no text of two globs shows it: a package's `exports`, and `paths` and `baseUrl` of a tsconfig, may lead from any name to any file. What to write is `.notImportFrom('src/infra/**', 'src/old/**')`;
+- `'src/**', '!./src/infra/**'`: finds nothing, and a `.` or `..` in the `!` is not followed;
 - `'src/**/*.ts', '!src/infra/**'`, and any cover that does not end in `/**`.
+
+And one of what it says to write: a `!` that names no import by itself, `'**', '!src'` or `'**', '!in*'`, where a name alone is a package's, is told, and the `.notImportFrom('src')` that it is given finds none either. It is as its author wrote it.
 
 **Left for a 2.0** ([plan 1249](../../plans/1249-a-dead-target-is-a-finding.md)): to read the list as people read it, a `!` taking out of what the others allow, or to ask for the two steps. The first changes what a green rule means, the second turns a rule red that finds what it is meant to, `'!src/infra/**', '**/index.ts'`.
 
@@ -69,8 +74,8 @@ The code is `native/crates/eess-ts-native/src/eval/allows_all.rs`.
 - [x] Red first, through the public door of eess-ts 1.4.0: `'src/**', '!src/infra/**'` and two `!` globs found 0 over the import, and the two steps found 1.
 - [x] **Two designs were wrong, and a review found both.** The first told of each `!` beside another glob but for a part of it, and so of nine forms that find what they are meant to: `'!src/features/**', '**/index.ts'`, `'!**/node_modules/**', 'zod'`, an alias. The second told of two `!`s "that no import meets", which an import with two names does, and worked out what to write with braces and exceptions, which was blind for five forms. What is left is the one case that has a proof, and one plain advice. The review's table is a test, each quiet row with the answer of 1.4.0: `packages/ts/tests/a-negated-glob-beside-another-is-told.test.ts`.
 - [x] Each form that is told, with what the finding says to write put in its place, over an import that had passed: there, for each kind of beginning (absolute, `./`, `**/`, from the project, a package, a scope), and in `native/crates/eess-ts-native/src/eval/allows_all/tests.rs`. A folder with an index and one with none, the step with its options, and both presets are among them.
-RANDOM
-SABOTAGE
+- [x] The review's own scripts on this build. Random lists of globs over a project with 55 imports, in two layouts: 6,330 rules, 1,426 told, and none of those finds an import. In a second run, what the finding says to write was applied for 1,075 told rules, with five known exceptions in each layout: each import that a `!` names as it is written is found, none that no `!` names, and the five exceptions are forbidden, as the finding says.
+- [x] Each branch that decides, broken by itself: 23, each red. One was green at first, for want of a test, which is there now.
 - [x] No recorded answer changed: none of the recorded rules has the form.
 
 Deferred: none
