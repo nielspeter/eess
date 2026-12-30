@@ -1153,15 +1153,8 @@ impl PyRule {
             (&self.project.ignore, &self.words),
             project,
         )?;
-        // A glob that leaves nothing out is said whatever the rule examined; one that selects nothing
-        // is why a rule examined nothing, which the kernel's terminal says (spike 0695, point 7).
-        let rule = self.terminal();
-        let mut violations: Vec<Violation> = dead
-            .iter()
-            .filter(|glob| !glob.selects)
-            .map(|glob| dead_exclusion_violation(&rule.facts(), &glob.site, &glob.diagnosis))
-            .collect();
-        violations.extend(self.halves_that_select_nothing(&dead));
+        let mut violations = self.found_of_globs(&dead);
+        // A glob that selects nothing is why a rule examined nothing, which the kernel's terminal says (spike 0695, point 7).
         let selecting: Vec<String> = dead
             .iter()
             .filter(|glob| glob.selects && !glob.half)
@@ -1256,6 +1249,16 @@ impl PyRule {
             .chain(no_hint)
             .collect();
         Ok((CollectResult::new(violations, evidence), rests))
+    }
+
+    /// What is found of the dead globs whatever the rule examined: each that leaves nothing out, then each half that selects nothing.
+    fn found_of_globs(&self, dead: &[DeadGlob]) -> Vec<Violation> {
+        let rule = self.terminal();
+        dead.iter()
+            .filter(|glob| !glob.selects)
+            .map(|glob| dead_exclusion_violation(&rule.facts(), &glob.site, &glob.diagnosis))
+            .chain(self.halves_that_select_nothing(dead))
+            .collect()
     }
 
     /// A finding for each half of a selecting glob's braces that matches no file: the rule judges what the others match, and nothing

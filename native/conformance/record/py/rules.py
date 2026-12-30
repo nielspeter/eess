@@ -4051,6 +4051,13 @@ def leaves_out_all(rule):
     return None
 
 
+def clears(why: str) -> str:
+    """What clears a rule of absence of a glob that is at fault as `diagnose` says, which is said to that rule alone."""
+    if why.startswith("it matches no `.py` file, and eess-py reads only those"):
+        return ", so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
+    return ""
+
+
 def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict):
     """The kernel's finding for each glob that leaves nothing out, and the diagnosis of those that select
     nothing; of the first of those that is at fault, how the rule writes it and why (`is_broken`); and what is said of each half
@@ -4073,16 +4080,13 @@ def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict
                     continue
                 halves.append(f"{site} matches no file, so it selects nothing — {why}")
                 if is_broken(half, root, project, files, left_out, seen):
-                    broken.append(f"{site}: {why}")
+                    broken.append(f"{site}: {why}{clears(why)}")
             continue
         why = diagnose(glob, root, project, files, left_out, seen)
         if (name == "resideIn") != negated:
             selecting.append(f"{name}('{args[0]}') matches no file: {why}")
             if is_broken(glob, root, project, files, left_out, seen):
-                # What clears a rule of absence is said to that rule alone.
-                clears = (", so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
-                          if why.startswith("it matches no `.py` file, and eess-py reads only those") else "")
-                broken.append(f"{name}('{args[0]}'): {why}{clears}")
+                broken.append(f"{name}('{args[0]}'): {why}{clears(why)}")
         else:
             excluding.append(f"{name}('{args[0]}') matches no file, so it leaves nothing out — {why}")
     for glob in project.get("ignore", []):

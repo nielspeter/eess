@@ -605,6 +605,118 @@
      }
     ]
    }
+  },
+  {
+   "name": "a rule over a folder in braces that holds only what is not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "{app,only}/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.system"
+      ]
+     }
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "'only/**', from the braces of",
+       "matches no file",
+       "it matches `only/four.ipynb`, a notebook, and 5 more that are not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over braces of which one half is there and not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "{named/a.py,only/**}"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "'only/**', from the braces of",
+       "and 5 more that are not read",
+       "a rule about `.py` files alone"
+      ]
+     }
+    ]
+   }
   }
  ]
 }

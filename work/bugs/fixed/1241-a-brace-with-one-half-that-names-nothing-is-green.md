@@ -80,8 +80,8 @@ The question of the text is the kernel's (`dead_halves` in `native/crates/eess-k
 
 - [x] The rules at hand are counted (above).
 - [x] Red first, through `rule.check()` on the released eess-py 1.1.2: `packages/py/tests/test_dead_globs.py`, `test_a_place_in_braces_that_matches_no_file_is_red_whatever_the_others_match`, for each of the four places a glob stands. eess-ts's is [bug 1221](../1221-eess-ts-says-nothing-of-a-brace-with-one-half-that-names-nothing.md)'s.
-- [x] Recorded by the reference evaluator on CPython 3.12 to 3.15, which finds the halves by code of its own: the 48 rules of `native/conformance/cases/py-rules/braces`. One rule of the set `remedies` forbade `{.gen,web}/tool*.py`, of which the walk leaves `.gen` out, and is told so now; it asks the same of a group, `@(.gen|web)/tool*.py`. No other recorded answer moves.
+- [x] Recorded by the reference evaluator on CPython 3.12 to 3.15, which finds the halves by code of its own: the 48 rules of `native/conformance/cases/py-rules/braces`, and two of `native/conformance/cases/py-rules/unread`, for a half that holds only Python that is not read, each with a verdict written by hand. One rule of the set `remedies` forbade `{.gen,web}/tool*.py`, of which the walk leaves `.gen` out, and is told so now; it asks the same of a group, `@(.gen|web)/tool*.py`. No other recorded answer moves.
 - [x] `*.{py,pyi}` over a project with no `.pyi` stays green, and so do the guide's own examples: `test_braces_of_which_each_place_matches_a_file_are_green`.
-- [x] 36 sabotage rows, each red: `braces: …` and `near: …`.
+- [x] 37 sabotage rows, each red: `braces: …` and `near: …`.
 
 Deferred: eess-ts's half → [bug 1221](../1221-eess-ts-says-nothing-of-a-brace-with-one-half-that-names-nothing.md)
