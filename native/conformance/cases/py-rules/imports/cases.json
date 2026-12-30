@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "24d3b37d449027eb40bd9e6c1ee4859e36c06940200df01fe4af1077b2e8addd",
+  "rules.json": "ac542cb40b30d85fb03e1850c96755dbe3077712d16cbc01444d82a606d43b75",
   "fixture": "58a99bb66e0dc816d8d20e9fc9026b454926573fa7d82e0fc8809878b57ae8f4"
  },
  "rules": [
@@ -173,7 +173,7 @@
   "a declared glob that is met further in, answered",
   "a declared glob that is met further in, answered for every folder",
   "a declared glob that is met further in, answered by the folder",
-  "no module may be in a folder that is written from a source root"
+  "no module may be where the code was before it moved into the source root"
  ],
  "compared": {
   "3.12": {
@@ -10518,15 +10518,13 @@
       }
      ]
     },
-    "no module may be in a folder that is written from a source root": {
+    "no module may be where the code was before it moved into the source root": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: resideIn('app/importers/**'): a glob is read from the project's root, and not from `src`, which modules are imported from: write 'src/app/importers/**'; or, where what lies outside that folder is meant, have the project ignore the folder"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": ".deps",
@@ -20867,15 +20865,13 @@
       }
      ]
     },
-    "no module may be in a folder that is written from a source root": {
+    "no module may be where the code was before it moved into the source root": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: resideIn('app/importers/**'): a glob is read from the project's root, and not from `src`, which modules are imported from: write 'src/app/importers/**'; or, where what lies outside that folder is meant, have the project ignore the folder"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": ".deps",
@@ -31226,15 +31222,13 @@
       }
      ]
     },
-    "no module may be in a folder that is written from a source root": {
+    "no module may be where the code was before it moved into the source root": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: resideIn('app/importers/**'): a glob is read from the project's root, and not from `src`, which modules are imported from: write 'src/app/importers/**'; or, where what lies outside that folder is meant, have the project ignore the folder"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": ".deps",
@@ -41593,15 +41587,13 @@
       }
      ]
     },
-    "no module may be in a folder that is written from a source root": {
+    "no module may be where the code was before it moved into the source root": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
-     "kernel": [
-      "selector-fault: resideIn('app/importers/**'): a glob is read from the project's root, and not from `src`, which modules are imported from: write 'src/app/importers/**'; or, where what lies outside that folder is meant, have the project ignore the folder"
-     ],
+     "kernel": [],
      "findings": [],
-     "red": true,
+     "red": false,
      "leftOut": [
       {
        "path": ".deps",
