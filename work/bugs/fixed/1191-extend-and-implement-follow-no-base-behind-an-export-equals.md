@@ -45,8 +45,12 @@ gave the rules on exports one reader for the other forms, and the walk over the 
 - A default import of a CommonJS module is the whole module under `esModuleInterop`, unless the module says `__esModule`, as TypeScript has it.
 - A type and a value may have one name (`interface X {}` beside `const X = Base`). A name is asked as what it stands for: as a value after the `extends` of a class, as a type after `implements`, after the `extends` of an interface and in the type
   of a property, which `noAnyProperties()` reads. A `const` is no type.
-- A question ends. After 1,000 steps, each module that hands on what others have is asked the same only once, for the question would have ended at the first answer; before that nothing is remembered, which would cost more than most questions do.
-  A name that grows on its way (two files that each spread a member of the other) ends after 100,000 steps and leads nowhere.
+- What names lead to is a graph, and the walk asks what can be reached in it: it holds a list of what is still to be asked, asks nothing twice, and has no depth. So files that hand each other on end by themselves, and what is met on a long
+  way is not lost to a shorter one. The order is TypeScript's: what a module has itself, then the first `export *` that has the name.
+- A name that would grow without end (two files that each spread a member of the other) is known by what is being asked already, and has no answer, as in TypeScript. What no order bounds is the number of ways: after 200,000 names the rule is
+  refused, and the refusal names the files that took the most ([ADR-016](../../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md)). It is refused at each door: a verdict, `subjects()`, `select()`, `examinedUnits()`, the
+  presets and the doctor.
+- What a module answered, and the base of a class, are kept while a rule is judged.
 - An alias of a type is followed to the type also where it has type arguments (`type FC<P> = FunctionComponent<P>`) and where it is an `import('./n').Props`.
 
 `noUnusedExports()`, `haveMaxExports()` and `exportSymbolNamed()` see two more names by it, both from the table of [bug 1188](../1188-the-rules-on-exports-miss-what-export-equals-names-beside-a-namespace.md): the `M` of
@@ -59,18 +63,26 @@ gave the rules on exports one reader for the other forms, and the walk over the 
 - [x] Twelve breaks of the new code, each built and asked of the test: the value a module is, a default import, an `export * as`, a name handed out, a spread, a name that is another, an alias of a type, a second block of a namespace, a type
       inside a namespace, `typeof`, an `import()` and the members of an object. Each is red by a form of its own.
 - [x] After the second review, which found two faults in the first version of this fix, 13 tests more: a type and a value of one name in six forms, the same in `noAnyProperties()`, what a `require()` gives as a type, and five rings of files that lead to each other, each in a process
-      of its own. All but the `require()` were red on that version, the rings stopped after 25 seconds, and each answers in milliseconds now (1.5 s for the name that grows, by an engine that is not optimised). How many steps a ring takes is counted in
+      of its own. All but the `require()` were red on that version, the rings stopped after 25 seconds, and each answers in milliseconds now. How many steps a ring takes is counted in
       `native/crates/eess-ts-native/src/rest/followed.rs`. The rings of `export *` did not end in 1.2.0 either, and `type P = P2` beside `type P2 = P` ended the process there.
+- [x] The third review found that the mend of the second lost a base that was first met at the end of a long way: seven barrels that hand on each other, or a barrel of twelve files with one more behind it. 1.2.0 found both. So the walk was
+      written anew. 15 tests more, ten of them red on the version before: six ways through many files with the class behind the last of them (a ring of forty barrels and a chain of three hundred among them), a line of 90 classes, a base that is not found out, and 200 graphs
+      of barrels made at random, whose every answer is the one of ts-morph's `getBaseClass()`. Six forms hold guards of the walk that no test asked for.
+- [x] The same with 12,000 graphs and 108,000 questions: no base missed. In 88 answers a base is found where TypeScript reports a circular alias and has none: it follows one `export *` while it compares two that give one name.
+- [x] Twenty-one breaks of the walk as it is now, each red by a test; in two of them the run does not end.
 - [x] 61 forms beside 0.16.0: 56 differed before, and five do now, all by a base that stands in no module of its own: [bug 1192](../1192-extend-and-implement-follow-no-base-from-a-declared-module-or-a-global.md).
 - [x] The 424 declaration files: 2,198 pairs missed before, 34 now, all by [bug 1192](../1192-extend-and-implement-follow-no-base-from-a-declared-module-or-a-global.md). None is selected that 0.16.0 does not select. (Without `esModuleInterop`,
       `import React from 'react'` is an error of TypeScript, and the classes over it are found all the same.)
 - [x] Time and memory, each measured before and after with an optimised engine and seven names asked:
 
-      | the project                                                          | before        | after         |
-      | -------------------------------------------------------------------- | ------------- | ------------- |
-      | one file over `@types/react` and `@types/node`                        | 31 ms, 86 MB  | 33 ms, 85 MB  |
-      | 4,000 React classes, names that none has (the walk alone)             | 0.8 s, 152 MB | 0.9 s, 156 MB |
-      | the same, names that all have: 12,000 findings where there were none | 0.9 s, 153 MB | 1.1 s, 187 MB |
-      | the largest project at hand, 2,274 files, two such classes            | 0.5 s, 191 MB | 0.5 s, 191 MB |
+      | the project                                                              | before        | after         |
+      | ------------------------------------------------------------------------ | ------------- | ------------- |
+      | one file over `@types/react` and `@types/node`                            | 40 ms, 85 MB  | 40 ms, 87 MB  |
+      | 4,000 React classes, names that none has (the walk alone)                 | 1.9 s, 152 MB | 2.2 s, 158 MB |
+      | the same, names that all have: 12,000 findings where there were none      | 1.8 s, 151 MB | 2.2 s, 187 MB |
+      | 8,000 classes, fifty deep behind barrels, ten names: 16,000 findings more | 2.5 s, 166 MB | 1.8 s, 192 MB |
+      | the largest project at hand, 2,934 files, two such classes                | 1.1 s, 190 MB | 1.2 s, 192 MB |
+
+      The machine was busy, so each pair was run in turns, three times; the middle one stands here.
 
 Deferred: none

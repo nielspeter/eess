@@ -1625,7 +1625,8 @@ pub fn run_built(
                 if let Some(reason) = crate::eval::cannot_judge(rule, &project, &world) {
                     return Err(reason);
                 }
-                out.push(crate::eval::evaluate(rule, &project, &world, &unused, session).receipt);
+                let judged = crate::eval::evaluate(rule, &project, &world, &unused, session);
+                out.push(world.followed_all(Ok(judged.receipt))?);
             }
             (Built::Rule(_), None) => return Err("a built rule that was not read".to_string()),
         }

@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import { Node, Project, type ClassDeclaration, type ExpressionWithTypeArguments } from 'ts-morph'
@@ -43,6 +43,18 @@ const space = { 'n.ts': NAMESPACE }
 const TYPE_AND_VALUE =
   'class Root {}\nclass Other extends Root {}\ninterface Top {}\ninterface Props extends Top {}\ninterface X extends Props {}\nconst X = Other\ntype P = Props\nconst P = Other\n'
 const module = { 'n.ts': 'export class Root {}\nexport class Base extends Root {}\n' }
+
+/** Two files behind one, the first without `Base`. */
+const barrel = {
+  ...module,
+  's.ts': 'export const s = 1\n',
+  'i.ts': "export * from './s'\nexport * from './n'\n",
+}
+/** `Base` of `x` is a class, and `Base` of `y` is a value and no class. */
+const twice = {
+  'n.js':
+    'class Root { r = 1 }\nclass Other { o = 1 }\nclass Base extends Root {}\nconst Mixed = Math.random() > 1 ? Root : Other\nconst x = { Base }\nconst y = { Base: Mixed }\nmodule.exports = { x, y }\n',
+}
 
 /** A file that names a base, the files that it is in, and each name that selects a class of it. */
 const FORMS: [string, Record<string, string>, string, string][] = [
@@ -300,6 +312,44 @@ const FORMS: [string, Record<string, string>, string, string][] = [
     "import { X } from './m'\nclass A extends X {}\nclass B implements X {}",
     'Root:A Base:A,B X:A,B',
   ],
+  // Of two spreads the later one has the name, whether or not it is a class there
+  [
+    'a.ts',
+    { ...twice, 'm.js': "module.exports = { ...require('./n').x, ...require('./n').y }\n" },
+    "import { Base as X } from './m'\nclass A extends X {}",
+    'X:A',
+  ],
+  [
+    'a.ts',
+    { ...twice, 'm.js': "module.exports = { ...require('./n').y, ...require('./n').x }\n" },
+    "import { Base as X } from './m'\nclass A extends X {}",
+    'Root:A Base:A X:A',
+  ],
+  // What one star has not is no answer for the barrel, nor the barrel's for the star
+  [
+    'a.ts',
+    barrel,
+    "import { Base } from './i'\nimport { Base as X } from './s'\nclass A extends Base {}\nclass B extends X {}",
+    'Root:A Base:A X:B',
+  ],
+  [
+    'a.ts',
+    barrel,
+    "import { Base } from './i'\nimport { Base as X } from './s'\nclass B extends X {}\nclass A extends Base {}",
+    'Root:A Base:A X:B',
+  ],
+  // One name of one module, read as a value and as a type of the same class
+  [
+    'a.ts',
+    {
+      'n.ts':
+        'interface Props {}\nclass Other implements Props {}\ninterface Top {}\ninterface X extends Top {}\nconst X = Other\nexport { X }\n',
+    },
+    "import { X } from './n'\nclass A extends X implements X {}",
+    'Other:A Top:A Props:A X:A',
+  ],
+  // Two aliases of each other
+  ['a.ts', {}, 'type P = Q\ntype Q = P\nclass A implements P {}', 'P:A'],
 ]
 const NAMES = ['Root', 'Base', 'Other', 'Top', 'Props', 'X', 'P']
 
@@ -442,6 +492,16 @@ describe('a base that is not found ends the walk', () => {
   const stars = (of: string[]) => of.map((o) => `export * from './${o}'\n`).join('')
   const spread = (of: string[]) => `module.exports = { ${of.map((o) => `...${o}`).join(', ')} }\n`
   const required = (of: string[]) => of.map((o) => `require('./${o}')`)
+  /** Files that hand on each other, the last of them also what holds the names. */
+  const last = (count: number, js = false) =>
+    ring(
+      count,
+      (i, others) => {
+        const all = i === count - 1 ? [...others, 'v'] : others
+        return js ? spread(required([...all].reverse())) : stars(all)
+      },
+      js,
+    )
   /** `Mixed` is a value and no class. `Base` is a class, which stands after the files of the ring. */
   const VALUES =
     'class Root { r = 1 }\nclass Other { o = 1 }\nexport class Base extends Root {}\nexport const Mixed = Math.random() > 1 ? Root : Other\n'
@@ -454,6 +514,55 @@ describe('a base that is not found ends the walk', () => {
     'barrels that hand on each other': {
       ...ring(8, (_, others) => stars(others)),
       'index.ts': stars(['s0', 'v']),
+      'v.ts': VALUES,
+    },
+    'barrels that hand on each other, the class behind the last': {
+      ...last(8),
+      'index.ts': stars(['s0']),
+      'v.ts': VALUES,
+    },
+    'forty barrels that hand on each other, the class behind the last': {
+      ...last(40),
+      'index.ts': stars(['s0']),
+      'v.ts': VALUES,
+    },
+    'files that hand on their own barrel, the class behind one more': {
+      ...ring(12, () => "export * from './index'\n"),
+      'index.ts': stars([...Array.from({ length: 12 }, (_, i) => `s${String(i)}`), 't']),
+      't.ts': stars(['v']),
+      'v.ts': VALUES,
+    },
+    'a chain of barrels to a file, and the file itself after it': {
+      ...Object.fromEntries(
+        Array.from({ length: 1200 }, (_, i) => [
+          `p${String(i)}.ts`,
+          `export const p${String(i)} = 1\n`,
+        ]),
+      ),
+      ...Object.fromEntries(
+        Array.from({ length: 29 }, (_, i) => [
+          `c${String(i)}.ts`,
+          stars([i < 28 ? `c${String(i + 1)}` : 'mid']),
+        ]),
+      ),
+      'index.ts': stars([...Array.from({ length: 1200 }, (_, i) => `p${String(i)}`), 'c0', 'mid']),
+      'mid.ts': stars(['mid2']),
+      'mid2.ts': stars(['v']),
+      'v.ts': VALUES,
+    },
+    'a chain of three hundred barrels': {
+      ...Object.fromEntries(
+        Array.from({ length: 300 }, (_, i) => [
+          `c${String(i)}.ts`,
+          stars([i < 299 ? `c${String(i + 1)}` : 'v']),
+        ]),
+      ),
+      'index.ts': stars(['c0']),
+      'v.ts': VALUES,
+    },
+    'CommonJS files that spread each other, the class behind the last': {
+      ...last(8, true),
+      'index.js': spread(required(['s0'])),
       'v.ts': VALUES,
     },
     'CommonJS files that spread each other': {
@@ -513,6 +622,134 @@ describe('a base that is not found ends the walk', () => {
     100_000,
   )
 })
+
+it('a base is found however many classes and interfaces stand between', () => {
+  const line = (kind: string, name: string) =>
+    Array.from(
+      { length: 90 },
+      (_, i) =>
+        `${kind} ${name}${String(i)} ${i === 0 ? '' : `extends ${name}${String(i - 1)} `}{}`,
+    )
+  const uses =
+    'export class A extends C89 {}\nexport class B implements I89 {}\nexport class D extends A {}'
+  const text = [...line('class', 'C'), ...line('interface', 'I'), uses, ''].join('\n')
+  const config = write(join(dir, 'long'), { 'a.ts': text })
+  const that = () =>
+    classes(project(config))
+      .that()
+      .haveNameMatching(/^[ABD]$/)
+  const of = (rule: ReturnType<typeof that>) =>
+    rule
+      .should()
+      .notExist()
+      .violations()
+      .map((v) => v.element)
+  expect(of(that().extend('C0'))).toEqual(['A', 'D'])
+  expect(of(that().implement('I0'))).toEqual(['B'])
+})
+
+it('a base that is not found out is told, and the rule does not pass', () => {
+  // Each file is an object of twelve members of the other: more ways than can be asked, and none is a class.
+  const members = (of: string) =>
+    Array.from({ length: 12 }, (_, i) => `...require('./${of}').${of}${String(i)}`).join(', ')
+  const config = write(join(dir, 'told'), {
+    'x.js': `module.exports = { ${members('y')} }\n`,
+    'y.js': `module.exports = { ${members('x')} }\n`,
+    'a.ts': "import { Base } from './x'\nexport class A extends Base {}\n",
+  })
+  const rule = classes(project(config)).that().extend('Root').should().notExist()
+  expect(() => rule.violations()).toThrow(
+    /what `Base` in \S+a\.ts names was not found out: 200000 names were asked.* The most of them in \S+[xy]\.js \(\d+\).*\nFix: have these files import what they use from where it is declared/,
+  )
+}, 100_000)
+
+/** Files `m0`, `m1` and on, each with a class of its own and up to four lines that hand on names of the others. */
+function graph(random: (below: number) => number): Record<string, string> {
+  const NAMES = ['A', 'B', 'C', 'default']
+  const count = 2 + random(7)
+  const other = () => `'./m${String(random(count))}'`
+  const forms: ((name: string, own: string) => string)[] = [
+    (name) => `export { ${NAMES[random(4)] ?? ''} as ${name} } from ${other()}`,
+    (name) => `export * as ${name} from ${other()}`,
+    (name) =>
+      `import { ${NAMES[random(3)] ?? ''} as I${name} } from ${other()}\nexport { I${name} as ${name} }`,
+    (name) => `import * as I${name} from ${other()}\nexport { I${name} as ${name} }`,
+    (name) => `const V${name} = 1\nexport { V${name} as ${name} }`,
+    (name, own) => `export { ${own} as ${name} }`,
+  ]
+  const text = (own: string) => {
+    const left = [...NAMES]
+    const lines = Array.from({ length: 1 + random(4) }, () => {
+      const [name] = random(2) === 0 ? left.splice(random(left.length), 1) : []
+      const form = forms[random(forms.length)]
+      return name === undefined || form === undefined ? `export * from ${other()}` : form(name, own)
+    })
+    return [`class ${own} {}`, ...lines, ''].join('\n')
+  }
+  return Object.fromEntries(
+    Array.from({ length: count }, (_, i) => [`m${String(i)}.ts`, text(`K${String(i)}`)]),
+  )
+}
+
+it('files that hand on names of each other at random: the base is the one TypeScript finds', () => {
+  let state = 1191
+  const random = (below: number) => {
+    state = (Math.imul(state, 1103515245) + 12345) & 0x7fffffff
+    return (state >>> 8) % below
+  }
+  const at = join(dir, 'random')
+  const read = ['A', 'B', 'C', 'default', 'A.B', 'B.A', 'C.C', 'A.B.C', 'B.B.A']
+  const uses = read.map((name, i) => `export class U${String(i)} extends M.${name} {}\n`)
+  const folders = Array.from({ length: 200 }, (_, i) => `g${String(i)}`)
+  for (const folder of folders)
+    write(join(at, folder), {
+      ...graph(random),
+      'a.ts': `import * as M from './m0'\n${uses.join('')}`,
+    })
+  const config = join(at, 'tsconfig.json')
+  // Without `esModuleInterop`, with which TypeScript takes a module that holds itself for a circular alias.
+  writeFileSync(
+    config,
+    JSON.stringify({
+      compilerOptions: { ...OPTIONS, esModuleInterop: false },
+      include: ['**/*.ts'],
+    }),
+  )
+  const of = (file: string, element: string, base: string) =>
+    `${relative(at, file)}: ${element} extends ${base}`
+  const p = project(config)
+  const found = Array.from({ length: 8 }, (_, i) => `K${String(i)}`).flatMap((base) =>
+    classes(p)
+      .that()
+      .extend(base)
+      .should()
+      .notExist()
+      .violations()
+      .map((v) => of(v.file, v.element, base)),
+  )
+  const tsm = new Project({ tsConfigFilePath: config })
+  const files = tsm.getSourceFiles()
+  const wanted = files.flatMap((file) =>
+    file.getClasses().flatMap((c) => {
+      const base = c.getBaseClass()?.getName()
+      return base === undefined ? [] : [of(file.getFilePath(), c.getName() ?? '', base)]
+    }),
+  )
+  // Two stars that give one name differently: TypeScript follows the one while it compares them, and calls it a
+  // circular alias. It finds no base there; the first star has it.
+  const CIRCULAR = 2303
+  const circular = new Set(
+    files
+      .filter((file) => file.getPreEmitDiagnostics().some((d) => d.getCode() === CIRCULAR))
+      .map((file) => relative(at, file.getFilePath()).split('/')[0]),
+  )
+  const more = found.filter((one) => !wanted.includes(one) && !circular.has(one.split('/')[0]))
+  expect({ missed: wanted.filter((one) => !found.includes(one)), more }).toEqual({
+    missed: [],
+    more: [],
+  })
+  expect(wanted.length).toBeGreaterThan(50)
+}, 100_000)
 
 it('a property typed by a name that is a type and a value has the type', () => {
   const config = write(join(dir, 'any'), {

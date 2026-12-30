@@ -1579,6 +1579,10 @@ pub struct World<'p> {
     /// The repository root found on the disk for a project root (`eval::context_of`), the last
     /// asked: one search per world (finding 5691).
     identity_root: Mutex<Option<(String, Option<String>)>>,
+    /// What was asked of bases, with the answers ([`World::follow`], [`World::base_class`]).
+    followed: followed::Followed,
+    /// Why the rule in progress cannot be judged ([`World::ran_out`]).
+    ran_out: std::sync::OnceLock<String>,
 }
 
 /// An error eess-ts's own code throws where the rule is judged (a stock defect its users see as
@@ -1668,6 +1672,8 @@ impl<'p> World<'p> {
             coverage: Mutex::new(Vec::new()),
             thrown: std::sync::OnceLock::new(),
             identity_root: Mutex::new(kept.identity_root),
+            followed: followed::Followed::default(),
+            ran_out: std::sync::OnceLock::new(),
         }
     }
     /// What this world read once, for a later world of the same read ([`World::keeping`]).
@@ -1764,6 +1770,10 @@ impl<'p> World<'p> {
     }
     /// The class an `extends` clause names, read without the checker.
     fn clause_class(&self, at: &At<'p>, class: usize) -> Option<(At<'p>, usize)> {
+        let key = (at.address(), class);
+        self.once(&self.followed.clauses, key, || self.clause_read(at, class))
+    }
+    fn clause_read(&self, at: &At<'p>, class: usize) -> Option<(At<'p>, usize)> {
         let clause = at.facts().classes[class].extra.extends.as_ref()?;
         if clause.root.is_some() {
             return match self.follow(at, clause, Meaning::Value) {
@@ -1785,6 +1795,10 @@ impl<'p> World<'p> {
     /// breaks a circular base); a class with no clause has the one class an interface of its own
     /// name extends (declaration merging).
     pub fn base_class(&self, at: &At<'p>, class: usize) -> Option<(At<'p>, usize)> {
+        let key = (at.address(), class);
+        self.once(&self.followed.bases, key, || self.base_read(at, class))
+    }
+    fn base_read(&self, at: &At<'p>, class: usize) -> Option<(At<'p>, usize)> {
         let facts = at.facts();
         if facts.classes[class].extra.extends.is_none() {
             let symbol = facts.classes[class].extra.symbol?;
@@ -1797,7 +1811,8 @@ impl<'p> World<'p> {
         }
         let next = self.clause_class(at, class)?;
         let mut cursor = next.clone();
-        for _ in 0..64 {
+        let mut seen = HashSet::new();
+        while seen.insert((cursor.0.address(), cursor.1)) {
             if cursor.0.path() == at.path() && cursor.1 == class {
                 return None;
             }
@@ -1811,7 +1826,8 @@ impl<'p> World<'p> {
     /// `extendsByName`: the name is the base as written, or as resolved, at any depth.
     pub fn extends(&self, at: &At<'p>, class: usize, name: &str) -> bool {
         let (mut at, mut class) = (at.clone(), class);
-        for _ in 0..64 {
+        let mut met = HashSet::new();
+        while met.insert((at.address(), class)) {
             let base = self.base_class(&at, class);
             if let Some(clause) = &at.facts().classes[class].extra.extends {
                 if clause.text == name {
@@ -1838,7 +1854,7 @@ impl<'p> World<'p> {
         at: &At<'p>,
         clauses: &[Heritage],
         name: &str,
-        seen: &mut HashSet<(String, u32)>,
+        seen: &mut HashSet<(usize, u32)>,
     ) -> bool {
         for clause in clauses {
             if clause.text == name {
@@ -1861,7 +1877,7 @@ impl<'p> World<'p> {
                 return true;
             }
             let parents: Vec<Heritage> = interfaces().flat_map(|t| &t.extends).cloned().collect();
-            if seen.insert((found.at.path().to_string(), found.symbol))
+            if seen.insert((found.at.address(), found.symbol))
                 && self.clauses_reach(&found.at, &parents, name, seen)
             {
                 return true;
@@ -1873,7 +1889,8 @@ impl<'p> World<'p> {
     pub fn implements(&self, at: &At<'p>, class: usize, name: &str) -> bool {
         let mut seen = HashSet::new();
         let (mut at, mut class) = (at.clone(), class);
-        for _ in 0..64 {
+        let mut met = HashSet::new();
+        while met.insert((at.address(), class)) {
             let clauses = at.facts().classes[class].extra.implements.clone();
             if self.clauses_reach(&at, &clauses, name, &mut seen) {
                 return true;
