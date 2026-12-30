@@ -2078,6 +2078,16 @@ fn a_glob_that_no_file_meets_is_declared_missing_and_the_run_says_so() {
             texts.map(|text| (text.to_owned(), json!(0))).collect();
         assert_eq!(looked["declaredMissing"], Value::Object(none));
     }
+    // One text that the rule has as a file and as a module is declared as both.
+    let both = json!([
+        { "chain": [{ "name": "files", "args": ["gone.py"] }] },
+        { "chain": [{ "name": "modulesNamed", "args": ["gone.py"] }] },
+    ]);
+    let mut steps = should("notImport", both);
+    let steps = steps.as_array_mut().unwrap();
+    steps.push(json!({ "name": "expectMissing", "args": ["gone.py"] }));
+    let answer = asked(&dir, "modules", json!({ "root": "." }), json!(steps));
+    assert_eq!(messages(&answer), [] as [String; 0]);
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
