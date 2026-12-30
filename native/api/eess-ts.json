@@ -3165,6 +3165,53 @@
       "ts": "this",
       "self": true
      }
+    },
+    {
+     "name": "expectMissing",
+     "doc": "Declare that what the rule forbids is not there: not yet, or no longer. Each argument is a glob of\n`notImportFrom()` or `onlyHaveTypeImportsFrom()`, by its exact text.\n\nIt turns nothing off: an import of it is found, declared or not. The declaration itself fails the rule, and\nnothing lowers that:\n\n- where the rule names no such glob;\n- where it has expired: a file that the project reads meets the glob, or an import does;\n- where a name one slip away is there, for the glob may be misspelt: `src/infar/**` beside `src/infra`. If the\n  glob is right as it is, `not` says so.\nDeclares missing what the rule names: one text or more, or one with `{ not }`.",
+     "role": "step",
+     "kind": "declaration",
+     "overloads": [
+      {
+       "doc": "Declare that what the rule forbids is not there: not yet, or no longer. Each argument is a glob of\n`notImportFrom()` or `onlyHaveTypeImportsFrom()`, by its exact text.\n\nIt turns nothing off: an import of it is found, declared or not. The declaration itself fails the rule, and\nnothing lowers that:\n\n- where the rule names no such glob;\n- where it has expired: a file that the project reads meets the glob, or an import does;\n- where a name one slip away is there, for the glob may be misspelt: `src/infar/**` beside `src/infra`. If the\n  glob is right as it is, `not` says so.",
+       "params": [
+        {
+         "name": "text",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        },
+        {
+         "name": "options",
+         "type": {
+          "ts": "ExpectMissingOptions",
+          "options": "ExpectMissingOptions"
+         }
+        }
+       ],
+       "returns": {
+        "ts": "this",
+        "self": true
+       }
+      },
+      {
+       "params": [
+        {
+         "name": "texts",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         },
+         "rest": true
+        }
+       ],
+       "returns": {
+        "ts": "this",
+        "self": true
+       }
+      }
+     ]
     }
    ],
    "hiddenMethods": 1
@@ -3224,6 +3271,53 @@
     }
    ],
    "methods": [
+    {
+     "name": "expectMissing",
+     "doc": "Declare that a layer holds no file: not yet, or no longer. Each argument is the name of a `.layer()`. A pair with\nthat layer compares nothing; the other pairs are compared.\n\nThe declaration itself fails the rule, and nothing lowers that: where the rule has no such layer, where the layer\nhas a file, and where a name one slip away from its folder is there, unless `not` names it.\nDeclares missing what the rule names: one text or more, or one with `{ not }`.",
+     "role": "step",
+     "kind": "declaration",
+     "overloads": [
+      {
+       "doc": "Declare that a layer holds no file: not yet, or no longer. Each argument is the name of a `.layer()`. A pair with\nthat layer compares nothing; the other pairs are compared.\n\nThe declaration itself fails the rule, and nothing lowers that: where the rule has no such layer, where the layer\nhas a file, and where a name one slip away from its folder is there, unless `not` names it.",
+       "params": [
+        {
+         "name": "text",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        },
+        {
+         "name": "options",
+         "type": {
+          "ts": "ExpectMissingOptions",
+          "options": "ExpectMissingOptions"
+         }
+        }
+       ],
+       "returns": {
+        "ts": "this",
+        "self": true
+       }
+      },
+      {
+       "params": [
+        {
+         "name": "texts",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         },
+         "rest": true
+        }
+       ],
+       "returns": {
+        "ts": "this",
+        "self": true
+       }
+      }
+     ]
+    },
     {
      "name": "getProject",
      "doc": "The project this rule was built against. See `RuleBuilder.getProject`.",
@@ -4253,6 +4347,53 @@
        "params": [
         {
          "name": "sliceNames",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         },
+         "rest": true
+        }
+       ],
+       "returns": {
+        "ts": "this",
+        "self": true
+       }
+      }
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "doc": "Declare that a layer holds no file: not yet, or no longer. After `assignedFrom()` each argument is a key of its\nmap; after `matching()` it is a name in `notDependOn()` or `respectLayerOrder()`.\n\nThe declaration itself fails the rule, and nothing lowers that: where the rule names no such layer, where the\nlayer has a file, and where a name one slip away from its folder is there, unless `not` names it.\nDeclares missing what the rule names: one text or more, or one with `{ not }`.",
+     "role": "step",
+     "kind": "declaration",
+     "overloads": [
+      {
+       "doc": "Declare that a layer holds no file: not yet, or no longer. After `assignedFrom()` each argument is a key of its\nmap; after `matching()` it is a name in `notDependOn()` or `respectLayerOrder()`.\n\nThe declaration itself fails the rule, and nothing lowers that: where the rule names no such layer, where the\nlayer has a file, and where a name one slip away from its folder is there, unless `not` names it.",
+       "params": [
+        {
+         "name": "text",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        },
+        {
+         "name": "options",
+         "type": {
+          "ts": "ExpectMissingOptions",
+          "options": "ExpectMissingOptions"
+         }
+        }
+       ],
+       "returns": {
+        "ts": "this",
+        "self": true
+       }
+      },
+      {
+       "params": [
+        {
+         "name": "texts",
          "type": {
           "ts": "string",
           "is": "text"
@@ -16802,6 +16943,30 @@
       "is": "number"
      },
      "optional": true
+    }
+   ]
+  },
+  {
+   "name": "ExpectMissingOptions",
+   "doc": "What `.expectMissing()` is told of a text beside the text itself.",
+   "file": "packages/ts/src/core/expect-missing.ts",
+   "fields": [
+    {
+     "name": "not",
+     "doc": "A name that is there and is not what was meant, or several, each written as the finding shows it: `src/v2` for\n`src/v1/**`. It is taken whether or not it is there still.",
+     "type": {
+      "ts": "string | readonly string[]",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "list": {
+         "is": "text"
+        }
+       }
+      ]
+     }
     }
    ]
   },

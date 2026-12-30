@@ -136,6 +136,21 @@ slices(p)
   .check()
 ```
 
+## A Layer With No Files Yet
+
+`.expectMissing()` declares that a layer holds no file: not yet, or no longer. After `assignedFrom()` it takes a key of the map; after `matching()` it takes a name in `notDependOn()` or `respectLayerOrder()`.
+
+```typescript
+slices(p)
+  .assignedFrom({ ui: 'src/ui/**', domain: 'src/domain/**', data: 'src/data/**' })
+  .should()
+  .respectLayerOrder('ui', 'domain', 'data')
+  .expectMissing('data') // comes with the next milestone
+  .check()
+```
+
+The rule fails on the day `src/data` has a file, and says to take the declaration out. It fails too where the rule names no such layer, and where a folder one letter off is there, as for [a glob of `modules()`](/modules#a-folder-that-is-not-there-yet-or-no-longer), where `{ not: … }` is described.
+
 ## Real-World Examples
 
 ### Clean Architecture Layers

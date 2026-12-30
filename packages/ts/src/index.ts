@@ -105,6 +105,7 @@ export {
 
 // Dependency conditions
 export type { ImportOptions } from './core/import-options.js'
+export type { ExpectMissingOptions } from './core/expect-missing.js'
 export { isTypeOnlyImport } from './core/import-options.js'
 export {
   onlyImportFrom,

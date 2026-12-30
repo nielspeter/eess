@@ -217,10 +217,13 @@
         "JsxRuleBuilder.haveNameStartingWith",
         "JsxRuleBuilder.haveNameEndingWith",
         "ModuleRuleBuilder.importFromWithOptions",
+        "ModuleRuleBuilder.expectMissing",
+        "PairFinalBuilder.expectMissing",
         "ResolverRuleBuilder.useInsteadOf",
         "RuleBuilder.select",
         "RuleDeclaration.expectAllExcluded",
-        "SchemaRuleBuilder.haveMatchingResolver"
+        "SchemaRuleBuilder.haveMatchingResolver",
+        "SliceRuleBuilder.expectMissing"
       ],
       "options": [
         "conditionNotImportFrom ignoreTypeImports",

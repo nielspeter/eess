@@ -132,6 +132,35 @@ modules(p)
   .check()
 ```
 
+### A Folder That Is Not There Yet, or No Longer
+
+`notImportFrom('src/legacy/**')` passes where there is no `src/legacy`, and it passes in the same way where the name is misspelt. `.expectMissing()` says that nothing is there and that you mean it:
+
+```typescript
+modules(p)
+  .should()
+  .notImportFrom('src/legacy/**')
+  .expectMissing('src/legacy/**') // deleted in March; it is not to come back
+  .because('the legacy module was replaced')
+  .check()
+```
+
+Write the glob as the rule has it. The declaration turns nothing off: an import of `src/legacy` is found all the same. What it adds is that the rule fails, with a finding that no comment and no baseline takes away, where the declaration is wrong:
+
+- **stale**: the rule names no such glob;
+- **expired**: a file that the project reads is there now, or an import leads there. Take the declaration out;
+- **a near name**: `src/infra` is there, and the rule and the declaration say `src/infar/**`. Correct the rule. If your glob is right as it is, say that the other is something else:
+
+```typescript
+modules(p)
+  .should()
+  .notImportFrom('src/v1/**')
+  .expectMissing('src/v1/**', { not: 'src/v2' }) // or a list: { not: ['src/v2', 'src/v3'] }
+  .check()
+```
+
+It is asked of the files that the project reads and of what they import, never of the disk, so it says the same in every checkout. A glob of `onlyHaveTypeImportsFrom()` is declared in the same way, and so is [a layer](/slices#a-layer-with-no-files-yet).
+
 ### Required Dependencies
 
 ```typescript
