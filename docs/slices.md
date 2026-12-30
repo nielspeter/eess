@@ -149,7 +149,7 @@ slices(p)
   .check()
 ```
 
-The rule fails on the day `src/data` has a file, and says to take the declaration out. It fails too where the rule names no such layer, and where a folder one letter off is there, as for [a glob of `modules()`](/modules#a-folder-that-is-not-there-yet-or-no-longer), where `{ not: … }` is described.
+The rule fails on the day `src/data` has a file, and says to take the declaration out. It fails too where the rule names no such layer, and where a folder one letter off is there, as for [a glob of `modules()`](/modules#a-folder-that-is-not-there-yet-or-no-longer), where `{ not: … }` is described. A rule whose every layer is declared fails as well: it has nothing to compare.
 
 ## Real-World Examples
 

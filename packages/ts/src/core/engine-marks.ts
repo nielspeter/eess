@@ -19,6 +19,19 @@ export function markEmptyByEngine(condition: object): void {
   EMPTY_BY_ENGINE.add(condition)
 }
 
+/** The layers handed to a pair condition that their rule declares missing, with `.expectMissing()`. */
+const DECLARED_MISSING = new WeakSet<object>()
+
+/** Marks `layer` as one that its rule declares missing. */
+export function markDeclaredMissing(layer: object): void {
+  DECLARED_MISSING.add(layer)
+}
+
+/** Whether `layer`'s rule declares it missing: it has no file, and that is no finding. */
+export function declaredMissing(layer: object): boolean {
+  return DECLARED_MISSING.has(layer)
+}
+
 /** Whether the engine reports `condition`'s empty layers, the caller's function judging only pairs. */
 export function emptyByEngine(condition: object): boolean {
   return EMPTY_BY_ENGINE.has(condition)

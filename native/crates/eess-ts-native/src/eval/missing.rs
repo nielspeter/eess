@@ -7,9 +7,11 @@
 use std::collections::BTreeSet;
 
 use eess_kernel::glob::negation;
-use eess_kernel::missing::{Fault, Missing};
+use eess_kernel::missing::{Fault, Missing, folder_met};
 use eess_kernel::violation::UNSUPPRESSABLE;
 use eess_kernel::words::TYPESCRIPT;
+
+use serde_json::Value;
 
 use super::{Cond, Context, Finding, Rule, Target};
 use crate::eval_rest::{Discovery, RestCond, SliceCond, Whole};
@@ -26,6 +28,36 @@ fn forbidden(rule: &Rule) -> Vec<&str> {
     });
     let globs = globs.flatten().map(String::as_str);
     globs.filter(|glob| !negation(glob).1).collect()
+}
+
+/// Why a rule over modules cannot declare `text` missing: it is the name of a package, `knex`, `@scope/name` or `node:fs`. A ban on
+/// one is never held to be dead, installed or not and imported or not, so there is nothing to declare.
+fn is_a_package(text: &str) -> Option<String> {
+    let name = match text.strip_prefix('@').map(|scoped| scoped.split_once('/')) {
+        None => text,
+        Some(Some((scope, name))) if !scope.is_empty() => name,
+        Some(_) => return None,
+    };
+    let letters = |c: char| c.is_ascii_alphanumeric() || "-_.:~".contains(c);
+    // A file beside the tsconfig, of TypeScript's own ending: a package may be `chart.js`.
+    let file = [".ts", ".tsx", ".mts", ".cts"]
+        .iter()
+        .any(|end| name.ends_with(end));
+    (!file && !name.is_empty() && !name.starts_with('.') && name.chars().all(letters)).then(|| {
+        format!(
+            "expectMissing({}) names a package, and a ban on a package is never held to be dead, so there is nothing to declare; remove it",
+            TYPESCRIPT.text(text)
+        )
+    })
+}
+
+impl Rule {
+    /// Takes in what one `.expectMissing()` of a rule over modules declares: globs, and no name of a package.
+    pub(super) fn declares_globs_missing(&mut self, step: &Value) -> Result<(), String> {
+        self.declares_missing(step)?;
+        let mut texts = self.missing.iter().map(|missing| missing.text.as_str());
+        texts.find_map(is_a_package).map_or(Ok(()), Err)
+    }
 }
 
 /// What of the project may meet a declared text.
@@ -139,8 +171,17 @@ pub(super) fn of(rule: &Rule, context: &Context) -> Vec<Finding> {
             return Some(missing.expired(&by, &TYPESCRIPT));
         }
         // A glob that is none was declined when the rule was read.
-        let near = missing.unanswered(glob, &there.iter().map(String::as_str));
-        Some(missing.near(&near.ok().flatten()?, &TYPESCRIPT))
+        let paths = there.iter().map(String::as_str);
+        if let Ok(Some(folder)) = folder_met(glob, paths.clone()) {
+            return Some(missing.expired_folder(folder, glob, &TYPESCRIPT));
+        }
+        let near = missing.unanswered(glob, &paths).ok().flatten()?;
+        let met = if asked == Asked::Slices {
+            there.contains(&near.whole)
+        } else {
+            meets(context, &near.whole, asked).is_some()
+        };
+        Some(missing.near(&near, met, &TYPESCRIPT))
     };
     let faults = rule.missing.iter().filter_map(fault);
     faults

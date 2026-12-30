@@ -276,13 +276,15 @@ export class ModuleRuleBuilder extends RuleBuilder<SourceFile> {
 
   /**
    * Declare that what the rule forbids is not there: not yet, or no longer. Each argument is a glob of
-   * `notImportFrom()` or `onlyHaveTypeImportsFrom()`, by its exact text.
+   * `notImportFrom()` or `onlyHaveTypeImportsFrom()`, by its exact text. The name of a package is refused: a ban on one
+   * is never held to be dead.
    *
    * It turns nothing off: an import of it is found, declared or not. The declaration itself fails the rule, and
    * nothing lowers that:
    *
    * - where the rule names no such glob;
-   * - where it has expired: a file that the project reads meets the glob, or an import does;
+   * - where it has expired: a file that the project reads meets the glob, or an import does, or the glob names a folder
+   *   that is there and nothing in it (`src/inf*`);
    * - where a name one slip away is there, for the glob may be misspelt: `src/infar/**` beside `src/infra`. If the
    *   glob is right as it is, `not` says so.
    *

@@ -31,8 +31,9 @@ modules(p).not_import(files("app/v1/**")).expect_missing("app/v1/**", not_="app/
   - a key of `assignedFrom()`, or a layer of `crossLayer()`;
   - a name in `notDependOn()` or `respectLayerOrder()` after `slices().matching()`;
   - in eess-py, the glob of a `files(…)` target, as well as the names it takes today.
+- **It does not name a package**, `knex` or `@scope/name`: eess-ts refuses that by name, for a ban on a package is never held to be dead, installed or not and imported or not. Allowing it later is no break; the other way round is.
 - **One half of a brace is not named by itself.** `'src/{infra,legacy}/**'` with a dead `legacy` is written as two globs, and the second is declared. So a text is always one that stands in the rule, and _stale_ is decided by comparing two texts.
-- **Its findings, which nothing lowers:** _stale_ (the rule names no such target), _expired_ (a file that the project reads meets it, or the layer has a file), and _a near name_ (something that the project reads is one letter off, and `not` does not name it). The third offers the near name to write first, and then
+- **Its findings, which nothing lowers:** _stale_ (the rule names no such target), _expired_ (a file that the project reads meets it, or the layer has a file; or the glob names a folder of such files as it is written, `**/infra`, and reaches nothing in it), and _a near name_ (something that the project reads is one letter off, and `not` does not name it). The third offers the whole glob to write first, with the near name in it, and then
   the declaration with `not`.
 - **What is near** is a name that is one slip of the hand (a letter added, dropped or changed, or two neighbours that changed places) from the first name in the glob that the project reads nothing by, beside the same folder. It is written as the glob is, up to that name: `src/v2` for `src/v1/**`, and `**/v2` for `**/v1/**`, however many folders of that name there are. The finding adds
   one place where it is.
