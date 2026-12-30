@@ -17,6 +17,8 @@
 - **A forbidden target is dead** where none of these meets it: a file that the project reads, an import of the project by its path or its text, a file on disk under the repository, the folder of an installed package. It is asked for `notImportFrom()`, `onlyHaveTypeImportsFrom()` and what is built on them, and for no other condition.
 - **A layer is dead** where no file that the project reads meets its glob, whether or not the disk has the folder. The finding says where that folder is and what keeps it out, in `doctor`'s words of today.
 - **A name after `slices().matching()`** that is none of the folders found is asked as a forbidden target in `notDependOn()`, and as a layer in `respectLayerOrder()`.
+- **A name that `assignedFrom()` does not define is told wherever a condition says it** (rule 2, with no declaration for it). In a 1.x `respectLayerOrder()` passes over it while two or more of its names are defined, as its documentation always said, and one order may be kept for several packages. So a misspelt layer is silent until then, and the
+  guide says what to write instead: the order filtered by the keys of the map.
 - **Each argument by itself, and each alternative in braces**, but for a file's ending (`*.{ts,tsx}`). That closes [bug 1241](../bugs/1241-a-brace-with-one-half-that-names-nothing-is-green.md) for what a rule forbids. In a selection it stays that bug's.
 - **An error that nothing lowers.** It shows the rule's reason, the nearest name, and the two ways out: mend it, or declare it.
 - **A search that ends "not determined" is a finding**, never "there" ([ADR-016](../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md)). A declared target is not searched for, so there is always a way out.
@@ -26,9 +28,12 @@
 ## Pieces
 
 1. **The guard of a forbidden target**, over the ground that [plan 1248](./1248-expect-missing-names-a-glob-and-a-layer.md)'s `doctor` built: the finding, each argument, each alternative. Red first at `check()` and at the command.
-2. **The guard of an empty layer** among living ones, and the names after `matching()`.
+   It takes in what items a and b of the spike leave silent, for a 1.x may not turn a live ban red: a glob that is a folder's name and no file of it, at any depth (`'**/infra'` beside `src/infra`) or as a set (`'src/inf*'`, `'src/@(infra|legacy)'`), and a scope as a set
+   (`'@ac*'`, `'@{acme,b}'`). Each is dead by the ground's own rule, since a folder is no file. The finding then says `/**`, as eess-ts's finding for `'src/infra'` does. What Node itself is imported by (`'**/events'`) belongs to the ground, as an installed package does.
+   One name alone (`'infra'` beside a folder of that name) stays silent: it is how a package is written, and that is not asked.
+2. **The guard of an empty layer** among living ones, the names after `matching()`, and a name in an order that `assignedFrom()` does not define.
 3. **The presets.** Each glob that a preset writes by itself carries a mark, on the glob and not on the rule: `agentGuardrails`' three patterns, `strictBoundaries`' folders and test files, the other layers in `layeredArchitecture`'s type-import rule. The mark is on the `/internal` door alone. The caller's own words are
-   asked: a dead `shared` under `strict` and a dead key of `restrictedPackages` are quiet today.
+   asked: a dead `shared` under `strict`, a dead key of `restrictedPackages`, and a scope alone among its packages are quiet today. That preset makes a rule of each package, so of `['@acme', '@acme/**']` it has to say to the first rule that the second is there.
 4. **The presets' option** `expectMissing`: any text that the caller wrote, not a layer's name alone, each a text or `{ target, not }`. _Stale_ is asked once over the whole preset, since most of its rules do not name that target. A preset of somebody else's takes the list as its own argument and hands it on, and `docs/presets.md`
    shows it.
 5. **eess-py.** A dead `files(…)` target is red there already. What is new: each half of its braces, and the error for a near name of a declared dotted name.
