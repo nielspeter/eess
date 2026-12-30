@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import keyword
 import pathlib
 from collections.abc import Callable
 from typing import Any
@@ -182,7 +183,8 @@ def rebuilt(plan: dict[str, Any]) -> Chain:
             elif isinstance(arg, dict) and "regex" in arg:
                 args.append(eess_py.pattern(arg["regex"], *([arg["flags"]] if arg["flags"] else [])))
             elif isinstance(arg, dict):
-                kwargs.update({snake(k): v for k, v in arg.items()})
+                # A name that is a word of Python's is written with an underscore after it (`not_`).
+                kwargs.update({snake(k) + "_" * keyword.iskeyword(snake(k)): v for k, v in arg.items()})
             else:
                 args.append(arg)
         chain = getattr(chain, snake(step["name"]))(*args, **kwargs)

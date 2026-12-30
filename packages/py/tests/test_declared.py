@@ -328,7 +328,7 @@ def eess(*args: str) -> subprocess.CompletedProcess[str]:
 def test_each_command_takes_a_declaration_and_says_it(at: Write) -> None:
     at(LAYERS)
     pathlib.Path("rules.py").write_text(RULES, encoding="utf-8")
-    line = "the rules declare missing: `app/old/**` (`app/no-old`)"
+    line = "the rules declare missing: `app/old/**` (`app/no-old`); `MySQLdb` (`app/no-driver`)"
     wrote = eess("baseline", "rules.py", "--output", "known.json")
     assert (wrote.returncode, json.loads(pathlib.Path("known.json").read_text(encoding="utf-8"))["violations"]) == (0, []), wrote
     for beside in ((), ("--baseline", "known.json")):

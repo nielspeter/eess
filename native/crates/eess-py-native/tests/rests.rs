@@ -2032,8 +2032,9 @@ fn messages(answer: &RuleAnswer) -> Vec<String> {
 #[test]
 fn a_glob_that_no_file_meets_is_declared_missing_and_the_run_says_so() {
     let dir = project("declared-glob", LAYERS);
-    let quiet: [(&str, &[&str], Value); 7] = [
+    let quiet: [(&str, &[&str], Value); 8] = [
         ("notImport", &["app/old/**"], json!(["app/old/**"])),
+        ("notImport", &["old-app.py"], json!(["old-app.py"])),
         (
             "notImport",
             &["app/old/**", "gone.py"],
