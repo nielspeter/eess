@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Ready — 2026-12-30. [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md) rules 1 to 3 are Accepted by the session that leads this work; the owner may overrule them at the merge.
+- **State:** Ready — 2026-12-30, under way: pieces 1 and 2 are built. [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md) rules 1 to 3 are Accepted by the session that leads this work; the owner may overrule them at the merge.
 - **Priority:** High — it ships in a 1.x, before the guards of [plan 1249](./1249-a-dead-target-is-a-finding.md), so that a project is green on the day it takes 2.0. Without it the guards leave a right rule with no spelling that is green.
 - **Effort:** Medium — seven pieces of about an hour, each reviewed in one sitting; two or three pull requests.
 - **Created:** 2026-12-30
@@ -34,7 +34,7 @@ modules(p).not_import(files("app/v1/**")).expect_missing("app/v1/**", not_="app/
 - **One half of a brace is not named by itself.** `'src/{infra,legacy}/**'` with a dead `legacy` is written as two globs, and the second is declared. So a text is always one that stands in the rule, and _stale_ is decided by comparing two texts.
 - **Its findings, which nothing lowers:** _stale_ (the rule names no such target), _expired_ (a file that the project reads meets it, or the layer has a file), and _a near name_ (something that the project reads is one letter off, and `not` does not name it). The third offers the near name to write first, and then
   the declaration with `not`.
-- **What is near** is a name that is one letter off (added, dropped or changed) from the first name in the glob that the project reads nothing by, beside the same folder. It is written as the glob is, up to that name: `src/v2` for `src/v1/**`, and `**/v2` for `**/v1/**`, however many folders of that name there are. The finding adds
+- **What is near** is a name that is one slip of the hand (a letter added, dropped or changed, or two neighbours that changed places) from the first name in the glob that the project reads nothing by, beside the same folder. It is written as the glob is, up to that name: `src/v2` for `src/v1/**`, and `**/v2` for `**/v1/**`, however many folders of that name there are. The finding adds
   one place where it is.
 - **An answer is never stale.** `not: 'src/v2'` is taken where `src/v2` is not there, so nobody can be trapped by it.
 - **It judges nothing new of a ban that is not declared.** That is [plan 1249](./1249-a-dead-target-is-a-finding.md).
@@ -46,7 +46,7 @@ modules(p).not_import(files("app/v1/**")).expect_missing("app/v1/**", not_="app/
 1. **The kernel: what is near.** The count of letters between two names (`distance` in `native/crates/eess-py-native/src/defined.rs`) moves into `native/crates/eess-kernel-native`, unchanged, and eess-py calls it there. The search for the nearest name of a glob goes beside it, with the words of the three findings. The branch for
    [bug 1241](../bugs/1241-a-brace-with-one-half-that-names-nothing-is-green.md) has such a search for eess-py (`near_to` in `globs.rs`: the first name nothing matches, at most a third of its letters apart, the nearest first, five at most). It is the start of the kernel's; whoever is merged second makes eess-py call the kernel's, and its recorded
    cases hold the answers. Rust alone, with its tests. Its measure: each letter of the own name of each folder of this repository dropped in turn, and the right folder comes first. The spike did that with a prototype: 991 of 991.
-2. **eess-ts's engine:** the step in the plan of a modules rule, a slices rule and a `crossLayer()` rule, and the three findings. Red first through a plan. A pair of `crossLayer()` with a declared layer compares nothing and is no finding, and the receipt names the layer.
+2. **eess-ts's engine:** the step in the plan of a modules rule, a slices rule and a `crossLayer()` rule, and the three findings. Red first through a plan. A pair of `crossLayer()` with a declared layer compares nothing and is no finding; the receipt names the layer from piece 5 on, as it does each declared text.
 3. **eess-ts's host:** the method with its overloads, `native/api/eess-ts.json` (from which a Python builder of eess-ts would be made; there is none today), recorded cases, and the reference page.
 4. **eess-py:** a glob of `files(…)`, and `not_`. Its three findings are the kernel's.
 5. **What a run says.** Each command's run lists what is declared, and the receipt carries it beside `declaredEmpty`. On the terminal and in `github` it is one line. In `--format json` eess-ts has no place for it today: `notes`, and `declaredMissing` on the rule's entry in `rules`, as eess-py's document has them;

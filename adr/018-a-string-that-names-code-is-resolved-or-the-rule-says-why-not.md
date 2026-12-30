@@ -59,7 +59,7 @@ nothing, that is a finding and not a silence, unless the author has said that no
      about it are findings, and nothing lowers them either:
      - it is _stale_: the rule names no such target;
      - it has _expired_: a file that the project reads meets it. Asked of what the project reads and not of the disk, for a folder that a build makes is on one machine's disk and not on another's;
-     - it _has a near name_: something that is there is one letter off. The declaration answers that by naming it, `.expectMissing('src/v1/**', { not: 'src/v2' })`, and the answer is accepted whether or not `src/v2` is there. The finding offers the near name first,
+     - it _has a near name_: something that is there is one letter off, or has two neighbouring letters in the other order (`infar` for `infra`). The declaration answers that by naming it, `.expectMissing('src/v1/**', { not: 'src/v2' })`, and the answer is accepted whether or not `src/v2` is there. The finding offers the near name first,
        and never the option by itself.
    - **A layer of `crossLayer()` is declared by the same word**, `.expectMissing('data')`. A pair with a declared layer compares nothing: the declaration answers for that too, and the receipt says so. What `.expectEmpty()` does there is as it was.
    - **Every command's run lists what is declared, in every format, and the receipt carries it** ([ADR-014](./014-the-emitter-refuses-a-verdict-without-evidence.md)). That line is for a reader. No verdict rests on its being read: `.check()` in a test prints nothing of it, and the trial of pull request 534 met a rule that had gone nearly blind, and that said so in a line at every run since August, unread.
