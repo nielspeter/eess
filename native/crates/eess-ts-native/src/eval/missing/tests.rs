@@ -650,8 +650,21 @@ fn the_receipt_says_what_is_declared() {
     assert_eq!(of("no/old", None), Value::Null);
     let old = || Some(json!(["src/old/**"]));
     let words = "should not import from \"src/old/**\"";
-    let entry = |id: Value, rule: &str| json!([{ "ruleId": id, "rule": rule, "examined": 5, "missing": ["src/old/**"] }]);
-    assert_eq!(of("no/old", old()), entry(json!("no/old"), words));
-    let unnamed = format!("modules {words}");
-    assert_eq!(of(super::super::NO_ID, old()), entry(Value::Null, &unnamed));
+    let said = json!({ "rule": words, "examined": 5, "missing": ["src/old/**"] });
+    assert_eq!(of(super::super::NO_ID, old()), json!([said]));
+    let mut named = said.clone();
+    named["ruleId"] = json!("no/old");
+    assert_eq!(of("no/old", old()), json!([named]));
+    // A rule over layers with no id is `unnamed` wherever it is named, as eess-ts names it.
+    let pairs = own_pairs("haveMatchingCounterpart", &json!([]));
+    let layers = [("store", "src/store/**"), ("data", "src/data/**")];
+    let steps = pairs_of(&layers, &pairs, Some(json!(["data"])));
+    let said = held.answered_as(super::super::NO_ID, "crossLayer", steps, |_| {
+        Err("nothing is asked".to_string())
+    });
+    let named = &said["receipt"]["declaredMissing"][0];
+    assert_eq!(
+        (&named["rule"], &named["missing"]),
+        (&json!("unnamed"), &json!(["data"]))
+    );
 }
