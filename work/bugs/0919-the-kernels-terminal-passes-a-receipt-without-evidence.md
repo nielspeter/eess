@@ -4,9 +4,11 @@
 
 - **State:** Draft
 - **Severity:** Medium — a verdict that rests on nothing is a pass, which
-  [ADR-014](../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) forbids "on every path". No host sends such a
-  receipt today: TypeScript's builders make the evidence as they judge, and the runtime of the Python packages refuses a
-  receipt that lacks it before it asks. A host written tomorrow, or a dialect's engine that misspells a key, has nothing behind it.
+  [ADR-014](../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) forbids "on every path". One host sent such a
+  receipt until [bug 1262](./fixed/1262-check-passes-a-cross-layer-rule-whose-mapping-pairs-nothing.md) was fixed: a `crossLayer()` rule
+  of eess-ts whose `mapping()` kept no pair, which `.check()` passed. Every other builder of eess-ts says of itself that it examined
+  nothing, and the runtime of the Python packages refuses a receipt that lacks the evidence before it asks. A host written tomorrow,
+  or a dialect's engine that misspells a key, has nothing behind it.
 - **Origin:** self-found · the second review of the design of [plan 0686](../plans/completed/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
   task 82, its finding 16
 - **Reported:** 2026-12-23
@@ -51,6 +53,9 @@ Not built. The gate is asked of the receipt as the `terminal` reads it, before t
 those no `.excluding()` waives. What a rule whose findings are all excluded answers is a pass still, for it examined something. The
 gate's `Appended` for `declared_empty` with elements examined is the terminal's own finding already
 (`native/crates/eess-kernel-native/src/terminal.rs`, `evidenced`), so a test holds that it is said once.
+
+With [bug 1262](./fixed/1262-check-passes-a-cross-layer-rule-whose-mapping-pairs-nothing.md) in, this is safe for `crossLayer()`: a rule
+that kept no pair has a finding of its own or says that it is declared empty, so the gate adds nothing to it at `.check()`.
 
 ## Verification
 
