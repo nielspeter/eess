@@ -29,6 +29,7 @@ pub mod facts;
 mod globs;
 mod grammar;
 mod handlers;
+mod heritage;
 mod hints;
 mod imports;
 pub mod judge;

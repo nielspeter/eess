@@ -117,7 +117,7 @@ fn a_step_with_nothing_to_write_says_so() {
 #[test]
 fn each_form_is_told_and_what_it_says_to_write_finds_the_import() {
     let all = |glob: &str| vec![glob.to_string()];
-    let beside = |glob: &str| vec!["src/**".to_string(), glob.to_string()];
+    let beside = |glob: &str| vec!["src/**/*".to_string(), glob.to_string()];
     for (condition, globs, what, way) in [
         (
             "notImportFrom",
@@ -168,7 +168,7 @@ fn each_form_is_told_and_what_it_says_to_write_finds_the_import() {
             "folder",
             Some("!src/infra/**"),
         ),
-        // A `!` beside another glob takes nothing out of what that one allows.
+        // A `!` beside another glob takes nothing out of what that one allows. One of `'src/**'` is told by the text (bug 1260).
         ("onlyImportFrom", beside("!src/infra"), "folder", None),
         // With `/**` it takes out the one folder and not the other.
         (
@@ -194,7 +194,7 @@ fn each_form_is_told_and_what_it_says_to_write_finds_the_import() {
         ),
         (
             "onlyImportFrom",
-            vec!["**".to_string(), "!@acme".to_string()],
+            vec!["**/*".to_string(), "!@acme".to_string()],
             "scope",
             None,
         ),
@@ -424,12 +424,12 @@ fn a_glob_beside_one_that_finds_the_same_is_not_told() {
         ("notImportFrom", json!(["@zed", "@acm/**"]), true),
         (
             "onlyImportFrom",
-            json!(["**", "!src/deep", "!src/deep/**"]),
+            json!(["**/*", "!src/deep", "!src/deep/**"]),
             false,
         ),
         (
             "onlyImportFrom",
-            json!(["**", "src/deep/**", "!src/deep"]),
+            json!(["**/*", "src/d*/**", "!src/deep"]),
             true,
         ),
     ] {
@@ -617,10 +617,21 @@ fn the_disk_is_asked_for_one_place_and_for_the_names_of_packages() {
     // The step it says to add is one that finds the folder, as the glob is.
     let steps = vec![
         step("should", &json!([])),
-        step("onlyImportFrom", &json!(["**", "!/tools/gen"])),
+        step("onlyImportFrom", &json!(["**/*", "!/tools/gen"])),
     ];
     let found = judged_in(true, &root, &files, &json!({}), steps);
     let added = added(&found, "!/tools/gen");
     assert_eq!(added.as_deref(), Some("tools/gen/**"), "{found:?}");
+    // And the step that is told by its text (bug 1260).
+    for glob in ["!/tools/gen", "!tools//gen", "!tools/gen"] {
+        let steps = vec![
+            step("should", &json!([])),
+            step("onlyImportFrom", &json!(["**", glob])),
+        ];
+        let found = judged_in(true, &root, &files, &json!({}), steps);
+        let says =
+            "Write two steps: .onlyImportFrom(\"**\").andShould().notImportFrom(\"tools/gen/**\").";
+        assert_eq!(found[0].2, says, "{glob}");
+    }
     std::fs::remove_dir_all(&above).unwrap();
 }

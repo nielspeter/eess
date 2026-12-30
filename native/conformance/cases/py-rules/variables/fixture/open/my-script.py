@@ -11,3 +11,13 @@ class There(Here):
 
 class Plain:
     ONE = 1
+
+
+def makes():
+    class Local(Enum):
+        pass
+
+    class Of(Local):
+        ONE = 1
+
+    return Of

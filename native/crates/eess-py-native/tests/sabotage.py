@@ -86,6 +86,7 @@ ELEMENTS = f"{CRATE}/src/elements.rs"
 CLASSES = f"{CRATE}/src/classes.rs"
 HANDLERS = f"{CRATE}/src/handlers.rs"
 VARIABLES = f"{CRATE}/src/variables.rs"
+HERITAGE = f"{CRATE}/src/heritage.rs"
 COMMENTS = f"{CRATE}/src/comments.rs"
 REQUEST = f"{CRATE}/src/request.rs"
 DISK = f"{CRATE}/src/disk.rs"
@@ -1276,7 +1277,7 @@ ROWS = [
     ("walk: which module a name is in a module is not known", WALK_OF_NAMES, "                for (module, stand) in &held.modules {\n                    let taken = kept.dotted(&format!(\"{module}.{part}\"));\n                    ground", "                for (module, stand) in held.modules.iter().take(0) {\n                    let taken = kept.dotted(&format!(\"{module}.{part}\"));\n                    ground"),
     ("walk: what is taken of a gap not told", WALK_OF_NAMES, "                        part: Some(part.clone()),\n                        last: true,", "                        last: true,"),
     ("walk: a part of a gap asked as its last", WALK_OF_NAMES, "                        last: false,\n", "                        last: true,\n"),
-    ("walk: the last part of a name not taken off", WALK_OF_NAMES, "                match self.left(goal, part) {", "                match Some(goal).filter(|_| self.left(goal, part).is_some()) {"),
+    ("walk: the last part of a name not taken off", WALK_OF_NAMES, "                match self.left(goal, part).or(nothing) {", "                match Some(goal).filter(|_| self.left(goal, part).is_some()).or(nothing) {"),
     ("walk: what a module is before its part counts as another", WALK_OF_NAMES, "                            module: false,\n                            ..before", "                            ..before"),
     ("walk: a name that ends in another part is nothing", WALK_OF_NAMES, "                    None => said.other |= held.other,", "                    None => {}"),
     ("walk: a name asked for by its own is what it is given", WALK_OF_NAMES, "        let all = own.iter().all(|own| own.asked.is_some());", "        let all = false;"),
@@ -1293,9 +1294,9 @@ ROWS = [
     ("binds: a `*` import that takes `__package__` sets the module's package (bug 0962)", BINDINGS, "        writes_own_package(facts) || stars.any(|star| self.gives_a_package(&found_as(star)))", "        writes_own_package(facts)"),
     ("binds: only an `__all__` that lists `__package__` gives it", BINDINGS, 'facts.is_some_and(|facts| facts.all.iter().any(|change| lists(change, "__package__")))', "facts.is_some_and(|facts| !facts.all.is_empty())"),
     ("walk: a module is nothing", WALK_OF_NAMES, "                    Lies::Module(_) => said.module = !said.doubted,", "                    Lies::Module(_) => {}"),
-    ("walk: what no way says is nothing", WALK_OF_NAMES, "                said.other |= leads.rest;\n", ""),
+    ("walk: what no way says is nothing", WALK_OF_NAMES, "                said.other |= leads.rest && !alone;\n", ""),
     ("walk: what a name may be by no way is no thing at all", WALK_OF_NAMES, "                ground.other |= leads.rest;\n", ""),
-    ("walk: a read holds no more than its whole name", WALK_OF_NAMES, "        if alone.is_some() || self.asks == Asks::It {", "        if true {"),
+    ("walk: a read holds no more than its whole name", WALK_OF_NAMES, "        if alone.is_some() || self.asks != Asks::WhatItHolds {", "        if true {"),
     ("walk: what is under a name asked for is only what ends so", WALK_OF_NAMES, "let left = (holds || !left.is_empty()).then", "let left = (!left.is_empty()).then"),
     ("walk: what is asked for by its whole name is not asked of a part", WALK_OF_NAMES, "let whole = (holds && goal != ALL).then(|| self.goal(ALL));", "let whole = (holds && goal != ALL && false).then(|| self.goal(ALL));"),
     ("walk: a name whose parts are none asked for is asked", WALK_OF_NAMES, "                Asks::WhatItHolds => parts,\n", "                Asks::WhatItHolds => ends,\n"),
@@ -1375,7 +1376,7 @@ ROWS = [
     ("review: a name asked for by its own name is read after the others", WALK_OF_NAMES, "        let own = leads.ways.iter().filter(|(_, way)| !way.stand.doubted);", "        let own = leads.ways.iter().filter(|_| false);"),
     ("review: too many sets to look for pass", SOUGHT, "            self.ran_out = true;\n", "            let _ = 0;\n"),
     ("review: running out is no cause of the rule", JUDGE, "            self.ran_out(asked.ran_out().into_iter(), &mut judged);\n", ""),
-    ("review: an enumeration's bases above the first not asked", VARIABLES, "                .is_some_and(|class| self.bases_say(class, &facts, &path, &mut met, &mut waiting))", "                .is_some_and(|_| false)"),
+    ("review: an enumeration's bases above the first not asked", HERITAGE, "above.map(|class| known(&class)).collect();", "above.map(|_| Climbed::default()).collect();"),
     ("review: a chain of `*` imports stops at the second", BINDINGS, "                                Started::Stars(starring) => waiting.push(starring),\n                            }\n                        }\n", "                                Started::Stars(_) => given = Some(Binds::Unknown),\n                            }\n                        }\n"),
     ("review: a module's `*` imports past the first not asked whether they hold a name", DEFINED, "                        Held::Stars(holding) => Next::Push(holding),", "                        Held::Stars(_) => Next::Given(None),"),
     ("review: a definition beside what else a module binds the name to is none of them", WAYS, "        if !ways.defined.is_empty() && !ways.ways.is_empty() {\n            let own", "        if false {\n            let own"),
@@ -1410,11 +1411,31 @@ ROWS = [
     ("variables: Any is a hint", VARIABLES, "let vague = step.flag(\"refuseAny\") && is_any(annotation, facts);", "let vague = false;"),
     ("variables: Any is none where nobody asks", VARIABLES, "step.flag(\"refuseAny\") && is_any(annotation, facts)", "is_any(annotation, facts)"),
     ("variables: a type a call declares asked", VARIABLES, "if declares.is_some_and(|at| self.is(&self.declares, at, facts, file))\n            || ", "if "),
-    ("variables: an enumeration's member asked", VARIABLES, "            if self.is(&self.enumerations, base, facts, file) {\n                return true;", "            if false {\n                return true;"),
-    ("variables: a member of one of the project's asked", VARIABLES, "                waiting.extend(at.into_iter().map(|at| (path.clone(), facts.clone(), at)));", "                drop(at);"),
-    ("variables: a class that is its own base asked for ever", VARIABLES, "        if !met.insert((file.to_path_buf(), class.line)) {\n            return false;\n        }", "        met.insert((file.to_path_buf(), class.line));"),
+    ("variables: an enumeration's member asked", VARIABLES, "            || variable.class.is_some_and(is_an_enumeration)\n", "            || variable.class.is_some_and(is_an_enumeration) && false\n"),
+    ("variables: a member of one of the project's asked", HERITAGE, "let above = base.ours.iter().flat_map(", "let above = base.ours.iter().take(0).flat_map("),
     ("variables: the backported types asked", VARIABLES, "[of(&DECLARES), of(&ENUMERATIONS), backported.collect()].concat();", "[of(&DECLARES), of(&ENUMERATIONS)].concat();"),
     ("variables: an enumeration that a call makes asked", VARIABLES, "[of(&DECLARES), of(&ENUMERATIONS), backported.collect()].concat();", "[of(&DECLARES), backported.collect()].concat();"),
+    ("variables: the member of what may be an enumeration not asked", VARIABLES, "self.enumerations.of(file, at) == Extends::Yes;", "self.enumerations.of(file, at) != Extends::No;"),
+    # Bases (plan 1235, task 3): what each may be, and what a class is by them.
+    ("heritage: one of the things that a base may be is enough", HERITAGE, "above.iter().all(|above| above.does)", "above.iter().any(|above| above.does)"),
+    ("heritage: what else a base may be is left out", HERITAGE, "does: is_one && !base.other && ", "does: is_one && "),
+    ("heritage: a base that may be nothing extends", HERITAGE, "does: is_one && ", "does: "),
+    ("heritage: a base that may be one of the names is none", HERITAGE, "may: base.it || base.other", "may: base.other"),
+    ("heritage: a base that may be anything is none", HERITAGE, "may: base.it || base.other", "may: base.it"),
+    ("heritage: a base that is not known to extend does not", HERITAGE, " || above.iter().any(|above| above.may),", ","),
+    ("heritage: a class is a base of its own", HERITAGE, ".filter(|(each, _)| !is_its_own || each < at);", ".filter(|(each, _)| !is_its_own || each <= at);"),
+    ("heritage: a class's own name is no class above it", HERITAGE, ".filter(|(each, _)| !is_its_own || each < at);", ".filter(|_| !is_its_own);"),
+    ("heritage: the last base alone", HERITAGE, "climbed.does |= said", "climbed.does = said"),
+    ("heritage: a base that no name says is none", HERITAGE, "climbed.may |= said.is_none_or(", "climbed.may |= said.is_some_and("),
+    ("ours: a class of the project's own is another thing", WALK_OF_NAMES, "self.asks == Asks::ItOrOurs && !leads.defined.is_empty();", "false;"),
+    ("ours: what a class of the project's own holds is not asked", WALK_OF_NAMES, "self.left(goal, part).or(nothing)", "self.left(goal, part)"),
+    ("ours: a class that does not hold the name is passed over", WALK_OF_NAMES, "other: before.other || ours.len() < before.ours.len(),", "other: before.other,"),
+    ("ours: a definition that nothing else gives is anything", WALK_OF_NAMES, "let alone = is_ours && leads.ways.is_empty()", "let alone = false && leads.ways.is_empty()"),
+    ("ours: a value beside a definition is nothing", WALK_OF_NAMES, "                    said.other |= leads.value;\n", ""),
+    ("ours: a definition beside an alias of the name is what the name may be", WALK_OF_NAMES, "matches!(way.to, To::Itself(_)) && way.stand == Stand::SURE", "matches!(way.to, To::Itself(_)) && !way.stand.doubted"),
+    ("ours: what an import overrules is what the name may be", WALK_OF_NAMES, "        if stand.counts {\n            self.ours", "        if true {\n            self.ours"),
+    ("ours: what no source says is none of the names for certain", MEANT, "found.other |= said.module || said.other || !certain;", "found.other |= said.module || said.other || !certain && false;"),
+    ("ours: a module is no other thing", MEANT, "found.other |= said.module || said.other", "found.other |= said.other"),
     ("variables: one with a hint not found", VARIABLES, "    let annotated = variable.annotation.is_some();", "    let annotated = false;"),
     ("variables: an option of functions read", PLAN, "    options_read_on(subject, def, &args, words)?;\n", ""),
     ("variables: a name annotated nowhere else", FACTS, "variable.annotated = annotated.contains(&name);", "variable.annotated = variable.annotation.is_some();"),
@@ -2428,6 +2449,7 @@ FLOOR = 1500
 # name is judged only while the base still holds the old), for a fault there would red every open branch the day after
 # its row's pull request merged, and a misspelt name is seen at once: its row is then reported gone.
 RETIRED: list[tuple[str, str]] = [
+    ("variables: a class that is its own base asked for ever", "renamed: heritage: a class is a base of its own"),
     ('targets: a stale declaration taken', 'renamed: targets: a stale declaration is no finding'),
     ('defined: a module given by importlib.import_module gives itself nothing', "out of scope by the owner's ruling of 2026-12-23 (ADR-026, amended): the guess that a module may give itself names (`may_add`) is gone with its readers; the row broke it so that a module given by importlib.import_module gives itself nothing"),
     ('binds: a name a module may give itself and binds nowhere is taken as not bound', "out of scope by the owner's ruling of 2026-12-23 (ADR-026, amended): the guess that a module may give itself names (`may_add`) is gone with its readers; the row broke it so that a name a module may give itself and binds nowhere is taken as not bound"),

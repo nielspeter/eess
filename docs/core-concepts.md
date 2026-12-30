@@ -184,6 +184,20 @@ where an import may be written as the glob is, and be found: `from 'src/infra'` 
 anything said of `'**/infra'`, which finds `from '@acme/kit/infra'`, and nothing in your own folder
 `src/infra`. For that write `'**/infra/**'`.
 
+A `!` in `onlyImportFrom()` takes nothing out of what another glob allows, for an import is allowed where
+any one of the globs allows it: `onlyImportFrom('src/**', '!src/infra/**')` would pass over an import from
+`src/infra`, and over any other. Such a rule fails, and the finding gives the two steps to write:
+`.onlyImportFrom('src/**').andShould().notImportFrom('src/infra/**')`. The second forbids all of that folder.
+To allow its index, write `.onlyImportFrom('!src/infra/**', 'src/infra/index.ts')` in its place: a `!` alone
+does what it says, and so does one with exceptions to it.
+
+This is told only where another glob ends in `/**` and stands above the `!`, and where both are made of plain
+names, `*` and `**` between the slashes, and at most one `{a,b}`. `'**', '!**/*.test.ts'` finds nothing either,
+and is not told. Two more forms find less than they read as, and say nothing. `'!src/infra/**', '!src/old/**'` allows everything between them: write
+`.notImportFrom('src/infra/**', 'src/old/**')`. `'src/shared/**', '!src/infra/**'` finds an import from
+`src/infra`, and passes over one from anywhere else: to allow `src/shared` alone, write `'src/shared/**'`
+alone.
+
 **One case has no working anywhere-glob.** `**` does not cross a segment that begins with a
 dot, so `'**/*.ts'` never reaches `.storybook/main.ts` inside your project. Name the segment
 literally: `'.storybook/**'` works, because a project-relative glob is matched from the root,
