@@ -78,6 +78,9 @@ pub(super) enum To {
     Dotted(String),
     /// The name itself and no other, by each name that it has: a builtin's, one that nothing says, or the module's own.
     Itself(Vec<String>),
+    /// The same, where the class's body or the function that reads it defines it: what `Outer`'s body reads as `Inner` is
+    /// `app.Outer.Inner`, and nobody there names `app.Outer`.
+    OfItsBody(Vec<String>),
     /// What another read of the module is, by its index in the references.
     Read(usize),
 }
@@ -578,20 +581,21 @@ impl Reading<'_, '_, '_> {
         let own: BTreeSet<&str> = self.own_definitions(told).collect();
         let own = own.into_iter().flat_map(|name| self.by_its_module(name));
         let own: Vec<String> = own.collect();
+        let mut to: fn(Vec<String>) -> To = To::Itself;
         if is_the_modules && !own.is_empty() {
             let why = format!(
                 "`{first}` is the class's own where a condition holds, and the module's where it does not"
             );
             ways.parted = Some(why.into());
-            ways.add(To::Itself(own), told.beside_others(), None);
-        } else {
-            names.extend(own);
+            ways.add(To::OfItsBody(own), told.beside_others(), None);
+        } else if !own.is_empty() {
+            (names, to) = (own, To::OfItsBody);
         }
         if told.binding == Binding::Unbound || told.opaque || told.own == OfItsOwn::AsWritten {
             names.push(first.to_owned());
         }
         if is_the_modules || !names.is_empty() {
-            ways.add(To::Itself(names), told.beside_others(), None);
+            ways.add(to(names), told.beside_others(), None);
         }
     }
 

@@ -56,15 +56,21 @@ def named_by(row: dict, module: str) -> str:
     return f"{module}.{row['name']}" if row["kind"] == "from" else module if row["asname"] else module.partition(".")[0]
 
 
+# In the name of what a class's or a function's own body defines, between what is around it and its own name (`app.Outer:Inner`):
+# whoever reads it in that body names `Inner`, and what is taken of that, and never `app.Outer`.
+UNNAMED = ":"
+
+
 def plain(name: str) -> str:
-    """`builtins.x` and `x` are one name."""
-    return name.removeprefix("builtins.")
+    """`builtins.x` and `x` are one name; and one that a body defines, as a rule writes it."""
+    return name.replace(UNNAMED, ".").removeprefix("builtins.")
 
 
 def beginnings(name: str) -> list:
-    """A dotted name and each it starts with, the longest first."""
-    parts = name.split(".")
-    return [".".join(parts[:n]) for n in range(len(parts), 0, -1)]
+    """A dotted name and each it starts with, the longest first; of one that a body defines, those from its own name on."""
+    around, _, said = name.rpartition(UNNAMED)
+    parts = said.split(".")
+    return [".".join(filter(None, [around, *parts[:n]])) for n in range(len(parts), 0, -1)]
 
 
 def certain(ways: Ways) -> int:
@@ -91,7 +97,7 @@ class Asked:
             over = next((begin for begin in beginnings(name) if self.is_one(begin)), None)
             if over:
                 return over
-        return name if name in self.begin else None
+        return name if name.replace(UNNAMED, ".") in self.begin else None
 
 
 class Meaning:
@@ -184,7 +190,7 @@ class Meaning:
             of_the_module = bound == "local" and not inner
             names = [f"{name}.{first}" for name in sorted(project.module_names_of(path))] if of_the_module else []
             # What a class's body defines is `module.Outer.Inner`; what a function does has a name that no rule can write.
-            its_own = sorted({f"{name}.{facts['defs'][at]['qualname']}" for at in own_defs for name in project.module_names_of(path)})
+            its_own = sorted({UNNAMED.join(f"{name}.{facts['defs'][at]['qualname']}".rsplit(".", 1)) for at in own_defs for name in project.module_names_of(path)})
             if of_the_module and its_own:
                 parted = f"`{first}` is the class's own where a condition holds, and the module's where it does not"
                 ways.append(itself._replace(to=("itself", tuple(its_own))))
@@ -591,9 +597,10 @@ class Meaning:
 
     def doubts(self, names, wanted: frozenset) -> set:
         """Why a name asked for that one of `names` is may be another."""
-        names = {plain(name) for name in names}
-        out = {self.asked.doubted[of] for name, of in wanted if plain(name) in names and of in self.asked.doubted}
-        return out | ({self.asked.doubted[begin] for name in names for begin in beginnings(name) if begin in self.asked.doubted} if self.asked.whole else set())
+        forms = {plain(name) for name in names}
+        out = {self.asked.doubted[of] for name, of in wanted if plain(name) in forms and of in self.asked.doubted}
+        begins = {plain(begin) for name in names for begin in beginnings(name)} if self.asked.whole else set()
+        return out | {self.asked.doubted[begin] for begin in begins if begin in self.asked.doubted}
 
     def why_here(self, node: tuple, rest: tuple, wanted: frozenset, out: set) -> list:
         """Takes in what a name itself says of why it is not known, and answers what else says it."""
@@ -607,7 +614,7 @@ class Meaning:
             return [*(((("dotted", f"{module}.{part}"), ()), wanted) for module in modules),
                     *([(before, frozenset((module, None) for module in modules))] if modules else []), (before, self.without(wanted, part))]
         is_one = lambda names: bool({plain(name) for name in names} & ({plain(name) for name, _ in wanted})  # noqa: E731
-                                    or self.asked.whole and any(self.asked.is_one(begin) for name in names for begin in beginnings(plain(name))))
+                                    or self.asked.whole and any(self.asked.is_one(begin) for name in names for begin in beginnings(name)))
         if node[0] == "dotted":
             spelled = self.project.spelled(node[1], self.reading)
             out |= self.doubts(spelled, wanted)
@@ -650,7 +657,7 @@ class Meaning:
                 todo += [] if because else [to]
                 perhaps |= {(because, to)} if because else set()
             if node[0] in ("dotted", "itself"):
-                names = self.project.spelled(node[1], self.reading) if node[0] == "dotted" else node[1]
+                names = self.project.spelled(node[1], self.reading) if node[0] == "dotted" else [name.replace(UNNAMED, ".") for name in node[1]]
                 # What it is called in its own module alone (`run` of `app.run`) is nobody else's.
                 names = filter(self.project.is_ours(self.reading), names) if node[0] == "itself" else names
                 for each in (".".join([name, *rest]) for name in names):
