@@ -20,6 +20,7 @@ const FILES = {
   'src/v2/c.ts': 'export const c = 1\n',
   // No file of the project's: what a build left behind.
   'src/old/cache/x.json': '{}\n',
+  'apps/x.json': '{}\n',
 }
 
 const RULES = {
@@ -109,6 +110,33 @@ describe('a glob that a rule forbids an import by, and that nothing meets', () =
     // What `check` says of it is as it was.
     expect(told('src/infar/**').violations()).toHaveLength(0)
   })
+
+  // Written from the project's folder, from `src`, and from there with a name beside it that is one slip away.
+  it.each([
+    ['src/gone/**', undefined, undefined],
+    ['src/infar/**', 'src/infra/**', 'src/infra'],
+    ['infra/**', 'src/infra/**', 'src/infra/**'],
+    ['app/**', 'src/app/**', ['src/app/**', 'apps']],
+  ])(
+    'is told with a glob that reaches something, and a declaration that stands: %s',
+    (glob, write, not) => {
+      const forbids = (text: string) => modules(p).should().notImportFrom(text)
+      const [found] = diagnose([forbids(glob)])
+      const quoted = (names: string | string[]) =>
+        Array.isArray(names) ? `[${names.map((name) => `'${name}'`).join(', ')}]` : `'${names}'`
+      const option = not === undefined ? '' : `, { not: ${quoted(not)} }`
+      expect(found?.advice).toContain(`declare it: .expectMissing('${glob}'${option}).`)
+      const declared =
+        not === undefined
+          ? forbids(glob).expectMissing(glob)
+          : forbids(glob).expectMissing(glob, { not })
+      expect(declared.violations()).toHaveLength(0)
+      expect(diagnose([declared])).toEqual([])
+      if (write === undefined) return
+      expect(found?.advice).toContain(`"${write}"`)
+      expect(diagnose([forbids(write)])).toEqual([])
+    },
+  )
 
   it('is no finding of `doctor` where it is declared, and the ground says so', () => {
     const { said, status } = run('doctor', 'right.rules.mjs', '--format', 'terminal')
