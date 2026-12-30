@@ -93,6 +93,7 @@ describe('a `!` under another glob of onlyBeImportedVia() is told', () => {
     ['in braces', '{src/old,tools}/**', [INDEX, WAY, RUN]],
     ['a folder', 'src/old', [INDEX, WAY], 'src/old/**'],
     ['a folder of one name', 'tools', [RUN], 'tools/**'],
+    ['a folder from anywhere', '**/old', [INDEX, WAY], '**/old/**'],
   ])('%s, and the steps find who passed', (_, of, finds, written = of) => {
     expect(via('**', `!${of}`)).toEqual(says('"**"', `"!${written}"`))
     const steps = db().onlyBeImportedVia('**').andShould().onlyBeImportedVia(`!${written}`)

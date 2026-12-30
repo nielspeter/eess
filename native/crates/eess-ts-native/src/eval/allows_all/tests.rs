@@ -455,6 +455,9 @@ fn a_negated_glob_of_who_may_import_is_told_and_the_steps_find_who_passed() {
         // The path of a file is no folder's own.
         (&["**"], &["!src/old"], &["!src/old/**"], old),
         (&["**"], &["!src/old/"], &["!src/old/**"], old),
+        (&["**"], &["!**/old"], &["!**/old/**"], old),
+        // No path of a project is matched by `*/old/**`.
+        (&["**"], &["!*/old"], &["!src/old/**"], old),
         (&["**"], &["!tools"], &["!tools/**"], run),
         (&["**"], &["!tools/run.ts"], &["!tools/run.ts"], run),
         (&["**"], &["!@acme"], &["!@acme"], &[]),

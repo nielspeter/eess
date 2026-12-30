@@ -104,6 +104,7 @@ fn a_step_with_nothing_to_write_says_so() {
             allows,
             beside: Vec::new(),
             of: "condition",
+            importers: false,
         };
         let (ways, things) = (["src/x/**".to_string()], ["src/x/a.ts".to_string()]);
         let said = step.remedy("src/x", &ways, "it", &things, |one, _| one == "**");
@@ -632,6 +633,210 @@ fn the_disk_is_asked_for_one_place_and_for_the_names_of_packages() {
         let says =
             "Write two steps: .onlyImportFrom(\"**\").andShould().notImportFrom(\"tools/gen/**\").";
         assert_eq!(found[0].2, says, "{glob}");
+    }
+    std::fs::remove_dir_all(&above).unwrap();
+}
+
+/// Who imports `src/infra/db.ts`: a file of each of three folders.
+const IMPORT: &str = "import { db } from '/p/src/infra/db.js'\nexport const it = db\n";
+const IMPORTERS: [(&str, &str); 4] = [
+    ("/p/src/infra/db.ts", "export const db = 1\n"),
+    ("/p/src/app/order.ts", IMPORT),
+    ("/p/src/old/way.ts", IMPORT),
+    ("/p/tools/run.ts", IMPORT),
+];
+
+/// What `onlyBeImportedVia()` finds with each of `chain`, a step of its own.
+fn via(chain: &[&[&str]]) -> Vec<(bool, String, String)> {
+    let of = |globs: &&[&str]| step("onlyBeImportedVia", &json!(globs));
+    let steps = std::iter::once(step("should", &json!([])));
+    let steps = steps.chain(chain.iter().map(of)).collect();
+    judged_at("/p", &IMPORTERS, &json!({}), steps)
+}
+
+/// Whether the rule finds an import by `file`, and is told nothing.
+fn finds(found: &[(bool, String, String)], file: &str) -> bool {
+    let by = format!("is imported by {file} ");
+    found.iter().all(|(own, ..)| !own) && found.iter().any(|(_, said, _)| said.contains(&by))
+}
+
+/// A folder that may not import is told, and with what is to be written the importer that passed is found (bug 1224).
+#[test]
+fn a_folder_of_who_may_import_is_told_and_what_it_says_to_write_finds_the_importer() {
+    let way = "src/old/way.ts";
+    for (globs, glob, written, by) in [
+        (&["!src/old"][..], "!src/old", "!src/old/**", way),
+        (&["!src/old/"], "!src/old/", "!src/old/**", way),
+        (&["!./src/old"], "!./src/old", "!src/old/**", way),
+        (&["!/p/src/old"], "!/p/src/old", "!/p/src/old/**", way),
+        // The path of a file is asked, and no text: so one name is a folder's, and one behind a star.
+        (&["!tools"], "!tools", "!tools/**", "tools/run.ts"),
+        (&["!**/old"], "!**/old", "!**/old/**", way),
+        (&["!*/old"], "!*/old", "!src/old/**", way),
+        (&["!src/{old,x}"], "!src/{old,x}", "!src/{old,x}/**", way),
+        // The one lets in what the other keeps out, and what the other allows is not in the folder.
+        (&["src/app/**", "!src/old"], "!src/old", "!src/old/**", way),
+        (&["!src/old", "!src/old/**"], "!src/old", "!src/old/**", way),
+    ] {
+        let found = via(&[globs]);
+        let [(true, message, remedy)] = found.as_slice() else {
+            panic!("{globs:?}: {found:?}");
+        };
+        assert!(
+            message.contains(" importer condition names a folder, and an importer is a file: ")
+        );
+        assert!(message.contains("and no file, so it lets every importer in."));
+        let write = format!(
+            "To name what is in it, write \"{written}\" (as it is written in a rule file's string)."
+        );
+        assert_eq!(*remedy, write, "{globs:?}");
+        let chain: Vec<&str> = globs
+            .iter()
+            .map(|one| if *one == glob { written } else { one })
+            .collect();
+        assert!(finds(&via(&[&chain]), by), "{chain:?}");
+    }
+    // With `/**` too it lets in what the other one allows: that is a step of its own.
+    for beside in ["**/*.ts", "!src/app/**"] {
+        let found = via(&[&[beside, "!src/old"]]);
+        let [(true, message, remedy)] = found.as_slice() else {
+            panic!("{found:?}");
+        };
+        assert!(
+            message.contains("either: an importer is allowed where any one"),
+            "{message}"
+        );
+        assert_eq!(
+            remedy,
+            "Take \"!src/old\" out of the step, and add .andShould().onlyBeImportedVia(\"!src/old/**\")."
+        );
+        assert!(finds(&via(&[&[beside], &["!src/old/**"]]), way));
+    }
+}
+
+/// Nothing is told of a glob that names files, or no folder that is there, or that finds each importer.
+#[test]
+fn nothing_is_told_of_another_glob_of_who_may_import() {
+    for globs in [
+        &["!src/old/**"][..],
+        &["!src/old/*"],
+        &["!src/old/way.ts"],
+        &["!**/way.ts"],
+        // Each names the files of a folder, and there may be none today.
+        &["!src/*"],
+        &["!src/o*"],
+        &["!src/gone"],
+        &["!src/../src/old"],
+        &["!."],
+        &["src/old"],
+        &["**/old", "tools"],
+    ] {
+        assert!(!said(&via(&[globs])), "{globs:?}");
+    }
+}
+
+/// A rule that has the same glob of what is imported and of who imports is told of both.
+#[test]
+fn one_glob_of_two_conditions_is_told_of_each() {
+    let steps = vec![
+        step("should", &json!([])),
+        step("onlyImportFrom", &json!(["!src/old"])),
+        step("onlyBeImportedVia", &json!(["!src/old"])),
+    ];
+    let found = judged_at("/p", &IMPORTERS, &json!({}), steps);
+    let of: Vec<&str> = found
+        .iter()
+        .filter_map(|(_, said, _)| said.split(" names a ").next())
+        .collect();
+    assert_eq!(
+        of,
+        [
+            "A glob of this rule's import condition",
+            "A glob of this rule's importer condition"
+        ]
+    );
+}
+
+/// Of more folders than one: a glob that names each that the rule's own stars reach, and no name with a dot before it is
+/// reached by one. Where there is none, none is given: one that names the first would say too little.
+#[test]
+fn a_glob_of_two_folders_of_who_may_import_is_told_of_both() {
+    let of = |other: &str, glob: &str| {
+        let files = IMPORTERS.into_iter().chain([(other, IMPORT)]);
+        let files: Vec<(&str, &str)> = files.collect();
+        let steps = vec![
+            step("should", &json!([])),
+            step("onlyBeImportedVia", &json!([glob])),
+        ];
+        let found = judged_at("/p", &files, &json!({}), steps);
+        let [(true, message, remedy)] = found.as_slice() else {
+            panic!("{found:?}");
+        };
+        (message.clone(), remedy.clone())
+    };
+    for (other, glob, shown, written) in [
+        ("/p/lib/old/x.ts", "!**/old", "lib/old", "!**/old/**"),
+        ("/p/.gen/old/x.ts", "!**/old", "src/old", "!**/old/**"),
+        (
+            "/p/.gen/made/x.ts",
+            "!**/made",
+            ".gen/made",
+            "!.gen/made/**",
+        ),
+    ] {
+        let (message, remedy) = of(other, glob);
+        assert!(
+            message.contains(&format!("matches the folder \"{shown}\",")),
+            "{message}"
+        );
+        assert!(
+            remedy.contains(&format!("write \"{written}\" ")),
+            "{remedy}"
+        );
+    }
+    let (message, remedy) = of("/p/lib/old/x.ts", "!*/old");
+    assert!(
+        message.contains("It would find none with \"/**\" either."),
+        "{message}"
+    );
+    assert_eq!(remedy, "");
+}
+
+/// The one place on disk that a glob names is asked too: a folder that no file of the project lies in. Of the project's own
+/// folder, and of one above it or by way of one, nothing is said.
+#[test]
+fn a_folder_of_who_may_import_that_is_on_disk_alone_is_told() {
+    let above = std::env::temp_dir().join(format!("eess-ts-1224-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&above);
+    let root = above.join("repo/app");
+    for folder in ["../.git", "../other/old", "src/old", "scripts"] {
+        std::fs::create_dir_all(root.join(folder)).unwrap();
+    }
+    let root = root.canonicalize().unwrap().to_str().unwrap().to_string();
+    let db = format!("import {{ db }} from '{root}/src/db.js'\nexport const it = db\n");
+    let files = [
+        ("/p/src/db.ts", "export const db = 1\n"),
+        ("/p/src/order.ts", db.as_str()),
+    ];
+    for (name, _) in &files {
+        std::fs::write(name.replacen("/p", &root, 1), "").unwrap();
+    }
+    let of = |glob: &str| {
+        let steps = vec![
+            step("should", &json!([])),
+            step("onlyBeImportedVia", &json!([glob])),
+        ];
+        judged_in(true, &root, &files, &json!({}), steps)
+    };
+    for (glob, written) in [("!scripts", "!scripts/**"), ("!src/old", "!src/old/**")] {
+        assert!(
+            of(glob)[0].2.contains(&format!("write \"{written}\" ")),
+            "{glob}"
+        );
+    }
+    for glob in ["!.", "!./", "!/", "!..", "!../other/old", "!src/../src/old"] {
+        let found = of(glob);
+        assert!(found.is_empty(), "{glob}: {found:?}");
     }
     std::fs::remove_dir_all(&above).unwrap();
 }

@@ -202,7 +202,9 @@ import from `src/infra`, and passes over one from anywhere else: to allow `src/s
 
 `onlyBeImportedVia()` reads its globs in the same way, of the files that import a module, and fails in the same
 case. There each `!` has a step of its own:
-`.onlyBeImportedVia('src/**').andShould().onlyBeImportedVia('!src/old/**')`.
+`.onlyBeImportedVia('src/**').andShould().onlyBeImportedVia('!src/old/**')`. Nor is a folder's own path the path
+of a file that imports: `onlyBeImportedVia('!src/old')` would let every importer in. It fails, and `'!old'` and
+`'!**/old'` do too where they name a folder that is there. Write `'!src/old/**'`.
 
 **One case has no working anywhere-glob.** `**` does not cross a segment that begins with a
 dot, so `'**/*.ts'` never reaches `.storybook/main.ts` inside your project. Name the segment

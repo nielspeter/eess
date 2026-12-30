@@ -13,7 +13,7 @@ use std::collections::HashSet;
 use eess_kernel::glob::negation;
 use eess_kernel::violation::UNSUPPRESSABLE;
 
-use super::bare_folder::{as_folder, as_scope};
+use super::bare_folder::{as_folder, as_folder_of_importers, as_scope, meets_importer};
 use super::by_text::Told;
 use super::{Cond, Context, PathGlob, Rule, Target};
 use crate::misread::{as_glob, quoted};
@@ -113,19 +113,18 @@ fn covering<'g>(thing: Thing, forbidden: &str, allowed: &[&'g str]) -> Option<Ve
 /// other and no more: an import is of neither by itself (bug 1207). `/src/infra` with `/**` is the path of no file, so the
 /// folder's own is written there.
 fn with_stars(context: &Context, thing: Thing, glob: &str) -> String {
-    // A file that imports is of no scope, and one name alone is a folder's.
+    // A file that imports is of no scope, and is asked in no other way than by its path.
     let named = if thing == Thing::Importer {
-        format!("{glob}/")
-    } else {
-        glob.to_string()
-    };
-    if let Some(scope) = as_scope(glob).filter(|_| thing != Thing::Importer) {
+        as_folder_of_importers(glob)
+    } else if let Some(scope) = as_scope(glob) {
         return format!("{scope}/**");
-    }
+    } else {
+        as_folder(glob)
+    };
     let edges = context.project.files.iter().flat_map(|file| &file.edges);
     let paths: HashSet<&str> = edges.filter_map(|edge| edge.path()).collect();
     let ground = context.world.ground();
-    let folders = as_folder(&named).map(|named| (named, ground.folders_named(named, &paths)));
+    let folders = named.map(|named| (named, ground.folders_named(named, &paths)));
     let Some((named, Some((folder, shown)))) =
         folders.map(|(named, folders)| (named, folders.into_iter().next()))
     else {
@@ -133,7 +132,12 @@ fn with_stars(context: &Context, thing: Thing, glob: &str) -> String {
     };
     let written = format!("{named}/**");
     let inside = format!("{folder}/x.ts");
-    if ground.matcher(&written, Kind::Other)(&inside) {
+    let meets = if thing == Thing::Importer {
+        meets_importer(context, &written, &inside)
+    } else {
+        ground.matcher(&written, Kind::Other)(&inside)
+    };
+    if meets {
         written
     } else {
         format!("{}/**", as_glob(&shown))
