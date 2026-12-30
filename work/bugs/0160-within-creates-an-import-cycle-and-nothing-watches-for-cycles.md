@@ -72,6 +72,12 @@ itself**. That is a dogfooding hole of exactly the kind
 [bug 0152](./fixed/0152-no-guardrail-against-hand-rolled-presets-recurring.md) is
 about.
 
+**Added 2026-12-30: a cycle between two files of one folder has no word either.** On `@nielspeter/eess-ts` 1.3.0 (`@nielspeter/eess` 1.2.0, from npm), `src/features/a/x.ts` and
+`src/features/a/y.ts` import each other. `slices(p).matching('src/features/*/').should().beFreeOfCycles()` is green, and so is
+`matching('src/**/*')`: a slice is a folder. Only naming each file finds it, `assignedFrom({ x: 'src/features/a/x.ts', y: 'src/features/a/y.ts' })`,
+which nobody writes for a project. eess-py's subject for cycles is the module, so `modules(p).should().be_free_of_cycles()` names both imports. That
+eess-ts cannot say it is a missing word and no part of this record's fix; it belongs here because a dogfood rule over folders would not see such a cycle.
+
 ## Fix
 
 Two parts, and the second is the durable one:
