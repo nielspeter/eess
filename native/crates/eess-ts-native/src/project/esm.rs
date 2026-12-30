@@ -67,11 +67,11 @@ pub(super) fn resolve<Fs: FileSystem + 'static>(
         json,
         adding: false,
     };
-    if let Some(settled) = esm
+    if let Some(found) = esm
         .files
         .settings(tsconfig.as_deref(), every, &folder, &name)
     {
-        return settled;
+        return Some(found);
     }
     if classic::is_relative_or_rooted(&name) {
         let candidate = classic::normalized(&classic::joined(&folder, &name));
@@ -155,7 +155,7 @@ pub(super) fn first_pass<Fs: FileSystem + 'static>(
     let settings = esm
         .files
         .settings(tsconfig.as_deref(), every, &folder, &name);
-    if settings.flatten().is_some() {
+    if settings.is_some() {
         return None;
     }
     let from = |dir: &Path, name: &str| {
