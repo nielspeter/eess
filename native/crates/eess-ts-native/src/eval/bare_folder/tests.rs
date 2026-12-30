@@ -275,7 +275,8 @@ fn a_predicate_is_asked_where_it_would_select_less() {
 }
 
 /// Where an import may be written as the glob is, the ban is live: by a key of `paths`, by the path from `baseUrl`
-/// where that leads to a file (`src/infra` has an index, and `src/deep` has none), or as a module that is declared.
+/// where that leads to a file (`src/infra` has an index, and `src/deep` has none), or as a module that is declared. Or one
+/// is written so, and leads nowhere (`lib/six`).
 #[test]
 fn a_glob_that_an_import_can_be_written_as_is_not_told() {
     let paths = |key: &str| json!({ "pathsBasePath": "/p", "paths": { key: ["./src/*"] } });
@@ -302,6 +303,8 @@ fn a_glob_that_an_import_can_be_written_as_is_not_told() {
         (json!({}), "src/{lone,deep}", false),
         (json!({}), "lib/one", false),
         (json!({}), "lib/two", true),
+        (json!({}), "lib/six", false),
+        (json!({}), "@odd", false),
     ] {
         let steps = vec![
             step("should", &json!([])),
@@ -314,6 +317,7 @@ fn a_glob_that_an_import_can_be_written_as_is_not_told() {
         ));
         files.push(("/p/lib/one/a.ts", "export const a = 1\n"));
         files.push(("/p/lib/two/a.ts", "export const a = 1\n"));
+        files.push(("/p/lib/six/a.ts", "import 'lib/six'\nimport '@odd'\n"));
         let found = judged_at("/p", &files, &options, steps);
         assert_eq!(said(&found), told, "{glob} by {options}: {found:?}");
     }
