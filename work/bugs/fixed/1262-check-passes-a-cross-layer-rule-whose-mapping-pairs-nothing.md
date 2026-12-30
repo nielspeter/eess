@@ -4,7 +4,7 @@
 
 - **State:** Fixed — 2026-12-30, on `a-mapping-that-pairs-nothing-is-told`: a rule whose `mapping()` keeps no pair of files has a finding of its own, at every door.
 - **Severity:** High. **A false green**, in released code: a test that calls `.check()` passes, whatever the code is. The command is red over the same rule.
-- **Origin:** self-found while [plan 1248](../../plans/1248-expect-missing-names-a-glob-and-a-layer.md) was built: a test of a declared layer expected `.check()` to throw.
+- **Origin:** self-found while [plan 1248](../../plans/completed/1248-expect-missing-names-a-glob-and-a-layer.md) was built: a test of a declared layer expected `.check()` to throw.
 - **Reported:** 2026-12-30 · **Fixed:** 2026-12-30
 
 ## Symptom
