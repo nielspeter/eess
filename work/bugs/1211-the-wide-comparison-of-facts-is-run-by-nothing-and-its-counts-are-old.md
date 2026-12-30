@@ -9,7 +9,7 @@
 
 ## Symptom
 
-`wide.py compare` holds eess-py's facts against CPython's over six projects, and ends with exit 3 where only the counts differ from
+`wide.py compare` holds eess-py's facts against CPython's over six projects, and ends with exit 1 where a fact differs, or a count from
 `native/conformance/record/py/wide-expected.json`. Run by hand on 2026-12-30 it gave:
 
 | Python | Facts counted | Recorded  | Lookups in removed code | Recorded |

@@ -273,15 +273,24 @@ judge. These two rules say "`subprocess.run` says `check=`" and "the store is re
 
 ```python
 # tools/eess/call_rules.py
-from eess_py import Call, calls, define_condition, each, project
+from eess_py import Call, CannotJudge, calls, define_condition, each, project
 
 
 def says_check(call: Call) -> bool:
-    return any(argument.name == "check" for argument in call.arguments)
+    if any(argument.name == "check" for argument in call.arguments):
+        return True
+    if any(argument.kind == "var-keyword" for argument in call.arguments):
+        raise CannotJudge("its keywords come from a `**`: write `check=` beside it")
+    return False
 
 
 def is_read_as_the_clerk(call: Call) -> bool:
-    return any(argument.value == '"clerk"' for argument in call.arguments[:1])
+    for at, argument in enumerate(call.arguments):
+        if argument.name == "role" or (at == 0 and argument.kind == "positional"):
+            return argument.value == '"clerk"'
+    if any(argument.kind.startswith("var-") for argument in call.arguments):
+        raise CannotJudge("its role comes from a `*` or a `**`: write it out")
+    return False
 
 
 p = project(".")
@@ -303,18 +312,23 @@ from subprocess import run
 from app.db import store
 
 ROLE = "clerk"
+OPTIONS = {"check": True}
 
 run(["sync"], check=True)
 run(["sync"])  # found
+run(["sync"], **OPTIONS)  # found: what `OPTIONS` holds is not looked up, so nobody can judge it
 store.fetch("clerk", "select price from item")
+store.fetch(query="select price from item", role="clerk")
 store.fetch("owner", "select price from item")  # found
+store.fetch(query="clerk", role="owner")  # found
 store.fetch(ROLE, "select price from item")  # found: what `ROLE` holds is not looked up
 ```
 
 A `Call` has `arguments`, `path`, `file` and `line`. Each argument, in the order written, has a `name` (its keyword; `None` for one
-given by its place), a `value` (the text of the expression, a string with its quotes) and a `kind`: `positional`, `keyword`,
-`var-positional` for `*rest`, `var-keyword` for `**more`. What a `**more` holds no file says, and
-[the guide](https://github.com/NielsPeter/eess/blob/main/docs/python.md#what-a-call-is-given) shows a rule that says so.
+given by its place, and for `*rest` and `**more`), a `value` (the text of the expression, a string with its quotes) and a `kind`:
+`positional`, `keyword`, `var-positional` for `*rest`, `var-keyword` for `**more`. An argument may be given by its place in one call
+and by its name in another, so ask for both. What a `**more` holds no file says: `CannotJudge` fails the rule there, and nothing
+waives it. [The guide](https://github.com/NielsPeter/eess/blob/main/docs/python.md#what-a-call-is-given) says what to ask in a filter.
 
 ## Judging a rule yourself
 
