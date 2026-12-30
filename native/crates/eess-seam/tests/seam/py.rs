@@ -710,7 +710,7 @@ fn what_a_rule_cannot_be_judged_on_is_refused_by_name() {
             json!([step("satisfy", json!([{ "host": 0 }]))]),
             12
         ))
-        .contains("satisfy() reads on functions(), not on modules()")
+        .contains("satisfy() reads on functions(), calls(), not on modules()")
     );
     assert!(
         refused(rule_request(
@@ -1670,7 +1670,7 @@ fn an_authors_function_is_called_back_as_the_schema_says() {
     let path = conformance().join("eess-plan-1.schema.json");
     let schema = crate::support::schema::Schema::read(&path);
     let dir = scratch("py-author");
-    let source = b"def one(flag: bool = True, /, *rest, k): ...\n\n\ndef _two() -> int: ...\n";
+    let source = b"def one(flag: bool = True, /, *rest, k): ...\n\n\ndef _two() -> int: ...\n\n\none(True, *[], k=1, **{})\n";
     project_files(&dir, &[("app/a.py", source)]);
     let steps = json!([
         step(
@@ -1720,6 +1720,20 @@ fn an_authors_function_is_called_back_as_the_schema_says() {
     assert_eq!(messages(&unknown), [json!("no idea")]);
     let threw = with(&request, &[keeps_one, json!({ "threw": "KeyError: 'x'" })]);
     assert_eq!(threw, json!({ "judged": false, "threw": "KeyError: 'x'" }));
+    // Of a call, whose record is another (plan 1069): an argument of each kind.
+    let of_a_call = json!([
+        step("should", json!([])),
+        step(
+            "satisfy",
+            json!([{ "host": 0, "as": "condition", "description": "be short", "each": "is long", "source": null }])
+        ),
+    ]);
+    let of_a_call = rule_request(&dir, "calls", json!({}), of_a_call, 12);
+    let no = with(&of_a_call, &[json!({ "values": [false] })]);
+    assert_eq!(
+        (messages(&no), &no["examined"]),
+        (vec![json!("is long")], &json!(1))
+    );
     let mut described = request.clone();
     described["describe"] = json!(true);
     let described = said(&described);

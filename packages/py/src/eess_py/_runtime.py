@@ -21,11 +21,11 @@ from typing import TYPE_CHECKING, Any, Literal
 import eess
 import eess_binding
 from eess import Condition, Pattern, Predicate, Refused, internal
-from eess.internal import UNSET, Asker, CannotJudge, Chain, Combining, Dialect, Element, Format, InPlan, Made, Takes, Writing, each, given, kept_in_run, not_given
-from eess.internal import one_run, some, steps_of
+from eess.internal import UNSET, Asker, CannotJudge, Chain, Combining, Dialect, Element, Format, InPlan, Made, Reader, Takes, Writing, each
+from eess.internal import given, kept_in_run, not_given, one_run, some, steps_of
 
 from eess_py import _environment, _roots
-from eess_py._elements import Function
+from eess_py._elements import Call, Function
 from eess_py._steps import SPELLING
 
 #: What the generated builder stands on: the runtime's, and the hook's own.
@@ -255,10 +255,9 @@ class Project(Dialect, InPlan):
             return ""
         return ': a rule names a function or a class by its dotted name, a text ("subprocess.run")'
 
-    def element(self, sent: Mapping[str, Any]) -> Element:
-        """A function of the project's, the one subject whose elements the engine sends (`steps.json`, `elements`)."""
-        function = Function._of(dict(sent))
-        return Element(function, function.file, function.line, function.qualname)
+    def reader(self, plan: Mapping[str, Any], writing: Writing) -> Reader:
+        """A rule's functions are asked about its subject's elements, each sent as that subject's record (`steps.json`, `elements`)."""
+        return Reader(_ELEMENT[plan["chain"][0]["name"]])
 
     def writing(self) -> Writing:
         """A plan for eess-py's engine, which reads no combination of predicates: `and_()`, `or_()` and `not_()` over the author's own
@@ -308,6 +307,21 @@ class Project(Dialect, InPlan):
 
     def __repr__(self) -> str:
         return f"project({json.dumps(self.chain()[0]['args'][0])})"
+
+
+def _of_a_function(sent: Mapping[str, Any]) -> Element:
+    function = Function._of(dict(sent))
+    return Element(function, function.file, function.line, function.qualname)
+
+
+def _of_a_call(sent: Mapping[str, Any]) -> Element:
+    """Its record says no name: the engine, which knows what it calls, names it in a finding, and a refusal says where it is."""
+    call = Call._of(dict(sent))
+    return Element(call, call.file, call.line, "a call")
+
+
+#: How an element of each subject that a function of the author's may judge is read.
+_ELEMENT = {"functions": _of_a_function, "calls": _of_a_call}
 
 
 class Terminals(internal.Terminals):

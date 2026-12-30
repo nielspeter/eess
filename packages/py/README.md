@@ -251,8 +251,9 @@ def fetch_alias(url: str, force: Flag = False) -> None: ...  # not seen
 
 Ask eess-py's own steps what a name means: `.have_decorator("functools.cache")` follows the file's imports.
 
-- Only `functions` takes a function of yours yet. The `Function` it is given has `name`, `qualname`, `params` (a method's `self` among them),
-  `returns`, `is_async`, `in_class`, `path`, `file` and `line`.
+- `functions` and `calls` take a function of yours. The `Function` it is given has `name`, `qualname`, `params` (a method's `self` among them),
+  `returns`, `is_async`, `in_class`, `path`, `file` and `line`; the `Call` is that of
+  [the next section](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md#what-a-call-is-given).
 - Your function is asked last, of what eess-py's own filters keep, those written after it too, and once of each.
 - Where it cannot judge, it says so: `raise CannotJudge("the default is computed")`. The rule then fails there with those
   words, and nothing waives it.
@@ -264,6 +265,70 @@ Ask eess-py's own steps what a name means: `.have_decorator("functools.cache")` 
   pytest's `skip()` too. So does an answer that is neither `True` nor `False`. No rule passes because its function did not finish.
 - Your function may judge another rule, by its `.violations()`. That rule is none of the file's, so `eess check` neither counts nor
   reports it. It reads the project a second time, and holds both.
+
+### What a call is given
+
+`.call(…)` says which function a call is of, and follows the file's imports. What the call gives it is for a function of yours to
+judge. These two rules say "`subprocess.run` says `check=`" and "the store is read as the role `clerk`":
+
+```python
+# tools/eess/call_rules.py
+from eess_py import Call, CannotJudge, calls, define_condition, each, project
+
+
+def says_check(call: Call) -> bool:
+    if any(argument.name == "check" for argument in call.arguments):
+        return True
+    if any(argument.kind == "var-keyword" for argument in call.arguments):
+        raise CannotJudge("its keywords come from a `**`: write `check=` beside it")
+    return False
+
+
+def is_read_as_the_clerk(call: Call) -> bool:
+    for at, argument in enumerate(call.arguments):
+        if argument.name == "role" or (at == 0 and argument.kind == "positional"):
+            return argument.value == '"clerk"'
+    if any(argument.kind.startswith("var-") for argument in call.arguments):
+        raise CannotJudge("its role comes from a `*` or a `**`: write it out")
+    return False
+
+
+p = project(".")
+RULES = [
+    calls(p).that().call("subprocess.run")
+    .should().satisfy(define_condition("say `check=`", each(says_check, "does not say `check=`")))
+    .rule(id="process/says-check", because="a command that failed goes unseen"),
+
+    calls(p).that().call("app.db.store.fetch")
+    .should().satisfy(define_condition("be read as the role `clerk`", each(is_read_as_the_clerk, "is not read as the role `clerk`")))
+    .rule(id="store/clerk", because="another role may write"),
+]
+```
+
+```python
+# app/jobs.py
+from subprocess import run
+
+from app.db import store
+
+ROLE = "clerk"
+OPTIONS = {"check": True}
+
+run(["sync"], check=True)
+run(["sync"])  # found
+run(["sync"], **OPTIONS)  # found: what `OPTIONS` holds is not looked up, so nobody can judge it
+store.fetch("clerk", "select price from item")
+store.fetch(query="select price from item", role="clerk")
+store.fetch("owner", "select price from item")  # found
+store.fetch(query="clerk", role="owner")  # found
+store.fetch(ROLE, "select price from item")  # found: what `ROLE` holds is not looked up
+```
+
+A `Call` has `arguments`, `path`, `file` and `line`. Each argument, in the order written, has a `name` (its keyword; `None` for one
+given by its place, and for `*rest` and `**more`), a `value` (the text of the expression, a string with its quotes) and a `kind`:
+`positional`, `keyword`, `var-positional` for `*rest`, `var-keyword` for `**more`. An argument may be given by its place in one call
+and by its name in another, so ask for both. What a `**more` holds no file says: `CannotJudge` fails the rule there, and nothing
+waives it. [The guide](https://github.com/NielsPeter/eess/blob/main/docs/python.md#what-a-call-is-given) says what to ask in a filter.
 
 ## Judging a rule yourself
 

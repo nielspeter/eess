@@ -32,6 +32,8 @@ from eess import rules_of as rules_of
 from eess import rules_test as rules_test
 
 from eess_py._builder import *  # noqa: F403
+from eess_py._elements import Argument as Argument
+from eess_py._elements import Call as Call
 from eess_py._elements import Function as Function
 from eess_py._elements import Parameter as Parameter
 from eess_py._environment import EnvironmentNotRead as EnvironmentNotRead
@@ -97,6 +99,8 @@ __all__ = [
     "ArchConfigError",
     "ArchRuleError",
     "ArchWarning",
+    "Argument",
+    "Call",
     "CannotJudge",
     "Condition",
     "DeclarationContradicted",

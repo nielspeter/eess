@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Literal, Self
 
-__all__ = ["Function", "Parameter"]
+__all__ = ["Argument", "Call", "Function", "Parameter"]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -67,4 +67,47 @@ class Parameter:
             kind=sent["kind"],
             annotation=sent["annotation"],
             has_default=sent["hasDefault"],
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Call:
+    """A call, by what its file writes that it is given; a decorator that is a name alone (`@functools.cache`) is one, and has no arguments there. Which function it calls is a filter's to say (`call`), which follows the file's imports."""
+
+    arguments: tuple[Argument, ...]
+    """What it is given, in the order it is written."""
+    file: str
+    """Its file's absolute path."""
+    path: str
+    """Its file's path from the project's folder, as `reside_in` matches it."""
+    line: int
+    """The line it starts on, which a finding about it is on."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            arguments=tuple(Argument._of(one) for one in sent["arguments"]),
+            file=sent["file"],
+            path=sent["path"],
+            line=sent["line"],
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Argument:
+    """One argument of a call, as its file writes it. `f(a, *rest, key=1, **more)` has four."""
+
+    name: str | None
+    """The keyword it is given by, `key` of `key=1`; `None` for one given by its place, and for `*rest` and `**more`."""
+    kind: Literal["positional", "keyword", "var-positional", "var-keyword"]
+    """How it is given: `positional`, `keyword`, `var-positional` for `*rest`, `var-keyword` for `**more`, whose names the call does not write."""
+    value: str
+    """The expression, as written and without the stars: `True`, `"clerk"` with its quotes, `ROLE`. What a name holds is not looked up."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            name=sent["name"],
+            kind=sent["kind"],
+            value=sent["value"],
         )

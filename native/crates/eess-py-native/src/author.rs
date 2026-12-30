@@ -1,9 +1,9 @@
 //! What the author of a rule wrote by hand (`satisfy()`; ADR-025 clause 6; plan 0686, task 58): a predicate or a condition that stays on
-//! the host, and what it said of each function of the project it was asked about.
+//! the host, and what it said of each function, or each call, of the project it was asked about.
 //!
 //! The call is the family's `test`, with the elements as records ([`crate::elements`]), for a host that is not eess-ts holds none of them:
 //!
-//!   {"call": "test", "fn": id, "elements": [<Function>, …]}
+//!   {"call": "test", "fn": id, "elements": [<the record of the rule's subject>, …]}
 //!       → {"values": [true | false | [<cause>, …], …]}   one value for each element, a cause where the function cannot judge it
 //!       → {"threw": "<message>"}                         the function raised: the rule throws it
 //!
@@ -17,8 +17,8 @@ use eess_kernel::words::Words;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::elements::Function;
-use crate::facts::Def;
+use crate::elements::{self, Function, Record};
+use crate::facts::{Call, Def};
 use crate::plan::Kind;
 use crate::project::PyFile;
 
@@ -104,11 +104,43 @@ pub(crate) enum Said {
     Unknown(Vec<Undecided>),
 }
 
-/// A function of the project that an author's is asked about, and the file it is in.
+/// An element of the project that an author's function is asked about: which of the rule's subject's it is, the same in each run that
+/// judges its file, and the file it is in.
 #[derive(Clone, Copy)]
 pub(crate) struct About<'p> {
-    pub def: &'p Def,
+    pub nth: usize,
     pub file: &'p PyFile,
+    pub what: Asked<'p>,
+}
+
+/// What it is: an element of a subject that has a record ([`crate::elements`]).
+#[derive(Clone, Copy)]
+pub(crate) enum Asked<'p> {
+    Function(&'p Def),
+    Call(&'p Call),
+}
+
+impl<'p> About<'p> {
+    /// Its record, whose file a finding names `file` and has the text `source`. `None`, which no host reads as a record, where the
+    /// facts are not of that text.
+    fn record<'f>(&self, file: &'f str, source: &'f str) -> Option<Record<'f>>
+    where
+        'p: 'f,
+    {
+        let path = self.file.path.as_str();
+        match self.what {
+            Asked::Function(def) => Function::of(def, file, path).map(Record::Function),
+            Asked::Call(call) => elements::Call::of(call, (file, path), source).map(Record::Call),
+        }
+    }
+
+    /// What a refusal calls it.
+    fn named(&self) -> String {
+        match self.what {
+            Asked::Function(def) => format!("`{}`", def.qualname),
+            Asked::Call(call) => format!("the call at {}:{}", self.file.path, call.line),
+        }
+    }
 }
 
 /// A cause as a host writes it: the family's four members, and no other.
@@ -125,15 +157,14 @@ struct Cause {
 /// workspace judge it and wherever the function stands in the rule.
 #[derive(Default)]
 pub(crate) struct Answers {
-    /// By the function's number, and then by which function of the project it was asked about: its facts are one place in memory for as long
-    /// as the project is borrowed.
-    said: BTreeMap<u64, HashMap<*const Def, Said>>,
+    /// By the function's number, and then by which of the rule's subject's elements it was asked about ([`About::nth`]).
+    said: BTreeMap<u64, HashMap<usize, Said>>,
 }
 
 impl Answers {
-    /// What `written` said of `def`; nothing where it was not asked.
-    pub(crate) fn of(&self, written: &Written, def: &Def) -> Option<&Said> {
-        self.said.get(&written.id)?.get(&std::ptr::from_ref(def))
+    /// What `written` said of the subject's element `nth`; nothing where it was not asked.
+    pub(crate) fn of(&self, written: &Written, nth: usize) -> Option<&Said> {
+        self.said.get(&written.id)?.get(&nth)
     }
 
     /// Asks `written` of each of `about` that it was not asked of before.
@@ -147,14 +178,22 @@ impl Answers {
         let said = self.said.entry(written.id).or_default();
         let new: Vec<&About<'_>> = about
             .iter()
-            .filter(|about| !said.contains_key(&std::ptr::from_ref(about.def)))
+            .filter(|about| !said.contains_key(&about.nth))
             .collect();
         for asked in new.chunks(AT_ONCE) {
-            let files: Vec<String> = asked.iter().map(|about| about.file.named()).collect();
-            let elements: Vec<Option<Function<'_>>> = asked
+            // They stand in the order of the project's files, so what is of one file is read of it once.
+            let files: Vec<(&[&About<'_>], String, &str)> = asked
+                .chunk_by(|one, next| std::ptr::eq(one.file, next.file))
+                .filter_map(|of_one| {
+                    let file = of_one.first()?.file;
+                    Some((of_one, file.named(), file.source().unwrap_or_default()))
+                })
+                .collect();
+            let elements: Vec<Option<Record<'_>>> = files
                 .iter()
-                .zip(&files)
-                .map(|(about, file)| Function::of(about.def, file, &about.file.path))
+                .flat_map(|(of_one, file, source)| {
+                    of_one.iter().map(|about| about.record(file, source))
+                })
                 .collect();
             let call = json!({ "call": "test", "fn": written.id, "elements": elements });
             let answer = ask_if(host, call)?;
@@ -177,11 +216,11 @@ impl Answers {
             for (about, value) in asked.iter().zip(values) {
                 let read = read(value).ok_or_else(|| {
                     refused(format!(
-                        "{value} for `{}`, which is not true, false or why it cannot judge",
-                        about.def.qualname
+                        "{value} for {}, which is not true, false or why it cannot judge",
+                        about.named()
                     ))
                 })?;
-                said.insert(std::ptr::from_ref(about.def), read);
+                said.insert(about.nth, read);
             }
         }
         Ok(())
