@@ -8,9 +8,9 @@ use eess_kernel::glob::{Glob, negation};
 use eess_kernel::glob_syntax::{
     BACKSLASH_IS_AN_ESCAPE, backslashes_as_separators, dead_halves, repo_relative_text_problem,
 };
+use eess_kernel::missing::distance;
 use eess_kernel::words::Words;
 
-use crate::defined::distance;
 use crate::disk::Reading;
 use crate::plan::{PyArgs, PyStep};
 use crate::project::{Left, Project, python_files_under};

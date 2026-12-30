@@ -1,5 +1,6 @@
 import { notJudgedByTheEngine, notPlanned } from '../core/native-hooks.js'
 import type { CollectResult } from '../core/terminal-builder.js'
+import type { ExpectMissingOptions } from '../core/expect-missing.js'
 import type { SourceFile } from 'ts-morph'
 import type { ArchProject } from '../core/project.js'
 import type { PairCondition } from '../core/pair-condition.js'
@@ -151,6 +152,22 @@ export class PairFinalBuilder extends TerminalBuilder {
     private readonly project?: ArchProject,
   ) {
     super()
+  }
+
+  /**
+   * Declare that a layer holds no file: not yet, or no longer. Each argument is the name of a `.layer()`. A pair with
+   * that layer compares nothing; the other pairs are compared.
+   *
+   * The declaration itself fails the rule, and nothing lowers that: where the rule has no such layer, where the layer
+   * has a file, and where a name one slip away from its folder is there, unless `not` names it.
+   */
+  expectMissing(text: string, options: ExpectMissingOptions): this
+  expectMissing(...texts: string[]): this
+  /** Declares missing what the rule names: one text or more, or one with `{ not }`. */
+  expectMissing(...declared: [string, ExpectMissingOptions] | string[]): this {
+    // The engine reads the step off the plan, and says what is wrong with it.
+    void declared
+    return this.copy()
   }
 
   /** The project this rule was built against. See `RuleBuilder.getProject`. */

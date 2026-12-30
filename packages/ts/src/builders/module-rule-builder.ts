@@ -6,6 +6,7 @@ import type { SourceFile } from 'ts-morph'
 import { RuleBuilder } from '../core/rule-builder.js'
 import type { ArchProject } from '../core/project.js'
 import type { ImportOptions } from '../core/import-options.js'
+import type { ExpectMissingOptions } from '../core/expect-missing.js'
 import type { ExpressionMatcher } from '../helpers/matchers.js'
 import type { ModuleBodyOptions } from '../helpers/body-traversal.js'
 import {
@@ -269,6 +270,36 @@ export class ModuleRuleBuilder extends RuleBuilder<SourceFile> {
    */
   haveNoUnusedExports(): this {
     return this.addCondition(haveNoUnusedExportsCondition())
+  }
+
+  // --- What is forbidden and is not there (plan 1248) ---
+
+  /**
+   * Declare that what the rule forbids is not there: not yet, or no longer. Each argument is a glob of
+   * `notImportFrom()` or `onlyHaveTypeImportsFrom()`, by its exact text. The name of a package is refused: a ban on one
+   * is never held to be dead.
+   *
+   * It turns nothing off: an import of it is found, declared or not. The declaration itself fails the rule, and
+   * nothing lowers that:
+   *
+   * - where the rule names no such glob;
+   * - where it has expired: a file that the project reads meets the glob, or an import does, or the glob names a folder
+   *   that is there and nothing in it (`src/inf*`);
+   * - where a name one slip away is there, for the glob may be misspelt: `src/infar/**` beside `src/infra`. If the
+   *   glob is right as it is, `not` says so.
+   *
+   * @example
+   * modules(p).should().notImportFrom('src/legacy/**').expectMissing('src/legacy/**').check()
+   * @example
+   * modules(p).should().notImportFrom('src/v1/**').expectMissing('src/v1/**', { not: 'src/v2' }).check()
+   */
+  expectMissing(text: string, options: ExpectMissingOptions): this
+  expectMissing(...texts: string[]): this
+  /** Declares missing what the rule names: one text or more, or one with `{ not }`. */
+  expectMissing(...declared: [string, ExpectMissingOptions] | string[]): this {
+    // The engine reads the step off the plan, and says what is wrong with it.
+    void declared
+    return this.copy()
   }
 }
 nativeSteps(ModuleRuleBuilder)

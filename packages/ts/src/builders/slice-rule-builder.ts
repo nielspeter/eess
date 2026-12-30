@@ -8,6 +8,7 @@ import { nativeCalled, nativeSteps, nativePassed } from '@nielspeter/eess/intern
 import { TerminalBuilder } from '../core/terminal-builder.js'
 import type { Slice, SliceDefinition } from '../models/slice.js'
 import type { ImportOptions } from '../core/import-options.js'
+import type { ExpectMissingOptions } from '../core/expect-missing.js'
 import { splitGlobArgs } from '../core/import-options.js'
 import {
   beFreeOfCycles as beFreeOfCyclesCondition,
@@ -235,6 +236,29 @@ export class SliceRuleBuilder extends TerminalBuilder {
         : notDependOnCondition(sliceNames, options),
     )
     return next
+  }
+
+  /**
+   * Declare that a layer holds no file: not yet, or no longer. After `assignedFrom()` each argument is a key of its
+   * map; after `matching()` it is a name in `notDependOn()` or `respectLayerOrder()`.
+   *
+   * The declaration itself fails the rule, and nothing lowers that: where the rule names no such layer, where the
+   * layer has a file, and where a name one slip away from its folder is there, unless `not` names it.
+   *
+   * @example
+   * slices(p)
+   *   .assignedFrom({ ui: 'src/ui/**', data: 'src/data/**' })
+   *   .should().respectLayerOrder('ui', 'data')
+   *   .expectMissing('data')
+   *   .check()
+   */
+  expectMissing(text: string, options: ExpectMissingOptions): this
+  expectMissing(...texts: string[]): this
+  /** Declares missing what the rule names: one text or more, or one with `{ not }`. */
+  expectMissing(...declared: [string, ExpectMissingOptions] | string[]): this {
+    // The engine reads the step off the plan, and says what is wrong with it.
+    void declared
+    return this.copy()
   }
 
   /**

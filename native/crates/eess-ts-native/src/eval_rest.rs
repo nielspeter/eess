@@ -2378,6 +2378,17 @@ pub enum SliceCond {
     },
 }
 
+impl SliceCond {
+    /// The slices that it names.
+    pub(crate) fn names(&self) -> &[String] {
+        match self {
+            SliceCond::Cycles { .. } => &[],
+            SliceCond::Layers { layers, .. } => layers,
+            SliceCond::NotDependOn { names, .. } => names,
+        }
+    }
+}
+
 pub enum Discovery {
     Matching(String),
     Assigned(Vec<(String, String)>),
@@ -2584,6 +2595,7 @@ pub fn whole_of(rule: &mut Rule, chain: &[Value]) -> Result<(), String> {
             ("asSeverity" | "excluding" | "expectAllExcluded", _) => {
                 crate::eval::step_for_any_builder(rule, step)?
             }
+            ("expectMissing", false) => rule.declares_missing(step)?,
             ("because", _) => rule.because = a.first().and_then(Value::as_str).map(str::to_string),
             ("rule", _) => {
                 let text = |key: &str| {
@@ -3159,7 +3171,20 @@ fn misread_slices(
             None => others.push((name.clone(), glob.clone())),
         }
     }
-    if empty && (found.is_empty() || !others.is_empty()) {
+    if !empty {
+        return found;
+    }
+    // One that is declared missing (plan 1248) is not misspelt, and is told no cause.
+    let declared = others.len();
+    others.retain(|(name, _)| !rule.says_missing(name));
+    if found.is_empty() && others.is_empty() && declared > 0 {
+        found.push(told(
+            format!(
+                "Every slice in assignedFrom(...) is declared missing, so there is nothing to compare. {SLICE_TAIL}"
+            ),
+            "Define a slice that has a file, or remove the rule until one of these does.".to_string(),
+        ));
+    } else if found.is_empty() || !others.is_empty() {
         found.push(nothing(&Discovery::Assigned(others)));
     }
     found
@@ -3989,7 +4014,7 @@ fn judge_cross_layer(
         .filter_map(|((name, pattern), files)| {
             let said = misread_glob(context, pattern, &format!("layer {}", json_text(name)));
             misread |= said.is_some();
-            let nothing = files.is_empty();
+            let nothing = files.is_empty() && !rule.says_missing(name);
             let (message, suggestion) =
                 said.or_else(|| nothing.then(|| empty_layer_texts(name, pattern, count)))?;
             Some(finding(
@@ -4023,7 +4048,9 @@ fn judge_cross_layer(
             .zip(&resolved)
             .map(|((name, pattern), list)| {
                 let numbers: Vec<usize> = list.iter().map(|f| number(&f.path)).collect();
-                serde_json::json!({ "name": name, "pattern": pattern, "files": numbers })
+                // With no file, and meant so: `satisfyPairCondition` asks what is wrong with one that is not (plan 1248).
+                let missing = rule.says_missing(name);
+                serde_json::json!({ "name": name, "pattern": pattern, "files": numbers, "missing": missing })
             })
             .collect();
         let pair_list: Vec<Value> = pairs
@@ -4055,6 +4082,10 @@ fn judge_cross_layer(
         // Each left file with no pair in its window, in its layer's order (`setCorrespondence`).
         PairCond::MatchingCounterpart => {
             for (i, window) in resolved.windows(2).enumerate() {
+                // With a layer that is declared missing there is nothing to compare.
+                if window[1].is_empty() && rule.says_missing(&layers[i + 1].0) {
+                    continue;
+                }
                 for file in &window[0] {
                     if pairs
                         .iter()
@@ -4129,7 +4160,10 @@ pub(crate) fn needs_a_function(context: &Context, rule: &Rule) -> Option<String>
     else {
         return None;
     };
-    let some_empty = layers.iter().any(|(_, pattern)| {
+    let some_empty = layers.iter().any(|(name, pattern)| {
+        if rule.says_missing(name) {
+            return false;
+        }
         let matcher = judged_glob(pattern);
         !context
             .project

@@ -1,0 +1,192 @@
+//! What is wrong with what a rule declares missing, `.expectMissing()` (ADR-018 rule 3, plan 1248). The rule names a glob that it
+//! forbids an import by, or a layer; the declaration says that nothing is there yet, or nothing any more. The kernel has the words
+//! ([`eess_kernel::missing`]); here is what a rule names and what of the project meets it.
+//!
+//! It is asked of what the project reads and imports, and of no disk: a folder that a build makes is on one machine's and not on
+//! another's, and the answer would be too.
+use std::collections::BTreeSet;
+
+use eess_kernel::glob::negation;
+use eess_kernel::missing::{Fault, Missing, folder_met};
+use eess_kernel::violation::UNSUPPRESSABLE;
+use eess_kernel::words::TYPESCRIPT;
+
+use super::{Cond, Context, Finding, Rule, Target};
+use crate::eval_rest::{Discovery, RestCond, SliceCond, Whole};
+use crate::misread::quoted;
+use crate::vacuity::Kind;
+
+/// The conditions of a rule over modules that forbid an import by globs; each glob as written.
+fn forbidden(rule: &Rule) -> Vec<&str> {
+    let globs = rule.conds.iter().filter_map(|cond| match cond {
+        Cond::NotImportFrom { globs, .. } | Cond::Rest(RestCond::TypeImportsOnly { globs, .. }) => {
+            Some(globs)
+        }
+        _ => None,
+    });
+    let globs = globs.flatten().map(String::as_str);
+    globs.filter(|glob| !negation(glob).1).collect()
+}
+
+/// Why a rule over modules cannot declare `text` missing: it is the name of a package, `knex`, `@scope/name` or `node:fs`. A ban on
+/// one is never held to be dead, installed or not and imported or not, so there is nothing to declare.
+fn is_a_package(text: &str) -> Option<String> {
+    let scoped = text.strip_prefix('@').and_then(|text| text.split_once('/'));
+    let scoped = scoped.filter(|(scope, _)| !scope.is_empty());
+    let name = scoped.map_or(text, |(_, name)| name);
+    let letters = |c: char| c.is_ascii_alphanumeric() || "-_.:~".contains(c);
+    // A file beside the tsconfig, of TypeScript's own ending: a package may be `chart.js`.
+    let file = [".ts", ".tsx", ".mts", ".cts"]
+        .iter()
+        .any(|end| name.ends_with(end));
+    (!file && !name.is_empty() && !name.starts_with('.') && name.chars().all(letters)).then(|| {
+        format!(
+            "expectMissing({}) names a package, and a ban on a package is never held to be dead, so there is nothing to declare; remove it",
+            TYPESCRIPT.text(text)
+        )
+    })
+}
+
+/// That `rule`, over modules, declares no package missing that it forbids. A name that it does not have is another matter: `legacy`,
+/// said of `src/legacy/**`, is stale ([`of`]), and what the author meant is to be declared.
+pub(super) fn declares_no_package(rule: &Rule) -> Result<(), String> {
+    let globs = forbidden(rule);
+    let texts = rule.missing.iter().map(|missing| missing.text.as_str());
+    let mut texts = texts.filter(|text| globs.contains(text));
+    texts.find_map(is_a_package).map_or(Ok(()), Err)
+}
+
+/// What of the project may meet a declared text.
+#[derive(Clone, Copy, PartialEq)]
+enum Asked {
+    /// A file that it reads, or an import of it: what a condition forbids.
+    Imports,
+    /// A file that it reads: what a layer holds.
+    Files,
+    /// A slice of the rule's own, by its name: after `matching()` those are the folders there are.
+    Slices,
+}
+
+/// The texts that `rule` may declare missing, each with the glob it stands for, and what may meet one.
+fn named(rule: &Rule) -> (Asked, Vec<(&str, &str)>) {
+    fn of(entries: &[(String, String)]) -> Vec<(&str, &str)> {
+        let entries = entries.iter();
+        entries.map(|(name, glob)| (&**name, &**glob)).collect()
+    }
+    match &rule.whole {
+        None => (
+            Asked::Imports,
+            forbidden(rule)
+                .into_iter()
+                .map(|glob| (glob, glob))
+                .collect(),
+        ),
+        Some(Whole::CrossLayer { layers, .. }) => (Asked::Files, of(layers)),
+        Some(Whole::Slices {
+            discovery: Some(Discovery::Assigned(entries)),
+            ..
+        }) => (Asked::Files, of(entries)),
+        Some(Whole::Slices { conds, .. }) => {
+            let names = conds.iter().flat_map(SliceCond::names);
+            (
+                Asked::Slices,
+                names.map(|name| (&**name, &**name)).collect(),
+            )
+        }
+        Some(Whole::Tsconfig { .. }) => (Asked::Slices, Vec::new()),
+    }
+}
+
+/// Every name of what the project reads and, for what a condition forbids, imports: a file's paths from the project's folder and
+/// the repository's, and the text of an import. After `matching()`, the slices.
+fn there(rule: &Rule, context: &Context, asked: Asked) -> BTreeSet<String> {
+    let ground = context.world.ground();
+    let files = &context.project.files;
+    if asked == Asked::Slices {
+        let Some(Whole::Slices {
+            discovery: Some(discovery),
+            ..
+        }) = &rule.whole
+        else {
+            return BTreeSet::new();
+        };
+        let slices = crate::eval_rest::resolve_slices(context, discovery);
+        return slices.into_iter().map(|slice| slice.name).collect();
+    }
+    let edges = files.iter().flat_map(|file| &file.edges);
+    let edges = edges.filter(|_| asked == Asked::Imports);
+    // A package's own folders are no name that the author slipped on.
+    let imported = edges.clone().filter_map(|edge| edge.path());
+    let imported = imported.filter(|path| !path.contains("/node_modules/"));
+    let paths = files.iter().map(|file| file.path.as_str()).chain(imported);
+    let texts = edges.map(|edge| edge.specifier.as_str());
+    let names = paths.flat_map(|path| ground.names_in_the_project(path));
+    names.chain(texts).map(str::to_string).collect()
+}
+
+/// What of the project meets `glob`, as a finding names it: the first file that it reads, or an import of it.
+fn meets(context: &Context, glob: &str, asked: Asked) -> Option<String> {
+    let ground = context.world.ground();
+    let holds = ground.matcher(glob, Kind::Other);
+    let mut files = context.project.files.iter();
+    if let Some(file) = files.clone().find(|file| holds(&file.path)) {
+        return Some(ground.named(&file.path).to_string());
+    }
+    let target = [Target::import(glob)
+        .ok()
+        .filter(|_| asked == Asked::Imports)?];
+    files.find_map(|file| {
+        let mut edges = file.edges.iter();
+        let edge = edges.find(|edge| context.target(&file.path, edge, &target).is_some())?;
+        let (from, line) = (ground.named(&file.path), edge.line);
+        Some(format!(
+            "{}, which {from}:{line} imports,",
+            quoted(&edge.specifier)
+        ))
+    })
+}
+
+/// What is wrong with each declaration of `rule`, each a finding of the rule itself that nothing suppresses.
+pub(super) fn of(rule: &Rule, context: &Context) -> Vec<Finding> {
+    if rule.missing.is_empty() {
+        return Vec::new();
+    }
+    let (asked, named) = named(rule);
+    let there = there(rule, context, asked);
+    let fault = |missing: &Missing| {
+        let Some((_, glob)) = named.iter().find(|(name, _)| *name == missing.text) else {
+            let names: Vec<&str> = named.iter().map(|(name, _)| *name).collect();
+            return Some(missing.stale(&names, &TYPESCRIPT));
+        };
+        let by = if asked == Asked::Slices {
+            there.get(*glob).map(|slice| quoted(slice))
+        } else {
+            meets(context, glob, asked)
+        };
+        if let Some(by) = by {
+            return Some(missing.expired(&by, &TYPESCRIPT));
+        }
+        // A glob that is none was declined when the rule was read.
+        let paths = there.iter().map(String::as_str);
+        if let Ok(Some(folder)) = folder_met(glob, paths.clone()) {
+            return Some(missing.expired_folder(folder, glob, &TYPESCRIPT));
+        }
+        let near = missing.unanswered(glob, &paths).ok().flatten()?;
+        let met = if asked == Asked::Slices {
+            there.contains(&near.whole)
+        } else {
+            meets(context, &near.whole, asked).is_some()
+        };
+        Some(missing.near(&near, met, &TYPESCRIPT))
+    };
+    let faults = rule.missing.iter().filter_map(fault);
+    faults
+        .map(|Fault { message, fix }| {
+            let message = format!("This rule's {message}. {fix} {UNSUPPRESSABLE}");
+            super::judge::vacuity(rule, &rule.id, &rule.id, message, fix)
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests;

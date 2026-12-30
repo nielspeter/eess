@@ -105,6 +105,24 @@ Returns a builder for attaching conditions to the matched pairs.
 
 Attach a `PairCondition` to evaluate against each matched pair. Returns a terminal builder supporting `.because()`, `.rule()`, `.check()`, and `.warn()`.
 
+### `.expectMissing(name)`
+
+After `.should()`: declare that a layer holds no file, not yet or no longer. A layer with no file fails the rule otherwise. A pair with that layer compares nothing, and the other pairs are compared: where those compare nothing, the rule fails as it does without the declaration.
+
+```typescript
+crossLayer(p)
+  .layer('routes', 'src/routes/**')
+  .layer('schemas', 'src/schemas/**')
+  .layer('sdk', 'src/sdk/**')
+  .mapping((a, b) => a.getBaseName() === b.getBaseName())
+  .forEachPair()
+  .should(haveMatchingCounterpart())
+  .expectMissing('sdk')
+  .check()
+```
+
+The rule fails on the day the layer has a file. It fails too where the rule has no such layer, and where a folder one letter off is there; `{ not: … }` answers that, as for [a glob of `modules()`](/modules#a-folder-that-is-not-there-yet-or-no-longer).
+
 ## Built-In Pair Conditions
 
 ### `haveMatchingCounterpart(layers)`

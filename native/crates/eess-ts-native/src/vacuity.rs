@@ -944,8 +944,19 @@ impl Ground {
     /// A path's names, the one a finding names it by first: from its project's folder, from the
     /// repository's root, and as it is.
     fn names<'p>(&self, path: &'p str) -> impl Iterator<Item = &'p str> + use<'p> {
+        self.names_in_the_project(path).chain([path])
+    }
+    /// A path as a finding names it.
+    pub fn named<'p>(&self, path: &'p str) -> &'p str {
+        self.names(path).next().unwrap_or(path)
+    }
+    /// A path's names from each project's folder that it is under, and from the repository's root.
+    pub fn names_in_the_project<'p>(
+        &self,
+        path: &'p str,
+    ) -> impl Iterator<Item = &'p str> + use<'p> {
         let (from_roots, from_repo) = self.names_from_roots(path);
-        from_roots.into_iter().chain(from_repo).chain([path])
+        from_roots.into_iter().chain(from_repo)
     }
     /// Whether `glob` matches a path, as the engine reads it at a site of `kind`: an import
     /// target's by the names of a resolved file, a selector's by the names the dead-glob check
@@ -1459,6 +1470,8 @@ mod tests {
     /// TypeScript outside `apps/api`'s tsconfig, and `generated-output/` dominates the walk.
     /// Answers the tsconfig's path.
     fn fixture(repo: &std::path::Path) -> String {
+        // A repository of its own: another program may mark the temporary folder (bug 1261).
+        std::fs::create_dir_all(repo.join(".git")).unwrap();
         std::fs::create_dir_all(repo.join("apps/api/src")).unwrap();
         std::fs::create_dir_all(repo.join("apps/legacy/src")).unwrap();
         for i in 0..40 {
@@ -1634,6 +1647,8 @@ mod tests {
     fn a_walk_that_gave_up_says_so_and_names_what_consumed_it_first() {
         let dir = std::env::temp_dir().join(format!("eess-ts-0359-a-{}", std::process::id()));
         let tsconfig = fixture(&dir.join("repo"));
+        // The recorded answer counts the folder's entries, and a `.git` was none of them.
+        std::fs::remove_dir(dir.join("repo/.git")).unwrap();
         let control = ratchet(&tsconfig, "test/0359", None);
         assert!(!control.is_empty() && walk_findings(&control).is_empty());
         let found = ratchet(&tsconfig, "test/0359", Some(120));
