@@ -60,8 +60,8 @@ The code is `native/crates/eess-ts-native/src/eval/allows_all.rs`.
 
 - [x] Red first, through the public door of eess-ts 1.4.0: `'src/**', '!src/old/**'` found 0 over an importer in `src/old`, and the two steps found it.
 - [x] Each finding is taken at its word, with what it says to write put in its place, over an importer that had passed: `packages/ts/tests/a-negated-glob-of-who-may-import-is-told.test.ts`, for each kind of beginning, and `native/crates/eess-ts-native/src/eval/allows_all/tests.rs`. Each quiet row has the answer of 1.4.0.
-- [x] **The run of random globs of bug 1260, for who imports**, judged by eess-ts 1.4.0's own answer. RANDOM The first draft of this fix was red in such a run: `'src/**', '!src/{**,x}/**'` finds an importer in `src/.hidden`, for a star in braces matches a name with a dot before it, and `src/**` does not. Such a glob is not read now.
-- [x] Each branch that decides, for both conditions, broken by itself: SABOTAGE, each red.
+- [x] **The run of random globs of bug 1260, for who imports**, judged by eess-ts 1.4.0's own answer. 5,000 lists of 66 forms: 1,744 told, asked over 4,632 files made to fit the `!` globs, 640 of them with a `!` that names one, and none of the 1,744 finds an importer. For `onlyImportFrom()`, which has the same function, 1,500 lists again: 582 told, none finds an import. In a third run, over 26 importers in two layouts, what the finding says to write was applied for 6,982 told lists: each importer that a `!` names as it is written is found. That a run can be red: of 1,500 lists, told or not, 49 find an importer. The first draft of this fix was red in such a run: `'src/**', '!src/{**,x}/**'` finds an importer in `src/.hidden`, for a star in braces matches a name with a dot before it, and `src/**` does not. Such a glob is not read now.
+- [x] Each branch that decides, for both conditions, broken by itself: 42, each red. One was green at first, for want of a test, which is there now.
 - [x] No recorded answer changed: none of the recorded rules has the form.
 
 Deferred: none

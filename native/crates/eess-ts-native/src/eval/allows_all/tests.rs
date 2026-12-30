@@ -133,6 +133,8 @@ fn a_negated_glob_under_another_is_told_and_the_two_steps_find_what_passed() {
             &INFRA,
         ),
         (&["**"], &["!src/one"], &["src/one/**"], &[]),
+        // One name alone is a package's, though a folder has it, and stays as it is.
+        (&["**"], &["!src"], &["src"], &[]),
         (&["**"], &["!@acme"], &["@acme/**"], &["@acme/kit"]),
         (
             &["**"],
