@@ -1400,7 +1400,6 @@ ROWS = [
     ("ours: what an import overrules is what the name may be", WALK_OF_NAMES, "        if stand.counts {\n            self.ours", "        if true {\n            self.ours"),
     ("ours: what no source says is none of the names for certain", MEANT, "found.other |= said.module || said.other || !certain;", "found.other |= said.module || said.other || !certain && false;"),
     ("ours: a module is no other thing", MEANT, "found.other |= said.module || said.other", "found.other |= said.other"),
-    ("ways: a definition in a file that is no module is none", WAYS, " || !told.defs.is_empty() {", " {"),
     ("variables: one with a hint not found", VARIABLES, "    let annotated = variable.annotation.is_some();", "    let annotated = false;"),
     ("variables: an option of functions read", PLAN, "    options_read_on(subject, def, &args, words)?;\n", ""),
     ("variables: a name annotated nowhere else", FACTS, "variable.annotated = annotated.contains(&name);", "variable.annotated = variable.annotation.is_some();"),

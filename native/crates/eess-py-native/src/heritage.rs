@@ -217,6 +217,12 @@ mod tests {
             try:\n    from os import Root as Tried\n\
             except ImportError:\n    class Tried: pass\n\
             class OfTried(Tried): pass\n\
+            from os import Root as Over\n\
+            Over = Plain\n\
+            class OfOver(Over): pass\n\
+            if Plain:\n    from os import Root as Kind\n\
+            else:\n    import m as Kind\n\
+            class OfKind(Kind): pass\n\
             class Given(Root): pass\n\
             Given = make()\n\
             class OfGiven(Given): pass\n\
@@ -251,6 +257,10 @@ mod tests {
                 ("OfKnown", Yes),
                 ("Tried", No),
                 ("OfTried", NotKnown),
+                // What an assignment gives the name of an import is nothing beside it.
+                ("OfOver", Yes),
+                // A module of the project is another thing.
+                ("OfKind", NotKnown),
                 ("Given", Yes),
                 ("OfGiven", NotKnown),
             ],
@@ -300,6 +310,27 @@ mod tests {
                 ("Taken", NotKnown),
                 ("Tried", Yes),
             ],
+        );
+    }
+
+    /// The rule asks for a name that may be what a call gives or another thing: whoever extends what the call gives may extend it.
+    #[test]
+    fn a_class_of_one_of_the_things_asked_for_is_not_known() {
+        use Extends::{No, NotKnown};
+        let files = [
+            (
+                "m.py",
+                "One = make()\nclass OfOne(One): pass\nclass Plain: pass\nclass OfNone(Plain): pass\n",
+            ),
+            (
+                "n.py",
+                "import sys\nif sys.path:\n    from m import One as Either\nelse:\n    from os import Other as Either\n",
+            ),
+        ];
+        holds(
+            &files,
+            &["n.Either"],
+            &[("OfOne", NotKnown), ("Plain", No), ("OfNone", No)],
         );
     }
 

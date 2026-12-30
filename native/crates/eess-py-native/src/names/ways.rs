@@ -590,8 +590,7 @@ impl Reading<'_, '_, '_> {
         if told.binding == Binding::Unbound || told.opaque || told.own == OfItsOwn::AsWritten {
             names.push(first.to_owned());
         }
-        // In a file that no module's name is of, a definition has no name, and is one all the same.
-        if is_the_modules || !names.is_empty() || !told.defs.is_empty() {
+        if is_the_modules || !names.is_empty() {
             ways.add(To::Itself(names), told.beside_others(), None);
         }
     }
