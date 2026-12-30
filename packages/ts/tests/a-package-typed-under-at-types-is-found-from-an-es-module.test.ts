@@ -1,10 +1,7 @@
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { basename, dirname, join } from 'node:path'
-import ts from 'typescript'
+import { basename, join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { classes, modules, project } from '../src/index.js'
-import type { ArchProject } from '../src/index.js'
+import { classes, modules } from '../src/index.js'
+import { SETTINGS, TestFolder } from './support/beside-typescript.js'
 
 /**
  * Bug 1251: a package whose types stand in `@types/<name>` behind an `exports` list, as `@types/react`'s do,
@@ -49,18 +46,12 @@ const ASKED = [
   '@scope/name/sub/deep',
 ]
 
-let dir = ''
-function write(files: Record<string, string>): void {
-  for (const [name, text] of Object.entries(files)) {
-    mkdirSync(dirname(join(dir, name)), { recursive: true })
-    writeFileSync(join(dir, name), text)
-  }
-}
+let folder: TestFolder
 beforeAll(() => {
-  dir = realpathSync(mkdtempSync(join(tmpdir(), 'eess-1251-')))
+  folder = new TestFolder('eess-1251-')
   for (const [name, exports] of Object.entries(EXPORTS)) {
     const at = `node_modules/@types/${name}`
-    write({
+    folder.write({
       [`${at}/package.json`]: JSON.stringify({
         name: `@types/${name}`,
         types: 'index.d.ts',
@@ -70,7 +61,7 @@ beforeAll(() => {
     })
   }
   // `react` itself is installed beside its types, as in every project: JavaScript, and no types
-  write({
+  folder.write({
     'node_modules/react/package.json': JSON.stringify({
       name: 'react',
       exports: { '.': './index.js', './jsx-runtime': './jsx-runtime.js' },
@@ -79,105 +70,36 @@ beforeAll(() => {
     'node_modules/react/jsx-runtime.js': '',
   })
 })
-afterAll(() => rmSync(dir, { recursive: true, force: true }))
+afterAll(() => {
+  folder.remove()
+})
 
-/** A project whose files each import one of {@link ASKED}, by `text`. */
-function asking(
-  name: string,
-  type: string,
-  compilerOptions: Record<string, string>,
-  extension: string,
-  text: (specifier: string) => string,
-): { p: ArchProject; options: ts.CompilerOptions; files: string[] } {
-  const files = ASKED.map((_, i) => `${name}/src/f${String(i)}${extension}`)
-  write({
-    [`${name}/package.json`]: JSON.stringify({ name, type }),
-    [`${name}/tsconfig.json`]: JSON.stringify({
-      compilerOptions: { target: 'es2022', types: [], ...compilerOptions },
-      include: ['src'],
-    }),
-    ...Object.fromEntries(files.map((file, i) => [file, text(ASKED[i] ?? '')])),
-  })
-  const config = join(dir, name, 'tsconfig.json')
-  const read = ts.parseJsonConfigFileContent(
-    JSON.parse(readFileSync(config, 'utf8')),
-    ts.sys,
-    dirname(config),
-  )
-  return { p: project(config), options: read.options, files: files.map((file) => join(dir, file)) }
-}
-const extending = (specifier: string) =>
-  `import { PureComponent } from '${specifier}'\nexport class Card extends PureComponent {}\n`
-const calling = (specifier: string) => `export const loaded = import('${specifier}')\n`
-const node = (module: string) => ({ module, moduleResolution: module })
-
-describe.each([
-  ['nodenext, an ES module', 'module', node('nodenext'), '.ts', extending],
-  ['node16, an ES module', 'module', node('node16'), '.ts', extending],
-  ['nodenext, a .mts file of a CommonJS project', 'commonjs', node('nodenext'), '.mts', extending],
-  ['nodenext, an import() of a CommonJS file', 'commonjs', node('nodenext'), '.ts', calling],
-  ['nodenext, a CommonJS file', 'commonjs', node('nodenext'), '.ts', extending],
-  ['bundler', 'module', { module: 'esnext', moduleResolution: 'bundler' }, '.ts', extending],
-  ['node10', 'module', { module: 'esnext', moduleResolution: 'node10' }, '.ts', extending],
-] as const)('%s', (name, type, options, extension, text) => {
-  const at = () => asking(name.replace(/\W+/g, '-'), type, options, extension, text)
+describe.each(SETTINGS)('%s', (name, setting) => {
+  const asking = () => folder.asking(name.replace(/\W+/g, '-'), setting, ASKED)
 
   it('an import leads where TypeScript says', () => {
-    const { p, options, files } = at()
-    // A finding names an import by the path that it leads to
-    const found = new Map(
-      modules(p)
-        .should()
-        .notImportFrom('**/node_modules/@types/**')
-        .violations()
-        .map((v) => [v.file, /imports "([^"]+)"/.exec(v.message)?.[1]]),
+    const { imports } = asking()
+    expect(imports.map((it) => [it.specifier, it.found])).toEqual(
+      imports.map((it) => [it.specifier, it.says]),
     )
-    const program = ts.createProgram(files, options)
-    const says = (file: string, specifier: string) => {
-      const source = program.getSourceFile(file)
-      const [written] = source ? importsOf(source) : []
-      const mode = source && written && program.getModeForUsageLocation(source, written)
-      return ts.resolveModuleName(specifier, file, options, ts.sys, undefined, undefined, mode)
-        .resolvedModule?.resolvedFileName
-    }
-    const typed = (path: string | undefined) => (path?.includes('/@types/') ? path : undefined)
-    expect(files.map((file, i) => [ASKED[i], found.get(file)])).toEqual(
-      files.map((file, i) => [ASKED[i], typed(says(file, ASKED[i] ?? ''))]),
-    )
-    expect(found.get(files[0] ?? '')).toBe(join(dir, 'node_modules/@types/react/index.d.ts'))
+    expect(imports[0]?.found).toBe(join(folder.path, 'node_modules/@types/react/index.d.ts'))
   })
 
-  it.runIf(text === extending)('a class is seen to extend what the package exports', () => {
-    const { p, files } = at()
+  it.runIf(setting.extends)('a class is seen to extend what the package exports', () => {
+    const { p, imports } = asking()
     const extended = classes(p).that().extend('Component').should().notExist().violations()
-    const imports = modules(p).should().notImportFrom('**/node_modules/@types/**').violations()
-    const names = (of: { file: string }[]) => of.map((v) => basename(v.file)).sort()
-    expect(names(extended)).toEqual(names(imports))
-    expect(names(extended)).toContain(basename(files[0] ?? ''))
+    const led = imports.filter((it) => it.found !== undefined).map((it) => it.file)
+    expect(extended.map((v) => v.file).sort()).toEqual(led.sort())
+    expect(led).toContain(imports[0]?.file)
   })
 })
 
 it('a file that is no declaration is not taken from a package of types', () => {
-  write({ 'one/src/a.ts': extending('a-source') })
-  const { p } = asking('one', 'module', node('nodenext'), '.ts', extending)
+  const [[, setting] = []] = SETTINGS
+  if (!setting) throw new Error('no setting')
+  const { p } = folder.asking('source', setting, ['a-source'])
   const found = modules(p).should().notImportFrom('**/@types/a-source/**').violations()
   expect(found.map((v) => v.message)).toEqual([])
   const asked = modules(p).should().notImportFrom('a-source').violations()
-  expect(asked.map((v) => basename(v.file))).toEqual(['a.ts'])
+  expect(asked.map((v) => basename(v.file))).toEqual(['f0.ts'])
 })
-
-/** The module names that `source` writes, in an import or in an `import()`. */
-function importsOf(source: ts.SourceFile): ts.StringLiteralLike[] {
-  const found: ts.StringLiteralLike[] = []
-  const visit = (at: ts.Node): void => {
-    if (ts.isImportDeclaration(at) && ts.isStringLiteralLike(at.moduleSpecifier))
-      found.push(at.moduleSpecifier)
-    if (ts.isCallExpression(at) && at.expression.kind === ts.SyntaxKind.ImportKeyword) {
-      const [name] = at.arguments
-      if (name && ts.isStringLiteralLike(name)) found.push(name)
-    }
-    ts.forEachChild(at, visit)
-  }
-  visit(source)
-  return found
-}
