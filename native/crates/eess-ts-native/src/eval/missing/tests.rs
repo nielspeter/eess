@@ -266,6 +266,8 @@ fn the_name_of_a_package_is_not_declared() {
     for text in [
         "@scope/**",
         "@scope",
+        "@/x",
+        ".hidden",
         "gone.ts",
         "src/old",
         "./old",
@@ -364,7 +366,7 @@ fn a_slice_that_is_not_there_is_declared_by_its_name() {
     );
     one(
         &of(json!(["stoer"])).0,
-        "This rule's .expectMissing('stoer') has a near name: 'store' is there (store)",
+        "This rule's .expectMissing('stoer') has a near name: 'store' is there (store), with two letters the other way round. If 'store' is meant, write it in the rule and remove the declaration.",
     );
     one(
         &of(json!(["app"])).0,
