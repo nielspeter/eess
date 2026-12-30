@@ -13,22 +13,25 @@ use crate::globs::python_files;
 use crate::modules::Modules;
 use crate::project::{self, Left, Marker, Project, Read, from_cwd, named, normal};
 use crate::resolve::{Decline, Environment, Found, Root};
+use crate::unread;
 
 /// How many of the names that are no package's to give a note says, the rest of them counted.
 const OTHERS: usize = 3;
 
 /// What the walk left out that holds Python, or may, as a sentence lists it: each path from the working directory with why and
 /// how many Python files it holds. `None`: it left no Python out, and a folder that holds none (a `__pycache__`) is not said.
+/// A file that is no `.py` file is said by its kind ([`not_read`]).
 fn left_out(project: &Project) -> Option<String> {
     // A venv is in nobody's doubt, and `leftOut` holds it.
     let held = (project.left_out.iter())
-        .filter(|left| left.files != Some(0) && left.what != Left::Folder(Marker::Venv));
+        .filter(|left| left.files != Some(0) && left.what != Left::Folder(Marker::Venv))
+        .filter(|left| !matches!(left.what, Left::Unread(_)));
     let items: Vec<String> = held
         .map(|left| {
             // An `ignore` is a glob from the project's root, and no path.
             let path = match left.what {
                 Left::Ignored => left.path.clone(),
-                Left::Folder(_) | Left::Link | Left::Unreadable => {
+                Left::Folder(_) | Left::Link | Left::Unreadable | Left::Unread(_) => {
                     from_cwd(&project.root, &left.path)
                 }
             };
@@ -44,15 +47,39 @@ fn left_out(project: &Project) -> Option<String> {
     (!items.is_empty()).then(|| listed(&items, ", "))
 }
 
+/// What holds Python and is no `.py` file, each kind with its count and the first of its files, as a clause after what was read
+/// (bug 0931); nothing where there is none.
+fn not_read(project: &Project) -> String {
+    let of = |kind: unread::Unread| {
+        let each = project.left_out.iter();
+        let each = each.filter(move |left| left.what == Left::Unread(kind));
+        let mut names: Vec<String> = each
+            .map(|left| format!("`{}`", from_cwd(&project.root, &left.path)))
+            .collect();
+        let count = names.len();
+        names.truncate(OTHERS);
+        names.extend((count > OTHERS).then(|| format!("and {} more", count - OTHERS)));
+        (count > 0).then(|| format!("{} ({})", kind.counted(count), names.join(", ")))
+    };
+    let kinds: Vec<String> = unread::KINDS.into_iter().filter_map(of).collect();
+    if kinds.is_empty() {
+        return String::new();
+    }
+    format!(
+        "; not read, for eess-py reads only `.py` files: {}",
+        kinds.join(", ")
+    )
+}
+
 /// Why a project whose walk kept no Python file is one, said after the kernel's own words of a source that loaded nothing.
 pub(super) fn no_python(project: &Project) -> String {
-    let nothing = format!(
-        "No Python file lies under the project's root `{}`",
-        project.root
-    );
-    left_out(project).map_or_else(
-        || format!("{nothing}."),
-        |left| format!("{nothing} but in what the walk leaves out: {left}."),
+    let left = left_out(project).map_or_else(String::new, |left| {
+        format!(" but in what the walk leaves out: {left}")
+    });
+    format!(
+        "No Python file lies under the project's root `{}`{left}{}.",
+        project.root,
+        not_read(project)
     )
 }
 
@@ -60,9 +87,10 @@ pub(super) fn no_python(project: &Project) -> String {
 pub(super) fn walked(project: &Project) -> Note {
     let left = left_out(project).map_or_else(String::new, |left| format!("; left out {left}"));
     Note::says(format!(
-        "read {} under `{}`{left}",
+        "read {} under `{}`{left}{}",
         python_files(project.files.len()),
-        named(&normal(&project.root_path))
+        named(&normal(&project.root_path)),
+        not_read(project)
     ))
 }
 

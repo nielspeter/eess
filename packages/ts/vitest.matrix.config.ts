@@ -17,6 +17,8 @@ export default defineConfig({
   test: {
     include: ['tests/matrix/**/*.test.ts'],
     exclude: ['**/node_modules/**', '**/dist/**'],
+    // Every request the tests send says which form of the answers its host reads (plan 1203).
+    setupFiles: ['../core/tests/support/every-request.setup.ts'],
     // A run that collected no files is a lie, not a pass.
     passWithNoTests: false,
   },

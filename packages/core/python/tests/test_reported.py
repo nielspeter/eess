@@ -293,7 +293,7 @@ def test_a_preset_the_kernel_hands_back_without_what_it_examined_is_no_verdict(m
 def test_what_a_preset_waived_is_in_the_runs_count() -> None:
     _engine.reset()
     a_preset({"report": "return"}, suppressions=[{"ruleId": "a/b", "file": "/t/a.md"}])
-    run = {"version": "eess-plan/1", "dialect": "eess", "op": "run", "run": "eess", "cwd": "/", "env": {}, "stdoutIsTerminal": False,
+    run = {"version": "eess-plan/1", "dialect": "eess", "answers": 1, "op": "run", "run": "eess", "cwd": "/", "env": {}, "stdoutIsTerminal": False,
            "format": "terminal", "started": 0, "ruleFiles": [{"file": "rules.py", "builders": [{"receipt": receipt()}]}]}
     said = _engine.asked(_engine.reporter().judge, run, "the run")
     assert "1 finding suppressed by inline" in "".join(text for _, text in said["writes"]), said

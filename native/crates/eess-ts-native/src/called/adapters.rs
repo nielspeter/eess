@@ -9,8 +9,8 @@ use std::collections::{HashMap, HashSet};
 
 use oxc_ast::ast::{
     Class, ClassElement, Declaration, ExportDefaultDeclarationKind, Expression, Function,
-    FunctionType, MethodDefinitionKind, ModuleExportName, ObjectProperty, Program, PropertyKey,
-    PropertyKind, Statement, TSAccessibility, VariableDeclarator,
+    FunctionType, MethodDefinitionKind, ObjectProperty, Program, PropertyKey, PropertyKind,
+    Statement, TSAccessibility, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
@@ -157,20 +157,8 @@ impl<'a> Visit<'a> for Facts<'_> {
         let bare = crate::reader::exports_what_it_declares(self.declaration_file, program);
         for statement in &program.body {
             let declaration = match statement {
-                Statement::ExportNamedDeclaration(e) => {
-                    for specifier in &e.specifiers {
-                        if let ModuleExportName::IdentifierReference(local) = &specifier.local {
-                            self.exported_names.insert(local.name.as_str().to_string());
-                        }
-                    }
-                    None
-                }
                 Statement::ExportDeclaration(e) => Some(e.declaration.span()),
                 Statement::ExportDefaultDeclaration(e) => match &e.declaration {
-                    ExportDefaultDeclarationKind::Identifier(local) => {
-                        self.exported_names.insert(local.name.as_str().to_string());
-                        None
-                    }
                     ExportDefaultDeclarationKind::FunctionDeclaration(f) => Some(f.span),
                     ExportDefaultDeclarationKind::ClassDeclaration(c) => Some(c.span),
                     _ => None,
@@ -345,7 +333,7 @@ pub(super) fn function_facts(held: &Held) -> Result<Called, String> {
     let facts = super::models::parsed(held, |program, _| {
         let mut facts = Facts {
             source: &held.file.text,
-            exported_names: HashSet::new(),
+            exported_names: crate::reader::exported_names(program, &held.file.path),
             top: HashSet::new(),
             keyword: HashMap::new(),
             declaration_file: crate::project::is_declaration_file(&held.file.path),

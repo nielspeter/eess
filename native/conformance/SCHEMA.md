@@ -695,7 +695,8 @@ arguments a plan takes stays the dialect's (`native/api/<dialect>.json`), pinned
 
 A library's `version()` names the plan formats it reads (`reads`); a request in any other is declined
 `plan-version-not-read`, naming both. `eess-plan/0`, the spike's unversioned envelope, is not read. A
-change to what a request or an answer means is a new version, in a new file beside this one.
+change to what a request means is a new version, in a new file beside this one; a change to an answer that
+an older host would misread is a new form of that dialect's answers (below).
 `handle-already-judging` (finding 5048) was added to the closed list of declines without one: it
 answers a request that got no answer before (a host function that asked the handle judging it
 waited for itself for ever), and no answer the library gave changed. `forked-process` (plan 0686, task 82) joined it
@@ -710,6 +711,35 @@ also says a fact of its own, which the schema cannot say for every fact, is the 
 Replayed by `native/crates/eess-seam/tests/seam/plan_schema.rs`: every request the seam
 judges there validates as `request`, every answer it gives as `answer`, a request it turns away for
 its shape does not validate, and the schema's closed lists are the seam's own.
+
+## The form a host reads
+
+A package takes a range of the kernel, and the kernel its engine exactly, so a host runs on engines newer than
+the one it was tested with. Each request therefore says which form of its dialect's answers the host reads
+([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 3,
+[plan 1203](../../work/plans/completed/1203-every-request-says-which-form-of-the-answers-its-host-reads.md)):
+`answers`, a whole number from 1, counted for each dialect by itself. `version` says what the request is
+written in, for the engine to read; `answers` says what is to come back, for the host to read.
+
+- **Who says it:** the code that reads the answers, once in its package: a `NativeAsker` in Node, an `Asker` in
+  Python. One writer in each language puts it in every request (`requestOf` in `packages/core/src/native-seam.ts`,
+  `Asker.request` in `packages/core/python/src/eess/_engine.py`). A package that reads another dialect's answers
+  itself says that form too, as eess-ts and eess-py do of the kernel's `derived`; the kernel never says one for
+  a dialect. What the kernel asks for itself and hands a dialect as it came (`nativeKernelCall` and
+  `nativeKernelDecided`, two findings of eess-ts's) goes by the kernel's number: a kernel that raises its own hands on
+  what it did before, or that is a break of `/internal`.
+- **What it speaks for:** everything between the engine and the rule's author. Where the kernel's code reads a dialect's
+  answer (in Python every receipt; in Node those of eess-ts and eess-crossvalidate, and the whole `rule` answer of
+  eess-mermaid and eess-gherkin), it reads it in the form that dialect named, so a kernel reads every form that a dialect on it may name.
+- **When it is raised:** by the change that makes an engine send what a host of the older form would misread, in
+  every host that reads the new form, with that package's floor on the kernel, so that no host is ahead of its
+  engine. A member an older host passes over, and is right without, is no new form.
+- **A request without it** is of a host released before it, and its form is 1.
+- **Where the forms stand:** every dialect is at 1, which is what the engines write. No engine reads the number
+  yet. What one is to do with it is
+  [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s clauses 3 and 5.
+- **It is no part of a rule.** A plan compared between two hosts, or with a recorded one, is `plan` alone, and no
+  recorded answer names it.
 
 
 # The YAML verdicts — schema `eess-yaml-verdicts/1`
@@ -1115,7 +1145,8 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   (what it does as it runs: a `raise` or an `assert`, a call, a read of the exception by the name after `as`; what a
   function defined in it does, it does later), each `except` clause in source order;
 - `all`: `line`, `op`, `names`, each change of `__all__`; `lazy_modules`, the same of `__lazy_modules__`, whose
-  names may be a set's too;
+  names may be a set's too; `pytest_plugins` (bug 0775), the same of `pytest_plugins`, whose names may be one text's,
+  parted at its commas as pytest parts it, left out where there is none;
 - `comments`: `line`, `kind`, `text`;
 - `scopes`: the module's scope (`kind`, `name`, `line`, `symbols`, `children`), each symbol its
   `name` and the `symtable.Symbol` answers true of it (`parameter`, `imported`, `assigned`,
@@ -1257,7 +1288,9 @@ kernel's, a subject or an element the rule cannot judge (spike 0695 point 8); `t
 that a condition's target names nothing, or that a `.expectMissing()` has expired, is stale, is contradicted by what the project bears, or declares what cannot be missing (spike 0695 point 7; spike 1048);
 `config`, the kernel's finding of the rule's shape; `none`; and, for a green one, `leftOut`, each path
 the walk left out with its count (`files`; or `moreThan`, the entries it was read up to, of a folder
-that holds more and was not counted), which the pass rests on) and, while the engine refuses it,
+that holds more and was not counted; or neither, for a file that holds Python and is no `.py` file: a
+notebook, a `.pyx` or `.pyw` file, or one with no suffix whose first line names Python, bug 0931), which
+the pass rests on) and, while the engine refuses it,
 `pending`, the task of plan 0686 that judges it. `cases.json` holds, by `major.minor`, the
 `environment` each request carries, and for each rule either `{"examined", "sourceEmpty",
 "undecided", "kernel", "findings", "red", "leftOut"}`, `{"selected", "sourceEmpty", "leftOut"}`,
@@ -1282,7 +1315,8 @@ its facts (`eess-py-facts/1`, by the same oracle), and which module each import,
 names, is found as (`eess-py-resolve/1`, by the non-executing oracle over the case's roots and path). **What is eess-py's rule semantics**, which the recorder
 writes from spike 0695 and the kernel's rules for a rule's shape, apart from the engine's code: the walk
 (a folder left out only by a marker; a folder the rule names, a `scriptDirs` entry or a root, walked
-whatever marks it, and each folder on the way to one), the globs (picomatch's rules, implemented in the recorder) and
+whatever marks it, and each folder on the way to one; a file that holds Python and is no `.py` file,
+named and not judged), the globs (picomatch's rules, implemented in the recorder) and
 why one matches no file (what it matches of what the walk left out or is not Python, or how it is
 written otherwise than a glob is read), the filters (`haveDecorator` by the name the scopes and
 imports give a decorator once its calls are taken off, `builtins.x` and `x` one name, a name the

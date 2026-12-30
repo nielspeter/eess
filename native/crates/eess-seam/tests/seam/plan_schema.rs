@@ -34,6 +34,8 @@ struct Checked {
 /// The planted panics' requests are the test build's own, not the schema's: only their answers are.
 /// Each request that is an object is judged framed too, on a second handle given the same requests
 /// (finding 4546): its framed answer must be the same answer, with `stdout` unescaped after the head.
+/// It says the form its host reads there too (`answers`, plan 1203), which no engine writes by yet: a
+/// request without it is a host's released before it, and is answered the same.
 fn judge_and_check(schema: &Schema, requests: &[Value], checked: &mut Checked) -> Vec<Value> {
     let engine = Engine::new();
     let framing = Engine::new();
@@ -55,10 +57,11 @@ fn judge_and_check(schema: &Schema, requests: &[Value], checked: &mut Checked) -
             if r.is_object() {
                 let mut framed = r.clone();
                 framed["framed"] = json!(true);
+                framed["answers"] = json!(1);
                 assert_eq!(
                     schema.check("request", &framed).is_ok(),
                     as_request.is_ok(),
-                    "framed or not, the same request: {r}"
+                    "framed or not, with its form or without, the same request: {r}"
                 );
                 same_framed(schema, &plain, &answer, &framing.judge(&framed.to_string()));
             }

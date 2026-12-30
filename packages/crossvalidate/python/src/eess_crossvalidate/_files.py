@@ -4,7 +4,6 @@ its author gave, which the correspondence asks of each. Standard library, `eess`
 
 from __future__ import annotations
 
-import os
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -12,7 +11,7 @@ from typing import Any
 from eess import ArchConfigError, ElementInfo, EngineFault, Refused, SelectionDict
 from eess.internal import UNSET, asked, not_given, refusing
 
-from eess_crossvalidate._runtime import HOOK
+from eess_crossvalidate._runtime import ASKER, HOOK
 
 __all__ = ["FileEntry", "files"]
 
@@ -60,8 +59,7 @@ def files(*, glob: str | list[str] | tuple[str, ...], label: str, identify: Call
         options["cwd"] = cwd
     if not not_given("ignore", ignore):
         options["ignore"] = _globs("ignore", ignore, one=False)
-    request = {"version": "eess-plan/1", "dialect": "eess-crossvalidate", "op": "call", "cwd": os.getcwd(), "function": "files",
-               "args": [options], "host": HOOK.host}
+    request = ASKER.request("call", function="files", args=[options], host=HOOK.host)
     said = asked(HOOK.engine.judge, request, "files")
     if isinstance(said.get("refused"), str):
         raise Refused("files", said["refused"], str(said.get("detail", "")))

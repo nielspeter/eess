@@ -8,7 +8,6 @@
 import type { Root } from 'mdast'
 import {
   nativeMember,
-  nativeCallMethod,
   nativeRec,
   nativeList,
   nativeNums,
@@ -18,9 +17,6 @@ import type { MdDocument } from './model/document.js'
 
 /** A member of `o` by name: what a property access reads, for an object of any class (the kernel's). */
 export const member = nativeMember
-
-/** A method of `o` called on `o`, if `o` has one by that name; `undefined` otherwise (the kernel's). */
-export const callMethod = nativeCallMethod
 
 /**
  * What eess-md's host throws where the engine did not answer a request, or answered what the host

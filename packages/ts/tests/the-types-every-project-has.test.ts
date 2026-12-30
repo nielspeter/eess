@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { nativeAskRead } from '@nielspeter/eess/internal'
+import { EESS_TS } from '../src/native-asker.js'
 import { Project, type Node } from 'ts-morph'
 
 /**
@@ -42,7 +43,7 @@ const numbers = (v: unknown): number[] => list(v).map(Number)
 
 /** The engine's view of `path`, or the reason it gives none. */
 function ours(path: string): Said[] | string {
-  const answer = nativeAskRead('eess-ts', "a file's view", {
+  const answer = nativeAskRead(EESS_TS, "a file's view", {
     op: 'rule',
     id: '(view)',
     plan: {},

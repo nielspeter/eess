@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any
 
 import eess_binding
 from eess import ArchConfigError, EngineFault
-from eess.internal import Dialect, Element, Made, Reader, Value, Writing, asked, host, refusing
+from eess.internal import Asker, Dialect, Element, Made, Reader, Value, Writing, asked, host, refusing
 
 from eess_gherkin._steps import SPELLING
 
@@ -112,8 +112,12 @@ def _scenarios(plan: Mapping[str, Any], here: str) -> list[GherkinScenario]:
         raise EngineFault("element-not-read", f"the scenarios of the rule's feature files could not be read: {lacking!r}") from None
 
 
+#: eess-gherkin's engine, and the form of its answers that is read here.
+_ASKER = Asker("eess-gherkin", answers=1)
+
+
 def _request(op: str, here: str, **members: object) -> dict[str, Any]:
-    return {"version": "eess-plan/1", "dialect": "eess-gherkin", "op": op, "cwd": here, **members}
+    return _ASKER.request(op, cwd=here, **members)
 
 
 #: The one hook of every rule of eess-gherkin's: what a rule judges is its feature set, which its plan names.

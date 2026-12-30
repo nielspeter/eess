@@ -10,7 +10,7 @@ use eess_kernel::words::Words;
 
 use crate::disk::Reading;
 use crate::plan::{PyArgs, PyStep};
-use crate::project::{Project, python_files_under};
+use crate::project::{Left, Project, python_files_under};
 use crate::resolve::is_dotted;
 
 /// A glob of the rule that matches no file: how the rule writes it, why it matches nothing, and
@@ -22,6 +22,8 @@ pub(crate) struct DeadGlob {
     pub selects: bool,
     /// Whether it is at fault ([`Why::broken`]), rather than a name of what is not there.
     pub broken: bool,
+    /// What a rule of absence is told beside the diagnosis ([`Why::of_absence`]).
+    pub of_absence: &'static str,
 }
 
 impl DeadGlob {
@@ -57,6 +59,7 @@ pub(crate) fn dead<'r>(
                 diagnosis: why.said,
                 selects: (step.name == "resideIn") != negated,
                 broken: why.broken,
+                of_absence: why.of_absence,
             });
         }
     }
@@ -76,6 +79,7 @@ pub(crate) fn dead<'r>(
                 diagnosis: why.said,
                 selects: false,
                 broken: why.broken,
+                of_absence: why.of_absence,
             });
         }
     }
@@ -187,11 +191,17 @@ pub(crate) struct Why {
     /// what is not there, or holds no Python, which is what a rule of absence asserts (ADR-018 clause 3): the family's
     /// routes of a selector fault (eess-ts's `unchecked_absence`, eess-md's `selector_fault`).
     pub broken: bool,
+    /// What goes on after `said` where a rule of absence is told it: what clears that rule, and no other.
+    pub of_absence: &'static str,
 }
 
 impl Why {
     fn broken(said: String) -> Result<Why, String> {
-        Ok(Why { said, broken: true })
+        Ok(Why {
+            said,
+            broken: true,
+            of_absence: "",
+        })
     }
 
     /// Of a glob that names what is not there, or what holds no Python.
@@ -199,8 +209,31 @@ impl Why {
         Ok(Why {
             said,
             broken: false,
+            of_absence: "",
         })
     }
+}
+
+/// What a glob that matches no `.py` file does match of the Python that eess-py does not read: that is there, as what the walk
+/// leaves out is (bug 0931).
+fn matches_unread(glob: &Glob, project: &Project) -> Option<Why> {
+    let mut unread = project.left_out.iter().filter_map(|left| match left.what {
+        Left::Unread(what) if glob.is_match(&left.path) => Some((&left.path, what)),
+        _ => None,
+    });
+    let (first, what) = unread.next()?;
+    let more = match unread.count() {
+        0 => String::new(),
+        more => format!(", and {more} more that are not read"),
+    };
+    Some(Why {
+        said: format!(
+            "it matches no `.py` file, and eess-py reads only those: it matches `{first}`, {}{more}",
+            what.one()
+        ),
+        broken: true,
+        of_absence: ", so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`",
+    })
 }
 
 /// Why `glob`, which matches no Python file the walk kept, matches none: what it does match, of what
@@ -228,6 +261,9 @@ pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Resu
             "it matches {} the project's ignore leaves out",
             python_files(ignored)
         ));
+    }
+    if let Some(why) = matches_unread(&read, project) {
+        return Ok(why);
     }
     // The text as a folder's path: without the one leading `./` a glob's reader strips, and without a trailing `/`.
     let named = text_of(glob).trim_end_matches('/');

@@ -12,6 +12,12 @@
 
 `not_import("apps/**")`, a text where a target is made, and a member folder that is a link, are each refused as `eess-native declined rule "…" (rule-kind-not-ported): …`. The detail is right; the name tells the author eess lacks the feature.
 
+**Added 2026-12-30: eess-ts, a word in the wrong place.** On `@nielspeter/eess-ts` 1.3.0 (`@nielspeter/eess` 1.2.0, from npm), `functions(p).that().notContain(call('eval')).should().notExist()` is refused as
+"(rule-kind-not-ported): predicate `notContain` is not ported. No JavaScript engine answers in its place.", and `functions(p).notExist()` as "predicate
+`notExist` is not ported". Both words are ported; each is a condition, written where a filter belongs. The opposite slip has the right words already:
+"“are async” is a predicate, which filters subjects … Move it before `.should()`". That `tsc` lets all of them through is
+[bug 1245](./1245-tsc-accepts-a-condition-where-a-filter-belongs-which-the-builders-decision-says-it-refuses.md).
+
 ## Root cause
 
 eess-py's host names every `{"judged": false}` answer of the engine `rule-kind-not-ported` (`eess_py._runtime._judged`), as eess-ts names its dialects' refusals: the engine's answer carries a reason in words and no name from [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 5's list.

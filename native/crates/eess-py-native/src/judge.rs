@@ -1317,7 +1317,7 @@ impl PyRule {
         Ok(match (broken, covered) {
             (Some(glob), _) => Some(self.broken(
                 &glob.site,
-                &glob.diagnosis,
+                &format!("{}{}", glob.diagnosis, glob.of_absence),
                 "Correct the glob, so that the rule looks through the files it is about.",
             )),
             (None, Some((site, said))) => Some(self.broken(

@@ -105378,6 +105378,2513 @@
    }
   },
   {
+   "file": "pytest_plugins.py",
+   "bytes": 879,
+   "sha256": "f4a03af7170e537914b56fac7549df785e39938b6a829a7bd265ea4966aa5154",
+   "answers": {
+    "3.12": {
+     "imports": [
+      {
+       "line": 2,
+       "kind": "import",
+       "module": "os",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "eager": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 24,
+       "name": "Test",
+       "qualname": "Test",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 24,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 28,
+       "name": "later",
+       "qualname": "later",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 28,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 4,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": true
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": "list[str]",
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 13,
+       "col": 4,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 15,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 16,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 17,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 19,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 21,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 25,
+       "col": 4,
+       "name": "pytest_plugins",
+       "qualname": "Test.pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 0,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 10,
+       "col": 0,
+       "callee": "pytest_plugins.append",
+       "parts": [
+        "pytest_plugins",
+        "append"
+       ],
+       "text": "a.nine",
+       "as_import": "a.nine",
+       "as_import_module": "a.nine",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 0,
+       "callee": "pytest_plugins.extend",
+       "parts": [
+        "pytest_plugins",
+        "extend"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "callee": "pytest_plugins.insert",
+       "parts": [
+        "pytest_plugins",
+        "insert"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      }
+     ],
+     "references": [
+      {
+       "line": 6,
+       "col": 16,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 6,
+       "col": 21,
+       "name": "str",
+       "parts": [
+        "str"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "str",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "pytest_plugins",
+       "parts": [
+        "pytest_plugins"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "pytest_plugins.append",
+       "parts": [
+        "pytest_plugins",
+        "append"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 0,
+       "name": "pytest_plugins.extend",
+       "parts": [
+        "pytest_plugins",
+        "extend"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 12,
+       "col": 3,
+       "name": "os.name",
+       "parts": [
+        "os",
+        "name"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "os.name",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 15,
+       "col": 30,
+       "name": "os.name",
+       "parts": [
+        "os",
+        "name"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "os.name",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 17,
+       "col": 18,
+       "name": "name",
+       "parts": [
+        "name"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "name": "pytest_plugins.insert",
+       "parts": [
+        "pytest_plugins",
+        "insert"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 30,
+       "col": 11,
+       "name": "pytest_plugins",
+       "parts": [
+        "pytest_plugins"
+       ],
+       "scope": "top/later",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "handlers": [],
+     "all": [
+      {
+       "line": 21,
+       "op": "=",
+       "names": null
+      }
+     ],
+     "lazy_modules": [],
+     "aliases": [],
+     "imported": [
+      {
+       "name": "os",
+       "import": 0
+      }
+     ],
+     "values": [
+      "pytest_plugins"
+     ],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Test",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "__all__",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "later",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "list",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "name",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "os",
+        "flags": [
+         "imported",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "pytest_plugins",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "str",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "class",
+        "name": "Test",
+        "line": 24,
+        "symbols": [
+         {
+          "name": "pytest_plugins",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "later",
+        "line": 28,
+        "symbols": [
+         {
+          "name": "pytest_plugins",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       }
+      ]
+     },
+     "comments": [],
+     "pytest_plugins": [
+      {
+       "line": 4,
+       "op": "=",
+       "names": [
+        "a.one",
+        "a.two"
+       ]
+      },
+      {
+       "line": 5,
+       "op": "=",
+       "names": [
+        "a.three"
+       ]
+      },
+      {
+       "line": 6,
+       "op": "=",
+       "names": [
+        "a.four"
+       ]
+      },
+      {
+       "line": 7,
+       "op": "=",
+       "names": [
+        "a.five",
+        "a.six"
+       ]
+      },
+      {
+       "line": 8,
+       "op": "=",
+       "names": [
+        "a.seven"
+       ]
+      },
+      {
+       "line": 9,
+       "op": "+=",
+       "names": [
+        "a.eight"
+       ]
+      },
+      {
+       "line": 10,
+       "op": "append",
+       "names": [
+        "a.nine"
+       ]
+      },
+      {
+       "line": 11,
+       "op": "extend",
+       "names": [
+        "a.ten"
+       ]
+      },
+      {
+       "line": 13,
+       "op": "=",
+       "names": [
+        "a.eleven"
+       ]
+      },
+      {
+       "line": 15,
+       "op": "=",
+       "names": null
+      },
+      {
+       "line": 16,
+       "op": "=",
+       "names": null
+      },
+      {
+       "line": 17,
+       "op": "=",
+       "names": null
+      },
+      {
+       "line": 18,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 19,
+       "op": "=",
+       "names": null
+      }
+     ]
+    },
+    "3.13": {
+     "imports": [
+      {
+       "line": 2,
+       "kind": "import",
+       "module": "os",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "eager": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 24,
+       "name": "Test",
+       "qualname": "Test",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 24,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 28,
+       "name": "later",
+       "qualname": "later",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 28,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 4,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": true
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": "list[str]",
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 13,
+       "col": 4,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 15,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 16,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 17,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 19,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 21,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 25,
+       "col": 4,
+       "name": "pytest_plugins",
+       "qualname": "Test.pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 0,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 10,
+       "col": 0,
+       "callee": "pytest_plugins.append",
+       "parts": [
+        "pytest_plugins",
+        "append"
+       ],
+       "text": "a.nine",
+       "as_import": "a.nine",
+       "as_import_module": "a.nine",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 0,
+       "callee": "pytest_plugins.extend",
+       "parts": [
+        "pytest_plugins",
+        "extend"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "callee": "pytest_plugins.insert",
+       "parts": [
+        "pytest_plugins",
+        "insert"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      }
+     ],
+     "references": [
+      {
+       "line": 6,
+       "col": 16,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 6,
+       "col": 21,
+       "name": "str",
+       "parts": [
+        "str"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "str",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "pytest_plugins",
+       "parts": [
+        "pytest_plugins"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "pytest_plugins.append",
+       "parts": [
+        "pytest_plugins",
+        "append"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 0,
+       "name": "pytest_plugins.extend",
+       "parts": [
+        "pytest_plugins",
+        "extend"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 12,
+       "col": 3,
+       "name": "os.name",
+       "parts": [
+        "os",
+        "name"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "os.name",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 15,
+       "col": 30,
+       "name": "os.name",
+       "parts": [
+        "os",
+        "name"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "os.name",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 17,
+       "col": 18,
+       "name": "name",
+       "parts": [
+        "name"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "name": "pytest_plugins.insert",
+       "parts": [
+        "pytest_plugins",
+        "insert"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 30,
+       "col": 11,
+       "name": "pytest_plugins",
+       "parts": [
+        "pytest_plugins"
+       ],
+       "scope": "top/later",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "handlers": [],
+     "all": [
+      {
+       "line": 21,
+       "op": "=",
+       "names": null
+      }
+     ],
+     "lazy_modules": [],
+     "aliases": [],
+     "imported": [
+      {
+       "name": "os",
+       "import": 0
+      }
+     ],
+     "values": [
+      "pytest_plugins"
+     ],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Test",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "__all__",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "later",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "list",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "name",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "os",
+        "flags": [
+         "imported",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "pytest_plugins",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "str",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "class",
+        "name": "Test",
+        "line": 24,
+        "symbols": [
+         {
+          "name": "pytest_plugins",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "later",
+        "line": 28,
+        "symbols": [
+         {
+          "name": "pytest_plugins",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       }
+      ]
+     },
+     "comments": [],
+     "pytest_plugins": [
+      {
+       "line": 4,
+       "op": "=",
+       "names": [
+        "a.one",
+        "a.two"
+       ]
+      },
+      {
+       "line": 5,
+       "op": "=",
+       "names": [
+        "a.three"
+       ]
+      },
+      {
+       "line": 6,
+       "op": "=",
+       "names": [
+        "a.four"
+       ]
+      },
+      {
+       "line": 7,
+       "op": "=",
+       "names": [
+        "a.five",
+        "a.six"
+       ]
+      },
+      {
+       "line": 8,
+       "op": "=",
+       "names": [
+        "a.seven"
+       ]
+      },
+      {
+       "line": 9,
+       "op": "+=",
+       "names": [
+        "a.eight"
+       ]
+      },
+      {
+       "line": 10,
+       "op": "append",
+       "names": [
+        "a.nine"
+       ]
+      },
+      {
+       "line": 11,
+       "op": "extend",
+       "names": [
+        "a.ten"
+       ]
+      },
+      {
+       "line": 13,
+       "op": "=",
+       "names": [
+        "a.eleven"
+       ]
+      },
+      {
+       "line": 15,
+       "op": "=",
+       "names": null
+      },
+      {
+       "line": 16,
+       "op": "=",
+       "names": null
+      },
+      {
+       "line": 17,
+       "op": "=",
+       "names": null
+      },
+      {
+       "line": 18,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 19,
+       "op": "=",
+       "names": null
+      }
+     ]
+    },
+    "3.14": {
+     "imports": [
+      {
+       "line": 2,
+       "kind": "import",
+       "module": "os",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "eager": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 24,
+       "name": "Test",
+       "qualname": "Test",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 24,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 28,
+       "name": "later",
+       "qualname": "later",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 28,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 4,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": true
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": "list[str]",
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 13,
+       "col": 4,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 15,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 16,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 17,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 19,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 21,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 25,
+       "col": 4,
+       "name": "pytest_plugins",
+       "qualname": "Test.pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 0,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 10,
+       "col": 0,
+       "callee": "pytest_plugins.append",
+       "parts": [
+        "pytest_plugins",
+        "append"
+       ],
+       "text": "a.nine",
+       "as_import": "a.nine",
+       "as_import_module": "a.nine",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 0,
+       "callee": "pytest_plugins.extend",
+       "parts": [
+        "pytest_plugins",
+        "extend"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "callee": "pytest_plugins.insert",
+       "parts": [
+        "pytest_plugins",
+        "insert"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      }
+     ],
+     "references": [
+      {
+       "line": 6,
+       "col": 16,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top",
+       "lookup": "global",
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 6,
+       "col": 21,
+       "name": "str",
+       "parts": [
+        "str"
+       ],
+       "scope": "top",
+       "lookup": "global",
+       "bound": "none",
+       "qualified": "str",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "pytest_plugins",
+       "parts": [
+        "pytest_plugins"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "pytest_plugins.append",
+       "parts": [
+        "pytest_plugins",
+        "append"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 0,
+       "name": "pytest_plugins.extend",
+       "parts": [
+        "pytest_plugins",
+        "extend"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 12,
+       "col": 3,
+       "name": "os.name",
+       "parts": [
+        "os",
+        "name"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "os.name",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 15,
+       "col": 30,
+       "name": "os.name",
+       "parts": [
+        "os",
+        "name"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "os.name",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 17,
+       "col": 18,
+       "name": "name",
+       "parts": [
+        "name"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "name": "pytest_plugins.insert",
+       "parts": [
+        "pytest_plugins",
+        "insert"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 30,
+       "col": 11,
+       "name": "pytest_plugins",
+       "parts": [
+        "pytest_plugins"
+       ],
+       "scope": "top/later",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "handlers": [],
+     "all": [
+      {
+       "line": 21,
+       "op": "=",
+       "names": null
+      }
+     ],
+     "lazy_modules": [],
+     "aliases": [],
+     "imported": [
+      {
+       "name": "os",
+       "import": 0
+      }
+     ],
+     "values": [
+      "pytest_plugins"
+     ],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Test",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "__all__",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "later",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "name",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "os",
+        "flags": [
+         "imported",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "pytest_plugins",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "class",
+        "name": "Test",
+        "line": 24,
+        "symbols": [
+         {
+          "name": "pytest_plugins",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "later",
+        "line": 28,
+        "symbols": [
+         {
+          "name": "pytest_plugins",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       }
+      ]
+     },
+     "comments": [],
+     "pytest_plugins": [
+      {
+       "line": 4,
+       "op": "=",
+       "names": [
+        "a.one",
+        "a.two"
+       ]
+      },
+      {
+       "line": 5,
+       "op": "=",
+       "names": [
+        "a.three"
+       ]
+      },
+      {
+       "line": 6,
+       "op": "=",
+       "names": [
+        "a.four"
+       ]
+      },
+      {
+       "line": 7,
+       "op": "=",
+       "names": [
+        "a.five",
+        "a.six"
+       ]
+      },
+      {
+       "line": 8,
+       "op": "=",
+       "names": [
+        "a.seven"
+       ]
+      },
+      {
+       "line": 9,
+       "op": "+=",
+       "names": [
+        "a.eight"
+       ]
+      },
+      {
+       "line": 10,
+       "op": "append",
+       "names": [
+        "a.nine"
+       ]
+      },
+      {
+       "line": 11,
+       "op": "extend",
+       "names": [
+        "a.ten"
+       ]
+      },
+      {
+       "line": 13,
+       "op": "=",
+       "names": [
+        "a.eleven"
+       ]
+      },
+      {
+       "line": 15,
+       "op": "=",
+       "names": null
+      },
+      {
+       "line": 16,
+       "op": "=",
+       "names": null
+      },
+      {
+       "line": 17,
+       "op": "=",
+       "names": null
+      },
+      {
+       "line": 18,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 19,
+       "op": "=",
+       "names": null
+      }
+     ]
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 2,
+       "kind": "import",
+       "module": "os",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "eager": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 24,
+       "name": "Test",
+       "qualname": "Test",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 24,
+       "type_params": [],
+       "kind": "class",
+       "bases": [],
+       "base_names": []
+      },
+      {
+       "line": 28,
+       "name": "later",
+       "qualname": "later",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 28,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 4,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": true
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": "list[str]",
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 13,
+       "col": 4,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 15,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 16,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 17,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 19,
+       "col": 0,
+       "name": "pytest_plugins",
+       "qualname": "pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": true,
+       "first": false
+      },
+      {
+       "line": 21,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 25,
+       "col": 4,
+       "name": "pytest_plugins",
+       "qualname": "Test.pytest_plugins",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true,
+       "class": 0,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 10,
+       "col": 0,
+       "callee": "pytest_plugins.append",
+       "parts": [
+        "pytest_plugins",
+        "append"
+       ],
+       "text": "a.nine",
+       "as_import": "a.nine",
+       "as_import_module": "a.nine",
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 0,
+       "callee": "pytest_plugins.extend",
+       "parts": [
+        "pytest_plugins",
+        "extend"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "callee": "pytest_plugins.insert",
+       "parts": [
+        "pytest_plugins",
+        "insert"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      }
+     ],
+     "references": [
+      {
+       "line": 6,
+       "col": 16,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top",
+       "lookup": "global",
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 6,
+       "col": 21,
+       "name": "str",
+       "parts": [
+        "str"
+       ],
+       "scope": "top",
+       "lookup": "global",
+       "bound": "none",
+       "qualified": "str",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "pytest_plugins",
+       "parts": [
+        "pytest_plugins"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "pytest_plugins.append",
+       "parts": [
+        "pytest_plugins",
+        "append"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 0,
+       "name": "pytest_plugins.extend",
+       "parts": [
+        "pytest_plugins",
+        "extend"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 12,
+       "col": 3,
+       "name": "os.name",
+       "parts": [
+        "os",
+        "name"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "os.name",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 15,
+       "col": 30,
+       "name": "os.name",
+       "parts": [
+        "os",
+        "name"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "os.name",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 17,
+       "col": 18,
+       "name": "name",
+       "parts": [
+        "name"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "name": "pytest_plugins.insert",
+       "parts": [
+        "pytest_plugins",
+        "insert"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 30,
+       "col": 11,
+       "name": "pytest_plugins",
+       "parts": [
+        "pytest_plugins"
+       ],
+       "scope": "top/later",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "handlers": [],
+     "all": [
+      {
+       "line": 21,
+       "op": "=",
+       "names": null
+      }
+     ],
+     "lazy_modules": [],
+     "aliases": [],
+     "imported": [
+      {
+       "name": "os",
+       "import": 0
+      }
+     ],
+     "values": [
+      "pytest_plugins"
+     ],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Test",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "__all__",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "later",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "name",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "os",
+        "flags": [
+         "imported",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "pytest_plugins",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "class",
+        "name": "Test",
+        "line": 24,
+        "symbols": [
+         {
+          "name": "pytest_plugins",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "later",
+        "line": 28,
+        "symbols": [
+         {
+          "name": "pytest_plugins",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       }
+      ]
+     },
+     "comments": [],
+     "pytest_plugins": [
+      {
+       "line": 4,
+       "op": "=",
+       "names": [
+        "a.one",
+        "a.two"
+       ]
+      },
+      {
+       "line": 5,
+       "op": "=",
+       "names": [
+        "a.three"
+       ]
+      },
+      {
+       "line": 6,
+       "op": "=",
+       "names": [
+        "a.four"
+       ]
+      },
+      {
+       "line": 7,
+       "op": "=",
+       "names": [
+        "a.five",
+        "a.six"
+       ]
+      },
+      {
+       "line": 8,
+       "op": "=",
+       "names": [
+        "a.seven"
+       ]
+      },
+      {
+       "line": 9,
+       "op": "+=",
+       "names": [
+        "a.eight"
+       ]
+      },
+      {
+       "line": 10,
+       "op": "append",
+       "names": [
+        "a.nine"
+       ]
+      },
+      {
+       "line": 11,
+       "op": "extend",
+       "names": [
+        "a.ten"
+       ]
+      },
+      {
+       "line": 13,
+       "op": "=",
+       "names": [
+        "a.eleven"
+       ]
+      },
+      {
+       "line": 15,
+       "op": "=",
+       "names": null
+      },
+      {
+       "line": 16,
+       "op": "=",
+       "names": null
+      },
+      {
+       "line": 17,
+       "op": "=",
+       "names": null
+      },
+      {
+       "line": 18,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 19,
+       "op": "=",
+       "names": null
+      }
+     ]
+    }
+   }
+  },
+  {
    "file": "recorder-limits.py",
    "bytes": 517,
    "sha256": "d1397f397cdbe89dab8dba7de42db7541961504a404e7d046a8f3284229d065c",
