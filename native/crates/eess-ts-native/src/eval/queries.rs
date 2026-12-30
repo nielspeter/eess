@@ -616,7 +616,8 @@ pub fn asserts_cardinality(rule: &Rule) -> Result<bool, String> {
 }
 
 /// `builder.declaresEmpty()`: `.expectEmpty()` was declared; for a crossProject() rule, every side
-/// was declared empty (and there is at least one side).
+/// was declared empty (and there is at least one side); for a crossLayer() rule, each pair has a layer
+/// that is declared missing.
 pub fn declares_empty(rule: &Rule) -> bool {
     match &rule.cross {
         Some(cross) => {
@@ -626,7 +627,7 @@ pub fn declares_empty(rule: &Rule) -> bool {
                     .iter()
                     .all(|(name, _)| cross.expect_empty.contains(name))
         }
-        None => rule.expect_empty,
+        None => rule.expect_empty || super::missing::compares_nothing(rule),
     }
 }
 
@@ -782,8 +783,8 @@ fn chain_globs(head: &str, chain: &[Value], conditions: &[String]) -> Result<Vec
             "that" => judging = false,
             "should" | "andShould" => judging = true,
             "and" if super::args(step).is_empty() => {}
-            "because" | "expectNonEmpty" | "expectEmpty" | "asSeverity" | "excluding"
-            | "expectAllExcluded" | "rule" | "identifiedByArg" => {}
+            "because" | "expectNonEmpty" | "expectEmpty" | "expectMissing" | "asSeverity"
+            | "excluding" | "expectAllExcluded" | "rule" | "identifiedByArg" => {}
             method if judging && !super::predicate_only(head, method) => {
                 let words = next_condition
                     .next()
@@ -806,6 +807,15 @@ fn chain_globs(head: &str, chain: &[Value], conditions: &[String]) -> Result<Vec
     }
     selectors.extend(asserted);
     Ok(selectors)
+}
+
+/// The tree of the glob of the layer `name`, whose one site says so where `rule` declares that layer missing: that nothing meets
+/// it is then as it should be.
+fn of_layer(rule: &Rule, name: &str, mut tree: Value) -> Value {
+    if rule.says_missing(name) {
+        tree["children"][0]["declaredMissing"] = Value::Bool(true);
+    }
+    tree
 }
 
 /// `builder.globs()`: every glob the rule declares, as a tree per declaration, each site with its
@@ -869,11 +879,12 @@ pub fn globs(rule: &Rule, plan: &Value) -> Result<Value, String> {
                             .ok_or("assignedFrom() takes an object")?;
                         for (name, glob) in entries {
                             let glob = glob.as_str().ok_or("a slice glob that is not text")?;
-                            trees.push(stamp_globs(
+                            let tree = stamp_globs(
                                 &any_of(&[glob], "file-path", Some(path_base(glob))),
                                 "discovery",
                                 &|g| format!("assignedFrom({{ {name}: \"{g}\" }})"),
-                            ));
+                            );
+                            trees.push(of_layer(rule, name, tree));
                         }
                     }
                     _ => {}
@@ -894,11 +905,12 @@ pub fn globs(rule: &Rule, plan: &Value) -> Result<Value, String> {
                         .and_then(Value::as_str)
                         .ok_or("layer() takes a glob")?,
                 );
-                Ok(stamp_globs(
+                let tree = stamp_globs(
                     &any_of(&[glob], "file-path", Some(path_base(glob))),
                     "discovery",
                     &|g| format!("layer(\"{name}\", \"{g}\")"),
-                ))
+                );
+                Ok(of_layer(rule, name, tree))
             })
             .collect::<Result<_, String>>()?,
         "smells" => {

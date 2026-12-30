@@ -13,7 +13,7 @@ A run says what its rules declare missing, and eess-py declares a glob of `files
   the rules declare missing: `src/legacy/**` (`layers/no-legacy`)
 ```
 
-In `--format json` the rule's entry in `rules` has `declaredMissing`. Such an entry has no `of` in eess-ts. In a test, `declaredMissing` is on what `violations()` answers, and `finishPreset()` keeps it.
+In `--format json` the rule's entry in `rules` has `declaredMissing`. Such an entry has no `of` in eess-ts. In a test, `declaredMissing` is on what `violations()` answers, and `finishPreset()` keeps it. `eess-ts doctor` and `diagnose()` do not tell of a layer that is declared, and its site in `globs()` says so.
 
 **In eess-py**, `.expect_missing()` takes a glob of `files()` as well as a name:
 

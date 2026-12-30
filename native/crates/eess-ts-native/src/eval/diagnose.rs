@@ -349,6 +349,12 @@ fn fault_position(position: &str) -> Result<bool, String> {
     }
 }
 
+/// Whether a `fault` of the site `leaf` is what the rule says of it: nothing meets the glob of a layer that it declares missing
+/// (`.expectMissing()`). What is at fault in its text is told all the same, for no file could ever meet that.
+fn is_declared(leaf: &Value, fault: &str) -> bool {
+    leaf["declaredMissing"] == true && fault == "no-match"
+}
+
 /// `syntacticFindings`: the sites at a fault position whose text is at fault in any project.
 fn syntactic_findings(name: &str, trees: &[Value]) -> Result<Vec<Finding>, String> {
     let mut out = Vec::new();
@@ -531,6 +537,9 @@ fn dead_glob_findings(
             let Some(diagnosis) = ground.diagnosis(&site, asserts) else {
                 continue;
             };
+            if is_declared(leaf, diagnosis.fault) {
+                continue;
+            }
             findings.push(Finding {
                 kind: Kind::DeadGlob,
                 rule: name.to_string(),
@@ -686,6 +695,9 @@ pub fn diagnose_asked(
                 let Some(diagnosis) = ground.diagnosis(&site, cardinal) else {
                     continue;
                 };
+                if is_declared(leaf, diagnosis.fault) {
+                    continue;
+                }
                 findings.push(Finding {
                     kind: Kind::DeadGlob,
                     rule: name.clone(),

@@ -56,6 +56,16 @@ pub(super) fn declares_no_package(rule: &Rule) -> Result<(), String> {
     texts.find_map(is_a_package).map_or(Ok(()), Err)
 }
 
+/// Whether each pair of the layers of `rule` has one that it declares missing: it compares nothing then, and says why. A pair with
+/// none answers for itself.
+pub(super) fn compares_nothing(rule: &Rule) -> bool {
+    let Some(Whole::CrossLayer { layers, .. }) = &rule.whole else {
+        return false;
+    };
+    let declared = |pair: &[(String, String)]| pair.iter().any(|(name, _)| rule.says_missing(name));
+    !rule.missing.is_empty() && layers.windows(2).all(declared)
+}
+
 /// What of the project may meet a declared text.
 #[derive(Clone, Copy, PartialEq)]
 enum Asked {
