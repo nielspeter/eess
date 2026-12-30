@@ -99,7 +99,7 @@ layeredArchitecture(p, { layers, expectMissing: ['data'] })
 - **Its words:** `.expectMissing(…)` and `.expect_missing(…)`, one or more, each the exact text of a target that the rule names: a glob as written, or a layer's name. eess-py's keeps its names and gains the globs of `files(…)`.
 - **It is stale** where the rule names no such target. **It has expired** where a file that the project reads meets it, or the layer has a file. Both are findings that nothing lowers.
 - **Each run lists it**, as eess-py's does: "not checked, so that a misspelling would pass: `src/infar/**` (`src/infra` is there)". The words in brackets are new: a near name is said again at every run.
-- **What it cannot name:** a layer that is not in the rule's own list ([bug 1208](../bugs/1208-a-layer-name-that-is-not-in-the-rules-own-list-is-passed-over.md)), a folder that is there without its `/**`, and a scope alone ([bug 1207](../bugs/1207-an-import-glob-that-names-a-folder-or-a-scope-without-its-stars-bans-nothing.md)). None of these can be meant.
+- **What it cannot name:** a layer that is not in the rule's own list ([bug 1208](../bugs/fixed/1208-a-layer-name-that-is-not-in-the-rules-own-list-is-passed-over.md)), a folder that is there without its `/**`, and a scope alone ([bug 1207](../bugs/fixed/1207-an-import-glob-that-names-a-folder-or-a-scope-without-its-stars-bans-nothing.md)). None of these can be meant.
 
 **What stops an agent from declaring its own misspelling?** For a slip of the hand, the near name. For a wrong word, nothing.
 
@@ -151,13 +151,13 @@ Rule 4 stands. The sentence that goes is rule 3's "An absence rule (`.notExist()
 
 **The work, each item about an hour.** No plan is written before the ruling, and no number is taken.
 
-| in a 1.x: nothing that is right turns red                                                                                                           | in 2.0                                                                                                                                                   |
-| --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| a. [bug 1207](../bugs/1207-an-import-glob-that-names-a-folder-or-a-scope-without-its-stars-bans-nothing.md): the folder and the scope without `/**` | f. a dead glob of `notImportFrom` and `onlyHaveTypeImportsFrom` is a finding, asked for by the host's plan, so that an older eess-ts is not judged by it |
-| b. [bug 1208](../bugs/1208-a-layer-name-that-is-not-in-the-rules-own-list-is-passed-over.md): a layer's name that is not in the list                | g. an empty layer among living ones is a finding, and a name that `matching()` did not find; the presets' own globs marked, and their option             |
-| c. `.expectMissing()` in eess-ts: stale, expired, listed in each run                                                                                | h. what is left out, and what is allowed                                                                                                                 |
-| d. `.expect_missing()` takes the globs of `files(…)`, and its findings say the near name                                                            | i. the guide for the upgrade and the pages that teach a ban, and the trial on copies of the real projects                                                |
-| e. `doctor` names each dead target, its near name and the two ways out                                                                              |                                                                                                                                                          |
+| in a 1.x: nothing that is right turns red                                                                                                                 | in 2.0                                                                                                                                                   |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| a. [bug 1207](../bugs/fixed/1207-an-import-glob-that-names-a-folder-or-a-scope-without-its-stars-bans-nothing.md): the folder and the scope without `/**` | f. a dead glob of `notImportFrom` and `onlyHaveTypeImportsFrom` is a finding, asked for by the host's plan, so that an older eess-ts is not judged by it |
+| b. [bug 1208](../bugs/fixed/1208-a-layer-name-that-is-not-in-the-rules-own-list-is-passed-over.md): a layer's name that is not in the list                | g. an empty layer among living ones is a finding, and a name that `matching()` did not find; the presets' own globs marked, and their option             |
+| c. `.expectMissing()` in eess-ts: stale, expired, listed in each run                                                                                      | h. what is left out, and what is allowed                                                                                                                 |
+| d. `.expect_missing()` takes the globs of `files(…)`, and its findings say the near name                                                                  | i. the guide for the upgrade and the pages that teach a ban, and the trial on copies of the real projects                                                |
+| e. `doctor` names each dead target, its near name and the two ways out                                                                                    |                                                                                                                                                          |
 
 c, d and e are one plan; f, g, h and i another. In c the declaration is judged before the guard exists: it says nothing new of a dead ban, and it fails the day the folder comes.
 
@@ -170,7 +170,7 @@ half, and a second `major` for the other half makes every project upgrade twice.
 
 ## What speaks against it
 
-1. **It finds little.** One mistake in 175 globs. The other two that the projects have are a scope alone ([bug 1207](../bugs/1207-an-import-glob-that-names-a-folder-or-a-scope-without-its-stars-bans-nothing.md)) and a package whose types lie elsewhere ([bug 1196](../bugs/1196-three-imports-whose-path-is-not-the-file-that-is-named.md)). No check for a dead target finds the second.
+1. **It finds little.** One mistake in 175 globs. The other two that the projects have are a scope alone ([bug 1207](../bugs/fixed/1207-an-import-glob-that-names-a-folder-or-a-scope-without-its-stars-bans-nothing.md)) and a package whose types lie elsewhere ([bug 1196](../bugs/1196-three-imports-whose-path-is-not-the-file-that-is-named.md)). No check for a dead target finds the second.
 2. **The one it finds, it cannot explain**, and it offers the way to silence it (point 3).
 3. **The verdict depends on the checkout** until the target is declared (point 1).
 4. **A first folder that is misspelt still passes:** `sr/infra/**` reads as a package named `sr`. eess-py has two words, `files(…)` and `modules_named(…)`, and so no such question. The same two words in eess-ts would close it. That is new API and another decision.

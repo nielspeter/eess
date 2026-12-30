@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low — a rule written so does not compile, so no wrong green; an agent that follows the skill loses a round.
-- **Origin:** met · 2026-12-30, by the author of [bug 1207](./1207-an-import-glob-that-names-a-folder-or-a-scope-without-its-stars-bans-nothing.md)
+- **Origin:** met · 2026-12-30, by the author of [bug 1207](./fixed/1207-an-import-glob-that-names-a-folder-or-a-scope-without-its-stars-bans-nothing.md)
 - **Reported:** 2026-12-30
 
 ## Symptom

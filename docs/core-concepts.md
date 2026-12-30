@@ -176,6 +176,14 @@ same. A rule that would pass for that reason alone fails, and the finding names 
 glob to write: `'**/legacy*'`. (An import that leads to no source file is matched by its text too,
 so `'./button.css'` does find `import './button.css'`.)
 
+An import leads to a file, so a folder's own path names none: `notImportFrom('src/infra')` finds no
+import of what is in `src/infra`. Neither does a scope, `'@acme'`, find an import of `@acme/kit`. A rule
+that would pass because of such a glob fails, and the finding says what to write: `'src/infra/**'`,
+`'@acme/**'`. (`resideInFolder('src/infra')` does take the folder: a module lies in one.) Nothing is said
+where an import may be written as the glob is, and be found: `from 'src/infra'` under a `baseUrl`. Nor is
+anything said of `'**/infra'`, which finds `from '@acme/kit/infra'`, and nothing in your own folder
+`src/infra`. For that write `'**/infra/**'`.
+
 **One case has no working anywhere-glob.** `**` does not cross a segment that begins with a
 dot, so `'**/*.ts'` never reaches `.storybook/main.ts` inside your project. Name the segment
 literally: `'.storybook/**'` works, because a project-relative glob is matched from the root,

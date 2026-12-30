@@ -15,6 +15,7 @@ use crate::tsconfig::{Config, Resolution};
 
 mod cache;
 mod classic;
+pub(crate) use classic::names_by_options;
 mod esm;
 mod type_directives;
 mod typescript_first;

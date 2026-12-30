@@ -511,6 +511,22 @@ pub(super) fn has_known_extension(path: &str) -> bool {
         .any(|e| path.len() > e.len() && path.ends_with(e))
 }
 
+/// The keys of the `paths` of the resolver's tsconfig, and its `baseUrl`.
+pub(crate) fn names_by_options<Fs: FileSystem + 'static>(
+    resolver: &ResolverGeneric<Fs>,
+) -> (Vec<String>, Option<String>) {
+    let Ok(Some(tsconfig)) = tsconfig_of(resolver) else {
+        return (Vec::new(), None);
+    };
+    let options = &tsconfig.compiler_options;
+    let keys = options.paths.iter().flat_map(|paths| paths.keys());
+    let base = options.base_url.as_ref();
+    (
+        keys.cloned().collect(),
+        base.map(|base| normalized(&base.to_string_lossy())),
+    )
+}
+
 /// `matchPatternOrExact`: a key equal to the name, else the key with one `*` whose prefix is the
 /// longest that, with its suffix, matches the name; and the text the `*` stands for.
 pub(super) fn matched_pattern<'a, 'n>(
