@@ -64,7 +64,8 @@ the caller names it.
 **A stub is not said.** Python never runs a `.pyi` file: what it imports is for a type checker. Nor is a script whose name has another suffix, or whose
 first line does not have the word `python` in it. `docs/python.md` says both ("Which files it reads").
 
-**The walk's cost** is one open for each file with no suffix, once for a project that is held.
+**The walk's cost** is one open for each file with no suffix, once for a project that is held. Over a tree of 1,000 `.py` files and 20,000 with no
+suffix a read of the project takes 1.13 s of processor time, where it took 0.93 s, and a rule on a read that is held 0.06 s, as before.
 
 ## Verification
 
