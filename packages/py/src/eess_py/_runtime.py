@@ -21,11 +21,11 @@ from typing import TYPE_CHECKING, Any, Literal
 import eess
 import eess_binding
 from eess import Condition, Pattern, Predicate, Refused, internal
-from eess.internal import UNSET, CannotJudge, Chain, Combining, Dialect, Element, Format, InPlan, Made, Takes, Writing, each, given, kept_in_run, not_given
-from eess.internal import one_run, some, steps_of
+from eess.internal import UNSET, Asker, CannotJudge, Chain, Combining, Dialect, Element, Format, InPlan, Made, Reader, Takes, Writing, each
+from eess.internal import given, kept_in_run, not_given, one_run, some, steps_of
 
 from eess_py import _environment, _roots
-from eess_py._elements import Function
+from eess_py._elements import Call, Function
 from eess_py._steps import SPELLING
 
 #: What the generated builder stands on: the runtime's, and the hook's own.
@@ -36,6 +36,12 @@ __tracebackhide__ = internal.refusing
 
 #: Who writes the rules, with the spelling generated beside the builder (`eess_py._steps`).
 HOST = internal.host(SPELLING)
+
+#: eess-py's engine, and the form of its answers that is read here.
+_ASKER = Asker("eess-py", answers=1)
+
+#: The kernel's, whose answer to `derived` is read here and not by `eess`.
+_KERNELS = Asker("eess", answers=1)
 
 #: What a warning is never attributed to: eess's files and eess-py's.
 OURS = (*internal.OURS, os.path.join(os.path.dirname(__file__), ""))
@@ -55,9 +61,10 @@ class DeclarationContradicted(UserWarning):
 
 
 class Receipt(eess.Receipt):
-    """What `.violations()` returns, and beside it what only a project's read says: the folders the walk left out
-    (`left_out`, each `{"path", "reason"}` with `"files"`, how many Python files it holds, or, of a folder that holds more
-    entries than are read to count them, `"moreThan"`, that number of entries), what the caller declared of its tests' runs (`declared`, `project(runs=…)`), where it did, and all that
+    """What `.violations()` returns, and beside it what only a project's read says: what the walk left out
+    (`left_out`, each `{"path", "reason"}`: a folder with `"files"`, how many Python files it holds, or, where it holds more
+    entries than are read to count them, `"moreThan"`, that number of entries; and a file that holds Python and is no `.py`
+    file), what the caller declared of its tests' runs (`declared`, `project(runs=…)`), where it did, and all that
     the verdict rests on (`notes`), each `{"text", "warns"}` as `eess check --format json` writes it, `warns` where it may
     be wrong."""
 
@@ -181,7 +188,7 @@ class Project(Dialect, InPlan):
         """Whether what `read` saw still holds, as the engine judges its stamps. Anything but that answer (the engine
         declined, as for a name that is not UTF-8, or a binding without the op; or it faulted) is no answer, so the
         derivation is made again: held roots are never trusted unasked (the reviews of #399, F1 and C2)."""
-        request = {"version": "eess-plan/1", "dialect": "eess", "op": "derived", "cwd": self._from, "derived": read.request()}
+        request = _KERNELS.request("derived", cwd=self._from, derived=read.request())
         try:
             answer = eess_binding.answered(self.engine.judge(json.dumps(request)))
             return "stdout" in answer and json.loads(answer["stdout"]).get("holds") is True
@@ -204,17 +211,15 @@ class Project(Dialect, InPlan):
         # A folder every run has that a run of pytest puts on the path too is a root for both reasons (`together()`).
         both = {root.path: root for root in roots.together()}
         shared = [{**both[root.path].request(), "path": written(root.path)} for root in roots.shared]
-        request: dict[str, Any] = {
-            "version": "eess-plan/1",
-            "dialect": "eess-py",
-            "op": "rule",
-            "cwd": self._from,
-            "plan": dict(plan),
-            "environment": dict(environment) if environment is not None else self.environment(plan),
-            "roots": shared,
-            "host": HOST,
+        request = _ASKER.request(
+            "rule",
+            cwd=self._from,
+            plan=dict(plan),
+            environment=dict(environment) if environment is not None else self.environment(plan),
+            roots=shared,
+            host=HOST,
             **self._shown_from(),
-        }
+        )
         if roots.runs:
             paths = {root.path for root in roots.shared}
             request["runs"] = [
@@ -250,10 +255,9 @@ class Project(Dialect, InPlan):
             return ""
         return ': a rule names a function or a class by its dotted name, a text ("subprocess.run")'
 
-    def element(self, sent: Mapping[str, Any]) -> Element:
-        """A function of the project's, the one subject whose elements the engine sends (`steps.json`, `elements`)."""
-        function = Function._of(dict(sent))
-        return Element(function, function.file, function.line, function.qualname)
+    def reader(self, plan: Mapping[str, Any], writing: Writing) -> Reader:
+        """A rule's functions are asked about its subject's elements, each sent as that subject's record (`steps.json`, `elements`)."""
+        return Reader(_ELEMENT[plan["chain"][0]["name"]])
 
     def writing(self) -> Writing:
         """A plan for eess-py's engine, which reads no combination of predicates: `and_()`, `or_()` and `not_()` over the author's own
@@ -271,7 +275,7 @@ class Project(Dialect, InPlan):
                 "a `test` that answers True or False of one element. One over all the elements at once is not there yet.")
 
     def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
-        request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": self._from, "plan": dict(plan), "describe": True}
+        request = _ASKER.request("rule", cwd=self._from, plan=dict(plan), describe=True)
         described = internal.asked(eess_binding.judge, request, "(no id)").get("described")
         return described.get("rule") if isinstance(described, Mapping) else None
 
@@ -303,6 +307,21 @@ class Project(Dialect, InPlan):
 
     def __repr__(self) -> str:
         return f"project({json.dumps(self.chain()[0]['args'][0])})"
+
+
+def _of_a_function(sent: Mapping[str, Any]) -> Element:
+    function = Function._of(dict(sent))
+    return Element(function, function.file, function.line, function.qualname)
+
+
+def _of_a_call(sent: Mapping[str, Any]) -> Element:
+    """Its record says no name: the engine, which knows what it calls, names it in a finding, and a refusal says where it is."""
+    call = Call._of(dict(sent))
+    return Element(call, call.file, call.line, "a call")
+
+
+#: How an element of each subject that a function of the author's may judge is read.
+_ELEMENT = {"functions": _of_a_function, "calls": _of_a_call}
 
 
 class Terminals(internal.Terminals):

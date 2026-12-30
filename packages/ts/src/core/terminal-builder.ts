@@ -4,11 +4,11 @@ import type { ArchViolation } from '@nielspeter/eess'
 import { nativeAskRead, nativeThrownOf } from '@nielspeter/eess/internal'
 import type { GlobNode } from '@nielspeter/eess'
 import type { ArchProject } from './project.js'
-import type { CheckOptions } from '@nielspeter/eess'
-import type { RuleMetadata } from '@nielspeter/eess'
+import type { CheckOptions, RuleMetadata } from '@nielspeter/eess'
 import type { RuleDescription } from '@nielspeter/eess'
 import type { SilentExclusion } from '@nielspeter/eess'
 import { recordExclusions } from '@nielspeter/eess/internal'
+import { EESS_TS } from '../native-asker.js'
 import { executeCheck, executeWarn } from './execute-rule.js'
 import { shallowClone } from '@nielspeter/eess/internal'
 
@@ -59,7 +59,7 @@ export type { CollectResult }
  * tsConfigPath]`.
  */
 function deferredAdvice(args: readonly unknown[]): string {
-  const line = nativeAskRead('eess-ts', 'deferredWarningAdvice()', {
+  const line = nativeAskRead(EESS_TS, 'deferredWarningAdvice()', {
     op: 'call',
     function: 'deferredWarningAdvice',
     args,

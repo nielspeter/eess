@@ -25,10 +25,11 @@ import { factsOf, type TypeLike } from '../native-types.js'
 import { ELEMENT_READS, elementRead, propertyTypes } from '../native-element-reads.js'
 import { workspaceTsconfigsOf } from './project.js'
 import { heldIdOf, heldRefOf, projectViewTsconfigs, viewElementOf } from '../native-view.js'
+import { EESS_TS } from '../native-asker.js'
 import { handedElements, nativeAskTs } from '../native-collect.js'
-import { broadWarned, markEmptyByEngine } from './engine-marks.js'
+import { broadWarned, declaredMissing, markEmptyByEngine } from './engine-marks.js'
 import type { PairCondition } from './pair-condition.js'
-import type { LayerPair } from '../models/cross-layer.js'
+import type { Layer, LayerPair } from '../models/cross-layer.js'
 
 /** What `String` writes of an answer's member, `''` where it has none (`String(v ?? '')`). */
 function textOf(v: unknown): string {
@@ -272,7 +273,7 @@ function judgedOn(
   // The type reads of a predicate or condition over functions, answered by the checker of the
   // caller's own elements (finding 5206).
   if (read.named) return nativeAskTs(`${name}()`, request, (call) => typeReadsOf(call, given))
-  return nativeAskRead(DIALECT, `${name}()`, request, (call) => typeReadsOf(call, given))
+  return nativeAskRead(EESS_TS, `${name}()`, request, (call) => typeReadsOf(call, given))
 }
 
 /**
@@ -384,7 +385,7 @@ function askedEach(name: string, token: object, handed: readonly unknown[]): Eac
   const request = { op: 'elements', method: 'test', each: true, plan, elements, ...read.fields }
   const line = read.named
     ? nativeAskTs(`${name}()`, request)
-    : nativeAskRead(DIALECT, `${name}()`, request)
+    : nativeAskRead(EESS_TS, `${name}()`, request)
   const values = line['values']
   return Array.isArray(values) && values.length === elements.length ? { index, values } : null
 }
@@ -486,7 +487,7 @@ export function describedAs(
     const ctx: NativePlanContext = { opaque: [], unrecorded: [] }
     const plan = { chain: nativeChainToPlan(recipe, ctx) }
     try {
-      const line = nativeAskRead(DIALECT, `${name}()`, {
+      const line = nativeAskRead(EESS_TS, `${name}()`, {
         op: 'elements',
         method: 'describe',
         describe: method,
@@ -561,7 +562,7 @@ function globsOf(name: string, token: object): DeclaredGlobs | undefined {
   // that preset's rules, and their globs, off its own expansion, and no caller holds the token.
   if (recipe === undefined) return undefined
   const plan = planOf(name, recipe)
-  const line = nativeAskRead(DIALECT, `${name}()`, {
+  const line = nativeAskRead(EESS_TS, `${name}()`, {
     op: 'elements',
     method: 'describe',
     describe: 'globs',
@@ -686,7 +687,7 @@ function typeMatched(name: string, token: object, type: unknown): boolean {
   // A ts-morph `Type`, read by the checker of the program it belongs to.
   const facts = factsOf(type, TYPE_DEPTH)
   return (
-    nativeAskRead(DIALECT, `${name}()`, {
+    nativeAskRead(EESS_TS, `${name}()`, {
       op: 'elements',
       method: 'type',
       plan,
@@ -709,8 +710,10 @@ export function pairsByTheCaller(
   const condition: PairCondition = {
     description,
     evaluate: (pairs, context) => {
-      // Fewer than two layers, or an empty one: the engine's findings (finding 5206).
-      if (context.layers.length < 2 || context.layers.some((layer) => layer.files.length === 0)) {
+      // Fewer than two layers, or an empty one: the engine's findings (finding 5206). A layer that the rule declares missing
+      // is empty and meant so (plan 1248).
+      const isEmpty = (layer: Layer): boolean => layer.files.length === 0 && !declaredMissing(layer)
+      if (context.layers.length < 2 || context.layers.some(isEmpty)) {
         return pairsAsked('satisfyPairCondition', [], context, undefined, [])
       }
       return pairs.flatMap((pair) => {
@@ -770,7 +773,7 @@ function pairsAsked(
 ): ArchViolation[] {
   const { layers, ...rest } = context
   const ask = (withSymbols: boolean): Record<string, unknown> =>
-    nativeAskRead(DIALECT, `${name}()`, {
+    nativeAskRead(EESS_TS, `${name}()`, {
       op: 'elements',
       method: 'pairs',
       plan: { chain: [{ name, from: '@nielspeter/eess-ts', args: [] }] },

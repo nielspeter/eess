@@ -50,7 +50,7 @@ pub(super) struct Goals {
 pub(super) const MOST_GOALS: usize = 4_096;
 
 /// The goal that asks for nothing, which is given where there are too many.
-const NONE: GoalId = GoalId::MAX;
+pub(super) const NONE: GoalId = GoalId::MAX;
 
 impl Goals {
     /// What a rule asks for by `names`.
@@ -207,7 +207,7 @@ impl Walk<'_, '_> {
         };
         match &*node {
             // What it is called in its own module alone (`run` of `app.run`) is nobody else's.
-            Node::Itself(names) => {
+            Node::Itself(names) | Node::OfItsBody(names) => {
                 let ours = names.iter().filter(|name| self.is_the_projects(name));
                 ours.for_each(|name| named(name));
             }
@@ -238,7 +238,9 @@ impl Walk<'_, '_> {
                 for (node, way) in &leads.ways {
                     let is_ours = match &way.to {
                         To::Dotted(name) => self.is_the_projects(name),
-                        To::Itself(names) => names.iter().any(|name| self.is_the_projects(name)),
+                        To::Itself(names) | To::OfItsBody(names) => {
+                            names.iter().any(|name| self.is_the_projects(name))
+                        }
                         To::Read(_) => true,
                     };
                     if is_ours {

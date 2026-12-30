@@ -36,6 +36,8 @@ pub(super) enum Node {
     Dotted(Word),
     /// A name that is itself and no other, by each name that it has.
     Itself(Vec<String>),
+    /// The same, of what the body that reads it defines ([`To::OfItsBody`]).
+    OfItsBody(Vec<String>),
     /// What is taken of another.
     Part(Id, Word),
 }

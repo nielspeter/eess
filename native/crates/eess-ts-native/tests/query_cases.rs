@@ -263,7 +263,7 @@ fn ask_rules(
         .collect();
     // A case writes a project by its tsconfig path: two project objects loaded from one path read
     // as one here, which `diagnose()` tells apart for an empty project.
-    let findings = diagnose::diagnose(&subjects, false)?;
+    let findings = diagnose::diagnose(&subjects, false)?.findings;
     Ok(Value::Array(
         findings
             .iter()

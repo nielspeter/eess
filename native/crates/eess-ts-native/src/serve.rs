@@ -26,7 +26,9 @@
 //!                                            what an eess-ts builder says of itself, read off its
 //!                                            plan (finding 5203): `describeRule`, `globs`,
 //!                                            `assertsSomething`, `assertionAdvice`,
-//!                                            `assertsCardinality`, `declaresEmpty`
+//!                                            `assertsCardinality`, `declaresEmpty`, and
+//!                                            `forbiddenTargets`: `[{"glob", "origin", "declared"}]`,
+//!                                            the globs it forbids an import by (plan 1248)
 //!   any rule request with "populations": [<builder head>…]
 //!                                          → its answer with "populations": [[[path, [[kind, pos, end]…]]…]…]:
 //!                                            the nodes of the elements each head's population
@@ -891,9 +893,10 @@ impl Link {
         }
         let mut asking = Asking { host, threw: None };
         match eval::diagnose::diagnose_asked(rules, &targets, &read, &mut asking) {
-            Ok(findings) => Ok(serde_json::json!({
+            Ok(said) => Ok(serde_json::json!({
                 "diagnosed": true,
-                "findings": findings.iter().map(eval::diagnose::Finding::to_json).collect::<Vec<_>>(),
+                "findings": said.findings.iter().map(eval::diagnose::Finding::to_json).collect::<Vec<_>>(),
+                "targets": said.targets,
             })),
             Err(_) if asking.threw.is_some() => {
                 Ok(serde_json::json!({ "diagnosed": false, "threw": asking.threw }))
@@ -1320,6 +1323,7 @@ fn facts(
             "assertsSomething" => advice().map(|a| Value::Bool(a.is_none())),
             "assertsCardinality" => eval::queries::asserts_cardinality(rule).map(Value::Bool),
             "declaresEmpty" => Ok(Value::Bool(eval::queries::declares_empty(rule))),
+            "forbiddenTargets" => Ok(forbidden_targets(rule)),
             other => Err(format!(
                 "{other}() is not a fact this engine reads off a plan"
             )),
@@ -1327,6 +1331,12 @@ fn facts(
         out.insert(name.to_string(), fact_answer(answer));
     }
     serde_json::json!({ "judged": true, "facts": out })
+}
+
+/// The globs that the rule forbids an import by, which `diagnose()` asks of the rule's project.
+fn forbidden_targets(rule: &eval::Rule) -> Value {
+    let forbidden = eval::targets::forbidden(rule).into_iter();
+    forbidden.map(|one| one.to_json()).collect()
 }
 
 /// A fact's answer: `{"value"}`, or `{"refused"}` saying why.
@@ -1353,6 +1363,7 @@ fn facts_off_the_plan(rule: &eval::Rule, plan: &Value, names: &[Value]) -> Optio
             "globs" => eval::queries::globs(rule, plan),
             "assertsCardinality" => eval::queries::asserts_cardinality(rule).map(Value::Bool),
             "declaresEmpty" => Ok(Value::Bool(eval::queries::declares_empty(rule))),
+            "forbiddenTargets" => Ok(forbidden_targets(rule)),
             _ => return None,
         };
         out.insert(name.to_string(), fact_answer(answer));
@@ -1369,7 +1380,13 @@ fn reads_no_types(request: &Value) -> bool {
             && names.iter().all(|n| {
                 matches!(
                     n.as_str(),
-                    Some("describeRule" | "globs" | "assertsCardinality" | "declaresEmpty")
+                    Some(
+                        "describeRule"
+                            | "globs"
+                            | "assertsCardinality"
+                            | "declaresEmpty"
+                            | "forbiddenTargets"
+                    )
                 )
             })
     })
@@ -1841,7 +1858,16 @@ mod tests {
         );
         assert_eq!(owned["judged"], true, "{owned}");
         assert_eq!(asked, 1, "{owned}");
-        assert_eq!(owned["receipt"]["violations"], serde_json::json!([]));
+        // It says that it diagnoses them, and did not: the rule compared nothing, and is told so (bug 1262).
+        let found = owned["receipt"]["violations"].as_array().unwrap();
+        let said: Vec<&Value> = found.iter().map(|v| &v["message"]).collect();
+        assert_eq!(
+            said,
+            [
+                "Layer \"ghost\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob."
+            ],
+            "{owned}"
+        );
         // Its `describeRule()` (`eess-ts explain`) names it as its gates do: `unnamed`, the
         // instruction falling back to its reason (finding 5562).
         let mut asked_facts = rule(false);

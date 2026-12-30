@@ -252,7 +252,10 @@ const haveJsDocOnPublicMethods = defineCondition<ClassDeclaration>(
     for (const cls of elements) {
       for (const method of cls.getMethods()) {
         const isPublic = method.getScope() === undefined || method.getScope() === 'public'
-        if (isPublic && method.getJsDocs().length === 0) {
+        const hasJsDoc = method
+          .getLeadingCommentRanges()
+          .some((comment) => comment.getText().startsWith('/**'))
+        if (isPublic && !hasJsDoc) {
           violations.push(
             createViolation(
               method,
@@ -352,7 +355,8 @@ const noPublicFields = defineCondition<ClassDeclaration>(
       for (const prop of cls.getProperties()) {
         const scope = prop.getScope()
         if (scope === undefined || scope === 'public') {
-          if (prop.isStatic() && prop.isReadonly()) continue // allow constants
+          const modifiers = prop.getModifiers().map((modifier) => modifier.getText())
+          if (modifiers.includes('static') && modifiers.includes('readonly')) continue // allow constants
           violations.push(
             createViolation(
               prop,

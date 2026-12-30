@@ -262,7 +262,8 @@ fn of_condition(cond: &Cond) -> Option<(&[String], &[Target], bool)> {
 pub(super) struct Told {
     pub glob: String,
     pub message: String,
-    pub remedy: String,
+    /// `None` where no glob of the kind would find it.
+    pub remedy: Option<String>,
 }
 
 /// What `step`'s glob passes over, the first of `over` named.
@@ -289,7 +290,7 @@ fn told(
             quoted(shown(edge.path()?)),
             quoted(glob),
         ),
-        remedy,
+        remedy: Some(remedy),
     })
 }
 

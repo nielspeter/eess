@@ -6,6 +6,7 @@
 //! And what to do about it. A name whose first part something holds is a mistake, so the fix corrects it, by what its module
 //! has: declared missing, it would leave the rule green over the code it was written for (the adopter's review of task 43, its
 //! finding 1). Only what nothing holds may be another environment's, which the rule may declare.
+use eess_kernel::missing::distance;
 use eess_kernel::undecided::advised;
 use eess_kernel::words::Words;
 use std::collections::BTreeSet;
@@ -423,22 +424,6 @@ fn defined_in(module: &str, found: &Found, modules: &Modules<'_>) -> Option<Stri
     Some(format!("{module}.{}", own.name))
 }
 
-/// How many letters are added, dropped or changed between two names (Levenshtein's distance).
-fn distance(one: &str, other: &str) -> usize {
-    let other: Vec<char> = other.chars().collect();
-    let mut row: Vec<usize> = (0..=other.len()).collect();
-    for (at, letter) in one.chars().enumerate() {
-        let mut over = at;
-        row[0] = at + 1;
-        for (to, its) in other.iter().enumerate() {
-            let changed = over + usize::from(letter != *its);
-            over = row[to + 1];
-            row[to + 1] = changed.min(over + 1).min(row[to] + 1);
-        }
-    }
-    row.last().copied().unwrap_or_default()
-}
-
 /// What the longest module `module` of the name says of the rest of it.
 fn of_the_module(
     wanted: Wanted<'_>,
@@ -720,24 +705,7 @@ fn is_bound_somewhere(name: &str, modules: &Modules<'_>) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::distance;
     use crate::modules::folder_over;
-
-    /// The nearest name is the one a slip of the fingers makes: a letter dropped, added or changed is one apart.
-    #[test]
-    fn how_far_two_names_are_apart() {
-        for (one, other, apart) in [
-            ("connect", "connect", 0),
-            ("conect", "connect", 1),
-            ("modles", "models", 2),
-            ("conect", "save", 5),
-            ("", "ab", 2),
-            ("ab", "", 2),
-            ("é", "e", 1),
-        ] {
-            assert_eq!(distance(one, other), apart, "{one} {other}");
-        }
-    }
 
     /// The folder that a module would be imported from is the one its name is written from, and no other.
     #[test]

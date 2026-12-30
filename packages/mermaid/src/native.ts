@@ -27,6 +27,7 @@ import {
   nativeList as list,
   nativeStrs as strings,
 } from '@nielspeter/eess/internal'
+import type { NativeAsker } from '@nielspeter/eess/internal'
 import type { ArchProject } from './core/project.js'
 import type { Diagram, ErDiagram } from './parser/ast.js'
 import type { ArchClass, ArchRelationship } from './models/arch-class.js'
@@ -37,6 +38,8 @@ import { MermaidParseError } from './parser/parse-with-grammar.js'
 import type { MermaidVerdict } from './mermaid-js/create-mermaid-parser.js'
 
 const DIALECT = 'eess-mermaid'
+/** eess-mermaid's engine, and the form of its answers that is read here (ADR-025 clause 3). */
+const ASKER: NativeAsker = { dialect: DIALECT, answers: 1 }
 const FROM = '@nielspeter/eess-mermaid'
 
 /** A function of the package no native engine answers: refused by name (clause 5). */
@@ -56,7 +59,7 @@ function lacking(subject: string, what: string): never {
 
 /** A request whose answer is `{ ok, …, errors }`: the answer, or the parse error it carries. */
 function asked(subject: string, request: Record<string, unknown>): Record<string, unknown> {
-  const said = nativeAskRead(DIALECT, subject, request)
+  const said = nativeAskRead(ASKER, subject, request)
   if (typeof said['refused'] === 'string') return refuseJavaScript(subject, said['refused'])
   if (said['ok'] === false) throw new MermaidParseError(strings(said['errors']))
   return said
@@ -233,7 +236,7 @@ export function nativeCollectRelationships(project: ArchProject): ArchRelationsh
  */
 export function nativeDiagram(input: string): ArchProject {
   const made = nativeMadeHere((shown) => [shown(input)])
-  const said = nativeAskRead(DIALECT, 'diagram()', { op: 'diagram', input })
+  const said = nativeAskRead(ASKER, 'diagram()', { op: 'diagram', input })
   if (said['ok'] !== true) throw new MermaidParseError(strings(said['errors']))
   const given = said['source']
   const source = typeof given === 'string' ? given : ''
@@ -263,7 +266,7 @@ export function nativeDiagram(input: string): ArchProject {
 
 /** A function over a diagram's text that answers data (`diagramKind`). */
 function nativeFunction(name: string, text: string): unknown {
-  const said = nativeAskRead(DIALECT, `${name}()`, { op: 'function', name, text })
+  const said = nativeAskRead(ASKER, `${name}()`, { op: 'function', name, text })
   if (typeof said['refused'] === 'string') return refuseJavaScript(`${name}()`, said['refused'])
   return said['value']
 }
@@ -321,7 +324,7 @@ export function nativeVerdicts(
   texts: readonly string[],
   facts: readonly object[],
 ): NativeVerdict[] {
-  const said = nativeAskRead(DIALECT, 'mermaidVerdicts()', {
+  const said = nativeAskRead(ASKER, 'mermaidVerdicts()', {
     op: 'function',
     name: 'mermaidVerdicts',
     texts,
@@ -346,7 +349,7 @@ function isProject(v: unknown): v is ArchProject {
 }
 
 /** Every rule of a `classes()` builder, the kernel's over the project's classes (the engine's answer, a decline, or the adopter's error). */
-const rules = nativeElementRules<ArchClass>(DIALECT, 'a class this diagram')
+const rules = nativeElementRules<ArchClass>(ASKER, 'a class this diagram')
 
 /** A project's classes as eess makes them, once per project. */
 const classesByProject = new WeakMap<ArchProject, ArchClass[]>()

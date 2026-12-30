@@ -13,6 +13,8 @@ export interface RuleDescription {
   docs?: string
   /** Imperative "Do NOT … / MUST …" sentence for agent system prompts. */
   imperative?: string
+  /** What the rule declares missing with `.expectMissing()`, as it writes each: nothing is there today, and that is meant. */
+  declaredMissing?: readonly string[]
 }
 
 /**

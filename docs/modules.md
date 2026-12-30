@@ -55,6 +55,22 @@ Conditions define what the matched modules must (or must not) do. These go in th
 | `contain(matcher, options?)`    | Module must contain at least one match for the expression matcher | `.should().contain(call('validate'))`               |
 | `notContain(matcher, options?)` | Module must not contain any match for the expression matcher      | `.should().notContain(call('eval'))`                |
 
+### A package, and a module of Node's own
+
+An import of a package, or of a module of Node's own, is matched by its name as the file writes it. The name is a glob like any other, so it says nothing of what is below it:
+
+| the glob                | finds                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------ |
+| `'knex'`                | `from 'knex'`, and not `from 'knex/lib/client'`                                            |
+| `'knex/**'`             | both                                                                                       |
+| `'fs'`, `'node:fs'`     | each finds `from 'fs'` and `from 'node:fs'`, which are one module, and not `'fs/promises'` |
+| `'fs/**'`               | `fs` and `fs/promises`, by both names                                                      |
+| `'node:*', 'node:*/**'` | every module of Node's own, also where the file writes `from 'fs'`                         |
+
+So a rule that a folder reads no files is `notImportFrom('fs/**')`. Node has some modules with the prefix alone: `node:test`, `node:sqlite`, `node:sea`. There `'test'` is a package, and `'node:test'` is Node's. A name that an alias or a `baseUrl` leads to a file of your project (`constants`, `events`) is that file, and not Node's module.
+
+Code for a browser may use npm's `buffer` or `events`, and a bundler takes the package. So where the nearest `package.json` asks for a package of that name, `from 'buffer'` is the package, and `'node:*'` passes it. `from 'node:buffer'` is always Node's, and so is `from 'buffer'` where the package is only installed because another one needs it.
+
 ## Real-World Examples
 
 ### Domain Layer Isolation
@@ -100,6 +116,8 @@ modules(p)
   .check()
 ```
 
+Given an empty list, `notImportFrom()` and `onlyHaveTypeImportsFrom()` forbid nothing, and the rule fails: [a rule must assert something](/violation-reporting#a-rule-must-assert-something).
+
 **Relationship with `onlyHaveTypeImportsFrom`:**
 
 - `onlyHaveTypeImportsFrom('**/infra/**')` — imports from infra MUST use `import type`
@@ -131,6 +149,59 @@ modules(p)
   })
   .check()
 ```
+
+### A Folder That Is Not There Yet, or No Longer
+
+`notImportFrom('src/legacy/**')` passes where there is no `src/legacy`, and it passes in the same way where the name is misspelt. `.expectMissing()` says that nothing is there and that you mean it:
+
+```typescript
+modules(p)
+  .should()
+  .notImportFrom('src/legacy/**')
+  .expectMissing('src/legacy/**') // deleted in March; it is not to come back
+  .because('the legacy module was replaced')
+  .check()
+```
+
+Write the glob as the rule has it. The declaration turns nothing off: an import of `src/legacy` is found all the same. What it adds is that the rule fails, with a finding that no comment and no baseline takes away, where the declaration is wrong:
+
+- **stale**: the rule names no such glob;
+- **expired**: a file that the project reads is there now, or an import leads there. Take the declaration out. It has expired too where your glob names a folder that is there and nothing in it, `**/infra` or `src/inf*`: write `**/infra/**`;
+- **written from another folder**: `src/legacy/db.ts` is there, and the rule and the declaration say `legacy/**`, as an import in `src` would. A glob is read from the project's folder, so the ban reaches none of it. Write `src/legacy/**` in the rule and take the declaration out. In a package's own project, `packages/a/src/legacy/**` is written from the repository's folder: write `src/legacy/**`, or `**/packages/a/src/legacy/**`. If another folder of that name may be there, say so with `{ not: 'src/legacy/**' }`, or `{ not: '**/legacy/**' }` for any of them;
+- **a near name**: `src/infra` is there, and the rule and the declaration say `src/infar/**`. Correct the rule. If your glob is right as it is, say that the other is something else:
+
+```typescript
+modules(p)
+  .should()
+  .notImportFrom('src/v1/**')
+  .expectMissing('src/v1/**', { not: 'src/v2' }) // or a list: { not: ['src/v2', 'src/v3'] }
+  .check()
+```
+
+A package is not declared: `.expectMissing('knex')` is refused, because a ban on a package is never taken for a mistake, installed or not.
+
+It is asked of the files that the project reads and of what they import, never of the disk, so it says the same in every checkout of the same files. For a folder that a build makes under your `include`, run the build before the rules, in a fresh clone too: with the files the declaration has expired, and without them the ban names nothing. A glob of `onlyHaveTypeImportsFrom()` is declared in the same way, and so is [a layer](/slices#a-layer-with-no-files-yet).
+
+A run lists what the rules that a rule file exports declare, so that a pass that rests on a declaration is told from a plain one. A rule that ends in `.check()` in that file is judged as the file is read, and is not in the list:
+
+```
+✓ eess-ts — 12 rules across 1 file · 0 failing (1.20s)
+  the rules declare missing: `src/legacy/**` (`layers/no-legacy`)
+```
+
+In `--format json` it is one of the document's `notes`, and in `rules` the rule has an entry with `declaredMissing`. In a test, it is `declaredMissing` on what `violations()` answers.
+
+A glob that nothing meets and that no rule declares is told by [`eess-ts doctor`](/cli#doctor-—-diagnose-rules), not by `check`. Run it when you write a ban, and when you move a folder.
+
+Some mistakes neither of them can tell:
+
+- **A wrong name with nothing close to it.** Your folder is `src/store` and you ban `src/persistence/**`. `doctor` says that nothing is there; declare it, and it is quiet for good. Before you declare, find the file that the rule's reason is about.
+- **A slip in the first folder.** `scr/infra/**` may be a path in a package named `scr`, so it is not asked. Write `**/src/infra/**`, which is asked as a path.
+- **A name that eess does not look into.** `**/out/**`, where `**/output/**` was meant, is not told. Write the path to it, `packages/app/out/**`: then its first part is asked.
+- **A folder that a build makes.** Where it was built the project reads it, and a declaration has expired; in a fresh clone it is dead without one. Build first, then run the rules.
+- **A folder left over on your machine** makes a ban look alive. A fresh clone in CI has none, so what CI says counts.
+
+A preset or a rule file that runs over several projects cannot have one fixed declaration for them all. Take the list as an argument, and hand it on: `.expectMissing(...missing)`.
 
 ### Required Dependencies
 

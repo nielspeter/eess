@@ -3,7 +3,9 @@
 //! records nothing; each is denied to the modules of a project's read (`native/clippy.toml`), where a
 //! call must say why it is outside a read.
 use crate::disk::Door;
-use crate::project::{Mode, Resolver, TakesJs, Texts, resolve_through, resolver_through};
+use crate::project::{
+    Mode, Resolver, TakesJs, Texts, file_mode, resolve_through, resolver_through,
+};
 
 /// A resolver of the disk outside any project's read (a rule's judgement): [`resolver_through`]
 /// [`crate::disk::plain`].
@@ -27,8 +29,8 @@ pub fn resolver(custom_conditions: &[String], tsconfig: Option<&str>) -> Resolve
 /// diagnostic and gives the file the program holds, findings 5580 and 5680), also from a file
 /// outside the project. It is a resolution outside any project's read (a rule's judgement): what it
 /// probes beside the resolver, it probes through [`crate::disk::plain`].
-pub fn resolve<Fs: oxc_resolver::FileSystem + 'static>(
-    resolver: &oxc_resolver::ResolverGeneric<Fs>,
+pub fn resolve(
+    resolver: &Resolver,
     file: &str,
     specifier: &str,
     takes_js: &TakesJs,
@@ -41,13 +43,15 @@ pub fn resolve<Fs: oxc_resolver::FileSystem + 'static>(
 /// [`resolve`], keeping a file that waits on `jsx` ([`TakesJs::wants_jsx`]): a project's load
 /// follows none, and gives an import one only where its program holds the file
 /// (`project::unresolve_unheld_jsx`).
-pub fn resolve_imported<Fs: oxc_resolver::FileSystem + 'static>(
-    resolver: &oxc_resolver::ResolverGeneric<Fs>,
+pub fn resolve_imported(
+    resolver: &Resolver,
     file: &str,
     specifier: &str,
     takes_js: &TakesJs,
 ) -> Option<String> {
-    resolve_imported_in(resolver, file, specifier, takes_js, Mode::Plain, &|_| None)
+    let texts = crate::disk::disk_text;
+    let mode = file_mode(file, takes_js.resolution, &texts);
+    resolve_imported_in(resolver, file, specifier, takes_js, mode, &texts)
 }
 
 /// [`resolve_imported`], in the mode of the import ([`Mode`]); `texts` reads a file of the

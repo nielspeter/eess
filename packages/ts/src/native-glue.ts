@@ -53,7 +53,12 @@ import {
 import { compilerOptionsAnswered } from './native-checker.js'
 import { projectViewTsconfigs } from './native-view.js'
 import type { SourceFile } from 'ts-morph'
-import { nativeDiagnose, nativeOrphanExclusions, nativeUniversePaths } from './native-diagnose.js'
+import {
+  nativeDiagnose,
+  nativeDiagnosis,
+  nativeOrphanExclusions,
+  nativeUniversePaths,
+} from './native-diagnose.js'
 import { member } from './native-read.js'
 import { NativeHostError } from '@nielspeter/eess/internal'
 import { isRecord } from '@nielspeter/eess/internal'
@@ -72,6 +77,7 @@ declare module './core/native-hooks.js' {
     replayed: typeof nativeTsReplayed
     /** `diagnose(rules, project?)`, the engine's (`diagnose.ts`). */
     diagnose: typeof nativeDiagnose
+    diagnosis: typeof nativeDiagnosis
     /** `orphanExclusions(rules, options?)`, the engine's (`orphan-exclusions.ts`). */
     orphanExclusions: typeof nativeOrphanExclusions
     /** A project's file paths as the engine reads them (`path-universe.ts`). */
@@ -303,6 +309,7 @@ const glue: NativeGlue = {
   receipt: nativeTsReceipt,
   replayed: nativeTsReplayed,
   diagnose: nativeDiagnose,
+  diagnosis: nativeDiagnosis,
   orphanExclusions: nativeOrphanExclusions,
   universePaths: nativeUniversePaths,
   projectFiles,

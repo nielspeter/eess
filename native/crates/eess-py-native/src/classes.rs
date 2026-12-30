@@ -692,14 +692,11 @@ fn bases(class: &Class, modules: &Modules<'_>) -> Option<Vec<Class>> {
         .iter()
         .filter(|def| def.qualname == class.qualname)
     {
-        let DefKind::Class { bases, base_names } = &def.kind else {
+        let DefKind::Class { base_names, .. } = &def.kind else {
             return None;
         };
-        for (at, name) in base_names.iter().enumerate() {
-            let read = match name {
-                Some(name) => reference_at(facts, name)?,
-                None => below(def, bases.get(at)?.split_once('[')?.0, facts)?,
-            };
+        for name in base_names {
+            let read = reference_at(facts, name.as_ref()?)?;
             let qualified = read.resolved.qualified.as_deref();
             if qualified.is_some_and(|name| GIVE_NOTHING.contains(&name)) {
                 continue;
@@ -710,8 +707,7 @@ fn bases(class: &Class, modules: &Modules<'_>) -> Option<Vec<Class>> {
     Some(all)
 }
 
-/// The first read of `name` from the line of `def` on: of what the class's facts write and do not place, as `Base` of the base
-/// `Base[T]` and a metaclass.
+/// The first read of `name` from the line of `def` on: of what the class's facts write and do not place, as a metaclass.
 fn below<'f>(def: &Def, name: &str, facts: &'f Facts) -> Option<&'f Reference> {
     let mut reads = facts.references.iter().filter(|read| read.line >= def.line);
     reads.find(|read| read.name == name)

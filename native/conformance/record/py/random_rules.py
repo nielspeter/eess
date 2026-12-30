@@ -637,12 +637,16 @@ def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle:
     gone = ["common.gone", "common.cond"]
     resolved = rules.resolutions(python, base, ["runs"], environment, facts, runs["names"] + gone, tuple(runs["names"] + gone))
     should, own = ("should",), ("common.own", "sorted")
+    # Those that nobody names, and those that have one within them: `not_read` compares what a name begins with.
+    bodies = [name.removeprefix("bodies.") for name in runs["names"] if name.startswith("bodies.")]
+    quiet, tops = ([f"bodies.{name}" for name in bodies if "." not in name and name.startswith(begins)] for begins in (random_names.QUIET, ""))
     for subject, *steps in (("calls", should, ("notCall", *runs["names"])), ("references", should, ("notRead", *runs["names"])),
                             ("calls", should, ("notCall", "os.getenv")), ("calls", should, ("notCall", *gone)),
                             ("calls", should, ("notCall", *own)), ("references", should, ("notRead", "os.environ")),
                             # What the filter keeps, by what is examined and by what is asked of it, and what it cannot judge.
                             ("calls", ("call", *runs["names"]), should, ("expectNonEmpty",)), ("calls", ("call", *own), should, ("notCall", *runs["names"])),
-                            ("calls", ("call", *gone), should, ("expectEmpty",))):
+                            ("calls", ("call", *gone), should, ("expectEmpty",)),
+                            ("references", should, ("notRead", *quiet)), ("references", should, ("notRead", *tops)), ("calls", should, ("notCall", *tops))):
         plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), *steps)
         plan["chain"][0]["args"] = [wide_rules.made("project", {"root": "runs"})]
         rule, _ = rules.read_rule(plan)
@@ -659,7 +663,9 @@ def elements(base: pathlib.Path, seed: str, python: str, environment: dict, orac
     every = sorted(rules.python_paths(base))
     reads = json.loads(rules.interpreter(python, rules.READER, json.dumps(every)))
     facts = rules.facts_of(python, oracle, driver, every)
-    ran = rules.ran_as_caught(python, base, runs, environment, facts) + rules.ran_as_hinted(python, base, runs, environment, facts)
+    # `unknown` is of handlers to the one and of enumerations to the other: a recorded set gives each its own.
+    ran = rules.ran_as_caught(python, base, runs, environment, facts) + rules.ran_as_hinted(python, base, {**runs, "unknown": runs["enumerations"]}, environment, facts)
+    ran["enumerations not known"] = len(runs["enumerations"])
     environment = {**environment, "sys_path": []}
     resolved = rules.resolutions(python, base, runs["roots"], environment, facts, [])
     asked, receipts = [], []
@@ -668,6 +674,7 @@ def elements(base: pathlib.Path, seed: str, python: str, environment: dict, orac
                             ("variables", ("should",), ("haveTypeHints",)), ("variables", ("areClassFields",), ("should",), ("haveTypeHints", {"refuseAny": True})),
                             # That none is selected (plan 0686, task 94): each that is, and what leaves one undecided.
                             ("exceptHandlers", ("catchBroadly",), ("should",), ("notExist",)), ("comments", ("areTypeIgnores",), ("should",), ("notExist",)),
+                            ("classes", ("should",), ("notExist",)), ("classes", ("haveNameMatching", {"regex": "[aeiou].*[0-9]$", "flags": "i"}), ("should",), ("notExist",)),
                             ("comments", ("areTypeIgnores",), ("should",), ("haveAReason",))):
         plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), *steps)
         plan["chain"][0]["args"] = [wide_rules.made("project", {"root": "."})]
@@ -697,7 +704,7 @@ def kept_alike(requests: list[dict], fresh: list[dict], seed) -> tuple[list[str]
 
 
 def names_compared(base: pathlib.Path, seed: int, count: int, python: str, environment: dict, oracle: str, driver: str, project=named, what="names") -> tuple:
-    """The rules of calls and reads, or of handlers, variables and comments, over projects that run: what differs, and how much
+    """The rules of calls and reads, or of handlers, variables, comments and classes, over projects that run: what differs, and how much
     of what is asked for Python ran."""
     def make(number: int):
         try:
@@ -731,6 +738,11 @@ def names_compared(base: pathlib.Path, seed: int, count: int, python: str, envir
             if not said["judged"] or mine != theirs or said["examined"] != receipt["examined"]:
                 failures.append(f"{what} {number}: {json.dumps(request['plan']['chain'][-1])}:\n    the engine's alone: {list(mine - theirs)[:3]}"
                                 f"\n    the evaluator's alone: {list(theirs - mine)[:3]}")
+            # A law that asks no evaluator: a definition that nobody names is one that nobody reads (bug 1277).
+            last = request["plan"]["chain"][-1]
+            if last["name"] == "notRead" and all(name.startswith(f"bodies.{random_names.QUIET}") for name in last["args"]):
+                counted["unread"] += 1
+                failures += [f"{what} {number}: nobody names {', '.join(last['args'])}, and the engine says {finding}" for finding in list(mine)[:3]]
     for number, _ in good:
         for index, of in enumerate(each[number]):
             otherwise, asked = alike_alone(wholes[number, index], of, answers)
@@ -812,7 +824,7 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--refused", type=int, default=0, help="with --seed: how many of its projects Python refuses to load where no cycle is written")
     parser.add_argument("--only-names", action="store_true", help="while iterating: the projects of calls and reads alone")
-    parser.add_argument("--only-elements", action="store_true", help="while iterating: those of handlers, variables and comments alone")
+    parser.add_argument("--only-elements", action="store_true", help="while iterating: those of handlers, variables, comments and classes alone")
     parser.add_argument("--number", type=int, action="append", default=[], help="while iterating: this project of the seed alone (repeatable)")
     parser.add_argument("--keep", type=pathlib.Path, default=None, help="make the projects here and leave them")
     args = parser.parse_args()
@@ -909,19 +921,22 @@ def main() -> int:
         names, ran = names_compared(base, seed, 0 if args.only_elements else args.projects, args.python, environment, oracle, driver)
         others, held = names_compared(base, seed, 0 if args.only_names else args.projects, args.python, environment, oracle, driver, elements, "elements")
     print(f"{'✗' if names else '✓'} random names — {ran['rules']} rules of calls and reads over {args.projects} projects that run; "
-          f"{ran['calls']} calls and {ran['references']} reads of what is asked for, as Python ran them; {ran['alone']} files asked alone; {ran['kept']} requests asked on a kept handle · {len(names)} differ")
-    print(f"{'✗' if others else '✓'} random elements — {held['rules']} rules of handlers, variables and comments over {args.projects} projects that run; "
+          f"{ran['calls']} calls and {ran['references']} reads of what is asked for, as Python ran them; {ran['unread']} rules of definitions that nobody names; {ran['alone']} files asked alone; {ran['kept']} requests asked on a kept handle · {len(names)} differ")
+    print(f"{'✗' if others else '✓'} random elements — {held['rules']} rules of handlers, variables, comments and classes over {args.projects} projects that run; "
           f"{held['broad']} handlers broad and {held['narrow']} not, {held['silent']} silent, {held['not known']} not known; {held['hinted']} names hinted and {held['bare']} not, "
-          f"{held['enumerations']} enumerations, {held['declared']} types declared by a call, as Python ran them; {held['kept']} requests asked on a kept handle · {len(others)} differ")
+          f"{held['enumerations']} enumerations, {held['enumerations not known']} of them not known, {held['declared']} types declared by a call, as Python ran them; {held['kept']} requests asked on a kept handle · {len(others)} differ")
     failures += names + others
     if args.only_names or args.only_elements:
         print("\n".join((names + others)[:8]))
         return 1 if names or others else 0
-    if any(held[what] < args.projects for what in ("broad", "narrow", "silent", "not known", "hinted", "bare", "enumerations")):
-        print("  Python ran too few handlers of some kind, or has too few names of one: the projects say too little")
-        return 1
-    if ran["calls"] < args.projects or ran["references"] < args.projects:
-        print("  Python ran too few calls or reads of what is asked for: the projects say too little")
+    too_little = None
+    if any(held[what] < args.projects for what in ("broad", "narrow", "silent", "not known", "hinted", "bare", "enumerations", "enumerations not known")):
+        too_little = "Python ran too few handlers of some kind, or has too few names of one: the projects say too little"
+    elif any(ran[what] < args.projects for what in ("calls", "references", "unread")):
+        too_little = "Python ran too few calls or reads of what is asked for: the projects say too little"
+    if too_little:
+        # A project that stopped ran nothing, so what stopped it is said first.
+        print("\n".join(["  " + failure for failure in (names + others)[:2]] + ["  " + too_little]))
         return 1
     print(f"{'✗' if failures else '✓'} random rules — {counted['rules']} rules over {args.projects} projects, {counted['red']} of them red, {counted['cycles']} over a project with a cycle; "
           f"imports run by Python: {counted['bound']} bound a module, {counted['raised']} raised, {counted['skipped']} skipped; "

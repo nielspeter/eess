@@ -105,6 +105,7 @@ export {
 
 // Dependency conditions
 export type { ImportOptions } from './core/import-options.js'
+export type { ExpectMissingOptions } from './core/expect-missing.js'
 export { isTypeOnlyImport } from './core/import-options.js'
 export {
   onlyImportFrom,
@@ -507,7 +508,7 @@ export {
   EMITTER_CONTRADICTORY_EVIDENCE,
   EMITTER_SOURCE_EMPTY,
 } from '@nielspeter/eess'
-export type { Evidence } from '@nielspeter/eess'
+export type { DeclaredMissing, Evidence } from '@nielspeter/eess'
 export type {
   RuleSeverity,
   PresetBaseOptions,

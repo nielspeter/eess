@@ -2378,6 +2378,17 @@ pub enum SliceCond {
     },
 }
 
+impl SliceCond {
+    /// The slices that it names.
+    pub(crate) fn names(&self) -> &[String] {
+        match self {
+            SliceCond::Cycles { .. } => &[],
+            SliceCond::Layers { layers, .. } => layers,
+            SliceCond::NotDependOn { names, .. } => names,
+        }
+    }
+}
+
 pub enum Discovery {
     Matching(String),
     Assigned(Vec<(String, String)>),
@@ -2584,6 +2595,7 @@ pub fn whole_of(rule: &mut Rule, chain: &[Value]) -> Result<(), String> {
             ("asSeverity" | "excluding" | "expectAllExcluded", _) => {
                 crate::eval::step_for_any_builder(rule, step)?
             }
+            ("expectMissing", false) => rule.declares_missing(step)?,
             ("because", _) => rule.because = a.first().and_then(Value::as_str).map(str::to_string),
             ("rule", _) => {
                 let text = |key: &str| {
@@ -2736,6 +2748,7 @@ fn json_text(text: &str) -> String {
     serde_json::to_string(text).unwrap_or_default()
 }
 
+const SLICES_PAGE: &str = "https://github.com/nielspeter/eess/blob/main/docs/slices.md";
 const SLICE_TAIL: &str = "A slice rule that discovers nothing enforces nothing.";
 
 fn empty_discovery(context: &Context, discovery: &Discovery) -> String {
@@ -3139,8 +3152,7 @@ fn misread_slices(
     empty: bool,
 ) -> Vec<Finding> {
     let told = |message: String, remedy: String| {
-        let docs = "https://github.com/nielspeter/eess/blob/main/docs/slices.md";
-        configuration(rule, message, Some(remedy), Some(docs.to_string()))
+        configuration(rule, message, Some(remedy), Some(SLICES_PAGE.to_string()))
     };
     let nothing = |discovery: &Discovery| {
         told(
@@ -3159,8 +3171,99 @@ fn misread_slices(
             None => others.push((name.clone(), glob.clone())),
         }
     }
-    if empty && (found.is_empty() || !others.is_empty()) {
+    if !empty {
+        return found;
+    }
+    // One that is declared missing (plan 1248) is not misspelt, and is told no cause.
+    let declared = others.len();
+    others.retain(|(name, _)| !rule.says_missing(name));
+    if found.is_empty() && others.is_empty() && declared > 0 {
+        found.push(told(
+            format!(
+                "Every slice in assignedFrom(...) is declared missing, so there is nothing to compare. {SLICE_TAIL}"
+            ),
+            "Define a slice that has a file, or remove the rule until one of these does.".to_string(),
+        ));
+    } else if found.is_empty() || !others.is_empty() {
         found.push(nothing(&Discovery::Assigned(others)));
+    }
+    found
+}
+
+/// The findings of a slice rule's conditions that ask nothing, for want of a slice that `assignedFrom()`
+/// defines (bug 1208): a name in `notDependOn()` that is none, and an order with fewer than two names that are one. The rule
+/// holds both the list and the names. A condition with no name at all is `eval::asks_nothing`'s, whatever defines the slices. Of an order that names two or more slices, or each
+/// that there is, nothing is said: a name that is not there is passed over, as `respectLayerOrder()` has always said of
+/// itself, so one order may be kept for several packages, one with a single layer too. Nor of `matching()`: its slices are
+/// the folders there are, and one that is not may be meant.
+fn names_no_slice(rule: &Rule, discovery: &Discovery, conds: &[SliceCond]) -> Vec<Finding> {
+    let Discovery::Assigned(entries) = discovery else {
+        return Vec::new();
+    };
+    let listed = |names: &[&String]| {
+        let quoted: Vec<String> = names.iter().map(|name| json_text(name)).collect();
+        match quoted.split_last() {
+            Some((last, before)) if !before.is_empty() => {
+                format!("{} and {last}", before.join(", "))
+            }
+            _ => quoted.concat(),
+        }
+    };
+    let defined: Vec<&String> = entries.iter().map(|(name, _)| name).collect();
+    let defines = if defined.is_empty() {
+        "no slice".to_string()
+    } else {
+        listed(&defined)
+    };
+    let mut found = Vec::new();
+    for cond in conds {
+        let (condition, names, of_order) = match cond {
+            SliceCond::Layers { layers, .. } => ("respectLayerOrder()", layers, true),
+            SliceCond::NotDependOn { names, .. } => ("notDependOn()", names, false),
+            SliceCond::Cycles { .. } => continue,
+        };
+        let mut names: Vec<&String> = names.iter().collect();
+        let mut seen = HashSet::new();
+        names.retain(|name| seen.insert(*name));
+        let (known, unknown): (Vec<&String>, Vec<&String>) =
+            names.iter().partition(|name| defined.contains(name));
+        let (said, remedy) = if unknown.is_empty()
+            || (of_order && (known.len() > 1 || known.len() == defined.len()))
+        {
+            continue;
+        } else {
+            let (which, those) = if unknown.len() == 1 {
+                ("which is no slice", "that name and what it was")
+            } else {
+                ("which are no slices", "those names and what they were")
+            };
+            let so = match known.as_slice() {
+                _ if !of_order => {
+                    format!("nothing is asked of {those} written for passes")
+                }
+                [] => "no slice is left of the order and nothing is compared".to_string(),
+                left => format!(
+                    "{} alone is left of the order and nothing is compared",
+                    listed(left)
+                ),
+            };
+            (
+                format!(
+                    "{condition} names {}, {which} of this rule: assignedFrom() defines {defines}, so {so}",
+                    listed(&unknown),
+                ),
+                "Write the name as assignedFrom() has it, or define the slice there.",
+            )
+        };
+        found.push(configuration(
+            rule,
+            format!(
+                "{said}. {remedy} {}",
+                eess_kernel::violation::UNSUPPRESSABLE
+            ),
+            Some(remedy.to_string()),
+            Some(SLICES_PAGE.to_string()),
+        ));
     }
     found
 }
@@ -3176,6 +3279,7 @@ fn judge_slices(
     WHOLE_EXAMINED.with(|n| n.set(slices.iter().filter(|s| !s.files.is_empty()).count()));
     let empty = slices.iter().all(|s| s.files.is_empty());
     let mut found = misread_slices(context, rule, discovery, empty);
+    found.extend(names_no_slice(rule, discovery, conds));
     if empty {
         return found;
     }
@@ -3799,6 +3903,21 @@ pub(crate) fn judge_whole(context: &Context, rule: &Rule) -> (Vec<Finding>, usiz
     (found, WHOLE_EXAMINED.with(Cell::get))
 }
 
+/// The files of each layer of a `crossLayer()` rule, in the layers' order.
+pub(crate) fn files_of_layers<'a>(
+    context: &'a Context,
+    layers: &[(String, String)],
+) -> Vec<Vec<&'a File>> {
+    let files_of = |(_, pattern): &(String, String)| {
+        let matcher = judged_glob(pattern);
+        let files = context.project.files.iter();
+        files
+            .filter(|f| context.matches_path(&matcher, &f.path, &f.path))
+            .collect()
+    };
+    layers.iter().map(files_of).collect()
+}
+
 /// `PairFinalBuilder.collectViolations()`: the pairs `mapping(fn)` kept between consecutive layers
 /// (each pair of files asked of the caller's function, called back, where it is one), then the
 /// condition over them. A function the caller wrote is answered before the rule is judged: the
@@ -3811,18 +3930,7 @@ fn judge_cross_layer(
     mapping: &Mapping,
     cond: &PairCond,
 ) -> Vec<Finding> {
-    let resolved: Vec<Vec<&File>> = layers
-        .iter()
-        .map(|(_, pattern)| {
-            let matcher = judged_glob(pattern);
-            context
-                .project
-                .files
-                .iter()
-                .filter(|f| context.matches_path(&matcher, &f.path, &f.path))
-                .collect()
-        })
-        .collect();
+    let resolved = files_of_layers(context, layers);
     // `computePairs`: the Cartesian product of each two consecutive layers, left file by left file.
     let candidates: Vec<(usize, &File, &File)> = resolved
         .windows(2)
@@ -3905,7 +4013,7 @@ fn judge_cross_layer(
         .filter_map(|((name, pattern), files)| {
             let said = misread_glob(context, pattern, &format!("layer {}", json_text(name)));
             misread |= said.is_some();
-            let nothing = files.is_empty();
+            let nothing = files.is_empty() && !rule.says_missing(name);
             let (message, suggestion) =
                 said.or_else(|| nothing.then(|| empty_layer_texts(name, pattern, count)))?;
             Some(finding(
@@ -3939,7 +4047,9 @@ fn judge_cross_layer(
             .zip(&resolved)
             .map(|((name, pattern), list)| {
                 let numbers: Vec<usize> = list.iter().map(|f| number(&f.path)).collect();
-                serde_json::json!({ "name": name, "pattern": pattern, "files": numbers })
+                // With no file, and meant so: `satisfyPairCondition` asks what is wrong with one that is not (plan 1248).
+                let missing = rule.says_missing(name);
+                serde_json::json!({ "name": name, "pattern": pattern, "files": numbers, "missing": missing })
             })
             .collect();
         let pair_list: Vec<Value> = pairs
@@ -3971,6 +4081,10 @@ fn judge_cross_layer(
         // Each left file with no pair in its window, in its layer's order (`setCorrespondence`).
         PairCond::MatchingCounterpart => {
             for (i, window) in resolved.windows(2).enumerate() {
+                // With a layer that is declared missing there is nothing to compare.
+                if window[1].is_empty() && rule.says_missing(&layers[i + 1].0) {
+                    continue;
+                }
                 for file in &window[0] {
                     if pairs
                         .iter()
@@ -4045,7 +4159,10 @@ pub(crate) fn needs_a_function(context: &Context, rule: &Rule) -> Option<String>
     else {
         return None;
     };
-    let some_empty = layers.iter().any(|(_, pattern)| {
+    let some_empty = layers.iter().any(|(name, pattern)| {
+        if rule.says_missing(name) {
+            return false;
+        }
         let matcher = judged_glob(pattern);
         !context
             .project
@@ -4203,6 +4320,122 @@ mod tests {
         assert!(both[0].1.contains(r#"The glob of slice "staff""#));
         assert!(both[1].1.contains(r#"shop: "src/shp/**""#), "{}", both[1].1);
         assert!(!both[1].1.contains("staff"), "{}", both[1].1);
+    }
+
+    /// Bug 1208: what a condition says of a name that is no key of `assignedFrom()`'s map, once for each
+    /// condition, and beside what the names that are right find; and of none at all.
+    #[test]
+    fn a_slice_condition_that_names_no_slice_of_its_rule_is_said() {
+        let over = |grouping: Value, conditions: &[Value]| -> Vec<(bool, String)> {
+            let mut steps = vec![grouping, json!({ "name": "should", "args": [] })];
+            for (at, condition) in conditions.iter().enumerate() {
+                if at > 0 {
+                    steps.push(json!({ "name": "andShould", "args": [] }));
+                }
+                steps.push(condition.clone());
+            }
+            over_route_groups("slices", &json!(steps))
+        };
+        let by = |map: Value| json!({ "name": "assignedFrom", "args": [map] });
+        let (shop, staff) = ("src/\\(shop\\)/**", "src/\\(staff\\)/**");
+        let two = || by(json!({ "shop": shop, "staff": staff }));
+        let step = |name: &str, args: Value| json!({ "name": name, "args": args });
+        let own = |found: Vec<(bool, String)>| -> Vec<String> {
+            assert!(found.iter().all(|(rule, _)| *rule), "{found:?}");
+            found.into_iter().map(|(_, message)| message).collect()
+        };
+        for (condition, args) in [
+            ("notDependOn", json!(["staf", "staf"])),
+            (
+                "notDependOn",
+                json!([["staf"], { "ignoreTypeImports": true }]),
+            ),
+        ] {
+            let found = own(over(two(), &[step(condition, args)]));
+            assert_eq!(found.len(), 1, "{found:?}");
+            assert!(found[0].starts_with(&format!(
+                "{condition}() names \"staf\", which is no slice of this rule: assignedFrom() defines \"shop\" and \"staff\", so nothing is asked of that name"
+            )), "{}", found[0]);
+            assert!(found[0].contains("This finding cannot be suppressed"));
+        }
+        let found = over(
+            two(),
+            &[step("notDependOn", json!(["Shop", "staff", "shops"]))],
+        );
+        assert!(found[0].0 && !found[1].0 && found.len() == 2, "{found:?}");
+        assert!(
+            found[0]
+                .1
+                .contains("names \"Shop\" and \"shops\", which are no slices of this rule")
+        );
+        let both = [
+            step("beFreeOfCycles", json!([])),
+            step("notDependOn", json!(["x"])),
+            step("respectLayerOrder", json!([])),
+        ];
+        let found = own(over(by(json!({ "shop": shop })), &both));
+        assert_eq!(found.len(), 2, "{found:?}");
+        assert!(
+            found[0].contains("assignedFrom() defines \"shop\", so"),
+            "{}",
+            found[0]
+        );
+        assert!(found[1].starts_with("respectLayerOrder() names no slice, so it asks nothing"));
+        assert!(found[1].contains("Name the slices that it is about. Where the list is rightly empty, leave this condition out while it is, and the whole rule if it has no other."));
+        // An order is asked with what is left of it: fewer than two names compare nothing.
+        for (order, so) in [
+            (
+                json!(["shop", "staf"]),
+                "\"shop\" alone is left of the order",
+            ),
+            (
+                json!(["shop", "shop", "staf"]),
+                "\"shop\" alone is left of the order",
+            ),
+            (json!(["shp", "staf"]), "no slice is left of the order"),
+        ] {
+            let found = own(over(two(), &[step("respectLayerOrder", order)]));
+            assert!(
+                found[0].contains(&format!(
+                    "defines \"shop\" and \"staff\", so {so} and nothing is compared"
+                )),
+                "{found:?}"
+            );
+        }
+        for order in [json!(["shop", "staf", "staff"]), json!(["shop"])] {
+            let found = over(two(), &[step("respectLayerOrder", order)]);
+            assert!(found.iter().all(|(own, _)| !own), "{found:?}");
+        }
+        // Two layers of the three there are, which are compared.
+        let three = by(json!({ "shop": shop, "staff": staff, "gone": "src/gone/**" }));
+        let order = json!(["shop", "staf", "staff"]);
+        let found = over(three, &[step("respectLayerOrder", order)]);
+        assert!(found.iter().all(|(own, _)| !own), "{found:?}");
+        // The same order over a package with one layer, which it names.
+        for order in [json!(["ui", "shop"]), json!(["ui", "shop", "shop"])] {
+            let found = over(
+                by(json!({ "shop": shop })),
+                &[step("respectLayerOrder", order)],
+            );
+            assert!(found.iter().all(|(own, _)| !own), "{found:?}");
+        }
+        let other = by(json!({ "shop": shop }));
+        let found = own(over(other, &[step("respectLayerOrder", json!(["ui"]))]));
+        assert!(
+            found[0].contains("so no slice is left of the order"),
+            "{found:?}"
+        );
+        let none = own(over(by(json!({})), &[step("notDependOn", json!(["x"]))]));
+        assert!(
+            none.iter()
+                .any(|m| m.contains("assignedFrom() defines no slice, so")),
+            "{none:?}"
+        );
+        // A key whose slice is empty is defined; and the slices of `matching()` are the folders there are.
+        let empty = by(json!({ "staff": staff, "gone": "src/gone/**" }));
+        assert!(over(empty, &[step("notDependOn", json!(["gone"]))]).is_empty());
+        let folders = step("matching", json!(["src/*/"]));
+        assert!(over(folders, &[step("notDependOn", json!(["gone"]))]).is_empty());
     }
 
     /// `crossLayer(p).layer('shop', …).layer('staff', staff).mapping(() => true).forEachPair()

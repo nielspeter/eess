@@ -20,8 +20,22 @@ pub mod queries;
 /// that name no rule (what `doctor` reports).
 pub mod diagnose;
 
+/// A `!…` that takes nothing out of what an `onlyImportFrom()` or an `onlyBeImportedVia()` allows, and leaves it nothing to find.
+mod allows_all;
+/// A condition that is given an empty list, and so finds nothing in any project.
+mod asks_nothing;
+/// An import glob that is a folder's own path, or a scope alone, and so finds no import of what is in it.
+mod bare_folder;
 /// A glob written as an import is, `./x*`, and the imports it passes over.
 mod by_text;
+#[cfg(test)]
+mod held;
+/// What a rule declares missing, `.expectMissing()`, and what is wrong with a declaration.
+mod missing;
+/// What meets each glob that a rule forbids an import by, for `diagnose()` and `doctor`.
+pub mod targets;
+/// A `crossLayer()` rule whose `mapping()` keeps no pair of files.
+mod unpaired;
 
 /// One rule judged: the gates about the rule itself, its selection, then its conditions.
 mod judge;
@@ -581,6 +595,8 @@ enum Cond {
 
 pub struct Rule {
     pub id: String,
+    /// The id that `.rule({ id })` gives it. A host asks by a name of its own, which is `id` then.
+    named: Option<String>,
     /// What the rule judges: `modules`, `classes` or `functions`.
     pub(crate) head: String,
     /// A rule over slices or a tsconfig: judged whole, not subject by subject.
@@ -607,6 +623,8 @@ pub struct Rule {
     silent: std::collections::HashSet<usize>,
     /// `.expectAllExcluded()`: the exclusions may suppress every finding (eess bug 0233).
     expect_all_excluded: bool,
+    /// `.expectMissing()`: what the rule names and says is not there (plan 1248).
+    pub(crate) missing: Vec<eess_kernel::missing::Missing>,
     /// `.asSeverity(level)`
     pub(crate) severity: Option<Severity>,
     pub(crate) sentence: String,
@@ -763,6 +781,16 @@ impl Rule {
     /// The predicates' and the conditions' words, in the order written.
     pub fn words(&self) -> (&[String], &[String]) {
         (&self.words.0, &self.words.1)
+    }
+    /// Takes in what one `.expectMissing()` declares.
+    pub(crate) fn declares_missing(&mut self, step: &Value) -> Result<(), String> {
+        let read = eess_kernel::missing::Missing::read(args(step), &TYPESCRIPT)?;
+        self.missing.extend(read);
+        Ok(())
+    }
+    /// Whether the rule declares missing what it names `text`.
+    pub(crate) fn says_missing(&self, text: &str) -> bool {
+        self.missing.iter().any(|missing| missing.text == text)
     }
 }
 
@@ -1358,6 +1386,7 @@ fn read_plan(
     let of_calls = name(head) == "calls";
     let mut rule = Rule {
         id: id.to_string(),
+        named: None,
         head: name(head).to_string(),
         whole: None,
         globbed: names_a_glob(plan),
@@ -1373,6 +1402,7 @@ fn read_plan(
         exclusions: Vec::new(),
         silent: Default::default(),
         expect_all_excluded: false,
+        missing: Vec::new(),
         severity: None,
         sentence: String::new(),
         because: None,
@@ -1435,6 +1465,7 @@ fn read_plan(
                 }
                 "expectNonEmpty" => rule.expect_non_empty = true,
                 "expectEmpty" => rule.expect_empty = true,
+                "expectMissing" if name(head) == "modules" => rule.declares_missing(step)?,
                 "asSeverity" | "excluding" | "expectAllExcluded" => {
                     step_for_any_builder(&mut rule, step)?
                 }
@@ -1457,6 +1488,7 @@ fn read_plan(
                             .and_then(Value::as_str)
                             .map(str::to_string)
                     };
+                    rule.named = text("id").or(rule.named.take());
                     rule.because = text("because").or(rule.because.take());
                     rule.suggestion = text("suggestion");
                     rule.docs = text("docs");
@@ -1529,6 +1561,8 @@ fn read_plan(
         )?;
         // The reads of `classes()` and `types()` likewise (finding 4682).
         number_element_reads(&rule, registry)?;
+        // Asked of the whole rule: what it forbids may be written after what it declares.
+        missing::declares_no_package(&rule)?;
         rule.preds.iter_mut().for_each(|p| mark_negated(p, false));
         mark_reading(&mut rule.preds, true);
         Ok(())
@@ -1882,6 +1916,8 @@ pub(crate) fn under<'t>(root: &str, path: &'t str) -> Option<&'t str> {
 /// The names an import is matched by ([`Context::import_names`]).
 struct ImportNames<'e> {
     specifier: Option<&'e str>,
+    /// The other name of a module of Node's own: `node:fs` where `fs` is written (bug 1240).
+    other: Option<&'static str>,
     /// The path it leads to, that path from the importing module's root, and from the
     /// repository's, each where it is under it.
     leads_to: Option<(&'e str, Option<&'e str>, Option<&'e str>)>,
@@ -1974,7 +2010,8 @@ impl Context<'_> {
     /// The names an import of `file` is matched by: the path it leads to with its names from the
     /// importing module's root and from the repository's, whether or not that is a source file (`./a.css`,
     /// bug 1189); and its specifier unless that is the path of one. One with a query or a fragment is a path
-    /// and more (`./w?worker`, `./w#one`), and a rule may name it by that (bug 1168).
+    /// and more (`./w?worker`, `./w#one`), and a rule may name it by that (bug 1168). A module of Node's own
+    /// has two ([`ModuleEdge::other_name`]).
     fn import_names<'e>(&self, file: &str, edge: &'e ModuleEdge) -> ImportNames<'e> {
         use eess_kernel::path_universe::name_under;
         let leads_to = edge.path();
@@ -1986,6 +2023,7 @@ impl Context<'_> {
                 .and_then(|root| name_under(root, r))
         });
         ImportNames {
+            other: edge.other_name,
             specifier: Some(edge.specifier.as_str()).filter(|s| {
                 edge.resolved_path.is_none()
                     || !(s.starts_with('.') || s.starts_with('/'))
@@ -2001,7 +2039,8 @@ impl Context<'_> {
             .leads_to
             .map(|(path, from_root, from_repo)| [from_root, from_repo, Some(path)]);
         let paths = paths.into_iter().flatten().flatten();
-        names.specifier.into_iter().chain(paths).collect()
+        let texts = names.specifier.into_iter().chain(names.other);
+        texts.chain(paths).collect()
     }
     /// The name of an import a message names where one of `globs` holds for it, `None` where none
     /// does (`matchedCandidate`): each glob over every name of the target, a `!` negating over all
@@ -2011,11 +2050,12 @@ impl Context<'_> {
         use eess_kernel::path_universe::TargetName;
         let ImportNames {
             specifier,
+            other,
             leads_to,
         } = self.import_names(file, edge);
         let by = globs
             .iter()
-            .filter_map(|g| g.target(leads_to, specifier))
+            .filter_map(|g| g.target(leads_to, specifier.into_iter().chain(other)))
             .min()?;
         let (path, from_root) = leads_to.map_or((None, None), |(path, root, _)| (Some(path), root));
         Some(
@@ -2951,6 +2991,7 @@ pub fn collected(
         Evidence {
             examined,
             declared_empty: counted.declared_empty,
+            declared_missing: missing::declares(rule, examined, &context_of(project, world)),
             ..Evidence::default()
         },
     ))
@@ -3842,9 +3883,11 @@ fn filtered(
         others: Default::default(),
     };
     let counted = counted.get();
+    let examined = counted.examined.unwrap_or(0) as i64;
     let evidence = Evidence {
-        examined: counted.examined.unwrap_or(0) as i64,
+        examined,
         declared_empty: counted.declared_empty,
+        declared_missing: missing::declares(rule, examined, &context_of(project, world)),
         ..Evidence::default()
     };
     let counted = counted.examined.is_some();

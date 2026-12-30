@@ -18,7 +18,7 @@ from collections.abc import Callable, Mapping
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, ArchWarning, Rule, calls, comments, except_handlers, functions, modules, project, references, variables
+from eess_py import ArchRuleError, ArchWarning, Rule, calls, classes, comments, except_handlers, functions, modules, project, references, variables
 from eess_py._runtime import Project
 
 
@@ -87,7 +87,7 @@ def test_what_is_planted_is_a_finding_and_none_is_green(at: Write, rule: Callabl
 
 
 #: Every subject has it: a rule over one file, and the elements it finds there.
-EVERY = "import os\n\nLIMIT = 3\n\n\nasync def fetch(key):\n    try:\n        return os.system(key)  # type: ignore\n    except Exception:\n        return LIMIT\n"
+EVERY = "import os\n\nLIMIT = 3\n\n\nasync def fetch(key):\n    try:\n        return os.system(key)  # type: ignore\n    except Exception:\n        return LIMIT\n\n\nclass Held:\n    pass\n"
 SUBJECTS: list[tuple[str, Callable[[Project], Rule], list[tuple[int, str]]]] = [
     ("functions", lambda p: functions(p).that().are_async().should().not_exist(), [(6, "`fetch` should not exist")]),
     ("modules", lambda p: modules(p).should().not_exist(), [(1, "`a` should not exist")]),
@@ -98,6 +98,7 @@ SUBJECTS: list[tuple[str, Callable[[Project], Rule], list[tuple[int, str]]]] = [
      [(9, "`except Exception` should not exist")]),
     ("variables", lambda p: variables(p).that().are_public().should().not_exist(), [(3, "`LIMIT` should not exist")]),
     ("comments", lambda p: comments(p).that().are_type_ignores().should().not_exist(), [(8, "`# type: ignore` should not exist")]),
+    ("classes", lambda p: classes(p).should().not_exist(), [(13, "`Held` should not exist")]),
 ]
 
 

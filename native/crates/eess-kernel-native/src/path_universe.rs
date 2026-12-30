@@ -148,19 +148,21 @@ impl PathGlob {
     }
     /// Which name of an import target the glob holds by (`candidatesFor`, `matchedCandidate`),
     /// `None` where it does not hold (finding 6139). `resolved` is the file the import resolves to
-    /// with its names from the roots ([`PathGlob::holds`]); `specifier` the specifier where it is
-    /// one of the target's names (not a relative path). The target's names are the resolved file's
-    /// (the one from the tsconfig's folder read by every glob, as stock reads it) and the
-    /// specifier, or the specifier alone for an import that resolves to nothing; a `!` negates
-    /// over all of them, and a negated glob that holds holds by the primary name.
-    pub fn target(
+    /// with its names from the roots ([`PathGlob::holds`]); `specifiers` the specifier where it is
+    /// one of the target's names (not a relative path), and what else names the same module. The
+    /// target's names are the resolved file's (the one from the tsconfig's folder read by every
+    /// glob, as stock reads it) and the specifiers, or these alone for an import that resolves to
+    /// nothing; a `!` negates over all of them, and a negated glob that holds holds by the primary
+    /// name.
+    pub fn target<'s>(
         &self,
         resolved: Option<(&str, Option<&str>, Option<&str>)>,
-        specifier: Option<&str>,
+        specifiers: impl IntoIterator<Item = &'s str>,
     ) -> Option<TargetName> {
         let named = |name: &str| !name.is_empty() && self.is_match(name);
+        let written = || specifiers.into_iter().any(named);
         let hit = match resolved {
-            None => specifier.is_some_and(named).then_some(TargetName::Primary),
+            None => written().then_some(TargetName::Primary),
             Some((absolute, from_root, from_repo)) => {
                 let holds = ((!self.inside(from_root, from_repo) || self.reads_absolute())
                     && self.is_match(absolute))
@@ -172,7 +174,7 @@ impl PathGlob {
                 // target holds; the resolved file where only a name stock lacks holds.
                 if holds && self.is_match(absolute) {
                     Some(TargetName::Primary)
-                } else if specifier.is_some_and(named) {
+                } else if written() {
                     Some(TargetName::Specifier)
                 } else if holds && from_root.is_some_and(named) {
                     Some(TargetName::FromRoot)
@@ -431,6 +433,13 @@ mod tests {
         let in_x = Some(("/w/p/src/x/a.ts", Some("src/x/a.ts"), Some("src/x/a.ts")));
         assert_eq!(not_x.target(in_x, Some("@p/x/a")), None);
         assert_eq!(not_x.target(lib, Some("@p/a")), Some(Primary));
+        // A module of two names is found by either, and a `!` negates over both (bug 1240).
+        let both = ["fs", "node:fs"];
+        let node = |glob: &str| PathGlob::import(glob).unwrap().target(None, both);
+        assert_eq!(node("node:*"), Some(Primary));
+        assert_eq!(node("fs"), Some(Primary));
+        assert_eq!(node("!node:*"), None);
+        assert_eq!(bare.target(types, ["other", "fastify"]), Some(Specifier));
     }
 
     /// A `**/`-led glob names an import target by the root's own folder, from either root alone:

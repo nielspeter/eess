@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import keyword
 import pathlib
 from collections.abc import Callable
 from typing import Any
@@ -19,12 +20,14 @@ import eess_py
 from eess import internal
 from eess_py import (
     calls,
+    classes,
     comments,
     except_handlers,
     files,
     functions,
     modules,
     modules_named,
+    pattern,
     project,
     references,
     variables,
@@ -56,6 +59,12 @@ def args_of(params: list[dict[str, Any]]) -> Any:
     """A step's parameters in `steps.json`'s words for the arguments it takes."""
     if not params:
         return "none"
+    if {"names": "missing"} in [p["type"] for p in params]:
+        # Texts, and `not`: what the engine reads together, and refuses where there are several texts and a `not`.
+        one, rest, options = params
+        assert one["type"] == rest["type"] and rest["rest"] is True and options["by"] == "keyword", params
+        assert [(o["name"], o["optional"]) for o in options["type"]["options"]] == [("not", True)], params
+        return "missing"
     *first, param = params
     kind = param["type"]
     # One and then the rest of them: at least one, as the engine reads each (`plan.rs`; plan 0686, task 60).
@@ -138,6 +147,20 @@ MADE: dict[str, Callable[..., Made]] = {
 }
 
 
+def test_the_one_thing_a_step_takes_is_written_by_its_place() -> None:
+    # The word for it is then no part of what an author writes, and may be mended.
+    asked = 0
+    for made in API["classes"]:
+        for step in made["methods"]:
+            if step["role"] == "step" and len(step["params"]) == 1 and "options" not in step["params"][0]["type"]:
+                _, param = inspect.signature(getattr(getattr(eess_py, made["name"]), snake(step["name"]))).parameters.values()
+                assert param.kind is inspect.Parameter.POSITIONAL_ONLY, (made["name"], step["name"])
+                asked += 1
+    assert asked > 0
+    with pytest.raises(TypeError, match="positional-only"):
+        classes(project()).that().have_name_matching(pattern=pattern("Order$"))  # type: ignore[call-arg]
+
+
 def rebuilt(plan: dict[str, Any]) -> Chain:
     """A recorded plan written again with the builder, step by step, as an author would write it."""
     if "null" in json.dumps(plan):
@@ -157,8 +180,11 @@ def rebuilt(plan: dict[str, Any]) -> Chain:
                 if made["name"] not in MADE:
                     raise ValueError(f"no function of the builder makes `{made['name']}()`")
                 args.append(MADE[made["name"]](*made["args"]))
+            elif isinstance(arg, dict) and "regex" in arg:
+                args.append(eess_py.pattern(arg["regex"], *([arg["flags"]] if arg["flags"] else [])))
             elif isinstance(arg, dict):
-                kwargs.update({snake(k): v for k, v in arg.items()})
+                # A name that is a word of Python's is written with an underscore after it (`not_`).
+                kwargs.update({snake(k) + "_" * keyword.iskeyword(snake(k)): v for k, v in arg.items()})
             else:
                 args.append(arg)
         chain = getattr(chain, snake(step["name"]))(*args, **kwargs)
@@ -184,6 +210,7 @@ REFUSED: dict[str, tuple[type[Exception], str, str]] = {
     "absence: an absence before should": (NOT_OFFERED, "not_exist", "a condition before should()"),
     "calls: no name given": (NO_SIGNATURE, "not_call", "not_call() with no name"),
     "calls: a condition of another subject": (NOT_OFFERED, "not_read", "a condition of references(), on calls()"),
+    "classes: a filter after should narrows, and asserts nothing": (NOT_OFFERED, "have_name_matching", "a filter after should(): asserts nothing"),
     "comments: a reason asked of what is no comment": (NOT_OFFERED, "have_a_reason", "a condition of comments(), on modules()"),
     "cycles: an option it does not read": (NO_SIGNATURE, "only", "an option be_free_of_cycles() does not take"),
     "filters: a filter after should, by name": (NOT_OFFERED, "are_async", "a filter after should(): asserts nothing"),

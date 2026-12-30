@@ -8,11 +8,16 @@ from collections.abc import Callable
 from typing import assert_type
 
 from eess_py import (
+    Call,
     Calls,
     CallsConditions,
     CallsFilters,
     CallsRule,
     CannotJudge,
+    Classes,
+    ClassesConditions,
+    ClassesFilters,
+    ClassesRule,
     Comments,
     CommentsConditions,
     CommentsFilters,
@@ -46,6 +51,7 @@ from eess_py import (
     VariablesRule,
     and_,
     calls,
+    classes,
     comments,
     define_condition,
     define_predicate,
@@ -57,6 +63,7 @@ from eess_py import (
     modules_named,
     not_,
     or_,
+    pattern,
     project,
     references,
     rules_of,
@@ -71,6 +78,10 @@ def is_mine(function: Function) -> bool:
     if function.returns is None:
         raise CannotJudge("it says nothing of what it returns")
     return function.returns == "int"
+
+
+def says_check(call: Call) -> bool:
+    return any(argument.kind == "keyword" and argument.name == "check" for argument in call.arguments)
 
 
 p = project(".", script_dirs=["scripts"], ignore=("build/**",), runs="members")
@@ -140,7 +151,11 @@ assert_type(functions(p).should().have_type_hints().expect_missing("a.b").and_sh
 assert_type(calls(p), Calls)
 assert_type(calls(p).that().reside_in("app/**"), CallsFilters)
 assert_type(calls(p).that().call("subprocess.run", "subprocess.call"), CallsFilters)
+says_so = define_predicate("say `check=`", says_check)
+assert_type(says_so, Predicate[Call])
+assert_type(calls(p).that().call("subprocess.run").satisfy(not_(says_so)).and_(), CallsFilters)
 assert_type(calls(p).should(), CallsConditions)
+assert_type(calls(p).should().satisfy(define_condition("be short", each(lambda call: len(call.arguments) < 9, "is long"))), CallsRule)
 assert_type(calls(p).should().not_call("os.getenv", "os.putenv"), CallsRule)
 assert_type(calls(p).should().not_call("os.getenv").and_should(), CallsConditions)
 
@@ -171,3 +186,11 @@ assert_type(comments(p).that().are_type_ignores(), CommentsFilters)
 assert_type(comments(p).should(), CommentsConditions)
 assert_type(comments(p).should().have_a_reason(), CommentsRule)
 assert_type(comments(p).should().have_a_reason().and_should(), CommentsConditions)
+
+# Classes.
+assert_type(classes(p), Classes)
+assert_type(classes(p).that().have_name_matching(pattern("Repository$")).and_(), ClassesFilters)
+assert_type(classes(p).should(), ClassesConditions)
+assert_type(classes(p).should().not_exist(), ClassesRule)
+assert_type(classes(p).should().expect_non_empty(), ClassesRule)
+assert_type(classes(p).should().not_exist().and_should(), ClassesConditions)

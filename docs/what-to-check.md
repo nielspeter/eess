@@ -487,8 +487,7 @@ crossLayer(p)
       route.getBaseName().replace('-route', '') === schema.getBaseName().replace('-schema', ''),
   )
   .forEachPair()
-  .should()
-  .haveMatchingCounterpart()
+  .should(haveMatchingCounterpart())
   .check()
 ```
 
@@ -587,15 +586,22 @@ functions(p).that().areExported().should().satisfy(maxFunctionParameters(4)).che
 Write your own predicates and conditions with full AST access when built-in rules don't cover your case.
 
 ```typescript
+import type { ClassDeclaration } from 'ts-morph'
+
 // Custom predicate — filter by any logic
-const hasTooManyMethods = definePredicate('has >10 methods', (cls) => cls.getMethods().length > 10)
+const hasTooManyMethods = definePredicate<ClassDeclaration>(
+  'has >10 methods',
+  (cls) => cls.getMethods().length > 10,
+)
 
 classes(p).that().satisfy(hasTooManyMethods).should().notExist().check()
 
 // Custom condition — assert anything with full AST access
-const haveJsDoc = defineCondition('have JSDoc', (elements, context) => {
-  // ... inspect elements, return ArchViolation[]
-})
+const haveJsDoc = defineCondition<ClassDeclaration>('have JSDoc', (elements, context) =>
+  elements
+    .filter((cls) => !cls.getLeadingCommentRanges().some((c) => c.getText().startsWith('/**')))
+    .map((cls) => createViolation(cls, `${cls.getName() ?? 'a class'} has no JSDoc`, context)),
+)
 
 classes(p).that().areExported().should().satisfy(haveJsDoc).check()
 ```

@@ -3165,6 +3165,53 @@
       "ts": "this",
       "self": true
      }
+    },
+    {
+     "name": "expectMissing",
+     "doc": "Declare that what the rule forbids is not there: not yet, or no longer. Each argument is a glob of\n`notImportFrom()` or `onlyHaveTypeImportsFrom()`, by its exact text. The name of a package is refused: a ban on one\nis never held to be dead.\n\nIt turns nothing off: an import of it is found, declared or not. The declaration itself fails the rule, and\nnothing lowers that:\n\n- where the rule names no such glob;\n- where it has expired: a file that the project reads meets the glob, or an import does, or the glob names a folder\n  that is there and nothing in it (`src/inf*`);\n- where a name one slip away is there, for the glob may be misspelt: `src/infar/**` beside `src/infra`. If the\n  glob is right as it is, `not` says so.\nDeclares missing what the rule names: one text or more, or one with `{ not }`.",
+     "role": "step",
+     "kind": "declaration",
+     "overloads": [
+      {
+       "doc": "Declare that what the rule forbids is not there: not yet, or no longer. Each argument is a glob of\n`notImportFrom()` or `onlyHaveTypeImportsFrom()`, by its exact text. The name of a package is refused: a ban on one\nis never held to be dead.\n\nIt turns nothing off: an import of it is found, declared or not. The declaration itself fails the rule, and\nnothing lowers that:\n\n- where the rule names no such glob;\n- where it has expired: a file that the project reads meets the glob, or an import does, or the glob names a folder\n  that is there and nothing in it (`src/inf*`);\n- where a name one slip away is there, for the glob may be misspelt: `src/infar/**` beside `src/infra`. If the\n  glob is right as it is, `not` says so.",
+       "params": [
+        {
+         "name": "text",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        },
+        {
+         "name": "options",
+         "type": {
+          "ts": "ExpectMissingOptions",
+          "options": "ExpectMissingOptions"
+         }
+        }
+       ],
+       "returns": {
+        "ts": "this",
+        "self": true
+       }
+      },
+      {
+       "params": [
+        {
+         "name": "texts",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         },
+         "rest": true
+        }
+       ],
+       "returns": {
+        "ts": "this",
+        "self": true
+       }
+      }
+     ]
     }
    ],
    "hiddenMethods": 1
@@ -3224,6 +3271,53 @@
     }
    ],
    "methods": [
+    {
+     "name": "expectMissing",
+     "doc": "Declare that a layer holds no file: not yet, or no longer. Each argument is the name of a `.layer()`. A pair with\nthat layer compares nothing; the other pairs are compared.\n\nThe declaration itself fails the rule, and nothing lowers that: where the rule has no such layer, where the layer\nhas a file, and where a name one slip away from its folder is there, unless `not` names it.\nDeclares missing what the rule names: one text or more, or one with `{ not }`.",
+     "role": "step",
+     "kind": "declaration",
+     "overloads": [
+      {
+       "doc": "Declare that a layer holds no file: not yet, or no longer. Each argument is the name of a `.layer()`. A pair with\nthat layer compares nothing; the other pairs are compared.\n\nThe declaration itself fails the rule, and nothing lowers that: where the rule has no such layer, where the layer\nhas a file, and where a name one slip away from its folder is there, unless `not` names it.",
+       "params": [
+        {
+         "name": "text",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        },
+        {
+         "name": "options",
+         "type": {
+          "ts": "ExpectMissingOptions",
+          "options": "ExpectMissingOptions"
+         }
+        }
+       ],
+       "returns": {
+        "ts": "this",
+        "self": true
+       }
+      },
+      {
+       "params": [
+        {
+         "name": "texts",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         },
+         "rest": true
+        }
+       ],
+       "returns": {
+        "ts": "this",
+        "self": true
+       }
+      }
+     ]
+    },
     {
      "name": "getProject",
      "doc": "The project this rule was built against. See `RuleBuilder.getProject`.",
@@ -4253,6 +4347,53 @@
        "params": [
         {
          "name": "sliceNames",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         },
+         "rest": true
+        }
+       ],
+       "returns": {
+        "ts": "this",
+        "self": true
+       }
+      }
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "doc": "Declare that a layer holds no file: not yet, or no longer. After `assignedFrom()` each argument is a key of its\nmap; after `matching()` it is a name in `notDependOn()` or `respectLayerOrder()`.\n\nThe declaration itself fails the rule, and nothing lowers that: where the rule names no such layer, where the\nlayer has a file, and where a name one slip away from its folder is there, unless `not` names it.\nDeclares missing what the rule names: one text or more, or one with `{ not }`.",
+     "role": "step",
+     "kind": "declaration",
+     "overloads": [
+      {
+       "doc": "Declare that a layer holds no file: not yet, or no longer. After `assignedFrom()` each argument is a key of its\nmap; after `matching()` it is a name in `notDependOn()` or `respectLayerOrder()`.\n\nThe declaration itself fails the rule, and nothing lowers that: where the rule names no such layer, where the\nlayer has a file, and where a name one slip away from its folder is there, unless `not` names it.",
+       "params": [
+        {
+         "name": "text",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        },
+        {
+         "name": "options",
+         "type": {
+          "ts": "ExpectMissingOptions",
+          "options": "ExpectMissingOptions"
+         }
+        }
+       ],
+       "returns": {
+        "ts": "this",
+        "self": true
+       }
+      },
+      {
+       "params": [
+        {
+         "name": "texts",
          "type": {
           "ts": "string",
           "is": "text"
@@ -14456,7 +14597,7 @@
   },
   {
    "name": "respectLayerOrder",
-   "doc": "Assert that slices respect a layered dependency order.\n\n**Which edges count:** every kind `notImportFrom()` and `onlyImportFrom()` count — plain\nimports, re-exports, `import('…')` and `type X = import('…').Y` — because this is a\n**coupling** question and a lazy import of a forbidden slice is still a forbidden\ndependency. `require()` is not counted (ESM-only package, ADR-004). Contrast\n`beFreeOfCycles`, which counts only the eager kinds because a cycle is a deadlock in\ninitialization order.\n\nStated here rather than only in `docs/slices.md` because this docstring is what an IDE\nand an agent read. The same omission stood from v0.48.0 to v0.49.1 and nothing pinned\nprose against behaviour then either\n([ts-archunit bug 0059](https://github.com/nielspeter/ts-archunit/blob/main/bugs/fixed/0059-slice-conditions-and-module-conditions-disagree-about-a-dependency.md)).\n\nGiven layers ['presentation', 'application', 'persistence', 'domain'],\nlayer N may depend on layers N+1, N+2, ... but NOT on layers N-1, N-2, ...\nThat is, dependencies must flow downward (toward higher indices) only.\n\nA layer not present in the slice set is silently skipped.",
+   "doc": "Assert that slices respect a layered dependency order.\n\n**Which edges count:** every kind `notImportFrom()` and `onlyImportFrom()` count — plain\nimports, re-exports, `import('…')` and `type X = import('…').Y` — because this is a\n**coupling** question and a lazy import of a forbidden slice is still a forbidden\ndependency. `require()` is not counted (ESM-only package, ADR-004). Contrast\n`beFreeOfCycles`, which counts only the eager kinds because a cycle is a deadlock in\ninitialization order.\n\nStated here rather than only in `docs/slices.md` because this docstring is what an IDE\nand an agent read. The same omission stood from v0.48.0 to v0.49.1 and nothing pinned\nprose against behaviour then either\n([ts-archunit bug 0059](https://github.com/nielspeter/ts-archunit/blob/main/bugs/fixed/0059-slice-conditions-and-module-conditions-disagree-about-a-dependency.md)).\n\nGiven layers ['presentation', 'application', 'persistence', 'domain'],\nlayer N may depend on layers N+1, N+2, ... but NOT on layers N-1, N-2, ...\nThat is, dependencies must flow downward (toward higher indices) only.\n\nA layer not present in the slice set is passed over, a misspelt one with it. After `assignedFrom()`\nthe rule fails where fewer than two of the layers are keys of its map and that has a key which is none of\nthem, for nothing is compared then.",
    "role": "value",
    "file": "packages/ts/src/conditions/slice.ts",
    "entryPoints": [
@@ -14468,7 +14609,7 @@
    },
    "overloads": [
     {
-     "doc": "Assert that slices respect a layered dependency order.\n\n**Which edges count:** every kind `notImportFrom()` and `onlyImportFrom()` count — plain\nimports, re-exports, `import('…')` and `type X = import('…').Y` — because this is a\n**coupling** question and a lazy import of a forbidden slice is still a forbidden\ndependency. `require()` is not counted (ESM-only package, ADR-004). Contrast\n`beFreeOfCycles`, which counts only the eager kinds because a cycle is a deadlock in\ninitialization order.\n\nStated here rather than only in `docs/slices.md` because this docstring is what an IDE\nand an agent read. The same omission stood from v0.48.0 to v0.49.1 and nothing pinned\nprose against behaviour then either\n([ts-archunit bug 0059](https://github.com/nielspeter/ts-archunit/blob/main/bugs/fixed/0059-slice-conditions-and-module-conditions-disagree-about-a-dependency.md)).\n\nGiven layers ['presentation', 'application', 'persistence', 'domain'],\nlayer N may depend on layers N+1, N+2, ... but NOT on layers N-1, N-2, ...\nThat is, dependencies must flow downward (toward higher indices) only.\n\nA layer not present in the slice set is silently skipped.",
+     "doc": "Assert that slices respect a layered dependency order.\n\n**Which edges count:** every kind `notImportFrom()` and `onlyImportFrom()` count — plain\nimports, re-exports, `import('…')` and `type X = import('…').Y` — because this is a\n**coupling** question and a lazy import of a forbidden slice is still a forbidden\ndependency. `require()` is not counted (ESM-only package, ADR-004). Contrast\n`beFreeOfCycles`, which counts only the eager kinds because a cycle is a deadlock in\ninitialization order.\n\nStated here rather than only in `docs/slices.md` because this docstring is what an IDE\nand an agent read. The same omission stood from v0.48.0 to v0.49.1 and nothing pinned\nprose against behaviour then either\n([ts-archunit bug 0059](https://github.com/nielspeter/ts-archunit/blob/main/bugs/fixed/0059-slice-conditions-and-module-conditions-disagree-about-a-dependency.md)).\n\nGiven layers ['presentation', 'application', 'persistence', 'domain'],\nlayer N may depend on layers N+1, N+2, ... but NOT on layers N-1, N-2, ...\nThat is, dependencies must flow downward (toward higher indices) only.\n\nA layer not present in the slice set is passed over, a misspelt one with it. After `assignedFrom()`\nthe rule fails where fewer than two of the layers are keys of its map and that has a key which is none of\nthem, for nothing is compared then.",
      "params": [
       {
        "name": "layers",
@@ -16802,6 +16943,30 @@
       "is": "number"
      },
      "optional": true
+    }
+   ]
+  },
+  {
+   "name": "ExpectMissingOptions",
+   "doc": "What `.expectMissing()` is told of a text beside the text itself.",
+   "file": "packages/ts/src/core/expect-missing.ts",
+   "fields": [
+    {
+     "name": "not",
+     "doc": "A name that is there and is not what was meant, or several, each written as the finding shows it: `src/v2` for\n`src/v1/**`. It is taken whether or not it is there still.",
+     "type": {
+      "ts": "string | readonly string[]",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "list": {
+         "is": "text"
+        }
+       }
+      ]
+     }
     }
    ]
   },

@@ -88,4 +88,4 @@ behind it. What it takes away from them: the commonest reason to want a body wou
 ## Scope
 
 Calls written in the selected functions. Not: what a function reaches through the functions it calls (ask E of [proposal 042](./042-py-five-things-a-rule-cannot-yet-say.md)), a call's arguments
-([plan 1069](../plans/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)), or a call inside the methods of a selected class, which would follow from [proposal 045](./045-py-a-class-is-a-subject-of-its-own.md).
+([plan 1069](../plans/completed/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)), or a call inside the methods of a selected class, which would follow from [proposal 045](./045-py-a-class-is-a-subject-of-its-own.md).

@@ -8,11 +8,15 @@
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 
+use crate::missing::Declares;
 use crate::report::OutputFormat;
 use crate::session::Session;
 
 /// How many of what it lists a note names, the rest counted: a note is read beside every run.
 const NAMED: usize = 8;
+
+/// What the line of the texts that rules declare missing begins with.
+const DECLARE_MISSING: &str = "the rules declare missing: ";
 
 /// One of them.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -35,6 +39,8 @@ pub enum Told {
     Together(Vec<String>),
     /// Of the rule that looked at least alone, the text what it looked at; a report for a program holds each ([`rules`]).
     Least(Looked),
+    /// In one line: the text, and after it what each rule declares missing; a report for a program holds each ([`rules`]).
+    Declares(Vec<Declares>),
 }
 
 /// How much of what it could have looked at a rule did.
@@ -46,8 +52,8 @@ pub struct Looked {
     pub examined: u64,
     /// How many there are of what it is about.
     pub of: u64,
-    /// How often a condition of it let something by on a declaration of the rule's own, by what was declared: a pass that rests
-    /// on one is told from a plain pass by this (ADR-014). Empty for a rule that rests on none, and then left out.
+    /// What the rule declares missing, and how often a condition of it let something by on each: a pass that rests on a
+    /// declaration is told from a plain pass by this (ADR-014). Empty for a rule that declares nothing, and then left out.
     pub declared_missing: BTreeMap<String, u64>,
 }
 
@@ -60,6 +66,27 @@ impl Looked {
 
     fn named(&self) -> &str {
         self.id.as_deref().unwrap_or(&self.rule)
+    }
+}
+
+impl Declares {
+    /// The rule and what it declares, as a line of several rules' has them.
+    fn listed(&self) -> String {
+        let each = self.missing.iter().map(|text| format!("`{text}`"));
+        let texts: Vec<String> = each.collect();
+        let rule = self.rule_id.as_deref().unwrap_or(&self.rule);
+        format!("{} (`{rule}`)", listed(&texts, ", "))
+    }
+
+    /// The rule's entry of a run, as [`looked_entry`] has one: nothing was let by on a target that nothing meets.
+    fn entry(&self) -> Value {
+        let missing = self.missing.iter().map(|text| (text.clone(), json!(0)));
+        json!({
+            "rule": self.rule,
+            "ruleId": self.rule_id,
+            "examined": self.examined,
+            "declaredMissing": missing.collect::<Map<String, Value>>(),
+        })
     }
 }
 
@@ -82,6 +109,22 @@ impl Note {
             warns: false,
             project: None,
             told: Told::Once,
+        }
+    }
+
+    /// What a rule declares missing (`.expectMissing()`, plan 1248), as a receipt carries it.
+    pub fn declares(declares: Declares) -> Note {
+        Note {
+            told: Told::Declares(vec![declares]),
+            ..Note::says(DECLARE_MISSING.into())
+        }
+    }
+
+    /// The same line, of a dialect that says beside it how much the rule looked at ([`Told::Least`]): that has the rule's entry.
+    pub fn together(declares: &Declares) -> Note {
+        Note {
+            told: Told::Together(vec![declares.listed()]),
+            ..Note::says(DECLARE_MISSING.into())
         }
     }
 
@@ -139,7 +182,7 @@ impl Note {
             note["project"] = json!(project);
         }
         match &self.told {
-            Told::Once => {}
+            Told::Once | Told::Declares(_) => {}
             Told::Together(items) => {
                 note["listed"] = json!({ "begins": self.text, "items": items });
             }
@@ -160,6 +203,10 @@ impl Note {
         match &self.told {
             Told::Once => self.text.clone(),
             Told::Together(items) => format!("{}{}", self.text, listed(items, "; ")),
+            Told::Declares(rules) => {
+                let rules: Vec<String> = rules.iter().map(Declares::listed).collect();
+                format!("{}{}", self.text, listed(&rules, "; "))
+            }
             Told::Least(looked) => format!("`{}` looked at {}", looked.named(), self.text),
         }
     }
@@ -175,6 +222,10 @@ impl Note {
                         items.push(item.clone());
                     }
                 }
+                true
+            }
+            (Told::Declares(rules), Told::Declares(more)) if alike => {
+                rules.extend(more.iter().cloned());
                 true
             }
             // Each rule's is its own, though two are alike.
@@ -201,9 +252,10 @@ fn looked_entry(looked: &Looked) -> Map<String, Value> {
 pub(crate) fn rules(notes: &[Note]) -> Vec<Value> {
     notes
         .iter()
-        .filter_map(|note| match &note.told {
-            Told::Least(looked) => Some(Value::Object(looked_entry(looked))),
-            Told::Once | Told::Together(_) => None,
+        .flat_map(|note| match &note.told {
+            Told::Least(looked) => vec![Value::Object(looked_entry(looked))],
+            Told::Declares(rules) => rules.iter().map(Declares::entry).collect(),
+            Told::Once | Told::Together(_) => Vec::new(),
         })
         .collect()
 }
@@ -240,7 +292,7 @@ pub(crate) fn said(notes: &[Note]) -> Vec<(String, bool)> {
                 Some(text) => text,
                 None => continue,
             },
-            Told::Once | Told::Together(_) => note.alone(),
+            Told::Once | Told::Together(_) | Told::Declares(_) => note.alone(),
         };
         let of = note.project.as_ref().filter(|_| several);
         let text = of.map_or(text.clone(), |project| format!("`{project}`: {text}"));
@@ -351,6 +403,42 @@ mod tests {
         let mut session = three();
         session.say_notes(OutputFormat::Json);
         assert_eq!((session.stdout, session.stderr), Default::default());
+    }
+
+    #[test]
+    fn what_rules_declare_missing_is_one_line_and_an_entry_for_each_rule() {
+        let declares = |id: Option<&str>, missing: &[&str]| {
+            Note::declares(Declares {
+                rule: "modules should not import".into(),
+                rule_id: id.map(str::to_owned),
+                examined: 3,
+                missing: missing.iter().map(|&text| text.to_owned()).collect(),
+            })
+        };
+        let notes = vec![
+            declares(Some("no/v1"), &["src/v1/**", "src/v0/**"]),
+            Note::says("read 3 files".into()),
+            declares(None, &["src/old/**"]),
+        ];
+        let session = noted(notes);
+        assert_eq!(
+            said(session.notes()),
+            [
+                (
+                    "the rules declare missing: `src/v1/**`, `src/v0/**` (`no/v1`); `src/old/**` (`modules should not import`)"
+                        .to_owned(),
+                    false
+                ),
+                ("read 3 files".to_owned(), false)
+            ]
+        );
+        assert_eq!(
+            json!(rules(session.notes())),
+            json!([
+                { "rule": "modules should not import", "ruleId": "no/v1", "examined": 3, "declaredMissing": { "src/v1/**": 0, "src/v0/**": 0 } },
+                { "rule": "modules should not import", "ruleId": null, "examined": 3, "declaredMissing": { "src/old/**": 0 } }
+            ])
+        );
     }
 
     #[test]

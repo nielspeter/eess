@@ -6,7 +6,8 @@
     "references",
     "exceptHandlers",
     "variables",
-    "comments"
+    "comments",
+    "classes"
   ],
   "steps": [
     {
@@ -19,7 +20,8 @@
         "references",
         "exceptHandlers",
         "variables",
-        "comments"
+        "comments",
+        "classes"
       ],
       "args": "glob"
     },
@@ -33,7 +35,8 @@
         "references",
         "exceptHandlers",
         "variables",
-        "comments"
+        "comments",
+        "classes"
       ],
       "args": "glob"
     },
@@ -107,10 +110,19 @@
       "args": "none"
     },
     {
+      "name": "haveNameMatching",
+      "kind": "filter",
+      "subjects": [
+        "classes"
+      ],
+      "args": "pattern"
+    },
+    {
       "name": "satisfy",
       "kind": "filter",
       "subjects": [
-        "functions"
+        "functions",
+        "calls"
       ],
       "args": "written"
     },
@@ -118,7 +130,8 @@
       "name": "satisfy",
       "kind": "condition",
       "subjects": [
-        "functions"
+        "functions",
+        "calls"
       ],
       "args": "written"
     },
@@ -256,7 +269,8 @@
         "references",
         "exceptHandlers",
         "variables",
-        "comments"
+        "comments",
+        "classes"
       ],
       "args": "none"
     },
@@ -269,9 +283,7 @@
         "calls",
         "references"
       ],
-      "args": {
-        "names": "missing"
-      }
+      "args": "missing"
     }
   ],
   "project": {
@@ -409,6 +421,69 @@
           "name": "hasDefault",
           "type": {
             "is": "flag"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Call",
+      "subject": "calls",
+      "fields": [
+        {
+          "name": "arguments",
+          "type": {
+            "list": {
+              "element": {
+                "name": "Argument"
+              }
+            }
+          }
+        },
+        {
+          "name": "file",
+          "type": {
+            "is": "text"
+          }
+        },
+        {
+          "name": "path",
+          "type": {
+            "is": "text"
+          }
+        },
+        {
+          "name": "line",
+          "type": {
+            "is": "number"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Argument",
+      "fields": [
+        {
+          "name": "name",
+          "type": {
+            "is": "text"
+          },
+          "optional": true
+        },
+        {
+          "name": "kind",
+          "type": {
+            "oneOf": [
+              "positional",
+              "keyword",
+              "var-positional",
+              "var-keyword"
+            ]
+          }
+        },
+        {
+          "name": "value",
+          "type": {
+            "is": "text"
           }
         }
       ]

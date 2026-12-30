@@ -127,6 +127,7 @@ export {
   toPlan as nativeToPlan,
   chainToPlan as nativeChainToPlan,
   receiptOf as nativeReceiptOf,
+  declaredMissingOf,
   findingsReceiptOf as nativeFindingsReceipt,
   violationOf as nativeViolationOf,
   clearNative,
@@ -187,6 +188,7 @@ export {
 } from './native-seam.js'
 export { environmentVariable as nativeEnvironmentVariable } from './environment.js'
 export type { HostCall as NativeHostCall } from './native-seam.js'
+export type { Asker as NativeAsker } from './native-seam.js'
 export type { AskedPredicate as NativeAskedPredicate } from './native-seam.js'
 export type {
   Step as NativeStep,

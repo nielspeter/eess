@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "eess-md"
-version = "1.1.1"
+version = "1.1.2"
 description = "Rules about a corpus of Markdown, written in Python and judged by eess's native engine (Beta)."
 readme = { content-type = "text/markdown", text = """
 Rules about a corpus of Markdown, written in Python and judged by [eess](https://github.com/nielspeter/eess)'s native engine: links that must
@@ -40,7 +40,7 @@ refuses to judge anywhere else.
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = ["eess>=1.1.1,<2"]
+dependencies = ["eess>=1.4.0,<2"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Programming Language :: Python :: 3 :: Only",
@@ -59,7 +59,9 @@ packages = ["src/eess_md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["-p", "no:cacheprovider"]
+# `every_request`: each request the tests send says which form of the answers its host reads (plan 1203).
+addopts = ["-p", "no:cacheprovider", "-p", "every_request"]
+pythonpath = ["../../core/python/tests/support"]
 
 [tool.mypy]
 strict = true

@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "94d3abb5cb6fc34513696828af87685238b24a56c12fe2df2f405d7eb34b7237",
-  "fixture": "3d0a99a70a0c91d07027e40e3bc515cc29d74a31690cdee02fa8e5802925db46"
+  "rules.json": "b25c651b1535f8c201197120925b6411c60d1e4f9c84ff6246f5f4b203511469",
+  "fixture": "569569ea29e0d4e91eec43a9d4c6d34913519237e04449423fb7ee364673dc54"
  },
  "rules": [
   "calls by each import",
@@ -34,6 +34,9 @@
   "a builtin no star import binds",
   "names of other scopes",
   "a name a class binds too",
+  "a name a class binds and unbinds again",
+  "a function of a class's body by its name",
+  "a function of the module's where a class has one of the name",
   "a builtin's name that the module binds",
   "the module's own function by its name",
   "a call in an annotation that never runs",
@@ -362,32 +365,46 @@
   "such a name read alone, under a rule that asks for a module",
   "a name given `__import__` of a name with no dot and a `fromlist` that is no list, read alone",
   "what is taken of `__import__` of a name with no dot and a `fromlist` that is no list",
-  "such names under a rule that asks for no module"
+  "such names under a rule that asks for no module",
+  "reads of a function whose body returns one of its own",
+  "reads of a function that its own body names",
+  "reads of a class whose body reads one of its own",
+  "reads of a class of a class's body",
+  "reads of a class two bodies down",
+  "reads of what a class of a class's body holds",
+  "reads of a class and of one two bodies down",
+  "reads of a class whose body may define what it reads",
+  "reads of a class that another's body may define too",
+  "calls of a class whose body calls one of its own",
+  "calls of a class of a class's body",
+  "the calls that call a class whose body calls one of its own",
+  "a decorator that is the class whose body defines it",
+  "a decorator that a class's body defines"
  ],
  "compared": {
   "3.12": {
-   "bound": 3196,
+   "bound": 3202,
    "raised": 96,
    "skipped": 68,
    "excused": 0,
    "calls": 45
   },
   "3.13": {
-   "bound": 3196,
+   "bound": 3202,
    "raised": 96,
    "skipped": 68,
    "excused": 0,
    "calls": 45
   },
   "3.14": {
-   "bound": 3195,
+   "bound": 3201,
    "raised": 96,
    "skipped": 69,
    "excused": 0,
    "calls": 45
   },
   "3.15": {
-   "bound": 3195,
+   "bound": 3201,
    "raised": 96,
    "skipped": 69,
    "excused": 0,
@@ -3032,7 +3049,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 162,
+     "examined": 191,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -3287,22 +3304,11 @@
      "leftOut": []
     },
     "a name a class binds too": {
-     "examined": 4,
+     "examined": 7,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
-      {
-       "rule": "calls that reside in 'classes.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "runs/classes.py",
-       "element": "getenv",
-       "line": 8,
-       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
-      },
       {
        "rule": "calls that reside in 'classes.py' should not call 'os.getenv'",
        "ruleId": null,
@@ -3313,6 +3319,114 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a class binds and unbinds again": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 10,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 19,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 30,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 38,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a function of a class's body by its name": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.Fetches.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 29,
+       "message": "`fetch()` calls `classes.Fetches.fetch`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a function of the module's where a class has one of the name": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 24,
+       "message": "`fetch()` calls `classes.fetch`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 38,
+       "message": "what `fetch()` calls is not known: `fetch` is the class's own where a condition holds, and the module's where it does not",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -10405,6 +10519,485 @@
      "findings": [],
      "red": false,
      "leftOut": []
+    },
+    "reads of a function whose body returns one of its own": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "reads of a function that its own body names": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.shout'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "shout",
+       "line": 15,
+       "message": "`shout` uses `bodies.shout`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.shout'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "shout",
+       "line": 62,
+       "message": "`shout` uses `bodies.shout`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class whose body reads one of its own": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 38,
+       "message": "`Outer.Inner` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 47,
+       "message": "`Outer.Inner` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner.limit",
+       "line": 48,
+       "message": "`Outer.Inner.limit` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer",
+       "line": 62,
+       "message": "`Outer` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.made.method",
+       "line": 62,
+       "message": "`Outer.made.method` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class of a class's body": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 38,
+       "message": "`Outer.Inner` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner",
+       "line": 40,
+       "message": "`Inner` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.limit",
+       "line": 41,
+       "message": "`Inner.limit` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.Deep.limit",
+       "line": 42,
+       "message": "`Inner.Deep.limit` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner",
+       "line": 43,
+       "message": "`Inner` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 47,
+       "message": "`Outer.Inner` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner.limit",
+       "line": 48,
+       "message": "`Outer.Inner.limit` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class two bodies down": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Deep.limit",
+       "line": 25,
+       "message": "`Deep.limit` uses `bodies.Outer.Inner.Deep`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.Deep.limit",
+       "line": 42,
+       "message": "`Inner.Deep.limit` uses `bodies.Outer.Inner.Deep`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of what a class of a class's body holds": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner.limit'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.limit",
+       "line": 41,
+       "message": "`Inner.limit` uses `bodies.Outer.Inner.limit`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner.limit'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner.limit",
+       "line": 48,
+       "message": "`Outer.Inner.limit` uses `bodies.Outer.Inner.limit`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class and of one two bodies down": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Deep.limit",
+       "line": 25,
+       "message": "`Deep.limit` uses `bodies.Outer.Inner.Deep`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 38,
+       "message": "`Outer.Inner` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.Deep.limit",
+       "line": 42,
+       "message": "`Inner.Deep.limit` uses `bodies.Outer.Inner.Deep`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 47,
+       "message": "`Outer.Inner` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner.limit",
+       "line": 48,
+       "message": "`Outer.Inner.limit` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer",
+       "line": 62,
+       "message": "`Outer` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.made.method",
+       "line": 62,
+       "message": "`Outer.made.method` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class whose body may define what it reads": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "reads of a class that another's body may define too": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Another'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Another.size",
+       "line": 52,
+       "message": "`Another.size` uses `bodies.Another`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Another'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Another",
+       "line": 57,
+       "message": "what `Another` uses is not known: `Another` is the class's own where a condition holds, and the module's where it does not",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "calls of a class whose body calls one of its own": {
+     "examined": 15,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'bodies.py' should not call 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer",
+       "line": 62,
+       "message": "`Outer()` calls `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "calls of a class of a class's body": {
+     "examined": 15,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'bodies.py' should not call 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner",
+       "line": 43,
+       "message": "`Inner()` calls `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the calls that call a class whose body calls one of its own": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'bodies.py' and call 'bodies.Outer' should not exist",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer",
+       "line": 62,
+       "message": "`Outer()` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator that is the class whose body defines it": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a decorator that a class's body defines": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'bodies.py' and have decorator 'bodies.Outer.helper' should not exist",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.shown",
+       "line": 36,
+       "message": "`Outer.shown` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -13054,7 +13647,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 162,
+     "examined": 191,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -13309,22 +13902,11 @@
      "leftOut": []
     },
     "a name a class binds too": {
-     "examined": 4,
+     "examined": 7,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
-      {
-       "rule": "calls that reside in 'classes.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "runs/classes.py",
-       "element": "getenv",
-       "line": 8,
-       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
-      },
       {
        "rule": "calls that reside in 'classes.py' should not call 'os.getenv'",
        "ruleId": null,
@@ -13335,6 +13917,114 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a class binds and unbinds again": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 10,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 19,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 30,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 38,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a function of a class's body by its name": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.Fetches.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 29,
+       "message": "`fetch()` calls `classes.Fetches.fetch`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a function of the module's where a class has one of the name": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 24,
+       "message": "`fetch()` calls `classes.fetch`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 38,
+       "message": "what `fetch()` calls is not known: `fetch` is the class's own where a condition holds, and the module's where it does not",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -20427,6 +21117,485 @@
      "findings": [],
      "red": false,
      "leftOut": []
+    },
+    "reads of a function whose body returns one of its own": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "reads of a function that its own body names": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.shout'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "shout",
+       "line": 15,
+       "message": "`shout` uses `bodies.shout`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.shout'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "shout",
+       "line": 62,
+       "message": "`shout` uses `bodies.shout`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class whose body reads one of its own": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 38,
+       "message": "`Outer.Inner` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 47,
+       "message": "`Outer.Inner` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner.limit",
+       "line": 48,
+       "message": "`Outer.Inner.limit` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer",
+       "line": 62,
+       "message": "`Outer` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.made.method",
+       "line": 62,
+       "message": "`Outer.made.method` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class of a class's body": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 38,
+       "message": "`Outer.Inner` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner",
+       "line": 40,
+       "message": "`Inner` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.limit",
+       "line": 41,
+       "message": "`Inner.limit` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.Deep.limit",
+       "line": 42,
+       "message": "`Inner.Deep.limit` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner",
+       "line": 43,
+       "message": "`Inner` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 47,
+       "message": "`Outer.Inner` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner.limit",
+       "line": 48,
+       "message": "`Outer.Inner.limit` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class two bodies down": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Deep.limit",
+       "line": 25,
+       "message": "`Deep.limit` uses `bodies.Outer.Inner.Deep`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.Deep.limit",
+       "line": 42,
+       "message": "`Inner.Deep.limit` uses `bodies.Outer.Inner.Deep`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of what a class of a class's body holds": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner.limit'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.limit",
+       "line": 41,
+       "message": "`Inner.limit` uses `bodies.Outer.Inner.limit`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner.limit'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner.limit",
+       "line": 48,
+       "message": "`Outer.Inner.limit` uses `bodies.Outer.Inner.limit`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class and of one two bodies down": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Deep.limit",
+       "line": 25,
+       "message": "`Deep.limit` uses `bodies.Outer.Inner.Deep`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 38,
+       "message": "`Outer.Inner` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.Deep.limit",
+       "line": 42,
+       "message": "`Inner.Deep.limit` uses `bodies.Outer.Inner.Deep`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 47,
+       "message": "`Outer.Inner` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner.limit",
+       "line": 48,
+       "message": "`Outer.Inner.limit` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer",
+       "line": 62,
+       "message": "`Outer` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.made.method",
+       "line": 62,
+       "message": "`Outer.made.method` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class whose body may define what it reads": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "reads of a class that another's body may define too": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Another'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Another.size",
+       "line": 52,
+       "message": "`Another.size` uses `bodies.Another`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Another'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Another",
+       "line": 57,
+       "message": "what `Another` uses is not known: `Another` is the class's own where a condition holds, and the module's where it does not",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "calls of a class whose body calls one of its own": {
+     "examined": 15,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'bodies.py' should not call 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer",
+       "line": 62,
+       "message": "`Outer()` calls `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "calls of a class of a class's body": {
+     "examined": 15,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'bodies.py' should not call 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner",
+       "line": 43,
+       "message": "`Inner()` calls `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the calls that call a class whose body calls one of its own": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'bodies.py' and call 'bodies.Outer' should not exist",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer",
+       "line": 62,
+       "message": "`Outer()` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator that is the class whose body defines it": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a decorator that a class's body defines": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'bodies.py' and have decorator 'bodies.Outer.helper' should not exist",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.shown",
+       "line": 36,
+       "message": "`Outer.shown` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -23101,7 +24270,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 162,
+     "examined": 191,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -23356,22 +24525,11 @@
      "leftOut": []
     },
     "a name a class binds too": {
-     "examined": 4,
+     "examined": 7,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
-      {
-       "rule": "calls that reside in 'classes.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "runs/classes.py",
-       "element": "getenv",
-       "line": 8,
-       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
-      },
       {
        "rule": "calls that reside in 'classes.py' should not call 'os.getenv'",
        "ruleId": null,
@@ -23382,6 +24540,114 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a class binds and unbinds again": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 10,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 19,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 30,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 38,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a function of a class's body by its name": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.Fetches.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 29,
+       "message": "`fetch()` calls `classes.Fetches.fetch`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a function of the module's where a class has one of the name": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 24,
+       "message": "`fetch()` calls `classes.fetch`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 38,
+       "message": "what `fetch()` calls is not known: `fetch` is the class's own where a condition holds, and the module's where it does not",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -30474,6 +31740,485 @@
      "findings": [],
      "red": false,
      "leftOut": []
+    },
+    "reads of a function whose body returns one of its own": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "reads of a function that its own body names": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.shout'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "shout",
+       "line": 15,
+       "message": "`shout` uses `bodies.shout`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.shout'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "shout",
+       "line": 62,
+       "message": "`shout` uses `bodies.shout`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class whose body reads one of its own": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 38,
+       "message": "`Outer.Inner` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 47,
+       "message": "`Outer.Inner` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner.limit",
+       "line": 48,
+       "message": "`Outer.Inner.limit` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer",
+       "line": 62,
+       "message": "`Outer` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.made.method",
+       "line": 62,
+       "message": "`Outer.made.method` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class of a class's body": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 38,
+       "message": "`Outer.Inner` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner",
+       "line": 40,
+       "message": "`Inner` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.limit",
+       "line": 41,
+       "message": "`Inner.limit` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.Deep.limit",
+       "line": 42,
+       "message": "`Inner.Deep.limit` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner",
+       "line": 43,
+       "message": "`Inner` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 47,
+       "message": "`Outer.Inner` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner.limit",
+       "line": 48,
+       "message": "`Outer.Inner.limit` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class two bodies down": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Deep.limit",
+       "line": 25,
+       "message": "`Deep.limit` uses `bodies.Outer.Inner.Deep`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.Deep.limit",
+       "line": 42,
+       "message": "`Inner.Deep.limit` uses `bodies.Outer.Inner.Deep`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of what a class of a class's body holds": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner.limit'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.limit",
+       "line": 41,
+       "message": "`Inner.limit` uses `bodies.Outer.Inner.limit`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner.limit'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner.limit",
+       "line": 48,
+       "message": "`Outer.Inner.limit` uses `bodies.Outer.Inner.limit`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class and of one two bodies down": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Deep.limit",
+       "line": 25,
+       "message": "`Deep.limit` uses `bodies.Outer.Inner.Deep`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 38,
+       "message": "`Outer.Inner` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.Deep.limit",
+       "line": 42,
+       "message": "`Inner.Deep.limit` uses `bodies.Outer.Inner.Deep`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 47,
+       "message": "`Outer.Inner` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner.limit",
+       "line": 48,
+       "message": "`Outer.Inner.limit` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer",
+       "line": 62,
+       "message": "`Outer` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.made.method",
+       "line": 62,
+       "message": "`Outer.made.method` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class whose body may define what it reads": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "reads of a class that another's body may define too": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Another'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Another.size",
+       "line": 52,
+       "message": "`Another.size` uses `bodies.Another`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Another'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Another",
+       "line": 57,
+       "message": "what `Another` uses is not known: `Another` is the class's own where a condition holds, and the module's where it does not",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "calls of a class whose body calls one of its own": {
+     "examined": 15,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'bodies.py' should not call 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer",
+       "line": 62,
+       "message": "`Outer()` calls `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "calls of a class of a class's body": {
+     "examined": 15,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'bodies.py' should not call 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner",
+       "line": 43,
+       "message": "`Inner()` calls `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the calls that call a class whose body calls one of its own": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'bodies.py' and call 'bodies.Outer' should not exist",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer",
+       "line": 62,
+       "message": "`Outer()` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator that is the class whose body defines it": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a decorator that a class's body defines": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'bodies.py' and have decorator 'bodies.Outer.helper' should not exist",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.shown",
+       "line": 36,
+       "message": "`Outer.shown` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -33160,7 +34905,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 162,
+     "examined": 191,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -33415,22 +35160,11 @@
      "leftOut": []
     },
     "a name a class binds too": {
-     "examined": 4,
+     "examined": 7,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
-      {
-       "rule": "calls that reside in 'classes.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "runs/classes.py",
-       "element": "getenv",
-       "line": 8,
-       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
-      },
       {
        "rule": "calls that reside in 'classes.py' should not call 'os.getenv'",
        "ruleId": null,
@@ -33441,6 +35175,114 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a class binds and unbinds again": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 10,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 19,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 30,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'unbound.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/unbound.py",
+       "element": "getenv",
+       "line": 38,
+       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a function of a class's body by its name": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.Fetches.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 29,
+       "message": "`fetch()` calls `classes.Fetches.fetch`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a function of the module's where a class has one of the name": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 24,
+       "message": "`fetch()` calls `classes.fetch`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 38,
+       "message": "what `fetch()` calls is not known: `fetch` is the class's own where a condition holds, and the module's where it does not",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -40532,6 +42374,485 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "reads of a function whose body returns one of its own": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "reads of a function that its own body names": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.shout'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "shout",
+       "line": 15,
+       "message": "`shout` uses `bodies.shout`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.shout'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "shout",
+       "line": 62,
+       "message": "`shout` uses `bodies.shout`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class whose body reads one of its own": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 38,
+       "message": "`Outer.Inner` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 47,
+       "message": "`Outer.Inner` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner.limit",
+       "line": 48,
+       "message": "`Outer.Inner.limit` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer",
+       "line": 62,
+       "message": "`Outer` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.made.method",
+       "line": 62,
+       "message": "`Outer.made.method` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class of a class's body": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 38,
+       "message": "`Outer.Inner` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner",
+       "line": 40,
+       "message": "`Inner` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.limit",
+       "line": 41,
+       "message": "`Inner.limit` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.Deep.limit",
+       "line": 42,
+       "message": "`Inner.Deep.limit` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner",
+       "line": 43,
+       "message": "`Inner` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 47,
+       "message": "`Outer.Inner` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner.limit",
+       "line": 48,
+       "message": "`Outer.Inner.limit` uses `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class two bodies down": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Deep.limit",
+       "line": 25,
+       "message": "`Deep.limit` uses `bodies.Outer.Inner.Deep`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.Deep.limit",
+       "line": 42,
+       "message": "`Inner.Deep.limit` uses `bodies.Outer.Inner.Deep`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of what a class of a class's body holds": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner.limit'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.limit",
+       "line": 41,
+       "message": "`Inner.limit` uses `bodies.Outer.Inner.limit`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer.Inner.limit'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner.limit",
+       "line": 48,
+       "message": "`Outer.Inner.limit` uses `bodies.Outer.Inner.limit`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class and of one two bodies down": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Deep.limit",
+       "line": 25,
+       "message": "`Deep.limit` uses `bodies.Outer.Inner.Deep`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 38,
+       "message": "`Outer.Inner` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner.Deep.limit",
+       "line": 42,
+       "message": "`Inner.Deep.limit` uses `bodies.Outer.Inner.Deep`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner",
+       "line": 47,
+       "message": "`Outer.Inner` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.Inner.limit",
+       "line": 48,
+       "message": "`Outer.Inner.limit` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer",
+       "line": 62,
+       "message": "`Outer` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Outer', 'bodies.Outer.Inner.Deep'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.made.method",
+       "line": 62,
+       "message": "`Outer.made.method` uses `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads of a class whose body may define what it reads": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "reads of a class that another's body may define too": {
+     "examined": 36,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Another'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Another.size",
+       "line": 52,
+       "message": "`Another.size` uses `bodies.Another`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'bodies.py' should not read 'bodies.Another'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Another",
+       "line": 57,
+       "message": "what `Another` uses is not known: `Another` is the class's own where a condition holds, and the module's where it does not",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "calls of a class whose body calls one of its own": {
+     "examined": 15,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'bodies.py' should not call 'bodies.Outer'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer",
+       "line": 62,
+       "message": "`Outer()` calls `bodies.Outer`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "calls of a class of a class's body": {
+     "examined": 15,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'bodies.py' should not call 'bodies.Outer.Inner'",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Inner",
+       "line": 43,
+       "message": "`Inner()` calls `bodies.Outer.Inner`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the calls that call a class whose body calls one of its own": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'bodies.py' and call 'bodies.Outer' should not exist",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer",
+       "line": 62,
+       "message": "`Outer()` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator that is the class whose body defines it": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a decorator that a class's body defines": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'bodies.py' and have decorator 'bodies.Outer.helper' should not exist",
+       "ruleId": null,
+       "file": "runs/bodies.py",
+       "element": "Outer.shown",
+       "line": 36,
+       "message": "`Outer.shown` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
      "leftOut": []
     }
    }

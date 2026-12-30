@@ -14,6 +14,7 @@ use serde_json::{Map, Value, json};
 
 use super::Rule;
 use super::queries;
+use super::targets::{Forbidden, Targets};
 use crate::project::Project;
 
 /// The project a rule is read against, loaded, with what reading it needs.
@@ -134,6 +135,54 @@ impl Finding {
     }
 }
 
+/// What `diagnose()` says of the rules it is handed.
+#[derive(Default)]
+pub struct Diagnosis {
+    pub findings: Vec<Finding>,
+    /// What meets each glob that a rule forbids an import by, `{"rule", "glob", "ground", "at"}`: for `doctor`, which shows the
+    /// ones that the disk alone keeps alive.
+    pub targets: Vec<Value>,
+}
+
+impl Diagnosis {
+    /// What meets each of `forbidden`, the globs that the rule `name` forbids, and a finding for each that nothing does. Whether
+    /// one of them is why the rule examined nothing.
+    fn targets_of(
+        &mut self,
+        name: &str,
+        forbidden: &[Forbidden],
+        asked: &Targets,
+    ) -> Result<bool, String> {
+        let mut explains = false;
+        for one in forbidden {
+            let said = asked.ask(one)?;
+            let mut target = said.entry;
+            target["rule"] = name.into();
+            self.targets.push(target);
+            for dead in said.dead {
+                explains |= dead.folder;
+                self.findings.push(Finding {
+                    kind: Kind::DeadGlob,
+                    rule: name.to_string(),
+                    glob: Some(Glob {
+                        origin: one.origin.clone(),
+                        glob: dead.glob,
+                        position: "condition".to_string(),
+                        fault: "no-match",
+                        on_disk: Some(if dead.known {
+                            "absent"
+                        } else {
+                            "not-determined"
+                        }),
+                    }),
+                    advice: dead.advice,
+                });
+            }
+        }
+        Ok(explains)
+    }
+}
+
 /// `ruleName(rule)`: `describeRule()`'s id, else its sentence. A family whose sentence
 /// `describeRule()` does not compose here (a smell detector, `crossProject()`) is named by the
 /// sentence the check gate names it by; a slice rule by the slices it resolves.
@@ -212,6 +261,11 @@ fn zero_subjects_advice(rule: &Rule, target: &Target) -> String {
     } else {
         String::new()
     };
+    if let Some(fix) = super::unpaired::fix_of(rule) {
+        return format!(
+            "This rule examined 0 {noun}{context}, so it enforces nothing as written today. {fix}"
+        );
+    }
     let cause = hint.unwrap_or_else(|| {
         "Its own narrowing may have removed them — including any default it applies that you did not write.".to_string()
     });
@@ -349,6 +403,12 @@ fn fault_position(position: &str) -> Result<bool, String> {
     }
 }
 
+/// Whether a `fault` of the site `leaf` is what the rule says of it: nothing meets the glob of a layer that it declares missing
+/// (`.expectMissing()`). What is at fault in its text is told all the same, for no file could ever meet that.
+fn is_declared(leaf: &Value, fault: &str) -> bool {
+    leaf["declaredMissing"] == true && fault == "no-match"
+}
+
 /// `syntacticFindings`: the sites at a fault position whose text is at fault in any project.
 fn syntactic_findings(name: &str, trees: &[Value]) -> Result<Vec<Finding>, String> {
     let mut out = Vec::new();
@@ -425,14 +485,15 @@ fn deferred_warning(
 /// have one key are one project (as `project(path)` caches it for a rule file); otherwise the caller
 /// cannot say (a recording that writes a project by its path), and a second rule on an empty
 /// project already reported is declined.
-pub fn diagnose(subjects: &[Subject], one_per_key: bool) -> Result<Vec<Finding>, String> {
-    let mut findings: Vec<Finding> = Vec::new();
+pub fn diagnose(subjects: &[Subject], one_per_key: bool) -> Result<Diagnosis, String> {
+    let mut said = Diagnosis::default();
     let mut empty_projects: HashSet<&str> = HashSet::new();
     for subject in subjects {
         let rule = subject.rule;
         let target = subject.target.as_ref();
         let own = subject.own.as_ref();
         let name = rule_name(rule, subject.plan, own)?;
+        let findings = &mut said.findings;
         let before = findings.len();
         if let Some(advice) = assertion(rule, target)? {
             findings.push(Finding::of(Kind::NoCondition, &name, advice));
@@ -479,10 +540,20 @@ pub fn diagnose(subjects: &[Subject], one_per_key: bool) -> Result<Vec<Finding>,
             continue;
         }
         let ground = target.world.ground();
-        findings.extend(dead_glob_findings(rule, &name, &trees, ground)?);
-        if findings.len() == before
-            && let Some(finding) = zero_subjects(rule, &name, own)?
-        {
+        let mut asked: Option<bool> = None;
+        let mut cardinal = || match asked {
+            Some(asserts) => Ok(asserts),
+            None => Ok(*asked.insert(queries::asserts_cardinality(rule)?)),
+        };
+        findings.extend(dead_glob_findings(&name, &trees, ground, &mut cardinal)?);
+        let mut explained = findings.len() > before;
+        let forbidden = super::targets::forbidden(rule);
+        if !forbidden.is_empty() {
+            let context = super::context_of(target.project, target.world);
+            explained |= said.targets_of(&name, &forbidden, &Targets::new(&context))?;
+        }
+        let findings = &mut said.findings;
+        if !explained && let Some(finding) = zero_subjects(rule, &name, own)? {
             findings.push(finding);
         }
         // `inertAdvice()`: answered by `smells.inconsistentSiblings()` alone.
@@ -497,20 +568,19 @@ pub fn diagnose(subjects: &[Subject], one_per_key: bool) -> Result<Vec<Finding>,
         }
         target.world.followed_all(Ok(()))?;
     }
-    Ok(findings)
+    Ok(said)
 }
 
 /// The dead-glob findings of one rule's glob trees over a project that has files: each site at a
-/// fault position, in a tree that is dead, that the ground diagnoses. Whether the rule asserts
-/// cardinality is asked once, at the first dead site.
+/// fault position, in a tree that is dead, that the ground diagnoses. `cardinal`: whether the rule
+/// asserts cardinality, asked at each dead site.
 fn dead_glob_findings(
-    rule: &Rule,
     name: &str,
     trees: &[Value],
     ground: &crate::vacuity::Ground,
+    cardinal: &mut dyn FnMut() -> Result<bool, String>,
 ) -> Result<Vec<Finding>, String> {
     let mut findings = Vec::new();
-    let mut cardinal: Option<bool> = None;
     for tree in trees {
         if !is_dead_tree(tree, ground)? {
             continue;
@@ -524,13 +594,12 @@ fn dead_glob_findings(
             if !ground.is_dead_site(&site) {
                 continue;
             }
-            let asserts = match cardinal {
-                Some(asserts) => asserts,
-                None => *cardinal.insert(queries::asserts_cardinality(rule)?),
-            };
-            let Some(diagnosis) = ground.diagnosis(&site, asserts) else {
+            let Some(diagnosis) = ground.diagnosis(&site, cardinal()?) else {
                 continue;
             };
+            if is_declared(leaf, diagnosis.fault) {
+                continue;
+            }
             findings.push(Finding {
                 kind: Kind::DeadGlob,
                 rule: name.to_string(),
@@ -586,6 +655,23 @@ pub struct Read<'a> {
     pub config: &'a str,
 }
 
+/// The globs that rule `i` of the host forbids an import by: asked of a rule alone that has a glob for what a module imports.
+fn forbidden_of(host: &mut dyn Asked, i: usize, trees: &[Value]) -> Result<Vec<Forbidden>, String> {
+    let of_imports = |leaf: &&Value| leaf["kind"] == "import-target";
+    if !trees
+        .iter()
+        .any(|tree| sites_of(tree).iter().any(of_imports))
+    {
+        return Ok(Vec::new());
+    }
+    let forbidden = host.method(i, "forbiddenTargets")?;
+    let forbidden = forbidden.as_array().into_iter().flatten();
+    let read = |one: &Value| {
+        Forbidden::read(one).ok_or_else(|| format!("a forbidden target that is none: {one}"))
+    };
+    forbidden.map(read).collect()
+}
+
 /// `diagnose(rules, project?)` of `rules` rules the host holds (eess-ts's `diagnose.ts`, eess main
 /// 8595143, finding 4675): what each rule says of itself is its own method's answer, asked of the
 /// host when `diagnose.ts` asks it; what the project says (loaded nothing, which globs can never
@@ -596,8 +682,13 @@ pub fn diagnose_asked(
     targets: &[Option<usize>],
     projects: &[Read],
     host: &mut dyn Asked,
-) -> Result<Vec<Finding>, String> {
-    let mut findings: Vec<Finding> = Vec::new();
+) -> Result<Diagnosis, String> {
+    let contexts = projects
+        .iter()
+        .map(|read| super::context_of(read.project, read.world));
+    let contexts: Vec<_> = contexts.collect();
+    let grounds: Vec<Targets> = contexts.iter().map(Targets::new).collect();
+    let mut said = Diagnosis::default();
     let mut empty_projects: HashSet<usize> = HashSet::new();
     let text = |v: Value| v.as_str().map(str::to_string);
     for i in 0..rules {
@@ -613,6 +704,7 @@ pub fn diagnose_asked(
             .or_else(|| nonempty("rule"))
             .unwrap_or_else(|| "unnamed rule".to_string());
         let target = targets.get(i).copied().flatten();
+        let findings = &mut said.findings;
         let before = findings.len();
         if host.method(i, "assertsSomething")? == Value::Bool(false) {
             let advice = text(host.method(i, "assertionAdvice")?)
@@ -669,40 +761,15 @@ pub fn diagnose_asked(
             continue;
         }
         let ground = read.world.ground();
-        for tree in &trees {
-            if !is_dead_tree(tree, ground)? {
-                continue;
-            }
-            for leaf in sites_of(tree) {
-                let position = leaf["position"].as_str().unwrap_or_default();
-                if !fault_position(position)? {
-                    continue;
-                }
-                let site = site_of(leaf)?;
-                if !ground.is_dead_site(&site) {
-                    continue;
-                }
-                let cardinal = host.method(i, "assertsCardinality")? == Value::Bool(true);
-                let Some(diagnosis) = ground.diagnosis(&site, cardinal) else {
-                    continue;
-                };
-                findings.push(Finding {
-                    kind: Kind::DeadGlob,
-                    rule: name.clone(),
-                    glob: Some(Glob {
-                        origin: leaf["origin"].as_str().unwrap_or_default().to_string(),
-                        glob: leaf["glob"].as_str().unwrap_or_default().to_string(),
-                        position: position.to_string(),
-                        fault: diagnosis.fault,
-                        on_disk: diagnosis.on_disk,
-                    }),
-                    advice: diagnosis.advice,
-                });
-            }
+        let mut cardinal = || Ok(host.method(i, "assertsCardinality")? == Value::Bool(true));
+        findings.extend(dead_glob_findings(&name, &trees, ground, &mut cardinal)?);
+        let mut explained = findings.len() > before;
+        let forbidden = forbidden_of(host, i, &trees)?;
+        if !forbidden.is_empty() {
+            explained |= said.targets_of(&name, &forbidden, &grounds[k])?;
         }
-        if findings.len() == before
-            && let Some(finding) = zero(host)?
-        {
+        let findings = &mut said.findings;
+        if !explained && let Some(finding) = zero(host)? {
             findings.push(finding);
         }
         // `adviceFinding`: `undefined` and `''` alike say nothing.
@@ -715,7 +782,7 @@ pub fn diagnose_asked(
             }
         }
     }
-    Ok(findings)
+    Ok(said)
 }
 
 /// One `OrphanExclusion`.
@@ -876,6 +943,7 @@ mod tests {
         let found =
             diagnose_asked(4, &[Some(0), Some(0), None, Some(0)], &read, &mut table).unwrap();
         let said: Vec<(&str, &str, Option<&str>)> = found
+            .findings
             .iter()
             .map(|f| {
                 (

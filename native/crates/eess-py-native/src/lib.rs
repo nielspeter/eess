@@ -12,6 +12,7 @@
 //! `std::fs` and `Path`'s disk calls, and the kernel's ways round a read (`native/clippy.toml`).
 #![cfg_attr(not(test), deny(clippy::disallowed_methods, clippy::disallowed_types))]
 
+pub mod arguments;
 mod author;
 mod bindings;
 mod body;
@@ -28,9 +29,11 @@ pub mod facts;
 mod globs;
 mod grammar;
 mod handlers;
+mod heritage;
 mod hints;
 mod imports;
 pub mod judge;
+mod missing;
 mod modules;
 mod names;
 pub mod own_path;
@@ -44,6 +47,7 @@ mod tables;
 pub mod targets;
 mod text;
 mod tokenizer;
+pub mod unread;
 mod variables;
 pub mod waivers;
 pub mod words;

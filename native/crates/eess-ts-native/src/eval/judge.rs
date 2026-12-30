@@ -27,7 +27,7 @@ const UNSUPPRESSABLE: &str = eess_kernel::violation::UNSUPPRESSABLE;
 pub(crate) const NO_PATTERN: &str = "this detector has no pattern, so it detects nothing and can never fail. Add .forPattern(...), or use smells.duplicateBodies() for patternless duplicate detection.";
 
 /// Where a finding about a rule that asserts nothing tells its reader to read on.
-const ASSERTS_NOTHING_DOCS: &str = "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something";
+pub(super) const ASSERTS_NOTHING_DOCS: &str = "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something";
 
 /// The rule as a finding about it names it (`describeRule().rule`, [`super::described`]).
 fn rule_name(rule: &Rule) -> String {
@@ -90,15 +90,22 @@ pub(super) fn judge(
     if let Some(found) = dead_layers(rule, &context, counted) {
         return found;
     }
-    if rule.whole.is_some() {
-        let (found, examined) = crate::eval_rest::judge_whole(&context, rule);
+    let mut found = if rule.whole.is_some() {
+        let (mut found, examined) = crate::eval_rest::judge_whole(&context, rule);
         counted.set(Counted {
             examined: Some(examined),
-            declared_empty: false,
+            declared_empty: examined == 0 && super::missing::compares_nothing(rule),
         });
-        return found;
-    }
-    judge_selected(rule, unused, &context, counted)
+        if examined == 0 {
+            found.extend(super::unpaired::of(rule, &context, &found));
+        }
+        found
+    } else {
+        judge_selected(rule, unused, &context, counted)
+    };
+    found.extend(super::missing::of(rule, &context));
+    found.extend(super::asks_nothing::of(rule));
+    found
 }
 
 /// `crossProject()`: `assertionLessFinding` for a rule with no condition (gate-first: not its
@@ -464,7 +471,9 @@ fn dead_layers(rule: &Rule, context: &Context, counted: &Cell<Counted>) -> Optio
     if context.project.files.is_empty() {
         return None;
     }
-    let found = crate::vacuity::dead_layers(layers, context.world.ground());
+    let asked = layers.iter().filter(|(name, _)| !rule.says_missing(name));
+    let asked: Vec<(String, String)> = asked.cloned().collect();
+    let found = crate::vacuity::dead_layers(&asked, context.world.ground());
     if found.is_empty() {
         return None;
     }
@@ -491,7 +500,13 @@ fn dead_layers(rule: &Rule, context: &Context, counted: &Cell<Counted>) -> Optio
 }
 
 /// A vacuity finding about the rule: named `name`, about `element`, with the rule's `because`.
-fn vacuity(rule: &Rule, name: &str, element: &str, message: String, suggestion: String) -> Finding {
+pub(super) fn vacuity(
+    rule: &Rule,
+    name: &str,
+    element: &str,
+    message: String,
+    suggestion: String,
+) -> Finding {
     Finding {
         because: rule.because.clone(),
         ..Finding::about_rule(
@@ -684,7 +699,10 @@ fn misread_imports(
 fn by_text(rule: &Rule, found: Vec<super::by_text::Told>) -> Vec<Finding> {
     found
         .into_iter()
-        .map(|t| vacuity(rule, &rule.id, &t.glob, t.message, t.remedy))
+        .map(|t| Finding {
+            suggestion: t.remedy,
+            ..vacuity(rule, &rule.id, &t.glob, t.message, String::new())
+        })
         .collect()
 }
 
@@ -764,6 +782,16 @@ fn of_its_globs(rule: &Rule, context: &Context, imports: &[ImportGlob]) -> Vec<F
                 .then(|| held.misread_edge(context, context.project.files.iter()))?
         })
     });
+    if !found.is_empty() {
+        return found;
+    }
+    // A `!…` in a step that allows, which takes nothing out: the step can find no import (bug 1260).
+    let found = by_text(rule, super::allows_all::of(rule, context));
+    if !found.is_empty() {
+        return found;
+    }
+    // One that is a folder's own path, or a scope, finds no import, and says so (bug 1207).
+    let found = by_text(rule, super::bare_folder::of(rule, context));
     if !found.is_empty() {
         return found;
     }

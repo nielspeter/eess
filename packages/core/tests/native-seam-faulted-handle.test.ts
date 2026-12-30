@@ -71,7 +71,7 @@ vi.mock('node:module', async (importOriginal) => {
   }
 })
 
-const { currentHandle, bareAsk } = await import('../src/native-seam.js')
+const { currentHandle, bareAsk, KERNEL } = await import('../src/native-seam.js')
 const { reportViolations } = await import('../src/report.js')
 const { collectResult } = await import('../src/collect-result.js')
 
@@ -84,12 +84,12 @@ describe('a handle that faulted is dropped (finding 6085)', () => {
   it('the next request on the depth is judged on a new handle', () => {
     const before = currentHandle()
     planted.faultNext = true
-    expect(bareAsk(before, 'eess', { op: 'call', function: 'nothing', args: [] })['fault']).toBe(
+    expect(bareAsk(before, KERNEL, { op: 'call', function: 'nothing', args: [] })['fault']).toBe(
       'panic',
     )
     const after = currentHandle()
     expect(after).not.toBe(before)
-    expect(bareAsk(after, 'eess', { op: 'call', function: 'nothing', args: [] })['fault']).toBe(
+    expect(bareAsk(after, KERNEL, { op: 'call', function: 'nothing', args: [] })['fault']).toBe(
       undefined,
     )
   })

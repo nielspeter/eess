@@ -12,7 +12,7 @@ npx @nielspeter/eess-ts explain arch.rules.ts --config eess-ts.config.ts
 
 ## JSON output
 
-The default output is a JSON object containing an array of rule descriptions. Each entry includes the rule's auto-generated description, its ID (if set via `.rule()`), and the `because`, `suggestion`, and `docs` metadata fields. Rules without `.rule()` metadata still appear — they just have empty optional fields.
+The default output is a JSON object containing an array of rule descriptions. Each entry includes the rule's auto-generated description, its ID (if set via `.rule()`), and the `because`, `suggestion`, and `docs` metadata fields. Rules without `.rule()` metadata still appear — they just have empty optional fields. A rule with [`.expectMissing()`](/modules#a-folder-that-is-not-there-yet-or-no-longer) has `declaredMissing`, the list of what it says is not there; the Markdown table and the agent's block show it after the rule.
 
 ```json
 {
