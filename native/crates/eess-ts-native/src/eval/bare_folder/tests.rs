@@ -292,10 +292,14 @@ fn a_glob_that_an_import_can_be_written_as_is_not_told() {
         (paths("src/*/x"), "src/infra", true),
         (paths("src/infra/*"), "src/infra", true),
         (paths("src/deep"), "src/{deep,infra}", false),
+        (paths("src/de*"), "src/{deep,infra}", false),
         (paths("lib/*"), "src/{deep,infra}", true),
         (json!({}), "@env", false),
         (json!({}), "@envs", true),
         (json!({}), "src/lone", false),
+        (json!({}), "src/{lone,deep}", false),
+        (json!({}), "lib/one", false),
+        (json!({}), "lib/two", true),
     ] {
         let steps = vec![
             step("should", &json!([])),
@@ -304,8 +308,10 @@ fn a_glob_that_an_import_can_be_written_as_is_not_told() {
         let mut files = FILES.to_vec();
         files.push((
             "/p/src/env.d.ts",
-            "declare module '@env' {\n  export const k: string\n}\ndeclare  module \"src/lone\"\ndeclare module \"src/lone\"\n",
+            "declare module '@env' {\n  export const k: string\n}\ndeclare module \"src/lone\"\ndeclare module 'lib/on*'\ndeclare module '*.css'\n",
         ));
+        files.push(("/p/lib/one/a.ts", "export const a = 1\n"));
+        files.push(("/p/lib/two/a.ts", "export const a = 1\n"));
         let found = judged_at("/p", &files, &options, steps);
         assert_eq!(said(&found), told, "{glob} by {options}: {found:?}");
     }

@@ -222,17 +222,12 @@ fn as_scope(pattern: &str) -> Option<&str> {
     (!name.is_empty() && !name.contains(['/', '{']) && in_letters(name)).then_some(scope)
 }
 
-/// Whether a name that `glob` stands for may be written through `key`, one of the tsconfig's `paths` with a `*`.
-/// Of a glob that is a set, the part before its first pattern is asked.
-fn takes(key: &str, glob: &str) -> bool {
-    let Some((before, after)) = key.split_once('*') else {
-        return false;
-    };
-    if let Some(end) = glob.find(['*', '?', '[', '(', '{', '\\']) {
-        let head = &glob[..end];
-        return head.starts_with(before) || before.starts_with(head);
-    }
-    glob.len() >= before.len() + after.len() && glob.starts_with(before) && glob.ends_with(after)
+/// Whether an import may be written `name` by `key`, a key of the tsconfig's `paths` or the name in a
+/// `declare module`, where that has a `*`.
+fn takes(key: &str, name: &str) -> bool {
+    let starred = key.split_once('*');
+    let rest = starred.and_then(|(before, after)| Some((name.strip_prefix(before)?, after)));
+    rest.is_some_and(|(rest, after)| rest.ends_with(after))
 }
 
 /// The names of the modules that the project's own files declare: `declare module '@env'`.
@@ -284,21 +279,22 @@ fn is_installed(context: &Context, first: &str) -> bool {
 }
 
 /// Whether `pattern` finds an import of the project, or would find one that may be written, by the tsconfig's
-/// `paths` or by a module that is declared.
-fn is_live(context: &Context, pattern: &str) -> bool {
+/// `paths` or by a module that is declared; `names`: what it is the name of.
+fn is_live(context: &Context, pattern: &str, names: &[&str]) -> bool {
     let Ok(target) = Target::import(pattern) else {
         return true;
     };
     let one = std::slice::from_ref(&target);
-    let written = pattern.trim_start_matches("./").trim_end_matches('/');
+    let may_be = |key: &str| {
+        target.target(None, Some(key)).is_some() || names.iter().any(|name| takes(key, name))
+    };
     context.project.files.iter().any(|file| {
         let mut edges = file.edges.iter();
         edges.any(|edge| context.target(&file.path, edge, one).is_some())
     }) || {
         let keys = context.world.paths_keys();
-        let mut keys = keys.iter();
-        keys.any(|key| takes(key, written) || target.target(None, Some(key)).is_some())
-    } || declared_modules(context).any(|name| target.target(None, Some(name)).is_some())
+        keys.iter().any(|key| may_be(key))
+    } || declared_modules(context).any(may_be)
 }
 
 /// [`is_live`], of the path of `folders`: by its path from `baseUrl` too, or as the subpath of a package, one that
@@ -315,7 +311,8 @@ fn is_live_path(context: &Context, pattern: &str, folders: &[(String, String)]) 
     let builtin = |name: &&str| {
         Target::import(&first).is_ok_and(|target| target.target(None, Some(name)).is_some())
     };
-    is_live(context, pattern)
+    let shown: Vec<&str> = folders.iter().map(|(_, name)| name.as_str()).collect();
+    is_live(context, pattern, &shown)
         || folders.iter().any(|(folder, _)| {
             let from_base = context.world.from_base(folder);
             from_base.is_some_and(|name| named(&name))
@@ -384,7 +381,7 @@ fn scope(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
     let package = format!("{named}/x");
     let finds =
         |one: &str| Target::import(one).is_ok_and(|to| to.target(None, Some(&package)).is_some());
-    if step.patterns().any(finds) || is_live(context, pattern) {
+    if step.patterns().any(finds) || is_live(context, pattern, &[named]) {
         return None;
     }
     let way = format!("{}{named}/**", &glob[..glob.len() - pattern.len()]);
