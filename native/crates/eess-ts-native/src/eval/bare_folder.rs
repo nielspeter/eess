@@ -130,8 +130,9 @@ impl<'r> Silent<'r> {
             );
             return (Some(remedy.clone()), remedy);
         }
-        let mut other = ways.iter().filter(|_| self.allows);
-        let Some(way) = other.find(|way| things.iter().all(|thing| meets(way, thing))) else {
+        // A step that forbids has been asked each way as it is.
+        let found = |way: &&String| things.iter().all(|thing| meets(way, thing));
+        let Some(way) = ways.iter().find(found) else {
             let none = "It would find none with \"/**\" either.";
             return (None, none.to_string());
         };

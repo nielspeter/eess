@@ -116,13 +116,19 @@ describe('a glob that is a folder’s own path says so', () => {
     )
   })
 
-  it('a `!` beside another glob, for which there is nothing to write', () => {
+  it('a `!` beside another glob, for which no glob does it and another step does', () => {
     const rule = should().onlyImportFrom('src/**', '@acme/**', 'zed', '!src/infra')
     const [finding, ...others] = rule.violations()
     expect(others).toEqual([])
     expect(finding?.message).toContain('Its "!" takes nothing out with "/**" either')
-    expect(finding?.message).not.toContain('write "')
-    expect(finding?.suggestion).toBeUndefined()
+    expect(finding?.suggestion).toBe(
+      'Take "!src/infra" out of the step, and add .andShould().notImportFrom("src/infra/**").',
+    )
+    expect(finding?.message).toContain(finding?.suggestion)
+    const added = should().onlyImportFrom('src/**', '@acme/**', 'zed').andShould()
+    expect(messages(added.notImportFrom('src/infra/**'))).toEqual([
+      expect.stringContaining('src/infra/db.ts" which matches forbidden [src/infra/**]'),
+    ])
     const withStars = should().onlyImportFrom('src/**', '@acme/**', 'zed', '!src/infra/**')
     expect(messages(withStars)).toEqual([])
   })
@@ -205,19 +211,21 @@ describe('nothing is said of a glob that finds an import, or may', () => {
     expect(rule.violations().filter((v) => v.bypassFilters === true)).toEqual([])
   })
 
-  it('the subpath of a package, installed or one of Node’s, that a folder of the project has too', () => {
+  it('the subpath of a package, installed, asked for or one of Node’s, that a folder has too', () => {
     const files = {
       ...FILES,
       'src/app/order.ts': 'export const order = 1\n',
       'packages/api/src/a.ts': 'export const a = 1\n',
       'packages/api/node_modules/electron/package.json': '{ "name": "electron" }',
+      'packages/api/package.json': '{ "devDependencies": { "firebase": "13.0.0" } }',
       'electron/main/own.ts': 'export const own = 1\n',
+      'firebase/functions/own.ts': 'export const own = 1\n',
       'stream/web/own.ts': 'export const own = 1\n',
       'zed/sub/own.ts': 'export const own = 1\n',
       'zod/sub/own.ts': 'export const own = 1\n',
     }
     const quiet = write(join(dir, 'unused'), files, {}, ['src', 'packages'])
-    const globs = ['electron/main', 'stream/web', 'zed/sub']
+    const globs = ['electron/main', 'firebase/functions', 'stream/web', 'zed/sub']
     expect(
       messages(
         modules(quiet)
@@ -244,6 +252,19 @@ describe('nothing is said of a glob that finds an import, or may', () => {
       }),
     ]
     expect(twice.flatMap(messages)).toEqual([])
+  })
+
+  it('a folder beside its own index, which may be all that is forbidden', () => {
+    const files = {
+      ...FILES,
+      'src/infra/index.ts': "export * from './db.js'\n",
+      'src/app/all.ts': "import '../infra/index.js'\n",
+    }
+    const barrel = modules(write(join(dir, 'barrel'), files, {})).should()
+    expect(messages(barrel.notImportFrom('src/infra', 'src/infra/index.ts'))).toEqual([
+      expect.stringContaining('src/infra/index.ts" which matches forbidden'),
+    ])
+    expect(told(barrel.notImportFrom('src/infra', 'src/infra/db.ts'))).toBe('src/infra/**')
   })
 
   it('a step that is red, or stricter, when its glob finds nothing', () => {

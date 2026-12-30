@@ -170,6 +170,13 @@ fn each_form_is_told_and_what_it_says_to_write_finds_the_import() {
         ),
         // A `!` beside another glob takes nothing out of what that one allows.
         ("onlyImportFrom", beside("!src/infra"), "folder", None),
+        // With `/**` it takes out the one folder and not the other.
+        (
+            "onlyImportFrom",
+            vec!["src/infra/**".to_string(), "!src/{infra,deep}".to_string()],
+            "folder",
+            None,
+        ),
         ("notImportFrom", all("@acme"), "scope", Some("@acme/**")),
         ("notImportFrom", all("@acme/"), "scope", Some("@acme/**")),
         (

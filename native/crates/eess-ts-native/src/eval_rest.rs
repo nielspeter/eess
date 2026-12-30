@@ -4373,6 +4373,11 @@ mod tests {
             let found = over(two(), &[step("respectLayerOrder", order)]);
             assert!(found.iter().all(|(own, _)| !own), "{found:?}");
         }
+        // Two layers of the three there are, which are compared.
+        let three = by(json!({ "shop": shop, "staff": staff, "gone": "src/gone/**" }));
+        let order = json!(["shop", "staf", "staff"]);
+        let found = over(three, &[step("respectLayerOrder", order)]);
+        assert!(found.iter().all(|(own, _)| !own), "{found:?}");
         // The same order over a package with one layer, which it names.
         for order in [json!(["ui", "shop"]), json!(["ui", "shop", "shop"])] {
             let found = over(

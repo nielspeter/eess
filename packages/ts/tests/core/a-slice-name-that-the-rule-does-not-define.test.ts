@@ -118,6 +118,16 @@ describe('nothing is said where the name may be right', () => {
     expect(judged(should().respectLayerOrder('app'))).toEqual({ own: [], code: [] })
   })
 
+  it('the same order over a package with a single layer, which it names', () => {
+    const { app } = SLICES
+    const single = slices(p).assignedFrom({ app }).should()
+    const quiet = { own: [], code: [] }
+    expect(judged(single.respectLayerOrder('ui', 'app', 'domain'))).toEqual(quiet)
+    expect(judged(single.respectLayerOrder('ui', 'domain')).own).toEqual([
+      expect.stringContaining('no slice is left of the order'),
+    ])
+  })
+
   it('a name the rule defines, though the slice is empty', () => {
     const rule = slices(p)
       .assignedFrom({ ...SLICES, gone: 'src/gone/**' })
