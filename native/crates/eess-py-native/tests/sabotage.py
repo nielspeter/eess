@@ -12,7 +12,7 @@ replacement, and the crate's unit tests, its parse, facts, resolution and rule c
 `tests/words.rs`, and of a kept handle,
 `tests/reads_once.rs`, and of a text parsed once and an import read once, `tests/parses_once.rs` and `tests/readings_once.rs`, and of one read held at a time, `tests/one_read_held.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
-or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters`, `undecided`, `dedupe`, `jsre` and `bounded` tests must go red under it, or, for a
+or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters`, `glob_syntax`, `undecided`, `dedupe`, `jsre` and `bounded` tests must go red under it, or, for a
 row that breaks the seam's relay or its handles (task 84) or a library's pool (task 82), the seam's unit tests, its `tests/threads.rs` and the kernel's `tests/pool_started.rs`, or, for one
 that breaks how eess-md's engine names a corpus (task 82), that crate's tests of its commands and the seam's `named_corpora`: a row that
 stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
@@ -64,6 +64,7 @@ HINTS = f"{CRATE}/src/hints.rs"
 FACTS = f"{CRATE}/src/facts.rs"
 ARGUMENTS = f"{CRATE}/src/arguments.rs"
 GLOBS = f"{CRATE}/src/globs.rs"
+GLOB_SYNTAX = "crates/eess-kernel-native/src/glob_syntax.rs"
 NAMED = f"{CRATE}/src/names.rs"
 WAYS = f"{CRATE}/src/names/ways.rs"
 NODES = f"{CRATE}/src/names/nodes.rs"
@@ -441,10 +442,10 @@ ROWS = [
     ('filters: `builtins.x` another name than `x`', NAMED, 'name.strip_prefix("builtins.").unwrap_or(name)\n}', 'name\n}'),
     ("filters: a name that is none taken", PLAN, ".filter(|text| is_dotted(text))", ".filter(|_| true)"),
     # The dead globs (task 35).
-    ("globs: a dead glob passed over", GLOBS, "if !matches_any(glob, &kept)? && !may_match_unread(glob, project)? {", "if false {"),
-    ("globs: a dead ignore passed over", GLOBS, "if !matches_any(glob, &walked)? && !may_match_unread(glob, project)? {", "if false {"),
-    ("globs: a dead exclusion taken for a selector", GLOBS, 'selects: (step.name == "resideIn") != negated,', "selects: true,"),
-    ("globs: a negated glob read as it is written", GLOBS, 'selects: (step.name == "resideIn") != negated,', 'selects: step.name == "resideIn",'),
+    ("globs: a dead glob passed over", GLOBS, "        if !lives(glob)? {\n", "        if false {\n"),
+    ("globs: a dead ignore passed over", GLOBS, "    for glob in ignore {\n        let option", "    for glob in ignore.iter().take(0) {\n        let option"),
+    ("globs: a dead exclusion taken for a selector", GLOBS, 'let selects = (step.name == "resideIn") != negated;', "let selects = true;"),
+    ("globs: a negated glob read as it is written", GLOBS, 'let selects = (step.name == "resideIn") != negated;', 'let selects = step.name == "resideIn";'),
     ("globs: an ignored file kept from the ignore's own globs", GLOBS, "        .chain(project.ignored.iter().map(String::as_str))\n", ""),
     ("globs: a dead glob beside a project with no Python", GLOBS, "    if project.source_empty() {\n        return Ok(dead);\n    }\n", ""),
     ("globs: ignored files not named", GLOBS, "    if ignored > 0 {", "    if false {"),
@@ -457,6 +458,47 @@ ROWS = [
     ("globs: a folder not named", GLOBS, "    if names_kept {\n        return Why::broken(format!(\n            \"it names a folder", "    if false {\n        return Why::broken(format!(\n            \"it names a folder"),
     ("globs: a hidden name not named", GLOBS, "    let hidden = Glob::new(glob, true)?;", "    let hidden = Glob::new(glob, false)?;"),
     ("globs: a glob from the working directory not named", GLOBS, "        && matches_any(rest, &kept().collect::<Vec<_>>())?\n", "        && false\n"),
+    # Each half of a glob's braces is asked by itself (bug 1241): which halves there are, which are asked, where one is told, and what is near it.
+    ("braces: a dead half passed over", GLOB_SYNTAX, "                dead.push(half.glob.clone());\n", ""),
+    ("braces: a file's ending told", GLOB_SYNTAX, "!endings.contains(&but_for_ending(&half.glob)) && ", ""),
+    ("braces: a name with a dot in its folder taken for one with an ending", GLOB_SYNTAX, "    let name = glob.rfind('/').map_or(0, |at| at + 1);", "    let name = 0;"),
+    ("braces: a half written twice told twice", GLOB_SYNTAX, " && !dead.contains(&half.glob) {", " {"),
+    ("braces: the braces in a half not asked", GLOB_SYNTAX, "                ask_halves(&half.glob, half.within.clone(), lives, dead)?;\n", ""),
+    ("braces: each pair of two braces asked", GLOB_SYNTAX, "ask_halves(&half.glob, half.within.clone(), lives, dead)?;", "ask_halves(&half.glob, 0..half.glob.len(), lives, dead)?;"),
+    ("braces: the halves split at a comma of the braces in one", GLOB_SYNTAX, "            b'{' | b'(' => i = closing(bytes, i).unwrap_or(i),\n", ""),
+    ("braces: a comma after a backslash parts two halves", GLOB_SYNTAX, "            b'\\\\' => i += 1,\n            b'{' | b'('", "            b'{' | b'('"),
+    ("braces: a brace after a backslash asked", GLOB_SYNTAX, "            b'\\\\' => i += 1,\n            b'[' => {", "            b'[' => {"),
+    ("braces: a brace after a backslash closes one", GLOB_SYNTAX, "        if glob[i] == b'\\\\' {", "        if false {"),
+    ("braces: a brace in a class asked", GLOB_SYNTAX, "                    .position(|&b| b == b']')", "                    .position(|_| false)"),
+    ("braces: a brace in a group asked", GLOB_SYNTAX, "            b'(' => i = closing(bytes, i).unwrap_or(i),\n            b'{' => {", "            b'{' => {"),
+    ("braces: a brace that a plus repeats asked", GLOB_SYNTAX, "                        if !repeated {", "                        if true || repeated {"),
+    ("braces: a range asked as a list", GLOB_SYNTAX, "                    if halves.len() > 1 {", "                    if !halves.is_empty() {"),
+    ("braces: a half of a filter passed over", GLOBS, "            dead_halves(glob, &lives)?\n", "            dead_halves(glob, &lives)?.into_iter().take(0).collect()\n"),
+    ("braces: a half that leaves nothing out told", GLOBS, "        let halves = if selects {", "        let halves = if true || selects {"),
+    ("braces: a half of what is allowed told", GLOBS, "    let halves = if forbids {", "    let halves = if true || forbids {"),
+    ("braces: what is forbidden taken for what is allowed", PLAN, 'Some((step.name == "notImport", targets))', 'Some((step.name != "notImport", targets))'),
+    ("braces: a half that may be in an unreadable folder told", GLOBS, "            dead_halves(glob, &lives)?\n", "            dead_halves(glob, &|half: &str| lives(half).and_then(|_| matches_any(half, paths)))?\n"),
+    ("braces: a half of a target passed over", IMPORTS, "                        NamesNothing::Halves(halves) => {\n", "                        NamesNothing::Halves(_) if true => {}\n                        NamesNothing::Halves(halves) => {\n"),
+    ("braces: a half that selects nothing passed over", JUDGE, "            .chain(self.halves_that_select_nothing(dead))\n", ""),
+    ("braces: a half told of a rule declared to select nothing", JUDGE, "        if self.steps.expect_empty == Some(true) || self.asserts_cardinality() {\n            return Vec::new();", "        if self.asserts_cardinality() {\n            return Vec::new();"),
+    ("braces: a half that is not there told of a rule of absence", JUDGE, "        if self.steps.expect_empty == Some(true) || self.asserts_cardinality() {\n            return Vec::new();", "        if self.steps.expect_empty == Some(true) {\n            return Vec::new();"),
+    ("braces: a half taken for the whole glob that selects nothing", JUDGE, ".filter(|glob| glob.selects && !glob.half)", ".filter(|glob| glob.selects)"),
+    ("braces: a half at fault is why any rule examined nothing", JUDGE, "glob.selects && glob.broken && (!glob.half || self.asserts_cardinality())", "glob.selects && glob.broken"),
+    ("braces: a half at fault passes a rule of absence", JUDGE, "glob.selects && glob.broken && (!glob.half || self.asserts_cardinality())", "glob.selects && glob.broken && !glob.half"),
+    ("braces: what clears a rule of absence not said of a half", GLOBS, "                of_absence: why.of_absence,\n                half: true,", "                of_absence: \"\",\n                half: true,"),
+    ("near: no name said", GLOBS, "    if why.said == NOT_THERE {", "    if false {"),
+    ("near: a name said of a half that matches something else", GLOBS, "    if why.said == NOT_THERE {", "    if true {"),
+    ("near: several names said as one", GLOBS, "            [_] => why.said +=", "            [_, ..] => why.said +="),
+    ("near: every name near", GLOBS, "*apart <= letters.div_ceil(3)", "*apart < usize::MAX"),
+    ("near: an ending counted among the letters", GLOBS, "            .map_or(*name, |(stem, _)| stem)\n", "            .map_or(*name, |_| *name)\n"),
+    ("near: more names than five said", GLOBS, "            .take(NAMED)\n", ""),
+    ("near: the farthest name first", GLOBS, "        near.sort_unstable();\n", "        near.sort_unstable();\n        near.reverse();\n"),
+    ("near: a name of any folder", GLOBS, "nth > 0 && folders.is_match(folder)", "nth > 0"),
+    ("near: a name of the root for one below it", GLOBS, "                    None => crossing,", "                    None => true,"),
+    ("near: a name of the root passed over", GLOBS, "                    None => crossing,", "                    None => false,"),
+    ("near: a file passed over", GLOBS, "folders_of.chain([file.path.as_str()])", "folders_of"),
+    ("near: the first name asked whatever is there", GLOBS, "        if beside.iter().any(|path| named.is_match(&own(path))) {", "        if false {"),
+    ("near: a brace round a slash read as a name", GLOBS, "        if name.contains(['{', '(']) {", "        if false {"),
     # What a dead glob's text alone settles is said first, by the kernel's helper, as eess-md says it (task 100).
     ("globs: what a glob's text settles not said", GLOBS, "        repo_relative_text_problem(glob, \"the project's root\").filter(|_| !under_root)\n", "        repo_relative_text_problem(glob, \"the project's root\").filter(|_| false)\n"),
     ("globs: a glob written whole under the root told to drop its slash", GLOBS, "        repo_relative_text_problem(glob, \"the project's root\").filter(|_| !under_root)\n", "        repo_relative_text_problem(glob, \"the project's root\")\n"),
@@ -528,7 +570,7 @@ ROWS = [
     ('targets: a stale declaration handed a selection', JUDGE, '        if let Some(name) = self.stale().next() {', '        if let Some(name) = self.stale().next().filter(|_| false) {'),
     ("targets: a declaration of a target's name is stale", PLAN, 'Target::ModulesNamed(names) if names.contains(name)))\n                && !self.definitions()', 'Target::ModulesNamed(names) if names.contains(name) && false))\n                && !self.definitions()'),
     ('targets: a declaration of what a step asks for is stale', PLAN, '                && !self.definitions().any(|(_, names)| names.contains(name))\n        })\n    }\n\n    /// What is said of a stale', '                && !self.definitions().any(|_| false)\n        })\n    }\n\n    /// What is said of a stale'),
-    ("targets: only the first condition's", PLAN, "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .flatten()", "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .take(1)\n            .flatten()"),
+    ("targets: only the first condition's", PLAN, "                _ => None,\n            })\n            .flat_map(|(forbids, targets)|", "                _ => None,\n            })\n            .take(1)\n            .flat_map(|(forbids, targets)|"),
     ("targets: said of a project with no Python", JUDGE, "        if !project.source_empty() {\n            let faults", "        if true {\n            let faults"),
     ("targets: a negated glob taken", TARGETS, "if glob.is_empty() || glob.starts_with('!') {", "if glob.is_empty() {"),
     # What a rule cannot judge (task 37).
@@ -539,8 +581,8 @@ ROWS = [
     ("undecided: an unreadable folder a cause wherever it is", JUDGE, "if globs::admit_under(filters, &self.project.ignore, &folder.path)? {", "if true {"),
     ("undecided: an unreadable folder not disclosed", PROJECT, 'format!("a folder that cannot be read ({error})"),', "String::new(),"),
     ("undecided: the project's ignore not asked of an unreadable folder", GLOBS, "    for glob in ignore {\n        if matches_all_under(glob, folder)? {", "    for glob in ignore {\n        if false {"),
-    ("undecided: a selector that may match an unreadable folder dead", GLOBS, "!matches_any(glob, &kept)? && !may_match_unread(glob, project)?", "!matches_any(glob, &kept)?"),
-    ("undecided: an ignore that may match an unreadable folder dead", GLOBS, "!matches_any(glob, &walked)? && !may_match_unread(glob, project)?", "!matches_any(glob, &walked)?"),
+    ("undecided: a selector that may match an unreadable folder dead", GLOBS, "matches_any(glob, paths)? || may_match_unread(glob, project)?", "matches_any(glob, paths)? || (!selects && may_match_unread(glob, project)?)"),
+    ("undecided: an ignore that may match an unreadable folder dead", GLOBS, "matches_any(glob, paths)? || may_match_unread(glob, project)?", "matches_any(glob, paths)? || (selects && may_match_unread(glob, project)?)"),
     ("undecided: a syntax error on the first line", PROJECT, ".line_index(TextSize::from(offset))", ".line_index(TextSize::from(0))"),
     # A file with no facts is a cause, whatever the subject.
     ("undecided: a file with no facts passed over by comments()", JUDGE, "            match (&file.read, self.subject) {\n", "            match (&file.read, self.subject) {\n                (Read::Syntax { .. } | Read::Declined(_), \"comments\") => {}\n"),
@@ -765,7 +807,7 @@ ROWS = [
     ('settled: 4. one that what is forbidden holds', MODULES, '                    && !folders.iter().any(|folder| {', '                    && !folders.iter().take(0).any(|folder| {'),
     ('settled: never', IMPORTS, '} else if *missing && self.settles(target.target, first) == Settled::Yes {', '} else if *missing && false {'),
     # The targets.
-    ("targets: a glob that names no file passed over", IMPORTS, "globs::names_nothing(modules.resolver.reading(), glob, modules.project)?\n", "globs::names_nothing(modules.resolver.reading(), glob, modules.project)?.filter(|_| false)\n"),
+    ("targets: a glob that names no file passed over", IMPORTS, "                        NamesNothing::Whole(why) => faults.push(dead(\n", "                        NamesNothing::Whole(_) if true => {}\n                        NamesNothing::Whole(why) => faults.push(dead(\n"),
     ('targets: an expired declaration passed over', IMPORTS, '        (_, false) => None,\n', '        (_, _) => None,\n'),
     ("targets: a glob taken for a module's name", TARGETS, 'texts.iter().find(|name| !is_dotted(name))', 'texts.iter().find(|name| name.is_empty())'),
     ('targets: an argument of stdlib() passed over', TARGETS, '(texts.is_empty() == (def.args == ValueArgs::None)).then_some(texts)', '(def.args == ValueArgs::None || !texts.is_empty()).then_some(texts)'),
@@ -1533,11 +1575,11 @@ ROWS = [
     ("absence: a rule with no condition asserts cardinality", PLAN, "conditions.peek().is_some() && conditions.all(|condition| condition.name == NOT_EXIST)", "conditions.all(|condition| condition.name == NOT_EXIST)"),
     ("absence: a handler shown by the function that holds it", JUDGE, "        What::Handler(handler, _) => handlers::shown(handler),\n        _ => named(element, modules).0,", "        _ => named(element, modules).0,"),
     ("absence: a call shown as a name", JUDGE, "        What::Call(call) => as_called(call),\n        What::Handler(handler, _) => handlers::shown(handler),", "        What::Handler(handler, _) => handlers::shown(handler),"),
-    ("absence: a selector at fault passes", JUDGE, "let broken = dead.iter().find(|glob| glob.selects && glob.broken);", "let broken = dead.iter().find(|_| false);"),
-    ("absence: a glob of what is not there is a selector at fault", JUDGE, "let broken = dead.iter().find(|glob| glob.selects && glob.broken);", "let broken = dead.iter().find(|glob| glob.selects);"),
-    ("absence: a glob that leaves nothing out is a selector at fault", JUDGE, "let broken = dead.iter().find(|glob| glob.selects && glob.broken);", "let broken = dead.iter().find(|glob| glob.broken);"),
+    ("absence: a selector at fault passes", JUDGE, ".find(|glob| glob.selects && glob.broken && (!glob.half || self.asserts_cardinality()))", ".find(|_| false)"),
+    ("absence: a glob of what is not there is a selector at fault", JUDGE, ".find(|glob| glob.selects && glob.broken && (!glob.half || self.asserts_cardinality()))", ".find(|glob| glob.selects && (!glob.half || self.asserts_cardinality()))"),
+    ("absence: a glob that leaves nothing out is a selector at fault", JUDGE, ".find(|glob| glob.selects && glob.broken && (!glob.half || self.asserts_cardinality()))", ".find(|glob| glob.broken && (!glob.half || self.asserts_cardinality()))"),
     ("absence: no dead glob is at fault", GLOBS, "            said,\n            broken: true,\n", "            said,\n            broken: false,\n"),
-    ('absence: a glob of what is not there is at fault', GLOBS, '    Why::absent(\n        "no file under', '    Why::broken(\n        "no file under'),
+    ('absence: a glob of what is not there is at fault', GLOBS, "    Why::absent(NOT_THERE.to_owned())", "    Why::broken(NOT_THERE.to_owned())"),
     ('absence: a glob of what holds no Python is at fault', GLOBS, '        return Why::absent(format!(\n            "it matches no Python file', '        return Why::broken(format!(\n            "it matches no Python file'),
     # Each kind of fault alone (the review of pull request 464, its S2), and the three the review added: `\\` for `/`, a module's name, a
     # filter that leaves out all the rule selects.
@@ -2269,7 +2311,7 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
     # Not the one that reads this repository's records, which the copy has none of: it would be red whatever the row breaks.
     kernel = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal",
-         "exclusion_comments", "derived::", "filters::", "undecided::", "notes::", "dedupe::", "jsre::", "bounded::", "--skip", "both_copies_filter_as_eess_does"],
+         "exclusion_comments", "derived::", "filters::", "glob_syntax::", "undecided::", "notes::", "dedupe::", "jsre::", "bounded::", "--skip", "both_copies_filter_as_eess_does"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
     if kernel.returncode != 0:

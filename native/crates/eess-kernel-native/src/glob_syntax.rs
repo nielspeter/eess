@@ -2,6 +2,7 @@
 //! decidable from a glob's text alone, with nothing to compare against. eess-ts narrows it for its
 //! three bases (`absolute`, `tsconfig-relative`, `normalized`); eess-md calls it with
 //! `repo-relative`, for a dialect that matches a glob against a repository-relative POSIX path.
+use std::ops::Range;
 
 /// `TextBase`: the root `GlobBase`s and `repo-relative`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -198,9 +199,232 @@ pub fn backslashes_as_separators(glob: &str) -> Option<(String, bool)> {
     any.then_some((replaced, before_wildcard))
 }
 
+/// One half of a brace in a glob: the glob with the half in the brace's place, and where in it the half stands.
+struct Half {
+    glob: String,
+    within: Range<usize>,
+}
+
+/// Where the brace or the group that opens at `at` closes: those inside it are counted, and what a `\` stands before is passed over.
+fn closing(glob: &[u8], at: usize) -> Option<usize> {
+    let opens = glob[at];
+    let closes = if opens == b'{' { b'}' } else { b')' };
+    let (mut depth, mut i) = (0usize, at);
+    while i < glob.len() {
+        if glob[i] == b'\\' {
+            i += 1;
+        } else if glob[i] == opens {
+            depth += 1;
+        } else if glob[i] == closes {
+            depth -= 1;
+            if depth == 0 {
+                return Some(i);
+            }
+        }
+        i += 1;
+    }
+    None
+}
+
+/// `glob[inside]`, what a brace holds, split at each comma that no brace and no group in it holds.
+fn halves(glob: &str, inside: Range<usize>) -> Vec<&str> {
+    let bytes = glob.as_bytes();
+    let (mut out, mut from, mut i) = (Vec::new(), inside.start, inside.start);
+    while i < inside.end {
+        match bytes[i] {
+            b'\\' => i += 1,
+            b'{' | b'(' => i = closing(bytes, i).unwrap_or(i),
+            b',' => {
+                out.push(&glob[from..i]);
+                from = i + 1;
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    out.push(&glob[from..inside.end]);
+    out
+}
+
+/// The braces with a comma in `glob[within]`, each by its halves: but for one inside another, and one that is no list of names to
+/// this reader: in a group or a class, or before a `+`, which repeats it.
+fn braces(glob: &str, within: Range<usize>) -> Vec<Vec<Half>> {
+    let bytes = glob.as_bytes();
+    let (mut out, mut i) = (Vec::new(), within.start);
+    while i < within.end {
+        match bytes[i] {
+            b'\\' => i += 1,
+            b'[' => {
+                i = bytes[i..]
+                    .iter()
+                    .position(|&b| b == b']')
+                    .map_or(i, |at| i + at)
+            }
+            b'(' => i = closing(bytes, i).unwrap_or(i),
+            b'{' => {
+                if let Some(end) = closing(bytes, i) {
+                    let halves = halves(glob, i + 1..end);
+                    let repeated =
+                        bytes.get(end + 1) == Some(&b'+') && bytes.get(end + 2) != Some(&b'(');
+                    if halves.len() > 1 {
+                        if !repeated {
+                            let made = halves.iter().map(|half| Half {
+                                glob: format!("{}{half}{}", &glob[..i], &glob[end + 1..]),
+                                within: i..i + half.len(),
+                            });
+                            out.push(made.collect());
+                        }
+                        i = end;
+                    }
+                }
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    out
+}
+
+/// A glob but for the ending of its files: up to the last dot of its last name, where that has one.
+fn but_for_ending(glob: &str) -> &str {
+    let name = glob.rfind('/').map_or(0, |at| at + 1);
+    glob[name..]
+        .rfind('.')
+        .map_or(glob, |dot| &glob[..=name + dot])
+}
+
+/// The globs that the halves of `glob`'s braces make and that match nothing, as `lives` answers of each, for a glob that matches
+/// something: a brace is as many globs as it has halves, and one that matches nothing is a slip that the others hide (bug 1241).
+/// Each half is asked with the other braces as they are, so of `{a,b}/{x,y}` one is dead that is nowhere, and not one of the four
+/// pairs; and of a half that lives, the braces in it. A half that is a live one but for the ending of its files (`*.{ts,tsx}`) is
+/// not told: such braces mean whichever there is. The halves of a group (`@(a|b)`) are not asked.
+pub fn dead_halves(
+    glob: &str,
+    lives: &impl Fn(&str) -> Result<bool, String>,
+) -> Result<Vec<String>, String> {
+    let mut dead = Vec::new();
+    ask_halves(glob, 0..glob.len(), lives, &mut dead)?;
+    Ok(dead)
+}
+
+fn ask_halves(
+    glob: &str,
+    within: Range<usize>,
+    lives: &impl Fn(&str) -> Result<bool, String>,
+    dead: &mut Vec<String>,
+) -> Result<(), String> {
+    for halves in braces(glob, within) {
+        let live = halves
+            .iter()
+            .map(|half| lives(&half.glob))
+            .collect::<Result<Vec<_>, _>>()?;
+        let endings: Vec<&str> = halves
+            .iter()
+            .zip(&live)
+            .filter(|(_, lives)| **lives)
+            .map(|(half, _)| but_for_ending(&half.glob))
+            .collect();
+        for (half, live) in halves.iter().zip(&live) {
+            if *live {
+                ask_halves(&half.glob, half.within.clone(), lives, dead)?;
+            } else if !endings.contains(&but_for_ending(&half.glob)) && !dead.contains(&half.glob) {
+                dead.push(half.glob.clone());
+            }
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::glob::Glob;
+
+    /// The dead halves of a glob over `files`, each asked of the glob's reader.
+    fn dead_over(glob: &str, files: &[&str]) -> Vec<String> {
+        let lives = |glob: &str| {
+            let glob = Glob::new(glob, false)?;
+            Ok(files.iter().any(|file| glob.is_match(file)))
+        };
+        assert_eq!(lives(glob), Ok(true), "{glob} matches none of the files");
+        dead_halves(glob, &lives).unwrap()
+    }
+
+    /// Each half of a glob's braces is asked by itself, and what is no list of names is left as it is.
+    #[test]
+    fn a_half_that_matches_nothing_is_told() {
+        let files = [
+            "app/a/x.py",
+            "app/a/y.py",
+            "app/b/x.py",
+            "app/db.py",
+            "app/v1.py",
+            "app/v1.2/x.py",
+            "app/{a,b}.py",
+            "app/a,b.py",
+            "app/a}.py",
+            "app/,a.py",
+            "app/aa.py",
+        ];
+        for (glob, dead) in [
+            ("app/{a,b}/**", &[][..]),
+            ("app/{a,c}/**", &["app/c/**"]),
+            ("app/{c,a,d,c}/**", &["app/c/**", "app/d/**"]),
+            ("app/{db,bd}.py", &["app/bd.py"]),
+            // No pair is asked, but each half with the other brace as it is.
+            ("app/{a,b}/{x,y}.py", &[]),
+            ("app/{a,b}/{x,z}.py", &["app/{a,b}/z.py"]),
+            // The halves of a half that lives, and not of one that is dead.
+            ("app/{a/{x,z},b/x}.py", &["app/a/z.py"]),
+            ("app/{a,{c,d}}/**", &["app/{c,d}/**"]),
+            ("{app/{a,c},app/b}/{x,y}.py", &["app/c/{x,y}.py"]),
+            // The ending of a file is whichever there is; a name with a dot in it is a name.
+            ("app/*.{py,pyi}", &[]),
+            ("app/*{.py,.pyi}", &[]),
+            ("app/{a,c}/*.{py,pyi}", &["app/c/*.{py,pyi}"]),
+            ("app/{db.py,dbs.py}", &["app/dbs.py"]),
+            ("app/{db.py,db}", &["app/db"]),
+            ("app/{a,a.b}/**", &["app/a.b/**"]),
+            ("app/{v1.2,v1.3}/**", &["app/v1.3/**"]),
+            // An empty half is the glob without the brace.
+            ("app/{,a/}*.py", &[]),
+            ("app/{,c/}*.py", &["app/c/*.py"]),
+            ("{,app/}db.py", &["db.py"]),
+            // No list of names: a backslash, no comma, a class, a group, and a brace that a `+` repeats.
+            ("app/\\{a\\,b\\}.py", &[]),
+            ("app/\\{a,b}.py", &[]),
+            ("app/{a\\,b,c}.py", &["app/c.py"]),
+            ("app/v{1..3}.py", &[]),
+            ("app/[{,z}]a.py", &[]),
+            ("app/{a\\},c}.py", &["app/c.py"]),
+            ("app/@(a|{c,d})/**", &[]),
+            ("app/@({a,c})/**", &[]),
+            ("app/{@(a|c),b}/**", &[]),
+            ("app/{a,c}+.py", &[]),
+            ("app/{a,c", &[]),
+        ] {
+            let files: Vec<&str> = files
+                .iter()
+                .copied()
+                .chain((glob == "app/{a,c").then_some(glob))
+                .collect();
+            assert_eq!(dead_over(glob, &files), dead, "{glob}");
+        }
+    }
+
+    /// A glob that cannot be asked is the caller's to hear of, not a half that lives.
+    #[test]
+    fn what_cannot_be_asked_is_told() {
+        let refuses = |glob: &str| {
+            if glob == "b" {
+                Err("no".to_string())
+            } else {
+                Ok(true)
+            }
+        };
+        assert_eq!(dead_halves("{a,b}", &refuses), Err("no".into()));
+        assert_eq!(dead_halves("{a,{c,b}}", &refuses), Err("no".into()));
+    }
 
     /// A `\` that escapes nothing is read as the separator its author meant, one that escapes is kept, and a glob with
     /// none has no such reading.

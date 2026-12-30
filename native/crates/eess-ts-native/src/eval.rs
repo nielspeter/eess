@@ -1906,6 +1906,8 @@ pub(crate) fn under<'t>(root: &str, path: &'t str) -> Option<&'t str> {
 /// The names an import is matched by ([`Context::import_names`]).
 struct ImportNames<'e> {
     specifier: Option<&'e str>,
+    /// The other name of a module of Node's own: `node:fs` where `fs` is written (bug 1240).
+    other: Option<&'static str>,
     /// The path it leads to, that path from the importing module's root, and from the
     /// repository's, each where it is under it.
     leads_to: Option<(&'e str, Option<&'e str>, Option<&'e str>)>,
@@ -1998,7 +2000,8 @@ impl Context<'_> {
     /// The names an import of `file` is matched by: the path it leads to with its names from the
     /// importing module's root and from the repository's, whether or not that is a source file (`./a.css`,
     /// bug 1189); and its specifier unless that is the path of one. One with a query or a fragment is a path
-    /// and more (`./w?worker`, `./w#one`), and a rule may name it by that (bug 1168).
+    /// and more (`./w?worker`, `./w#one`), and a rule may name it by that (bug 1168). A module of Node's own
+    /// has two ([`ModuleEdge::other_name`]).
     fn import_names<'e>(&self, file: &str, edge: &'e ModuleEdge) -> ImportNames<'e> {
         use eess_kernel::path_universe::name_under;
         let leads_to = edge.path();
@@ -2010,6 +2013,7 @@ impl Context<'_> {
                 .and_then(|root| name_under(root, r))
         });
         ImportNames {
+            other: edge.other_name,
             specifier: Some(edge.specifier.as_str()).filter(|s| {
                 edge.resolved_path.is_none()
                     || !(s.starts_with('.') || s.starts_with('/'))
@@ -2025,7 +2029,8 @@ impl Context<'_> {
             .leads_to
             .map(|(path, from_root, from_repo)| [from_root, from_repo, Some(path)]);
         let paths = paths.into_iter().flatten().flatten();
-        names.specifier.into_iter().chain(paths).collect()
+        let texts = names.specifier.into_iter().chain(names.other);
+        texts.chain(paths).collect()
     }
     /// The name of an import a message names where one of `globs` holds for it, `None` where none
     /// does (`matchedCandidate`): each glob over every name of the target, a `!` negating over all
@@ -2035,11 +2040,12 @@ impl Context<'_> {
         use eess_kernel::path_universe::TargetName;
         let ImportNames {
             specifier,
+            other,
             leads_to,
         } = self.import_names(file, edge);
         let by = globs
             .iter()
-            .filter_map(|g| g.target(leads_to, specifier))
+            .filter_map(|g| g.target(leads_to, specifier.into_iter().chain(other)))
             .min()?;
         let (path, from_root) = leads_to.map_or((None, None), |(path, root, _)| (Some(path), root));
         Some(

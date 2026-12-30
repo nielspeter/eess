@@ -949,7 +949,7 @@ impl PyRule {
                 imports::of_the_runs(runs, |run| defined::fault(wanted, run, &self.words))
             })
             .collect();
-        for fault in imports::faults(self.targets(), &missing, runs, &self.words)?
+        for fault in imports::faults(self.targets_judged(), &missing, runs, &self.words)?
             .into_iter()
             .chain(named)
         {
@@ -1168,17 +1168,11 @@ impl PyRule {
             (&self.project.ignore, &self.words),
             project,
         )?;
-        // A glob that leaves nothing out is said whatever the rule examined; one that selects nothing
-        // is why a rule examined nothing, which the kernel's terminal says (spike 0695, point 7).
-        let rule = self.terminal();
-        let mut violations: Vec<Violation> = dead
-            .iter()
-            .filter(|glob| !glob.selects)
-            .map(|glob| dead_exclusion_violation(&rule.facts(), &glob.site, &glob.diagnosis))
-            .collect();
+        let mut violations = self.found_of_globs(&dead);
+        // A glob that selects nothing is why a rule examined nothing, which the kernel's terminal says (spike 0695, point 7).
         let selecting: Vec<String> = dead
             .iter()
-            .filter(|glob| glob.selects)
+            .filter(|glob| glob.selects && !glob.half)
             .map(DeadGlob::said)
             .collect();
         let mut causes = Vec::new();
@@ -1272,6 +1266,36 @@ impl PyRule {
         Ok((CollectResult::new(violations, evidence), rests))
     }
 
+    /// What is found of the dead globs whatever the rule examined: each that leaves nothing out, then each half that selects nothing.
+    fn found_of_globs(&self, dead: &[DeadGlob]) -> Vec<Violation> {
+        let rule = self.terminal();
+        dead.iter()
+            .filter(|glob| !glob.selects)
+            .map(|glob| dead_exclusion_violation(&rule.facts(), &glob.site, &glob.diagnosis))
+            .chain(self.halves_that_select_nothing(dead))
+            .collect()
+    }
+
+    /// A finding for each half of a selecting glob's braces that matches no file: the rule judges what the others match, and nothing
+    /// said that it judges nothing there (bug 1241). Of a rule that is declared to select nothing, and of one of absence, none, as
+    /// neither is told of a whole glob: for the second a half at fault is [`PyRule::at_fault`]'s.
+    fn halves_that_select_nothing(&self, dead: &[DeadGlob]) -> Vec<Violation> {
+        if self.steps.expect_empty == Some(true) || self.asserts_cardinality() {
+            return Vec::new();
+        }
+        let rule = self.terminal();
+        let mend = format!("{} {}", globs::MEND_HALF, self.words.unsuppressable());
+        dead.iter()
+            .filter(|glob| glob.selects && glob.half)
+            .map(|glob| {
+                let (site, why) = (&glob.site, &glob.diagnosis);
+                let said =
+                    format!("this rule's {site} matches no file, so it selects nothing — {why}");
+                configuration_finding(&rule.facts(), said, Some(mend.clone()))
+            })
+            .collect()
+    }
+
     /// What each condition says of what one run selects; of a rule that has none, that it asserts nothing.
     fn judge(
         &self,
@@ -1322,7 +1346,10 @@ impl PyRule {
     fn at_fault(&self, project: &Project, dead: &[DeadGlob]) -> Result<Option<WhyNothing>, String> {
         // A glob at fault is why, and the kernel says it of a rule of absence, which a glob of what is not there
         // leaves green.
-        let broken = dead.iter().find(|glob| glob.selects && glob.broken);
+        // One half of a brace is why of a rule of absence alone: the others may select.
+        let broken = dead
+            .iter()
+            .find(|glob| glob.selects && glob.broken && (!glob.half || self.asserts_cardinality()));
         // So is a filter that leaves out all the rule selects, whatever files there are: such a rule of absence finds
         // nothing ever. Of a rule that asserts something, the kernel's finding names the filter that kept nothing.
         let covered = match self.asserts_cardinality() && !project.source_empty() {
@@ -3743,6 +3770,34 @@ mod tests {
                 .unwrap()
                 .starts_with("select() cannot answer: a predicate cannot judge a subject"),
             "{selected}"
+        );
+    }
+
+    /// Whether a half of a glob's braces that may match in a folder that cannot be read matches a file is not known: it is not told
+    /// as one that matches none, and the half beside it that cannot is (bug 1241).
+    #[cfg(unix)]
+    #[test]
+    fn a_half_that_may_be_in_a_folder_that_cannot_be_read_is_not_told() {
+        let steps = |glob: &str| {
+            let os = json!({ "chain": [step("modulesNamed", json!(["os"]))] });
+            let filter = step("resideIn", json!([glob]));
+            json!([
+                filter,
+                step("should", json!([])),
+                step("onlyImport", json!([os]))
+            ])
+        };
+        let glob = "app/{a.py,locked/**,gone/**}";
+        let said = over_a_locked_folder("braces", json!({}), steps(glob), false);
+        let findings = said["findings"].as_array().unwrap();
+        let halves: Vec<&str> = findings
+            .iter()
+            .filter_map(|finding| finding["message"].as_str())
+            .filter(|message| message.contains("from the braces of"))
+            .collect();
+        assert!(
+            halves.len() == 1 && halves[0].starts_with("this rule's 'app/gone/**'"),
+            "{said}"
         );
     }
 

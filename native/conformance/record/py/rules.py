@@ -305,6 +305,83 @@ def glob_body(glob: str, dot: bool, start: bool, whole: bool) -> str:
     return out
 
 
+def brace_halves(glob: str, start: int, end: int) -> list:
+    """The braces with a comma in `glob[start:end]`, but for one inside another or inside a group: of each, for each of its halves,
+    the glob that has the half in the brace's place, and where in it the half stands."""
+    braces, i = [], start
+    while i < end:
+        shut = closing(glob, i, "{", "}") if glob[i] == "{" else -1
+        halves = alternatives(glob[i + 1:shut], ",") if shut != -1 else []
+        if glob[i] == "\\":
+            i += 2
+        elif glob[i] == "[" and glob.find("]", i + 2) != -1:
+            i = glob.find("]", i + 2) + 1
+        elif glob[i] == "(" and closing(glob, i, "(", ")") != -1:
+            i = closing(glob, i, "(", ")") + 1
+        elif len(halves) > 1:
+            braces.append([(glob[:i] + half + glob[shut + 1:], i, i + len(half)) for half in halves])
+            i = shut + 1
+        else:
+            i += 1
+    return braces
+
+
+def dead_halves(glob: str, paths: list, start: int = 0, end: int | None = None) -> list:
+    """The globs that the halves of a glob's braces make and that match none of `paths`, of a glob that matches one (bug 1241).
+    Each half is asked with the other braces as they are, so one of `{a,b}/{x,y}` is dead where nothing is under it at all, and
+    of a half that lives the braces in it are asked. A half that is a live one but for the file's ending (`*.{py,pyi}`) is not
+    said: such braces mean whichever there is."""
+    def but_for_ending(text: str) -> str:
+        stem, dot, ending = text.rpartition(".")
+        return stem + dot if dot and "/" not in ending else text
+
+    dead = []
+    for halves in brace_halves(glob, start, len(glob) if end is None else end):
+        lives = {half: any(glob_regex(half).match(path) for path in paths) for half, _, _ in halves}
+        for half, first, last in halves:
+            if lives[half]:
+                dead += dead_halves(half, paths, first, last)
+            elif not any(lives[other] and but_for_ending(other) == but_for_ending(half) for other in lives):
+                dead.append(half)
+    return list(dict.fromkeys(dead))
+
+
+def letters_apart(one: str, other: str) -> int:
+    """How many letters are dropped, added or changed between two names."""
+    row = list(range(len(other) + 1))
+    for n, letter in enumerate(one, 1):
+        row, over = [n], row
+        for m, its in enumerate(other, 1):
+            row.append(min(over[m] + 1, row[m - 1] + 1, over[m - 1] + (letter != its)))
+    return row[-1]
+
+
+def near_to(glob: str, files: list) -> str:
+    """The folders and files whose name is near the first name of the glob that nothing there has, in the folders that the names
+    before it match: at most a third of its letters apart, an ending not counted. Nothing where a brace or a group stands before
+    that name or in it."""
+    names = glob.removeprefix("./").split("/")
+    for n, name in enumerate(names):
+        if "{" in name or "(" in name:
+            break
+        before = glob_regex("/".join(names[:n]))
+        beside = set()
+        for path in files:
+            parts = path.split("/")
+            for at in range(len(parts)):
+                over = "/".join(parts[:at])
+                if before.match(over) if over and n else not over and set(names[:n]) <= {"**"}:
+                    beside.add("/".join(parts[:at + 1]))
+        if any(glob_regex(name).match(path.rpartition("/")[2]) for path in beside):
+            continue
+        apart = {path: letters_apart(name, path.rpartition("/")[2]) for path in beside}
+        near = sorted((path for path in beside if apart[path] * 3 <= len(name.rpartition(".")[0] or name) + 2), key=lambda path: (apart[path], path))
+        listed = [f"`{path}`" for path in near[:5]]
+        named = " and ".join([", ".join(listed[:-1]), listed[-1]] if len(listed) > 1 else listed)
+        return f"; near it {'is' if len(listed) == 1 else 'are'} {named}" if listed else ""
+    return ""
+
+
 def negation(written: str) -> tuple:
     """A glob without the `!`s that negate it, and whether an odd number does: `!(` opens a group, and negates nothing."""
     negated = False
@@ -705,10 +782,15 @@ def misread_targets(name: str, args: list):
     return None
 
 
+def targets_judged(rule) -> list:
+    """The made values of the rule's import conditions, each its factory, its texts, and whether the condition forbids it."""
+    return [(arg["chain"][0]["name"], arg["chain"][0]["args"], name == "notImport")
+            for name, args in rule["steps"] if name in ("notImport", "onlyImport") for arg in args]
+
+
 def targets_of(rule) -> list:
     """The made values of the rule's import conditions, each its factory and its texts."""
-    return [(arg["chain"][0]["name"], arg["chain"][0]["args"])
-            for name, args in rule["steps"] if name in ("notImport", "onlyImport") for arg in args]
+    return [(kind, texts) for kind, texts, _ in targets_judged(rule)]
 
 
 def target_said(kind: str, texts: list) -> str:
@@ -3629,12 +3711,16 @@ def target_faults(rule, project: Project, cwd: pathlib.Path, root: pathlib.Path,
     the causes' messages."""
     faults, causes = [], []
     missing = missing_of(rule)
-    for kind, texts in targets_of(rule):
+    for kind, texts, forbids in targets_judged(rule):
         for text in texts:
             if kind == "files":
                 if not any(matches(text, path) for path in files):
                     why = diagnose(text, root, rule["project"], files, left_out, seen)
                     faults.append((f"this rule's target files('{text}') names no file: {why}", "Correct the glob."))
+                    continue
+                for half in dead_halves(text, files) if forbids else []:
+                    why = diagnose_half(half, root, rule["project"], files, left_out, seen)
+                    faults.append((f"this rule's target '{half}', from the braces of files('{text}'), names no file: {why}", MEND_HALF))
                 continue
             found = project.found(text)
             found = [answer for answer in found if not project.only_folders(answer)]
@@ -3830,6 +3916,18 @@ def diagnose(glob: str, root: pathlib.Path, project: dict, files: list, left_out
     return why if isinstance(why, str) else why[0]
 
 
+#: What a finding of one half of a glob's braces says to do.
+MEND_HALF = "Correct it, or take it out of the braces; where one name is left, write that name without braces."
+
+
+def diagnose_half(glob: str, root: pathlib.Path, project: dict, files: list, left_out: list, seen: dict) -> str:
+    """`diagnose`'s words of the glob that one half of a brace makes, and what is near it where it names what is not there."""
+    why = diagnosed(glob, root, project, files, left_out, seen)
+    if isinstance(why, str):
+        return why
+    return why[0] + (near_to(glob, files) if why[0].startswith("no file under") else "")
+
+
 def is_broken(glob: str, root: pathlib.Path, project: dict, files: list, left_out: list, seen: dict) -> bool:
     """Whether a glob that matches no kept Python file is at fault: what it was written for is there, Python that the
     project or the walk leaves out or that it is written otherwise than a glob is read to match. One that is not names
@@ -3958,34 +4056,46 @@ def leaves_out_all(rule):
     return None
 
 
+def clears(why: str) -> str:
+    """What clears a rule of absence of a glob that is at fault as `diagnose` says, which is said to that rule alone."""
+    if why.startswith("it matches no `.py` file, and eess-py reads only those"):
+        return ", so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
+    return ""
+
+
 def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict):
     """The kernel's finding for each glob that leaves nothing out, and the diagnosis of those that select
-    nothing; and of the first of those that is at fault, how the rule writes it and why (`is_broken`)."""
-    selecting, excluding, broken = [], [], []
+    nothing; of the first of those that is at fault, how the rule writes it and why (`is_broken`); and what is said of each half
+    of a selecting glob's braces that selects nothing, where the glob selects something. A half that leaves nothing out is not said:
+    the rule judges more for it."""
+    selecting, excluding, broken, halves = [], [], [], []
     if not files:
-        return selecting, excluding, None
+        return selecting, excluding, None, halves
     project = rule["project"]
     for name, args in rule["steps"]:
         if name not in ("resideIn", "doNotResideIn"):
             continue
         glob, negated = negation(args[0])
         if any(matches(glob, path) for path in files):
+            for half in dead_halves(glob, files) if (name == "resideIn") != negated else []:
+                why = diagnose_half(half, root, project, files, left_out, seen)
+                site = f"'{half}', from the braces of {name}('{args[0]}'),"
+                halves.append(f"{site} matches no file, so it selects nothing — {why}")
+                if is_broken(half, root, project, files, left_out, seen):
+                    broken.append(f"{site}: {why}{clears(why)}")
             continue
         why = diagnose(glob, root, project, files, left_out, seen)
         if (name == "resideIn") != negated:
             selecting.append(f"{name}('{args[0]}') matches no file: {why}")
             if is_broken(glob, root, project, files, left_out, seen):
-                # What clears a rule of absence is said to that rule alone.
-                clears = (", so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`"
-                          if why.startswith("it matches no `.py` file, and eess-py reads only those") else "")
-                broken.append(f"{name}('{args[0]}'): {why}{clears}")
+                broken.append(f"{name}('{args[0]}'): {why}{clears(why)}")
         else:
             excluding.append(f"{name}('{args[0]}') matches no file, so it leaves nothing out — {why}")
     for glob in project.get("ignore", []):
         if not any(matches(glob, path) for path in files + seen["ignored"]):
             why = diagnose(glob, root, project, files, left_out, seen)
             excluding.append(f"project({{ ignore }}) glob '{glob}' matches no file, so it leaves nothing out — {why}")
-    return selecting, excluding, (broken or [None])[0]
+    return selecting, excluding, (broken or [None])[0], halves
 
 
 def admitted_path(rule, path: str) -> bool:
@@ -4090,7 +4200,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                     "message": f"whether a decorator of `{element['qualname']}` is {' or '.join(f'`{a}`' for a in asked)} is not known: {holds}"})
     outcome, findings, examined = [], [], len(selected)
     source_empty = not files
-    selecting, excluding, broken = dead_globs(rule, root, files, left_out, seen)
+    selecting, excluding, broken, halves = dead_globs(rule, root, files, left_out, seen)
     asserts_nothing = bool(selected) and rule["expect"] is None and (not conditions or misplaced)
     # A rule whose every condition is that nothing is selected asserts cardinality, as the family's does (ADR-010): an empty
     # selection is what it asks for.
@@ -4101,6 +4211,10 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
         for text, fix in names_faults(rule, imports):
             (faults if fix else open_).append((text, fix) if fix else text)
         causes += [{"file": "", "element": rule["id"] or sentence(rule), "line": 0, "message": message} for message in open_]
+    # What a half of a selecting glob names and is not there: a rule of absence says as little of it as of a whole glob, and so
+    # does one that is declared to select nothing.
+    if not absence and rule["expect"] != "expectEmpty":
+        faults = [(f"this rule's {half}", MEND_HALF) for half in halves] + faults
     said = sentence(rule)
     meant = {"because": rule["because"], "docs": rule["docs"]}
     if not asserts_nothing and conditions:
@@ -4151,7 +4265,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                                      "message": message, **meant,
                                      "suggestion": rule["suggestion"] or (fix or [fix_of(name, rule, False)])[0]})
     if rule["select"]:
-        return select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out)
+        return select(rule, selected, undecided, selecting + halves, excluding, project, root, at_roots, files, left_out)
     # A stale declaration is said whatever the project holds, as the refusal it was: of a project with no Python too.
     faults = [fault for name in stale_of(rule) for fault in [declaration_fault(rule, name, imports, fixture)] if fault] + faults
     if imports and imports.settled and EXCUSED:
@@ -4261,7 +4375,7 @@ def select(rule, selected, undecided, selecting, excluding, project, root, at_ro
         return {"refusedFor": "select() cannot answer: a predicate cannot judge a subject", "path": undecided[0]["message"]}
     dead = excluding + ([] if rule["expect"] == "expectEmpty" else selecting)
     if dead:
-        return {"refusedFor": "select() cannot answer: a glob of the rule matches no file", "path": dead[0].replace(" matches no file, so it leaves nothing out — ", " matches no file: ")}
+        return {"refusedFor": "select() cannot answer: a glob of the rule matches no file", "path": dead[0].replace(" matches no file, so it leaves nothing out — ", " matches no file: ").replace(" matches no file, so it selects nothing — ", " matches no file: ")}
     elements = []
     for path, _, element in selected:
         file = from_cwd(project, path)

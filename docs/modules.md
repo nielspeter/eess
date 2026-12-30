@@ -55,6 +55,22 @@ Conditions define what the matched modules must (or must not) do. These go in th
 | `contain(matcher, options?)`    | Module must contain at least one match for the expression matcher | `.should().contain(call('validate'))`               |
 | `notContain(matcher, options?)` | Module must not contain any match for the expression matcher      | `.should().notContain(call('eval'))`                |
 
+### A package, and a module of Node's own
+
+An import of a package, or of a module of Node's own, is matched by its name as the file writes it. The name is a glob like any other, so it says nothing of what is below it:
+
+| the glob                | finds                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------ |
+| `'knex'`                | `from 'knex'`, and not `from 'knex/lib/client'`                                            |
+| `'knex/**'`             | both                                                                                       |
+| `'fs'`, `'node:fs'`     | each finds `from 'fs'` and `from 'node:fs'`, which are one module, and not `'fs/promises'` |
+| `'fs/**'`               | `fs` and `fs/promises`, by both names                                                      |
+| `'node:*', 'node:*/**'` | every module of Node's own, also where the file writes `from 'fs'`                         |
+
+So a rule that a folder reads no files is `notImportFrom('fs/**')`. Node has some modules with the prefix alone: `node:test`, `node:sqlite`, `node:sea`. There `'test'` is a package, and `'node:test'` is Node's. A name that an alias or a `baseUrl` leads to a file of your project (`constants`, `events`) is that file, and not Node's module.
+
+Code for a browser may use npm's `buffer` or `events`, and a bundler takes the package. So where the nearest `package.json` asks for a package of that name, `from 'buffer'` is the package, and `'node:*'` passes it. `from 'node:buffer'` is always Node's, and so is `from 'buffer'` where the package is only installed because another one needs it.
+
 ## Real-World Examples
 
 ### Domain Layer Isolation

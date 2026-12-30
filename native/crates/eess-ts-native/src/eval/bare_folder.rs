@@ -11,7 +11,6 @@ use std::path::Path;
 
 use eess_kernel::glob::negation;
 use eess_kernel::violation::UNSUPPRESSABLE;
-use serde_json::Value;
 
 use super::by_text::Told;
 use super::{Cond, Context, Pred, Rule, Target};
@@ -33,53 +32,6 @@ const INDEX: [&str; 9] = [
     "index.cts",
     "index.mjs",
     "index.cjs",
-];
-
-/// The modules of Node that are imported by a name with no `node:` before it. Node gives none added since
-/// such a name (`node:test`), so the list is closed.
-const BUILTIN: [&str; 42] = [
-    "assert",
-    "async_hooks",
-    "buffer",
-    "child_process",
-    "cluster",
-    "console",
-    "constants",
-    "crypto",
-    "dgram",
-    "diagnostics_channel",
-    "dns",
-    "domain",
-    "events",
-    "fs",
-    "http",
-    "http2",
-    "https",
-    "inspector",
-    "module",
-    "net",
-    "os",
-    "path",
-    "perf_hooks",
-    "process",
-    "punycode",
-    "querystring",
-    "readline",
-    "repl",
-    "stream",
-    "string_decoder",
-    "sys",
-    "timers",
-    "tls",
-    "trace_events",
-    "tty",
-    "url",
-    "util",
-    "v8",
-    "vm",
-    "wasi",
-    "worker_threads",
-    "zlib",
 ];
 
 /// A step that passes modules or imports over where its globs find nothing.
@@ -308,15 +260,7 @@ fn packages_in(modules: &Path) -> Vec<String> {
 /// nothing is installed yet, or by Yarn's Plug'n'Play.
 fn packages_asked_for(folder: &Path) -> Vec<String> {
     let text = std::fs::read_to_string(folder.join("package.json")).unwrap_or_default();
-    let read: Value = serde_json::from_str(&text).unwrap_or_default();
-    let lists = [
-        "dependencies",
-        "devDependencies",
-        "peerDependencies",
-        "optionalDependencies",
-    ];
-    let lists = lists.iter().filter_map(|list| read[*list].as_object());
-    lists.flat_map(|list| list.keys().cloned()).collect()
+    crate::node_names::packages_asked_for(&text)
 }
 
 /// Whether a file of the project may import a package that `first` matches: one in a `node_modules` beside or above it,
@@ -331,7 +275,7 @@ fn is_a_package(context: &Context, first: &str) -> bool {
         let scoped = of.and_then(|of| of.split_once("__"));
         let name = scoped.map(|(scope, of)| format!("@{scope}/{of}"));
         let name = name.unwrap_or_else(|| of.unwrap_or(&package).to_string());
-        target.target(None, Some(&name)).is_some()
+        target.target(None, Some(name.as_str())).is_some()
     };
     let mut seen = HashSet::new();
     let mut files = context.project.files.iter();
@@ -376,7 +320,7 @@ fn is_live_path(context: &Context, pattern: &str, folders: &[(String, String)]) 
     let named = |text: &str| {
         Target::import(pattern).is_ok_and(|target| target.target(None, Some(text)).is_some())
     };
-    let builtin = |name: &&str| {
+    let builtin = |name: &str| {
         Target::import(&first).is_ok_and(|target| target.target(None, Some(name)).is_some())
     };
     let shown: Vec<&str> = folders.iter().map(|(_, name)| name.as_str()).collect();
@@ -385,7 +329,7 @@ fn is_live_path(context: &Context, pattern: &str, folders: &[(String, String)]) 
             let from_base = context.world.from_base(folder);
             from_base.is_some_and(|name| named(&name))
         })
-        || BUILTIN.iter().any(builtin)
+        || crate::node_names::bare_names().any(builtin)
         || is_a_package(context, &first)
 }
 

@@ -662,9 +662,11 @@ fn through_the_program(
         resolver,
         &outside,
     );
-    project::unresolve_scripts(read, &|path| {
-        texts(path).is_none_or(|text| project::is_module_text(path, &text))
-    });
+    project::unresolve_scripts(
+        read,
+        &|path| texts(path).is_none_or(|text| project::is_module_text(path, &text)),
+        texts,
+    );
 }
 
 /// [`load`], each file read for what `matchers` match: a preset's built rules (`crate::presets`).

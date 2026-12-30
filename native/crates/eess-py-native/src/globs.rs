@@ -2,16 +2,20 @@
 //! 0695 points 7 and 9). A glob in a selector (`resideIn`, `doNotResideIn`) or in `project({ ignore })`
 //! that matches no Python file the walk read is a fault, never an answer: it narrows the rule to
 //! nothing, or leaves out nothing it was written to leave out.
+use std::collections::BTreeSet;
+
 use eess_kernel::glob::{Glob, negation};
 use eess_kernel::glob_syntax::{
-    BACKSLASH_IS_AN_ESCAPE, backslashes_as_separators, repo_relative_text_problem,
+    BACKSLASH_IS_AN_ESCAPE, backslashes_as_separators, dead_halves, repo_relative_text_problem,
 };
+use eess_kernel::missing::distance;
 use eess_kernel::words::Words;
 
 use crate::disk::Reading;
 use crate::plan::{PyArgs, PyStep};
 use crate::project::{Left, Project, python_files_under};
 use crate::resolve::is_dotted;
+use crate::words::listed;
 
 /// A glob of the rule that matches no file: how the rule writes it, why it matches nothing, and
 /// whether it left the selection empty or only leaves nothing out.
@@ -24,6 +28,8 @@ pub(crate) struct DeadGlob {
     pub broken: bool,
     /// What a rule of absence is told beside the diagnosis ([`Why::of_absence`]).
     pub of_absence: &'static str,
+    /// Whether it is one half of the braces of a selecting glob that matches a file ([`dead_halves`]).
+    pub half: bool,
 }
 
 impl DeadGlob {
@@ -33,7 +39,17 @@ impl DeadGlob {
     }
 }
 
-/// The dead globs of the rule's path filters, then of its project's `ignore`, in the order written.
+/// How a finding names the glob that one half of a brace makes, before what it says of it: `site` is how the rule writes the whole.
+pub(crate) fn of_the_braces(half: &str, site: &str, words: &Words) -> String {
+    format!("{}, from the braces of {site},", words.text(half))
+}
+
+/// What a finding of one half of a glob's braces says to do.
+pub(crate) const MEND_HALF: &str = "Correct it, or take it out of the braces; where one name is left, write that name without braces.";
+
+/// The dead globs of the rule's path filters, then of its project's `ignore`, in the order written: a glob that matches no file, and of
+/// one that selects and matches some, each half of its braces that matches none (bug 1241). A half that leaves nothing out is not told:
+/// the rule judges more for it, and not less.
 /// None where the walk kept no Python file: the kernel's zero-loaded finding says that.
 pub(crate) fn dead<'r>(
     reading: &Reading,
@@ -45,6 +61,38 @@ pub(crate) fn dead<'r>(
     if project.source_empty() {
         return Ok(dead);
     }
+    let mut ask = |glob: &str, site: String, selects: bool, paths: &[&str]| {
+        let lives = |glob: &str| Ok(matches_any(glob, paths)? || may_match_unread(glob, project)?);
+        if !lives(glob)? {
+            let why = why_dead(reading, glob, project)?;
+            dead.push(DeadGlob {
+                site,
+                diagnosis: why.said,
+                selects,
+                broken: why.broken,
+                of_absence: why.of_absence,
+                half: false,
+            });
+            return Ok::<(), String>(());
+        }
+        let halves = if selects {
+            dead_halves(glob, &lives)?
+        } else {
+            Vec::new()
+        };
+        for half in halves {
+            let why = why_half(reading, &half, project)?;
+            dead.push(DeadGlob {
+                site: of_the_braces(&half, &site, words),
+                diagnosis: why.said,
+                selects,
+                broken: why.broken,
+                of_absence: why.of_absence,
+                half: true,
+            });
+        }
+        Ok(())
+    };
     let kept: Vec<&str> = project.files.iter().map(|f| f.path.as_str()).collect();
     for step in filters {
         let ("resideIn" | "doNotResideIn", PyArgs::Glob(written)) = (step.name, &step.args) else {
@@ -52,36 +100,21 @@ pub(crate) fn dead<'r>(
         };
         // A negated glob leaves out what it names, as the other of the two filters would.
         let (glob, negated) = negation(written);
-        if !matches_any(glob, &kept)? && !may_match_unread(glob, project)? {
-            let why = why_dead(reading, glob, project)?;
-            dead.push(DeadGlob {
-                site: words.called(step.name, &[written]),
-                diagnosis: why.said,
-                selects: (step.name == "resideIn") != negated,
-                broken: why.broken,
-                of_absence: why.of_absence,
-            });
-        }
+        let selects = (step.name == "resideIn") != negated;
+        ask(glob, words.called(step.name, &[written]), selects, &kept)?;
     }
     let walked: Vec<&str> = kept
         .into_iter()
         .chain(project.ignored.iter().map(String::as_str))
         .collect();
     for glob in ignore {
-        if !matches_any(glob, &walked)? && !may_match_unread(glob, project)? {
-            let why = why_dead(reading, glob, project)?;
-            dead.push(DeadGlob {
-                site: format!(
-                    "{} glob {}",
-                    words.option_of("project", "ignore"),
-                    words.text(glob)
-                ),
-                diagnosis: why.said,
-                selects: false,
-                broken: why.broken,
-                of_absence: why.of_absence,
-            });
-        }
+        let option = words.option_of("project", "ignore");
+        ask(
+            glob,
+            format!("{option} glob {}", words.text(glob)),
+            false,
+            &walked,
+        )?;
     }
     Ok(dead)
 }
@@ -165,17 +198,36 @@ pub(crate) fn admit_under<'r>(
     Ok(true)
 }
 
-/// Why the glob of a condition's target names no file the walk kept, if it names none.
+/// What the glob of a condition's target names nothing by, and why: the whole of it, or, of one that is forbidden, each half of its
+/// braces that names no file the walk kept.
+pub(crate) enum NamesNothing {
+    Whole(String),
+    Halves(Vec<(String, String)>),
+}
+
+/// Why the glob of a condition's target names no file the walk kept, or, where the condition `forbids` what it names, a half of its
+/// braces names none: a half that allows nothing passes no import.
 pub(crate) fn names_nothing(
     reading: &Reading,
-    glob: &str,
+    (glob, forbids): (&str, bool),
     project: &Project,
-) -> Result<Option<String>, String> {
+) -> Result<NamesNothing, String> {
     let kept: Vec<&str> = project.files.iter().map(|f| f.path.as_str()).collect();
-    if matches_any(glob, &kept)? {
-        return Ok(None);
+    if !matches_any(glob, &kept)? {
+        let why = why_dead(reading, glob, project)?;
+        return Ok(NamesNothing::Whole(why.said));
     }
-    why_dead(reading, glob, project).map(|why| Some(why.said))
+    let halves = if forbids {
+        dead_halves(glob, &|half| matches_any(half, &kept))?
+    } else {
+        Vec::new()
+    };
+    let said = halves.into_iter().map(|half| {
+        let why = why_half(reading, &half, project)?;
+        Ok((half, why.said))
+    });
+    said.collect::<Result<_, String>>()
+        .map(NamesNothing::Halves)
 }
 
 pub(crate) fn python_files(n: usize) -> String {
@@ -234,6 +286,80 @@ fn matches_unread(glob: &Glob, project: &Project) -> Option<Why> {
         broken: true,
         of_absence: ", so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`",
     })
+}
+
+/// What is said of a glob that names what is not there.
+const NOT_THERE: &str = "no file under the project's root has such a path: a segment is misspelt, or names what is not there";
+
+/// [`why_dead`] of the glob that one half of a brace makes, and what is near it where it names what is not there.
+fn why_half(reading: &Reading, half: &str, project: &Project) -> Result<Why, String> {
+    let mut why = why_dead(reading, half, project)?;
+    if why.said == NOT_THERE {
+        let near = near_to(half, project)?;
+        let near: Vec<&str> = near.iter().map(String::as_str).collect();
+        match near[..] {
+            [] => {}
+            [_] => why.said += &format!("; near it is {}", listed(&near)),
+            _ => why.said += &format!("; near it are {}", listed(&near)),
+        }
+    }
+    Ok(why)
+}
+
+/// How many paths a finding names as near a glob.
+const NAMED: usize = 5;
+
+/// The folders and files whose name is near the first name of `glob` that nothing there has, the nearest first: in the folders that the
+/// names before it match, and at most a third of its letters apart, an ending not counted. None where a brace or a group stands
+/// before that name or in it, for then its names cannot be told apart.
+fn near_to(glob: &str, project: &Project) -> Result<Vec<String>, String> {
+    let names: Vec<&str> = text_of(glob).split('/').collect();
+    for (nth, name) in names.iter().enumerate() {
+        if name.contains(['{', '(']) {
+            break;
+        }
+        let (before, crossing) = (&names[..nth], names[..nth].iter().all(|name| *name == "**"));
+        let folders = Glob::new(&before.join("/"), false)?;
+        let mut beside = BTreeSet::new();
+        for file in &project.files {
+            let folders_of = file.path.match_indices('/').map(|(at, _)| &file.path[..at]);
+            for path in folders_of.chain([file.path.as_str()]) {
+                let there = match path.rsplit_once('/') {
+                    Some((folder, _)) => nth > 0 && folders.is_match(folder),
+                    None => crossing,
+                };
+                if there {
+                    beside.insert(path);
+                }
+            }
+        }
+        let own = |path: &str| {
+            path.rsplit_once('/')
+                .map_or(path, |(_, own)| own)
+                .to_owned()
+        };
+        let named = Glob::new(name, false)?;
+        if beside.iter().any(|path| named.is_match(&own(path))) {
+            continue;
+        }
+        let letters = name
+            .rsplit_once('.')
+            .map_or(*name, |(stem, _)| stem)
+            .chars()
+            .count();
+        let mut near: Vec<(usize, &str)> = beside
+            .into_iter()
+            .map(|path| (distance(name, &own(path)), path))
+            .filter(|(apart, _)| *apart <= letters.div_ceil(3))
+            .collect();
+        near.sort_unstable();
+        return Ok(near
+            .into_iter()
+            .take(NAMED)
+            .map(|(_, path)| path.to_owned())
+            .collect());
+    }
+    Ok(Vec::new())
 }
 
 /// Why `glob`, which matches no Python file the walk kept, matches none: what it does match, of what
@@ -366,9 +492,7 @@ pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Resu
     if let Some(as_a_path) = as_a_module(glob, project) {
         return Why::broken(as_a_path);
     }
-    Why::absent(
-        "no file under the project's root has such a path: a segment is misspelt, or names what is not there".to_owned(),
-    )
+    Why::absent(NOT_THERE.to_owned())
 }
 
 /// What to write for `glob` where it is written from the working directory and would match from the
