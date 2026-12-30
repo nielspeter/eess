@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Ready — the design is the ruling's on
+- **State:** Ready — Phase 1 is built (2026-12-30), Phase 2 follows. The design is the ruling's on
   [proposal 035](../proposals/035-py-whether-a-records-node-is-promised.md) (its ask a) with the product
   review's change 2 as its shape; surveyed on 2026-12-28 and read against the tree again on 2026-12-30, when
   the one open question, how the facts hold an argument's text, was measured and settled (Phase 1), and
@@ -117,8 +117,8 @@ pub given: Box<[ArgumentAt]>,
 
 // native/crates/eess-py-native/src/arguments.rs, a module of its own
 impl Call {
-    /// What it is given, in the order written, cut from `source`, the text these facts are of.
-    pub fn arguments<'f>(&'f self, source: &'f str) -> impl Iterator<Item = Argument<'f>>;
+    /// What it is given, in the order written, cut from `source`, the text these facts are of; `None` of another text.
+    pub fn arguments<'f>(&'f self, source: &'f str) -> Option<Vec<Argument<'f>>>;
 }
 impl Facts {
     /// These facts as the oracle records them: each call with its arguments.
@@ -233,5 +233,11 @@ each a minor. (Phase 1 shows an adopter nothing: its changeset is a `none`.)
 
 ## Progress
 
-- [ ] Phase 1 — the fact, and its oracle
+- [x] Phase 1 — the fact, and its oracle (2026-12-30). Red first: with the oracle's answers recorded and the engine as it was,
+      `tests/facts_cases.rs` failed on every input that holds a call. Sixty-five inputs on four Pythons now, 2,046 calls in
+      them. The wide comparison over six projects, 10,405 files on 3.12, 3.13, 3.14 and 3.15, 496,724 to 497,695 arguments on each: every
+      argument the same. One file of Django's differs by another fact, `as_import`, which is older than this plan and is
+      [bug 1210](../bugs/1210-eess-py-does-not-see-an-import-of-a-name-with-a-combining-mark.md). Ten sabotage rows, each red: the
+      kinds, a keyword's name, the order, the generator's two, the star's, the lone decorator's, and a text that the facts are
+      not of, which has no answer and never an empty value (`Call::arguments`).
 - [ ] Phase 2 — the record, and the question
