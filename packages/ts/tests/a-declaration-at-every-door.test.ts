@@ -103,6 +103,20 @@ describe('eess-ts reads what a rule declares missing', () => {
     const document: unknown = JSON.parse(run('doctor', 'arch.rules.mjs', '--format', 'json').out)
     expect(document).toEqual({ findings: [], loadFailures: [] })
   })
+
+  it('and each run of one process says its own, as `--watch` makes them', () => {
+    const check = pathToFileURL(resolve(import.meta.dirname, '../dist/cli/commands/check.js')).href
+    const twice = `const { runCheck } = await import('${check}')
+      for (const run of [1, 2]) await runCheck({ ruleFiles: ['arch.rules.mjs'], format: 'json', fresh: true })`
+    const ran = spawnSync(process.execPath, ['--input-type=module', '-e', twice], {
+      cwd: dir,
+      encoding: 'utf8',
+    })
+    const line =
+      'the rules declare missing: `src/none/**` (`d/glob`); `data` (`d/slice`); `gone` (`d/name`); `web` (`d/layer`)'
+    expect(ran.stdout.split(line)).toHaveLength(3)
+    expect(ran.stdout).not.toMatch(/; `src\/none|"rule": ""/)
+  })
 })
 
 describe('diagnose()', () => {
@@ -121,7 +135,7 @@ describe('diagnose()', () => {
       'assignedFrom({ old: "src/old/**" })',
     ])
     const dotted = diagnose([rules['a slice']('../src/data/**')])
-    expect(dotted.map((found) => found.fault)).toEqual(['dot-segment'])
+    expect(dotted.map((found) => found.fault)).toEqual(['unanchored'])
   })
 
   it('has none for layers of which each pair has one that is declared', () => {

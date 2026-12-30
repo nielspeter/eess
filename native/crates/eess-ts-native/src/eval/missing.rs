@@ -157,18 +157,23 @@ fn meets(context: &Context, glob: &str, asked: Asked) -> Option<String> {
 }
 
 /// What `rule` declares missing, for its receipt: one line, or none.
-pub(super) fn declares(rule: &Rule, examined: i64) -> Option<Box<Declared>> {
+pub(super) fn declares(rule: &Rule, examined: i64, context: &Context) -> Option<Box<Declared>> {
     if rule.missing.is_empty() {
         return None;
     }
     let named = rule.id != NO_ID;
     let texts = rule.missing.iter().map(|missing| missing.text.clone());
-    Declared::of(vec![Declares {
-        rule: if named {
+    // The words of a rule over slices name those that are found, so they are made as it runs.
+    let slices = crate::eval_rest::slices_read(context, rule).map(|(words, _)| words);
+    let words = || {
+        if named {
             rule.sentence.clone()
         } else {
             described(rule)
-        },
+        }
+    };
+    Declared::of(vec![Declares {
+        rule: slices.unwrap_or_else(words),
         rule_id: named.then(|| rule.id.clone()),
         examined,
         missing: texts.collect(),

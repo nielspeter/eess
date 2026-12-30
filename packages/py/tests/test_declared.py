@@ -20,6 +20,7 @@ from collections.abc import Callable, Mapping
 import eess_binding
 import pytest
 
+from eess import _cli
 from eess_py import ArchRuleError, ArchWarning, ModulesRule, files, modules, modules_named, project, silent, stdlib, third_party
 from eess_py._runtime import Made, Project
 
@@ -340,6 +341,16 @@ def test_each_command_takes_a_declaration_and_says_it(at: Write) -> None:
             said = json.loads(ran.stdout)
             assert line in [note["text"] for note in said["notes"]], said["notes"]
             assert {rule["ruleId"]: rule["declaredMissing"] for rule in said["rules"]} == {"app/no-old": {"app/old/**": 0}, "app/no-driver": {"MySQLdb": 0}}
+
+
+def test_each_run_of_one_process_says_its_own(at: Write, capsys: pytest.CaptureFixture[str]) -> None:
+    at(LAYERS)
+    pathlib.Path("rules.py").write_text(RULES, encoding="utf-8")
+    said = []
+    for _ in range(2):
+        assert _cli.main(["check", "--format", "json", "rules.py"]) == 0
+        said.append(json.loads(capsys.readouterr().out))
+    assert len(said[0]["rules"]) == 2 and said[1]["rules"] == said[0]["rules"], said
 
 
 def test_no_command_takes_a_declaration_that_is_wrong(at: Write) -> None:

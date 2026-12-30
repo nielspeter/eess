@@ -2983,7 +2983,7 @@ pub fn collected(
         Evidence {
             examined,
             declared_empty: counted.declared_empty,
-            declared_missing: missing::declares(rule, examined),
+            declared_missing: missing::declares(rule, examined, &context_of(project, world)),
             ..Evidence::default()
         },
     ))
@@ -3879,7 +3879,7 @@ fn filtered(
     let evidence = Evidence {
         examined,
         declared_empty: counted.declared_empty,
-        declared_missing: missing::declares(rule, examined),
+        declared_missing: missing::declares(rule, examined, &context_of(project, world)),
         ..Evidence::default()
     };
     let counted = counted.examined.is_some();

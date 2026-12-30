@@ -662,6 +662,24 @@ fn the_receipt_says_what_is_declared() {
     let said = held.answered_as(super::super::NO_ID, "crossLayer", steps, |_| {
         Err("nothing is asked".to_string())
     });
+    let slices = |id: &str| {
+        let steps = vec![
+            step(
+                "assignedFrom",
+                &json!([{ "store": "src/store/**", "infra": "src/infra/*", "data": "src/data/**" }]),
+            ),
+            step("should", &json!([])),
+            step("respectLayerOrder", &json!(["store", "infra", "data"])),
+            step("expectMissing", &json!(["data"])),
+        ];
+        let said = held.answered_as(id, "slices", steps, |_| Err("nothing is asked".to_string()));
+        said["receipt"]["declaredMissing"][0]["rule"].clone()
+    };
+    let words = "slices [store, infra, data] should respect layer order [store -> infra -> data]";
+    assert_eq!(
+        [slices("no/data"), slices(super::super::NO_ID)],
+        [words, words]
+    );
     let named = &said["receipt"]["declaredMissing"][0];
     assert_eq!(
         (&named["rule"], &named["missing"]),
