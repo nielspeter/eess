@@ -106,7 +106,8 @@ pub enum DefKind {
     Class {
         /// Bases and keywords as written, in source order: `Base`, `metaclass=ABCMeta`, `**kw`.
         bases: Vec<String>,
-        /// Each base's name, where its reference is; `None` for one that is no dotted name (`Generic[T]`).
+        /// Each base's name, where its reference is, that of `Repository[Order]` being `Repository`; `None` for one that is no
+        /// dotted name.
         base_names: Vec<Option<NameAt>>,
     },
     Function {
@@ -488,6 +489,7 @@ pub(crate) fn read(
         block: Default::default(),
         scopes: Vec::new(),
         import_index: BTreeMap::new(),
+        def_index: BTreeMap::new(),
         reference_at: BTreeMap::new(),
         call_at: BTreeMap::new(),
     };
@@ -524,6 +526,7 @@ pub(crate) fn read(
     let held = collector.held(call_at);
     collector.facts.imported = collector.imported_names();
     let index = &collector.import_index;
+    let defined = &collector.def_index;
     let values = collector.bindings.module_values().into_iter();
     collector.facts.values = values.map(str::to_owned).collect();
     annotated_in_its_scope(&mut collector.facts.variables);
@@ -540,12 +543,7 @@ pub(crate) fn read(
                 .map(|r| &mut r.resolved),
         );
     for resolution in resolutions {
-        resolution.imports = resolution
-            .import_at
-            .iter()
-            .filter_map(|at| index.get(at).copied())
-            .collect();
-        resolution.imports.sort_unstable();
+        by_index(resolution, index, defined);
         let aliases = resolution.alias_at.iter();
         resolution.aliases = aliases.filter_map(reference_at).collect();
         resolution.aliases.sort_unstable();
@@ -563,6 +561,23 @@ pub(crate) fn read(
         .handlers
         .sort_by_key(|handler| (handler.line, handler.col));
     collector.facts.shrunk()
+}
+
+/// Gives a resolution its imports and its own definitions by their indices, each from where its statement is.
+fn by_index(
+    resolution: &mut Resolution,
+    imports: &BTreeMap<TextSize, usize>,
+    defs: &BTreeMap<TextSize, usize>,
+) {
+    let of = |all: &BTreeMap<TextSize, usize>, at: &[TextSize]| {
+        let mut found: Vec<usize> = at.iter().filter_map(|at| all.get(at).copied()).collect();
+        found.sort_unstable();
+        found
+    };
+    resolution.imports = of(imports, &resolution.import_at);
+    if let Some(own) = &mut resolution.own {
+        own.defs = of(defs, &own.def_at);
+    }
 }
 
 impl Facts {
@@ -622,6 +637,8 @@ struct Collector<'a> {
     scopes: Vec<Scope>,
     /// Each import's index in the facts, by where its alias is written.
     import_index: BTreeMap<TextSize, usize>,
+    /// Each class and function by where its statement starts.
+    def_index: BTreeMap<TextSize, usize>,
     /// Each reference's line and column, by where it is written.
     reference_at: BTreeMap<TextSize, (usize, usize)>,
     /// Each call's line and column, by where it is written.
@@ -907,6 +924,14 @@ impl Collector<'_> {
         })
     }
 
+    /// The name of `base`, a base of a class: the class that is given type arguments, for one with a subscript.
+    fn base_name(&self, base: &Expr) -> Option<NameAt> {
+        match base {
+            Expr::Subscript(subscript) => self.base_name(&subscript.value),
+            base => self.name_at(base),
+        }
+    }
+
     /// The name that a value is a call of.
     fn made_by(&self, value: Option<&Expr>) -> Option<NameAt> {
         let called = value.and_then(Expr::as_call_expr)?;
@@ -1026,6 +1051,7 @@ impl Collector<'_> {
         };
         let at = self.facts.defs.len();
         self.facts.defs.push(def);
+        self.def_index.insert(function.start(), at);
         for decorator in &function.decorator_list {
             // Before what the decorator holds: of the calls that start at one place, the call that Python makes of it is the
             // one around, which is the first (`@__import__("functools").cache`).
@@ -1069,7 +1095,7 @@ impl Collector<'_> {
                 items.into_iter().map(|(_, text)| text).collect()
             });
         let positional = class.arguments.iter().flat_map(|given| &given.args);
-        let base_names = positional.map(|base| self.name_at(base)).collect();
+        let base_names = positional.map(|base| self.base_name(base)).collect();
         let def = Def {
             line: self.keyword_line(class.range, &class.decorator_list),
             name: class.name.id.to_string(),
@@ -1083,6 +1109,7 @@ impl Collector<'_> {
         };
         let at = self.facts.defs.len();
         self.facts.defs.push(def);
+        self.def_index.insert(class.start(), at);
         for decorator in &class.decorator_list {
             // Before what the decorator holds: of the calls that start at one place, the call that Python makes of it is the
             // one around, which is the first (`@__import__("functools").cache`).

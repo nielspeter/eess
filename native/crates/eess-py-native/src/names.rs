@@ -82,6 +82,17 @@ pub(crate) enum Names {
     Open(String),
 }
 
+/// Whether a read may give a value that no one name says: a parameter's, a tuple, what a call gives.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum Valued {
+    #[default]
+    No,
+    /// It may be something of such a value: `held.Error`, where `held` is what a call gives.
+    OfOne,
+    /// It may be such a value itself.
+    Itself,
+}
+
 /// A dotted name and each it starts with, the longest first.
 pub(crate) fn prefixes(name: &str) -> impl Iterator<Item = &str> {
     std::iter::successors(Some(name), |name| {

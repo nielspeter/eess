@@ -4,7 +4,7 @@
 use eess_kernel::words::TYPESCRIPT;
 use serde_json::json;
 
-use super::{Asked, Asks, Meant, Names, OfItsOwn, Read};
+use super::{Asked, Asks, Meant, Names, OfItsOwn, Read, Valued};
 use crate::PyVersion;
 use crate::facts::Facts;
 use crate::judge::loaded;
@@ -183,6 +183,50 @@ fn a_chain_of_a_hundred_thousand_names_is_followed_on_a_512_kib_thread() {
     let said: Vec<Names> = judged.into_iter().map(|(_, names)| names).collect();
     let names = ["os.getenv", "m5.a"];
     assert_eq!(said, names.map(|name| Names::Yes(name.to_owned())));
+}
+
+/// What is taken of a value is of one, however far down and by whatever name it is come to, and a value is one itself.
+#[test]
+fn what_is_taken_of_a_value_is_told_from_the_value() {
+    let files = [
+        (
+            "n.py",
+            "shared = make()\nclass Errors:\n    Error = shared\n",
+        ),
+        (
+            "m.py",
+            "import n\nfrom n import shared, Errors\nheld = make()\none, two = make()\nagain = held.Error\nif one:\n    either = held.Error\nelse:\n    either = make()\ndef run(given):\n    held, held.Error, held.errors.Error, one.Error, again, again.Error, either, given.Error\n    shared.Error, n.shared, n.shared.Error, n.errors, Errors.Error, OSError\n",
+        ),
+    ];
+    let said = over("taken-of-a-value", &files, |facts, file, modules| {
+        let reads = facts.references.iter().filter(|read| read.line > 10);
+        let valued = |read: &crate::facts::Reference| {
+            let meant = Meant::of(read.into(), file, OfItsOwn::ByItsModule, modules).unwrap();
+            (read.name.clone(), meant.valued())
+        };
+        reads.map(valued).collect::<Vec<_>>()
+    });
+    let expected = [
+        ("held", Valued::Itself),
+        ("held.Error", Valued::OfOne),
+        ("held.errors.Error", Valued::OfOne),
+        ("one.Error", Valued::OfOne),
+        ("again", Valued::OfOne),
+        ("again.Error", Valued::OfOne),
+        ("either", Valued::Itself),
+        ("given.Error", Valued::OfOne),
+        ("shared.Error", Valued::OfOne),
+        ("n.shared", Valued::Itself),
+        ("n.shared.Error", Valued::OfOne),
+        // What nothing gives, a field of a class and a builtin are none.
+        ("n.errors", Valued::No),
+        ("Errors.Error", Valued::No),
+        ("OSError", Valued::No),
+    ];
+    assert_eq!(
+        said,
+        expected.map(|(name, valued)| (name.to_owned(), valued))
+    );
 }
 
 /// A read that the scopes say nothing of what binds it is not known: a cause, never a pass.

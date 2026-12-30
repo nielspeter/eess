@@ -103,6 +103,26 @@ pub(crate) struct Place {
     pub imports: Vec<TextSize>,
     /// What the assignments of the scope whose binding it reads give it.
     pub assigned: BTreeSet<Assigned>,
+    /// Where the definitions are written that a class's body or a function around it gives it.
+    pub defs: Vec<TextSize>,
+    /// Whether its class's body has bound it by then ([`Own::in_its_class`]).
+    pub in_its_class: bool,
+}
+
+/// What a class's body or a function gives a name that is read in it, where that is a class, a function or the class's own.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct Own {
+    /// The `class` and the `def` statements of that body whose name it may be, each by its index in the module's definitions:
+    /// of a class's body, where names are read as the statements run, those that have ended by then.
+    #[serde(rename = "own_defs", skip_serializing_if = "Vec::is_empty")]
+    pub defs: Vec<usize>,
+    /// Whether it is the class's own for certain: a statement directly in its body has bound it by then, so nothing that the
+    /// module or a function around calls by the name is read.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub in_its_class: bool,
+    /// Where those definitions are written, until their indices are known.
+    #[serde(skip)]
+    pub(crate) def_at: Vec<TextSize>,
 }
 
 /// Where a call or a reference is, and what its dotted name names (plan 0686, task 19): its
@@ -167,6 +187,17 @@ pub struct Resolution {
     /// at that place (`__import__("os").system("ls")` and its `__import__("os")`), the one within, which is the last.
     #[serde(skip)]
     pub(crate) held_within: bool,
+    /// What the class's body or the function it is read in gives it; `None` for most names, which are the module's, a builtin's
+    /// or a value.
+    #[serde(flatten)]
+    pub own: Option<Box<Own>>,
+}
+
+impl Resolution {
+    /// Whether it is its class's own for certain ([`Own::in_its_class`]).
+    pub(crate) fn in_its_class(&self) -> bool {
+        self.own.as_ref().is_some_and(|own| own.in_its_class)
+    }
 }
 
 /// The resolution of a call or a reference whose first name is at `at` (`parts`: its dotted
@@ -199,6 +230,7 @@ pub(crate) fn resolution(
             held_alone: false,
             held_at: Vec::new(),
             held_within: false,
+            own: None,
         };
     };
     let place = bindings
@@ -251,13 +283,23 @@ pub(crate) fn resolution(
         held_alone: is_held(&place.assigned) && held_alone(&place.assigned),
         held_at: held_of(&place.assigned),
         held_within: false,
+        own: (place.in_its_class || !place.defs.is_empty()).then(|| {
+            Box::new(Own {
+                defs: Vec::new(),
+                in_its_class: place.in_its_class,
+                def_at: place.defs.clone(),
+            })
+        }),
         import_at: place.imports.clone(),
         alias_at: place
             .assigned
             .iter()
             .filter_map(|given| match given {
                 Assigned::Name(at) => Some(*at),
-                Assigned::Other | Assigned::Value | Assigned::Held(_) => None,
+                Assigned::Other
+                | Assigned::Value
+                | Assigned::Held(_)
+                | Assigned::Definition { .. } => None,
             })
             .collect(),
     }
@@ -308,7 +350,10 @@ impl Bindings {
         self.of_the_module.iter().flat_map(|(name, given)| {
             given.iter().filter_map(move |given| match given {
                 Assigned::Name(at) => Some((name.as_str(), *at)),
-                Assigned::Other | Assigned::Value | Assigned::Held(_) => None,
+                Assigned::Other
+                | Assigned::Value
+                | Assigned::Held(_)
+                | Assigned::Definition { .. } => None,
             })
         })
     }
@@ -360,6 +405,7 @@ impl Resolver<'_> {
             // A class's name is the class's once it binds it, and until then the one around it.
             let read = [binder, fallback].into_iter().flatten();
             let assigned = read.flat_map(|at| self.given_in(&occurrence.name, at, chain));
+            let assigned: BTreeSet<Assigned> = assigned.collect();
             bindings.names.insert(
                 occurrence.at,
                 Place {
@@ -367,7 +413,10 @@ impl Resolver<'_> {
                     lookup,
                     origin,
                     imports,
-                    assigned: assigned.collect(),
+                    defs: defined_in([binder, fallback], occurrence, chain),
+                    in_its_class: binder
+                        .is_some_and(|binder| is_settled(at(chain, binder), occurrence)),
+                    assigned,
                 },
             );
         }
@@ -482,7 +531,9 @@ impl Resolver<'_> {
                 class.map_or((free, None), |class| (Some(class), free))
             }
         };
-        (Some(lookup), binder, fallback)
+        // Once the class has bound it, nothing around the class is read.
+        let is_the_classes = binder.is_some_and(|binder| is_settled(at(chain, binder), occurrence));
+        (Some(lookup), binder, fallback.filter(|_| !is_the_classes))
     }
 
     /// What `name` is, and where the imports that bind it are written: the scope at `binder` in
@@ -549,6 +600,33 @@ impl Resolver<'_> {
         };
         (origin, places)
     }
+}
+
+/// Where the classes and the functions are written that the scopes at `read` in `chain` define by the name of `occurrence`, but
+/// for the module's: in a class's body, those that have ended where it is written.
+fn defined_in(read: [Option<usize>; 2], occurrence: &Occurrence, chain: &[&Node]) -> Vec<TextSize> {
+    let scopes = read.into_iter().flatten().filter(|index| *index != 0);
+    let given = scopes.flat_map(|index| {
+        let scope = at(chain, index);
+        let in_a_class = scope.block == Block::Class;
+        let given = scope.assigned.get(&occurrence.name).into_iter().flatten();
+        given.filter_map(move |given| match given {
+            Assigned::Definition { at, end } if !in_a_class || *end <= occurrence.at => Some(*at),
+            _ => None,
+        })
+    });
+    given.collect()
+}
+
+/// Whether `scope`, a class's body, has bound the name of `occurrence` where that is written, and no statement has unbound it
+/// since: a name of its own, and none that it declares `global` or `nonlocal`.
+fn is_settled(scope: &Node, occurrence: &Occurrence) -> bool {
+    let bound = scope.settled.get(&occurrence.name);
+    let used = scope.uses.get(&occurrence.name);
+    let is_another = used.is_some_and(|used| used.nonlocal || used.declared_global);
+    let unbound = scope.unbound.get(&occurrence.name);
+    let is_unbound = unbound.is_some_and(|start| *start <= occurrence.at);
+    !is_another && !is_unbound && bound.is_some_and(|end| *end <= occurrence.at)
 }
 
 /// The scope of `chain` at `index`, the module when there is none.

@@ -25,7 +25,7 @@ Way = collections.namedtuple("Way", "to doubted counts why")
 # `unread`: the module is one of the project's that is found and not read, and may give any name, whatever is asked for.
 Gap = collections.namedtuple("Gap", "module missing why parts last of_a_module lacked unread", defaults=[None, False])
 # What a binding says: its ways, the gaps, whether it may be what none of them says, why it is not known which of several it
-# is, whether it may be a value, and whether a class or a function is defined by the name.
+# is, whether it may be a value, and the classes and functions it may be, each by its file and its qualname.
 Ways = collections.namedtuple("Ways", "ways gaps rest parted value defined")
 NOTHING = {"things": frozenset(), "gaps": frozenset(), "defined": frozenset(), "value": False}
 OTHER = Thing(frozenset(), None, False, True, frozenset())
@@ -107,7 +107,7 @@ class Meaning:
         if read["lookup"] not in LOOKUPS or (read["bound"], read["declined"]) not in BINDINGS:
             raise SystemExit(f"a binding the evaluator does not read: {read['lookup']}, {read['bound']}, {read['declined']}")
         key = ("read", path, read["parts"][0], tuple(read["imports"]), tuple(read.get("aliases", ())), read["bound"], read["declined"],
-               read["lookup"] in ("fast", "cell", "free", "class_or_free"), bool(read.get("opaque")), bool(read.get("value")), as_written,
+               read["lookup"] in ("fast", "cell", "free", "class_or_free") or bool(read.get("in_its_class")), tuple(read.get("own_defs", ())), bool(read.get("opaque")), bool(read.get("value")), as_written,
                tuple(read.get("held", ())), bool(read.get("held_alone")))
         self.firsts.setdefault(key, own)
         return key
@@ -119,7 +119,7 @@ class Meaning:
 
     def of_a_read(self, node: tuple) -> Ways:
         """What gives a name what it is, as a file reads it."""
-        _, path, first, imports, aliases, bound, declined, inner, opaque, value, as_written, held, held_alone = node
+        _, path, first, imports, aliases, bound, declined, inner, own_defs, opaque, value, as_written, held, held_alone = node
         project, own, facts = self.project, self.firsts[node], self.project.read_at_path(path)
         # A name given what a call that imports a module by name returns is the module, as `import m as k` binds it, where the
         # call is such a function for certain and writes the name out (bug 1009); what any other call gives it is what no name
@@ -182,6 +182,13 @@ class Meaning:
         else:
             of_the_module = bound == "local" and not inner
             names = [f"{name}.{first}" for name in sorted(project.module_names_of(path))] if of_the_module else []
+            # What a class's body defines is `module.Outer.Inner`; what a function does has a name that no rule can write.
+            its_own = sorted({f"{name}.{facts['defs'][at]['qualname']}" for at in own_defs for name in project.module_names_of(path)})
+            if of_the_module and its_own:
+                parted = f"`{first}` is the class's own where a condition holds, and the module's where it does not"
+                ways.append(itself._replace(to=("itself", tuple(its_own))))
+            else:
+                names += its_own
             names += [first] if bound == "none" or opaque or as_written else []
             ways += [itself._replace(to=("itself", tuple(names)))] if names or of_the_module else []
             if of_the_module and starred:
@@ -201,8 +208,8 @@ class Meaning:
             located = project.located(row, path, own) if "doubt" in row else None
             gaps += self.gaps(located, None, path) if located else []
             self.add_doubt(ways, gaps, first, row, named_by(row, project.absolute(located, path, own)) if located else None)
-        defined = not inner and any(each["qualname"] == first for each in facts["defs"])
-        return Ways(ways, gaps, rest, parted, value, (path, first) if defined else None)
+        defined = {facts["defs"][at]["qualname"] for at in own_defs} | {each["qualname"] for each in facts["defs"] if not inner and each["qualname"] == first}
+        return Ways(ways, gaps, rest, parted, value, frozenset((path, name) for name in defined))
 
     def of_a_module(self, node: tuple) -> Ways:
         """What gives a name of a module of the project what it is, as others take it: each statement that binds it may."""
@@ -264,7 +271,7 @@ class Meaning:
         for row in doubts:
             gaps += self.gaps(project.asked_of(row, over, self.reading), None, path) if "doubt" in row else []
             self.add_doubt(ways, gaps, first, row, named_by(row, project.absolute_in(row, over)) if "doubt" in row else None)
-        return Ways(ways, gaps, rest, parted, first in facts["values"], (project.source_path(over), first) if defined else None)
+        return Ways(ways, gaps, rest, parted, first in facts["values"], frozenset([(project.source_path(over), first)] if defined else []))
 
     @staticmethod
     def held(rows: list) -> tuple:
@@ -446,7 +453,7 @@ class Meaning:
             out["things"] |= {OTHER._replace(by=by)} if ways.rest else set()
             out["gaps"] |= set(ways.gaps)
             out["value"] = out["value"] or ways.value
-            out["defined"] |= {ways.defined} - {None}
+            out["defined"] |= ways.defined
         return {"things": frozenset(out["things"]), "gaps": frozenset(out["gaps"]), "defined": frozenset(out["defined"]), "value": out["value"]}
 
     def of_way(self, way: Way, get) -> dict:
