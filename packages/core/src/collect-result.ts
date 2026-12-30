@@ -2,6 +2,7 @@ import type { ArchViolation } from './violation.js'
 import { isRecord } from './type-guards.js'
 import {
   called as nativeCalled,
+  declaredMissingOf,
   kernelCall,
   violationOf,
   passed as nativePassed,
@@ -66,6 +67,20 @@ export interface CollectResult extends Array<ArchViolation> {
    * adds no generic zero-examined finding and claims no declared emptiness.
    */
   readonly undecided?: number
+  /** What the rules of this receipt declare missing with `.expectMissing()`, an entry for each rule that declares anything. */
+  readonly declaredMissing?: readonly DeclaredMissing[]
+}
+
+/** What one rule declares missing with `.expectMissing()`: a pass that rests on it is told from a plain one by this. */
+export interface DeclaredMissing {
+  /** The rule in words. */
+  readonly rule: string
+  /** Its id, where it has one. */
+  readonly ruleId?: string
+  /** What it examined. */
+  readonly examined: number
+  /** The texts, as the rule writes them. */
+  readonly missing: readonly string[]
 }
 
 /** Evidence a caller supplies alongside the violations. */
@@ -76,6 +91,7 @@ export interface Evidence {
   readonly notRun?: boolean
   readonly deadGlob?: string
   readonly undecided?: number
+  readonly declaredMissing?: readonly DeclaredMissing[]
 }
 
 /**
@@ -108,6 +124,9 @@ export function collectResult(
         ...(evidence.undecided === undefined || evidence.undecided === 0
           ? {}
           : { undecided: evidence.undecided }),
+        ...(evidence.declaredMissing === undefined || evidence.declaredMissing.length === 0
+          ? {}
+          : { declaredMissing: evidence.declaredMissing }),
       })
     },
   )
@@ -138,6 +157,8 @@ export function hasEvidence(value: readonly ArchViolation[]): value is CollectRe
  * - **A member with no evidence poisons the merge**, rather than being counted
  *   as zero. A dead member must not be able to hide inside a healthy sum, so
  *   the result carries no evidence either and the emitter says so.
+ * - **`declaredMissing` is every member's**, one after another: what a rule declares is said of it
+ *   whatever the others are.
  */
 export function mergeCollectResults(parts: readonly (readonly ArchViolation[])[]): CollectResult {
   return nativeCalled('mergeCollectResults', '@nielspeter/eess', nativePassed([parts]), () => {
@@ -159,6 +180,7 @@ function evidenceOf(r: CollectResult): Evidence {
     ...(r.notRun === true ? { notRun: true } : {}),
     ...(r.deadGlob === undefined ? {} : { deadGlob: r.deadGlob }),
     ...(r.undecided === undefined ? {} : { undecided: r.undecided }),
+    ...(r.declaredMissing === undefined ? {} : { declaredMissing: r.declaredMissing }),
   }
 }
 
@@ -176,5 +198,6 @@ function gatedReceipt(given: readonly ArchViolation[], gated: unknown): CollectR
     ...(e['notRun'] === true ? { notRun: true } : {}),
     ...(typeof e['deadGlob'] === 'string' ? { deadGlob: e['deadGlob'] } : {}),
     ...(typeof e['undecided'] === 'number' ? { undecided: e['undecided'] } : {}),
+    declaredMissing: declaredMissingOf(e['declaredMissing']),
   })
 }

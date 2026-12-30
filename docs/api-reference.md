@@ -59,11 +59,12 @@ never ran are not the same value.
 properties, so `.length`, iteration, `map`, `filter` and `for…of` all behave
 exactly as before.
 
-| Property        | Type      | Meaning                                                         |
-| --------------- | --------- | --------------------------------------------------------------- |
-| `examined`      | `number`  | Units this rule reached its assertion over. The denominator.    |
-| `sourceEmpty`   | `true`    | The source loaded nothing at all, before any selection ran.     |
-| `declaredEmpty` | `boolean` | A caller declared this set legitimately empty — and it expires. |
+| Property          | Type                | Meaning                                                                                                                                                                 |
+| ----------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `examined`        | `number`            | Units this rule reached its assertion over. The denominator.                                                                                                            |
+| `sourceEmpty`     | `true`              | The source loaded nothing at all, before any selection ran.                                                                                                             |
+| `declaredEmpty`   | `boolean`           | A caller declared this set legitimately empty — and it expires.                                                                                                         |
+| `declaredMissing` | `DeclaredMissing[]` | What each rule declares missing with [`.expectMissing()`](/modules#a-folder-that-is-not-there-yet-or-no-longer): `rule`, `ruleId`, `examined` and the texts, `missing`. |
 
 | Export                | Signature                                 | What it does                                                          |
 | --------------------- | ----------------------------------------- | --------------------------------------------------------------------- |

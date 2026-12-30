@@ -8,7 +8,10 @@ import {
   ArchRuleError,
   crossLayer,
   defineCondition,
+  dispatchRule,
+  finishPreset,
   haveMatchingCounterpart,
+  mergeCollectResults,
   modules,
   project,
   slices,
@@ -177,5 +180,63 @@ describe('at the doors that end a rule', () => {
     const held = run('check', 'arch.rules.mjs', '--baseline', 'arch-baseline.json')
     expect(`${held.stdout}${held.stderr}`).toContain('has a near name')
     expect(held.status).toBe(1)
+  })
+})
+
+describe('what rests on a declaration says so', () => {
+  const declared = (id: string, glob: string) => forbids(glob).expectMissing(glob).rule({ id })
+
+  it('in the receipt, which a merge keeps', () => {
+    const [v1, old] = [declared('no/v1', 'src/v1/**'), declared('no/old', 'src/old/**')]
+    const entry = (ruleId: string, glob: string) => ({
+      rule: expect.stringContaining(glob),
+      ruleId,
+      examined: 3,
+      missing: [glob],
+    })
+    expect(v1.violations().declaredMissing).toEqual([entry('no/v1', 'src/v1/**')])
+    expect(forbids('src/v1/**').violations().declaredMissing).toBeUndefined()
+    const parts = [v1.violations(), forbids('src/x/**').violations(), old.violations()]
+    const all = [entry('no/v1', 'src/v1/**'), entry('no/old', 'src/old/**')]
+    expect(mergeCollectResults(parts).declaredMissing).toEqual(all)
+    const finished = finishPreset(mergeCollectResults(parts), { report: 'return' })
+    expect(finished.declaredMissing).toEqual(all)
+    const warned = dispatchRule(forbids('src/v1/**').expectMissing('src/v1/**'), 'no/v1', 'error', {
+      'no/v1': 'warn',
+    })
+    expect(warned.declaredMissing).toEqual([entry('no/v1', 'src/v1/**')])
+  })
+
+  const line = 'the rules declare missing: `src/v1/**` (`no/v1`); `src/old/**` (`no/old`)'
+  const check = (format: string) => {
+    const index = pathToFileURL(resolve(import.meta.dirname, '../dist/index.js')).href
+    const rule = (id: string, glob: string) =>
+      `modules(p).should().notImportFrom('${glob}').expectMissing('${glob}').rule({ id: '${id}' })`
+    const rules = [rule('no/v1', 'src/v1/**'), rule('no/old', 'src/old/**')]
+    writeFileSync(
+      join(dir, 'declared.rules.mjs'),
+      `import { modules, project } from '${index}'\nconst p = project('tsconfig.json')\nexport default [${rules.join(', ')}]\n`,
+    )
+    const cli = resolve(import.meta.dirname, '../dist/cli/bin.js')
+    const args = [cli, 'check', 'declared.rules.mjs', '--format', format]
+    const run = spawnSync(process.execPath, args, { cwd: dir, encoding: 'utf8' })
+    expect(run.status, run.stderr).toBe(0)
+    return run
+  }
+
+  it('at the end of a run, on the terminal and on GitHub', () => {
+    expect(check('terminal').stderr).toContain(`\n  ${line}\n`)
+    expect(check('github').stdout).toContain(`  ${line}\n`)
+  })
+
+  it('and in the document of a run, on the entry of each rule', () => {
+    const said: unknown = JSON.parse(check('json').stdout)
+    expect(said).toMatchObject({
+      notes: [{ text: line, warns: false }],
+      rules: [
+        { ruleId: 'no/v1', examined: 3, declaredMissing: { 'src/v1/**': 0 } },
+        { ruleId: 'no/old', examined: 3, declaredMissing: { 'src/old/**': 0 } },
+      ],
+    })
   })
 })

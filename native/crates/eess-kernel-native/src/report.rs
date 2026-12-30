@@ -182,6 +182,15 @@ pub enum Gate {
 }
 
 pub fn evidence_gate(evidence: Option<&Evidence>, count: usize) -> Gate {
+    let mut gated = gated(evidence, count);
+    if let Gate::Appended(_, after) | Gate::Replaced(_, after) = &mut gated {
+        let declared = evidence.map(|before| before.declared_missing.clone());
+        after.declared_missing = declared.unwrap_or_default();
+    }
+    gated
+}
+
+fn gated(evidence: Option<&Evidence>, count: usize) -> Gate {
     let Some(evidence) = evidence else {
         return Gate::Appended(no_receipt_violation(), Evidence::examined(0));
     };
@@ -223,8 +232,7 @@ pub fn evidence_gate(evidence: Option<&Evidence>, count: usize) -> Gate {
                 declared_empty: evidence.declared_empty,
                 not_run: evidence.not_run,
                 dead_glob: evidence.dead_glob.clone(),
-                undecided: 0,
-                why_nothing: None,
+                ..Evidence::default()
             },
         );
     }
@@ -384,6 +392,7 @@ pub fn finish_preset_with(
                 source_empty: evidence.source_empty,
                 dead_glob: evidence.dead_glob.clone(),
                 declared_empty: true,
+                declared_missing: evidence.declared_missing.clone(),
                 ..Evidence::default()
             },
         ),

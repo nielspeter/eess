@@ -508,7 +508,7 @@ export {
   EMITTER_CONTRADICTORY_EVIDENCE,
   EMITTER_SOURCE_EMPTY,
 } from '@nielspeter/eess'
-export type { Evidence } from '@nielspeter/eess'
+export type { DeclaredMissing, Evidence } from '@nielspeter/eess'
 export type {
   RuleSeverity,
   PresetBaseOptions,

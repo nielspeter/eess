@@ -4,6 +4,8 @@
 //! and what its project holds.
 use serde_json::Value;
 
+use serde::{Deserialize, Serialize};
+
 use crate::glob::Glob;
 use crate::words::Words;
 
@@ -12,6 +14,20 @@ use crate::words::Words;
 pub struct Missing {
     pub text: String,
     pub not: Vec<String>,
+}
+
+/// What one rule declares missing, as its receipt carries it beside the verdict (ADR-014, plan 1248): nothing met the rule's
+/// target, and here is where the rule says that this is right.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Declares {
+    /// The rule in words, and its id.
+    pub rule: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rule_id: Option<String>,
+    pub examined: i64,
+    /// The texts, as the rule writes them.
+    pub missing: Vec<String>,
 }
 
 /// What is wrong with a declaration: what is said of it after "this rule's", and what to do.

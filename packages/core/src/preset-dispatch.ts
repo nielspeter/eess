@@ -82,6 +82,7 @@ export function dispatchRule(
       if (member(severity, 'warn') !== true) return violations
       return collectResult(kernelKept(violations, kernelWarned(violations)), {
         examined: violations.examined,
+        declaredMissing: violations.declaredMissing,
       })
     },
   )

@@ -2981,6 +2981,7 @@ pub fn collected(
         Evidence {
             examined,
             declared_empty: counted.declared_empty,
+            declared_missing: missing::declares(rule, examined),
             ..Evidence::default()
         },
     ))
@@ -3872,9 +3873,11 @@ fn filtered(
         others: Default::default(),
     };
     let counted = counted.get();
+    let examined = counted.examined.unwrap_or(0) as i64;
     let evidence = Evidence {
-        examined: counted.examined.unwrap_or(0) as i64,
+        examined,
         declared_empty: counted.declared_empty,
+        declared_missing: missing::declares(rule, examined),
         ..Evidence::default()
     };
     let counted = counted.examined.is_some();

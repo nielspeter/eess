@@ -7,11 +7,11 @@
 use std::collections::BTreeSet;
 
 use eess_kernel::glob::negation;
-use eess_kernel::missing::{Fault, Missing};
+use eess_kernel::missing::{Declares, Fault, Missing};
 use eess_kernel::violation::UNSUPPRESSABLE;
 use eess_kernel::words::TYPESCRIPT;
 
-use super::{Cond, Context, Finding, Rule, Target};
+use super::{Cond, Context, Finding, NO_ID, Rule, Target, described};
 use crate::eval_rest::{Discovery, RestCond, SliceCond, Whole};
 use crate::misread::quoted;
 use crate::vacuity::Kind;
@@ -116,6 +116,25 @@ fn meets(context: &Context, glob: &str, asked: Asked) -> Option<String> {
             quoted(&edge.specifier)
         ))
     })
+}
+
+/// What `rule` declares missing, for its receipt: one line, or none.
+pub(super) fn declares(rule: &Rule, examined: i64) -> Vec<Declares> {
+    if rule.missing.is_empty() {
+        return Vec::new();
+    }
+    let named = rule.id != NO_ID;
+    let texts = rule.missing.iter().map(|missing| missing.text.clone());
+    vec![Declares {
+        rule: if named {
+            rule.sentence.clone()
+        } else {
+            described(rule)
+        },
+        rule_id: named.then(|| rule.id.clone()),
+        examined,
+        missing: texts.collect(),
+    }]
 }
 
 /// What is wrong with each declaration of `rule`, each a finding of the rule itself that nothing suppresses.

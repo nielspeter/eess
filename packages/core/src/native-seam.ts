@@ -20,7 +20,7 @@ import { isAbsolute, posix, relative, resolve } from 'node:path'
 import { availableParallelism } from 'node:os'
 import { types } from 'node:util'
 import { collectResult, hasEvidence } from './collect-result.js'
-import type { CollectResult, Evidence } from './collect-result.js'
+import type { CollectResult, DeclaredMissing, Evidence } from './collect-result.js'
 import { ArchConfigError, isArchConfigError, isArchRuleError } from './errors.js'
 import type { ArchViolation } from './violation.js'
 import type { CheckOptions } from './check-options.js'
@@ -1552,7 +1552,20 @@ function evidenceOf(r: Record<string, unknown>): Evidence {
     ...(typeof r['undecided'] === 'number' && r['undecided'] > 0
       ? { undecided: r['undecided'] }
       : {}),
+    declaredMissing: declaredMissingOf(r['declaredMissing']),
   }
+}
+
+/** What the rules of an answer declare missing, as the engine lists it; none where it lists none. */
+export function declaredMissingOf(listed: unknown): readonly DeclaredMissing[] {
+  return arrayOf(listed)
+    .filter(isRecord)
+    .map((one) => ({
+      rule: String(one['rule']),
+      ...(typeof one['ruleId'] === 'string' ? { ruleId: one['ruleId'] } : {}),
+      examined: typeof one['examined'] === 'number' ? one['examined'] : 0,
+      missing: stringsOf(one['missing']),
+    }))
 }
 
 /** The engine's receipt, through the kernel's one constructor (clause 4). */
@@ -1795,6 +1808,7 @@ function judgingOf(builder: object, kind: KernelKind, select = false): Judging {
                   notRun: ev('notRun'),
                   deadGlob: ev('deadGlob'),
                   undecided: ev('undecided'),
+                  declaredMissing: ev('declaredMissing'),
                 }
               : null,
         }
@@ -3253,6 +3267,7 @@ function receiptData(
           notRun: receipt.notRun,
           deadGlob: receipt.deadGlob,
           undecided: receipt.undecided,
+          declaredMissing: receipt.declaredMissing,
         }
       : null,
   }
@@ -3542,7 +3557,14 @@ const BUILDER_FIELDS = [
 /** The rule metadata `describeRule()` and a terminal's request read. */
 const METADATA = ['id', 'because', 'suggestion', 'docs', 'imperative']
 /** The evidence of a receipt a builder's own `collectViolations()` returns, as the host reads it. */
-const EVIDENCE = ['sourceEmpty', 'declaredEmpty', 'notRun', 'deadGlob', 'undecided']
+const EVIDENCE = [
+  'sourceEmpty',
+  'declaredEmpty',
+  'notRun',
+  'deadGlob',
+  'undecided',
+  'declaredMissing',
+]
 
 /**
  * Whether reading `key` of `o` runs no code: `o` is no proxy, and `key` is absent or a value

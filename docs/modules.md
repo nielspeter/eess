@@ -175,6 +175,15 @@ modules(p)
   .check()
 ```
 
+A run lists what its rules declare, so that a pass that rests on a declaration is told from a plain one:
+
+```
+✓ eess-ts — 12 rules across 1 file · 0 failing (1.20s)
+  the rules declare missing: `src/legacy/**` (`layers/no-legacy`)
+```
+
+In `--format json` it is one of the document's `notes`, and in `rules` the rule has an entry with `declaredMissing`. In a test, it is `declaredMissing` on what `violations()` answers.
+
 It is asked of the files that the project reads and of what they import, never of the disk, so it says the same in every checkout. A glob of `onlyHaveTypeImportsFrom()` is declared in the same way, and so is [a layer](/slices#a-layer-with-no-files-yet).
 
 ### Required Dependencies
