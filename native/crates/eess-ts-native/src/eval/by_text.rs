@@ -447,3 +447,6 @@ pub(super) fn remedy_of(
         remedy(context, &dotted, file, edge)
     })
 }
+
+#[cfg(test)]
+mod tests;
