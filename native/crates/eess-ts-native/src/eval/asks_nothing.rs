@@ -3,6 +3,7 @@
 //!
 //! Here are the conditions of which that is certain. One that allows a list, `onlyImportFrom()`, forbids every import where the
 //! list is empty, and `dependOn()` asks for one that nothing is: both find something, and nothing is said of them.
+//! A schema rule has the same words from here (bug 1272): `crate::graphql` judges it, on no project.
 use eess_kernel::violation::UNSUPPRESSABLE;
 
 use super::judge::ASSERTS_NOTHING_DOCS;
@@ -41,6 +42,17 @@ fn certain(rule: &Rule) -> (Vec<(&'static str, &'static str)>, bool) {
     (names.into_iter().map(|name| (name, list)).collect(), every)
 }
 
+/// What is said of `condition`, whose list of `list`s is empty, and what to do about it.
+pub(crate) fn said(condition: &str, list: &str) -> (String, String) {
+    let fix = format!(
+        "Name the {list}s that it is about. Where the list is rightly empty, leave this condition out while it is, and the whole rule if it has no other."
+    );
+    let message = format!(
+        "{condition} names no {list}, so it asks nothing and can never fail. {fix} {UNSUPPRESSABLE}"
+    );
+    (message, fix)
+}
+
 /// The finding of each such condition, beside what the others of the rule find. None of a rule that declares `.expectEmpty()`:
 /// that one finds the first module that comes, and is told of its list once the declaration is gone.
 pub(super) fn of(rule: &Rule) -> Vec<Finding> {
@@ -50,12 +62,7 @@ pub(super) fn of(rule: &Rule) -> Vec<Finding> {
     let (found, every) = certain(rule);
     let name = super::described(rule);
     let told = found.into_iter().map(|(condition, list)| {
-        let fix = format!(
-            "Name the {list}s that it is about. Where the list is rightly empty, leave this condition out while it is, and the whole rule if it has no other."
-        );
-        let message = format!(
-            "{condition} names no {list}, so it asks nothing and can never fail. {fix} {UNSUPPRESSABLE}"
-        );
+        let (message, fix) = said(condition, list);
         Finding {
             // A rule with no other condition asserts nothing, which is what a finding with these docs says of it.
             docs: every.then(|| ASSERTS_NOTHING_DOCS.to_string()),

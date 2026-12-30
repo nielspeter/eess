@@ -23,7 +23,7 @@ pub mod diagnose;
 /// A `!…` that takes nothing out of what an `onlyImportFrom()` or an `onlyBeImportedVia()` allows, and leaves it nothing to find.
 mod allows_all;
 /// A condition that is given an empty list, and so finds nothing in any project.
-mod asks_nothing;
+pub(crate) mod asks_nothing;
 /// An import glob that is a folder's own path, or a scope alone, and so finds no import of what is in it.
 mod bare_folder;
 /// A glob written as an import is, `./x*`, and the imports it passes over.

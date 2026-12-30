@@ -219,9 +219,12 @@ fn assertion(rule: &Rule, target: Option<&Target>) -> Result<Option<String>, Str
     if rule.duplicates.is_some() {
         return Ok(None);
     }
-    // A `GraphqlRuleBuilder` asserts something once it has a condition, whatever its project.
+    // A `GraphqlRuleBuilder` asserts something once it has a condition that names something, whatever its project.
     if let Some(advice) = crate::graphql::assertion_advice(rule) {
-        return Ok(rule.words.1.is_empty().then_some(advice));
+        return Ok(match rule.words.1.is_empty() {
+            true => Some(advice),
+            false => crate::graphql::asserts_nothing(rule),
+        });
     }
     let target =
         target.ok_or("assertionAdvice() of a rule read against no project is not ported")?;
