@@ -65,7 +65,7 @@ And one of what it says to write: a `!` that names no import by itself, `'**', '
 
 **Left for a 2.0** ([plan 1249](../../plans/1249-a-dead-target-is-a-finding.md)): to read the list as people read it, a `!` taking out of what the others allow, or to ask for the two steps. The first changes what a green rule means, the second turns a rule red that finds what it is meant to, `'!src/infra/**', '**/index.ts'`.
 
-`onlyBeImportedVia()` reads its globs the same way: [bug 1222](../1222-a-negated-glob-beside-another-in-only-be-imported-via-lets-in-what-it-names.md).
+`onlyBeImportedVia()` reads its globs the same way: [bug 1222](./1222-a-negated-glob-beside-another-in-only-be-imported-via-lets-in-what-it-names.md).
 
 The code is `native/crates/eess-ts-native/src/eval/allows_all.rs`.
 
