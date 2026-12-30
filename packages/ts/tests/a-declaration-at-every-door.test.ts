@@ -101,7 +101,8 @@ describe('eess-ts reads what a rule declares missing', () => {
 
   it('and doctor has no finding', () => {
     const document: unknown = JSON.parse(run('doctor', 'arch.rules.mjs', '--format', 'json').out)
-    expect(document).toEqual({ findings: [], loadFailures: [] })
+    const targets = [{ rule: 'd/glob', glob: 'src/none/**', ground: 'declared' }]
+    expect(document).toMatchObject({ findings: [], loadFailures: [], targets })
   })
 
   it('and each run of one process says its own, as `--watch` makes them', () => {

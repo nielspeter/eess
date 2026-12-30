@@ -107,7 +107,7 @@ describe('a glob that a rule forbids an import by, and that nothing meets', () =
     expect(found?.advice.replaceAll(dir, '<dir>')).toBe(INFAR)
     expect(diagnose([told('src/v1/**').expectMissing('src/v1/**', { not: 'src/v2' })])).toEqual([])
     // What `check` says of it is as it was.
-    expect(told('src/infar/**').violations()).toEqual([])
+    expect(told('src/infar/**').violations()).toHaveLength(0)
   })
 
   it('is no finding of `doctor` where it is declared, and the ground says so', () => {

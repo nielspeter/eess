@@ -282,7 +282,8 @@ describe('bug 0357: doctor and check agree about a cardinality rule', () => {
       .that()
       .resideInFolder(GENUINELY_GONE)
       .should()
-      .notImportFrom('**/no-such-package/**')
+      // A folder that is there: a ban on one that is not is a dead glob of its own (plan 1248).
+      .notImportFrom('**/legacy/**')
       .rule({ id: 'test/0357' })
     // The finding KIND, not merely that each tool speaks. A first draft asserted
     // `doctor: true` and a sabotage row that applied the new guard to EVERY rule fired
