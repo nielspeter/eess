@@ -1,5 +1,27 @@
 # @nielspeter/eess-crossvalidate
 
+## 1.1.4
+
+### Patch Changes
+
+- 7883872: Every request to the native engine now says which form of its answers this package reads. Nothing you see changes. It is what lets a later engine tell an older package from a newer one, and answer it in a form it reads, or refuse by name, where until now it could be misread (plan 1203). Update the eess packages of a project together: a release before this one says nothing, and is answered in the first form.
+- Updated dependencies [a9fe802]
+- Updated dependencies [fbafe04]
+- Updated dependencies [42efbcc]
+- Updated dependencies [96ae59a]
+- Updated dependencies [62d556d]
+- Updated dependencies [b488a62]
+- Updated dependencies [5d6d991]
+- Updated dependencies [f33d9b5]
+- Updated dependencies [e8bfaba]
+- Updated dependencies [d014fc0]
+- Updated dependencies [b653e32]
+- Updated dependencies [7883872]
+- Updated dependencies [1696814]
+- Updated dependencies [a3b4928]
+- Updated dependencies [5c5a5c7]
+  - @nielspeter/eess@1.4.0
+
 ## 1.1.3
 
 ### Patch Changes
