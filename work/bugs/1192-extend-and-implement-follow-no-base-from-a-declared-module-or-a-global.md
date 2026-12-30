@@ -24,7 +24,7 @@ The same holds of a base in a `declare module 'x' { … }` of the project, in a 
 
 Other forms that 0.16.0 follows and eess-ts since 1.0.0 does not, found by the second review of [bug 1191](./fixed/1191-extend-and-implement-follow-no-base-behind-an-export-equals.md). In each the base stands in a file of the project, and
 only what the clause does not write is missed: `extends n['Base']`, `(n.Base as typeof n.Base)`, and a `const X` that is a conditional, an `as`, an array pattern or a destructured name with a default; and
-a class whose base is a parameter, `(X: typeof Base) => class extends X`. Low, each: they are rare, and none needs the design below. (A member of an object is [bug 1197](./1197-extend-and-implement-follow-no-base-behind-an-object-or-a-commonjs-export.md).)
+a class whose base is a parameter, `(X: typeof Base) => class extends X`. And where one block of a namespace `N` exports a class `Base` and a later one an interface `Base`, `implements N.Base` misses what the interface extends. Low, each: they are rare, and none needs the design below. (A member of an object is [bug 1197](./1197-extend-and-implement-follow-no-base-behind-an-object-or-a-commonjs-export.md).)
 
 In 424 installed declaration files, 34 of 5,154 pairs of a class and a name it reaches are missed, all by this.
 
