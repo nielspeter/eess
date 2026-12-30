@@ -19,6 +19,24 @@ fn member<'a>(d: &'a Value, key: &str) -> Result<Option<&'a str>, String> {
     }
 }
 
+/// What a description says that its rule declares missing (`.expectMissing()`), after the rule's own words: nothing is there today,
+/// and that is meant. Nothing where the rule declares none.
+fn declared_missing(d: &Value) -> Result<String, String> {
+    let Some(missing) = d.get("declaredMissing").filter(|m| !m.is_null()) else {
+        return Ok(String::new());
+    };
+    let texts = missing.as_array().and_then(|texts| {
+        let texts = texts
+            .iter()
+            .map(|text| Some(format!("`{}`", text.as_str()?)));
+        texts.collect::<Option<Vec<String>>>()
+    });
+    let texts = texts.ok_or_else(|| {
+        format!("a description whose `declaredMissing` is {missing}, which explain does not read")
+    })?;
+    Ok(format!(" (declared missing: {})", texts.join(", ")))
+}
+
 /// `explain --format json`: `JSON.stringify({ rules, generatedAt }, null, 2)` and a line end.
 pub fn explain_json(descriptions: &[Value], generated_at: &str) -> Result<String, String> {
     let mut document = Map::new();
@@ -41,8 +59,9 @@ pub fn explain_markdown(descriptions: &[Value]) -> Result<String, String> {
     for d in descriptions {
         let rule = member(d, "rule")?.filter(|r| !r.is_empty()).unwrap_or("-");
         out.push_str(&format!(
-            "| {} | {rule} | {} | {} |\n",
+            "| {} | {rule}{} | {} | {} |\n",
             member(d, "id")?.unwrap_or("-"),
+            declared_missing(d)?,
             member(d, "because")?.unwrap_or("-"),
             member(d, "suggestion")?.unwrap_or("-"),
         ));
@@ -105,7 +124,7 @@ pub fn explain_agent(descriptions: &[Value]) -> Result<String, String> {
     for (group, rules) in &groups {
         lines.push(format!("### {}", title_case(group)));
         lines.push(String::new());
-        let mut seen: Vec<&str> = Vec::new();
+        let mut seen: Vec<String> = Vec::new();
         for d in rules {
             let bullet = match member(d, "imperative")? {
                 Some(i) => i,
@@ -113,11 +132,12 @@ pub fn explain_agent(descriptions: &[Value]) -> Result<String, String> {
                     .filter(|r| !r.is_empty())
                     .unwrap_or("Follow the architecture rule."),
             };
+            let bullet = format!("- {bullet}{}", declared_missing(d)?);
             if seen.contains(&bullet) {
                 continue;
             }
+            lines.push(bullet.clone());
             seen.push(bullet);
-            lines.push(format!("- {bullet}"));
         }
         lines.push(String::new());
     }
@@ -152,11 +172,13 @@ pub fn doctor_not_loaded(file: &str, at_import: bool, message: &str, test_runner
 }
 
 /// One rule file as `doctor` met it: `diagnose()`'s findings for its rules, or why it could not
-/// be loaded (or diagnosed); `rules`, the rules it contributed before that.
+/// be loaded (or diagnosed); `rules`, the rules it contributed before that; `targets`, what meets each
+/// glob that they forbid an import by.
 pub struct Doctored {
     pub file: String,
     pub rules: usize,
     pub found: Result<Vec<Value>, NotLoaded>,
+    pub targets: Vec<Value>,
 }
 
 /// Why a rule file could not be diagnosed: a rule run at import threw (`isArchRuleError`), or
@@ -175,9 +197,51 @@ pub struct Said {
     pub code: i32,
 }
 
+/// What meets the globs that the rules forbid an import by, as `doctor` says it on the terminal: how many of them stand on which
+/// ground, then each that the disk alone meets, for the folder may be one that a build left, on this machine and on no other.
+/// Nothing where the rules forbid none.
+pub fn doctor_targets(targets: &[Value]) -> String {
+    const GROUNDS: [(&str, &str); 8] = [
+        ("project", "met by a file that the project reads"),
+        ("import", "by an import"),
+        ("package", "by a package"),
+        ("disk", "by the disk alone"),
+        ("declared", "declared missing"),
+        ("not-asked", "not asked"),
+        ("not-determined", "not known"),
+        ("none", "met by nothing"),
+    ];
+    if targets.is_empty() {
+        return String::new();
+    }
+    let on = |ground: &'static str| targets.iter().filter(move |of| of["ground"] == ground);
+    let counted = GROUNDS
+        .iter()
+        .map(|(ground, words)| (on(ground).count(), words));
+    let counted = counted.filter(|(count, _)| *count > 0);
+    let counted: Vec<String> = counted
+        .map(|(count, words)| format!("{count} {words}"))
+        .collect();
+    let mut out = format!(
+        "Globs that the rules forbid an import by: {} ({}).\n",
+        targets.len(),
+        counted.join(", ")
+    );
+    for (nth, of) in on("disk").enumerate() {
+        if nth == 0 {
+            out.push_str("  Met by the disk alone, which another checkout may not have:\n");
+        }
+        let text = |key: &str| of[key].as_str().unwrap_or_default();
+        let line = format!("    {} ({}): {}\n", text("glob"), text("rule"), text("at"));
+        out.push_str(&line);
+    }
+    out
+}
+
 /// `runDoctor` past loading (finding 5988): each rule file's findings with its `ruleFile`, the
 /// load failures said as they come, the orphan exclusions after every file (`orphan`: `{ruleId,
-/// advice, file, line}`), then the report: JSON (`{findings, loadFailures}`) or the terminal's, and
+/// advice, file, line}`), then the report: JSON (`{findings, loadFailures}`, and `targets` where a rule
+/// forbids an import by a glob) or the terminal's, and
 /// the exit code. `Err`: a value JSON or the terminal report cannot write as JavaScript does.
 pub fn doctor_end(files: Vec<Doctored>, orphans: &[Value], json: bool) -> Result<Said, String> {
     let mut said = Said::default();
@@ -190,9 +254,14 @@ pub fn doctor_end(files: Vec<Doctored>, orphans: &[Value], json: bool) -> Result
     }
     let mut findings: Vec<Value> = Vec::new();
     let mut failures: Vec<Value> = Vec::new();
+    let mut targets: Vec<Value> = Vec::new();
     let mut rules = 0;
     for f in files {
         rules += f.rules;
+        targets.extend(f.targets.into_iter().map(|mut target| {
+            target["ruleFile"] = Value::String(f.file.clone());
+            target
+        }));
         match f.found {
             Ok(found) => {
                 for mut finding in found {
@@ -232,6 +301,9 @@ pub fn doctor_end(files: Vec<Doctored>, orphans: &[Value], json: bool) -> Result
         let mut d = Map::new();
         d.insert("findings".into(), Value::Array(findings));
         d.insert("loadFailures".into(), Value::Array(failures.to_vec()));
+        if !targets.is_empty() {
+            d.insert("targets".into(), Value::Array(targets.clone()));
+        }
         Ok(format!("{}\n", stringify(&Value::Object(d), "  ")?))
     };
     said.code = 1;
@@ -258,9 +330,10 @@ pub fn doctor_end(files: Vec<Doctored>, orphans: &[Value], json: bool) -> Result
         } else {
             said.stderr.push_str("No findings in the rules that loaded — but at least one file could not be loaded (see above), so this is not a clean bill of health.\n");
         }
-        return Ok(said);
+    } else {
+        said.stderr.push_str(&doctor_format(&findings)?);
     }
-    said.stderr.push_str(&doctor_format(&findings)?);
+    said.stderr.push_str(&doctor_targets(&targets));
     Ok(said)
 }
 
@@ -363,6 +436,87 @@ mod tests {
         assert!(explain_markdown(&[json!({ "rule": 1 })]).is_err());
     }
 
+    /// What a rule declares missing is shown beside its words in each format; two rules of the same words are told apart by it.
+    #[test]
+    fn explain_shows_what_a_rule_declares_missing() {
+        let of = |missing: Value| json!({ "rule": "r", "imperative": "Do NOT r", "declaredMissing": missing });
+        let d = [
+            json!({ "rule": "r", "imperative": "Do NOT r" }),
+            of(json!(["src/v1/**", "src/v0/**"])),
+        ];
+        let table = explain_markdown(&d).unwrap();
+        assert!(
+            table.ends_with("| - | r | - | - |\n| - | r (declared missing: `src/v1/**`, `src/v0/**`) | - | - |\n"),
+            "{table}"
+        );
+        let agent = explain_agent(&d).unwrap();
+        assert!(
+            agent.contains("- Do NOT r\n- Do NOT r (declared missing: `src/v1/**`, `src/v0/**`)\n"),
+            "{agent}"
+        );
+        assert!(
+            explain_json(&d, "now")
+                .unwrap()
+                .contains("\"declaredMissing\": [")
+        );
+        assert!(explain_markdown(&[of(json!("src/v1/**"))]).is_err());
+    }
+
+    /// How many targets stand on which ground, and each that the disk alone keeps alive; nothing where no rule forbids any.
+    #[test]
+    fn doctor_counts_the_grounds_and_lists_what_the_disk_alone_meets() {
+        let target = |glob: &str, ground: &str, at: Option<&str>| json!({ "rule": "r", "glob": glob, "ground": ground, "at": at });
+        let doctored = |file: &str, targets: Vec<Value>| Doctored {
+            file: file.into(),
+            rules: 1,
+            found: Ok(Vec::new()),
+            targets,
+        };
+        let files = || {
+            vec![
+                doctored(
+                    "a.ts",
+                    vec![
+                        target("src/a/**", "project", Some("src/a.ts")),
+                        target("gen/**", "disk", Some("gen/x.ts")),
+                    ],
+                ),
+                doctored(
+                    "b.ts",
+                    vec![target("knex", "not-asked", Some("a package's name"))],
+                ),
+            ]
+        };
+        let said = doctor_end(files(), &[], false).unwrap();
+        assert_eq!(
+            (said.code, said.stderr.as_str()),
+            (
+                0,
+                "No rules that cannot enforce anything.\nGlobs that the rules forbid an import by: 3 (1 met by a file that the project reads, 1 by the disk alone, 1 not asked).\n  Met by the disk alone, which another checkout may not have:\n    gen/** (r): gen/x.ts\n"
+            )
+        );
+        let document = |files: Vec<Doctored>| -> Value {
+            serde_json::from_str(&doctor_end(files, &[], true).unwrap().stdout).unwrap()
+        };
+        let named = document(files())["targets"].clone();
+        let named: Vec<_> = named
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|of| (of["ruleFile"].clone(), of["ground"].clone()))
+            .collect();
+        assert_eq!(
+            named,
+            [("a.ts", "project"), ("a.ts", "disk"), ("b.ts", "not-asked")]
+                .map(|(file, ground)| (json!(file), json!(ground)))
+        );
+        assert_eq!(
+            document(vec![doctored("a.ts", Vec::new())]).get("targets"),
+            None
+        );
+        assert_eq!(doctor_targets(&[]), "");
+    }
+
     #[test]
     fn doctor_names_an_orphan_by_its_source_file_and_a_finding_by_its_rule_file() {
         let said = doctor_end(
@@ -372,6 +526,7 @@ mod tests {
                 found: Ok(vec![
                     json!({ "kind": "no-condition", "rule": "r", "advice": "a" }),
                 ]),
+                targets: Vec::new(),
             }],
             &[json!({ "ruleId": "x", "advice": "gone", "file": "/s.ts", "line": 3 })],
             false,

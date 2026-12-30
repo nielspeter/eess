@@ -28,9 +28,9 @@ fn forbidden(rule: &Rule) -> Vec<&str> {
     globs.filter(|glob| !negation(glob).1).collect()
 }
 
-/// Why a rule over modules cannot declare `text` missing: it is the name of a package, `knex`, `@scope/name` or `node:fs`. A ban on
-/// one is never held to be dead, installed or not and imported or not, so there is nothing to declare.
-fn is_a_package(text: &str) -> Option<String> {
+/// Whether `text` is the name of a package, `knex`, `@scope/name` or `node:fs`. A ban on one is never held to be dead, installed or
+/// not and imported or not.
+pub(super) fn is_a_package(text: &str) -> bool {
     let scoped = text.strip_prefix('@').and_then(|text| text.split_once('/'));
     let scoped = scoped.filter(|(scope, _)| !scope.is_empty());
     let name = scoped.map_or(text, |(_, name)| name);
@@ -39,12 +39,7 @@ fn is_a_package(text: &str) -> Option<String> {
     let file = [".ts", ".tsx", ".mts", ".cts"]
         .iter()
         .any(|end| name.ends_with(end));
-    (!file && !name.is_empty() && !name.starts_with('.') && name.chars().all(letters)).then(|| {
-        format!(
-            "expectMissing({}) names a package, and a ban on a package is never held to be dead, so there is nothing to declare; remove it",
-            TYPESCRIPT.text(text)
-        )
-    })
+    !file && !name.is_empty() && !name.starts_with('.') && name.chars().all(letters)
 }
 
 /// That `rule`, over modules, declares no package missing that it forbids. A name that it does not have is another matter: `legacy`,
@@ -53,7 +48,12 @@ pub(super) fn declares_no_package(rule: &Rule) -> Result<(), String> {
     let globs = forbidden(rule);
     let texts = rule.missing.iter().map(|missing| missing.text.as_str());
     let mut texts = texts.filter(|text| globs.contains(text));
-    texts.find_map(is_a_package).map_or(Ok(()), Err)
+    texts.find(|text| is_a_package(text)).map_or(Ok(()), |text| {
+        Err(format!(
+            "expectMissing({}) names a package, and a ban on a package is never held to be dead, so there is nothing to declare; remove it",
+            TYPESCRIPT.text(text)
+        ))
+    })
 }
 
 /// Whether each pair of the layers of `rule` has one that it declares missing: it compares nothing then, and says why. A pair with
@@ -110,8 +110,6 @@ fn named(rule: &Rule) -> (Asked, Vec<(&str, &str)>) {
 /// Every name of what the project reads and, for what a condition forbids, imports: a file's paths from the project's folder and
 /// the repository's, and the text of an import. After `matching()`, the slices.
 fn there(rule: &Rule, context: &Context, asked: Asked) -> BTreeSet<String> {
-    let ground = context.world.ground();
-    let files = &context.project.files;
     if asked == Asked::Slices {
         let Some(Whole::Slices {
             discovery: Some(discovery),
@@ -123,6 +121,13 @@ fn there(rule: &Rule, context: &Context, asked: Asked) -> BTreeSet<String> {
         let slices = crate::eval_rest::resolve_slices(context, discovery);
         return slices.into_iter().map(|slice| slice.name).collect();
     }
+    names_of(context, asked)
+}
+
+/// [`there`], of the project's files and imports.
+fn names_of(context: &Context, asked: Asked) -> BTreeSet<String> {
+    let ground = context.world.ground();
+    let files = &context.project.files;
     let edges = files.iter().flat_map(|file| &file.edges);
     let edges = edges.filter(|_| asked == Asked::Imports);
     // A package's own folders are no name that the author slipped on.
@@ -134,23 +139,39 @@ fn there(rule: &Rule, context: &Context, asked: Asked) -> BTreeSet<String> {
     names.chain(texts).map(str::to_string).collect()
 }
 
+/// Every name of what the project reads and imports ([`there`]).
+pub(super) fn imports_and_files(context: &Context) -> BTreeSet<String> {
+    names_of(context, Asked::Imports)
+}
+
 /// What of the project meets `glob`, as a finding names it: the first file that it reads, or an import of it.
 fn meets(context: &Context, glob: &str, asked: Asked) -> Option<String> {
+    if let Some(file) = file_that_meets(context, glob) {
+        return Some(file.to_string());
+    }
+    let import = (asked == Asked::Imports).then(|| import_that_meets(context, glob))?;
+    import.map(|import| format!("{import},"))
+}
+
+/// The first file of the project that `glob` matches, by the name that a finding gives it.
+pub(super) fn file_that_meets<'p>(context: &Context<'p>, glob: &str) -> Option<&'p str> {
     let ground = context.world.ground();
     let holds = ground.matcher(glob, Kind::Other);
     let mut files = context.project.files.iter();
-    if let Some(file) = files.clone().find(|file| holds(&file.path)) {
-        return Some(ground.named(&file.path).to_string());
-    }
-    let target = [Target::import(glob)
-        .ok()
-        .filter(|_| asked == Asked::Imports)?];
-    files.find_map(|file| {
+    let file = files.find(|file| holds(&file.path))?;
+    Some(ground.named(&file.path))
+}
+
+/// The first import of the project that `glob` matches, by its path or its text, and where it stands.
+pub(super) fn import_that_meets(context: &Context, glob: &str) -> Option<String> {
+    let ground = context.world.ground();
+    let target = [Target::import(glob).ok()?];
+    context.project.files.iter().find_map(|file| {
         let mut edges = file.edges.iter();
         let edge = edges.find(|edge| context.target(&file.path, edge, &target).is_some())?;
         let (from, line) = (ground.named(&file.path), edge.line);
         Some(format!(
-            "{}, which {from}:{line} imports,",
+            "{}, which {from}:{line} imports",
             quoted(&edge.specifier)
         ))
     })

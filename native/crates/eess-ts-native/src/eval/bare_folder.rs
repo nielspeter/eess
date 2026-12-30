@@ -182,7 +182,7 @@ fn silent(rule: &Rule) -> Vec<Silent<'_>> {
 
 /// Whether `name` is written in letters, each what it stands for: what is escaped is one, and braces are a
 /// few such names.
-fn in_letters(name: &str) -> bool {
+pub(super) fn in_letters(name: &str) -> bool {
     let mut letters = name.chars();
     while let Some(letter) = letters.next() {
         if letter == '\\' {
@@ -269,24 +269,28 @@ fn is_a_package(context: &Context, first: &str) -> bool {
     let Ok(target) = Target::import(first) else {
         return true;
     };
+    packages(context).any(|name| target.target(None, Some(name.as_str())).is_some())
+}
+
+/// The names of the packages that a file of the project may import ([`is_a_package`]), a folder read when it is come to.
+pub(super) fn packages(context: &Context) -> impl Iterator<Item = String> {
+    let mut seen = HashSet::new();
+    let files = context.project.files.iter();
+    let folders = files.flat_map(move |file| {
+        let above = Path::new(&file.path).ancestors();
+        let new = above.take_while(|folder| seen.insert(*folder));
+        new.collect::<Vec<_>>()
+    });
+    let packages = folders.flat_map(|folder| {
+        let installed = packages_in(&folder.join("node_modules"));
+        installed.into_iter().chain(packages_asked_for(folder))
+    });
     // The types of a package that is imported by its own name: `@types/acme__kit` is `@acme/kit`.
-    let named = |package: String| {
+    packages.map(|package| {
         let of = package.strip_prefix("@types/");
         let scoped = of.and_then(|of| of.split_once("__"));
         let name = scoped.map(|(scope, of)| format!("@{scope}/{of}"));
-        let name = name.unwrap_or_else(|| of.unwrap_or(&package).to_string());
-        target.target(None, Some(name.as_str())).is_some()
-    };
-    let mut seen = HashSet::new();
-    let mut files = context.project.files.iter();
-    files.any(|file| {
-        let above = Path::new(&file.path).ancestors();
-        let mut new = above.take_while(|folder| seen.insert(*folder));
-        new.any(|folder| {
-            let installed = packages_in(&folder.join("node_modules"));
-            let mut packages = installed.into_iter().chain(packages_asked_for(folder));
-            packages.any(named)
-        })
+        name.unwrap_or_else(|| of.unwrap_or(&package).to_string())
     })
 }
 

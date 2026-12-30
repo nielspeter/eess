@@ -1,0 +1,303 @@
+//! What meets each glob that a rule forbids an import by (ADR-018 rule 3, plan 1248), for `diagnose()` and `doctor`: a file that
+//! the project reads, an import of it, an installed package, or a file on disk under the repository. One that nothing meets
+//! forbids nothing, and is most often misspelt. `check` does not ask it: that is plan 1249.
+//!
+//! The disk answers last, and alone where nothing else does: a folder that a build left, or a second checkout, is on one machine
+//! and not on another, so a reader is shown which target rests on it.
+use std::cell::OnceCell;
+use std::collections::BTreeSet;
+
+use eess_kernel::glob::negation;
+use eess_kernel::glob_syntax::dead_halves;
+use eess_kernel::missing::{folder_met, near};
+use eess_kernel::words::TYPESCRIPT;
+use serde_json::{Value, json};
+
+use super::{Cond, Context, Rule, Target, bare_folder, missing};
+use crate::eval_rest::RestCond;
+use crate::vacuity::{Kind, is_left_out};
+
+/// A glob that a rule forbids an import by.
+pub struct Forbidden {
+    /// As the rule writes it.
+    pub glob: String,
+    /// The condition's own words, and the glob where they name several.
+    pub origin: String,
+    /// Whether the rule declares it missing (`.expectMissing()`).
+    pub declared: bool,
+}
+
+impl Forbidden {
+    pub fn to_json(&self) -> Value {
+        json!({ "glob": self.glob, "origin": self.origin, "declared": self.declared })
+    }
+
+    /// As [`Forbidden::to_json`] writes it, by the host that asked it of the rule; `None` for anything else.
+    pub fn read(value: &Value) -> Option<Forbidden> {
+        let text = |key: &str| value[key].as_str().map(str::to_string);
+        Some(Forbidden {
+            glob: text("glob")?,
+            origin: text("origin")?,
+            declared: value["declared"].as_bool()?,
+        })
+    }
+}
+
+/// Each glob that a condition of `rule`, over modules, forbids an import by, in the order written.
+pub fn forbidden(rule: &Rule) -> Vec<Forbidden> {
+    let mut out = Vec::new();
+    for (cond, words) in rule.conds.iter().zip(rule.words().1) {
+        let (Cond::NotImportFrom { globs, .. }
+        | Cond::Rest(RestCond::TypeImportsOnly { globs, .. })) = cond
+        else {
+            continue;
+        };
+        for glob in globs.iter().filter(|glob| !negation(glob).1) {
+            out.push(Forbidden {
+                glob: glob.clone(),
+                origin: if globs.len() > 1 {
+                    format!("{words} (\"{glob}\")")
+                } else {
+                    words.clone()
+                },
+                declared: rule.says_missing(glob),
+            });
+        }
+    }
+    out
+}
+
+/// What meets a target: the first of these that does, in this order, and what of it.
+#[derive(Debug, PartialEq)]
+pub enum Met {
+    /// A file that the project reads.
+    Project(String),
+    /// An import of the project, by its path or its text.
+    Import(String),
+    /// An installed package, one that a `package.json` asks for, or one of Node's own modules.
+    Package(String),
+    /// A file on disk under the repository, that the project does not read.
+    Disk(String),
+    /// None of these, and it is no question: why.
+    NotAsked(&'static str),
+    /// It is not known, for the disk could not be read to the end: why.
+    Unknown(String),
+    /// None of these.
+    Nothing,
+}
+
+impl Met {
+    /// The ground's name for a program, and what stands on it.
+    fn named(&self) -> (&'static str, Option<&str>) {
+        match self {
+            Met::Project(at) => ("project", Some(at)),
+            Met::Import(at) => ("import", Some(at)),
+            Met::Package(at) => ("package", Some(at)),
+            Met::Disk(at) => ("disk", Some(at)),
+            Met::NotAsked(why) => ("not-asked", Some(why)),
+            Met::Unknown(why) => ("not-determined", Some(why)),
+            Met::Nothing => ("none", None),
+        }
+    }
+}
+
+/// A target with what is said of it.
+pub struct Said {
+    /// `{"glob", "ground", "at"}`: what a program reads of it.
+    pub entry: Value,
+    /// What is wrong with it: the glob, or the one that a half of its braces makes, whether that is known, and what to do.
+    pub dead: Vec<(String, bool, String)>,
+}
+
+/// The targets of a project's rules asked, with what they share: each is read at the first target that asks for it.
+pub struct Targets<'c, 'p> {
+    context: &'c Context<'p>,
+    /// The packages that a file of the project may import, by name.
+    packages: OnceCell<Vec<String>>,
+    /// Every name of what is there, in which a near one is looked for.
+    names: OnceCell<BTreeSet<String>>,
+}
+
+impl<'c, 'p> Targets<'c, 'p> {
+    pub(super) fn new(context: &'c Context<'p>) -> Self {
+        Targets {
+            context,
+            packages: OnceCell::new(),
+            names: OnceCell::new(),
+        }
+    }
+
+    /// What is said of `of`.
+    ///
+    /// # Errors
+    /// The glob is none.
+    pub fn ask(&self, of: &Forbidden) -> Result<Said, String> {
+        let entry = |ground: &str, at: Option<&str>| match at {
+            Some(at) => json!({ "glob": of.glob, "ground": ground, "at": at }),
+            None => json!({ "glob": of.glob, "ground": ground }),
+        };
+        if of.declared {
+            return Ok(Said {
+                entry: entry("declared", None),
+                dead: Vec::new(),
+            });
+        }
+        let met = self.meets(&of.glob);
+        let dead = match &met {
+            Met::Nothing => vec![(of.glob.clone(), true, self.advice(&of.glob, None)?)],
+            Met::Unknown(why) => vec![(of.glob.clone(), false, unknown(&of.glob, why))],
+            Met::NotAsked(_) => Vec::new(),
+            _ => {
+                let lives = |half: &str| Ok(self.meets(half) != Met::Nothing);
+                let halves = dead_halves(&of.glob, &lives)?.into_iter();
+                let told = halves.map(|half| {
+                    let advice = self.advice(&half, Some(&of.glob))?;
+                    Ok((half, true, advice))
+                });
+                told.collect::<Result<_, String>>()?
+            }
+        };
+        let (ground, at) = met.named();
+        Ok(Said {
+            entry: entry(ground, at),
+            dead,
+        })
+    }
+
+    /// What meets `glob`.
+    fn meets(&self, glob: &str) -> Met {
+        if let Some(file) = missing::file_that_meets(self.context, glob) {
+            return Met::Project(file.to_string());
+        }
+        if let Some(import) = missing::import_that_meets(self.context, glob) {
+            return Met::Import(import);
+        }
+        if let Some(package) = self.package(glob) {
+            return Met::Package(package.to_string());
+        }
+        if missing::is_a_package(glob) {
+            return Met::NotAsked("a package's name");
+        }
+        let names: Vec<&str> = glob.split('/').collect();
+        if names.contains(&"..") {
+            return Met::NotAsked("a path that goes up, which an import's text alone can meet");
+        }
+        let ground = self.context.world.ground();
+        let left_out = names.iter().position(|name| is_left_out(name));
+        if let Some(at) = left_out {
+            let before = &names[..at];
+            if before.iter().all(|name| matches!(*name, "**" | "." | "")) {
+                return Met::NotAsked("a folder that eess does not look into");
+            }
+            // The part before it is asked: that folder is there, or it is misspelt.
+            return match ground.folder_on_disk(&before.join("/")) {
+                Err(why) => Met::Unknown(why),
+                Ok(true) => Met::NotAsked("in a folder that eess does not look into"),
+                Ok(false) => Met::Nothing,
+            };
+        }
+        match ground.file_on_disk(glob) {
+            Err(why) => Met::Unknown(why),
+            Ok(Some(file)) => Met::Disk(ground.named(file).to_string()),
+            Ok(None) => Met::Nothing,
+        }
+    }
+
+    /// The package that `glob` meets: by its name or its folder in a `node_modules`, or by a path in it where the glob begins
+    /// with the package's name in letters.
+    fn package(&self, glob: &str) -> Option<&str> {
+        let whole = Target::import(glob).ok()?;
+        let mut names = glob.split('/');
+        let mut first = names.next().unwrap_or_default().to_string();
+        let lettered = !matches!(&*first, "" | "." | "..") && bare_folder::in_letters(&first);
+        if first.starts_with('@') {
+            first = format!("{first}/{}", names.next().unwrap_or("*"));
+        }
+        let first = lettered.then(|| Target::import(&first).ok()).flatten();
+        let holds = |target: &Target, text: &str| target.target(None, Some(text)).is_some();
+        let ground = self.context.world.ground();
+        let in_modules = ground.matcher(glob, Kind::Other);
+        let root = self.context.project.roots.first();
+        let root = root.map_or("", String::as_str);
+        let packages = self.packages.get_or_init(|| {
+            let of_node = crate::node_names::bare_names().map(str::to_string);
+            of_node.chain(bare_folder::packages(self.context)).collect()
+        });
+        let packages = packages.iter().map(String::as_str);
+        packages.into_iter().find(|package| {
+            holds(&whole, package)
+                || first.as_ref().is_some_and(|first| holds(first, package))
+                || in_modules(&format!("{root}/node_modules/{package}/package.json"))
+        })
+    }
+
+    /// What to do about `glob`, which nothing meets; `whole`: the glob that it is a half of. A glob is offered where it has been
+    /// tried, and something meets it.
+    fn advice(&self, glob: &str, whole: Option<&str>) -> Result<String, String> {
+        let ground = self.context.world.ground();
+        let names = self.names.get_or_init(|| {
+            let on_disk = ground.files_on_disk().iter();
+            let on_disk = on_disk.flat_map(|file| ground.names_in_the_project(file));
+            let mut names = missing::imports_and_files(self.context);
+            names.extend(on_disk.map(str::to_string));
+            names
+        });
+        let there = names.iter().map(String::as_str);
+        let of_the_braces = whole.map_or(String::new(), |whole| {
+            format!(", one of the globs that the braces of \"{whole}\" make")
+        });
+        let nothing = format!(
+            "nothing meets \"{glob}\"{of_the_braces}, so the rule forbids nothing by it: no file that the project reads, no import of it, no installed package, and no file on disk{}.",
+            ground
+                .repository()
+                .map_or(String::new(), |root| format!(" under {root}")),
+        );
+        let is_met = |glob: &str| !matches!(self.meets(glob), Met::Nothing | Met::NotAsked(_));
+        let written = glob.trim_end_matches('/');
+        let in_it = format!("{written}/**");
+        if let Some(folder) = folder_met(glob, there.clone())?.filter(|_| is_met(&in_it)) {
+            return Ok(format!(
+                "{nothing} The folder {folder} is there, and the glob matches it and nothing in it: write \"{in_it}\"."
+            ));
+        }
+        let near = near(glob, &there)?;
+        let anywhere = [format!("**/{glob}"), format!("**/{in_it}")];
+        let mut anywhere = anywhere.iter().filter(|_| !glob.starts_with("**/"));
+        let meant = if let Some(anywhere) = anywhere.find(|glob| is_met(glob)) {
+            format!(
+                " A glob is read from the tsconfig's folder, and \"{anywhere}\" from any: if that is meant, write it."
+            )
+        } else if let Some(near) = near.iter().find(|near| is_met(&near.whole)) {
+            format!(
+                " \"{}\" is there ({}): if it is meant, write \"{}\".",
+                near.written, near.place, near.whole
+            )
+        } else {
+            String::new()
+        };
+        // A name one slip away is to be answered, or the declaration is a finding for it.
+        let declared = near.iter().find(|near| near.slip).map_or_else(
+            || TYPESCRIPT.called("expectMissing", &[glob]),
+            |near| TYPESCRIPT.called_with_option("expectMissing", glob, "not", &[&near.written]),
+        );
+        let apart = if whole.is_some() {
+            "write the globs that the braces make as globs of their own, and declare that one"
+        } else {
+            "declare it"
+        };
+        Ok(format!(
+            "{nothing}{meant} If it is right that nothing is there, not yet or no longer, {apart}: .{declared}."
+        ))
+    }
+}
+
+/// What is said of `glob` where what meets it is not known.
+fn unknown(glob: &str, why: &str) -> String {
+    format!(
+        "whether anything meets \"{glob}\" is not known: no file that the project reads does, no import of it and no installed package, and {why}. If it is right that nothing is there, declare it: .{}.",
+        TYPESCRIPT.called("expectMissing", &[glob])
+    )
+}
+
+#[cfg(test)]
+mod tests;

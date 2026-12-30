@@ -506,6 +506,7 @@ fn doctor(request: &Map<String, Value>, session: &mut Session) -> Result<Value, 
                 .and_then(|n| usize::try_from(n).ok())
                 .unwrap_or(0),
             found,
+            targets: f["targets"].as_array().cloned().unwrap_or_default(),
         });
     }
     let orphans = request

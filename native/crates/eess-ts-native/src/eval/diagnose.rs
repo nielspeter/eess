@@ -14,6 +14,7 @@ use serde_json::{Map, Value, json};
 
 use super::Rule;
 use super::queries;
+use super::targets::{Forbidden, Targets};
 use crate::project::Project;
 
 /// The project a rule is read against, loaded, with what reading it needs.
@@ -131,6 +132,47 @@ impl Finding {
         }
         out.insert("advice".into(), self.advice.clone().into());
         out
+    }
+}
+
+/// What `diagnose()` says of the rules it is handed.
+#[derive(Default)]
+pub struct Diagnosis {
+    pub findings: Vec<Finding>,
+    /// What meets each glob that a rule forbids an import by, `{"rule", "glob", "ground", "at"}`: for `doctor`, which shows the
+    /// ones that the disk alone keeps alive.
+    pub targets: Vec<Value>,
+}
+
+impl Diagnosis {
+    /// What meets each of `forbidden`, the globs that the rule `name` forbids, and a finding for each that nothing does.
+    fn targets_of(
+        &mut self,
+        name: &str,
+        forbidden: &[Forbidden],
+        asked: &Targets,
+    ) -> Result<(), String> {
+        for one in forbidden {
+            let said = asked.ask(one)?;
+            let mut target = said.entry;
+            target["rule"] = name.into();
+            self.targets.push(target);
+            for (glob, known, advice) in said.dead {
+                self.findings.push(Finding {
+                    kind: Kind::DeadGlob,
+                    rule: name.to_string(),
+                    glob: Some(Glob {
+                        origin: one.origin.clone(),
+                        glob,
+                        position: "condition".to_string(),
+                        fault: "no-match",
+                        on_disk: Some(if known { "absent" } else { "not-determined" }),
+                    }),
+                    advice,
+                });
+            }
+        }
+        Ok(())
     }
 }
 
@@ -431,14 +473,15 @@ fn deferred_warning(
 /// have one key are one project (as `project(path)` caches it for a rule file); otherwise the caller
 /// cannot say (a recording that writes a project by its path), and a second rule on an empty
 /// project already reported is declined.
-pub fn diagnose(subjects: &[Subject], one_per_key: bool) -> Result<Vec<Finding>, String> {
-    let mut findings: Vec<Finding> = Vec::new();
+pub fn diagnose(subjects: &[Subject], one_per_key: bool) -> Result<Diagnosis, String> {
+    let mut said = Diagnosis::default();
     let mut empty_projects: HashSet<&str> = HashSet::new();
     for subject in subjects {
         let rule = subject.rule;
         let target = subject.target.as_ref();
         let own = subject.own.as_ref();
         let name = rule_name(rule, subject.plan, own)?;
+        let findings = &mut said.findings;
         let before = findings.len();
         if let Some(advice) = assertion(rule, target)? {
             findings.push(Finding::of(Kind::NoCondition, &name, advice));
@@ -486,6 +529,12 @@ pub fn diagnose(subjects: &[Subject], one_per_key: bool) -> Result<Vec<Finding>,
         }
         let ground = target.world.ground();
         findings.extend(dead_glob_findings(rule, &name, &trees, ground)?);
+        let forbidden = super::targets::forbidden(rule);
+        if !forbidden.is_empty() {
+            let context = super::context_of(target.project, target.world);
+            said.targets_of(&name, &forbidden, &Targets::new(&context))?;
+        }
+        let findings = &mut said.findings;
         if findings.len() == before
             && let Some(finding) = zero_subjects(rule, &name, own)?
         {
@@ -503,7 +552,7 @@ pub fn diagnose(subjects: &[Subject], one_per_key: bool) -> Result<Vec<Finding>,
         }
         target.world.followed_all(Ok(()))?;
     }
-    Ok(findings)
+    Ok(said)
 }
 
 /// The dead-glob findings of one rule's glob trees over a project that has files: each site at a
@@ -605,8 +654,13 @@ pub fn diagnose_asked(
     targets: &[Option<usize>],
     projects: &[Read],
     host: &mut dyn Asked,
-) -> Result<Vec<Finding>, String> {
-    let mut findings: Vec<Finding> = Vec::new();
+) -> Result<Diagnosis, String> {
+    let contexts = projects
+        .iter()
+        .map(|read| super::context_of(read.project, read.world));
+    let contexts: Vec<_> = contexts.collect();
+    let grounds: Vec<Targets> = contexts.iter().map(Targets::new).collect();
+    let mut said = Diagnosis::default();
     let mut empty_projects: HashSet<usize> = HashSet::new();
     let text = |v: Value| v.as_str().map(str::to_string);
     for i in 0..rules {
@@ -622,6 +676,7 @@ pub fn diagnose_asked(
             .or_else(|| nonempty("rule"))
             .unwrap_or_else(|| "unnamed rule".to_string());
         let target = targets.get(i).copied().flatten();
+        let findings = &mut said.findings;
         let before = findings.len();
         if host.method(i, "assertsSomething")? == Value::Bool(false) {
             let advice = text(host.method(i, "assertionAdvice")?)
@@ -712,6 +767,22 @@ pub fn diagnose_asked(
                 });
             }
         }
+        // Asked of a rule alone that has a glob for what a module imports.
+        let of_imports = |leaf: &&Value| leaf["kind"] == "import-target";
+        if trees
+            .iter()
+            .any(|tree| sites_of(tree).iter().any(of_imports))
+        {
+            let forbidden = host.method(i, "forbiddenTargets")?;
+            let forbidden = forbidden.as_array().into_iter().flatten();
+            let forbidden = forbidden.map(|one| {
+                Forbidden::read(one)
+                    .ok_or_else(|| format!("a forbidden target that is none: {one}"))
+            });
+            let forbidden = forbidden.collect::<Result<Vec<_>, _>>()?;
+            said.targets_of(&name, &forbidden, &grounds[k])?;
+        }
+        let findings = &mut said.findings;
         if findings.len() == before
             && let Some(finding) = zero(host)?
         {
@@ -727,7 +798,7 @@ pub fn diagnose_asked(
             }
         }
     }
-    Ok(findings)
+    Ok(said)
 }
 
 /// One `OrphanExclusion`.
@@ -888,6 +959,7 @@ mod tests {
         let found =
             diagnose_asked(4, &[Some(0), Some(0), None, Some(0)], &read, &mut table).unwrap();
         let said: Vec<(&str, &str, Option<&str>)> = found
+            .findings
             .iter()
             .map(|f| {
                 (

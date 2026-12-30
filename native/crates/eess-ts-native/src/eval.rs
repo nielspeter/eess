@@ -28,6 +28,8 @@ mod by_text;
 mod held;
 /// What a rule declares missing, `.expectMissing()`, and what is wrong with a declaration.
 mod missing;
+/// What meets each glob that a rule forbids an import by, for `diagnose()` and `doctor`.
+pub mod targets;
 
 /// One rule judged: the gates about the rule itself, its selection, then its conditions.
 mod judge;
