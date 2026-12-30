@@ -12,7 +12,9 @@ use eess_kernel::glob::Glob;
 use eess_kernel::words::Words;
 
 use crate::defined::{Unchecked, declared_module, expired, found_of, no_module, perhaps_a_module};
-use crate::facts::{ByName, Call, Facts, Import, ImportContext, ImportKind, Reference};
+use crate::facts::{
+    AllChange, ByName, Call, Facts, Import, ImportContext, ImportKind, PYTEST_PLUGINS, Reference,
+};
 use crate::globs;
 use crate::modules::{
     Asked, Borne, Declarable, Dependency, INSTALL_OR_CORRECT, Module, Modules, Named, Place,
@@ -172,19 +174,91 @@ pub(crate) const AS_IMPORT: &[&str] = &[
     "__builtins__.__import__",
 ];
 
-/// One place where a module imports another: a name of an import statement, or a call of what imports one
-/// by name when it runs that is given a module's name, written out. A call given a name that is computed is passed over, as
-/// every read of such a function that is no call is: eess-py judges the source as it is written (ADR-026).
+/// The plugins of its own that pytest knows by a short name, `pytester` for `_pytest.pytester`: `builtin_plugins` of
+/// `_pytest/config/__init__.py`, of pytest 7.0, 7.4, 8.4, 9.0 and 9.2 together. No module of the project is one by that name.
+const BUILT_IN: &[&str] = &[
+    "assertion",
+    "cacheprovider",
+    "capture",
+    "debugging",
+    "doctest",
+    "faulthandler",
+    "fixtures",
+    "freeze_support",
+    "helpconfig",
+    "junitxml",
+    "legacypath",
+    "logging",
+    "main",
+    "mark",
+    "monkeypatch",
+    "nose",
+    "pastebin",
+    "pytester",
+    "pytester_assertions",
+    "python",
+    "python_path",
+    "pythonpath",
+    "recwarn",
+    "reports",
+    "runner",
+    "setuponly",
+    "setupplan",
+    "skipping",
+    "stepwise",
+    "subtests",
+    "terminal",
+    "terminalprogress",
+    "threadexception",
+    "tmpdir",
+    "unittest",
+    "unraisableexception",
+    "warnings",
+];
+
+/// What helps where a name in `pytest_plugins` is no module's: pytest loads what an installed package registers with it
+/// by itself, and refuses the plugin's module there as one it has by another name (run on pytest 9.2).
+const BY_ENTRY_POINT: &str = "take it out of `pytest_plugins`, where it is an installed plugin's name to pytest, which loads each of those unasked";
+
+/// Each module that a change of `pytest_plugins` names (bug 0775): pytest imports it as `importlib.import_module` does, once it has
+/// imported the module that names it, whichever file that is (a conftest, a test module, or a plugin that one of them
+/// names). A list that is computed names none here, as a computed name given to `import_module` does not (ADR-026 clause 7);
+/// neither does a name with an empty part (`.a`, or what follows the last comma of a text), which pytest refuses.
+fn plugins(change: &AllChange) -> impl Iterator<Item = Importing<'_>> {
+    let names = change.names.iter().flatten();
+    let names = names.filter(|name| name.split('.').all(|part| !part.is_empty()));
+    names.map(|name| {
+        let module = if BUILT_IN.contains(&name.as_str()) {
+            format!("_pytest.{name}")
+        } else {
+            name.clone()
+        };
+        Importing {
+            line: change.line,
+            written: format!("{PYTEST_PLUGINS} = [\"{name}\"]"),
+            import: Some(Cow::Owned(import_of(&module, change.line))),
+            scope: None,
+            at: None,
+            by_pytest: true,
+        }
+    })
+}
+
+/// One place where a module imports another: a name of an import statement, a call of what imports one
+/// by name when it runs that is given a module's name, written out, or a name in `pytest_plugins`. A call given a name that is
+/// computed is passed over, as every read of such a function that is no call is: eess-py judges the source as it is written (ADR-026).
 pub(crate) struct Importing<'f> {
     pub line: usize,
     /// As it is written: `from .a import b as c`, `import_module("a.b")`.
     pub written: String,
     /// What it imports; `None` where the name is written out and the call does not write all that Python reads the module from.
     pub import: Option<Cow<'f, Import>>,
-    /// The scope a call or a read is in, for no statement says whether it runs only later.
+    /// The scope a call is in, for no statement says whether it runs only later.
     pub scope: Option<&'f str>,
-    /// Which of the module's import statements it is, by its index in the facts; `None` for a call or a read.
+    /// Which of the module's import statements it is, by its index in the facts; `None` for another.
     pub at: Option<usize>,
+    /// Whether pytest makes it, of a name in `pytest_plugins`.
+    pub by_pytest: bool,
 }
 
 impl Importing<'_> {
@@ -277,6 +351,7 @@ pub(crate) fn importing<'f>(
         import: Some(Cow::Borrowed(import)),
         scope: None,
         at: Some(at),
+        by_pytest: false,
     });
     let as_imports = modules.imports_by_name();
     // One that a name of the module is assigned, by a statement on its line, is followed wherever that name is read, here and by
@@ -314,6 +389,7 @@ pub(crate) fn importing<'f>(
             import: import.map(Cow::Owned),
             scope: Some(&read.resolved.scope),
             at: None,
+            by_pytest: false,
         };
         Some(match by_name {
             ByName::Module(name) => {
@@ -338,7 +414,8 @@ pub(crate) fn importing<'f>(
             ByName::Of(_) => vec![made(written, None)],
         })
     });
-    statements.chain(reads.flatten()).collect()
+    let named = facts.pytest_plugins.iter().flat_map(plugins);
+    statements.chain(reads.flatten()).chain(named).collect()
 }
 
 /// The call that `read` is the callee of.
@@ -570,7 +647,7 @@ impl<'r, 'p> Condition<'r, 'p> {
         importing(file, facts, self.modules)
             .iter()
             .filter_map(|importing| match &importing.import {
-                Some(import) => self.say(file, &importing.written, import),
+                Some(import) => self.say(file, importing, import),
                 None => Some(Said {
                     line: importing.line,
                     message: importing.not_known(),
@@ -583,7 +660,8 @@ impl<'r, 'p> Condition<'r, 'p> {
 
     /// What the condition says of one import: what it says under every order of the roots, where that is
     /// one answer.
-    fn say(&self, file: &Path, written: &str, import: &Import) -> Option<Said> {
+    fn say(&self, file: &Path, importing: &Importing<'_>, import: &Import) -> Option<Said> {
+        let written = importing.written.as_str();
         let kept = self.modules.readings(file, import);
         let (readings, every) = (&kept.0, kept.1);
         if !every {
@@ -638,10 +716,15 @@ impl<'r, 'p> Condition<'r, 'p> {
             }
         };
         let Answered {
-            message,
+            mut message,
             advice,
             cause,
         } = answered;
+        // pytest asks first which installed plugin has an entry point of that name, and eess-py reads none.
+        let module = import.module.as_deref().unwrap_or_default();
+        if cause && importing.by_pytest && !module.contains('.') {
+            message = or_else(&message, BY_ENTRY_POINT);
+        }
         Some(Said {
             line: import.line,
             message,

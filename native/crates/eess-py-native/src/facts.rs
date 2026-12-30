@@ -337,7 +337,7 @@ pub enum BodyShape {
 }
 
 /// How a statement outside any function or class changes a list of names the module keeps
-/// (`__all__`, `__lazy_modules__`).
+/// (`__all__`, `__lazy_modules__`, `pytest_plugins`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum AllOp {
     #[serde(rename = "=")]
@@ -356,7 +356,7 @@ pub enum AllOp {
     Other,
 }
 
-/// A change of `__all__`, or of `__lazy_modules__`, outside any function or class. `names` is `None` when
+/// A change of `__all__`, of `__lazy_modules__` or of `pytest_plugins`, outside any function or class. `names` is `None` when
 /// they are not a literal of strings, or the change is one eess-py does not read: a computed list is
 /// not guessed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -424,6 +424,9 @@ pub struct Facts {
     pub all: Vec<AllChange>,
     /// The changes of `__lazy_modules__`: the modules Python 3.15 imports lazily from there on (PEP 810).
     pub lazy_modules: Vec<AllChange>,
+    /// The changes of `pytest_plugins`: the modules that pytest imports once it has imported this one (bug 0775).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub pytest_plugins: Vec<AllChange>,
     /// The module's own names that an assignment gives another name's value (`getenv = os.getenv`).
     pub aliases: Vec<Alias>,
     /// The module's own names that are given what a call that may import a module by name gives (`k = importlib.import_module("m")`).
@@ -466,6 +469,7 @@ pub(crate) fn read(
             handlers: Vec::new(),
             all: Vec::new(),
             lazy_modules: Vec::new(),
+            pytest_plugins: Vec::new(),
             aliases: Vec::new(),
             held: Vec::new(),
             comments: Vec::new(),
@@ -569,6 +573,7 @@ impl Facts {
         self.handlers.shrink_to_fit();
         self.all.shrink_to_fit();
         self.lazy_modules.shrink_to_fit();
+        self.pytest_plugins.shrink_to_fit();
         self.aliases.shrink_to_fit();
         self.held.shrink_to_fit();
         self.imported.shrink_to_fit();
@@ -987,6 +992,10 @@ impl Collector<'_> {
         }
         if let Some((op, names)) = list_change(stmt, LAZY_MODULES) {
             self.facts.lazy_modules.push(AllChange { line, op, names });
+        }
+        if let Some((op, names)) = list_change(stmt, PYTEST_PLUGINS) {
+            let change = AllChange { line, op, names };
+            self.facts.pytest_plugins.push(change);
         }
     }
 
@@ -1585,6 +1594,9 @@ fn is_zero(expr: &Expr) -> bool {
 /// The list of the modules Python 3.15 imports lazily (PEP 810).
 const LAZY_MODULES: &str = "__lazy_modules__";
 
+/// The modules that a conftest, a test module or another plugin tells pytest to import.
+pub(crate) const PYTEST_PLUGINS: &str = "pytest_plugins";
+
 /// How `stmt` changes `__all__`, if it does, and the names when they are a literal of strings.
 pub(crate) fn all_change(stmt: &Stmt) -> Option<(AllOp, Option<Vec<String>>)> {
     list_change(stmt, "__all__")
@@ -1822,13 +1834,17 @@ fn is_name(expr: &Expr, id: &str) -> bool {
     matches!(expr, Expr::Name(name) if name.id.as_str() == id)
 }
 
-/// The texts `expr` lists, where it is a literal of them: a list or a tuple, and for `__lazy_modules__`, which
-/// Python asks only whether it holds a name, a set.
+/// The texts `expr` lists, where it is a literal of them: a list or a tuple, for `__lazy_modules__`, which
+/// Python asks only whether it holds a name, a set, and for `pytest_plugins` one text, which pytest parts at its commas.
 fn string_list(expr: &Expr, list: &str) -> Option<Vec<String>> {
     let elts = match expr {
         Expr::List(list) => &list.elts,
         Expr::Tuple(tuple) => &tuple.elts,
         Expr::Set(set) if list == LAZY_MODULES => &set.elts,
+        Expr::StringLiteral(text) if list == PYTEST_PLUGINS => {
+            let each = text.value.to_str().split(',');
+            return Some(each.map(str::to_owned).collect());
+        }
         _ => return None,
     };
     elts.iter()
@@ -1884,7 +1900,7 @@ mod tests {
         let lines = |at: usize| {
             format!(
                 "import m{at}\nx{at}: int = f{at}(m{at}.a)  # type: ignore\ndef d{at}(): pass\ntype T{at} = int\n\
-                 try:\n    pass\nexcept E{at}:\n    pass\n__all__ += ['x{at}']\n__lazy_modules__ += ['m{at}']\n\
+                 try:\n    pass\nexcept E{at}:\n    pass\n__all__ += ['x{at}']\n__lazy_modules__ += ['m{at}']\npytest_plugins += ['m{at}']\n\
                  g{at} = m{at}.a\nimport importlib\nk{at} = importlib.import_module('m{at}')\nv{at} = 1 + {at}\n"
             )
         };
@@ -1919,6 +1935,11 @@ mod tests {
                 "lazy_modules",
                 facts.lazy_modules.len(),
                 facts.lazy_modules.capacity(),
+            ),
+            spare(
+                "pytest_plugins",
+                facts.pytest_plugins.len(),
+                facts.pytest_plugins.capacity(),
             ),
             spare("aliases", facts.aliases.len(), facts.aliases.capacity()),
             spare("held", facts.held.len(), facts.held.capacity()),

@@ -282,6 +282,15 @@ Two things follow:
 
 An import by a name that is written out is an import: `__import__("app.db", globals(), locals(), [], 0)` and `importlib.import_module(".db", "app")` import `app.db`, and `__import__("app", fromlist=["db"])` is read as `from app import db`, for Python loads `app.db` for it. Where the name is written and the rest is not (`importlib.import_module(".db", package)`, a `fromlist` that is a variable, a `level` other than `0`), which module it is is not known, and the rule fails.
 
+**`pytest_plugins` is an import of each module it names**, for pytest imports them once it has imported the file. It is read wherever a module gives it texts in its own code: one text, which pytest parts at its commas, or a list or a tuple of texts. A finding stands at the line of the statement and shows the name.
+
+```python
+# billing/tests/conftest.py
+pytest_plugins = ["shop.fixtures", "pytester"]  # imports `shop.fixtures`, and pytest's own `_pytest.pytester`
+```
+
+A list that is computed is passed over, as a computed name given to `import_module` is. A name that no module bears fails the rule as "not known". Where it is the name that an installed plugin registers with pytest and not a module's (`helpers_namespace`), take it out of the list: pytest loads every installed plugin by itself. To a rule against cycles these imports are made later than the file's own statements, so `ignoring="deferred-imports"` leaves them out.
+
 What is still said, as a finding that nothing waives, is what is missing or left open by the source itself: a package that is not installed, a file that does not parse, a name bound in a `try` and again in its `except`, an `__all__` that is put together, two roots that hold a module of one name, and a name that comes from a module of your own that is not read (one that does not parse, or is not UTF-8), by an import of the name or by a `*` import. One thing is not followed there: a `*` import of a module that is not read is not taken to give `__package__`, though an `__all__` that nobody could read may list it, so the relative imports after it are read from the module's own package. The unread file fails the rules itself.
 
 A rule that a project can switch on to flag such code, so that it is seen where it is not wanted, is planned for after the first release.
@@ -323,6 +332,11 @@ exec("import sqlite3")  # not seen
 ```python
 # app/through.py
 from app.db import sqlite3  # not seen
+```
+
+```python
+# app/tests/conftest.py
+pytest_plugins = ["sqlite3"]  # found
 ```
 
 ```python

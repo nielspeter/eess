@@ -149,7 +149,10 @@ __name__)`, `pkg_resources.declare_namespace(__name__)`); `__main__`.
    for such a name); `import_module` with an absolute name, or with a relative one and its package as a text. What
    Python does not read the import from (`globals`, `locals`, the package of an absolute name) may be anything.
    Where the name is written and the rest is not (a relative name whose package is computed, a `level` that is no
-   literal `0`, a `fromlist` that is no list of names), the import is declined by name: it is not known. Any other
+   literal `0`, a `fromlist` that is no list of names), the import is declined by name: it is not known.
+   (Amended 2026-12-30, [bug 0775](../work/bugs/fixed/0775-eess-py-reads-no-import-in-a-conftests-pytest-plugins.md).) So is a name that is
+   written out in a module's own `pytest_plugins` the import that pytest makes of it, a short name of pytest's own
+   plugins (`pytester`) that of its module (`_pytest.pytester`); a list that is computed is passed over. Any other
    thing a package does with its `__path__` is not followed either: its submodules are those its own folder
    holds (clause 7).
 4. **A standard-library module no folder holds is known by name.** An import whose top-level name

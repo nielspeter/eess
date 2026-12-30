@@ -577,8 +577,12 @@ impl<'r, 'p> Cycles<'r, 'p> {
     }
 
     /// Whether an import is made only later, and not as its module is loaded: in a function, or `lazy`, as it is written
-    /// or by a literal `__lazy_modules__` above it (PEP 810, Python 3.15).
+    /// or by a literal `__lazy_modules__` above it (PEP 810, Python 3.15); or by pytest, which imports what a module names in
+    /// `pytest_plugins` once it has imported the module (run on pytest 9.2: the plugin takes a name of the conftest that names it).
     fn runs_later(&self, importing: &Importing<'_>, file: &Path, facts: &Facts) -> bool {
+        if importing.by_pytest {
+            return true;
+        }
         if let Some(scope) = importing.scope {
             return is_in_a_function(&facts.scopes, scope);
         }
