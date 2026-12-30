@@ -126,10 +126,11 @@ describe('a `!` under another glob of onlyImportFrom() is told', () => {
   // Whatever the `!` begins with. `**` allows all, so what the two steps find is what the `!` names.
   it.each<[string, (root: string) => string, string[], ((root: string) => string)?]>([
     ['from the project', () => 'src/infra/**', INFRA],
-    ['a part of a folder', () => 'src/infra/d*', ['infra/db']],
+    ['the files of a folder', () => 'src/infra/*', INFRA],
+    ['a file', () => 'src/infra/db.ts', ['infra/db']],
     ['from the root of the disk', (root) => `${root}/src/infra/**`, INFRA],
     ['from anywhere', () => '**/infra/**', INFRA],
-    ['the name of a file', () => '**/*.test.ts', ['app/x.test']],
+    ['the name of a file', () => '**/x.test.ts', ['app/x.test']],
     ['in braces', () => 'src/{infra,legacy}/**', [...INFRA, 'legacy/api', 'legacy/old']],
     ['a package', () => 'zod', ['zod']],
     ['a package of a scope', () => '@acme/kit', ['@acme/kit']],
@@ -272,6 +273,8 @@ describe('nothing is told without proof, and the rule finds what it did', () => 
     ],
     [['!src/**', 'zod'], SRC],
     [['src/**', '!zod'], ['zod']],
+    // A star after a brace crosses no slash: this allows less than `src/**`.
+    [['{src/,lib/}**', '!src/infra/**'], INFRA],
     // Two `!`: an import has two names, and may be in both.
     [['!src/infra/**', '!src/legacy/**'], []],
     [['!zod', '!lodash'], []],

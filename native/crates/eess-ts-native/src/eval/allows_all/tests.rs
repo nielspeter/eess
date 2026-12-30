@@ -113,7 +113,7 @@ fn a_negated_glob_under_another_is_told_and_the_two_steps_find_what_passed() {
             &INFRA[..],
         ),
         (&["!!**"], &["!!!src/infra/**"], &["src/infra/**"], &INFRA),
-        (&["**"], &["!src/infra/d*"], &["src/infra/d*"], &INFRA[..1]),
+        (&["**"], &["!src/infra/*"], &["src/infra/*"], &INFRA[..2]),
         (&["**"], &["!**/infra/**"], &["**/infra/**"], &INFRA),
         (
             &["/p/src/**", "**"],
@@ -229,7 +229,13 @@ fn nothing_is_told_without_proof() {
         // With a brace first a glob is one from the project's folder, and `**/p` is no name of what is in that: it allows none.
         (&["{**/p/**,x}", "!**/p/src/infra/**"], &INFRA),
         (&["{**/p/**,x}", "!**/p/src/gone/**"], &[]),
-        // And what is escaped is none of the globs that the braces are read as.
+        // A star after a brace crosses no slash: this allows less than `src/**`.
+        (&["{src/,lib/}**", "!src/infra/**"], &INFRA),
+        // And of a glob with a letter that is not read here, though each of these can find none.
+        (&["src/**", "!src/infra/d*"], &[]),
+        (&["**", "!**/*.ts"], &[]),
+        (&["src/@(infra|old)/**", "!src/@(infra|old)/**"], &[]),
+        (&["{src/**,lib/**}", "!src/infra/**"], &[]),
         (&["src/**", "!src/\\{infra,x\\}/**"], &[]),
     ] {
         assert_eq!(only(globs).unwrap(), finds, "{globs:?}");
@@ -265,28 +271,40 @@ fn it_is_told_beside_a_condition_with_an_empty_list() {
     assert!(empty.contains("names no glob"), "{empty}");
 }
 
-/// `**` matches no `..`, and `?.` does: `"zod/**"` does not allow `zod/../lodash`. A rule that finds an import says so.
+/// `src/app/order.ts` alone, with `text`: whether the rule with `globs` is told that it can find nothing.
+fn told_of(text: &str, globs: &[&str]) -> bool {
+    let steps = vec![
+        step("should", &json!([])),
+        step("onlyImportFrom", &json!(globs)),
+    ];
+    let found = Held::in_memory(&[("/p/src/app/order.ts", text)], &json!({})).found(steps, Err);
+    let told = |v: &Value| v["message"].as_str().unwrap().contains("takes nothing out");
+    found.iter().any(told)
+}
+
+/// No `**` holds a line break, and `*` does. A rule that finds an import says so, whatever is known of its text.
 #[test]
 fn a_rule_that_finds_an_import_is_not_told_that_it_can_find_none() {
-    let globs = ["zod/**", "!zod/?./lodash"];
-    let told = |text: &str| {
-        let steps = vec![
-            step("should", &json!([])),
-            step("onlyImportFrom", &json!(globs)),
-        ];
-        let found = Held::in_memory(&[("/p/src/app/order.ts", text)], &json!({})).found(steps, Err);
-        let [only] = found.as_slice() else {
-            panic!("{found:?}");
-        };
-        only["message"]
-            .as_str()
-            .unwrap()
-            .contains("takes nothing out")
-    };
-    assert!(!told(
-        "import { a } from 'zod/../lodash'\nexport const b = a\n"
+    let globs = ["zod/**", "!zod/*"];
+    assert!(told_of("export const b = 1\n", &globs));
+    assert!(!told_of(
+        "import { a } from 'zod/a\\nb'\nexport const b = a\n",
+        &globs
     ));
-    assert!(told("export const b = 1\n"));
+}
+
+/// A right rule is as green in a project that does as it says, where no import shows that it can find one.
+#[test]
+fn a_right_rule_is_not_told_where_there_is_nothing_to_find() {
+    for globs in [
+        ["{src/,lib/}**", "!src/infra/**"],
+        ["src/{,x/}**", "!src/infra/**"],
+        ["src/{infra,x}**", "!src/infra/**"],
+        ["src/(a)**", "!src/(a)/b"],
+        ["src/**", "!src/../lib/**"],
+    ] {
+        assert!(!told_of("export const b = 1\n", &globs), "{globs:?}");
+    }
 }
 
 /// The step's own option is in what it says to write, and a preset's rule is told of the caller's globs alone.
@@ -330,37 +348,114 @@ fn what_it_says_to_write_is_of_the_step_as_it_is_written() {
     }
 }
 
-/// A glob in `/**` matches what goes on from it. What the words before that match has to be the same in both.
+/// A glob in `/**` matches what goes on from it. What the words before that match is the same in both.
 #[test]
 fn what_covers_a_glob() {
     for (glob, of, holds) in [
         ("src/**", "src/infra/**", true),
         ("src/**", "src/**", true),
-        ("src/**", "src/!(infra)/**", true),
         ("src/*/**", "src/*/db.ts", true),
         ("**/src/**", "**/src/infra/*", true),
         ("**", "zod", true),
+        ("**", "/p/src/**", true),
+        ("/p/src/**", "/p/src/a", true),
         ("src/**", "src", false),
         ("src/**", "lib/infra/**", false),
+        ("src/**", "/src/infra/**", false),
         ("src/*/**", "src/infra/**", false),
-        ("src/**/*.ts", "src/infra/a.ts", false),
+        ("src/**/*", "src/infra/a.ts", false),
         ("src/infra", "src/infra", false),
-        ("src/@(a|b)/**", "src/@(a|b)/c", false),
-        ("**", "../infra/**", false),
-        ("**", "./src/**", false),
     ] {
-        let (glob, of) = (read(glob), read(of));
-        assert_eq!(covers(&glob[0], &of[0]), holds, "{glob:?} {of:?}");
+        let ([glob], [of]) = (read(glob).try_into().unwrap(), read(of).try_into().unwrap());
+        assert_eq!(covers(&glob, &of), holds, "{glob:?} {of:?}");
     }
 }
 
-/// Nothing is made of braces where a part of them may be escaped, or where the first name in them would be read otherwise.
+/// What is let in, and by the names it is read as.
 #[test]
-fn what_is_made_of_a_glob_with_braces() {
-    assert_eq!(read("{a,b}/c"), [["a", "c"], ["b", "c"]]);
-    assert_eq!(read("**/{a,b}"), [["**", "a"], ["**", "b"]]);
-    assert_eq!(read("src/\\(a\\)/**"), [["src", "\\(a\\)", "**"]]);
-    for glob in ["src/\\{a,b\\}/**", "{a,**/b}/c", "{/p/a,b}", "{a,*/b}"] {
+fn what_is_read_of_a_glob() {
+    let read =
+        |glob: &str| -> Vec<String> { read(glob).iter().map(|names| names.join("|")).collect() };
+    for (glob, names) in [
+        ("**", "**"),
+        ("src/.gen/**/*/db.test.ts", "src|.gen|**|*|db.test.ts"),
+        ("/p/src", "|p|src"),
+        ("C:/p/src", "C:|p|src"),
+        ("@acme/kit-2", "@acme|kit-2"),
+        ("node:fs", "node:fs"),
+        ("$lib/_a", "$lib|_a"),
+        ("~/#in/\u{e6}", "~|#in|\u{e6}"),
+    ] {
+        assert_eq!(read(glob), [names]);
+    }
+    assert_eq!(read("{a,b}"), ["a", "b"]);
+    assert_eq!(read("/p/{a/b,c}/**"), ["|p|a|b|**", "|p|c|**"]);
+    assert_eq!(read("**/{a,b,c}/*"), ["**|a|*", "**|b|*", "**|c|*"]);
+}
+
+/// Of these nothing is made, so nothing is told by them. Each has a letter with a meaning beside another, or is no name.
+#[test]
+fn what_is_not_read_of_a_glob() {
+    for glob in [
+        "",
+        "/",
+        "src/",
+        "src//a",
+        "//a",
+        ".",
+        "./src",
+        "../src",
+        "src/..",
+        "a..b",
+        "a*",
+        "*a",
+        "*.ts",
+        "**a",
+        "a**",
+        "***",
+        "a?",
+        "?",
+        "[ab]",
+        "src/[id]/**",
+        "(a)",
+        "@(a|b)",
+        "+(a)",
+        "!(a)",
+        "!a",
+        "a b",
+        "\\(a\\)",
+        "a\\b",
+        "a+b",
+        "a,b",
+        // Braces with a glob in them, a half of one, one in another, two of them, and what is not whole between two slashes.
+        "{*,a}",
+        "{a/**,b}",
+        "{a?,b}",
+        "{[a],b}",
+        "{a..c}",
+        "{a..c,d}",
+        "{a}",
+        "{}",
+        "{a,}",
+        "{,a}",
+        "{a,,b}",
+        "{a/,b/}**",
+        "{/p,a}",
+        "{./a,b}",
+        "{../a,b}",
+        "{C:/p,a}",
+        "{a,b",
+        "a,b}",
+        "{a,{b,c}}",
+        "{a,b}/{c,d}",
+        "{a,b}c",
+        "a{b,c}",
+        "a{/b,/c}",
+        "{a,b}*",
+        "{a,b}**",
+        "\\{a,b\\}/**",
+        "src/{a,b\\}/**",
+    ] {
         assert!(read(glob).is_empty(), "{glob}");
     }
 }

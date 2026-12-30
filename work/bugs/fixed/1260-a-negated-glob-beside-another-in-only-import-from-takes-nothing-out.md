@@ -41,11 +41,11 @@ Each import that "!src/infra/**" names is allowed by "src/**", and it allows eve
 steps: .onlyImportFrom("src/**").andShould().notImportFrom("src/infra/**").
 ```
 
-**It rests on proof, never on a guess of what was meant.** The step finds what every `!` names and no other glob allows. That is nothing where another glob covers a `!`: it is some names and then `/**`, and the `!` goes on from the same names, `'src/**', '!src/infra/**'`, or it is `'**'`. Braces are expanded first. Whatever the text says, nothing is told of a step that finds an import of the project.
+**It rests on proof, never on a guess of what was meant.** The step finds what every `!` names and no other glob allows. That is nothing where another glob covers a `!`: it is some names and then `/**`, and the `!` goes on from the same names, `'src/**', '!src/infra/**'`, or it is `'**'`. Whatever the text says, nothing is told of a step that finds an import of the project.
 
 **What to write is always the same two steps**: this one without its `!`s, and `.notImportFrom()` of each of them as it was written. A folder's own path and a scope are written with `/**`, for an import is of neither by itself ([bug 1207](./1207-an-import-glob-that-names-a-folder-or-a-scope-without-its-stars-bans-nothing.md)). Where the list has a glob besides the one that covers, that may be an exception to a `!`. The second step forbids it too, which is a red that is seen, and the finding says how to keep one: `.onlyImportFrom("!src/infra/**", "<the exception>")` in its place.
 
-Nothing is told of a glob that begins with a brace and has a glob from anywhere or from the root of the disk in it, `'{**/app/**,x}'`: such a glob is not read as those are ([bug 1225](../1225-a-glob-that-begins-with-a-brace-is-read-as-a-path-from-the-project-whatever-is-in-it.md)).
+**Only a glob that is known is read**, on both sides: between two slashes it has a plain name, `*` or `**`, or a pair of braces, one in the glob, with plain names in it, and before it all it may have the `/` of an absolute path. It is a list of what is let in. Of a glob with anything else, a star beside a letter, a `?`, a class, an extglob, an escape, a brace in a brace, nothing is told. Two readings that left out what was known to be wrong were each found wrong by the next form: in `'{src/,lib/}**'` the star after the brace crosses no slash, so with `'!src/infra/**'` beside it that is a right rule, and it was told in a project that does as it says. And what a brace has first is not always read as it reads ([bug 1225](../1225-a-glob-that-begins-with-a-brace-is-read-as-a-path-from-the-project-whatever-is-in-it.md)).
 
 **In the presets** it is asked of the caller's `shared` alone. `layeredArchitecture()` and `strictBoundaries()` write the folder of the rule before it. Of `shared: ['!src/features/**']` the rule of `src/features` finds nothing, and those of the other folders find each import of it, which is what is meant.
 
@@ -58,7 +58,7 @@ Each of these is as silent as before. It finds fewer imports than it reads as, a
 - `'src/**', '!**/infra/**'`: finds one of an `infra` outside `src`;
 - `'!src/**', '!src/infra/**'`: finds what is in `src/infra`, and nothing else of `src`;
 - `'!src/infra/**', '!src/old/**'`: finds an import that is in both by its two names, of the package or alias that it is written as and of the file that it leads to. A project may have none, and no text of two globs shows it: a package's `exports`, and `paths` and `baseUrl` of a tsconfig, may lead from any name to any file. What to write is `.notImportFrom('src/infra/**', 'src/old/**')`;
-- `'src/**', '!./src/infra/**'`: finds nothing, and a `.` or `..` in the `!` is not followed;
+- `'**', '!**/*.test.ts'`, `'src/**', '!src/infra/d*'`, `'src/**', '!src/[id]/**'`, `'src/**', '!./src/infra/**'` and any other glob that is not read: finds nothing;
 - `'src/**/*.ts', '!src/infra/**'`, and any cover that does not end in `/**`.
 
 And one of what it says to write: a `!` that names no import by itself, `'**', '!src'` or `'**', '!in*'`, where a name alone is a package's, is told, and the `.notImportFrom('src')` that it is given finds none either. It is as its author wrote it.

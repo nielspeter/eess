@@ -213,9 +213,8 @@ pub fn negation(pattern: &str) -> (&str, bool) {
     (rest, negated)
 }
 
-/// `a/{b,c}/d` -> `a/b/d`, `a/c/d`. A brace with no comma is left as it is written. An escaped one
-/// is read as a brace.
-pub fn expand(pattern: &str) -> Vec<String> {
+/// `a/{b,c}/d` -> `a/b/d`, `a/c/d`. A brace with no comma is left as it is written.
+fn expand(pattern: &str) -> Vec<String> {
     let bytes = pattern.as_bytes();
     let mut depth = 0usize;
     let mut open = None;

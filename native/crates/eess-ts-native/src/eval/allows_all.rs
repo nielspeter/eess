@@ -3,14 +3,13 @@
 //! An import is allowed where any one of the globs allows it. So the step finds what every `!…` names and no other glob
 //! allows, and `'src/**', '!src/infra/**'` finds nothing: `'src/**'` allows all that `'!src/infra/**'` was to take out.
 //!
-//! **It is told where the text of the globs proves it, and nowhere else** ([`covers`]), since the finding is about a rule and
+//! **It is told where the text of the globs proves it, and nowhere else** ([`read`] and [`covers`]), since the finding is about a rule and
 //! nothing waives it. `'!src/infra/**', '**/index.ts'` is a rule that finds imports, whatever its author meant by it. Of
 //! `'!src/a/**', '!src/b/**'` nothing is said: an import has two names, of the package or alias it is written as and of the file
 //! it leads to, and by them it may be in both.
 use std::collections::HashSet;
 
-use eess_kernel::glob::{expand, negation};
-use eess_kernel::glob_syntax::is_anchored;
+use eess_kernel::glob::negation;
 use eess_kernel::violation::UNSUPPRESSABLE;
 
 use super::bare_folder::{as_folder, as_scope};
@@ -19,17 +18,44 @@ use super::{Cond, Context, Rule, Target};
 use crate::misread::{as_glob, quoted};
 use crate::vacuity::Kind;
 
-/// The names between the slashes of each glob that the braces of `glob` make of it. Nothing is made of a glob that is not read
-/// as those are: an escape may be of a brace, and a brace before `/p/src` or `**/src` makes a path from the project's folder of it.
+/// Whether each letter of `name` stands for itself in a glob, whatever is beside it.
+fn plain(name: &str) -> bool {
+    let known = |letter: char| letter.is_alphanumeric() || "-_.@:#~$".contains(letter);
+    !name.is_empty() && name != "." && !name.contains("..") && name.chars().all(known)
+}
+
+/// The names between the slashes of `glob`, or of each glob that its braces make of it. Nothing is made of a glob that is not
+/// among those that are let in here, and nothing is told by it.
+///
+/// Between two slashes those have a plain name, `*` or `**`, or a pair of braces, one in the glob, with plain names in it. A `/`
+/// before it all is an absolute path's. It is a list of what is known, for each letter has a meaning of its own beside another: a
+/// star after a brace crosses no slash, `{src/,lib/}**`, and one inside a brace may match a dot before a name.
 fn read(glob: &str) -> Vec<Vec<String>> {
-    let made = expand(glob);
-    let led = |one: &String| is_anchored(one) || one.starts_with("*/");
-    if glob.contains('{') && (glob.contains('\\') || glob.starts_with('{') && made.iter().any(led))
+    let braces = glob.split_once('{').and_then(|(before, rest)| {
+        let (parts, after) = rest.split_once('}')?;
+        let whole = (before.is_empty() || before.ends_with('/'))
+            && (after.is_empty() || after.starts_with('/'));
+        // With a brace before it `C:/p` is no absolute path.
+        let known = |part: &str| !part.contains(':') && part.split('/').all(plain);
+        let made = || {
+            parts
+                .split(',')
+                .map(|part| format!("{before}{part}{after}"))
+        };
+        (whole && parts.contains(',') && parts.split(',').all(known)).then(|| made().collect())
+    });
+    let globs: Vec<String> = braces.unwrap_or_else(|| vec![glob.to_string()]);
+    let known = |(at, name): (usize, &str)| {
+        plain(name) || matches!(name, "*" | "**") || (at == 0 && glob.starts_with('/'))
+    };
+    if !globs
+        .iter()
+        .all(|one| one.split('/').enumerate().all(known))
     {
         return Vec::new();
     }
     let names = |one: &String| one.split('/').map(str::to_string).collect();
-    made.iter().map(names).collect()
+    globs.iter().map(names).collect()
 }
 
 /// Whether `glob` matches each name that `of` does: it closes in `/**`, and `of` goes on from what stands before that.
@@ -37,13 +63,7 @@ fn covers(glob: &[String], of: &[String]) -> bool {
     let Some((last, above)) = glob.split_last() else {
         return false;
     };
-    // `!(x)` before a `/` is read with what comes after it, and `.` and `..` are no names.
-    let plain = |name: &String| !name.contains(['(', '[', '{']);
-    last == "**"
-        && above.iter().all(plain)
-        && of.len() > above.len()
-        && of.starts_with(above)
-        && !of.iter().any(|name| matches!(name.as_str(), "." | ".."))
+    last == "**" && of.len() > above.len() && of.starts_with(above)
 }
 
 /// Which of `allowed` allow all that `forbidden` names between them.
@@ -83,7 +103,8 @@ fn with_stars(context: &Context, glob: &str) -> String {
     }
 }
 
-/// Whether the step finds an import of the project: then it is no step that finds none, whatever its text says.
+/// Whether the step finds an import of the project: then it is no step that finds none, whatever its text says. No `**` holds a
+/// line break, and `*` does: `'zod/**', '!zod/*'` finds such a name.
 fn finds_one(context: &Context, matchers: &[Target]) -> bool {
     context.project.files.iter().any(|file| {
         let mut edges = file.edges.iter();
