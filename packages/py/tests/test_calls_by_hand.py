@@ -19,6 +19,7 @@ from eess_py import (
     Argument,
     Call,
     CannotJudge,
+    Predicate,
     and_,
     calls,
     define_condition,
@@ -166,14 +167,14 @@ def test_eess_pys_own_filter_comes_first_wherever_it_stands_and_a_call_is_asked_
 
 
 def test_a_predicate_keeps_the_calls_it_answers_true_for() -> None:
-    given_nothing = define_predicate("are given nothing", lambda call: not call.arguments)
+    given_nothing: Predicate[Call] = define_predicate("are given nothing", lambda call: not call.arguments)
     found = calls(project()).that().satisfy(given_nothing).should().not_exist().violations()
     # The decorator that is a name alone, and what `Runner()` makes: `Runner().run("ls")` is a call of its own.
     assert sorted((f.line, f.element) for f in found) == [(18, "functools.cache"), (27, "Runner")]
 
 
 def test_predicates_over_calls_are_combined_as_any_are() -> None:
-    by_place = define_predicate("are given something by its place", lambda call: any(one.kind == "positional" for one in call.arguments))
+    by_place: Predicate[Call] = define_predicate("are given something", lambda call: any(one.kind == "positional" for one in call.arguments))
     checks = define_predicate("say `check=`", says_check)
     rule = calls(project()).that().call("subprocess.run").satisfy(and_(by_place, not_(checks))).should().not_exist()
     found = rule.violations()
