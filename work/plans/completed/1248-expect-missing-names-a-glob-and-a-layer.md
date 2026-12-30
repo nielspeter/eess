@@ -57,6 +57,33 @@ modules(p).not_import(files("app/v1/**")).expect_missing("app/v1/**", not_="app/
    be in a package that is not installed (its first name is no folder's), one that begins with `..`, and one with nothing but `**/` before a folder that the walk leaves out. `check` says what it said.
 7. **The guide**, in both languages, with the limits that the ADR names and what to do about each. The changesets, `minor`.
 
+## What each door says
+
+Asked once at every door, over one rule file with a declared glob, slice, name of a slice and layer, and over one in which each declaration is wrong (a near name, an expired slice, an expired layer). The question found three faults that no unit test had: `doctor` and `diagnose()` could not read the step, the second run under `--watch` listed the first run's declarations again, and a stale declaration was quiet at every door of eess-py where the project has no Python file.
+
+| Door of eess-ts                         | Right                                            | Wrong                                                                                           |
+| --------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `check`, terminal and `github`          | green, one line lists them                       | red, a finding for each                                                                         |
+| `check --format json`                   | in `notes`, and in each rule's entry             | red                                                                                             |
+| `check --changed`, a file changed       | green                                            | red: no filter takes them                                                                       |
+| `check --watch`, two runs               | green, and each run lists its own                | red in both                                                                                     |
+| `baseline`                              | 0 entries                                        | exit 1, accepts none                                                                            |
+| `check --baseline`                      | green                                            | red                                                                                             |
+| `explain`, three formats                | the rules, each with what it declares            | the same: it judges nothing                                                                     |
+| `doctor`, two formats, and `diagnose()` | no finding, and `doctor` counts them as declared | the wrong declaration is told by `check`; a dead ban or layer that is not declared is told here |
+| `checkAll()`, `.check()`, `.warn()`     | pass                                             | throw, `.warn()` too                                                                            |
+| `.violations()`                         | none, with `declaredMissing`                     | a finding for each                                                                              |
+
+| Door of eess-py                     | Right                                | Wrong                   |
+| ----------------------------------- | ------------------------------------ | ----------------------- |
+| `eess check`, terminal and `github` | green, one line lists them           | red, a finding for each |
+| `eess check --format json`          | in `notes`, and in each rule's entry | red                     |
+| `eess check --baseline`             | green                                | red                     |
+| `eess baseline`                     | 0 entries                            | exit 1, accepts none    |
+| `rules_test()` in pytest            | green; `-rP` shows the line          | each test red           |
+| `.check()` and `.warn()`            | pass                                 | raise, `.warn()` too    |
+| `.violations()`                     | none, and the line in `notes`        | a finding for each      |
+
 ## Test inventory
 
 - each finding at `violations()`, `check()` and the command, in eess-ts and eess-py, and that `.warn()`, `.excluding()`, a baseline and `--changed` lower none of them;
