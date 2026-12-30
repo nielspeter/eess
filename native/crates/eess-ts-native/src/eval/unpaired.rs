@@ -8,7 +8,7 @@ use crate::eval_rest::Whole;
 use crate::host_view::HOST_MARK;
 
 /// Each two layers of `rule`, by their places, that are compared: a layer that is declared missing compares nothing, and so says it.
-fn compared(rule: &Rule) -> Vec<(usize, &str, &str)> {
+pub(super) fn compared(rule: &Rule) -> Vec<(usize, &str, &str)> {
     let Some(Whole::CrossLayer { layers, .. }) = &rule.whole else {
         return Vec::new();
     };
