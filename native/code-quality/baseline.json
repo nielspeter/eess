@@ -118,7 +118,7 @@
       "manual_string_new": 0
     },
     "eess-ts-native": {
-      "too_many_lines": 33,
+      "too_many_lines": 32,
       "cognitive_complexity": 5,
       "cast_possible_truncation": 120,
       "cast_sign_loss": 2,
@@ -160,7 +160,7 @@
       "duplicatedLines": 0
     },
     "eess-ts-native": {
-      "duplicatedLines": 1208
+      "duplicatedLines": 1186
     }
   }
 }
