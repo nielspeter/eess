@@ -631,27 +631,27 @@ fn another_rule_or_another_way_to_write_it_is_refused() {
 /// declares nothing.
 #[test]
 fn the_receipt_says_what_is_declared() {
-    let of = |missing: Option<Value>, id: Option<&str>| {
+    let options = json!({});
+    let held = Held::in_memory(&FILES, &options);
+    let of = |id: &str, missing: Option<Value>| {
         let mut steps = vec![
             step("should", &json!([])),
             step("notImportFrom", &json!(["src/old/**"])),
         ];
         steps.extend(missing.map(|missing| step("expectMissing", &missing)));
-        steps.extend(id.map(|id| step("rule", &json!([{ "id": id }]))));
-        answered("modules", steps)["receipt"]["declaredMissing"].clone()
+        let said = held.answered_as(
+            id,
+            "modules",
+            steps,
+            |_| Err("nothing is asked".to_string()),
+        );
+        said["receipt"]["declaredMissing"].clone()
     };
-    assert_eq!(of(None, Some("no/old")), Value::Null);
-    let words = "modules should not import from \"src/old/**\"";
-    let declares = |id: Option<&str>| of(Some(json!(["src/old/**"])), id)[0].clone();
-    let named = declares(Some("no/old"));
-    assert_eq!(
-        (&named["ruleId"], &named["examined"]),
-        (&json!("no/old"), &json!(5))
-    );
-    assert_eq!(named["missing"], json!(["src/old/**"]));
-    let unnamed = declares(None);
-    assert_eq!(
-        (&unnamed["ruleId"], &unnamed["rule"]),
-        (&Value::Null, &json!(words))
-    );
+    assert_eq!(of("no/old", None), Value::Null);
+    let old = || Some(json!(["src/old/**"]));
+    let words = "should not import from \"src/old/**\"";
+    let entry = |id: Value, rule: &str| json!([{ "ruleId": id, "rule": rule, "examined": 5, "missing": ["src/old/**"] }]);
+    assert_eq!(of("no/old", old()), entry(json!("no/old"), words));
+    let unnamed = format!("modules {words}");
+    assert_eq!(of(super::super::NO_ID, old()), entry(Value::Null, &unnamed));
 }

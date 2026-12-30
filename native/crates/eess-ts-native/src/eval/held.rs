@@ -43,6 +43,17 @@ impl<'a> Held<'a> {
         &self,
         head: &str,
         steps: Vec<Value>,
+        host: impl FnMut(String) -> Result<String, String>,
+    ) -> Value {
+        self.answered_as("t/held", head, steps, host)
+    }
+
+    /// [`Held::answered`], of a rule with the id `id`.
+    pub(super) fn answered_as(
+        &self,
+        id: &str,
+        head: &str,
+        steps: Vec<Value>,
         mut host: impl FnMut(String) -> Result<String, String>,
     ) -> Value {
         let files = self.files.iter();
@@ -56,7 +67,7 @@ impl<'a> Held<'a> {
         let config = format!("{}/tsconfig.json", self.root);
         Link::new(Invocation::at("/")).answer_with(
             &json!({
-                "id": "t/held",
+                "id": id,
                 "collect": true,
                 "plan": { "chain": chain },
                 "heldProjects": [{ "id": 1, "version": 1, "tsConfigPath": config, "options": self.options, "disk": self.on_disk, "files": files }],
