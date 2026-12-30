@@ -39,8 +39,6 @@ When someone adds a new route but forgets the schema, the API documentation sile
 
 ## Basic Usage
 
-<!-- eess-docs-code-skip: the crossLayer() examples below are fragments over a project the page does not declare -->
-
 ```typescript
 import { project, crossLayer, haveMatchingCounterpart } from '@nielspeter/eess-ts'
 
@@ -54,7 +52,7 @@ const resolved = layers.mapping(
 
 resolved
   .forEachPair()
-  .should(haveMatchingCounterpart(/* pass resolved layers */))
+  .should(haveMatchingCounterpart())
   .because('every route must have a matching schema')
   .check()
 ```
@@ -134,15 +132,14 @@ The rule fails on the day the layer has a file. It fails too where the rule has 
 
 ## Built-In Pair Conditions
 
-### `haveMatchingCounterpart(layers)`
+### `haveMatchingCounterpart()`
 
 Every element in the left layer must have at least one match in the right layer. Produces a violation for each unmatched left-layer file.
 
 ```typescript
 import { haveMatchingCounterpart } from '@nielspeter/eess-ts'
 
-// layers must be the resolved Layer[] — typically from the builder internals
-resolved.forEachPair().should(haveMatchingCounterpart(layers)).check()
+resolved.forEachPair().should(haveMatchingCounterpart()).check()
 ```
 
 When a route file has no matching schema:
@@ -229,7 +226,7 @@ crossLayer(p)
     return routeName === schemaName
   })
   .forEachPair()
-  .should(haveMatchingCounterpart(layers))
+  .should(haveMatchingCounterpart())
   .rule({
     id: 'api/route-schema-sync',
     because: 'Undocumented routes cause client SDK generation failures',
@@ -275,7 +272,7 @@ crossLayer(p)
     return normalize(a) === normalize(b)
   })
   .forEachPair()
-  .should(haveMatchingCounterpart(layers))
+  .should(haveMatchingCounterpart())
   .because('all three layers must stay in sync')
   .check()
 ```
