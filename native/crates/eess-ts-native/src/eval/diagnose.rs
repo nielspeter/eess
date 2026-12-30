@@ -655,6 +655,23 @@ pub struct Read<'a> {
     pub config: &'a str,
 }
 
+/// The globs that rule `i` of the host forbids an import by: asked of a rule alone that has a glob for what a module imports.
+fn forbidden_of(host: &mut dyn Asked, i: usize, trees: &[Value]) -> Result<Vec<Forbidden>, String> {
+    let of_imports = |leaf: &&Value| leaf["kind"] == "import-target";
+    if !trees
+        .iter()
+        .any(|tree| sites_of(tree).iter().any(of_imports))
+    {
+        return Ok(Vec::new());
+    }
+    let forbidden = host.method(i, "forbiddenTargets")?;
+    let forbidden = forbidden.as_array().into_iter().flatten();
+    let read = |one: &Value| {
+        Forbidden::read(one).ok_or_else(|| format!("a forbidden target that is none: {one}"))
+    };
+    forbidden.map(read).collect()
+}
+
 /// `diagnose(rules, project?)` of `rules` rules the host holds (eess-ts's `diagnose.ts`, eess main
 /// 8595143, finding 4675): what each rule says of itself is its own method's answer, asked of the
 /// host when `diagnose.ts` asks it; what the project says (loaded nothing, which globs can never
@@ -747,19 +764,8 @@ pub fn diagnose_asked(
         let mut cardinal = || Ok(host.method(i, "assertsCardinality")? == Value::Bool(true));
         findings.extend(dead_glob_findings(&name, &trees, ground, &mut cardinal)?);
         let mut explained = findings.len() > before;
-        // Asked of a rule alone that has a glob for what a module imports.
-        let of_imports = |leaf: &&Value| leaf["kind"] == "import-target";
-        if trees
-            .iter()
-            .any(|tree| sites_of(tree).iter().any(of_imports))
-        {
-            let forbidden = host.method(i, "forbiddenTargets")?;
-            let forbidden = forbidden.as_array().into_iter().flatten();
-            let forbidden = forbidden.map(|one| {
-                Forbidden::read(one)
-                    .ok_or_else(|| format!("a forbidden target that is none: {one}"))
-            });
-            let forbidden = forbidden.collect::<Result<Vec<_>, _>>()?;
+        let forbidden = forbidden_of(host, i, &trees)?;
+        if !forbidden.is_empty() {
             explained |= said.targets_of(&name, &forbidden, &grounds[k])?;
         }
         let findings = &mut said.findings;
