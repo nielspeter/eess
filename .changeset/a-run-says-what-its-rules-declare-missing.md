@@ -1,0 +1,25 @@
+---
+'@nielspeter/eess-binding': minor
+'@nielspeter/eess': minor
+'@nielspeter/eess-ts': minor
+'@nielspeter/eess-py': minor
+---
+
+A run says what its rules declare missing, and eess-py declares a glob of `files()` (plan 1248).
+
+**Every run lists what is declared**, on the terminal, in `--format github` and among the `notes` of `--format json`:
+
+```
+  the rules declare missing: `src/legacy/**` (`layers/no-legacy`)
+```
+
+In `--format json` the rule's entry in `rules` has `declaredMissing`. Such an entry has no `of` in eess-ts. In a test, `declaredMissing` is on what `violations()` answers, and `finishPreset()` keeps it.
+
+**In eess-py**, `.expect_missing()` takes a glob of `files()` as well as a name:
+
+```python
+modules(p).should().not_import(files("app/legacy/**")).expect_missing("app/legacy/**")
+modules(p).should().not_import(files("app/v1/**")).expect_missing("app/v1/**", not_="app/v2")
+```
+
+Such a glob failed the rule until now, with no way to say that it is meant; the finding names the declaration. A wrong declaration fails the rule as well: where no `files()` has the glob, where a file or a folder is there, and where a name one letter off is. `declaredMissing` in eess-py's JSON has each declared text, with 0 where no import was let by on it; until now it had only those with a count.

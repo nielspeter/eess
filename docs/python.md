@@ -241,6 +241,28 @@ rule.check()
 
 Write the condition from what you know (a version, a platform), never from the fact itself: `if importlib.util.find_spec("MySQLdb") is None` declares the package missing exactly where it is missing, so the declaration can never expire and the rule can never tell an environment that was not installed from one that is meant to lack it.
 
+### A folder that is not there yet, or no longer
+
+`not_import(files("app/legacy/**"))` fails where no file is under `app/legacy`: the glob may be misspelt. Where it is right, declare it by the glob as the rule has it:
+
+```python
+from eess_py import files, modules, project
+
+p = project()
+modules(p).should().not_import(files("app/legacy/**")).expect_missing("app/legacy/**").check()
+modules(p).should().not_import(files("app/v1/**")).expect_missing("app/v1/**", not_="app/v2").check()
+```
+
+It turns nothing off: an import of a file that comes to be there is found. A wrong declaration fails the rule, and nothing lowers that:
+
+- it is **stale**: no `files()` of the rule has the glob;
+- it has **expired**: a file of the project meets it, or it names a folder that is there and nothing in it (`**/infra`, where `**/infra/**` is meant);
+- it has a **near name**: `app/infra` is there, and the rule and the declaration say `app/infar/**`. Correct both, or say with `not_` that the other is something else, a name or a list of names.
+
+It is asked of the files that eess-py reads. A folder that the walk leaves out is not looked into, for another checkout may not have it. A glob that is at fault itself, as `app/infra` for what is in the folder, is red declared or not.
+
+Each run lists what its rules declare: ``the rules declare missing: `app/legacy/**` (`app/no-legacy`)``.
+
 ## What eess-py judges
 
 Your project as its source is written. What a name is, and which module an import names, are read from the statements of your files: an import, an assignment, a definition, `__all__`, a module's `__getattr__`. Nothing is run. So code that changes itself while it runs is passed over, with no finding and no word of doubt, as eess-ts passes over the same in TypeScript ([ADR-026](https://github.com/NielsPeter/eess/blob/main/adr/026-eess-py-reads-its-environment-from-the-interpreter.md), clause 7):

@@ -391,9 +391,10 @@ A rule can pass because the code is right, or because the rule saw little of it.
 ```
 
 `--format json` has them as the document's `notes`, each `{"text", "warns"}`, and beside them `rules`, how much each rule
-looked at (`{"rule", "ruleId", "examined", "of"}`; and `declaredMissing`, how often a condition of the rule let an import by on
-each name the rule declares missing, where it did). In `--format github` they are lines of the log, and one that `warns` is an
-annotation. A rule that fails or warns says them after its report. `.violations().notes` are those of its rule, as in the JSON.
+looked at (`{"rule", "ruleId", "examined", "of"}`; and `declaredMissing`, each text the rule declares missing with how often
+a condition let an import by on it, where the rule declares any). In `--format github` they are lines of the log, and one that
+`warns` is an annotation. A rule that fails or warns says them after its report. `.violations().notes` are those of its rule,
+as in the JSON.
 
 ## Waiving a finding
 
