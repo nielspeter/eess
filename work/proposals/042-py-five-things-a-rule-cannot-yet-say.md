@@ -82,7 +82,7 @@ them, and the survey above shows that no subject takes them.
   [plan 1062](../plans/1062-eess-py-after-its-first-release.md) ("`satisfy()` and the records of the other five
   subjects, one at a time, when a rule asks for one: `except_handlers` first"). This adoption is a rule that asks.
 - The arguments of a decorator that is called (what `@task(…)` is given) are in
-  [plan 1069](../plans/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md), which gives a call's arguments
+  [plan 1069](../plans/completed/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md), which gives a call's arguments
   to the author's function and says of a class's bases that they "are a fact of the class already". It builds no
   condition and no subject.
 - "Has A and not B" over an author's predicates is
@@ -128,12 +128,12 @@ Shapes to argue with; none is designed, and each ask is its own.
 ## Open questions
 
 - Which of the five is a builder's word and which is left to the author's function. The house has said of arguments:
-  no builder condition until rules repeat one ([plan 1069](../plans/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)).
+  no builder condition until rules repeat one ([plan 1069](../plans/completed/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)).
 - Whether C is eess-py's alone or follows eess-ts's `classes()` word for word.
 - Whether E is ever in scope, or a limit to state once in the guide.
 
 ## Scope
 
 Five asks from one adoption, listed to be dispatched one by one. Not: a call's arguments
-([plan 1069](../plans/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)); what a module reaches through
+([plan 1069](../plans/completed/1069-eess-py-a-calls-arguments-are-facts-an-author-can-read.md)); what a module reaches through
 its imports ([proposal 037](./037-py-a-module-does-not-reach-another-through-the-modules-it-imports.md)).
