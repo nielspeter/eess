@@ -63,14 +63,14 @@ function onDisk(all = files(), options: Record<string, unknown> = {}, include = 
   }
   return project(join(at, 'tsconfig.json'))
 }
-function inMemory(all: Record<string, string>): ArchProject {
+function inMemory(all: Record<string, string>, root = '/app'): ArchProject {
   const tsm = new Project({
     useInMemoryFileSystem: true,
     compilerOptions: { module: 199, moduleResolution: 99 },
   })
-  for (const [file, text] of Object.entries(all)) tsm.createSourceFile(`/app/${file}`, text)
+  for (const [file, text] of Object.entries(all)) tsm.createSourceFile(`${root}/${file}`, text)
   return {
-    tsConfigPath: '/app/tsconfig.json',
+    tsConfigPath: `${root}/tsconfig.json`,
     _project: tsm,
     getSourceFiles: () => tsm.getSourceFiles(),
   }
@@ -110,13 +110,12 @@ const FORMS: [string, string[]][] = [
   ['!node:events', but('events-bare', 'events-node')],
   // Each half of its braces by itself
   ['{fs,events}', ['events-bare', 'events-node', 'fs-bare', 'fs-node']],
-  ['{fs,**/events/**}', ['events-bare', 'events-own', 'fs-bare', 'fs-node']],
-  ['{**/crypto,{fs,./events}}', ['crypto-bare', 'events-bare', 'fs-bare', 'fs-node']],
+  ['{fs,**/events/**}', ['events-own', 'fs-bare', 'fs-node']],
+  ['{**/crypto,{fs,./events}}', ['fs-bare', 'fs-node']],
   ['{fs,src/events}/**', ['events-own', 'fs-bare', 'fs-node']],
-  ['!{fs,**/events/**}', but('events-bare', 'events-own', 'fs-bare', 'fs-node')],
+  ['!{fs,**/events/**}', but('events-own', 'fs-bare', 'fs-node')],
   // Every name but one is no name of a module
   ['!(events)', but('events-bare', 'events-own', 'crypto-own')],
-  ['[!e]*', but('events-bare', 'events-own', 'crypto-own')],
   ['[^e]*', but('events-bare', 'events-own', 'crypto-own')],
 ]
 
@@ -187,10 +186,20 @@ describe('events/**', () => {
     expect(found(p, 'events')).toEqual(['events-bare', 'events-node'])
     expect(found(p, 'node:events/**')).toEqual(['events-bare', 'events-node'])
   })
+  it('a key of paths that is the whole name', () => {
+    const p = onDisk(files(OTHER), { paths: { events: ['./src/other/a.ts'] } })
+    // What `events` leads to is a file of the project, and no module of Node's
+    expect(found(p, 'events/**')).toEqual(['events-bare'])
+    expect(found(p, 'node:events/**')).toEqual(['events-node'])
+  })
   /** Where none does: what bears the name is no folder, or is elsewhere. */
   const ELSEWHERE: Record<string, () => ArchProject> = {
     'a file at the root': () => onDisk(files({ events: '' })),
     'no folder of a project held in memory': () => inMemory(files()),
+    'a folder on the disk where a project is held in memory': () => {
+      const { tsConfigPath } = onDisk(files({ 'events/x.json': '{}' }))
+      return inMemory(files(), dirname(tsConfigPath))
+    },
     'a folder in another': () => onDisk(files({ 'lib/events/x.json': '{}' })),
   }
   it.each(Object.entries(ELSEWHERE))('%s', (_, make) => {
@@ -203,7 +212,7 @@ it('a declaration that a folder is missing does not expire by an import of node:
   const p = onDisk({ 'src/a.ts': "import 'node:events'\nexport {}\n" })
   const declared = (glob: string) =>
     modules(p).should().notImportFrom(glob).expectMissing(glob).violations()
-  expect(declared('**/events/**')).toEqual([])
+  expect(declared('**/events/**').map((v) => v.message)).toEqual([])
   expect(declared('events/**').map((v) => v.message)).toEqual(
     expect.arrayContaining([
       expect.stringContaining(

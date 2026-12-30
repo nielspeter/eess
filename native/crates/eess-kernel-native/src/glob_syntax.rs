@@ -337,14 +337,32 @@ fn ask_halves(
 
 /// The globs that the first braces of `glob` make, where they are in its first name, which is another in each: `src/a/**` and
 /// `knex/**` of `{src/a,knex}/**`. None where its first name has no braces.
-pub fn halves_of_the_first_name(glob: &str) -> Vec<String> {
+pub fn halves_of_the_first_name(glob: &str) -> Vec<FirstHalf> {
     let first = braces(glob, 0..glob.len()).into_iter().next();
     let first = first.filter(|halves| {
         let before = halves.first().map_or("", |half| &glob[..half.within.start]);
         !before.contains('/')
     });
     let halves = first.into_iter().flatten();
-    halves.map(|half| half.glob).collect()
+    let halves = halves.map(|Half { glob, within }| {
+        let (before, after) = (&glob[..within.start], &glob[within.end..]);
+        let half = &glob[within.start..within.end];
+        FirstHalf {
+            in_braces: format!("{before}{{{half},{half}}}{after}"),
+            glob,
+        }
+    });
+    halves.collect()
+}
+
+/// One of the globs that [`halves_of_the_first_name`] makes.
+#[derive(Debug, PartialEq, Eq)]
+pub struct FirstHalf {
+    /// The glob with the half in the place of the braces.
+    pub glob: String,
+    /// The braces with this half and no other, for what it finds there: a closing `/**` is read otherwise after a star than after
+    /// braces, and `{n*,fs}/**` finds `node` where `n*/**` does not.
+    pub in_braces: String,
 }
 
 #[cfg(test)]
@@ -364,8 +382,20 @@ mod tests {
             ("src/**", &[]),
             ("", &[]),
         ] {
-            assert_eq!(halves_of_the_first_name(glob), made, "{glob}");
+            let halves = halves_of_the_first_name(glob);
+            let halves: Vec<&str> = halves.iter().map(|half| half.glob.as_str()).collect();
+            assert_eq!(halves, made, "{glob}");
         }
+    }
+
+    /// A half finds in braces of its own what it finds in those that it was written in.
+    #[test]
+    fn a_half_in_its_braces_finds_what_it_does_among_the_others() {
+        let halves = halves_of_the_first_name("x{n*,fs}/**");
+        let in_braces: Vec<&str> = halves.iter().map(|half| half.in_braces.as_str()).collect();
+        assert_eq!(in_braces, ["x{n*,n*}/**", "x{fs,fs}/**"]);
+        let finds = |glob: &str| Glob::new(glob, true).unwrap().is_match("xno");
+        assert!(finds("x{n*,fs}/**") && finds(in_braces[0]) && !finds(&halves[0].glob));
     }
 
     /// The dead halves of a glob over `files`, each asked of the glob's reader.
