@@ -203,9 +203,9 @@ pub struct Said {
 pub fn doctor_targets(targets: &[Value]) -> String {
     const GROUNDS: [(&str, &str); 8] = [
         ("project", "met by a file that the project reads"),
-        ("import", "by an import"),
-        ("package", "by a package"),
-        ("disk", "by the disk alone"),
+        ("import", "met by an import"),
+        ("package", "met by a package"),
+        ("disk", "met by the disk alone"),
         ("declared", "declared missing"),
         ("not-asked", "not asked"),
         ("not-determined", "not known"),
@@ -492,7 +492,7 @@ mod tests {
             (said.code, said.stderr.as_str()),
             (
                 0,
-                "No rules that cannot enforce anything.\nGlobs that the rules forbid an import by: 3 (1 met by a file that the project reads, 1 by the disk alone, 1 not asked).\n  Met by the disk alone, which another checkout may not have:\n    gen/** (r): gen/x.ts\n"
+                "No rules that cannot enforce anything.\nGlobs that the rules forbid an import by: 3 (1 met by a file that the project reads, 1 met by the disk alone, 1 not asked).\n  Met by the disk alone, which another checkout may not have:\n    gen/** (r): gen/x.ts\n"
             )
         );
         let document = |files: Vec<Doctored>| -> Value {

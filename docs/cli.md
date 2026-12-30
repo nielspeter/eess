@@ -82,7 +82,7 @@ no installed package, and no file on disk under /work/shop. "src/infra" is there
 What is [declared missing](/modules#a-folder-that-is-not-there-yet-or-no-longer) is not reported, a glob or a layer. At the end `doctor` counts what keeps the other globs alive, and lists each that only a file on disk meets, one that the project does not read. That may be what a build left behind on your machine:
 
 ```
-Globs that the rules forbid an import by: 9 (6 met by a file that the project reads, 1 by a package, 1 by the disk alone, 1 not asked).
+Globs that the rules forbid an import by: 9 (6 met by a file that the project reads, 1 met by a package, 1 met by the disk alone, 1 not asked).
   Met by the disk alone, which another checkout may not have:
     src/old/** (layers/no-old): src/old/cache/x.json
 ```

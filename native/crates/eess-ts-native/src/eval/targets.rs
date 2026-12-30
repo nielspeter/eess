@@ -105,8 +105,19 @@ impl Met {
 pub struct Said {
     /// `{"glob", "ground", "at"}`: what a program reads of it.
     pub entry: Value,
-    /// What is wrong with it: the glob, or the one that a half of its braces makes, whether that is known, and what to do.
-    pub dead: Vec<(String, bool, String)>,
+    /// What is wrong with it.
+    pub dead: Vec<Dead>,
+}
+
+/// A target that nothing meets, or of which that is not known.
+pub struct Dead {
+    /// The glob, or the one that a half of its braces makes.
+    pub glob: String,
+    pub known: bool,
+    /// It names a folder that is there and nothing in it. The rule itself is red for that and examines nothing (bug 1207).
+    pub folder: bool,
+    /// What to do.
+    pub advice: String,
 }
 
 /// The targets of a project's rules asked, with what they share: each is read at the first target that asks for it.
@@ -144,16 +155,18 @@ impl<'c, 'p> Targets<'c, 'p> {
         }
         let met = self.meets(&of.glob);
         let dead = match &met {
-            Met::Nothing => vec![(of.glob.clone(), true, self.advice(&of.glob, None)?)],
-            Met::Unknown(why) => vec![(of.glob.clone(), false, unknown(&of.glob, why))],
+            Met::Nothing => vec![self.dead(of.glob.clone(), None)?],
+            Met::Unknown(why) => vec![Dead {
+                known: false,
+                folder: false,
+                advice: unknown(&of.glob, why),
+                glob: of.glob.clone(),
+            }],
             Met::NotAsked(_) => Vec::new(),
             _ => {
                 let lives = |half: &str| Ok(self.meets(half) != Met::Nothing);
                 let halves = dead_halves(&of.glob, &lives)?.into_iter();
-                let told = halves.map(|half| {
-                    let advice = self.advice(&half, Some(&of.glob))?;
-                    Ok((half, true, advice))
-                });
+                let told = halves.map(|half| self.dead(half, Some(&of.glob)));
                 told.collect::<Result<_, String>>()?
             }
         };
@@ -183,6 +196,15 @@ impl<'c, 'p> Targets<'c, 'p> {
             return Met::NotAsked("a path that goes up, which an import's text alone can meet");
         }
         let ground = self.context.world.ground();
+        let left_out = names.iter().position(|name| is_left_out(name));
+        let by_itself = |at| {
+            names[..at]
+                .iter()
+                .all(|name| matches!(*name, "**" | "." | ""))
+        };
+        if left_out.is_some_and(by_itself) {
+            return Met::NotAsked("a folder that eess does not look into");
+        }
         // `moment/locale/**` is a path in a package, installed or not, and so is `scr/infra/**` to a reader that knows no folder of
         // the name. One that is there is a folder.
         if let Some(package) = package_of(glob) {
@@ -198,12 +220,8 @@ impl<'c, 'p> Targets<'c, 'p> {
                 _ => {}
             }
         }
-        let left_out = names.iter().position(|name| is_left_out(name));
         if let Some(at) = left_out {
             let before = &names[..at];
-            if before.iter().all(|name| matches!(*name, "**" | "." | "")) {
-                return Met::NotAsked("a folder that eess does not look into");
-            }
             // The part before it is asked: that folder is there, or it is misspelt.
             return match ground.folder_on_disk(&before.join("/")) {
                 Err(why) => Met::Unknown(why),
@@ -242,7 +260,14 @@ impl<'c, 'p> Targets<'c, 'p> {
 
     /// What to do about `glob`, which nothing meets; `whole`: the glob that it is a half of. A glob is offered where it has been
     /// tried, and something meets it.
-    fn advice(&self, glob: &str, whole: Option<&str>) -> Result<String, String> {
+    fn dead(&self, half: String, whole: Option<&str>) -> Result<Dead, String> {
+        let glob = half.as_str();
+        let dead = |folder: bool, advice: String| Dead {
+            glob: glob.to_string(),
+            known: true,
+            folder,
+            advice,
+        };
         let ground = self.context.world.ground();
         let names = self.names.get_or_init(|| {
             let on_disk = ground.files_on_disk().iter();
@@ -265,9 +290,10 @@ impl<'c, 'p> Targets<'c, 'p> {
         let written = glob.trim_end_matches('/');
         let in_it = format!("{written}/**");
         if let Some(folder) = folder_met(glob, there.clone())?.filter(|_| is_met(&in_it)) {
-            return Ok(format!(
+            let advice = format!(
                 "{nothing} The folder {folder} is there, and the glob matches it and nothing in it: write \"{in_it}\"."
-            ));
+            );
+            return Ok(dead(true, advice));
         }
         let near = near(glob, &there)?;
         let anywhere = [format!("**/{glob}"), format!("**/{in_it}")];
@@ -294,9 +320,10 @@ impl<'c, 'p> Targets<'c, 'p> {
         } else {
             "declare it"
         };
-        Ok(format!(
+        let advice = format!(
             "{nothing}{meant} If it is right that nothing is there, not yet or no longer, {apart}: .{declared}."
-        ))
+        );
+        Ok(dead(false, advice))
     }
 }
 

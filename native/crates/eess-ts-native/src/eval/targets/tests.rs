@@ -325,3 +325,19 @@ fn a_disk_that_was_not_read_to_the_end_is_no_answer() {
         "{advice}"
     );
 }
+
+/// A dead ban is not why a rule examined nothing: both are told.
+#[test]
+fn a_dead_target_hides_no_rule_that_examined_nothing() {
+    let dir = repository("nothing");
+    let mut steps = vec![json!({ "name": "exportSymbolNamed", "args": ["no_such"] })];
+    steps.extend(forbids(json!(["src/old/**"])));
+    let said = said_of(&dir, steps);
+    std::fs::remove_dir_all(&dir).unwrap();
+    let kinds = said
+        .findings
+        .iter()
+        .map(|found| found.to_json()["kind"].clone());
+    let kinds: Vec<Value> = kinds.collect();
+    assert_eq!(kinds, ["dead-glob", "zero-subjects"]);
+}

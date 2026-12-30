@@ -145,34 +145,41 @@ pub struct Diagnosis {
 }
 
 impl Diagnosis {
-    /// What meets each of `forbidden`, the globs that the rule `name` forbids, and a finding for each that nothing does.
+    /// What meets each of `forbidden`, the globs that the rule `name` forbids, and a finding for each that nothing does. Whether
+    /// one of them is why the rule examined nothing.
     fn targets_of(
         &mut self,
         name: &str,
         forbidden: &[Forbidden],
         asked: &Targets,
-    ) -> Result<(), String> {
+    ) -> Result<bool, String> {
+        let mut explains = false;
         for one in forbidden {
             let said = asked.ask(one)?;
             let mut target = said.entry;
             target["rule"] = name.into();
             self.targets.push(target);
-            for (glob, known, advice) in said.dead {
+            for dead in said.dead {
+                explains |= dead.folder;
                 self.findings.push(Finding {
                     kind: Kind::DeadGlob,
                     rule: name.to_string(),
                     glob: Some(Glob {
                         origin: one.origin.clone(),
-                        glob,
+                        glob: dead.glob,
                         position: "condition".to_string(),
                         fault: "no-match",
-                        on_disk: Some(if known { "absent" } else { "not-determined" }),
+                        on_disk: Some(if dead.known {
+                            "absent"
+                        } else {
+                            "not-determined"
+                        }),
                     }),
-                    advice,
+                    advice: dead.advice,
                 });
             }
         }
-        Ok(())
+        Ok(explains)
     }
 }
 
@@ -534,15 +541,14 @@ pub fn diagnose(subjects: &[Subject], one_per_key: bool) -> Result<Diagnosis, St
         }
         let ground = target.world.ground();
         findings.extend(dead_glob_findings(rule, &name, &trees, ground)?);
+        let mut explained = findings.len() > before;
         let forbidden = super::targets::forbidden(rule);
         if !forbidden.is_empty() {
             let context = super::context_of(target.project, target.world);
-            said.targets_of(&name, &forbidden, &Targets::new(&context))?;
+            explained |= said.targets_of(&name, &forbidden, &Targets::new(&context))?;
         }
         let findings = &mut said.findings;
-        if findings.len() == before
-            && let Some(finding) = zero_subjects(rule, &name, own)?
-        {
+        if !explained && let Some(finding) = zero_subjects(rule, &name, own)? {
             findings.push(finding);
         }
         // `inertAdvice()`: answered by `smells.inconsistentSiblings()` alone.
@@ -772,6 +778,7 @@ pub fn diagnose_asked(
                 });
             }
         }
+        let mut explained = findings.len() > before;
         // Asked of a rule alone that has a glob for what a module imports.
         let of_imports = |leaf: &&Value| leaf["kind"] == "import-target";
         if trees
@@ -785,12 +792,10 @@ pub fn diagnose_asked(
                     .ok_or_else(|| format!("a forbidden target that is none: {one}"))
             });
             let forbidden = forbidden.collect::<Result<Vec<_>, _>>()?;
-            said.targets_of(&name, &forbidden, &grounds[k])?;
+            explained |= said.targets_of(&name, &forbidden, &grounds[k])?;
         }
         let findings = &mut said.findings;
-        if findings.len() == before
-            && let Some(finding) = zero(host)?
-        {
+        if !explained && let Some(finding) = zero(host)? {
             findings.push(finding);
         }
         // `adviceFinding`: `undefined` and `''` alike say nothing.

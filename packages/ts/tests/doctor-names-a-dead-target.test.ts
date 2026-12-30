@@ -75,7 +75,7 @@ describe('a glob that a rule forbids an import by, and that nothing meets', () =
     expect(said.replaceAll(dir, '<dir>')).toContain(INFAR)
     expect(said).toContain(".expectMissing('src/gone/**').")
     expect(said).toContain(
-      'Globs that the rules forbid an import by: 5 (1 met by a file that the project reads, 1 by the disk alone, 1 not asked, 2 met by nothing).',
+      'Globs that the rules forbid an import by: 5 (1 met by a file that the project reads, 1 met by the disk alone, 1 not asked, 2 met by nothing).',
     )
     expect(said).toContain('src/old/** (t/dead): src/old/cache/x.json')
   })
