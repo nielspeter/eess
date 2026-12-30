@@ -422,16 +422,13 @@ See [Cross-Project Validation](/cross-project) for usage examples.
 > `satisfyPairCondition`, 3+ layers in one rule); see
 > [Migrating From `crossLayer`](/cross-project#migrating-from-crosslayer).
 
-| Export                    | Signature                                                                                       | Description                                                              |
-| ------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `crossLayer`              | `crossLayer(p: ArchProject): CrossLayerBuilder`                                                 | Entry point for cross-layer consistency rules.                           |
-| `CrossLayerBuilder`       | class                                                                                           | Builder: `.layer(name, glob)` (2+ required) then `.mapping(fn)`.         |
-| `MappedCrossLayerBuilder` | class                                                                                           | After `.mapping()`: provides `.forEachPair()`.                           |
-| `PairConditionBuilder`    | class                                                                                           | After `.forEachPair()`: provides `.should(condition)`.                   |
-| `PairFinalBuilder`        | class                                                                                           | Terminal: `.because()`, `.rule()`, `.check()`, `.warn()`, `.severity()`. |
-| `haveMatchingCounterpart` | `haveMatchingCounterpart(layers: Layer[]): PairCondition`                                       | Every left-layer file must have a counterpart in the right layer.        |
-| `haveConsistentExports`   | `haveConsistentExports(extractLeft, extractRight): PairCondition`                               | Every exported symbol in left file must appear in right file.            |
-| `satisfyPairCondition`    | `satisfyPairCondition(desc: string, fn: (pair: LayerPair) => Violation \| null): PairCondition` | Custom inline pair condition.                                            |
+| Export                    | Signature                                                                                       | Description                                                                                                                                                                              |
+| ------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `crossLayer`              | `crossLayer(p: ArchProject): CrossLayerBuilder`                                                 | Entry point for cross-layer consistency rules.                                                                                                                                           |
+| `CrossLayerBuilder`       | class                                                                                           | Builder: `.layer(name, glob)` (2+ required), `.mapping(fn)`, `.forEachPair()`, `.should(condition)`, and then a terminal: `.because()`, `.rule()`, `.check()`, `.warn()`, `.severity()`. |
+| `haveMatchingCounterpart` | `haveMatchingCounterpart(): PairCondition`                                                      | Every left-layer file must have a counterpart in the right layer.                                                                                                                        |
+| `haveConsistentExports`   | `haveConsistentExports(extractLeft, extractRight): PairCondition`                               | Every exported symbol in left file must appear in right file.                                                                                                                            |
+| `satisfyPairCondition`    | `satisfyPairCondition(desc: string, fn: (pair: LayerPair) => Violation \| null): PairCondition` | Custom inline pair condition.                                                                                                                                                            |
 
 See [Cross-Layer Validation](/cross-layer) for usage examples.
 
@@ -569,20 +566,20 @@ Requires the optional `graphql` peer dependency.
 
 ### Schema Predicates
 
-| Export         | Signature                  | Description                                      |
-| -------------- | -------------------------- | ------------------------------------------------ |
-| `queries`      | `queries`                  | Select Query type fields.                        |
-| `mutations`    | `mutations`                | Select Mutation type fields.                     |
-| `typesNamed`   | `typesNamed(re: RegExp)`   | Select types matching regex.                     |
-| `returnListOf` | `returnListOf(re: RegExp)` | Select fields returning a list of matching type. |
+| Export         | Signature                                  | Description                                      |
+| -------------- | ------------------------------------------ | ------------------------------------------------ |
+| `queries`      | `queries`                                  | Select Query type fields.                        |
+| `mutations`    | `mutations`                                | Select Mutation type fields.                     |
+| `typesNamed`   | `typesNamed(re: RegExp)`                   | Select types matching regex.                     |
+| `returnListOf` | `returnListOf(typeName: string \| RegExp)` | Select fields returning a list of matching type. |
 
 ### Schema Conditions
 
-| Export                 | Signature                                    | Description                                |
-| ---------------------- | -------------------------------------------- | ------------------------------------------ |
-| `haveFields`           | `haveFields(...names: string[])`             | Type must have the named fields.           |
-| `acceptArgs`           | `acceptArgs(...names: string[])`             | Field must accept the named arguments.     |
-| `haveMatchingResolver` | `haveMatchingResolver(resolverGlob: string)` | Schema field has a matching resolver file. |
+| Export                 | Signature                                                              | Description                                                       |
+| ---------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `haveFields`           | `haveFields(...names: string[])`                                       | Type must have the named fields.                                  |
+| `acceptArgs`           | `acceptArgs(...names: string[])`                                       | Field must accept the named arguments.                            |
+| `haveMatchingResolver` | `haveMatchingResolver(resolverFileTexts: ReadonlyMap<string, string>)` | Schema field has a matching resolver in the texts given, by path. |
 
 ### Resolver Predicates
 
