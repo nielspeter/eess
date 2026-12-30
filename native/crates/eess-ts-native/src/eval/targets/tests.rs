@@ -244,6 +244,20 @@ fn a_dead_target_says_what_to_write_and_how_to_declare_it() {
                 "nothing meets \"src/infar/**\", {NOTHING} \"src/infra\" is there (src/infra): if it is meant, write \"src/infra/**\". {DECLARE} .expectMissing('src/infar/**', {{ not: 'src/infra' }})."
             ),
         ),
+        // A folder one slip away, in which nothing is of the rest: it is no glob to write, and a declaration has to answer it.
+        (
+            "src/infar/v9/**",
+            format!(
+                "nothing meets \"src/infar/v9/**\", {NOTHING} {DECLARE} .expectMissing('src/infar/v9/**', {{ not: 'src/infra' }})."
+            ),
+        ),
+        // Two letters off is near and no slip: it may be meant, and a declaration stands beside it.
+        (
+            "src/infos/**",
+            format!(
+                "nothing meets \"src/infos/**\", {NOTHING} \"src/infra\" is there (src/infra): if it is meant, write \"src/infra/**\". {DECLARE} .expectMissing('src/infos/**')."
+            ),
+        ),
         (
             "src/persistence/**",
             format!(
@@ -365,6 +379,8 @@ fn a_disk_that_was_not_read_to_the_end_is_no_answer() {
     let globs = json!([
         "src/infra/**",
         "generated/**",
+        // No package is of the name, so the disk alone is asked.
+        "**/generated/**",
         "generated/dist/**",
         "**/dist/**"
     ]);
@@ -374,9 +390,15 @@ fn a_disk_that_was_not_read_to_the_end_is_no_answer() {
     let grounds: Vec<&Value> = said.targets.iter().map(|of| &of["ground"]).collect();
     assert_eq!(
         grounds,
-        ["project", "not-determined", "not-determined", "not-asked"]
+        [
+            "project",
+            "not-determined",
+            "not-determined",
+            "not-determined",
+            "not-asked"
+        ]
     );
-    let [first, _] = &said.findings[..] else {
+    let [first, _, _] = &said.findings[..] else {
         panic!("{} findings", said.findings.len());
     };
     assert_eq!(first.to_json()["onDisk"], "not-determined");
