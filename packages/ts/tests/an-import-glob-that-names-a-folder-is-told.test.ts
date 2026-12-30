@@ -116,6 +116,23 @@ describe('a glob that is a folder’s own path says so', () => {
     )
   })
 
+  it('a `!` beside another glob, for which no glob does it and another step does', () => {
+    const rule = should().onlyImportFrom('src/**/*', '@acme/**', 'zed', '!src/infra')
+    const [finding, ...others] = rule.violations()
+    expect(others).toEqual([])
+    expect(finding?.message).toContain('Its "!" takes nothing out with "/**" either')
+    expect(finding?.suggestion).toBe(
+      'Take "!src/infra" out of the step, and add .andShould().notImportFrom("src/infra/**").',
+    )
+    expect(finding?.message).toContain(finding?.suggestion)
+    const added = should().onlyImportFrom('src/**/*', '@acme/**', 'zed').andShould()
+    expect(messages(added.notImportFrom('src/infra/**'))).toEqual([
+      expect.stringContaining('src/infra/db.ts" which matches forbidden [src/infra/**]'),
+    ])
+    const withStars = should().onlyImportFrom('src/**/*', '@acme/**', 'zed', '!src/infra/**')
+    expect(messages(withStars)).toEqual([])
+  })
+
   it('names the folder as it lies in the project, and what to do', () => {
     expect(messages(should().notImportFrom('src/infra'))).toEqual([
       expect.stringContaining(

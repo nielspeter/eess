@@ -31,6 +31,11 @@ const ENTRY: &str = "@nielspeter/eess-ts";
 const PRESETS_ENTRY: &str = "@nielspeter/eess-ts/presets";
 /// The id of the rules that `layeredArchitecture()` makes of its `restrictedPackages`, one for each package.
 pub(crate) const RESTRICTED_PACKAGES: &str = "preset/layered/restricted-packages";
+/// The ids of the rules whose `onlyImportFrom()` has the folder of the rule first, and the caller's `shared` after it.
+pub(crate) const OWN_FOLDER_FIRST: [&str; 2] = [
+    "preset/layered/innermost-isolation",
+    "preset/boundaries/no-cross-boundary",
+];
 
 /// The five presets, by the name eess-ts exports them under.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

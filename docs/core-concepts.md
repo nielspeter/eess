@@ -184,12 +184,15 @@ where an import may be written as the glob is, and be found: `from 'src/infra'` 
 anything said of `'**/infra'`, which finds `from '@acme/kit/infra'`, and nothing in your own folder
 `src/infra`. For that write `'**/infra/**'`.
 
-A `!` beside another glob of `onlyImportFrom()` takes nothing out of what the other allows, for an import is
-allowed where any one of the globs allows it: `onlyImportFrom('src/**', '!src/infra/**')` would pass over an
-import from `src/infra`, and over any other. Such a rule fails, and the finding gives the two steps to write:
-`.onlyImportFrom('src/**').andShould().notImportFrom('src/infra/**')`. A `!` alone does what it says, and so
-does one beside an exception to it: `onlyImportFrom('!src/infra/**', 'src/infra/index.ts')` allows all but
-that folder, and its index.
+A `!` in `onlyImportFrom()` takes nothing out of what another glob allows, for an import is allowed where
+any one of the globs allows it: `onlyImportFrom('src/**', '!src/infra/**')` would pass over an import from
+`src/infra`, and over any other. Such a rule fails, and the finding gives the two steps to write:
+`.onlyImportFrom('src/**').andShould().notImportFrom('src/infra/**')`. Two of them,
+`'!src/infra/**', '!src/old/**'`, allow everything between them. Write one glob, `'!{src/infra/**,src/old/**}'`.
+A `!` alone does what it says, and so does one with exceptions to it: `'!src/infra/**', 'src/infra/index.ts'`
+allows all but that folder, and its index. This is told only where the globs prove that the rule can find
+nothing. `onlyImportFrom('src/shared/**', '!src/infra/**')` finds an import from `src/infra`, and passes over
+one from anywhere else, and says nothing: to allow `src/shared` alone, write `'src/shared/**'` alone.
 
 **One case has no working anywhere-glob.** `**` does not cross a segment that begins with a
 dot, so `'**/*.ts'` never reaches `.storybook/main.ts` inside your project. Name the segment

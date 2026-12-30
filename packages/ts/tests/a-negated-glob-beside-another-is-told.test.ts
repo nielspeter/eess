@@ -10,29 +10,54 @@ import { layeredArchitecture, strictBoundaries } from '../src/presets/index.js'
 import type { ArchProject, ArchViolation } from '../src/index.js'
 
 /**
- * Bug 1260: an import is allowed where any one glob of `onlyImportFrom()` allows it, so a `!` beside another
- * takes nothing out: `onlyImportFrom('src/**', '!src/infra/**')` was green over every import from `src/infra`.
+ * Bug 1260: an import is allowed where any one glob of `onlyImportFrom()` allows it, so a `!` under another glob
+ * takes nothing out: `onlyImportFrom('src/**', '!src/infra/**')` was green over every import there is. It is told
+ * where the text of the globs proves that the step can find nothing, and nowhere else.
  */
-const FILES: Record<string, string> = {
-  'src/app/order.ts':
-    "import { db } from '../infra/db.js'\nimport type { Row } from '../infra/row.js'\nimport { k } from 'kit'\nexport const order = [db, k]\nexport type { Row }\n",
-  'src/app/menu.ts': "import { open } from '../infra/index.js'\nexport const menu = open\n",
-  'src/infra/db.ts': 'export const db = 1\n',
-  'src/infra/row.ts': 'export type Row = string\n',
-  'src/infra/index.ts': 'export const open = 1\n',
-  'node_modules/kit/package.json': '{ "name": "kit", "types": "index.d.ts" }',
-  'node_modules/kit/index.d.ts': 'export declare const k: number\n',
-  'package.json': '{ "type": "module" }',
-  'tsconfig.json':
-    '{ "compilerOptions": { "module": "esnext", "moduleResolution": "bundler", "types": [] }, "include": ["src"] }',
-}
-
 const write = (root: string, files: Record<string, string>) => {
   for (const [name, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, name)), { recursive: true })
     writeFileSync(join(root, name), text)
   }
   return project(join(root, 'tsconfig.json'))
+}
+const imports = (...names: string[]) =>
+  `${names.map((name, i) => `import { c as c${String(i)} } from '${name}'`).join('\n')}\nexport const c = [${names.map((_, i) => `c${String(i)}`).join(', ')}]\n`
+const each = (names: string[], of: (name: string) => [string, string][]) =>
+  Object.fromEntries(names.flatMap(of))
+const packages = (...names: string[]) =>
+  each(names, (name) => [
+    [`node_modules/${name}/package.json`, `{ "name": "${name}", "types": "index.d.ts" }`],
+    [`node_modules/${name}/index.d.ts`, 'export declare const c: number\n'],
+  ])
+const sources = (...names: string[]) =>
+  each(names, (name) => [[`src/${name}.ts`, 'export const c = 1\n']])
+const tsconfig = (...include: string[]) =>
+  JSON.stringify({
+    compilerOptions: {
+      module: 'esnext',
+      moduleResolution: 'bundler',
+      types: [],
+      baseUrl: '.',
+      paths: { '@/*': ['src/*'] },
+    },
+    include,
+  })
+
+/** `src/app/a.ts` imports each thing that a rule here is about. */
+const FILES: Record<string, string> = {
+  'src/app/a.ts': imports(
+    ...['infra/db', 'infra/index', 'shared/s', 'features/f/index', 'features/f/deep'].map(
+      (name) => `../${name}.js`,
+    ),
+    ...['zod', 'lodash', '@acme/kit', '@acme/ui', './near.js', '@/legacy/api.js'],
+    ...['@/legacy/old.js', 'node:path', './x.test.js'],
+  ),
+  ...sources('infra/db', 'infra/index', 'shared/s', 'features/f/index', 'features/f/deep'),
+  ...sources('app/near', 'legacy/api', 'legacy/old', 'app/x.test', 'bare/one'),
+  ...packages('zod', 'lodash', '@acme/kit', '@acme/ui'),
+  'package.json': '{ "type": "module" }',
+  'tsconfig.json': tsconfig('src'),
 }
 
 let dir = ''
@@ -44,123 +69,315 @@ beforeAll(() => {
 afterAll(() => rmSync(dir, { recursive: true, force: true }))
 
 type Rule = { violations(): ArchViolation[] }
-const app = () => modules(p).that().resideInFolder('src/app/**').should()
+const app = () => modules(p).that().resideInFile('src/app/a.ts').should()
+/** The import that a finding names, by its place under `src` or its package. */
+const named = (message: string) =>
+  / "([^"]+)" /
+    .exec(message)?.[1]
+    ?.replace(/^.*(\/src|node_modules)\//, '')
+    .replace(/(\/index\.d)?\.ts$/, '')
 /** What a rule finds, each by the import that it names, or by what the finding of the rule itself says to do. */
 const found = (rule: Rule) =>
   rule.violations().map((v) => {
-    if (v.bypassFilters !== true) return / "([^"]+)" /.exec(v.message)?.[1]
+    if (v.bypassFilters !== true) return named(v.message)
     expect(v.message).toContain("A glob of this rule's import condition takes nothing out")
     // For a host that shows the message alone.
     expect(v.message).toContain(v.suggestion)
     return v.suggestion
   })
-const TWO_STEPS =
-  'Write two steps: .onlyImportFrom("src/**", "kit").andShould().notImportFrom("src/infra/**").'
-const INFRA = ['src/infra/index.ts', 'src/infra/db.ts', 'src/infra/row.ts'].map((file): unknown =>
-  expect.stringContaining(file),
-)
+const only = (...globs: string[]) => found(app().onlyImportFrom(...globs))
 
-describe('a `!` beside another glob of onlyImportFrom() is told', () => {
-  it('and the two steps it says to write find the imports that passed', () => {
-    const rule = app().onlyImportFrom('src/**', 'kit', '!src/infra/**')
+const INFRA = ['infra/db', 'infra/index']
+const SRC = [
+  ...INFRA,
+  'shared/s',
+  'features/f/index',
+  'features/f/deep',
+  'app/near',
+  'legacy/api',
+  'legacy/old',
+  'app/x.test',
+]
+
+describe('a `!` under another glob of onlyImportFrom() is told', () => {
+  const ALL = ['src/**', '@acme/*', 'zod', 'lodash', 'node:path']
+  const two = (first: string[], second: string) =>
+    `Write two steps: .onlyImportFrom(${first.map((glob) => `"${glob}"`).join(', ')}).andShould()${second}.`
+
+  it('with what allows all that it names', () => {
+    const rule = app().onlyImportFrom(...ALL, '!src/infra/**')
     expect(rule.violations().map((v) => v.message)).toEqual([
       expect.stringContaining(
-        'A glob of this rule\'s import condition takes nothing out: an import is allowed where any one of the step\'s globs allows it. Beside another glob, "!src/infra/**" keeps out no import that the other allows, and allows each that it does not name. Write two steps:',
+        'A glob of this rule\'s import condition takes nothing out: an import is allowed where any one of the step\'s globs allows it. Each import that "!src/infra/**" names is allowed by "src/**", and it allows every other, so the step can find none. Write two steps:',
       ),
     ])
-    expect(found(rule)).toEqual([TWO_STEPS])
-    const steps = app().onlyImportFrom('src/**', 'kit').andShould().notImportFrom('src/infra/**')
-    expect(found(steps)).toEqual(INFRA)
-  })
-
-  it('whatever the order, and however the step is written', () => {
-    for (const rule of [
-      app().onlyImportFrom('!src/infra/**', 'src/**', 'kit'),
-      // A folder's own path is no name of an import (bug 1207), so what is to be written has its stars.
-      app().onlyImportFrom('src/**', 'kit', '!src/infra'),
-      app().satisfy(onlyImportFrom('src/**', 'kit', '!src/infra/**')),
-      app().satisfy(onlyDependOn('src/**', 'kit', '!src/infra/**')),
-      app().notImportFrom('zed').andShould().onlyImportFrom('src/**', 'kit', '!src/infra/**'),
+    const not = '.notImportFrom("src/infra/**")'
+    for (const again of [
+      rule,
+      app()
+        .onlyImportFrom('!src/infra/**', ...ALL)
+        .because('of the order'),
+      app().satisfy(onlyImportFrom(...ALL, '!src/infra/**')),
+      app().satisfy(onlyDependOn(...ALL, '!src/infra/**')),
     ]) {
-      expect(found(rule)).toEqual([TWO_STEPS])
+      expect(found(again).map((says) => says?.endsWith(`.andShould()${not}.`))).toEqual([true])
     }
+    expect(only(...ALL, '!src/infra/**')).toEqual([two(ALL, not)])
+    expect(
+      found(
+        app()
+          .onlyImportFrom(...ALL)
+          .andShould()
+          .notImportFrom('src/infra/**'),
+      ),
+    ).toEqual(INFRA)
   })
 
-  it('beside a glob that has no part in it, for all else is allowed too', () => {
-    // `src/app` and `kit` were let through, and the rule allows `src/shared` alone.
-    expect(found(app().onlyImportFrom('src/shared/**', '!src/infra/**'))).toEqual([
-      'Write two steps: .onlyImportFrom("src/shared/**").andShould().notImportFrom("src/infra/**").',
-    ])
-  })
-
-  it('two of them, each of which allows what the other names', () => {
-    const rule = app().onlyImportFrom('!src/infra/**', '!kit')
-    expect(found(rule)).toEqual([
-      'Write .notImportFrom("src/infra/**", "kit") in the place of the step.',
-    ])
-    const instead = found(app().notImportFrom('src/infra/**', 'kit'))
-    expect(instead).toHaveLength(4)
-    expect(instead).toEqual(expect.arrayContaining([...INFRA, 'kit']))
+  it.each([
+    // What the two steps find is what the `!` names, for all else is allowed.
+    [['**', '!src/infra/**'], '.notImportFrom("src/infra/**")', INFRA],
+    [['**', '!src/infra/*'], '.notImportFrom("src/infra/*")', INFRA],
+    [['**', '!zod'], '.notImportFrom("zod")', ['zod']],
+    [['**', '!**/*.test.ts'], '.notImportFrom("**/*.test.ts")', ['app/x.test']],
+    // A folder, with an index and with none, and a scope: an import is of none of them by itself (bug 1207).
+    [['**', '!src/infra'], '.notImportFrom("src/infra/**")', INFRA],
+    [['**', '!src/legacy'], '.notImportFrom("src/legacy/**")', ['legacy/api', 'legacy/old']],
+    [['**', '!@acme'], '.notImportFrom("@acme/**")', ['@acme/kit', '@acme/ui']],
+    [['**', '!src/infra', '!src/infra/**'], '.notImportFrom("src/infra/**")', INFRA],
+    // An exception stays one.
+    [
+      ['**', '!src/infra/**', 'src/infra/index.ts'],
+      '.onlyImportFrom("!src/infra/**", "src/infra/index.ts")',
+      ['infra/db'],
+    ],
+    [
+      ['**', '!src/{infra,features}/**', '**/index.ts'],
+      '.onlyImportFrom("!src/{infra,features}/**", "**/index.ts")',
+      ['infra/db', 'features/f/deep'],
+    ],
+  ])('%j, and the two steps find what passed', (globs, second, finds) => {
+    const first = globs.filter((glob) => !glob.startsWith('!'))
+    expect(only(...globs)).toEqual([two(first, second)])
+    const steps = app()
+      .onlyImportFrom(...first)
+      .andShould()
+    const written = [...second.matchAll(/"([^"]+)"/g)].map(([, glob]) => glob ?? '')
+    const then = second.startsWith('.not')
+      ? steps.notImportFrom(...written)
+      : steps.onlyImportFrom(...written)
+    expect(found(then)).toEqual(finds)
   })
 
   it('with the options of the step', () => {
     const options = { ignoreTypeImports: true }
-    const rule = app().onlyImportFromWithOptions(['src/**', 'kit', '!src/infra/**'], options)
+    const rule = app().onlyImportFromWithOptions(['**', '!src/infra'], options)
     expect(found(rule)).toEqual([
-      'Write two steps: .onlyImportFromWithOptions(["src/**", "kit"], { ignoreTypeImports: true }).andShould().notImportFromWithOptions(["src/infra/**"], { ignoreTypeImports: true }).',
+      'Write two steps: .onlyImportFromWithOptions(["**"], { ignoreTypeImports: true }).andShould().notImportFromWithOptions(["src/infra/**"], { ignoreTypeImports: true }).',
     ])
     const steps = app()
-      .onlyImportFromWithOptions(['src/**', 'kit'], options)
+      .onlyImportFromWithOptions(['**'], options)
       .andShould()
       .notImportFromWithOptions(['src/infra/**'], options)
-    expect(found(steps)).toEqual(INFRA.slice(0, 2))
-  })
-
-  it('of a preset, whose options hold the glob', () => {
-    const rules = layeredArchitecture(p, {
-      layers: { infra: 'src/infra/**', app: 'src/app/**' },
-      shared: ['src/**', 'kit', '!src/infra/**'],
-      strict: true,
-      report: 'builders',
-    })
-    expect(rules.flatMap(found)).toContain(
-      'Take each glob with a "!" out of the preset\'s options, and write a rule beside it of the same modules, with .notImportFrom("src/infra/**").',
-    )
+    expect(found(steps)).toEqual(INFRA)
   })
 })
 
-describe('nothing is said of a `!` that does what it reads as', () => {
-  it('alone, or written twice', () => {
-    for (const globs of [['!src/infra/**'], ['!src/infra/**', '!src/infra/**']]) {
-      expect(found(app().onlyImportFrom(...globs))).toEqual(INFRA)
-    }
+describe('two `!` that no import meets are told', () => {
+  it.each([
+    [
+      ['!src/infra/**', '!src/legacy/**'],
+      '!{src/infra/**,src/legacy/**}',
+      [...INFRA, 'legacy/api', 'legacy/old'],
+    ],
+    [['!zod', '!lodash'], '!{zod,lodash}', ['zod', 'lodash']],
+    [['!@acme/kit', '!@acme/ui'], '!{@acme/kit,@acme/ui}', ['@acme/kit', '@acme/ui']],
+    [
+      ['!src/infra', '!src/legacy'],
+      '!{src/infra/**,src/legacy/**}',
+      [...INFRA, 'legacy/api', 'legacy/old'],
+    ],
+    [
+      ['!src/infra/**', '!src/legacy/**', '**/index.ts'],
+      '!{src/infra/**,src/legacy/**}',
+      ['infra/db', 'legacy/api', 'legacy/old'],
+    ],
+  ])('%j, and the one glob finds what passed', (globs, one, finds) => {
+    expect(only(...globs)).toEqual([`Write one glob in the place of those with a "!": "${one}".`])
+    expect(only(one, ...globs.filter((glob) => !glob.startsWith('!'))).sort()).toEqual(finds.sort())
   })
+})
 
-  it('beside an exception to it: a part of what it names', () => {
-    const but = (...globs: string[]) => found(app().onlyImportFrom('!src/infra/**', ...globs))
-    expect(but('src/infra/index.ts')).toEqual(INFRA.slice(1))
-    expect(but('src/infra/index.ts', 'src/infra/r*.ts')).toEqual(INFRA.slice(1, 2))
-    // The whole of it is no exception.
-    expect(but('src/infra/**/*')).toEqual([expect.stringMatching(/^Write two steps: /)])
+// Each as eess-ts 1.4.0 answers it.
+describe('nothing is told without proof, and the rule finds what it did', () => {
+  it.each([
+    // Exceptions to one `!`, by a part of a path, by the name of a file, by an alias.
+    [['!src/infra/**'], INFRA],
+    [['!src/infra/**', '!src/infra/**'], INFRA],
+    [['!src/infra/**', 'src/infra/index.ts'], ['infra/db']],
+    [['!src/infra/**', 'src/infra/index.ts', 'zod'], ['infra/db']],
+    [
+      ['!src/{infra,legacy}/**', 'src/infra/index.ts'],
+      ['infra/db', 'legacy/api', 'legacy/old'],
+    ],
+    [
+      ['!src/{infra,legacy}/**', 'src/{infra,legacy}/index.ts'],
+      ['infra/db', 'legacy/api', 'legacy/old'],
+    ],
+    [
+      ['!src/{infra,features/*}/**', 'src/{infra,features/*}/index.ts'],
+      ['infra/db', 'features/f/deep'],
+    ],
+    [
+      ['!src/@(infra|legacy)/**', 'src/@(infra|legacy)/index.ts'],
+      ['infra/db', 'legacy/api', 'legacy/old'],
+    ],
+    [
+      ['!src/[il]*/**', 'src/[il]*/index.ts'],
+      ['infra/db', 'legacy/api', 'legacy/old'],
+    ],
+    [['!src/features/**', 'src/features/*/index.ts'], ['features/f/deep']],
+    [['!src/features/*/**', 'src/features/*/index.ts'], ['features/f/deep']],
+    [['!src/infra/**', '**/index.ts'], ['infra/db']],
+    [['!src/features/**', '**/index.ts'], ['features/f/deep']],
+    [
+      ['!src/{infra,features}/**', '**/index.ts'],
+      ['infra/db', 'features/f/deep'],
+    ],
+    [['!src/features/**', '**/index.*'], ['features/f/deep']],
+    [['!src/infra/**', 'src/*/index.ts'], ['infra/db']],
+    [['!src/legacy/**', '**/api.ts'], ['legacy/old']],
+    [['!src/infra/**', './src/infra/index.ts'], ['infra/db']],
+    [['!./src/infra/**', 'src/infra/index.ts'], ['infra/db']],
+    [['!./src/infra/**', './src/infra/index.ts'], ['infra/db']],
+    [['!src/legacy/**', '@/legacy/api.js'], ['legacy/old']],
+    [['!@/legacy/**', '@/legacy/api.js'], ['legacy/old']],
+    [['!src/infra/**', 'src/infra/index'], INFRA],
+    [['!**/infra/**', '**/infra/index.ts'], ['infra/db']],
+    [['!**/infra/**', 'src/infra/index.ts'], ['infra/db']],
+    [['!src/infra/**/*', 'src/infra/index.ts'], ['infra/db']],
+    [['!src/infra/*', 'src/infra/index.ts'], ['infra/db']],
+    [['!src/infra/*.ts', 'src/infra/index.ts'], ['infra/db']],
+    [
+      ['!src/**', 'src/app/**', 'src/shared/**'],
+      [...INFRA, 'features/f/index', 'features/f/deep', 'legacy/api', 'legacy/old'],
+    ],
+    [
+      ['!src/**', '**/index.ts', 'src/app/**'],
+      ['infra/db', 'shared/s', 'features/f/deep', 'legacy/api', 'legacy/old'],
+    ],
+    [
+      ['!src/*/**', 'src/*/index.ts', 'src/app/**'],
+      ['infra/db', 'shared/s', 'features/f/index', 'features/f/deep', 'legacy/api', 'legacy/old'],
+    ],
+    [
+      ['!src/!(app|shared)/**', 'src/!(app|shared)/index.ts'],
+      ['infra/db', 'features/f/index', 'features/f/deep', 'legacy/api', 'legacy/old'],
+    ],
+    // Packages, by the name they are written as and by the files they lead to.
+    [
+      ['!**/node_modules/**', 'zod'],
+      ['lodash', '@acme/kit', '@acme/ui'],
+    ],
+    [['!**/node_modules/**', 'zod', '@acme/*'], ['lodash']],
+    [
+      ['!node_modules/**', 'zod'],
+      ['lodash', '@acme/kit', '@acme/ui'],
+    ],
+    [
+      ['!**/node_modules/**', '**/node_modules/zod/**'],
+      ['lodash', '@acme/kit', '@acme/ui'],
+    ],
+    [['!@acme/**', '@acme/kit'], ['@acme/ui']],
+    [['!@acme/*', '@acme/kit'], ['@acme/ui']],
+    [['!@acme/*', '@acme/{kit,x}'], ['@acme/ui']],
+    [['!node:*', 'node:path'], []],
+    [['!lodash', 'zod'], ['lodash']],
+    [
+      ['!{zod,lodash}', '@acme/kit'],
+      ['zod', 'lodash'],
+    ],
+    [['!src/**', 'zod'], SRC],
+    [['src/**', '!zod'], ['zod']],
+    // Two names of one import, and two `!` of which one is a part of the other.
+    [
+      ['!src/legacy/**', '!@/legacy/**'],
+      ['legacy/api', 'legacy/old'],
+    ],
+    [['!src/**', '!src/infra/**'], INFRA],
+    // Known limits: each finds fewer than it reads as, and says nothing.
+    [['src/shared/**', '!src/infra/**'], INFRA],
+    [['src/app/**', '!**/*.test.ts'], []],
+    [['src/**', '!**/infra/**'], []],
+    [['src/*/*', '!src/infra/**'], []],
+    [['!src/**', '!node_modules/**'], []],
+  ])('%j', (globs, finds) => {
+    expect(only(...globs)).toEqual(finds)
   })
+})
 
-  it('in a preset whose own folders are such an exception', () => {
-    // What lies outside `src` is shared: `app` may import `tools`, and not `infra`.
-    const files = {
-      ...FILES,
-      'src/app/log.ts': "import { log } from '../../tools/log.js'\nexport const said = log\n",
-      'tools/log.ts': 'export const log = 1\n',
-      'tsconfig.json': FILES['tsconfig.json']?.replace('["src"]', '["src", "tools"]') ?? '',
-    }
-    const rules = strictBoundaries(write(join(dir, 'outside'), files), {
-      folders: 'src/*',
-      shared: ['!src/**'],
+describe('in a preset, of the globs in its options', () => {
+  // Nothing in here is wrong: `app` and `features` reach the others by an index or an api, and import `zod`.
+  const CLEAN: Record<string, string> = {
+    'src/app/a.ts': imports('../features/f/index.js', '../infra/index.js', '../shared/s.js', 'zod'),
+    'src/features/f/index.ts': imports('./deep.js', '../../shared/s.js', 'zod'),
+    'src/infra/index.ts': imports('./db.js'),
+    'src/shared/s.ts': imports('zod', '../../tools/t.js'),
+    ...sources('features/f/deep', 'infra/db'),
+    'tools/t.ts': 'export const c = 1\n',
+    ...packages('zod'),
+    'package.json': '{ "type": "module" }',
+    'tsconfig.json': tsconfig('src', 'tools'),
+  }
+  const boundaries = (at: ArchProject, shared: string[]) =>
+    strictBoundaries(at, { folders: 'src/*', shared, report: 'builders' })
+  const layers = (at: ArchProject, shared: string[]) =>
+    layeredArchitecture(at, {
+      layers: { app: 'src/app/**', infra: 'src/infra/**' },
+      shared,
+      strict: true,
       report: 'builders',
     })
-    const crossing = rules.flatMap((rule) => rule.violations())
-    expect(crossing.map((v) => [v.ruleId, v.message])).toEqual(
-      INFRA.map((file): unknown => ['preset/boundaries/no-cross-boundary', file]),
+  /** The finding of the bug, once for each rule that has it. */
+  const told = (rules: Rule[]) =>
+    rules
+      .flatMap((rule) => rule.violations())
+      .filter((v) => v.message.includes('takes nothing out'))
+      .map((v) => v.suggestion)
+  let clean: ArchProject
+  beforeAll(() => {
+    clean = write(join(dir, 'clean'), CLEAN)
+  })
+
+  it.each([
+    // The rule of the folder itself can find nothing, and the rules of the others are what is meant.
+    [['!src/infra/db.ts']],
+    [['!src/features/f/deep.ts']],
+    [['!src/{infra,features/f}/{db,deep}.ts']],
+    [['!src/app/**']],
+    [['!src/**', '**/index.ts', 'src/shared/**']],
+  ])('a right one is as it was: %j', (shared) => {
+    expect(told(boundaries(clean, shared))).toEqual([])
+    expect(told(layers(clean, shared))).toEqual([])
+    expect(boundaries(clean, shared).flatMap(found)).toEqual([])
+  })
+
+  it('a `!` under another glob of `shared` is told, and the rule beside the preset finds what passed', () => {
+    const says =
+      'Take each glob with a "!" out of the preset\'s options, and write a rule beside it of the same modules, with .notImportFrom("src/infra/**").'
+    const shared = ['**', '!src/infra']
+    expect(new Set(told(boundaries(p, shared)))).toEqual(new Set([says]))
+    expect(told(layers(p, shared))).toEqual([says])
+    expect(told(boundaries(p, ['**']))).toEqual([])
+    expect(found(app().notImportFrom('src/infra/**'))).toEqual(INFRA)
+  })
+
+  it('two `!` in `shared` are told, and the one glob finds what passed', () => {
+    const says = 'Write one glob in the place of those with a "!": "!{src/infra/**,src/legacy/**}".'
+    expect(new Set(told(boundaries(p, ['!src/infra/**', '!src/legacy/**'])))).toEqual(
+      new Set([says]),
     )
+    const rules = boundaries(p, ['!{src/infra/**,src/legacy/**}'])
+    expect(rules.flatMap(found)).toEqual([...INFRA, 'legacy/api', 'legacy/old'])
   })
 })
 
@@ -175,14 +392,16 @@ describe('at the doors that end a rule', () => {
     const index = pathToFileURL(resolve(import.meta.dirname, '../dist/index.js')).href
     writeFileSync(
       join(dir, 'plain', 'arch.rules.mjs'),
-      `import { modules, project } from '${index}'\nexport default [modules(project('tsconfig.json')).should().onlyImportFrom('src/**', 'kit', '!src/infra/**').excluding(/.*/).rule({ id: 'app/no-infra' })]\n`,
+      `import { modules, project } from '${index}'\nexport default [modules(project('tsconfig.json')).should().onlyImportFrom('**', '!src/infra/**').excluding(/.*/).rule({ id: 'app/no-infra' })]\n`,
     )
     const cli = resolve(import.meta.dirname, '../dist/cli/bin.js')
     const run = spawnSync(process.execPath, [cli, 'check', 'arch.rules.mjs'], {
       cwd: join(dir, 'plain'),
       encoding: 'utf8',
     })
-    expect(`${run.stdout}${run.stderr}`).toContain(TWO_STEPS)
+    expect(`${run.stdout}${run.stderr}`).toContain(
+      'Write two steps: .onlyImportFrom("**").andShould().notImportFrom("src/infra/**").',
+    )
     expect(run.status).toBe(1)
   })
 })

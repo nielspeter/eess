@@ -26,7 +26,7 @@ A module that imports is allowed where any one of the globs matches its path, an
 
 ## Fix
 
-Not decided. The finding of [bug 1260](./fixed/1260-a-negated-glob-beside-another-in-only-import-from-takes-nothing-out.md) says it for `onlyImportFrom()`, and stays quiet where each other glob is a part of what the one `!` names. This step has no opposite that forbids, so what is to be written is a second `onlyBeImportedVia()` with the `!` alone.
+Not decided. The finding of [bug 1260](./fixed/1260-a-negated-glob-beside-another-in-only-import-from-takes-nothing-out.md) says it for `onlyImportFrom()`, where the text of the globs proves that the step can find nothing, and nowhere else. This step has no opposite that forbids, so what is to be written is a second `onlyBeImportedVia()` with the `!` alone.
 
 ## Verification
 
