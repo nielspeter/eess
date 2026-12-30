@@ -545,6 +545,22 @@ fn a_pair_with_a_layer_that_is_declared_compares_nothing() {
     );
 }
 
+/// A rule that is no pairs of layers says by no declaration that it is empty on purpose: one that examined nothing is told so.
+#[test]
+fn a_declaration_makes_no_other_rule_empty_on_purpose() {
+    let layers = json!([{ "ui": "src/ui/**", "data": "src/data/**" }]);
+    let steps = vec![
+        step("assignedFrom", &layers),
+        step("should", &json!([])),
+        step("beFreeOfCycles", &json!([])),
+        step("expectMissing", &json!(["ui", "data"])),
+    ];
+    let receipt = answered("slices", steps)["receipt"].clone();
+    assert_eq!(receipt["examined"], 0, "{receipt}");
+    assert_ne!(receipt["declaredEmpty"], true, "{receipt}");
+    assert_ne!(receipt["violations"], json!([]), "{receipt}");
+}
+
 /// A layer with no file is a finding, which answers before a condition that this engine cannot ask; declared, it is none, and
 /// the rule is refused as it is with files in each layer.
 #[test]

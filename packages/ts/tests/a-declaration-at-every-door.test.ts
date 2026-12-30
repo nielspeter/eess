@@ -43,6 +43,8 @@ let p: ArchProject
 
 beforeAll(() => {
   dir = realpathSync(mkdtempSync(join(tmpdir(), 'eess-ts-1248-doors-')))
+  // A repository of its own, so that nothing outside the folder is read.
+  mkdirSync(join(dir, '.git'))
   const index = pathToFileURL(resolve(import.meta.dirname, '../dist/index.js')).href
   const imports = `import { crossLayer, modules, project, satisfyPairCondition, slices } from '${index}'\n`
   for (const [name, text] of Object.entries({ ...FILES, 'arch.rules.mjs': imports + RULES })) {
