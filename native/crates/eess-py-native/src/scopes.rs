@@ -22,14 +22,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use ruff_python_ast::token::{TokenKind, Tokens};
 use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
-    Arguments, Comprehension, Decorator, ExceptHandler, Expr, ExprContext, ExprGenerator,
-    ExprLambda, ExprList, ExprName, ExprTuple, ExprYield, ModModule, Parameter, Parameters,
-    Pattern, PatternMatchOr, PatternMatchSequence, Stmt, StmtAnnAssign, StmtAugAssign,
+    Alias, Arguments, Comprehension, Decorator, ExceptHandler, Expr, ExprContext, ExprGenerator,
+    ExprLambda, ExprList, ExprName, ExprTuple, ExprYield, Identifier, ModModule, Parameter,
+    Parameters, Pattern, PatternMatchOr, PatternMatchSequence, Stmt, StmtAnnAssign, StmtAugAssign,
     StmtClassDef, StmtFunctionDef, StmtImport, StmtImportFrom, StmtTry, TypeParam, TypeParams,
 };
 use ruff_python_parser::Parsed;
 use ruff_source_file::LineIndex;
-use ruff_text_size::{Ranged, TextSize};
+use ruff_text_size::{Ranged, TextRange, TextSize};
 use serde::Serialize;
 
 use crate::PyVersion;
@@ -62,6 +62,8 @@ pub(super) enum Assigned {
     Held(TextSize),
     /// What is none of one name's, and holds what others may name: a parameter's value, a tuple.
     Value,
+    /// A class or a function, by where its statement starts, with where it ends: until then the name is not bound.
+    Definition { at: TextSize, end: TextSize },
 }
 
 /// A scope and what it holds, the scopes in it in source order.
@@ -181,8 +183,11 @@ struct Node {
     /// `import os.path`, `os.path` for `import os.path as p`, `os.environ` for
     /// `from os import environ`; `None` for a relative import.
     imports: BTreeMap<String, Vec<Imported>>,
-    /// What each name its assignments bind is given; a literal and a definition say it is neither.
+    /// What each name its assignments and definitions bind is given; a literal says it is neither.
     assigned: BTreeMap<String, BTreeSet<Assigned>>,
+    /// Of a class: each name that a statement directly in its body binds, by where the first of them ends. From there on the
+    /// name is the class's, and until then it is the one around it.
+    settled: BTreeMap<String, TextSize>,
     /// Its annotation scope among its children (3.14 on), for its annotated assignments.
     annotate: Option<usize>,
     /// A module with a `*` import: a name it does not bind may come from it.
@@ -296,6 +301,12 @@ pub(crate) fn read(
     Ok((scope(&module, version), bindings))
 }
 
+/// The name that `alias` of an import statement binds: `a` for `a.b`, and `c` for `a.b as c`.
+fn bound_by_alias(alias: &Alias) -> &str {
+    let name = alias.asname.as_ref().unwrap_or(&alias.name).id.as_str();
+    name.split('.').next().unwrap_or(name)
+}
+
 /// `expr` where a `*x` may stand: what that unpacks, or `expr` itself.
 fn what_it_unpacks(expr: &Expr) -> &Expr {
     match expr {
@@ -334,6 +345,7 @@ impl Node {
             comp_cells: BTreeSet::new(),
             imports: BTreeMap::new(),
             assigned: BTreeMap::new(),
+            settled: BTreeMap::new(),
             annotate: None,
             star: false,
             names: Vec::new(),
@@ -761,6 +773,7 @@ impl Walk<'_> {
     fn function(&mut self, function: &StmtFunctionDef) {
         let at = self.definition(&function.decorator_list, function.start());
         self.mark(function.name.id.as_str(), at, |u| u.assigned = true);
+        self.gives_a_definition(&function.name, function.range());
         // Defaults and decorators are read in the scope around it, a generic one's too.
         for parameter in function.parameters.iter_non_variadic_params() {
             if let Some(default) = parameter.default.as_deref() {
@@ -787,6 +800,7 @@ impl Walk<'_> {
     fn class(&mut self, class: &StmtClassDef) {
         let at = self.definition(&class.decorator_list, class.start());
         self.mark(class.name.id.as_str(), at, |u| u.assigned = true);
+        self.gives_a_definition(&class.name, class.range());
         for decorator in &class.decorator_list {
             self.visit_expr(&decorator.expression);
         }
@@ -814,6 +828,7 @@ impl Walk<'_> {
             walk.private = Some(name.clone());
             walk.mangled_only = None;
             walk.enter(Node::new(Block::Class, name.clone(), line), |walk| {
+                walk.current.settled = walk.settled_in(&class.body);
                 walk.visit_body(&class.body);
             });
         });
@@ -1068,6 +1083,41 @@ impl Walk<'_> {
                 }
             }
         }
+    }
+
+    /// Gives `name` the class or the function whose statement is at `range`.
+    fn gives_a_definition(&mut self, name: &Identifier, range: TextRange) {
+        let (at, end) = (range.start(), range.end());
+        self.give(name.id.as_str(), Assigned::Definition { at, end });
+    }
+
+    /// The names that the statements directly in a class's body bind, each by where the first that does ends: one within an
+    /// `if`, a loop or a `try` may not run.
+    fn settled_in(&self, body: &[Stmt]) -> BTreeMap<String, TextSize> {
+        let mut settled = BTreeMap::new();
+        for stmt in body {
+            let mut targets = Vec::new();
+            let names: Vec<&str> = match stmt {
+                Stmt::FunctionDef(function) => vec![function.name.id.as_str()],
+                Stmt::ClassDef(class) => vec![class.name.id.as_str()],
+                Stmt::Import(import) => import.names.iter().map(bound_by_alias).collect(),
+                Stmt::ImportFrom(from) => from.names.iter().map(bound_by_alias).collect(),
+                Stmt::Assign(assign) => {
+                    let each = assign.targets.iter();
+                    each.for_each(|target| bound_names(target, &mut targets));
+                    targets.iter().map(|name| name.id.as_str()).collect()
+                }
+                Stmt::AnnAssign(assign) if assign.value.is_some() => {
+                    bound_names(&assign.target, &mut targets);
+                    targets.iter().map(|name| name.id.as_str()).collect()
+                }
+                _ => continue,
+            };
+            for name in names {
+                settled.entry(self.mangle(name)).or_insert(stmt.end());
+            }
+        }
+        settled
     }
 
     /// Gives the name `name` what an assignment here gives it, in the scope whose name it binds: as an import does, or

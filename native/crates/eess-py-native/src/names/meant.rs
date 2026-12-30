@@ -9,7 +9,7 @@ use super::nodes::{Id, node_of};
 use super::sought::{Goals, MOST_GOALS};
 use super::walk::{ALL, Everywhere, Said, Seeking, Walk, everywhere};
 use super::ways::{Gap, Word};
-use super::{Asks, MORE, Names, OfItsOwn, Read, last_part, plain, prefixes};
+use super::{Asks, MORE, Names, OfItsOwn, Read, Valued, last_part, plain, prefixes};
 use crate::imports::why_its_own_is_lacked;
 use crate::modules::{Modules, Settled};
 use crate::resolve::{Found, Order, first_name};
@@ -140,8 +140,8 @@ impl<'m, 'p> Meant<'m, 'p> {
         }
     }
 
-    /// Whether it may be a value that no one name says: a parameter's, a tuple, what a call gives.
-    pub(crate) fn may_be_a_value(&self) -> bool {
+    /// Whether it may be a value that no one name says, or something of one.
+    pub(crate) fn valued(&self) -> Valued {
         self.names.value
     }
 

@@ -1575,22 +1575,146 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "read as the module's, for nothing says whether the class has bound it yet",
+    "note": "read as the class's from where a statement of its body has bound it, and until then as the module's",
     "because": [
-     {
-      "file": "runs/classes.py",
-      "line": 8,
-      "says": [
-       "`getenv()` calls `os.getenv`",
-       "the rule forbids"
-      ]
-     },
      {
       "file": "runs/classes.py",
       "line": 12,
       "says": [
        "`getenv()` calls `os.getenv`",
        "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a function of a class's body by its name",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "classes.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "classes.Fetches.fetch"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the class's own, called in its body once it is defined",
+    "because": [
+     {
+      "file": "runs/classes.py",
+      "line": 29,
+      "says": [
+       "`fetch()` calls `classes.Fetches.fetch`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a function of the module's where a class has one of the name",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "classes.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "classes.fetch"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "until the class has its own; and one that a condition gives the class is not known",
+    "because": [
+     {
+      "file": "runs/classes.py",
+      "line": 24,
+      "says": [
+       "`fetch()` calls `classes.fetch`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/classes.py",
+      "line": 38,
+      "says": [
+       "what `fetch()` calls is not known",
+       "`fetch` is the class's own where a condition holds, and the module's where it does not"
       ]
      }
     ]
@@ -22784,9 +22908,6 @@
    "held.py:41 returned.getenv is os.getenv",
    "held.py:44 stored.getenv is os.getenv",
    "taken.py:19 made().getenv is os.getenv"
-  ],
-  "wider": [
-   "classes"
   ]
  }
 }

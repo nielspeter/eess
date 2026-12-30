@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "94d3abb5cb6fc34513696828af87685238b24a56c12fe2df2f405d7eb34b7237",
-  "fixture": "3d0a99a70a0c91d07027e40e3bc515cc29d74a31690cdee02fa8e5802925db46"
+  "rules.json": "4657a6ea5be146dc89b1446748af773a08c992807e811fb3e07bae3f1ce21ebc",
+  "fixture": "fd2a0629700a601ebff5fd89b7474d97c61d54cb3c49fcf4deb741cef62f5db0"
  },
  "rules": [
   "calls by each import",
@@ -34,6 +34,8 @@
   "a builtin no star import binds",
   "names of other scopes",
   "a name a class binds too",
+  "a function of a class's body by its name",
+  "a function of the module's where a class has one of the name",
   "a builtin's name that the module binds",
   "the module's own function by its name",
   "a call in an annotation that never runs",
@@ -3032,7 +3034,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 162,
+     "examined": 165,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -3287,22 +3289,11 @@
      "leftOut": []
     },
     "a name a class binds too": {
-     "examined": 4,
+     "examined": 7,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
-      {
-       "rule": "calls that reside in 'classes.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "runs/classes.py",
-       "element": "getenv",
-       "line": 8,
-       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
-      },
       {
        "rule": "calls that reside in 'classes.py' should not call 'os.getenv'",
        "ruleId": null,
@@ -3313,6 +3304,60 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a function of a class's body by its name": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.Fetches.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 29,
+       "message": "`fetch()` calls `classes.Fetches.fetch`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a function of the module's where a class has one of the name": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 24,
+       "message": "`fetch()` calls `classes.fetch`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 38,
+       "message": "what `fetch()` calls is not known: `fetch` is the class's own where a condition holds, and the module's where it does not",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -13054,7 +13099,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 162,
+     "examined": 165,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -13309,22 +13354,11 @@
      "leftOut": []
     },
     "a name a class binds too": {
-     "examined": 4,
+     "examined": 7,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
-      {
-       "rule": "calls that reside in 'classes.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "runs/classes.py",
-       "element": "getenv",
-       "line": 8,
-       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
-      },
       {
        "rule": "calls that reside in 'classes.py' should not call 'os.getenv'",
        "ruleId": null,
@@ -13335,6 +13369,60 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a function of a class's body by its name": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.Fetches.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 29,
+       "message": "`fetch()` calls `classes.Fetches.fetch`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a function of the module's where a class has one of the name": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 24,
+       "message": "`fetch()` calls `classes.fetch`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 38,
+       "message": "what `fetch()` calls is not known: `fetch` is the class's own where a condition holds, and the module's where it does not",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -23101,7 +23189,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 162,
+     "examined": 165,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -23356,22 +23444,11 @@
      "leftOut": []
     },
     "a name a class binds too": {
-     "examined": 4,
+     "examined": 7,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
-      {
-       "rule": "calls that reside in 'classes.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "runs/classes.py",
-       "element": "getenv",
-       "line": 8,
-       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
-      },
       {
        "rule": "calls that reside in 'classes.py' should not call 'os.getenv'",
        "ruleId": null,
@@ -23382,6 +23459,60 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a function of a class's body by its name": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.Fetches.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 29,
+       "message": "`fetch()` calls `classes.Fetches.fetch`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a function of the module's where a class has one of the name": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 24,
+       "message": "`fetch()` calls `classes.fetch`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 38,
+       "message": "what `fetch()` calls is not known: `fetch` is the class's own where a condition holds, and the module's where it does not",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -33160,7 +33291,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 162,
+     "examined": 165,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -33415,22 +33546,11 @@
      "leftOut": []
     },
     "a name a class binds too": {
-     "examined": 4,
+     "examined": 7,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
-      {
-       "rule": "calls that reside in 'classes.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "runs/classes.py",
-       "element": "getenv",
-       "line": 8,
-       "message": "`getenv()` calls `os.getenv`, which the rule forbids",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
-      },
       {
        "rule": "calls that reside in 'classes.py' should not call 'os.getenv'",
        "ruleId": null,
@@ -33441,6 +33561,60 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a function of a class's body by its name": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.Fetches.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 29,
+       "message": "`fetch()` calls `classes.Fetches.fetch`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a function of the module's where a class has one of the name": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 24,
+       "message": "`fetch()` calls `classes.fetch`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'classes.py' should not call 'classes.fetch'",
+       "ruleId": null,
+       "file": "runs/classes.py",
+       "element": "fetch",
+       "line": 38,
+       "message": "what `fetch()` calls is not known: `fetch` is the class's own where a condition holds, and the module's where it does not",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
