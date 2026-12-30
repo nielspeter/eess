@@ -474,19 +474,8 @@ pub(crate) fn why_dead(
     }
     // Asked before what is not Python: a text beside the tests of a package is not what a rule on its modules is about.
     let behind = from_a_source_root(glob, project)?;
-    let other: Vec<&String> = project.others.iter().filter(|p| read.is_match(p)).collect();
-    if let Some(first) = other.first() {
-        if let Some(behind) = behind {
-            return Ok(behind);
-        }
-        let more = if other.len() == 1 {
-            String::new()
-        } else {
-            format!(" and {} more", other.len() - 1)
-        };
-        return Why::absent(format!(
-            "it matches no Python file, only others (`{first}`{more})"
-        ));
+    if let Some(others) = only_others(&read, project) {
+        return behind.map_or_else(|| Why::absent(others), Ok);
     }
     if names_kept {
         return Why::broken(format!(
@@ -509,6 +498,19 @@ pub(crate) fn why_dead(
         Some(behind) => Ok(behind),
         None => Why::absent(NOT_THERE.to_owned()),
     }
+}
+
+/// What is said of a `glob` that matches files the walk kept, and no Python among them.
+fn only_others(glob: &Glob, project: &Project) -> Option<String> {
+    let mut others = project.others.iter().filter(|path| glob.is_match(path));
+    let first = others.next()?;
+    let more = match others.count() {
+        0 => String::new(),
+        more => format!(" and {more} more"),
+    };
+    Some(format!(
+        "it matches no Python file, only others (`{first}`{more})"
+    ))
 }
 
 /// What to write for `glob` where it is written from the working directory and would match from the

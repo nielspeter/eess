@@ -454,7 +454,7 @@ ROWS = [
     ("globs: ignored files not named", GLOBS, "    if ignored > 0 {", "    if false {"),
     ("globs: a link not named", GLOBS, 'if glob == left.path || glob.starts_with(&format!("{}/", left.path)) {', "if false {"),
     ("globs: left-out files not named", GLOBS, "        if matched > 0 {", "        if false {"),
-    ("globs: files that are not Python not named", GLOBS, "    if let Some(first) = other.first() {", "    if let Some(first) = other.first().filter(|_| false) {"),
+    ("globs: files that are not Python not named", GLOBS, "    if let Some(others) = only_others(&read, project) {", "    if let Some(others) = only_others(&read, project).filter(|_| false) {"),
     ("globs: what clears a rule of absence said of every glob", GLOBS, "it matches `{first}`, {}{more}\",", "it matches `{first}`, {}{more}, so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`\","),
     ("rule: a rule of absence not told what clears it", JUDGE, '&format!("{}{clears}", glob.diagnosis),', "&glob.diagnosis,"),
     ("globs: Python that is not read taken for what is not there", GLOBS, "    let (first, what) = unread.next()?;", "    let (first, what) = unread.next().filter(|_| false)?;"),
@@ -462,7 +462,7 @@ ROWS = [
     ("globs: a hidden name not named", GLOBS, "    let hidden = Glob::new(glob, true)?;", "    let hidden = Glob::new(glob, false)?;"),
     ("globs: a glob from the working directory not named", GLOBS, "        && matches_any(rest, &kept().collect::<Vec<_>>())?\n", "        && false\n"),
     ("globs: a glob written from a source root taken for what is not there", GLOBS, "    let behind = from_a_source_root(glob, project)?;", "    let behind = from_a_source_root(glob, project)?.filter(|_| false);"),
-    ("globs: a glob written from a source root taken for what is not Python", GLOBS, "        if let Some(behind) = behind {\n            return Ok(behind);\n        }\n", ""),
+    ("globs: a glob written from a source root taken for what is not Python", GLOBS, "behind.map_or_else(|| Why::absent(others), Ok)", "Why::absent(others)"),
     ("globs: the first source root alone asked", GLOBS, "    for root in &project.source_roots {", "    for root in project.source_roots.iter().take(1) {"),
     ("globs: a module's name from a source root not named", GLOBS, "module_among(text, &inside) {", "module_among(text, &inside).filter(|_| false) {"),
     ("globs: a folder from a source root not named", GLOBS, "            .any(|path| path.starts_with(&format!(\"{text}/\")))\n", "            .any(|path| path.starts_with(&format!(\"{text}/\")) && false)\n"),
@@ -1686,7 +1686,7 @@ ROWS = [
     ("absence: a glob that leaves nothing out is a selector at fault", JUDGE, ".filter(|glob| glob.selects && (!glob.half || self.asserts_cardinality()))", ".filter(|glob| !glob.half || self.asserts_cardinality())"),
     ("absence: no dead glob is at fault", GLOBS, "            said,\n            broken: true,\n            of_absence: Some(\"\"),\n", "            said,\n            broken: false,\n            of_absence: None,\n"),
     ("absence: a glob of what is not there is at fault", GLOBS, "            broken: false,\n            of_absence: None,\n", "            broken: true,\n            of_absence: Some(\"\"),\n"),
-    ('absence: a glob of what holds no Python is at fault', GLOBS, '        return Why::absent(format!(\n            "it matches no Python file', '        return Why::broken(format!(\n            "it matches no Python file'),
+    ("absence: a glob of what holds no Python is at fault", GLOBS, "Why::absent(others)", "Why::broken(others)"),
     # Each kind of fault alone (the review of pull request 464, its S2), and the three the review added: `\\` for `/`, a module's name, a
     # filter that leaves out all the rule selects.
     ('absence: a glob whose text can never match is none at fault', GLOBS, 'return Why::broken(format!("{}: {mend}", problem.cause));', 'return Why::absent(format!("{}: {mend}", problem.cause));'),

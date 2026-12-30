@@ -1037,7 +1037,7 @@ fn a_rule_of_absence_stands_where_the_code_has_moved_into_the_source_root() {
     // What is at the old place is found, and a module's name of it is no glob, whatever `src` has by that name.
     let again = [("shop/legacy/old.py", "")];
     let found = absent("moved-back", "shop/legacy/**", &again);
-    assert_eq!(one(&found)[0], "`shop.legacy.old` should not exist");
+    assert_eq!(one(&found)[0], "`shop/legacy/old.py` should not exist");
     let found = absent("moved-name", "shop.legacy", &again);
     let [message, _] = one(&found);
     assert!(
