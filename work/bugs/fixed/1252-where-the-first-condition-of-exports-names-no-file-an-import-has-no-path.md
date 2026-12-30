@@ -64,7 +64,7 @@ The resolver that the engine asks follows Node: the first condition that holds d
 - **A nearer package without the subpath.** TypeScript goes on to a farther version of the package, and so does the engine now: `zod/v4` beside zod 3. The program fails in Node. 21 of 1,953 names in 228 pairs of versions are such.
 - **A `#` name that leads to another `#` name** has no path, as in Node. TypeScript follows it, and does not end where one leads to itself.
 - **JavaScript alone.** Where TypeScript finds JavaScript and no types, the engine may still give the package's own `index.d.ts`: [bug 1253](../1253-an-import-of-untyped-javascript-has-the-packages-root-declaration-as-its-path.md).
-- **A file of a package** asks as a CommonJS file does, also where the package is an ES module: [bug 1254](../1254-an-import-inside-an-es-module-package-is-asked-as-a-commonjs-one.md).
+- **A file of a package** asked as a CommonJS file does, also where the package is an ES module: [bug 1254](./1254-an-import-inside-an-es-module-package-is-asked-as-a-commonjs-one.md), fixed after this.
 
 ## Verification
 
