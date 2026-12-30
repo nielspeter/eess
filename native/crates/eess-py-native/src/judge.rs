@@ -1521,6 +1521,12 @@ impl PyRule {
                 self.words.called("expectMissing", &[name])
             ));
         }
+        if let Some(finding) = self.declared_globs_findings(project)?.first() {
+            return Err(format!(
+                "select() cannot answer: {}. select() hands back no findings to report it: correct the declaration, or use the rule's check(), warn() or violations(), which report it.",
+                finding.message
+            ));
+        }
         let (mut selected, mut undecided) = (Vec::new(), Vec::new());
         for (at, modules) in runs.iter().enumerate() {
             let picked = self.select(project, modules, owners.run(at), answers)?;

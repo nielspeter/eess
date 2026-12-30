@@ -28,7 +28,7 @@ pub(crate) fn faults<'r>(
         }
         // The one leading `./` that a glob reader strips is no name of a folder.
         let text = glob.strip_prefix("./").unwrap_or(glob);
-        let near = missing.unanswered(text, kept.clone())?;
+        let near = missing.unanswered(text, &kept)?;
         Ok(near.map(|near| missing.near(&near, words)))
     };
     declared
