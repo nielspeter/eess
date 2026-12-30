@@ -132,7 +132,7 @@ impl Decided {
         let Ok(text) = fs::read_to_string(&file) else {
             return decided;
         };
-        let doc: Value = match serde_json::from_str(&text) {
+        let doc = match read(&text) {
             Ok(v) => v,
             Err(e) => {
                 decided
@@ -314,6 +314,14 @@ impl Decided {
                 .join(", ")
         )
     }
+}
+
+/// A `decided.json` as the cases beside it are read: Node wrote it, so an answer may quote half of a surrogate pair alone
+/// (`\udc28`), which serde_json refuses. The half is carried as the engine carries it (`carried.rs`), so it is the same text as
+/// native's, and another than U+FFFD.
+fn read(text: &str) -> Result<Value, String> {
+    let carried = eess_kernel::carried::request(text)?;
+    serde_json::from_str(carried.as_deref().unwrap_or(text)).map_err(|e| e.to_string())
 }
 
 /// The records a pin or a known entry cites (finding NNNN of the eess-rust lab): the lab's
@@ -574,6 +582,49 @@ mod tests {
                 "decided 7 by record: finding 6075 7 (1 not judged: {NAMES_MERGED}; 2 not judged: {NAME_REFUSED})"
             )
         );
+    }
+
+    /// An answer that quotes half of a surrogate pair alone, as Node writes it, is read and compared to the unit; a file that is not
+    /// read fails the runner, whichever keys it asks for.
+    #[test]
+    fn a_decided_answer_may_quote_half_of_a_pair_and_a_file_that_is_not_read_is_a_problem() {
+        let root = std::env::temp_dir().join(format!("decided-half-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("work/findings/closed")).unwrap();
+        std::fs::write(root.join("work/findings/closed/6086-a-decision.md"), "").unwrap();
+        let dir = root.join("cases/x");
+        std::fs::create_dir_all(&dir).unwrap();
+        let finish = |text: &str| {
+            std::fs::write(dir.join("decided.json"), text).unwrap();
+            let mut decided = Decided::load(&dir, &["cases"]);
+            let half = eess_kernel::carried::stand_in(0xDC28).unwrap();
+            decided.judge("same", Ok(true), false, &|| json!(format!("𐐀{half}x")));
+            decided.judge("lost", Ok(true), false, &|| json!("𐐀\u{fffd}x"));
+            decided.finish(true)
+        };
+        let pin = r#"{ "record": "finding 6086", "cause": "…", "answer": "𐐀\udc28x" }"#;
+        let whole = format!(r#"{{ "cases": {{ "same": {pin}, "lost": {pin} }}, "others": {{}} }}"#);
+        let read = finish(&whole);
+        let cut_short = finish(&whole[..whole.len() - 1]);
+        // The character that a half is carried as: the two cannot be told apart.
+        let both = finish(&whole.replace("…", "\u{10dc28}"));
+        let _ = std::fs::remove_dir_all(&root);
+        let [changed] = &read[..] else {
+            panic!("{read:?}");
+        };
+        assert!(
+            changed.contains("lost (finding 6086): DECIDED ANSWER CHANGED"),
+            "{changed}"
+        );
+        for (found, why) in [(cut_short, "EOF"), (both, "half of a surrogate pair alone")] {
+            let [found] = &found[..] else {
+                panic!("{found:?}");
+            };
+            assert!(
+                found.contains("decided.json: not JSON (") && found.contains(why),
+                "{found}"
+            );
+        }
     }
 
     /// Each failure rule of a decided answer, on a `decided.json` written beside a records folder.

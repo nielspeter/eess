@@ -5545,8 +5545,7 @@ targets, held = {}, []
 
 
 def load():
-    # The main module, loaded once what is asked for is known: a name of the project's own once its module has run. Each
-    # value is held, so that no other is given its place.
+    # The main module, and what each name asked for gives there.
     targets.clear()
     for name in asked["names"]:
         held.append(value_of(name))
@@ -5554,9 +5553,21 @@ def load():
     return importlib.import_module(asked["main"])
 
 
+def named(ran):
+    # What each place gave is told once all has run: a module's own top and the body of its classes run while it is loaded, before
+    # what is asked for of it is known. Each value is held until then, so that no other is given its place.
+    out = {}
+    for at, value, first in ran:
+        # A method is called by its function, with what it is of first.
+        for key in {told(value), (id(value), id(first))}:
+            for name in targets.get(key, ()):
+                out.setdefault(at, set()).add(name)
+    return out
+
+
 load()
 forget()
-calls, made, monitoring = {}, set(), sys.monitoring
+ran, made, monitoring = [], set(), sys.monitoring
 
 
 def on_call(code, offset, called, first):
@@ -5567,10 +5578,7 @@ def on_call(code, offset, called, first):
     for at, (line, end_line, col, end_col) in enumerate(code.co_positions()):
         if at == offset // 2:
             made.add((code.co_filename, line, col, end_line, end_col))
-            # A method is called by its function, with what it is of first.
-            for key in {told(called), (id(called), id(first))}:
-                for name in targets.get(key, ()):
-                    calls.setdefault((code.co_filename, line, col, end_line, end_col), set()).add(name)
+            ran.append(((code.co_filename, line, col, end_line, end_col), called, first))
 
 
 monitoring.use_tool_id(1, "eess")
@@ -5578,14 +5586,14 @@ monitoring.register_callback(1, monitoring.events.CALL, on_call)
 monitoring.set_events(1, monitoring.events.CALL)
 load().main()
 monitoring.set_events(1, 0)
+calls = named(ran)
 forget()
-reads, seen = {}, set()
+ran, seen = [], set()
 
 
 def probe(path, line, col, end_line, end_col, value):
     seen.add((path, line, col, end_line, end_col))
-    for name in targets.get(told(value), ()):
-        reads.setdefault((path, line, col, end_line, end_col), set()).add(name)
+    ran.append(((path, line, col, end_line, end_col), value, None))
     return value
 
 
@@ -5630,6 +5638,7 @@ class Loader(importlib.machinery.SourceFileLoader):
 sys.path_hooks[:] = [importlib.machinery.FileFinder.path_hook((Loader, [".py"]))] + sys.path_hooks
 sys.path_importer_cache.clear()
 load().main()
+reads = named(ran)
 print("\n" + repr({"calls": sorted((at, sorted(names)) for at, names in calls.items()), "made": sorted(made),
                     "reads": sorted((at, sorted(names)) for at, names in reads.items()), "seen": sorted(seen)}))
 """

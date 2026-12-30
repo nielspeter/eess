@@ -1581,6 +1581,8 @@ It makes as many that run from the start to the end (`record/py/random_names.py`
 another name: there Python says what each call calls and each read reads, as of the set `calls`, the evaluator must say the same, and the
 engine what the evaluator says. The evaluator reads names its own way (`record/py/names.py`): forwards, from each name to all that it may be, keeping of
 each what a name asked for begins with, where the engine asks backwards from the names asked for.
+Each of them has definitions within definitions, which the body around reads by their own names (bug 1277), and a law that asks no evaluator: one that nobody names is
+green under `not_read` of its name.
 
  A set is
 whole: recorded and answered on each CPython eess-py claims, at least one rule, `rules.json` naming

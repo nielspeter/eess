@@ -335,10 +335,38 @@ fn ask_halves(
     Ok(())
 }
 
+/// The globs that the first braces of `glob` make, where they are in its first name, which is another in each: `src/a/**` and
+/// `knex/**` of `{src/a,knex}/**`. None where its first name has no braces.
+pub fn halves_of_the_first_name(glob: &str) -> Vec<String> {
+    let first = braces(glob, 0..glob.len()).into_iter().next();
+    let first = first.filter(|halves| {
+        let before = halves.first().map_or("", |half| &glob[..half.within.start]);
+        !before.contains('/')
+    });
+    let halves = first.into_iter().flatten();
+    halves.map(|half| half.glob).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::glob::Glob;
+
+    #[test]
+    fn the_first_name_is_as_many_as_its_braces_make() {
+        for (glob, made) in [
+            ("{src/a,knex}/**", &["src/a/**", "knex/**"][..]),
+            ("x-{a,b}/{c,d}", &["x-a/{c,d}", "x-b/{c,d}"]),
+            ("{a,b}{c,d}/x", &["a{c,d}/x", "b{c,d}/x"]),
+            ("{knex,pg}", &["knex", "pg"]),
+            ("src/{a,b}/**", &[]),
+            ("{a}/x", &[]),
+            ("src/**", &[]),
+            ("", &[]),
+        ] {
+            assert_eq!(halves_of_the_first_name(glob), made, "{glob}");
+        }
+    }
 
     /// The dead halves of a glob over `files`, each asked of the glob's reader.
     fn dead_over(glob: &str, files: &[&str]) -> Vec<String> {
