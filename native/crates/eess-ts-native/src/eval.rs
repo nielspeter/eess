@@ -20,8 +20,12 @@ pub mod queries;
 /// that name no rule (what `doctor` reports).
 pub mod diagnose;
 
+/// An import glob that is a folder's own path, or a scope alone, and so finds no import of what is in it.
+mod bare_folder;
 /// A glob written as an import is, `./x*`, and the imports it passes over.
 mod by_text;
+#[cfg(test)]
+mod held;
 
 /// One rule judged: the gates about the rule itself, its selection, then its conditions.
 mod judge;

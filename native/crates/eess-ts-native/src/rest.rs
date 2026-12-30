@@ -1611,6 +1611,28 @@ impl<'p> World<'p> {
         });
         entry.clone().map(At::Out)
     }
+    /// The names by which an import may lead to a file through the tsconfig's `paths` and `baseUrl`: each
+    /// `paths` key with no `*` in it, and what the others and `baseUrl` call `folder`.
+    pub fn named_by_options(&self, folder: &str) -> Vec<String> {
+        let Some(from) = self.project.files.first() else {
+            return Vec::new();
+        };
+        let Some(held) = &self.project.held else {
+            let mut names = crate::project::names_by_options(&self.resolver, folder);
+            names.retain(|name| self.target(&At::In(from), name).is_some());
+            return names;
+        };
+        let resolver = held.resolver(self.project);
+        let leads = |name: &str| held.resolve(&resolver, &from.path, name).is_some();
+        let mut names = crate::project::names_by_options(&resolver, folder);
+        names.retain(|name| leads(name));
+        // Its resolver has no `baseUrl` without `paths`, and an import written so is known by its text.
+        let options = self.held_options.as_ref();
+        let base = options.and_then(|of| of.get("baseUrl")?.as_str());
+        let from_base = base.and_then(|base| crate::eval::under(base, folder));
+        names.extend(from_base.filter(|_| leads(folder)).map(str::to_string));
+        names
+    }
     pub fn target(&self, from: &At<'p>, specifier: &str) -> Option<At<'p>> {
         let resolved = match from {
             // Every name read here comes by an import or re-export declaration: its edge, not an

@@ -767,6 +767,11 @@ fn of_its_globs(rule: &Rule, context: &Context, imports: &[ImportGlob]) -> Vec<F
     if !found.is_empty() {
         return found;
     }
+    // One that is a folder's own path, or a scope, finds no import, and says so (bug 1207).
+    let found = by_text(rule, super::bare_folder::of(rule, context));
+    if !found.is_empty() {
+        return found;
+    }
     // `resolvers(p, glob)`: a discovery glob that can never match.
     if rule.conds.is_empty() {
         return Vec::new();

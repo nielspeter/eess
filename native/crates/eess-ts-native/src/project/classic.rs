@@ -511,6 +511,37 @@ pub(super) fn has_known_extension(path: &str) -> bool {
         .any(|e| path.len() > e.len() && path.ends_with(e))
 }
 
+/// What the `paths` and the `baseUrl` of the resolver's tsconfig call `folder`: each `paths` key with what
+/// stands for its `*` there, and the folder's path from `baseUrl`; and each key with no `*`, whatever it
+/// names. Whether such a name leads to a file is the resolver's to say.
+pub(crate) fn names_by_options<Fs: FileSystem + 'static>(
+    resolver: &ResolverGeneric<Fs>,
+    folder: &str,
+) -> Vec<String> {
+    let Ok(Some(tsconfig)) = tsconfig_of(resolver) else {
+        return Vec::new();
+    };
+    let options = &tsconfig.compiler_options;
+    let mut names = Vec::new();
+    for (key, substitutions) in options.paths.iter().flatten() {
+        for substitution in substitutions {
+            let to = normalized(&substitution.to_string_lossy());
+            names.extend(match to.split_once('*') {
+                Some((before, after)) => folder
+                    .strip_prefix(before)
+                    .and_then(|rest| rest.strip_suffix(after))
+                    .map(|star| key.replacen('*', star, 1)),
+                None => Some(key.clone()),
+            });
+        }
+    }
+    let from_base = options.base_url.as_ref().and_then(|base| {
+        crate::eval::under(&normalized(&base.to_string_lossy()), folder).map(str::to_string)
+    });
+    names.extend(from_base);
+    names
+}
+
 /// `matchPatternOrExact`: a key equal to the name, else the key with one `*` whose prefix is the
 /// longest that, with its suffix, matches the name; and the text the `*` stands for.
 pub(super) fn matched_pattern<'a, 'n>(

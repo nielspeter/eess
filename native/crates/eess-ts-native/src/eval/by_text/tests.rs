@@ -1,9 +1,8 @@
 //! What is told of an import glob that starts with a dot, and of whom a predicate written by hand is
 //! asked because of it (bug 1181), over a project held in memory.
-use eess_kernel::Invocation;
 use serde_json::{Value, json};
 
-use crate::serve::Link;
+use super::super::held::{Held, step};
 
 /// The project, in the order its files are judged. `./in/../legacy-api.js` goes into a folder and out.
 const FILES: [(&str, &str); 7] = [
@@ -64,13 +63,8 @@ fn to_write(found: &Value) -> Vec<String> {
 
 /// `modules(p)` with `steps`; a predicate written by hand answers `test` of each file's path.
 fn judged_with(steps: Vec<Value>, test: impl Fn(&str) -> Value) -> Judged {
-    let files = FILES.map(|(path, text)| json!({ "path": path, "text": text }));
-    let mut chain = vec![
-        json!({ "name": "modules", "from": "@nielspeter/eess-ts", "args": [{ "held": { "id": 1, "version": 1 } }] }),
-    ];
-    chain.extend(steps);
     let mut asked = Vec::new();
-    let mut host = |call: String| -> Result<String, String> {
+    let host = |call: String| -> Result<String, String> {
         let call: Value = serde_json::from_str(&call).unwrap();
         let elements = call["elements"].as_array().unwrap();
         let paths = elements.iter().map(|of| of["file"].as_str().unwrap());
@@ -78,26 +72,17 @@ fn judged_with(steps: Vec<Value>, test: impl Fn(&str) -> Value) -> Judged {
         asked.extend(paths.map(|path| path.replace("/p/", "")));
         Ok(json!({ "results": results }).to_string())
     };
-    let said = Link::new(Invocation::at("/")).answer_with(
-        &json!({
-            "id": "t/dot",
-            "collect": true,
-            "plan": { "chain": chain },
-            "heldProjects": [{ "id": 1, "version": 1, "tsConfigPath": "/p/tsconfig.json", "options": {}, "disk": false, "files": files }],
-        }),
-        Some(&mut host),
-    );
-    assert_eq!(said["judged"], true, "{said}");
-    let found = said["receipt"]["violations"].as_array().unwrap().clone();
+    let held = Held {
+        root: "/p",
+        options: &json!({}),
+        files: FILES.map(|(path, text)| (path.to_string(), text)).to_vec(),
+    };
+    let found = held.found(steps, host);
     Judged { found, asked }
 }
 
 fn judged(steps: Vec<Value>) -> Judged {
     judged_with(steps, |path| panic!("no predicate is asked of {path}"))
-}
-
-fn step(name: &str, args: &Value) -> Value {
-    json!({ "name": name, "args": args })
 }
 
 /// `.should().<condition>(...globs)` over every module.
