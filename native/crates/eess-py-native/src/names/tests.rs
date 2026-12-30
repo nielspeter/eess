@@ -80,8 +80,20 @@ fn answers(
     names: &[&str],
     order: &[usize],
 ) -> Vec<(usize, Names)> {
+    answers_to(Asks::It, facts, file, modules, names, order)
+}
+
+/// The same, asked as `asks` has it.
+fn answers_to(
+    asks: Asks,
+    facts: &Facts,
+    file: &std::path::Path,
+    modules: &Modules<'_>,
+    names: &[&str],
+    order: &[usize],
+) -> Vec<(usize, Names)> {
     let names: Vec<String> = names.iter().map(|name| (*name).to_owned()).collect();
-    let asked = Asked::of(&names, std::iter::empty(), Asks::It, modules);
+    let asked = Asked::of(&names, std::iter::empty(), asks, modules);
     let each = order.iter().map(|at| {
         let read: Read<'_> = facts.references.get(*at).unwrap().into();
         let meant = Meant::of(read, file, OfItsOwn::ByItsModule, modules).unwrap();
@@ -141,6 +153,78 @@ fn what_a_package_gives_the_name_of_its_module_is_no_more_certain_than_there() {
     });
     let why = "`p.held` takes `held` from `Held` and `os.getenv`";
     assert_eq!(said, [(0, Names::Open(why.to_owned()))]);
+}
+
+/// What a body defines it reads by the last part of its name alone: nobody there names the function or the class around it.
+#[test]
+fn a_body_that_reads_what_it_defines_names_that_and_nothing_around_it() {
+    let source = "def deco():\n    def wrapped(): pass\n    return wrapped\n\
+        class Outer:\n    class Inner:\n        class Deep: pass\n        Deep.limit\n    Inner.Deep.limit\n    if deco:\n        class deco: pass\n    deco\n\
+        Outer.Inner\n";
+    let read = [
+        "wrapped",
+        "Deep.limit",
+        "Inner.Deep.limit",
+        "deco",
+        "deco",
+        "Outer.Inner",
+    ];
+    let either =
+        "`deco` is the class's own where a condition holds, and the module's where it does not";
+    for (names, found) in [
+        (&["m.deco"][..], &[3][..]),
+        (&["m.Outer"], &[5]),
+        (&["m.Outer.Inner"], &[2, 5]),
+        (&["m.Outer.Inner.Deep"], &[1, 2]),
+        // One that a name begins with, beside one that it is of: the first that is asked for and named is said.
+        (&["m.Outer", "m.Outer.Inner.Deep"], &[1, 2, 5]),
+        (&["m.Outer.deco"], &[]),
+    ] {
+        over(
+            &names.join("-"),
+            &[("m.py", source)],
+            |facts, file, modules| {
+                let written: Vec<&str> = facts.references.iter().map(|read| &*read.name).collect();
+                assert_eq!(written, read);
+                for (at, said) in answers_to(
+                    Asks::WhatItHolds,
+                    facts,
+                    file,
+                    modules,
+                    names,
+                    &[0, 1, 2, 3, 4, 5],
+                ) {
+                    let is_deco = names[0].ends_with("deco") && at == 4;
+                    match said {
+                        Names::Yes(_) => assert!(found.contains(&at), "{names:?}: {}", read[at]),
+                        Names::Open(why) => assert!(is_deco && why == either, "{names:?}: {why}"),
+                        Names::No => {
+                            assert!(!found.contains(&at) && !is_deco, "{names:?}: {}", read[at])
+                        }
+                    }
+                }
+            },
+        );
+    }
+}
+
+/// What a body defines is one of what a rule asks for where the module takes it from there; and why it may be another says
+/// nothing of what is around it.
+#[test]
+fn a_body_s_own_is_asked_for_by_what_the_module_takes_it_as() {
+    let source = "class Another: pass\n\
+        def outer():\n    global Made\n    class Own: pass\n    Made = Own\n    def it(): pass\n    it = Another\n    it\n";
+    let given = "import os\nfrom m import outer, Another\nif os:\n    a = outer\nelse:\n    a = os\nif os:\n    b = Another\nelse:\n    b = os\n";
+    let files = [("m.py", source), ("n.py", given)];
+    let said = |names: &[&str], at: usize| {
+        over(&names.join("+"), &files, |facts, file, modules| {
+            let mut said = answers_to(Asks::WhatItHolds, facts, file, modules, names, &[at]);
+            said.remove(0).1
+        })
+    };
+    assert_eq!(said(&["m.Made"], 0), Names::Yes("m.Made".to_owned()));
+    let why = "the rule asks for `n.b`, and `n` takes `b` from `Another` and `os`";
+    assert_eq!(said(&["n.a", "n.b"], 2), Names::Open(why.to_owned()));
 }
 
 /// A chain of assignments, and one of modules, of any length: what waits is on the heap.

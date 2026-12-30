@@ -247,6 +247,15 @@ impl Said {
         self.asked.is_some() || self.doubted
     }
 
+    /// Takes in which of the names asked for one of its names is, and why that may be another.
+    fn is_named(&mut self, named: Option<&(usize, Option<Word>)>) {
+        match named {
+            Some((of, None)) => self.asked = Some(self.asked.map_or(*of, |known| known.min(*of))),
+            Some((_, Some(_))) => self.doubted = true,
+            None => {}
+        }
+    }
+
     /// Whether it is one of them, whichever of the things it may be it is.
     pub(super) fn is_certain(&self) -> bool {
         self.asked.is_some() && !self.module && !self.other
@@ -362,6 +371,7 @@ impl<'m, 'p> Walk<'m, 'p> {
             let to = match &way.to {
                 To::Dotted(name) => self.kept().dotted(name),
                 To::Itself(names) => self.kept().id(Node::Itself(names.clone())),
+                To::OfItsBody(names) => self.kept().id(Node::OfItsBody(names.clone())),
                 To::Read(read) => {
                     let read = facts.references.get(*read)?;
                     let own = OfItsOwn::ByItsModule;
@@ -524,7 +534,7 @@ impl Grounds<'_, '_> {
             return ground;
         };
         match &*node {
-            Node::Itself(names) => {
+            Node::Itself(names) | Node::OfItsBody(names) => {
                 (ground.other, ground.besides) = (true, true);
                 names.iter().for_each(|name| ground.is_called(name));
             }
@@ -688,21 +698,32 @@ impl Seeking<'_, '_, '_> {
 
     /// Which of the names asked for `name` is, and why it may be another.
     pub(super) fn named(&self, goal: GoalId, name: &str) -> Option<(usize, Option<Word>)> {
-        let name = plain(name);
-        let alone = self.goal(goal).names.get(name).cloned();
-        if alone.is_some() || self.asks != Asks::WhatItHolds {
-            return alone;
-        }
-        let all = self.goal(ALL);
-        prefixes(name).find_map(|name| all.names.get(name).cloned())
+        self.named_whole(goal, name).or_else(|| {
+            let all = (self.asks == Asks::WhatItHolds).then(|| self.goal(ALL))?;
+            prefixes(plain(name)).find_map(|name| all.names.get(name).cloned())
+        })
     }
 
-    fn name(&self, goal: GoalId, name: &str, said: &mut Said) {
-        match self.named(goal, name) {
-            Some((of, None)) => said.asked = Some(said.asked.map_or(of, |known| known.min(of))),
-            Some((_, Some(_))) => said.doubted = true,
-            None => {}
+    /// The same, by the whole of `name` and by nothing that it begins with: of what the body that reads it defines, the
+    /// reader writes the last part alone.
+    pub(super) fn named_whole(&self, goal: GoalId, name: &str) -> Option<(usize, Option<Word>)> {
+        let of = |goal| self.goal(goal).names.get(plain(name)).cloned();
+        let all = || (self.asks == Asks::WhatItHolds).then(|| of(ALL)).flatten();
+        of(goal).or_else(all)
+    }
+
+    /// What is said of a name that is itself and no other, by each of its `names`; `whole`: by the whole of each.
+    fn itself(&self, goal: GoalId, names: &[String], whole: bool) -> Said {
+        let mut said = Said::default();
+        for name in names {
+            let named = if whole {
+                self.named_whole(goal, name)
+            } else {
+                self.named(goal, name)
+            };
+            said.is_named(named.as_ref());
         }
+        said
     }
 
     /// What is said of a name that is asked for by its own: that it is it, whatever else it is given. Read before any other way is
@@ -711,15 +732,9 @@ impl Seeking<'_, '_, '_> {
     fn by_its_own_name(&self, goal: GoalId, leads: &Leads) -> Option<Said> {
         let own = leads.ways.iter().filter(|(_, way)| !way.stand.doubted);
         let own = own.filter_map(|(_, way)| match &way.to {
-            To::Itself(names) => Some(names),
-            _ => None,
-        });
-        let own = own.map(|names| {
-            let mut own = Said::default();
-            for name in names {
-                self.name(goal, name, &mut own);
-            }
-            own
+            To::Itself(names) => Some(self.itself(goal, names, false)),
+            To::OfItsBody(names) => Some(self.itself(goal, names, true)),
+            To::Dotted(_) | To::Read(_) => None,
         });
         let own: Vec<Said> = own.collect();
         let all = own.iter().all(|own| own.asked.is_some());
@@ -732,16 +747,14 @@ impl Seeking<'_, '_, '_> {
             return said;
         };
         match &*node {
-            Node::Itself(names) => {
-                for name in names {
-                    self.name(goal, name, &mut said);
-                }
+            Node::Itself(names) | Node::OfItsBody(names) => {
+                said = self.itself(goal, names, matches!(&*node, Node::OfItsBody(_)));
                 said.other = !said.may_be();
             }
             Node::Dotted(name) => {
                 let placed = self.walk.placed(id, name);
                 for name in &placed.spelled {
-                    self.name(goal, name, &mut said);
+                    said.is_named(self.named(goal, name).as_ref());
                 }
                 if said.asked.is_some() {
                     return said;
@@ -794,7 +807,8 @@ impl Seeking<'_, '_, '_> {
                 // checker, and a class of the name for the run).
                 let is_ours = self.asks == Asks::ItOrOurs && !leads.defined.is_empty();
                 let (own, others): (Vec<_>, Vec<_>) = leads.ways.iter().partition(|(_, way)| {
-                    is_ours && matches!(way.to, To::Itself(_)) && way.stand == Stand::SURE
+                    let is_its_own = matches!(way.to, To::Itself(_) | To::OfItsBody(_));
+                    is_ours && is_its_own && way.stand == Stand::SURE
                 });
                 for (to, way) in others {
                     said.take(&known(&(*to, goal)), way.stand);

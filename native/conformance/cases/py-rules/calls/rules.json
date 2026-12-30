@@ -22968,6 +22968,1020 @@
     "leftOut": [],
     "note": "read alone the one is a module, whichever, and the other is `os`: neither is `os.environ`"
    }
+  },
+  {
+   "name": "reads of a function whose body returns one of its own",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "bodies.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "bodies.deco"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "nobody names `deco`: its body names `wrapped` (bug 1277)",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "reads of a function that its own body names",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "bodies.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "bodies.shout"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "in its body and in another's; not where it names a function of its own",
+    "because": [
+     {
+      "file": "runs/bodies.py",
+      "line": 15,
+      "says": [
+       "`shout` uses `bodies.shout`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 62,
+      "says": [
+       "`shout` uses `bodies.shout`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "reads of a class whose body reads one of its own",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "bodies.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "bodies.Outer"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "written out it names the class, from its own methods too; its body names `Inner`, and that of `Inner` names `Deep`",
+    "because": [
+     {
+      "file": "runs/bodies.py",
+      "line": 38,
+      "says": [
+       "`Outer.Inner` uses `bodies.Outer`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 47,
+      "says": [
+       "`Outer.Inner` uses `bodies.Outer`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 48,
+      "says": [
+       "`Outer.Inner.limit` uses `bodies.Outer`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 62,
+      "says": [
+       "`Outer` uses `bodies.Outer`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 62,
+      "says": [
+       "`Outer.made.method` uses `bodies.Outer`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "reads of a class of a class's body",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "bodies.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "bodies.Outer.Inner"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "in the body that defines it by its own name, and what is taken of it; and by the class's from elsewhere",
+    "because": [
+     {
+      "file": "runs/bodies.py",
+      "line": 38,
+      "says": [
+       "`Outer.Inner` uses `bodies.Outer.Inner`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 40,
+      "says": [
+       "`Inner` uses `bodies.Outer.Inner`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 41,
+      "says": [
+       "`Inner.limit` uses `bodies.Outer.Inner`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 42,
+      "says": [
+       "`Inner.Deep.limit` uses `bodies.Outer.Inner`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 43,
+      "says": [
+       "`Inner` uses `bodies.Outer.Inner`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 47,
+      "says": [
+       "`Outer.Inner` uses `bodies.Outer.Inner`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 48,
+      "says": [
+       "`Outer.Inner.limit` uses `bodies.Outer.Inner`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "reads of a class two bodies down",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "bodies.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "bodies.Outer.Inner.Deep"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "by its own name in the body that defines it, and by what the one above calls it",
+    "because": [
+     {
+      "file": "runs/bodies.py",
+      "line": 25,
+      "says": [
+       "`Deep.limit` uses `bodies.Outer.Inner.Deep`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 42,
+      "says": [
+       "`Inner.Deep.limit` uses `bodies.Outer.Inner.Deep`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "reads of what a class of a class's body holds",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "bodies.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "bodies.Outer.Inner.limit"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "of `Inner`, and not of `Deep`, which has one too",
+    "because": [
+     {
+      "file": "runs/bodies.py",
+      "line": 41,
+      "says": [
+       "`Inner.limit` uses `bodies.Outer.Inner.limit`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 48,
+      "says": [
+       "`Outer.Inner.limit` uses `bodies.Outer.Inner.limit`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "reads of a class and of one two bodies down",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "bodies.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "bodies.Outer",
+       "bodies.Outer.Inner.Deep"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "neither makes `Inner.limit` a read of the other",
+    "because": [
+     {
+      "file": "runs/bodies.py",
+      "line": 38,
+      "says": [
+       "`Outer.Inner` uses `bodies.Outer`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 47,
+      "says": [
+       "`Outer.Inner` uses `bodies.Outer`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 48,
+      "says": [
+       "`Outer.Inner.limit` uses `bodies.Outer`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 62,
+      "says": [
+       "`Outer` uses `bodies.Outer`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 62,
+      "says": [
+       "`Outer.made.method` uses `bodies.Outer`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 25,
+      "says": [
+       "`Deep.limit` uses `bodies.Outer.Inner.Deep`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 42,
+      "says": [
+       "`Inner.Deep.limit` uses `bodies.Outer.Inner.Deep`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "reads of a class whose body may define what it reads",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "bodies.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "bodies.Perhaps"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`Another` is its own or the module's: neither names `Perhaps`",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "reads of a class that another's body may define too",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "bodies.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "bodies.Another"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "until then the module's; from there on it may be either",
+    "because": [
+     {
+      "file": "runs/bodies.py",
+      "line": 52,
+      "says": [
+       "`Another.size` uses `bodies.Another`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/bodies.py",
+      "line": 57,
+      "says": [
+       "what `Another` uses is not known",
+       "`Another` is the class's own where a condition holds, and the module's where it does not"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "calls of a class whose body calls one of its own",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "bodies.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "bodies.Outer"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a call is of the whole name, and of nothing it begins with",
+    "because": [
+     {
+      "file": "runs/bodies.py",
+      "line": 62,
+      "says": [
+       "`Outer()` calls `bodies.Outer`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "calls of a class of a class's body",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "bodies.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "bodies.Outer.Inner"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "by its own name in the body that defines it",
+    "because": [
+     {
+      "file": "runs/bodies.py",
+      "line": 43,
+      "says": [
+       "`Inner()` calls `bodies.Outer.Inner`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the calls that call a class whose body calls one of its own",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "bodies.py"
+      ]
+     },
+     {
+      "name": "call",
+      "args": [
+       "bodies.Outer"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the filter compares as the condition does",
+    "because": [
+     {
+      "file": "runs/bodies.py",
+      "line": 62,
+      "says": [
+       "`Outer()`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a decorator that is the class whose body defines it",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "bodies.py"
+      ]
+     },
+     {
+      "name": "haveDecorator",
+      "args": [
+       "bodies.Outer"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the class decorates nothing",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a decorator that a class's body defines",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "bodies.py"
+      ]
+     },
+     {
+      "name": "haveDecorator",
+      "args": [
+       "bodies.Outer.helper"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "by its own name in that body",
+    "because": [
+     {
+      "file": "runs/bodies.py",
+      "line": 36,
+      "says": [
+       "`Outer.shown`",
+       "should not exist"
+      ]
+     }
+    ]
+   }
   }
  ],
  "runs": {
@@ -22979,7 +23993,12 @@
    "os.environ.get",
    "sorted",
    "compat.own",
-   "functools.lru_cache"
+   "functools.lru_cache",
+   "bodies.deco",
+   "bodies.shout",
+   "bodies.Outer",
+   "bodies.Outer.Inner",
+   "bodies.Outer.Inner.Deep"
   ],
   "limits": [
    "limits.py:10 self.fetch is os.getenv",
