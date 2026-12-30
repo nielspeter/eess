@@ -590,7 +590,7 @@ fn a_source_that_loaded_nothing_says_what_the_walk_left_out() {
 
 /// A project of one `.py` file and of what else is Python: each of these runs, or is compiled, and imports `socket` (bug 0931).
 const NOT_PY: &[(&str, &str)] = &[
-    ("app/a.py", "VALUE = 1\n"),
+    ("app/a.py", "import run\n"),
     ("app/c.ipynb", "{}"),
     ("app/b.ipynb", "{}"),
     ("app/d.ipynb", "{}"),
@@ -636,6 +636,14 @@ fn a_green_says_what_is_python_and_was_not_read() {
             json!({ "path": "app/run", "reason": format!("a script whose first line names Python: {only}") }),
         ]
     );
+    // A script is no module, so what imports its name asks for a package of somebody else's.
+    for asked in [&all, &some] {
+        let imports = &notes(asked)[1];
+        assert!(
+            imports.contains("nothing holds 1 of the 1 modules the files import (`run`)"),
+            "{imports}"
+        );
+    }
     let some = &notes(&some)[0];
     let begins = "; left out `**/*.ipynb` (the project's ignore, 4 Python files), `app/run` (the project's ignore, 1 Python file); not read";
     let ends = "files: 1 Cython source (`app/fast.pyx`), 1 `.pyw` file (`app/gui.pyw`)";

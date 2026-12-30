@@ -70,5 +70,5 @@ first line does not have the word `python` in it. `docs/python.md` says both ("W
 
 - [x] Red first, on the released eess-py 1.1.2: the symptom's rule passes with an empty `left_out`, by `check()` and by `eess check`. On this branch: the note names each kind (`packages/py/tests/test_rests.py`, `test_a_green_says_what_is_python_and_was_not_read`), and nothing where there is none (`native/crates/eess-py-native/tests/rests.rs`, `a_green_says_what_was_read_and_in_which_environment`).
 - [x] A rule of absence about such files is no pass, and what its finding says to do clears it: `native/crates/eess-py-native/tests/rests.rs`, `a_rule_about_python_that_is_not_read_is_no_pass`.
-- [x] Recorded by the reference evaluator on CPython 3.12 to 3.15: the ten rules of `native/conformance/cases/py-rules/unread`, each with a verdict written by hand. No other recorded answer moves.
+- [x] Recorded by the reference evaluator on CPython 3.12 to 3.15: the nine rules of `native/conformance/cases/py-rules/unread`, each with a verdict written by hand. No other recorded answer moves.
 - [x] 15 sabotage rows, each red: `unread: …`, and beside their neighbours in `globs: …`, `rests: …` and `door: …`.

@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "7fcfc8aeb4d0de29ec6910bd5a9bd195d50c87f0fe0d46e77a5487bcb44bb115",
+  "rules.json": "074391df9edbaca3759a86e371bd446abaec785763950c9e45822246c6deeb44",
   "fixture": "837777994df554cee39e4f2710ee6fe662967ad6c024d632f9c3a59963963a7a"
  },
  "rules": [
@@ -21,8 +21,7 @@
   "an absence over a script that the project's ignore leaves out",
   "an absence of `.py` files where a script is",
   "an absence over another program's script",
-  "a rule over a script alone",
-  "an import by the name of a script that the project's ignore leaves out"
+  "a rule over a script alone"
  ],
  "compared": {
   "3.12": {
@@ -1123,34 +1122,6 @@
        "reason": "a notebook: eess-py reads only `.py` files"
       }
      ]
-    },
-    "an import by the name of a script that the project's ignore leaves out": {
-     "examined": 1,
-     "sourceEmpty": false,
-     "undecided": 0,
-     "kernel": [],
-     "findings": [
-      {
-       "rule": "modules should only import the standard library",
-       "ruleId": null,
-       "file": "named/a.py",
-       "element": "named.a",
-       "line": 1,
-       "message": "what `import tool` imports is not known: `tool` is neither a module of the project nor installed in this environment",
-       "because": null,
-       "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
-     "leftOut": [
-      {
-       "path": "tool",
-       "reason": "the project's ignore",
-       "files": 1
-      }
-     ]
     }
    }
   },
@@ -2211,34 +2182,6 @@
       {
        "path": "only/two.ipynb",
        "reason": "a notebook: eess-py reads only `.py` files"
-      }
-     ]
-    },
-    "an import by the name of a script that the project's ignore leaves out": {
-     "examined": 1,
-     "sourceEmpty": false,
-     "undecided": 0,
-     "kernel": [],
-     "findings": [
-      {
-       "rule": "modules should only import the standard library",
-       "ruleId": null,
-       "file": "named/a.py",
-       "element": "named.a",
-       "line": 1,
-       "message": "what `import tool` imports is not known: `tool` is neither a module of the project nor installed in this environment",
-       "because": null,
-       "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
-     "leftOut": [
-      {
-       "path": "tool",
-       "reason": "the project's ignore",
-       "files": 1
       }
      ]
     }
@@ -3311,34 +3254,6 @@
       {
        "path": "only/two.ipynb",
        "reason": "a notebook: eess-py reads only `.py` files"
-      }
-     ]
-    },
-    "an import by the name of a script that the project's ignore leaves out": {
-     "examined": 1,
-     "sourceEmpty": false,
-     "undecided": 0,
-     "kernel": [],
-     "findings": [
-      {
-       "rule": "modules should only import the standard library",
-       "ruleId": null,
-       "file": "named/a.py",
-       "element": "named.a",
-       "line": 1,
-       "message": "what `import tool` imports is not known: `tool` is neither a module of the project nor installed in this environment",
-       "because": null,
-       "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
-     "leftOut": [
-      {
-       "path": "tool",
-       "reason": "the project's ignore",
-       "files": 1
       }
      ]
     }
@@ -4419,34 +4334,6 @@
       {
        "path": "only/two.ipynb",
        "reason": "a notebook: eess-py reads only `.py` files"
-      }
-     ]
-    },
-    "an import by the name of a script that the project's ignore leaves out": {
-     "examined": 1,
-     "sourceEmpty": false,
-     "undecided": 0,
-     "kernel": [],
-     "findings": [
-      {
-       "rule": "modules should only import the standard library",
-       "ruleId": null,
-       "file": "named/a.py",
-       "element": "named.a",
-       "line": 1,
-       "message": "what `import tool` imports is not known: `tool` is neither a module of the project nor installed in this environment",
-       "because": null,
-       "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
-     "leftOut": [
-      {
-       "path": "tool",
-       "reason": "the project's ignore",
-       "files": 1
       }
      ]
     }

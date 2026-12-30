@@ -605,64 +605,6 @@
      }
     ]
    }
-  },
-  {
-   "name": "an import by the name of a script that the project's ignore leaves out",
-   "plan": {
-    "chain": [
-     {
-      "name": "modules",
-      "args": [
-       {
-        "chain": [
-         {
-          "name": "project",
-          "args": [
-           {
-            "root": "named",
-            "ignore": [
-             "tool"
-            ]
-           }
-          ]
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "name": "should",
-      "args": []
-     },
-     {
-      "name": "onlyImport",
-      "args": [
-       {
-        "chain": [
-         {
-          "name": "stdlib",
-          "args": []
-         }
-        ]
-       }
-      ]
-     }
-    ]
-   },
-   "verdict": {
-    "red": true,
-    "kind": "cause",
-    "because": [
-     {
-      "file": "named/a.py",
-      "line": 1,
-      "says": [
-       "`import tool`",
-       "neither a module of the project nor installed in this environment"
-      ]
-     }
-    ]
-   }
   }
  ]
 }
