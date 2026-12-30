@@ -317,8 +317,11 @@ impl<'s> Collector<'s> {
             if name == "export=" {
                 self.leads.whole = Some(lead);
             } else {
-                self.leads.handed.insert(name.to_string(), lead);
+                self.leads.handed.insert(name.to_string(), Some(lead));
             }
+        } else if name == "export=" && !matches!(rightmost(value), Expression::ObjectExpression(_))
+        {
+            self.leads.spread.push(None);
         }
         if aliasable(value) {
             let named = match value {
@@ -398,7 +401,7 @@ impl<'s> Collector<'s> {
                 for property in &object.properties {
                     if let ObjectPropertyKind::SpreadProperty(spread) = property {
                         let of = Lead::of(&spread.argument, self.scoping, true);
-                        self.leads.spread.extend(of);
+                        self.leads.spread.push(of);
                     }
                 }
                 let shorthand: Option<Vec<(String, u32)>> = object

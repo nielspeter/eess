@@ -623,6 +623,60 @@ describe('a base that is not found ends the walk', () => {
   )
 })
 
+/** An object with `Base` in more than one place: what stands before `Base`, and what it is by JavaScript. */
+const HEAD =
+  'class Root { r = 1 }\nclass Other { o = 1 }\nclass Base extends Root {}\nclass Second extends Other {}\nconst y = { Base }\nconst none = { q: 1 }\nfunction f() { return { Base } }\nfunction g() { return { Base: Second } }\nconst called = g()\nconst spread = { ...{ Base: Second } }\nconst own = { Base: class extends Other { p = 1 } }\n'
+const OBJECTS: [string, string, 'found' | 'not known'][] = [
+  // A name with a spread after it: the spread may have the name
+  ['{ Base: Second, ...y }', 'Root', 'not known'],
+  ['{ Base: Second, ...none }', 'Other', 'not known'],
+  ['{ Base: Second, ...none, ...y }', 'Root', 'not known'],
+  ['{ Base: Second, ...f() }', 'Root', 'not known'],
+  ["{ Base: Second, ...require('./gone') }", '', 'not known'],
+  ['{ ...y, Base: Second, ...none }', 'Other', 'not known'],
+  // The name last, or in the last spread
+  ['{ ...y, Base: Second }', 'Other', 'found'],
+  ['{ ...y, ...none }', 'Root', 'found'],
+  ['{ ...y, ...{ q: 1 }, Base: Second }', 'Other', 'found'],
+  ['{ ...f(), ...y }', 'Root', 'found'],
+  // A later spread, or a later name, that is not read to its end
+  ['{ ...y, ...g() }', 'Other', 'not known'],
+  ['{ ...y, ...called }', 'Other', 'not known'],
+  ['{ ...y, ...spread }', 'Other', 'not known'],
+  ['{ ...y, ...own }', 'Other', 'not known'],
+  ["{ ...y, ...require('./own') }", 'Other', 'not known'],
+  ["{ ...y, ...require('./named') }", 'Other', 'not known'],
+  ["{ ...y, ...require('./gone') }", '', 'not known'],
+  ['{ ...y, Base: class extends Other { p = 1 } }', 'Other', 'not known'],
+]
+it.each(OBJECTS)('module.exports = %s: no base that the class has not', (object, root, how) => {
+  const own = 'class Other { o = 1 }\n'
+  const config = write(join(dir, `object-${String(OBJECTS.findIndex(([o]) => o === object))}`), {
+    'own.js': `${own}module.exports = { Base: class extends Other { p = 1 } }\n`,
+    'named.js': `${own}exports.Base = class extends Other { p = 1 }\n`,
+    'm.js': `${HEAD}module.exports = ${object}\n`,
+    'k.ts': `${HEAD}export const o = ${object.includes('require') ? 'y' : object}\n`,
+    'a.ts': "import { Base } from './m'\nexport class A extends Base {}\n",
+    'b.ts': "import { o } from './k'\nexport class B extends o.Base {}\n",
+  })
+  const p = project(config)
+  const file = p._project.getSourceFileOrThrow('a.ts')
+  const type = file.getClassOrThrow('A').getType()
+  const has = ['Root', 'Other'].filter((_, i) => type.getProperty(i === 0 ? 'r' : 'o'))
+  expect(has.join()).toBe(root)
+  for (const name of ['Root', 'Other']) {
+    const a = () => classes(p).that().resideInFile('**/a.ts')
+    const filtered = a().and().extend(name).should().notExist().violations().length === 1
+    const required = a().should().extend(name).violations().length === 0
+    const expected = how === 'found' && name === root
+    expect([name, filtered, required]).toEqual([name, expected, expected])
+    // The same object as a `const` of a TypeScript file, whose spreads are not read at all (bug 1199)
+    const b = classes(p).that().resideInFile('**/b.ts').and().extend(name)
+    if (name !== root && !object.includes('require'))
+      expect(b.should().notExist().violations()).toHaveLength(0)
+  }
+})
+
 it('a base is found however many classes and interfaces stand between', () => {
   const line = (kind: string, name: string) =>
     Array.from(

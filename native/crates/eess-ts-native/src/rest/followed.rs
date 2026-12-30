@@ -68,6 +68,8 @@ struct Goal<'p> {
     /// How many goals waited when the first name of `path` was first looked for. The later ones are other
     /// places to look for it: where one has the name, they are not asked.
     floor: Option<usize>,
+    /// How many goals waited when the first of the objects that are asked by what they spread was reached.
+    object: Option<usize>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -86,6 +88,8 @@ struct Question<'w, 'p> {
     meaning: Meaning,
     /// What is still to be asked, the next last.
     waiting: Vec<Goal<'p>>,
+    /// The [`Goal::object`] of what is asked now, and of what that leads to.
+    object: Option<usize>,
     /// What was asked: a file by its address, a name of it, or a name that it has as a module, and the part to be
     /// read after that. The question ends at the first answer, so what is asked again had none. And as long as that
     /// part is still to be read, what stands before it is being asked.
@@ -243,6 +247,7 @@ impl<'w, 'p> Question<'w, 'p> {
             world,
             meaning,
             waiting: Vec::new(),
+            object: None,
             asked: HashSet::new(),
             parts: 0,
             words: HashMap::new(),
@@ -267,6 +272,7 @@ impl<'w, 'p> Question<'w, 'p> {
             if goal.path.is_some() {
                 goal.floor.get_or_insert(self.waiting.len());
             }
+            self.object = goal.object.map(|object| object.min(self.waiting.len()));
             if matches!(goal.of, Of::Module) && self.waiting.is_empty() {
                 let names = parts(&goal.path).map(|p| p.name.to_string()).collect();
                 let key = (goal.at.address(), names, self.meaning);
@@ -309,6 +315,11 @@ impl<'w, 'p> Question<'w, 'p> {
     fn has(&mut self, goal: &Goal<'p>) {
         self.waiting.truncate(goal.floor.unwrap_or(usize::MAX));
     }
+    /// What is asked now is not known. An object that spreads it may have the name by it, so what stands before
+    /// that in the object is not asked: a base that is not known is none, and never another.
+    fn unknown(&mut self) {
+        self.waiting.truncate(self.object.unwrap_or(usize::MAX));
+    }
     /// `path` with one more name to read before it.
     fn before(&mut self, name: &str, path: &Path, floor: Option<usize>) -> Path {
         self.parts += 1;
@@ -334,6 +345,7 @@ impl<'w, 'p> Question<'w, 'p> {
             of,
             path: path.clone(),
             floor,
+            object: self.object,
         });
     }
     /// Asks for `path` of a name of the file; true where the name is what is looked for.
@@ -344,9 +356,11 @@ impl<'w, 'p> Question<'w, 'p> {
         let facts = at.facts();
         if let Some(import) = facts.import_bindings.iter().find(|b| b.symbol == symbol) {
             match self.world.target(at, &import.specifier) {
-                None => self
-                    .world
-                    .lose("the module a name is imported from was not found"),
+                None => {
+                    let why = "the module a name is imported from was not found";
+                    self.world.lose(why);
+                    self.unknown();
+                }
                 Some(module) if import.namespace => self.wait(&module, Of::Module, path, *floor),
                 Some(module) => {
                     let name = import.imported.as_deref().unwrap_or("default");
@@ -373,13 +387,21 @@ impl<'w, 'p> Question<'w, 'p> {
         let named: Vec<_> = named.filter(|(name, _)| **name == *part.name).collect();
         if !named.is_empty() {
             self.has(goal);
+        } else if facts.leads.unknown.contains(&symbol) {
+            self.unknown();
         }
         for (_, lead) in named {
-            self.led(at, lead, &part.rest, part.rest_floor);
+            self.led_to(at, lead.as_ref(), &part.rest, part.rest_floor);
         }
         false
     }
-    /// Asks for `path` of what a name leads to.
+    /// Asks for `path` of what a name leads to, where that is known.
+    fn led_to(&mut self, at: &At<'p>, lead: Option<&Lead>, path: &Path, floor: Option<usize>) {
+        match lead {
+            Some(lead) => self.led(at, lead, path, floor),
+            None => self.unknown(),
+        }
+    }
     fn led(&mut self, at: &At<'p>, lead: &Lead, path: &Path, floor: Option<usize>) {
         let of = match &lead.start {
             Start::Symbol(symbol) => Some((at.clone(), Of::Name(*symbol))),
@@ -389,7 +411,7 @@ impl<'w, 'p> Question<'w, 'p> {
             }
         };
         let Some((at, of)) = of else {
-            return;
+            return self.unknown();
         };
         let (mut path, mut floor) = (path.clone(), floor);
         for name in lead.path.iter().rev() {
@@ -446,9 +468,11 @@ impl<'w, 'p> Question<'w, 'p> {
             }
             return;
         }
-        if let Some(lead) = leads.handed.get(&**name) {
+        let handed = leads.handed.get(&**name);
+        let named = || facts.commonjs.iter().any(|e| *e.name == **name);
+        if handed.is_some() || leads.whole.is_none() && named() {
             self.has(goal);
-            self.led(at, lead, rest, *rest_floor);
+            self.led_to(at, handed.and_then(Option::as_ref), rest, *rest_floor);
             return;
         }
         // What is asked first waits last. An `export *` hands on no `default`, and a module that hands out no
@@ -458,7 +482,13 @@ impl<'w, 'p> Question<'w, 'p> {
         } else if leads.whole.is_some() || !leads.handed.is_empty() {
             self.wait(at, Of::Module, rest, *rest_floor);
         }
-        for lead in leads.spread.iter().chain(&leads.whole) {
+        if !leads.spread.is_empty() {
+            self.object.get_or_insert(self.waiting.len());
+        }
+        for lead in &leads.spread {
+            self.led_to(at, lead.as_ref(), path, *floor);
+        }
+        if let Some(lead) = &leads.whole {
             self.led(at, lead, path, *floor);
         }
     }
@@ -906,6 +936,52 @@ mod tests {
                 names.collect::<Vec<_>>().join(" ")
             });
             assert_eq!(found, expected, "{text}");
+        }
+    }
+
+    /// Bug 1199: of an object, what stands before a spread or a value that is not followed is no base: the later
+    /// one may have the name. What stands after it is.
+    #[test]
+    fn what_an_object_may_have_later_is_not_known() {
+        const HEAD: &str = "class Root {}\nclass Other {}\nclass Base extends Root {}\nclass Second extends Other {}\nconst y = { Base }\nconst none = { q: 1 }\nconst called = f()\nconst gone = require('./gone')\nconst spread = { ...called }\nconst own = { Base: class {} }\n";
+        let forms = [
+            ("{ Base: Second, ...y }", ""),
+            ("{ ...y, Base: Second, ...none }", ""),
+            ("{ ...y, Base: Second }", "Other"),
+            ("{ ...y, ...none }", "Root"),
+            ("{ ...f(), ...y }", "Root"),
+            ("{ ...y, ...f() }", ""),
+            ("{ ...y, ...called }", ""),
+            ("{ ...y, ...gone }", ""),
+            ("{ ...y, ...spread }", ""),
+            ("{ ...y, ...own }", ""),
+            ("{ ...y, ...require('./gone') }", ""),
+            ("{ ...y, ...require('./named') }", ""),
+            ("{ ...y, ...require('./value') }", ""),
+            ("{ ...y, ...require('./handed') }", ""),
+            ("{ ...y, Base: class {} }", ""),
+        ];
+        for (i, (object, expected)) in forms.into_iter().enumerate() {
+            let files = [
+                ("named.js", "exports.Base = class {}\n".to_string()),
+                ("value.js", "module.exports = f()\n".to_string()),
+                (
+                    "handed.ts",
+                    "import { Base } from './gone'\nexport { Base }\n".to_string(),
+                ),
+                ("m.js", format!("{HEAD}module.exports = {object}\n")),
+                (
+                    "a.ts",
+                    "import { Base } from './m'\nclass A extends Base {}\n".to_string(),
+                ),
+            ];
+            let files = files.map(|(file, text)| (file.to_string(), text)).to_vec();
+            let found = over(&format!("object-{i}"), &files, |world, at| {
+                let is = |name: &&str| world.extends(at, 0, name);
+                let names = ["Root", "Other"].into_iter().filter(is);
+                names.collect::<Vec<_>>().join(" ")
+            });
+            assert_eq!(found, expected, "{object}");
         }
     }
 
