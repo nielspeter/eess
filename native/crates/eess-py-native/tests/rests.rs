@@ -2123,7 +2123,10 @@ fn a_glob_that_is_declared_missing_and_is_not_so_is_a_finding_of_the_rule() {
         (
             &["app/api"],
             json!(["app/api"]),
-            &["this rule's target files('app/api') names no file: it names a folder"],
+            &[
+                "this rule's target files('app/api') names no file: it names a folder",
+                "this rule's .expectMissing('app/api') has expired: the folder app/api is there",
+            ],
         ),
         (
             &["app/infra/**"],
@@ -2143,7 +2146,7 @@ fn a_glob_that_is_declared_missing_and_is_not_so_is_a_finding_of_the_rule() {
             assert!(message.starts_with(start), "{missing}: {message}");
         }
         let own = answer.said["findings"].as_array().unwrap().iter();
-        let mut own = own.filter(|v| v["message"].as_str().unwrap().starts_with("this rule's"));
+        let own = own.filter(|v| v["message"].as_str().unwrap().starts_with("this rule's"));
         assert!(
             own.into_iter().all(|v| v["bypassFilters"] == json!(true)),
             "{}",

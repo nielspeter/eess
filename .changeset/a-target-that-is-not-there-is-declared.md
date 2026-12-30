@@ -14,7 +14,7 @@ slices(p).assignedFrom(layers).should().respectLayerOrder('ui', 'data').expectMi
 
 It takes a glob of `notImportFrom()` or `onlyHaveTypeImportsFrom()`, a key of `assignedFrom()`, a layer of `crossLayer()`, or after `slices().matching()` a name in `notDependOn()` or `respectLayerOrder()`, each as the rule has it. It turns nothing off: an import of what is declared is found.
 
-A wrong declaration fails the rule, and no `.excluding()`, comment or baseline takes that away: where the rule names no such text, where a file or an import is there now, and where a name one letter off is there, `src/infra` for `src/infar/**`. If the text is right, `{ not: 'src/infra' }` says so.
+A wrong declaration fails the rule, and no `.excluding()`, comment or baseline takes that away: where the rule names no such text, where a file, a folder or an import is there now, and where a name one letter off is there, `src/infra` for `src/infar/**`. If the text is right, `{ not: 'src/infra' }` says so. The name of a package, `knex`, is refused: a ban on one is never held to be dead.
 
 No rule that you have now is judged otherwise. Nothing asks for the declaration yet; a 2.0 may ask it of a ban whose target is nowhere, and you can write it before then.
 

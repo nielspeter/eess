@@ -65,6 +65,9 @@ pub struct Near {
     pub place: String,
     /// The glob as far as its own name for it, with this one in its place: `src/v2` for `src/v1/**`.
     pub written: String,
+    /// The glob with this name in the place of its own, `src/v2/**`: what to write where this one is meant. A glob that ends
+    /// with a folder's name gets a `/**`, or it would reach nothing in it.
+    pub whole: String,
 }
 
 impl Missing {
@@ -134,12 +137,38 @@ impl Missing {
         }
     }
 
-    /// Of a text with a name one letter off that is there. The name is what it says to write first: an author who misspelt the
-    /// text misspelt it in the declaration too.
-    pub fn near(&self, near: &Near, words: &Words) -> Fault {
+    /// Of a text whose glob a folder meets, and nothing in it: `folder` is there, and `glob` never reaches what it holds.
+    pub fn expired_folder(&self, folder: &str, glob: &str, words: &Words) -> Fault {
+        let inside = format!("{}/**", glob.trim_end_matches('/'));
+        let last = glob.rsplit('/').next().unwrap_or(glob);
+        let files = if last.contains('*') {
+            " If files alone are meant, write their ending in the glob."
+        } else {
+            ""
+        };
+        Fault {
+            message: format!(
+                ".{} has expired: the folder {folder} is there, and the glob matches it and nothing in it",
+                self.declared(words)
+            ),
+            fix: format!(
+                "Remove the declaration, and write {} in the rule to reach what is in it.{files}",
+                words.text(&inside)
+            ),
+        }
+    }
+
+    /// Of a text with a name one letter off that is there; `met`: whether anything meets the glob with that name in it. That
+    /// glob is what it says to write first: an author who misspelt the text misspelt it in the declaration too.
+    pub fn near(&self, near: &Near, met: bool, words: &Words) -> Fault {
         let written = words.text(&near.written);
         let mut answered: Vec<&str> = self.not.iter().map(String::as_str).collect();
         answered.push(&near.written);
+        let then = if met {
+            "write it in the rule and remove the declaration"
+        } else {
+            "write it in the rule and declare that missing, for nothing meets it either"
+        };
         Fault {
             message: format!(
                 ".{} has a near name: {written} is there ({}), {}",
@@ -152,7 +181,8 @@ impl Missing {
                 }
             ),
             fix: format!(
-                "If {written} is meant, write it in the rule and remove the declaration. If {} is right as it is, say that the other is something else: .{}.",
+                "If {} is meant, {then}. If {} is right as it is, say that {written} is something else: .{}.",
+                words.text(&near.whole),
                 words.text(&self.text),
                 words.called_with_option("expectMissing", &self.text, "not", &answered)
             ),
@@ -174,6 +204,33 @@ impl Missing {
             .into_iter()
             .find(|near| near.slip && !self.not.contains(&near.written)))
     }
+}
+
+/// The first folder over `paths` that `glob` matches as it is written, `**/infra`, `src/inf*` or `src/infra/`: what is in it is
+/// there, and the glob matches none of that. A glob that ends in `**` reaches what is in a folder, and is not asked.
+///
+/// # Errors
+/// `glob` is none.
+pub fn folder_met<'p>(
+    glob: &str,
+    paths: impl Iterator<Item = &'p str>,
+) -> Result<Option<&'p str>, String> {
+    let glob = in_the_project(glob);
+    if glob.ends_with("**") {
+        return Ok(None);
+    }
+    let named = Glob::new(glob, true)?;
+    let folders = paths.flat_map(|path| path.match_indices('/').map(|(at, _)| &path[..at]));
+    Ok(folders
+        .into_iter()
+        .find(|folder| !folder.is_empty() && named.is_match(folder)))
+}
+
+/// `glob` without the leading `./` and the trailing `/` that no name of a file has.
+fn in_the_project(glob: &str) -> &str {
+    glob.strip_prefix("./")
+        .unwrap_or(glob)
+        .trim_end_matches('/')
 }
 
 /// How many letters are added, dropped or changed between two names (Levenshtein's distance).
@@ -216,7 +273,7 @@ pub fn near<'p>(
     glob: &str,
     paths: &(impl Iterator<Item = &'p str> + Clone),
 ) -> Result<Vec<Near>, String> {
-    let names: Vec<&str> = glob.split('/').collect();
+    let names: Vec<&str> = in_the_project(glob).split('/').collect();
     for (nth, name) in names.iter().enumerate() {
         let before = &names[..nth];
         let folder = Glob::new(&before.join("/"), true)?;
@@ -241,11 +298,17 @@ pub fn near<'p>(
                 if near.iter().all(|had| had.place != place) {
                     let mut written = before.to_vec();
                     written.push(own);
+                    let ends = written.join("/");
+                    written.extend(&names[nth + 1..]);
+                    if nth + 1 == names.len() && end < path.len() {
+                        written.push("**");
+                    }
                     near.push(Near {
                         apart: distance(name, own),
                         slip: one_slip(name, own),
                         place: place.to_owned(),
-                        written: written.join("/"),
+                        written: ends,
+                        whole: written.join("/"),
                     });
                 }
             }
@@ -329,6 +392,7 @@ mod tests {
             slip: true,
             place: "src/v2".to_owned(),
             written: "src/v2".to_owned(),
+            whole: "src/v2/**".to_owned(),
         };
         assert_eq!(
             declared.stale(&["src/v1", "x"], &TYPESCRIPT).message,
@@ -342,16 +406,21 @@ mod tests {
             declared.expired("src/v1/a.ts", &python()).message,
             ".expect_missing(\"src/v1/**\") has expired: src/v1/a.ts is there"
         );
-        let told = declared.near(&near, &TYPESCRIPT);
+        let told = declared.near(&near, true, &TYPESCRIPT);
         assert_eq!(
             told.message,
             ".expectMissing('src/v1/**') has a near name: 'src/v2' is there (src/v2), one letter off"
         );
         assert_eq!(
             told.fix,
-            "If 'src/v2' is meant, write it in the rule and remove the declaration. If 'src/v1/**' is right as it is, say that the other is something else: .expectMissing('src/v1/**', { not: ['src/v3', 'src/v2'] })."
+            "If 'src/v2/**' is meant, write it in the rule and remove the declaration. If 'src/v1/**' is right as it is, say that 'src/v2' is something else: .expectMissing('src/v1/**', { not: ['src/v3', 'src/v2'] })."
         );
-        let told = missing("app/v1/**", &[]).near(&near, &python());
+        let told = missing("app/v1/**", &[]).near(&near, false, &python());
+        assert!(
+            told.fix.starts_with("If \"src/v2/**\" is meant, write it in the rule and declare that missing, for nothing meets it either. "),
+            "{}",
+            told.fix
+        );
         assert!(
             told.fix
                 .ends_with(".expect_missing(\"app/v1/**\", not_=\"src/v2\")."),
@@ -384,6 +453,74 @@ mod tests {
         // Two letters are no slip of the hand.
         assert_eq!(told("src/web/**", &[]), None);
         assert_eq!(told("srrc2/**", &[]), None);
+    }
+
+    /// What to write is the whole glob, with the one name in it changed: with less of it the rule would find nothing.
+    #[test]
+    fn what_to_write_for_a_near_name_is_the_whole_glob() {
+        let paths = ["src/infra/db.ts", "src/api/v2/a.ts", "@acme/kit"];
+        let written = |glob: &str| {
+            let near = missing(glob, &[]).unanswered(glob, &paths.into_iter());
+            near.unwrap()
+                .map(|near| (near.written, near.whole))
+                .unwrap()
+        };
+        for (glob, name, whole) in [
+            ("src/infar/**", "src/infra", "src/infra/**"),
+            ("./src/infar/**", "src/infra", "src/infra/**"),
+            ("**/v1/**/*.ts", "**/v2", "**/v2/**/*.ts"),
+            ("src/api/v1/a.ts", "src/api/v2", "src/api/v2/a.ts"),
+            // A folder's name alone reaches nothing in it, and a file's is the file's.
+            ("src/infar", "src/infra", "src/infra/**"),
+            ("src/infar/", "src/infra", "src/infra/**"),
+            ("src/infra/bd.ts", "src/infra/db.ts", "src/infra/db.ts"),
+            ("@acmes/**", "@acme", "@acme/**"),
+        ] {
+            assert_eq!(written(glob), (name.to_owned(), whole.to_owned()), "{glob}");
+        }
+    }
+
+    /// A folder is there where the glob names it as it is written, and what to write reaches what is in it.
+    #[test]
+    fn a_glob_that_a_folder_meets_and_nothing_in_it_is_told_how_to_reach_that() {
+        let paths = ["src/infra/db.ts", "src/app/a.ts"];
+        let met = |glob: &str| folder_met(glob, paths.into_iter()).unwrap();
+        for glob in [
+            "src/infra",
+            "**/infra",
+            "src/inf*",
+            "*/infra",
+            "src/infra/",
+            "./src/infra",
+            "src/@(infra)",
+        ] {
+            assert_eq!(met(glob), Some("src/infra"), "{glob}");
+        }
+        for glob in [
+            "src/infra/**",
+            "src/infra/*.tsx",
+            "src/old",
+            "**/infra/x",
+            "infra",
+        ] {
+            assert_eq!(met(glob), None, "{glob}");
+        }
+        let told = missing("src/inf*", &[]).expired_folder("src/infra", "src/inf*", &TYPESCRIPT);
+        assert_eq!(
+            told.message,
+            ".expectMissing('src/inf*') has expired: the folder src/infra is there, and the glob matches it and nothing in it"
+        );
+        assert_eq!(
+            told.fix,
+            "Remove the declaration, and write 'src/inf*/**' in the rule to reach what is in it. If files alone are meant, write their ending in the glob."
+        );
+        let told = missing("db", &[]).expired_folder("app/infra", "**/infra/", &python());
+        assert!(
+            told.fix
+                .ends_with("write \"**/infra/**\" in the rule to reach what is in it."),
+            "{}",
+            told.fix
+        );
     }
 
     #[test]

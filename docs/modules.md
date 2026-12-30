@@ -164,7 +164,7 @@ modules(p)
 Write the glob as the rule has it. The declaration turns nothing off: an import of `src/legacy` is found all the same. What it adds is that the rule fails, with a finding that no comment and no baseline takes away, where the declaration is wrong:
 
 - **stale**: the rule names no such glob;
-- **expired**: a file that the project reads is there now, or an import leads there. Take the declaration out;
+- **expired**: a file that the project reads is there now, or an import leads there. Take the declaration out. It has expired too where your glob names a folder that is there and nothing in it, `**/infra` or `src/inf*`: write `**/infra/**`;
 - **a near name**: `src/infra` is there, and the rule and the declaration say `src/infar/**`. Correct the rule. If your glob is right as it is, say that the other is something else:
 
 ```typescript
@@ -175,6 +175,10 @@ modules(p)
   .check()
 ```
 
+A package is not declared: `.expectMissing('knex')` is refused, because a ban on a package is never taken for a mistake, installed or not.
+
+It is asked of the files that the project reads and of what they import, never of the disk, so it says the same in every checkout. A glob of `onlyHaveTypeImportsFrom()` is declared in the same way, and so is [a layer](/slices#a-layer-with-no-files-yet).
+
 A run lists what its rules declare, so that a pass that rests on a declaration is told from a plain one:
 
 ```
@@ -183,8 +187,6 @@ A run lists what its rules declare, so that a pass that rests on a declaration i
 ```
 
 In `--format json` it is one of the document's `notes`, and in `rules` the rule has an entry with `declaredMissing`. In a test, it is `declaredMissing` on what `violations()` answers.
-
-It is asked of the files that the project reads and of what they import, never of the disk, so it says the same in every checkout. A glob of `onlyHaveTypeImportsFrom()` is declared in the same way, and so is [a layer](/slices#a-layer-with-no-files-yet).
 
 ### Required Dependencies
 

@@ -94,10 +94,10 @@ pub(super) fn judge(
         let (found, examined) = crate::eval_rest::judge_whole(&context, rule);
         counted.set(Counted {
             examined: Some(examined),
-            // A pair of layers with one that is declared missing compares nothing.
+            // A pair of layers with one that is declared missing compares nothing: a pair with none answers for itself.
             declared_empty: examined == 0
                 && matches!(&rule.whole, Some(crate::eval_rest::Whole::CrossLayer { layers, .. })
-                    if layers.iter().any(|(name, _)| rule.says_missing(name))),
+                    if layers.windows(2).all(|pair| pair.iter().any(|(name, _)| rule.says_missing(name)))),
         });
         found
     } else {

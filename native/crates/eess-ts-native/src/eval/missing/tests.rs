@@ -62,7 +62,7 @@ fn a_text_that_nothing_meets_is_declared_and_quiet() {
         (json!(["src/legacy/**"]), json!(["src/legacy/**"])),
         (
             json!(["src/old/**", "knex", "@old/**"]),
-            json!(["knex", "@old/**"]),
+            json!(["src/old/**", "@old/**"]),
         ),
         (json!(["src/old/**"]), json!(["src/old/**", "src/old/**"])),
     ] {
@@ -141,7 +141,7 @@ fn a_name_one_slip_away_is_told_until_the_declaration_answers_it() {
     };
     one(
         &told("src/infar/**", None),
-        "This rule's .expectMissing('src/infar/**') has a near name: 'src/infra' is there (src/infra), with two letters the other way round. If 'src/infra' is meant, write it in the rule and remove the declaration. If 'src/infar/**' is right as it is, say that the other is something else: .expectMissing('src/infar/**', { not: 'src/infra' }). ",
+        "This rule's .expectMissing('src/infar/**') has a near name: 'src/infra' is there (src/infra), with two letters the other way round. If 'src/infra/**' is meant, write it in the rule and remove the declaration. If 'src/infar/**' is right as it is, say that 'src/infra' is something else: .expectMissing('src/infar/**', { not: 'src/infra' }). ",
     );
     for not in [json!("src/infra"), json!(["src/infra", "src/gone"])] {
         assert_eq!(
@@ -165,6 +165,146 @@ fn a_name_one_slip_away_is_told_until_the_declaration_answers_it() {
         &told("@acmes/**", None),
         "This rule's .expectMissing('@acmes/**') has a near name: '@acme' is there (@acme)",
     );
+}
+
+/// What a finding of a near name says to write in the rule.
+#[track_caller]
+fn meant(own: &[String]) -> &str {
+    let after = own.iter().find_map(|m| m.split_once(". If '"));
+    after
+        .and_then(|(_, rest)| rest.split_once("' is meant, write it in the rule"))
+        .unwrap()
+        .0
+}
+
+/// The remedy is tried: written as the finding has it, the rule finds the import that the misspelt one passed over, of a glob
+/// and of a layer.
+#[test]
+fn what_a_near_name_says_to_write_finds_what_was_meant() {
+    for glob in [
+        "src/infar/**",
+        "**/infar/**",
+        "./src/infar/**",
+        "src/infar",
+        "src/infar/*",
+    ] {
+        let (own, code) = forbids(&json!([glob]), &json!([glob]));
+        assert!(code.is_empty(), "{glob}: {code:?}");
+        let (own, code) = {
+            let glob = meant(&own);
+            assert!(own[0].contains("and remove the declaration"), "{own:?}");
+            forbids(&json!([glob, "src/old/**"]), &json!(["src/old/**"]))
+        };
+        assert_eq!((own.len(), code.len()), (0, 1), "{glob}: {code:?}");
+    }
+    // Nothing meets the glob with the one name mended, for the next is misspelt too: it is still declared.
+    let told = forbids(&json!(["src/infar/bd.ts"]), &json!(["src/infar/bd.ts"])).0;
+    assert_eq!(meant(&told), "src/infra/bd.ts");
+    assert!(
+        told[0].contains("write it in the rule and declare that missing"),
+        "{told:?}"
+    );
+    let layers = |glob: &str, missing: Value| {
+        let steps = vec![
+            step(
+                "assignedFrom",
+                &json!([{ "app": "src/app/**", "data": glob }]),
+            ),
+            step("should", &json!([])),
+            step("respectLayerOrder", &json!(["data", "app"])),
+        ];
+        let declares = missing.as_array().is_some_and(|texts| !texts.is_empty());
+        let declares = declares.then(|| step("expectMissing", &missing));
+        found("slices", steps.into_iter().chain(declares).collect())
+    };
+    let (own, code) = layers("src/infar/**", json!(["data"]));
+    assert!(code.is_empty(), "{code:?}");
+    let (own, code) = layers(meant(&own), json!([]));
+    assert_eq!((own.len(), code.len()), (0, 1), "{code:?}");
+}
+
+/// A folder that is there is no less there for a glob that never reaches what is in it.
+#[test]
+fn a_glob_that_a_folder_meets_has_expired_and_is_told_how_to_reach_what_is_in_it() {
+    for (glob, written) in [
+        ("**/infra", "**/infra/**"),
+        ("src/inf*", "src/inf*/**"),
+        ("*/infra", "*/infra/**"),
+        ("src/infra/", "src/infra/**"),
+    ] {
+        let (own, _) = forbids(&json!([glob]), &json!([glob]));
+        let said = format!(
+            "This rule's .expectMissing('{glob}') has expired: the folder src/infra is there, and the glob matches it and nothing in it. Remove the declaration, and write '{written}' in the rule to reach what is in it."
+        );
+        assert!(own.iter().any(|m| m.starts_with(&said)), "{glob}: {own:?}");
+        assert_eq!(
+            forbids(&json!([written, "a/**"]), &json!(["a/**"])).1.len(),
+            1
+        );
+    }
+}
+
+/// A ban on a package is never held to be dead, installed or not and imported or not.
+#[test]
+fn the_name_of_a_package_is_not_declared() {
+    let of = |text: &str| {
+        let steps = vec![
+            step("should", &json!([])),
+            step("notImportFrom", &json!([text])),
+            step("expectMissing", &json!([text])),
+        ];
+        answered("modules", steps)
+    };
+    for package in ["knex", "@scope/name", "node:fs", "chart.js"] {
+        let said = of(package);
+        let why = format!(
+            "expectMissing('{package}') names a package, and a ban on a package is never held to be dead"
+        );
+        let reason = said["reason"].as_str().unwrap_or_default();
+        assert!(said["judged"] != true && reason.contains(&why), "{said}");
+    }
+    for text in [
+        "@scope/**",
+        "@scope",
+        "gone.ts",
+        "src/old",
+        "./old",
+        "knex/**",
+        "lib*",
+    ] {
+        assert_eq!(of(text)["judged"], true, "{text}");
+    }
+}
+
+/// Each layer is meant to have no file, so none is misspelt; the rule compares nothing, and says so.
+#[test]
+fn a_rule_whose_every_layer_is_declared_says_what_is_so() {
+    let of = |missing: Value| {
+        let layers = json!([{ "data": "src/data/**", "old": "src/older/**" }]);
+        let steps = vec![
+            step("assignedFrom", &layers),
+            step("should", &json!([])),
+            step("respectLayerOrder", &json!(["data", "old"])),
+            step("expectMissing", &missing),
+        ];
+        found("slices", steps).0
+    };
+    one_of(
+        &of(json!(["data", "old"])),
+        "Every slice in assignedFrom(...) is declared missing, so there is nothing to compare.",
+    );
+    let told = of(json!(["data"]));
+    one_of(&told, "Every slice in assignedFrom(...) is empty.");
+    assert!(
+        told[0].contains("src/older") && !told[0].contains("src/data"),
+        "{told:?}"
+    );
+}
+
+/// That `own` is one finding, which starts so.
+#[track_caller]
+fn one_of(own: &[String], starts: &str) {
+    assert!(own.len() == 1 && own[0].starts_with(starts), "{own:?}");
 }
 
 /// The key of a layer, which stands for its glob.
@@ -374,17 +514,13 @@ fn a_pair_with_a_layer_that_is_declared_compares_nothing() {
     assert!(told[0].contains("data") && told.len() == 1, "{told:?}");
     assert!(!declared);
     assert_eq!(of(&[store, data], Some(json!(["data"]))), (vec![], true));
+    // The declaration answers for its own pairs, and for no other that pairs nothing.
     let (told, declared) = of(&[store, infra, data], Some(json!(["data"])));
-    assert_eq!(
-        (told, declared),
-        (
-            vec![
-                "File \"a.ts\" in layer \"store\" has no matching counterpart in layer \"infra\""
-                    .to_string()
-            ],
-            true
-        )
-    );
+    let unpaired =
+        "File \"a.ts\" in layer \"store\" has no matching counterpart in layer \"infra\"";
+    assert_eq!((told, declared), (vec![unpaired.to_string()], false));
+    let between = [store, data, infra];
+    assert_eq!(of(&between, Some(json!(["data"]))), (vec![], true));
     let (told, _) = of(&[store, infra], Some(json!(["infra"])));
     assert!(
         told.iter()
@@ -416,6 +552,24 @@ fn a_layer_that_is_declared_answers_for_no_function() {
                 .is_some_and(|reason| reason.contains("a pair condition written as a function")),
         "{said}"
     );
+}
+
+/// A pair condition that the rule file writes itself is handed the layers, and is told which has no file on purpose.
+#[test]
+fn a_pair_condition_of_the_hosts_is_told_which_layer_is_declared() {
+    let options = json!({});
+    let held = Held::in_memory(&FILES, &options);
+    let layers = [("store", "src/store/**"), ("data", "src/data/**")];
+    let own = json!({ "host": 1, "description": "pair up" });
+    let mut asked = Vec::new();
+    let steps = pairs_of(&layers, &own, Some(json!(["data"])));
+    held.answered("crossLayer", steps, |call| {
+        let call: Value = serde_json::from_str(&call).unwrap();
+        let layers = call["layers"].as_array().unwrap().iter();
+        asked.extend(layers.map(|layer| layer["missing"].clone()));
+        Ok(json!({ "violations": [] }).to_string())
+    });
+    assert_eq!(asked, [json!(false), json!(true)]);
 }
 
 /// A rule of another kind has nothing that it forbids or a layer by, and one step that is none of the ways to write it.

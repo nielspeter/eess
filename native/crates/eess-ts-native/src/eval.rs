@@ -1457,7 +1457,7 @@ fn read_plan(
                 }
                 "expectNonEmpty" => rule.expect_non_empty = true,
                 "expectEmpty" => rule.expect_empty = true,
-                "expectMissing" if name(head) == "modules" => rule.declares_missing(step)?,
+                "expectMissing" if name(head) == "modules" => rule.declares_globs_missing(step)?,
                 "asSeverity" | "excluding" | "expectAllExcluded" => {
                     step_for_any_builder(&mut rule, step)?
                 }

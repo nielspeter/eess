@@ -4,7 +4,7 @@
 //!
 //! It is asked of the files the walk kept, and of no folder it leaves out: what one checkout has there another has not.
 use eess_kernel::glob::Glob;
-use eess_kernel::missing::{Fault, Missing};
+use eess_kernel::missing::{Fault, Missing, folder_met};
 use eess_kernel::words::Words;
 
 use crate::project::Project;
@@ -26,10 +26,15 @@ pub(crate) fn faults<'r>(
         if let Some(met) = kept.clone().find(|path| read.is_match(path)) {
             return Ok(Some(missing.expired(met, words)));
         }
-        // The one leading `./` that a glob reader strips is no name of a folder.
-        let text = glob.strip_prefix("./").unwrap_or(glob);
-        let near = missing.unanswered(text, &kept)?;
-        Ok(near.map(|near| missing.near(&near, words)))
+        if let Some(folder) = folder_met(glob, kept.clone())? {
+            return Ok(Some(missing.expired_folder(folder, glob, words)));
+        }
+        let Some(near) = missing.unanswered(glob, &kept)? else {
+            return Ok(None);
+        };
+        let whole = Glob::new(&near.whole, false)?;
+        let met = kept.clone().any(|path| whole.is_match(path));
+        Ok(Some(missing.near(&near, met, words)))
     };
     declared
         .filter_map(|missing| fault(missing).transpose())

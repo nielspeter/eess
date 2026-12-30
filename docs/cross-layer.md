@@ -107,7 +107,7 @@ Attach a `PairCondition` to evaluate against each matched pair. Returns a termin
 
 ### `.expectMissing(name)`
 
-After `.should()`: declare that a layer holds no file, not yet or no longer. A layer with no file fails the rule otherwise. A pair with that layer compares nothing, and the other pairs are compared.
+After `.should()`: declare that a layer holds no file, not yet or no longer. A layer with no file fails the rule otherwise. A pair with that layer compares nothing, and the other pairs are compared: where those compare nothing, the rule fails as it does without the declaration.
 
 ```typescript
 crossLayer(p)

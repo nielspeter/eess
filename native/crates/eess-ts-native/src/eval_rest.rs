@@ -3171,7 +3171,20 @@ fn misread_slices(
             None => others.push((name.clone(), glob.clone())),
         }
     }
-    if empty && (found.is_empty() || !others.is_empty()) {
+    if !empty {
+        return found;
+    }
+    // One that is declared missing (plan 1248) is not misspelt, and is told no cause.
+    let declared = others.len();
+    others.retain(|(name, _)| !rule.says_missing(name));
+    if found.is_empty() && others.is_empty() && declared > 0 {
+        found.push(told(
+            format!(
+                "Every slice in assignedFrom(...) is declared missing, so there is nothing to compare. {SLICE_TAIL}"
+            ),
+            "Define a slice that has a file, or remove the rule until one of these does.".to_string(),
+        ));
+    } else if found.is_empty() || !others.is_empty() {
         found.push(nothing(&Discovery::Assigned(others)));
     }
     found
@@ -4035,7 +4048,9 @@ fn judge_cross_layer(
             .zip(&resolved)
             .map(|((name, pattern), list)| {
                 let numbers: Vec<usize> = list.iter().map(|f| number(&f.path)).collect();
-                serde_json::json!({ "name": name, "pattern": pattern, "files": numbers })
+                // With no file, and meant so: `satisfyPairCondition` asks what is wrong with one that is not (plan 1248).
+                let missing = rule.says_missing(name);
+                serde_json::json!({ "name": name, "pattern": pattern, "files": numbers, "missing": missing })
             })
             .collect();
         let pair_list: Vec<Value> = pairs

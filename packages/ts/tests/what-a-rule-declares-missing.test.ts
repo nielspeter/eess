@@ -10,10 +10,12 @@ import {
   defineCondition,
   dispatchRule,
   finishPreset,
+  haveConsistentExports,
   haveMatchingCounterpart,
   mergeCollectResults,
   modules,
   project,
+  satisfyPairCondition,
   slices,
 } from '../src/index.js'
 import type { SourceFile } from 'ts-morph'
@@ -53,6 +55,9 @@ const judged = (rule: Rule) => {
   return { own: of(true), code: of(false) }
 }
 const nothing = { own: [], code: [] }
+/** What the one finding about a near name says to write in the rule. */
+const meant = (own: string[]) =>
+  /If '([^']+)' is meant, write it in the rule/.exec(own.join())?.[1] ?? ''
 const forbids = (...globs: string[]) =>
   modules(p)
     .should()
@@ -110,6 +115,41 @@ describe('a glob that a rule forbids', () => {
     const wrong = forbids('src/api/v1/**').expectMissing('src/api/v1/**', { not: 'src/api/v3' })
     expect(judged(wrong).own).toEqual([expect.stringContaining('has a near name')])
   })
+
+  it.each(['src/infar/**', '**/infar/**', './src/infar/**'])(
+    'and what the finding says to write for %s finds what was meant',
+    (glob) => {
+      const { own } = judged(forbids(glob).expectMissing(glob))
+      const written = meant(own)
+      expect(written.endsWith('/**')).toBe(true)
+      expect(judged(forbids(written))).toEqual({
+        own: [],
+        code: [expect.stringContaining('matches forbidden')],
+      })
+    },
+  )
+
+  it.each([
+    ['**/infra', '**/infra/**'],
+    ['src/inf*', 'src/inf*/**'],
+    ['*/infra', '*/infra/**'],
+    ['src/infra/', 'src/infra/**'],
+  ])('%s names a folder that is there, and %s what is in it', (glob, written) => {
+    const { own } = judged(forbids(glob).expectMissing(glob))
+    expect(own).toContainEqual(
+      expect.stringContaining(
+        `.expectMissing('${glob}') has expired: the folder src/infra is there`,
+      ),
+    )
+    expect(own.join()).toContain(`write '${written}' in the rule`)
+    expect(judged(forbids(written)).code).toHaveLength(1)
+  })
+
+  it.each(['knex', '@scope/name', 'node:fs'])('is not declared for the package %s', (name) => {
+    expect(() => forbids(name).expectMissing(name).violations()).toThrow(
+      /names a package, and a ban on a package is never held to be dead/,
+    )
+  })
 })
 
 describe('a layer', () => {
@@ -121,6 +161,30 @@ describe('a layer', () => {
     expect(judged(rule.expectMissing('app')).own).toEqual([
       expect.stringContaining(".expectMissing('app') has expired: src/app/order.ts is there"),
     ])
+  })
+
+  it('with a near name is told the glob to write, and that finds what was meant', () => {
+    const over = (glob: string) =>
+      slices(p)
+        .assignedFrom({ app: 'src/app/**', data: glob })
+        .should()
+        .respectLayerOrder('data', 'app')
+    const written = meant(judged(over('src/infar/**').expectMissing('data')).own)
+    expect(written).toBe('src/infra/**')
+    expect(judged(over(written)).code).toHaveLength(1)
+  })
+
+  it('is one of all that are declared, and the rule says that it compares nothing', () => {
+    const rule = slices(p)
+      .assignedFrom({ data: 'src/data/**', old: 'src/old/**' })
+      .should()
+      .respectLayerOrder('data', 'old')
+      .expectMissing('data', 'old')
+    const { own } = judged(rule)
+    expect(own).toEqual([
+      expect.stringContaining('is declared missing, so there is nothing to compare'),
+    ])
+    expect(own.join()).not.toContain('misspelled')
   })
 
   it('after matching() is declared by the name in the condition', () => {
@@ -144,6 +208,42 @@ describe('a layer', () => {
     expect(judged(rule).own).toEqual([expect.stringContaining('data')])
     expect(judged(rule.expectMissing('data'))).toEqual(nothing)
     expect(() => rule.expectMissing('data').check()).not.toThrow()
+  })
+
+  it('of crossLayer() hides no pair of layers that are there and compare nothing', () => {
+    const of = (pairs: () => boolean, ...globs: string[]) => {
+      let layers = crossLayer(p)
+      for (const glob of globs) layers = layers.layer(glob, `src/${glob}/**`)
+      const same = haveConsistentExports(
+        () => [],
+        () => [],
+      )
+      return layers.mapping(pairs).forEachPair().should(same).expectMissing('data')
+    }
+    const never = () => false
+    expect(judged(of(never, 'app', 'infra', 'data')).own).toHaveLength(1)
+    expect(judged(of(() => true, 'app', 'infra', 'data'))).toEqual(nothing)
+    // Each pair has it.
+    expect(judged(of(never, 'app', 'data', 'infra'))).toEqual(nothing)
+  })
+
+  it('of crossLayer() is no finding of a condition that the rule file writes itself', () => {
+    const asked: string[] = []
+    const own = satisfyPairCondition('pair up', (pair) => {
+      asked.push(`${pair.leftLayer} ${pair.rightLayer}`)
+      return null
+    })
+    const rule = crossLayer(p)
+      .layer('app', 'src/app/**')
+      .layer('infra', 'src/infra/**')
+      .layer('data', 'src/data/**')
+      .mapping(() => true)
+      .forEachPair()
+      .should(own)
+    expect(judged(rule).own).toEqual([expect.stringContaining('matched 0 files')])
+    expect(asked).toEqual([])
+    expect(judged(rule.expectMissing('data'))).toEqual(nothing)
+    expect(asked).toEqual(['app infra'])
   })
 })
 
