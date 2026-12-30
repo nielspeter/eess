@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Open
+- **State:** Draft. Reproduced through the public door on eess-ts 1.3.0. No red test is written.
 - **Severity:** Medium. **A false green**, in released code: `onlyImportFrom('src/**', '!src/infra/**')` reads as "from `src`, but not from `src/infra`", and an import from `src/infra` passes.
 - **Origin:** a review of the branch of [bug 1207](./fixed/1207-an-import-glob-that-names-a-folder-or-a-scope-without-its-stars-bans-nothing.md), 2026-12-30
 - **Reported:** 2026-12-30
