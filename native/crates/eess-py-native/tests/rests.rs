@@ -533,6 +533,9 @@ fn a_rule_says_which_imports_it_passed_as_declared_missing() {
     let said = notes(&answer);
     let of_it = "`app/no-stdlib`: a condition let an import by 3 times on what the rule declares missing: `MySQLdb` (2), `psycopg2` (1)";
     assert!(said.iter().any(|note| note == of_it), "{said:?}");
+    // The run's line of what is declared has what no import was let by on, and this rule has none.
+    let line = "the rules declare missing";
+    assert!(!said.iter().any(|note| note.contains(line)), "{said:?}");
     // A program reads it on the rule's own entry, and a rule that rests on no declaration has no such member.
     let entry = |answer: &RuleAnswer| -> Value {
         let notes = answer.notes.iter().map(Note::for_host);
