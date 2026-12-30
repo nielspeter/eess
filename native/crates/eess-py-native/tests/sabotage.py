@@ -3,7 +3,7 @@
 
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/scopes/refusals.rs`, `src/scopes/code.rs`, `src/resolve.rs`, `src/plan.rs`,
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/arguments.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
-`src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/body.rs`, `src/own_path.rs`, `src/defined.rs`, `src/classes.rs`, `src/handlers.rs`, `src/variables.rs`,
+`src/imports.rs`, `src/missing.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/body.rs`, `src/own_path.rs`, `src/defined.rs`, `src/classes.rs`, `src/handlers.rs`, `src/variables.rs`,
 `src/comments.rs`, `src/waivers.rs`, `src/targets.rs`, `src/words.rs`, `src/disk.rs`, `src/text.rs`, `src/escapes.rs`, `src/characters.rs` or `src/lib.rs`, or of the kernel's walk, rule reader, terminal,
 filters, causes (`undecided.rs`), a run's fold of what is told again (`dedupe.rs`, bug 0782), patterns (`jsre.rs`), exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) and its bounded map's entry let go (`bounded.rs`) where eess-py is the
 first to use them, by one text
@@ -75,6 +75,7 @@ MEANT = f"{CRATE}/src/names/meant.rs"
 SETTLE = f"{CRATE}/src/settle.rs"
 IMPORTS = f"{CRATE}/src/imports.rs"
 MODULES = f"{CRATE}/src/modules.rs"
+MISSING = f"{CRATE}/src/missing.rs"
 BINDINGS = f"{CRATE}/src/bindings.rs"
 BODY = f"{CRATE}/src/body.rs"
 TARGETS = f"{CRATE}/src/targets.rs"
@@ -524,6 +525,29 @@ ROWS = [
     # The imports and what a rule asks of them (task 36).
     ("imports: a module with no name has no element", MODULES, "named.unwrap_or_else(|| file.file.clone())", "named.unwrap_or_default()"),
     ("targets: a name no module has passed over", IMPORTS, '        (Found::NotFound, false) => {\n            let (why, fix) = no_module(name, modules, &declared);', '        (Found::NotFound, false) if !name.is_empty() => None,\n        (Found::NotFound, false) => {\n            let (why, fix) = no_module(name, modules, &declared);'),
+    # A glob of `files()` that is declared missing (plan 1248): each finding of its own, what it quiets, and which text is a glob.
+    ('declared glob: one that the rule does not have is no finding', MISSING, 'if !globs.contains(&glob) {', 'if false {'),
+    ('declared glob: one that a file meets holds', MISSING, '.find(|path| read.is_match(path))', '.find(|path| read.is_match(path) && false)'),
+    ('declared glob: a folder that it meets is not told', MISSING, 'folder_met(glob, kept.clone())? {', 'folder_met(glob, kept.clone())?.filter(|_| false) {'),
+    ('declared glob: a name one slip away is not told', MISSING, 'missing.unanswered(glob, &kept)? else', 'missing.unanswered(glob, &kept)?.filter(|_| false) else'),
+    ('declared glob: the glob to write is always taken to find something', MISSING, '.any(|path| whole.is_match(path))', '.any(|path| whole.is_match(path) || true)'),
+    ('declared glob: one at fault itself is quieted', IMPORTS, 'NamesNothing::Whole(why) if declared && !why.broken => {}', 'NamesNothing::Whole(why) if declared && (!why.broken || true) => {}'),
+    ('declared glob: quiets nothing', IMPORTS, 'NamesNothing::Whole(why) if declared && !why.broken => {}', 'NamesNothing::Whole(why) if false && !why.broken => {}'),
+    ('declared glob: a declaration is advised of one at fault itself', IMPORTS, 'let declare = if why.broken {', 'let declare = if false {'),
+    ('declared glob: what lies in a folder left out is read for it', IMPORTS, '(!declared).then_some(modules.resolver.reading())', '(!declared || true).then_some(modules.resolver.reading())'),
+    ('declared glob: no finding of its own', JUDGE, '        violations.extend(self.declared_globs_findings(project)?);\n', '        let _ = self.declared_globs_findings(project)?;\n'),
+    ('declared glob: select() answers over a wrong one', JUDGE, 'self.declared_globs_findings(project)?.first() {', 'self.declared_globs_findings(project)?.first().filter(|_| false) {'),
+    ('declared glob: asked of a project with no file', JUDGE, '        if project.source_empty() {\n            return Ok(Vec::new());', '        if false {\n            return Ok(Vec::new());'),
+    ('declared glob: a run does not say what is declared', JUDGE, '            .chain(self.declares(examined, &declared))\n', ''),
+    ('declared glob: what an import was let by on is said twice', JUDGE, 'texts.filter(|text| !declared.passed.contains_key(*text))', 'texts.filter(|text| !declared.passed.contains_key(*text) || true)'),
+    ("declared glob: not on the rule's entry", JUDGE, '            let_by.entry(missing.text.clone()).or_default();\n', '            let _ = missing;\n'),
+    ('declared glob: a text that is no name is not asked', PLAN, '            !is_dotted(&missing.text) || self.globs()', '            self.globs()'),
+    ('declared glob: a file at the root is a name', PLAN, '|| self.globs().any(|glob| *glob == missing.text)', '|| self.globs().any(|_| false)'),
+    ('declared glob: a file at the root is asked as a name too', PLAN, '(self.asks_for(text) || !self.globs().any(|glob| glob == *text))', '(self.asks_for(text) || !self.globs().any(|_| false))'),
+    ('declared glob: a name that is also a glob is not asked as a name', PLAN, '(self.asks_for(text) || !self.globs()', '(!self.globs()'),
+    ('declared glob: a file with a hyphen is refused', PLAN, """text.contains(['/', '*', '?', '[', '{']) || text.ends_with(".py")""", """text.contains(['/', '*', '?', '[', '{'])"""),
+    ('declared glob: a call is taken for a glob', PLAN, '!is_dotted(text) && !may_be_a_glob(text)', '!is_dotted(text) && !may_be_a_glob(text) && false'),
+    ('declared glob: the texts of the line are not listed by rule', NOTES, "            told: Told::Together(vec![declares.listed()]),", "            told: Told::Together(vec![declares.rule.clone()]),"),
     # An import declared missing (task 92, step 2; spike 1048's table): which import a declaration is of, when it may settle one, each cell,
     # and the four ways a declaration declares nothing.
     ('declared missing: a name under the one declared is not of it', IMPORTS, "under.is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))", 'under.is_some_and(|rest| rest.is_empty())'),
@@ -568,8 +592,8 @@ ROWS = [
     # A stale declaration is a finding of the rule itself where it is judged, and a refusal where a selection is asked (task 92, step 1).
     ('targets: a stale declaration is no finding', JUDGE, '        violations.extend(self.declared_findings(&declared, &in_use));\n', ''),
     ('targets: a stale declaration handed a selection', JUDGE, '        if let Some(name) = self.stale().next() {', '        if let Some(name) = self.stale().next().filter(|_| false) {'),
-    ("targets: a declaration of a target's name is stale", PLAN, 'Target::ModulesNamed(names) if names.contains(name)))\n                && !self.definitions()', 'Target::ModulesNamed(names) if names.contains(name) && false))\n                && !self.definitions()'),
-    ('targets: a declaration of what a step asks for is stale', PLAN, '                && !self.definitions().any(|(_, names)| names.contains(name))\n        })\n    }\n\n    /// What is said of a stale', '                && !self.definitions().any(|_| false)\n        })\n    }\n\n    /// What is said of a stale'),
+    ("targets: a declaration of a target's name is stale", PLAN, 'Target::ModulesNamed(names) if names.contains(name)))\n            || self.definitions()', 'Target::ModulesNamed(names) if names.contains(name) && false))\n            || self.definitions()'),
+    ('targets: a declaration of what a step asks for is stale', PLAN, '            || self.definitions().any(|(_, names)| names.contains(name))\n', '            || self.definitions().any(|_| false)\n'),
     ("targets: only the first condition's", PLAN, "                _ => None,\n            })\n            .flat_map(|(forbids, targets)|", "                _ => None,\n            })\n            .take(1)\n            .flat_map(|(forbids, targets)|"),
     ("targets: said of a project with no Python", JUDGE, "        if !project.source_empty() {\n            let faults", "        if true {\n            let faults"),
     ("targets: a negated glob taken", TARGETS, "if glob.is_empty() || glob.starts_with('!') {", "if glob.is_empty() {"),
@@ -807,7 +831,7 @@ ROWS = [
     ('settled: 4. one that what is forbidden holds', MODULES, '                    && !folders.iter().any(|folder| {', '                    && !folders.iter().take(0).any(|folder| {'),
     ('settled: never', IMPORTS, '} else if *missing && self.settles(target.target, first) == Settled::Yes {', '} else if *missing && false {'),
     # The targets.
-    ("targets: a glob that names no file passed over", IMPORTS, "                        NamesNothing::Whole(why) => faults.push(dead(\n", "                        NamesNothing::Whole(_) if true => {}\n                        NamesNothing::Whole(why) => faults.push(dead(\n"),
+    ("targets: a glob that names no file passed over", IMPORTS, "                        NamesNothing::Whole(why) => {\n", "                        NamesNothing::Whole(_) if true => {}\n                        NamesNothing::Whole(why) => {\n"),
     ('targets: an expired declaration passed over', IMPORTS, '        (_, false) => None,\n', '        (_, _) => None,\n'),
     ("targets: a glob taken for a module's name", TARGETS, 'texts.iter().find(|name| !is_dotted(name))', 'texts.iter().find(|name| name.is_empty())'),
     ('targets: an argument of stdlib() passed over', TARGETS, '(texts.is_empty() == (def.args == ValueArgs::None)).then_some(texts)', '(def.args == ValueArgs::None || !texts.is_empty()).then_some(texts)'),
@@ -1070,7 +1094,7 @@ ROWS = [
     ('dead names: a name as written is dead', DEFINED, '    if wanted.as_written && is_bound_somewhere(&first, modules) {', '    if wanted.as_written && false {'),
     ('dead names: what a method binds not seen', DEFINED, '        here || scope.children.iter().any(|inner| binds(inner, name))', '        here'),
     ('dead names: a file that is not read binds nothing', DEFINED, '        _ => true,\n    })', '        _ => false,\n    })'),
-    ('plan: a declaration of a missing name no step asks for', PLAN, '                && !self.definitions().any(|(_, names)| names.contains(name))', '                && true'),
+    ('plan: a declaration of a missing name no step asks for', PLAN, 'self.missing().filter(|name| !self.asks_for(name))', 'self.missing().filter(|_| false)'),
     ("targets: a folder with no Python shown as what an import found", IMPORTS, "(!is_it(module, place, path), no_python, first, at, path)", "(!is_it(module, place, path), false, first, at, path)"),
     ("targets: a folder shown that the rule is not about", IMPORTS, "(!is_it(module, place, path), no_python, first, at, path)", "(false, no_python, first, at, path)"),
     ("targets: an allowed folder shown as what is not", IMPORTS, "                        !self.targets.iter().any(names)\n", "                        self.targets.iter().any(names)\n"),
