@@ -307,23 +307,48 @@ def test_what_a_near_name_says_to_write_finds_what_was_meant(at: Write) -> None:
     assert "which the rule forbids" in found.message, found
 
 
-def test_a_run_says_which_globs_its_rules_declare(at: Write) -> None:
+#: A rule file with a declared glob and a declared name, and room for one that is declared wrongly.
+RULES = """
+from eess_py import files, modules, modules_named, project
+
+p = project()
+RULES = [
+    modules(p).should().not_import(files("app/old/**")).expect_missing("app/old/**").rule(id="app/no-old"),
+    modules(p).should().not_import(modules_named("MySQLdb")).expect_missing("MySQLdb").rule(id="app/no-driver"),
+]
+"""
+WRONGLY = 'RULES.append(modules(p).should().not_import(files("app/infar/**")).expect_missing("app/infar/**").rule(id="app/no-infra"))\n'
+
+
+def eess(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run([sys.executable, "-m", "eess", *args], capture_output=True, text=True, env={**os.environ, "PYTHONPATH": ""})
+
+
+def test_each_command_takes_a_declaration_and_says_it(at: Write) -> None:
     at(LAYERS)
-    rules = pathlib.Path("rules.py")
-    rules.write_text(textwrap.dedent("""
-        from eess_py import files, modules, project
-
-        RULES = [modules(project()).should().not_import(files("app/old/**")).expect_missing("app/old/**").rule(id="app/no-old")]
-    """), encoding="utf-8")
-
-    def run(form: str) -> str:
-        ran = subprocess.run([sys.executable, "-m", "eess", "check", "--format", form, str(rules)], capture_output=True, text=True,
-                             env={**os.environ, "PYTHONPATH": ""})
-        assert ran.returncode == 0, ran
-        return ran.stdout + ran.stderr if form != "json" else ran.stdout
-
+    pathlib.Path("rules.py").write_text(RULES, encoding="utf-8")
     line = "the rules declare missing: `app/old/**` (`app/no-old`)"
-    assert line in run("terminal") and line in run("github")
-    said = json.loads(run("json"))
-    assert line in [note["text"] for note in said["notes"]], said["notes"]
-    assert [rule["declaredMissing"] for rule in said["rules"]] == [{"app/old/**": 0}], said["rules"]
+    wrote = eess("baseline", "rules.py", "--output", "known.json")
+    assert (wrote.returncode, json.loads(pathlib.Path("known.json").read_text(encoding="utf-8"))["violations"]) == (0, []), wrote
+    for beside in ((), ("--baseline", "known.json")):
+        for form in ("terminal", "github", "json"):
+            ran = eess("check", "--format", form, *beside, "rules.py")
+            assert ran.returncode == 0, ran
+            if form != "json":
+                assert line in ran.stdout + ran.stderr, ran
+                continue
+            said = json.loads(ran.stdout)
+            assert line in [note["text"] for note in said["notes"]], said["notes"]
+            assert {rule["ruleId"]: rule["declaredMissing"] for rule in said["rules"]} == {"app/no-old": {"app/old/**": 0}, "app/no-driver": {"MySQLdb": 0}}
+
+
+def test_no_command_takes_a_declaration_that_is_wrong(at: Write) -> None:
+    at(LAYERS)
+    pathlib.Path("rules.py").write_text(RULES + WRONGLY, encoding="utf-8")
+    says = 'has a near name: "app/infra" is there'
+    wrote = eess("baseline", "rules.py", "--output", "known.json")
+    assert wrote.returncode == 1 and says in wrote.stdout + wrote.stderr, wrote
+    for form in ("terminal", "github", "json"):
+        ran = eess("check", "--format", form, "rules.py")
+        said = json.loads(ran.stdout)["violations"][0]["message"] if form == "json" else ran.stdout + ran.stderr
+        assert ran.returncode == 1 and says in said, ran
