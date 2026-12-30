@@ -3166,10 +3166,11 @@ fn misread_slices(
 }
 
 /// The findings of a slice rule's conditions that ask nothing, for want of a slice that `assignedFrom()`
-/// defines (bug 1208): a name in `notDependOn()` that is none, an order with fewer than two names that are one,
-/// and a condition with no name. The rule holds both the list and the names. Of an order with two or more such names
-/// nothing is said: one that is not there is passed over, as `respectLayerOrder()` has always said of itself. Nor of
-/// `matching()`: its slices are the folders there are, and one that is not may be meant.
+/// defines (bug 1208): a name in `notDependOn()` that is none, an order with fewer than two names that are one, and a
+/// condition with no name. The rule holds both the list and the names. Of an order that names two or more slices, or each
+/// that there is, nothing is said: a name that is not there is passed over, as `respectLayerOrder()` has always said of
+/// itself, so one order may be kept for several packages, one with a single layer too. Nor of `matching()`: its slices are
+/// the folders there are, and one that is not may be meant.
 fn names_no_slice(rule: &Rule, discovery: &Discovery, conds: &[SliceCond]) -> Vec<Finding> {
     let Discovery::Assigned(entries) = discovery else {
         return Vec::new();
@@ -3206,7 +3207,9 @@ fn names_no_slice(rule: &Rule, discovery: &Discovery, conds: &[SliceCond]) -> Ve
                 format!("{condition} names no slice, so it asks nothing and can never fail"),
                 "Name the slices that it is about, or remove the condition.",
             )
-        } else if unknown.is_empty() || (of_order && known.len() > 1) {
+        } else if unknown.is_empty()
+            || (of_order && (known.len() > 1 || known.len() == defined.len()))
+        {
             continue;
         } else {
             let (which, those) = if unknown.len() == 1 {
@@ -4370,6 +4373,20 @@ mod tests {
             let found = over(two(), &[step("respectLayerOrder", order)]);
             assert!(found.iter().all(|(own, _)| !own), "{found:?}");
         }
+        // The same order over a package with one layer, which it names.
+        for order in [json!(["ui", "shop"]), json!(["ui", "shop", "shop"])] {
+            let found = over(
+                by(json!({ "shop": shop })),
+                &[step("respectLayerOrder", order)],
+            );
+            assert!(found.iter().all(|(own, _)| !own), "{found:?}");
+        }
+        let other = by(json!({ "shop": shop }));
+        let found = own(over(other, &[step("respectLayerOrder", json!(["ui"]))]));
+        assert!(
+            found[0].contains("so no slice is left of the order"),
+            "{found:?}"
+        );
         let none = own(over(by(json!({})), &[step("notDependOn", json!(["x"]))]));
         assert!(
             none.iter()

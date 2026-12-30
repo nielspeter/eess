@@ -84,24 +84,36 @@ fn said(found: &[(bool, String, String)]) -> bool {
         .any(|(own, message, _)| *own && message.contains(" names a "))
 }
 
-/// What is said where there is no glob to write.
+/// The glob of the step that its one finding says to add, in the place of one that is to go.
+fn added(found: &[(bool, String, String)], glob: &str) -> Option<String> {
+    let remedy = &found.first()?.2;
+    let way = remedy.strip_prefix(&format!(
+        "Take \"{glob}\" out of the step, and add .andShould()"
+    ))?;
+    let way = way.strip_prefix(".notImportFrom(")?.strip_suffix(").")?;
+    Some(serde_json::from_str(way).unwrap())
+}
+
+/// What is said where nothing that is tried finds the thing.
 #[test]
-fn a_step_with_no_glob_to_write_says_why() {
-    let of = |allows| {
+fn a_step_with_nothing_to_write_says_so() {
+    let all = ["**".to_string()];
+    for allows in [true, false] {
         let step = Silent {
-            all: &[],
+            all: &all,
             allows,
             beside: Vec::new(),
             of: "condition",
         };
-        step.no_way()
-    };
-    assert!(of(true).starts_with("Its \"!\" takes nothing out with \"/**\" either: "));
-    assert_eq!(of(false), "It would find none with \"/**\" either.");
+        let (ways, things) = (["src/x/**".to_string()], ["src/x/a.ts".to_string()]);
+        let said = step.remedy("src/x", &ways, "it", &things, |one, _| one == "**");
+        let none = "It would find none with \"/**\" either.".to_string();
+        assert_eq!(said, (None, none), "{allows}");
+    }
 }
 
-/// Each form is told, and the glob it says to write, put in the place of the one that is there, finds the import
-/// that passed. One that says none has none: with `/**` too it finds nothing.
+/// Each form is told, and what it says to write finds the import that passed: a glob in the place of the one that is
+/// there, or another step where with `/**` too it finds nothing.
 #[test]
 fn each_form_is_told_and_what_it_says_to_write_finds_the_import() {
     let all = |glob: &str| vec![glob.to_string()];
@@ -194,6 +206,18 @@ fn each_form_is_told_and_what_it_says_to_write_finds_the_import() {
         };
         let bites = found.iter().any(|(own, m, _)| !own && m.contains(import));
         assert_eq!(bites, way.is_some(), "{condition} {read:?}: {found:?}");
+        if way.is_none() {
+            let added = added(&each_module(condition, &json!(globs)), glob).unwrap();
+            let steps = vec![
+                step("should", &json!([])),
+                step(condition, &json!(globs[..globs.len() - 1])),
+                step("andShould", &json!([])),
+                step("notImportFrom", &json!([added])),
+            ];
+            let found = judged(&json!({}), steps);
+            let bites = found.iter().any(|(own, m, _)| !own && m.contains(import));
+            assert!(bites && !said(&found), "{added}: {found:?}");
+        }
     }
 }
 
@@ -354,6 +378,28 @@ fn a_glob_beside_one_that_finds_the_same_is_not_told() {
         ("notImportFrom", json!(["src/deep", "src/deep/**"]), false),
         ("notImportFrom", json!(["src/deep", "**/deep/*.ts"]), false),
         ("notImportFrom", json!(["src/app", "src/app/*"]), true),
+        // The folder's index alone may be meant, with what is behind it allowed.
+        (
+            "notImportFrom",
+            json!(["src/infra", "src/infra/index.ts"]),
+            false,
+        ),
+        ("notImportFrom", json!(["src/infra", "**/index.*"]), false),
+        (
+            "notImportFrom",
+            json!(["src/infra", "src/infra/db.ts"]),
+            true,
+        ),
+        (
+            "notImportFrom",
+            json!(["src/{infra,deep}", "src/infra/index.ts"]),
+            true,
+        ),
+        (
+            "notImportFrom",
+            json!(["src/app", "src/app/order.ts"]),
+            true,
+        ),
         // It forbids each import from elsewhere, and none from there.
         ("notImportFrom", json!(["src/deep", "!src/deep/**"]), true),
         // Two folders have that path, and the other glob is for one of them.
@@ -478,6 +524,13 @@ fn the_disk_is_asked_for_one_place_and_for_the_names_of_packages() {
         "app/far/main",
         "app/none/main",
         "app/above/main",
+        "app/asked/main",
+        "app/tested/main",
+        "app/its/main",
+        "app/may/main",
+        "app/one/main",
+        "app/@asked/one/main",
+        "app/scripts/main",
         "app/typed/main",
         "app/deeper/main",
         "app/@acme/far/main",
@@ -493,6 +546,16 @@ fn the_disk_is_asked_for_one_place_and_for_the_names_of_packages() {
         std::fs::create_dir_all(repo.join(folder)).unwrap();
     }
     std::fs::write(repo.join("app/tools/note"), "").unwrap();
+    // What a `package.json` asks for and no `node_modules` has; one that is not read asks for nothing.
+    let asks = json!({
+        "dependencies": { "asked": "1", "@asked/one": "1" },
+        "devDependencies": { "tested": "1" },
+        "peerDependencies": { "its": "1" },
+        "optionalDependencies": { "may": "1" },
+        "scripts": { "scripts": "x" }
+    });
+    std::fs::write(repo.join("app/package.json"), asks.to_string()).unwrap();
+    std::fs::write(repo.join("package.json"), "{").unwrap();
     let root = repo.join("app").to_string_lossy().into_owned();
     let files = [("/p/packages/api/src/a.ts", "export const a = 1\n")];
     let slashes = "tools/./gen".replace('.', "");
@@ -518,6 +581,13 @@ fn the_disk_is_asked_for_one_place_and_for_the_names_of_packages() {
         ("@acme/far/main", None),
         ("@acme/main", Some("@acme/main/**")),
         ("above/main", None),
+        ("asked/main", None),
+        ("@asked/one/main", None),
+        ("tested/main", None),
+        ("its/main", None),
+        ("may/main", None),
+        ("one/main", Some("one/main/**")),
+        ("scripts/main", Some("scripts/main/**")),
         ("none/main", Some("none/main/**")),
     ] {
         for on_disk in [true, false] {
@@ -537,5 +607,13 @@ fn the_disk_is_asked_for_one_place_and_for_the_names_of_packages() {
             );
         }
     }
+    // The step it says to add is one that finds the folder, as the glob is.
+    let steps = vec![
+        step("should", &json!([])),
+        step("onlyImportFrom", &json!(["**", "!/tools/gen"])),
+    ];
+    let found = judged_in(true, &root, &files, &json!({}), steps);
+    let added = added(&found, "!/tools/gen");
+    assert_eq!(added.as_deref(), Some("tools/gen/**"), "{found:?}");
     std::fs::remove_dir_all(&above).unwrap();
 }

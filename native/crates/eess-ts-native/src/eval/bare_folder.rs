@@ -11,6 +11,7 @@ use std::path::Path;
 
 use eess_kernel::glob::negation;
 use eess_kernel::violation::UNSUPPRESSABLE;
+use serde_json::Value;
 
 use super::by_text::Told;
 use super::{Cond, Context, Pred, Rule, Target};
@@ -20,6 +21,19 @@ use crate::vacuity::Kind;
 
 /// What a glob is that is no path of letters: a set of them.
 const SYNTAX: [char; 4] = ['*', '?', '[', '('];
+
+/// The file that an import of a folder leads to.
+const INDEX: [&str; 9] = [
+    "index.ts",
+    "index.tsx",
+    "index.d.ts",
+    "index.js",
+    "index.jsx",
+    "index.mts",
+    "index.cts",
+    "index.mjs",
+    "index.cjs",
+];
 
 /// The modules of Node that are imported by a name with no `node:` before it. Node gives none added since
 /// such a name (`node:test`), so the list is closed.
@@ -92,13 +106,42 @@ impl<'r> Silent<'r> {
         let own = self.asked().map(|glob| negation(glob).0);
         own.chain(self.beside.iter().copied())
     }
-    /// What is said where no glob that names the folder or the scope is found by the step.
-    fn no_way(&self) -> &'static str {
-        if self.allows {
-            "Its \"!\" takes nothing out with \"/**\" either: an import is allowed where any one of the step's globs allows it."
-        } else {
-            "It would find none with \"/**\" either."
+    /// What to do about `glob`, which names `what`, and that as the message has it: to write the first of `ways` with which
+    /// the step finds each of `things`; `meets`: whether a pattern matches one. In `onlyImportFrom()` a `!…` beside another
+    /// glob takes nothing out, however it is written (bug 1260), so there it is another step that is offered.
+    fn remedy(
+        &self,
+        glob: &str,
+        ways: &[String],
+        what: &str,
+        things: &[String],
+        meets: impl Fn(&str, &str) -> bool,
+    ) -> (Option<String>, String) {
+        let bang = if self.allows { "!" } else { "" };
+        let mut written = ways.iter().map(|way| format!("{bang}{way}"));
+        let finds = |way: &String| {
+            let mut things = things.iter();
+            things.all(|thing| self.finds(glob, way, |one| meets(one, thing)))
+        };
+        if let Some(way) = written.find(finds) {
+            let remedy = format!(
+                "To name {what}, write {} (as it is written in a rule file's string). If a package is meant, write its name.",
+                quoted(&way)
+            );
+            return (Some(remedy.clone()), remedy);
         }
+        let mut other = ways.iter().filter(|_| self.allows);
+        let Some(way) = other.find(|way| things.iter().all(|thing| meets(way, thing))) else {
+            let none = "It would find none with \"/**\" either.";
+            return (None, none.to_string());
+        };
+        let remedy = format!(
+            "Take {} out of the step, and add .andShould().notImportFrom({}).",
+            quoted(glob),
+            quoted(way)
+        );
+        let why = "Its \"!\" takes nothing out with \"/**\" either: an import is allowed where any one of the step's globs allows it.";
+        (Some(remedy.clone()), format!("{why} {remedy}"))
     }
     /// Whether the step finds a thing with `way` in the place of `glob`; `hits`: whether a pattern matches it.
     fn finds(&self, glob: &str, way: &str, hits: impl Fn(&str) -> bool) -> bool {
@@ -241,39 +284,64 @@ fn declared_modules<'p>(context: &Context<'p>) -> impl Iterator<Item = &'p str> 
     })
 }
 
-/// Whether a package that `first` matches is installed for a file of the project: in a `node_modules` beside or
-/// above one, where Node looks.
-fn is_installed(context: &Context, first: &str) -> bool {
-    let Ok(target) = Target::import(first) else {
-        return true;
-    };
-    let named = |name: &str| target.target(None, Some(name)).is_some();
-    let names = |folder: &Path| {
+/// The names of the packages in `modules`, a `node_modules`.
+fn packages_in(modules: &Path) -> Vec<String> {
+    let names = |folder: &Path| -> Vec<String> {
         let entries = std::fs::read_dir(folder).into_iter().flatten().flatten();
         entries
             .map(|entry| entry.file_name().to_string_lossy().into_owned())
-            .collect::<Vec<String>>()
+            .collect()
     };
-    let holds = |modules: &Path| {
-        names(modules).into_iter().any(|name| match name.as_str() {
-            // The types of a package that is imported by its own name: `@types/acme__kit` is `@acme/kit`.
-            "@types" => names(&modules.join(&name)).iter().any(|of| {
-                let scoped = of.split_once("__");
-                named(&scoped.map_or_else(|| of.clone(), |(scope, of)| format!("@{scope}/{of}")))
-            }),
-            _ if name.starts_with('@') => {
-                let mut scoped = names(&modules.join(&name)).into_iter();
-                scoped.any(|package| named(&format!("{name}/{package}")))
-            }
-            _ => named(&name),
-        })
+    let each = names(modules).into_iter().flat_map(|name| {
+        if name.starts_with('@') {
+            let scoped = names(&modules.join(&name)).into_iter();
+            scoped.map(|of| format!("{name}/{of}")).collect()
+        } else {
+            vec![name]
+        }
+    });
+    each.collect()
+}
+
+/// The names of the packages that the `package.json` in `folder` asks for: one may be in no `node_modules`, where
+/// nothing is installed yet, or by Yarn's Plug'n'Play.
+fn packages_asked_for(folder: &Path) -> Vec<String> {
+    let text = std::fs::read_to_string(folder.join("package.json")).unwrap_or_default();
+    let read: Value = serde_json::from_str(&text).unwrap_or_default();
+    let lists = [
+        "dependencies",
+        "devDependencies",
+        "peerDependencies",
+        "optionalDependencies",
+    ];
+    let lists = lists.iter().filter_map(|list| read[*list].as_object());
+    lists.flat_map(|list| list.keys().cloned()).collect()
+}
+
+/// Whether a file of the project may import a package that `first` matches: one in a `node_modules` beside or above it,
+/// where Node looks, or in a `package.json` there.
+fn is_a_package(context: &Context, first: &str) -> bool {
+    let Ok(target) = Target::import(first) else {
+        return true;
+    };
+    // The types of a package that is imported by its own name: `@types/acme__kit` is `@acme/kit`.
+    let named = |package: String| {
+        let of = package.strip_prefix("@types/");
+        let scoped = of.and_then(|of| of.split_once("__"));
+        let name = scoped.map(|(scope, of)| format!("@{scope}/{of}"));
+        let name = name.unwrap_or_else(|| of.unwrap_or(&package).to_string());
+        target.target(None, Some(&name)).is_some()
     };
     let mut seen = HashSet::new();
     let mut files = context.project.files.iter();
     files.any(|file| {
         let above = Path::new(&file.path).ancestors();
         let mut new = above.take_while(|folder| seen.insert(*folder));
-        new.any(|folder| holds(&folder.join("node_modules")))
+        new.any(|folder| {
+            let installed = packages_in(&folder.join("node_modules"));
+            let mut packages = installed.into_iter().chain(packages_asked_for(folder));
+            packages.any(named)
+        })
     })
 }
 
@@ -317,23 +385,14 @@ fn is_live_path(context: &Context, pattern: &str, folders: &[(String, String)]) 
             from_base.is_some_and(|name| named(&name))
         })
         || BUILTIN.iter().any(builtin)
-        || is_installed(context, &first)
+        || is_a_package(context, &first)
 }
 
 /// What is told of a glob, and the remedy where there is one.
 type Said = (String, Option<String>);
 
-/// The remedy that names `way`, as a rule file's string holds it.
-fn write(what: &str, way: &str) -> String {
-    format!(
-        "To name {what}, write {} (as it is written in a rule file's string). If a package is meant, write its name.",
-        quoted(way)
-    )
-}
-
-/// What is said of `glob` where it is the path of a folder. The glob to write is one that has been tried: with it
-/// the step finds a file of each folder. Where neither the glob with `/**` nor the folder's own path does, none is
-/// offered.
+/// What is said of `glob` where it is the path of a folder. What it says to write has been tried: the glob with `/**`,
+/// or else the folder's own path with it, over a file of each folder.
 fn folder(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
     let (pattern, _) = negation(glob);
     let named = as_folder(pattern)?;
@@ -349,26 +408,26 @@ fn folder(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
     let found = |file: &str| globs.iter().any(|finds| finds(file));
     let (_, shown) = folders.iter().find(|(folder, _)| {
         let mut inside = ground.files_in(folder, &paths).peekable();
-        inside.peek().is_none() || !inside.all(found)
+        // The folder's index may be all that is forbidden, with an import past it allowed.
+        let mut index = ground.files_in(folder, &paths).filter(|file| {
+            let name = file.strip_prefix(folder.as_str()).unwrap_or(file);
+            INDEX.contains(&name.trim_start_matches('/'))
+        });
+        inside.peek().is_none() || !(inside.all(found) || index.any(found))
     })?;
-    let bites = |way: &String| {
-        folders.iter().all(|(folder, _)| {
-            let inside = ground.files_in(folder, &paths).next();
-            let file = inside.map_or_else(|| format!("{folder}/x.ts"), str::to_string);
-            step.finds(glob, way, |one| ground.matcher(one, Kind::Other)(&file))
-        })
-    };
-    let bang = &glob[..glob.len() - pattern.len()];
-    let as_written = format!("{bang}{named}/**");
-    let by_path = format!("{bang}{}/**", as_glob(shown));
-    let mut ways = [as_written, by_path].into_iter();
-    let remedy = ways.find(bites).map(|way| write("what is in it", &way));
-    let of = step.of;
+    let of_each = folders.iter().map(|(folder, _)| {
+        let inside = ground.files_in(folder, &paths).next();
+        inside.map_or_else(|| format!("{folder}/x.ts"), str::to_string)
+    });
+    let of_each: Vec<String> = of_each.collect();
+    let meets = |one: &str, file: &str| ground.matcher(one, Kind::Other)(file);
+    let ways = [format!("{named}/**"), format!("{}/**", as_glob(shown))];
+    let (remedy, what_to_do) = step.remedy(glob, &ways, "what is in it", &of_each, meets);
     let message = format!(
-        "A glob of this rule's import {of} names a folder, and an import leads to a file: {} matches the folder {}, which exists, and no file, so it finds no import of what is in it. {} {UNSUPPRESSABLE}",
+        "A glob of this rule's import {} names a folder, and an import leads to a file: {} matches the folder {}, which exists, and no file, so it finds no import of what is in it. {what_to_do} {UNSUPPRESSABLE}",
+        step.of,
         quoted(glob),
         quoted(shown),
-        remedy.as_deref().unwrap_or_else(|| step.no_way()),
     );
     Some((message, remedy))
 }
@@ -378,20 +437,18 @@ fn scope(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
     let (pattern, _) = negation(glob);
     let named = as_scope(pattern)?;
     let package = format!("{named}/x");
-    let finds =
-        |one: &str| Target::import(one).is_ok_and(|to| to.target(None, Some(&package)).is_some());
-    if step.patterns().any(finds) || is_live(context, pattern, &[named]) {
+    let meets = |one: &str, package: &str| {
+        Target::import(one).is_ok_and(|to| to.target(None, Some(package)).is_some())
+    };
+    if step.patterns().any(|one| meets(one, &package)) || is_live(context, pattern, &[named]) {
         return None;
     }
-    let way = format!("{}{named}/**", &glob[..glob.len() - pattern.len()]);
-    let remedy = step
-        .finds(glob, &way, finds)
-        .then(|| write("the packages of it", &way));
-    let of = step.of;
+    let ways = [format!("{named}/**")];
+    let (remedy, what_to_do) = step.remedy(glob, &ways, "the packages of it", &[package], meets);
     let message = format!(
-        "A glob of this rule's import {of} names a scope, and an import names a package of one: no import is written {}, so it finds none. {} {UNSUPPRESSABLE}",
+        "A glob of this rule's import {} names a scope, and an import names a package of one: no import is written {}, so it finds none. {what_to_do} {UNSUPPRESSABLE}",
+        step.of,
         quoted(glob),
-        remedy.as_deref().unwrap_or_else(|| step.no_way()),
     );
     Some((message, remedy))
 }
