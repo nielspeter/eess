@@ -13,7 +13,7 @@ from typing import Any
 
 import eess_binding
 from eess import EngineFault, Receipt
-from eess.internal import Dialect, Element, Made, Reader, Writing, host, preset, refusing
+from eess.internal import Asker, Dialect, Element, Made, Reader, Writing, host, preset, refusing
 from eess_gherkin import FeatureSet as FeatureSet
 from eess_md import Corpus as Corpus
 from eess_md import MdDocument as MdDocument
@@ -22,9 +22,12 @@ from eess_md.internal import element as _of_a_corpus
 
 from eess_crossvalidate._steps import SPELLING
 
-__all__ = ["HOOK", "Corpus", "FeatureSet", "MdDocument"]
+__all__ = ["ASKER", "HOOK", "Corpus", "FeatureSet", "MdDocument"]
 
 __tracebackhide__ = refusing
+
+#: eess-crossvalidate's engine, and the form of its answers that is read here.
+ASKER = Asker("eess-crossvalidate", answers=1)
 
 
 def _entity(answer: object) -> str | None:
@@ -118,8 +121,7 @@ class Crossvalidate(Dialect):
     def request(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
         """The request a call is judged by. `context` asks for the receipt as the kernel takes it."""
         [call] = plan["chain"]
-        return {"version": "eess-plan/1", "dialect": "eess-crossvalidate", "op": "call", "cwd": writing.here,
-                "function": call["name"], "args": call["args"], "context": True, "host": self.host}
+        return ASKER.request("call", cwd=writing.here, function=call["name"], args=call["args"], context=True, host=self.host)
 
     def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
         """None: it has no rules, so nothing asks for the sentence of one."""

@@ -16,7 +16,7 @@ from typing import Any, NoReturn
 
 import eess_binding
 from eess import ArchConfigError, EngineFault, Receipt, Refused
-from eess.internal import Dialect, Element, Made, Reader, Value, Writing, asked, host, preset, refusing, register_source_text, seen_from
+from eess.internal import Asker, Dialect, Element, Made, Reader, Value, Writing, asked, host, preset, refusing, register_source_text, seen_from
 
 from eess_md._steps import SPELLING
 
@@ -292,8 +292,8 @@ def _argument(sent: Any, corpus: Corpus | None, writing: Writing) -> object:
     return _element(sent, corpus).record if "$document" in sent or "doc" in sent else sent
 
 
-def _request(op: str, **members: object) -> dict[str, Any]:
-    return {"version": "eess-plan/1", "dialect": "eess-md", "op": op, "cwd": os.getcwd(), **members}
+#: Every request of this package's: eess-md's engine, and the form of its answers that is read here.
+_request = Asker("eess-md", answers=1).request
 
 
 def _judging(kind: str, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:

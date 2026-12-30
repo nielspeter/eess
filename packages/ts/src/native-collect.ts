@@ -76,6 +76,7 @@ import {
 } from './native-view.js'
 import { ViewWanted } from './native-checker.js'
 import { writeStderr, nativeEnvironmentVariable, NativeHostError } from '@nielspeter/eess/internal'
+import { EESS_TS } from './native-asker.js'
 import { heldByCaller, tsMorphProjectOf, tsMorphWorkspaceOf } from './core/project.js'
 import { emptyByEngine, broadWarned } from './core/engine-marks.js'
 import { basename, dirname, resolve } from 'node:path'
@@ -1066,7 +1067,7 @@ function askHeld(
   live: boolean,
 ): Record<string, unknown> {
   const refs = heldRefs(request)
-  if (refs.length === 0) return nativeAskRead(DIALECT, subject, request, host)
+  if (refs.length === 0) return nativeAskRead(EESS_TS, subject, request, host)
   return withHeld(handsOf(refs), () => askHeldIn(subject, request, refs, host, builder, live))
 }
 
@@ -1169,7 +1170,7 @@ function askHeldIn(
     const texts: string[] = []
     const heldProjects = unsent(all, texts)
     return nativeAskRead(
-      DIALECT,
+      EESS_TS,
       subject,
       heldProjects.length === 0 ? asked : { ...asked, heldProjects },
       host,
@@ -2411,7 +2412,7 @@ function asking(v: Views): Views {
   // A file the read of the call's project holds is its read's view (spike 0726).
   v.fetch = (paths, texts) => {
     const p = v.project
-    const answer = nativeAskRead(DIALECT, "a file's view", {
+    const answer = nativeAskRead(EESS_TS, "a file's view", {
       op: 'rule',
       id: '(view)',
       plan: {},
@@ -2429,7 +2430,7 @@ function asking(v: Views): Views {
   // A file's exported declarations and a project's files, as the engine reads them (finding 5160).
   v.native = {
     exports: (path, project, refuse) => {
-      const answer = nativeAskRead(DIALECT, "a file's exports", {
+      const answer = nativeAskRead(EESS_TS, "a file's exports", {
         op: 'rule',
         id: '(view)',
         plan: {},
@@ -2457,7 +2458,7 @@ function asking(v: Views): Views {
       return { exports, content: contentOf(answer['content']) }
     },
     files: (project, refuse) => {
-      const answer = nativeAskRead(DIALECT, "a project's files", {
+      const answer = nativeAskRead(EESS_TS, "a project's files", {
         op: 'rule',
         id: '(view)',
         plan: {},

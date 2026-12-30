@@ -695,7 +695,8 @@ arguments a plan takes stays the dialect's (`native/api/<dialect>.json`), pinned
 
 A library's `version()` names the plan formats it reads (`reads`); a request in any other is declined
 `plan-version-not-read`, naming both. `eess-plan/0`, the spike's unversioned envelope, is not read. A
-change to what a request or an answer means is a new version, in a new file beside this one.
+change to what a request means is a new version, in a new file beside this one; a change to an answer that
+an older host would misread is a new form of that dialect's answers (below).
 `handle-already-judging` (finding 5048) was added to the closed list of declines without one: it
 answers a request that got no answer before (a host function that asked the handle judging it
 waited for itself for ever), and no answer the library gave changed. `forked-process` (plan 0686, task 82) joined it
@@ -710,6 +711,32 @@ also says a fact of its own, which the schema cannot say for every fact, is the 
 Replayed by `native/crates/eess-seam/tests/seam/plan_schema.rs`: every request the seam
 judges there validates as `request`, every answer it gives as `answer`, a request it turns away for
 its shape does not validate, and the schema's closed lists are the seam's own.
+
+## The form a host reads
+
+A package takes a range of the kernel, and the kernel its engine exactly, so a host runs on engines newer than
+the one it was tested with. Each request therefore says which form of its dialect's answers the host reads
+([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 3,
+[plan 1203](../../work/plans/completed/1203-every-request-says-which-form-of-the-answers-its-host-reads.md)):
+`answers`, a whole number from 1, counted for each dialect by itself. `version` says what the request is
+written in, for the engine to read; `answers` says what is to come back, for the host to read.
+
+- **Who says it:** the code that reads the answers, once in its package: a `NativeAsker` in Node, an `Asker` in
+  Python. One writer in each language puts it in every request (`requestOf` in `packages/core/src/native-seam.ts`,
+  `Asker.request` in `packages/core/python/src/eess/_engine.py`). A package that reads another dialect's answers
+  itself says that form too, as eess-ts and eess-py do of the kernel's `derived`; the kernel never says one for
+  a dialect. What the kernel asks for itself and hands a dialect as it came (`nativeKernelCall` and
+  `nativeKernelDecided`, two findings of eess-ts's) goes by the kernel's number: a kernel that raises its own hands on
+  what it did before, or that is a break of `/internal`.
+- **When it is raised:** by the change that makes an engine send what a host of the older form would misread, in
+  every host that reads the new form, with that package's floor on the kernel, so that no host is ahead of its
+  engine. A member an older host passes over, and is right without, is no new form.
+- **A request without it** is of a host released before it, and its form is 1.
+- **Where the forms stand:** every dialect is at 1, which is what the engines write. No engine reads the number
+  yet. What one is to do with it is
+  [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s clauses 3 and 5.
+- **It is no part of a rule.** A plan compared between two hosts, or with a recorded one, is `plan` alone, and no
+  recorded answer names it.
 
 
 # The YAML verdicts — schema `eess-yaml-verdicts/1`
