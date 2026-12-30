@@ -157,6 +157,8 @@ def rebuilt(plan: dict[str, Any]) -> Chain:
                 if made["name"] not in MADE:
                     raise ValueError(f"no function of the builder makes `{made['name']}()`")
                 args.append(MADE[made["name"]](*made["args"]))
+            elif isinstance(arg, dict) and "regex" in arg:
+                args.append(eess_py.pattern(arg["regex"], *([arg["flags"]] if arg["flags"] else [])))
             elif isinstance(arg, dict):
                 kwargs.update({snake(k): v for k, v in arg.items()})
             else:
@@ -184,6 +186,7 @@ REFUSED: dict[str, tuple[type[Exception], str, str]] = {
     "absence: an absence before should": (NOT_OFFERED, "not_exist", "a condition before should()"),
     "calls: no name given": (NO_SIGNATURE, "not_call", "not_call() with no name"),
     "calls: a condition of another subject": (NOT_OFFERED, "not_read", "a condition of references(), on calls()"),
+    "classes: a filter after should narrows, and asserts nothing": (NOT_OFFERED, "have_name_matching", "a filter after should(): asserts nothing"),
     "comments: a reason asked of what is no comment": (NOT_OFFERED, "have_a_reason", "a condition of comments(), on modules()"),
     "cycles: an option it does not read": (NO_SIGNATURE, "only", "an option be_free_of_cycles() does not take"),
     "filters: a filter after should, by name": (NOT_OFFERED, "are_async", "a filter after should(): asserts nothing"),

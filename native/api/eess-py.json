@@ -10,7 +10,8 @@
   "references",
   "exceptHandlers",
   "variables",
-  "comments"
+  "comments",
+  "classes"
  ],
  "classes": [
   {
@@ -1816,6 +1817,179 @@
      }
     }
    ]
+  },
+  {
+   "name": "Classes",
+   "doc": "Each `class` statement of the project's files: at a module's top, in a class or in a function. Its filters may follow at once, or after `that()`.",
+   "subject": "classes",
+   "extends": [
+    {
+     "name": "ClassesFilters"
+    }
+   ],
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Then the filters: which of them the rule is about.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ClassesFilters"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ClassesFilters",
+   "doc": "The filters of `classes`.",
+   "subject": "classes",
+   "methods": [
+    {
+     "name": "resideIn",
+     "doc": "Keeps the elements in files the glob matches, relative to the project folder.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "is": "glob"
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "doNotResideIn",
+     "doc": "Keeps the elements in files the glob does not match.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "is": "glob"
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "haveNameMatching",
+     "doc": "Keeps the classes whose own name the pattern is found in: `pattern(\"Repository$\")`. A class in another is asked by its own name, `Meta` of `Order.Meta`.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "pattern",
+       "type": {
+        "is": "pattern"
+       }
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "and",
+     "doc": "Another filter.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "self": true
+     }
+    },
+    {
+     "name": "should",
+     "doc": "Then the conditions they must meet.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ClassesConditions"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ClassesConditions",
+   "doc": "The conditions of `classes`.",
+   "subject": "classes",
+   "methods": [
+    {
+     "name": "notExist",
+     "doc": "No class is one of these, \"no repository outside its folder\": each that the filters select is a finding, at its first line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen.",
+     "role": "step",
+     "kind": "condition",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ClassesRule"
+      }
+     }
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ClassesRule"
+      }
+     }
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declares, with no condition, that the filters select something.",
+     "role": "step",
+     "kind": "declaration",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ClassesRule"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ClassesRule",
+   "doc": "A rule about `classes`, after a condition.",
+   "subject": "classes",
+   "extends": [
+    {
+     "name": "Rule"
+    }
+   ],
+   "methods": [
+    {
+     "name": "andShould",
+     "doc": "Another condition they must meet as well.",
+     "role": "step",
+     "kind": "phase",
+     "params": [],
+     "returns": {
+      "class": {
+       "name": "ClassesConditions"
+      }
+     }
+    }
+   ]
   }
  ],
  "functions": [
@@ -1987,6 +2161,24 @@
    "returns": {
     "class": {
      "name": "Comments"
+    }
+   }
+  },
+  {
+   "name": "classes",
+   "doc": "Each `class` statement of the project's files.",
+   "role": "entry",
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "runtime": "Project"
+     }
+    }
+   ],
+   "returns": {
+    "class": {
+     "name": "Classes"
     }
    }
   },

@@ -15,6 +15,7 @@ from eess_py import (
     Parameter,
     and_,
     calls,
+    classes,
     define_condition,
     define_predicate,
     each,
@@ -23,6 +24,7 @@ from eess_py import (
     functions,
     modules,
     modules_named,
+    pattern,
     project,
     references,
     rules_of,
@@ -81,6 +83,12 @@ modules(p).should().not_import(stdlib()).check(format="xml")  # E: Argument "for
 assert modules(p).should().not_import(stdlib()).check  # E: Function "check" could always be true in boolean context  [truthy-function]
 rules_of([modules(p)])  # E: Value of type variable "Rule" of "rules_of" cannot be "Modules"  [type-var]
 rules_test([modules(p)])  # E: Value of type variable "Rule" of "rules_test" cannot be "Modules"  [type-var]
+
+
+# A class's name is asked by a pattern, before `should()`; and no step of a class rule asks for a name that may be missing.
+classes(p).that().have_name_matching("Repository$")  # E: Argument 1 to "have_name_matching" of "ClassesFilters" has incompatible type "str"; expected "Pattern"  [arg-type]
+classes(p).should().have_name_matching(pattern("Repository$"))  # E: "ClassesConditions" has no attribute "have_name_matching"  [attr-defined]
+classes(p).should().not_exist().expect_missing("x")  # E: "ClassesRule" has no attribute "expect_missing"  [attr-defined]
 
 
 # What an author writes by hand, asked of `functions` and of `calls` (spike 0875's wrong uses).

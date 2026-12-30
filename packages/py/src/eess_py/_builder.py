@@ -32,6 +32,10 @@ __all__ = [
     "CallsConditions",
     "CallsFilters",
     "CallsRule",
+    "Classes",
+    "ClassesConditions",
+    "ClassesFilters",
+    "ClassesRule",
     "Comments",
     "CommentsConditions",
     "CommentsFilters",
@@ -62,6 +66,7 @@ __all__ = [
     "VariablesRule",
     "and_",
     "calls",
+    "classes",
     "comments",
     "define_condition",
     "define_predicate",
@@ -563,6 +568,62 @@ class CommentsRule(Rule):
         return self._to(CommentsConditions, "andShould")
 
 
+class ClassesFilters(Chain):
+    """The filters of `classes`."""
+
+    def reside_in(self, glob: str, /) -> Self:
+        """Keeps the elements in files the glob matches, relative to the project folder."""
+        return self._step("resideIn", glob)
+
+    def do_not_reside_in(self, glob: str, /) -> Self:
+        """Keeps the elements in files the glob does not match."""
+        return self._step("doNotResideIn", glob)
+
+    def have_name_matching(self, pattern: Pattern) -> Self:
+        """Keeps the classes whose own name the pattern is found in: `pattern("Repository$")`. A class in another is asked by its own name, `Meta` of `Order.Meta`."""
+        return self._step("haveNameMatching", _Takes(value=Pattern)("pattern", pattern))
+
+    def and_(self) -> Self:
+        """Another filter."""
+        return self._step("and")
+
+    def should(self) -> ClassesConditions:
+        """Then the conditions they must meet."""
+        return self._to(ClassesConditions, "should")
+
+
+class Classes(ClassesFilters):
+    """Each `class` statement of the project's files: at a module's top, in a class or in a function. Its filters may follow at once, or after `that()`."""
+
+    def that(self) -> ClassesFilters:
+        """Then the filters: which of them the rule is about."""
+        return self._to(ClassesFilters, "that")
+
+
+class ClassesConditions(Chain):
+    """The conditions of `classes`."""
+
+    def not_exist(self) -> ClassesRule:
+        """No class is one of these, "no repository outside its folder": each that the filters select is a finding, at its first line. Where they select none the rule passes. A glob of a path that is not there selects none, misspelt or not, and passes: end with `expect_non_empty()` where the folder must exist. What eess-py can see is wrong fails the rule: a glob that matches files the project or the walk leaves out, one written as a folder, as a module's name, with `\\` or from another folder than the project's root, a filter that leaves out the very glob that selects, and a name that names nothing. A filter that leaves nothing in another way is not seen."""
+        return self._to(ClassesRule, "notExist")
+
+    def expect_empty(self) -> ClassesRule:
+        """Declares, with no condition, that the filters select nothing: "nothing here". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each."""
+        return self._to(ClassesRule, "expectEmpty")
+
+    def expect_non_empty(self) -> ClassesRule:
+        """Declares, with no condition, that the filters select something."""
+        return self._to(ClassesRule, "expectNonEmpty")
+
+
+class ClassesRule(Rule):
+    """A rule about `classes`, after a condition."""
+
+    def and_should(self) -> ClassesConditions:
+        """Another condition they must meet as well."""
+        return self._to(ClassesConditions, "andShould")
+
+
 def project(root: str = _UNSET, *, script_dirs: list[str] | tuple[str, ...] = _UNSET, ignore: list[str] | tuple[str, ...] = _UNSET, runs: Literal["members", "together"] = _UNSET) -> Project:
     """The project the rules judge: its folder, the folders scripts run from, the files left out, and how a workspace runs its tests. Its folder is read from the one the process stands in as `project()` is called, wherever its rules are judged. Its roots are derived (`eess_py._roots`)."""
     return Project(root=root, script_dirs=script_dirs, ignore=ignore, runs=runs)
@@ -601,6 +662,11 @@ def variables(project: Project) -> Variables:
 def comments(project: Project) -> Comments:
     """Each comment of the project's files that a rule asks for."""
     return Comments._start(project, "comments", project.in_plan())
+
+
+def classes(project: Project) -> Classes:
+    """Each `class` statement of the project's files."""
+    return Classes._start(project, "classes", project.in_plan())
 
 
 def files(glob: str, /, *globs: str) -> Made:
