@@ -9,9 +9,12 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { pathToFileURL } from 'node:url'
 import { Node, Project, type ClassDeclaration, type ExpressionWithTypeArguments } from 'ts-morph'
 import { classes, project } from '../src/index.js'
+import { noAnyProperties } from '../src/rules/typescript.js'
 import type { ArchProject } from '../src/index.js'
 
 /**
@@ -36,6 +39,9 @@ const object = { 'n.js': `${DECLARED}module.exports = { Base }\n` }
 const one = { 'n.js': `${DECLARED}module.exports = Base\n` }
 const equals = { 'n.ts': `${DECLARED}export = Base\n` }
 const space = { 'n.ts': NAMESPACE }
+/** `X` and `P`, each a type and a value. */
+const TYPE_AND_VALUE =
+  'class Root {}\nclass Other extends Root {}\ninterface Top {}\ninterface Props extends Top {}\ninterface X extends Props {}\nconst X = Other\ntype P = Props\nconst P = Other\n'
 const module = { 'n.ts': 'export class Root {}\nexport class Base extends Root {}\n' }
 
 /** A file that names a base, the files that it is in, and each name that selects a class of it. */
@@ -248,8 +254,56 @@ const FORMS: [string, Record<string, string>, string, string][] = [
     "import type { P as Q } from './m'\nclass A implements Q {}",
     'Top:A Props:A',
   ],
+  // A type and a value of one name: `implements` and an interface's `extends` read the type, `class … extends` the value
+  [
+    'a.ts',
+    {},
+    `${TYPE_AND_VALUE}class A implements X {}\nclass B extends X {}\nclass C implements P {}\nclass D extends P {}`,
+    'Root:B,D,Other Other:B,D Top:A,C Props:A,C X:A,B P:C,D',
+  ],
+  [
+    'a.ts',
+    { 'n.ts': `${TYPE_AND_VALUE}export { X, P }\n` },
+    "import { X as Y, P as Q } from './n'\nclass A implements Y {}\nclass B extends Y {}\nclass C implements Q {}\nclass D extends Q {}",
+    'Root:B,D Other:B,D Top:A,C Props:A,C X:A',
+  ],
+  [
+    'a.ts',
+    {},
+    `${TYPE_AND_VALUE}interface Y extends X {}\nclass A implements Y {}\ninterface B extends X {}\nclass B {}`,
+    'Root:Other Top:A Props:A X:A',
+  ],
+  [
+    'a.ts',
+    {
+      'n.ts': `${TYPE_AND_VALUE}namespace N { export interface Base extends Top {} }\nconst N = { Base: Other }\nexport = N\n`,
+    },
+    "import { Base as Y } from './n'\nclass A implements Y {}\nclass B extends Y {}",
+    'Root:B Base:A Other:B Top:A',
+  ],
+  [
+    'a.ts',
+    {},
+    `${TYPE_AND_VALUE}namespace N { export const Base = Other }\nnamespace N { export interface Base extends Top {} }\nclass A implements N.Base {}\nclass B extends N.Base {}`,
+    'Root:B,Other Base:A Other:B Top:A',
+  ],
+  [
+    'a.ts',
+    {},
+    `${TYPE_AND_VALUE}namespace N { export interface Base extends Top {} }\nconst M = { Base: Other }\nconst N = M\nclass A implements N.Base {}\nclass B extends N.Base {}`,
+    'Root:B,Other Base:A Other:B Top:A',
+  ],
+  // What a `require()` gives is an alias, and stands for a type too
+  [
+    'a.ts',
+    { ...object, 'm.js': "const { Base: X } = require('./n')\nmodule.exports = { X }\n" },
+    "import { X } from './m'\nclass A extends X {}\nclass B implements X {}",
+    'Root:A Base:A,B X:A,B',
+  ],
 ]
 const NAMES = ['Root', 'Base', 'Other', 'Top', 'Props', 'X', 'P']
+
+const INDEX = pathToFileURL(resolve(import.meta.dirname, '../dist/index.js')).href
 
 let dir = ''
 beforeAll(() => {
@@ -369,6 +423,104 @@ describe('a base is followed as TypeScript follows it', () => {
         .map((v) => v.message),
     ).toEqual([expect.stringContaining('A')])
   })
+})
+
+describe('a base that is not found ends the walk', () => {
+  /** Files that lead to each other, and what holds the name in the end. */
+  const ring = (count: number, text: (i: number, others: string[]) => string, js = false) => {
+    const all = Array.from({ length: count }, (_, i) => `s${String(i)}`)
+    return Object.fromEntries(
+      all.map((own, i) => [
+        `${own}.${js ? 'js' : 'ts'}`,
+        text(
+          i,
+          all.filter((o) => o !== own),
+        ),
+      ]),
+    )
+  }
+  const stars = (of: string[]) => of.map((o) => `export * from './${o}'\n`).join('')
+  const spread = (of: string[]) => `module.exports = { ${of.map((o) => `...${o}`).join(', ')} }\n`
+  const required = (of: string[]) => of.map((o) => `require('./${o}')`)
+  /** `Mixed` is a value and no class. `Base` is a class, which stands after the files of the ring. */
+  const VALUES =
+    'class Root { r = 1 }\nclass Other { o = 1 }\nexport class Base extends Root {}\nexport const Mixed = Math.random() > 1 ? Root : Other\n'
+  const RINGS: Record<string, Record<string, string>> = {
+    'files that hand on their own barrel': {
+      ...ring(8, () => "export * from './index'\n"),
+      'index.ts': `${stars(Array.from({ length: 8 }, (_, i) => `s${String(i)}`))}export * from './v'\n`,
+      'v.ts': VALUES,
+    },
+    'barrels that hand on each other': {
+      ...ring(8, (_, others) => stars(others)),
+      'index.ts': stars(['s0', 'v']),
+      'v.ts': VALUES,
+    },
+    'CommonJS files that spread each other': {
+      ...ring(8, (_, others) => spread(required(others)), true),
+      'index.js': spread(required(['v', 's0'])),
+      'v.ts': VALUES,
+    },
+    'CommonJS files that spread a member of each other': {
+      ...ring(
+        2,
+        (_, others) => {
+          const [other = '', v = ''] = required([...others, 'v'])
+          return spread([`${other}.x`, `${other}.y`, v])
+        },
+        true,
+      ),
+      'index.ts': "export * from './s0'\n",
+      'v.ts': VALUES,
+    },
+    'CommonJS files that are the default of each other': {
+      ...ring(
+        2,
+        (_, [other = '']) =>
+          `module.exports = require('./${other}').default\nexports.Base = require('./v').Base\n`,
+        true,
+      ),
+      'index.ts': "export * from './s0'\n",
+      'v.ts': VALUES,
+    },
+  }
+  const USES =
+    "import { Mixed, Base } from './index'\nexport class A extends Mixed {}\nexport class B extends Base {}\n"
+
+  // In a process of its own, for a run that does not end cannot be stopped from inside. An answer takes
+  // milliseconds, a second at the most, and none came in 25 seconds before. How many names and modules one
+  // question asks is counted in `native/crates/eess-ts-native/src/rest/followed.rs`.
+  it.each(Object.entries(RINGS))(
+    '%s',
+    (what, files) => {
+      const config = write(join(dir, what), { ...files, 'a.ts': USES })
+      // TypeScript itself gives up on objects that spread each other: each is `any`.
+      const said = what.includes('spread') ? '' : 'Root:B'
+      expect(checked(new Project({ tsConfigFilePath: config }), 'a.ts', ['Root'])).toBe(said)
+      const asked = `
+      import { classes, project } from ${JSON.stringify(INDEX)}
+      const p = project(${JSON.stringify(config)})
+      const of = (rule) => rule.should().notExist().violations().map((v) => v.element)
+      const that = () => classes(p).that().resideInFile('**/a.ts').and()
+      console.log(JSON.stringify([of(that().extend('Root')), of(that().implement('Root'))]))`
+      const run = spawnSync(process.execPath, ['--input-type=module', '-e', asked], {
+        encoding: 'utf8',
+        timeout: 50_000,
+      })
+      expect(run.signal, 'the run was stopped').toBeNull()
+      expect(JSON.parse(run.stdout), run.stderr).toEqual([['B'], []])
+    },
+    100_000,
+  )
+})
+
+it('a property typed by a name that is a type and a value has the type', () => {
+  const config = write(join(dir, 'any'), {
+    'a.ts':
+      'class Other {}\ntype X = any\nconst X = Other\nexport class A {\n  a: X = 1\n}\nexport class B {\n  b: Other = new X()\n}\n',
+  })
+  const rule = classes(project(config)).should().satisfy(noAnyProperties())
+  expect(rule.violations().map((v) => v.element)).toEqual(['a'])
 })
 
 /** `EESS_TYPES_ROOT` names a `node_modules` that holds React's types: run by hand, as `the-types-every-project-has`. */

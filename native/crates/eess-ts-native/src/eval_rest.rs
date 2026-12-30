@@ -1412,7 +1412,7 @@ fn property_any(
                 .at(&file.path)
                 .ok_or("a file this engine cannot place")?;
             for name in names {
-                match context.world.follow(&at, name) {
+                match context.world.follow(&at, name, crate::rest::Meaning::Type) {
                     Some(found)
                         if found.class().is_some()
                             || found

@@ -174,6 +174,12 @@ mod tests {
                 "a@2 x@2",
                 "",
             ),
+            (
+                "/a.ts",
+                "declare namespace N {\n  const a: 1, b: 2\n  class C {}\n  namespace M {}\n}\nexport = N\n",
+                "a@2 b@2 C@3 M@4",
+                "",
+            ),
             ("/a.ts", "exports.a = 1\nexport const q = 1\n", "", ""),
         ] {
             assert_eq!(

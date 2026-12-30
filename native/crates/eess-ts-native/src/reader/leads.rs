@@ -73,9 +73,10 @@ impl Lead {
 /// What the names of a file lead to.
 #[derive(Clone, Debug, Default)]
 pub struct Leads {
-    /// Each name that is another: `const X = Base`, `const { Base: X } = require('s')`, `import X = N.Base`,
-    /// `declare const X: typeof Base`.
-    pub names: HashMap<u32, Lead>,
+    /// Each name that is another, whatever that is: `import X = N.Base`, `const { Base: X } = require('s')`.
+    pub aliases: HashMap<u32, Lead>,
+    /// Each name whose value is another's, and that is no type: `const X = Base`, `declare const X: typeof Base`.
+    pub constants: HashMap<u32, Lead>,
     /// What is read of a name by a member: what a namespace exports, what an object literal or a member
     /// assignment gives a name of the file.
     pub members: HashMap<u32, Vec<(String, Lead)>>,
@@ -98,7 +99,7 @@ impl Leads {
     ) {
         if let Some(annotation) = &it.type_annotation {
             if let Some(lead) = typeof_one(&annotation.type_annotation, scoping) {
-                self.pattern(&it.id, &lead);
+                bind(&mut self.constants, &it.id, &lead);
             }
             return;
         }
@@ -114,25 +115,14 @@ impl Leads {
             return;
         }
         if let Some(lead) = Lead::of(init, scoping, javascript) {
-            self.pattern(&it.id, &lead);
-        }
-    }
-    fn pattern(&mut self, pattern: &BindingPattern, lead: &Lead) {
-        match pattern {
-            BindingPattern::BindingIdentifier(id) => {
-                self.names
-                    .insert(symbol_number(id.symbol_id()), lead.clone());
-            }
-            BindingPattern::ObjectPattern(object) => {
-                for property in &object.properties {
-                    if let Some(name) = property.key.static_name()
-                        && let Some(name) = name.as_str()
-                    {
-                        self.pattern(&property.value, &lead.then(&[name.to_string()]));
-                    }
-                }
-            }
-            BindingPattern::ArrayPattern(_) | BindingPattern::AssignmentPattern(_) => {}
+            // TypeScript reads what a `require()` gives as it reads an import.
+            let required = javascript && matches!(lead.start, Start::Module(_));
+            let names = if required {
+                &mut self.aliases
+            } else {
+                &mut self.constants
+            };
+            bind(names, &it.id, &lead);
         }
     }
     /// `import X = N.Base`.
@@ -146,7 +136,7 @@ impl Leads {
         let symbol = root.and_then(|id| scoping.get_reference(id.reference_id()).symbol_id());
         if let Some(symbol) = symbol {
             let lead = Lead::to(symbol_number(symbol)).then(&path);
-            self.names.insert(symbol_number(it.id.symbol_id()), lead);
+            self.aliases.insert(symbol_number(it.id.symbol_id()), lead);
         }
     }
     /// With what the file's namespaces export, what the assignments of a CommonJS module say, and what an
@@ -158,8 +148,9 @@ impl Leads {
         scoping: &Scoping,
         namespaces: &Namespaces,
     ) -> Leads {
-        self.members.extend(namespaces.members.clone());
-        for (owner, members) in commonjs.members {
+        // A namespace of types may have the name of an object: what it exports is its own first.
+        let objects = std::mem::replace(&mut self.members, namespaces.members.clone());
+        for (owner, members) in objects.into_iter().chain(commonjs.members) {
             self.members.entry(owner).or_default().extend(members);
         }
         let assigned = || {
@@ -176,6 +167,25 @@ impl Leads {
     }
     pub(super) fn member(&mut self, owner: u32, name: String, lead: Lead) {
         self.members.entry(owner).or_default().push((name, lead));
+    }
+}
+
+/// Each name of `pattern`, bound to `lead` or to the member of it that the pattern takes.
+fn bind(names: &mut HashMap<u32, Lead>, pattern: &BindingPattern, lead: &Lead) {
+    match pattern {
+        BindingPattern::BindingIdentifier(id) => {
+            names.insert(symbol_number(id.symbol_id()), lead.clone());
+        }
+        BindingPattern::ObjectPattern(object) => {
+            for property in &object.properties {
+                if let Some(name) = property.key.static_name()
+                    && let Some(name) = name.as_str()
+                {
+                    bind(names, &property.value, &lead.then(&[name.to_string()]));
+                }
+            }
+        }
+        BindingPattern::ArrayPattern(_) | BindingPattern::AssignmentPattern(_) => {}
     }
 }
 

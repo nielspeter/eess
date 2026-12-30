@@ -43,6 +43,10 @@ gave the rules on exports one reader for the other forms, and the walk over the 
 - One walk reads them (`native/crates/eess-ts-native/src/rest/followed.rs`), from a clause to a declaration, for `extend()` and `implement()`. It goes by the declaration and not by its name: two classes of one name in
   two namespaces are two.
 - A default import of a CommonJS module is the whole module under `esModuleInterop`, unless the module says `__esModule`, as TypeScript has it.
+- A type and a value may have one name (`interface X {}` beside `const X = Base`). A name is asked as what it stands for: as a value after the `extends` of a class, as a type after `implements`, after the `extends` of an interface and in the type
+  of a property, which `noAnyProperties()` reads. A `const` is no type.
+- A question ends. After 1,000 steps, each module that hands on what others have is asked the same only once, for the question would have ended at the first answer; before that nothing is remembered, which would cost more than most questions do.
+  A name that grows on its way (two files that each spread a member of the other) ends after 100,000 steps and leads nowhere.
 - An alias of a type is followed to the type also where it has type arguments (`type FC<P> = FunctionComponent<P>`) and where it is an `import('./n').Props`.
 
 `noUnusedExports()`, `haveMaxExports()` and `exportSymbolNamed()` see two more names by it, both from the table of [bug 1188](../1188-the-rules-on-exports-miss-what-export-equals-names-beside-a-namespace.md): the `M` of
@@ -54,8 +58,12 @@ gave the rules on exports one reader for the other forms, and the walk over the 
       types of React themselves where `EESS_TYPES_ROOT` names them. 43 of its 45 tests failed before; one of the other two says that a class the namespace does not export is no base.
 - [x] Twelve breaks of the new code, each built and asked of the test: the value a module is, a default import, an `export * as`, a name handed out, a spread, a name that is another, an alias of a type, a second block of a namespace, a type
       inside a namespace, `typeof`, an `import()` and the members of an object. Each is red by a form of its own.
+- [x] After the second review, which found two faults in the first version of this fix, 13 tests more: a type and a value of one name in six forms, the same in `noAnyProperties()`, what a `require()` gives as a type, and five rings of files that lead to each other, each in a process
+      of its own. All but the `require()` were red on that version, the rings stopped after 25 seconds, and each answers in milliseconds now (1.5 s for the name that grows, by an engine that is not optimised). How many steps a ring takes is counted in
+      `native/crates/eess-ts-native/src/rest/followed.rs`. The rings of `export *` did not end in 1.2.0 either, and `type P = P2` beside `type P2 = P` ended the process there.
 - [x] 61 forms beside 0.16.0: 56 differed before, and five do now, all by a base that stands in no module of its own: [bug 1192](../1192-extend-and-implement-follow-no-base-from-a-declared-module-or-a-global.md).
-- [x] The 424 declaration files: 2,198 pairs missed before, 34 now, all by [bug 1192](../1192-extend-and-implement-follow-no-base-from-a-declared-module-or-a-global.md). None is selected that 0.16.0 does not select.
+- [x] The 424 declaration files: 2,198 pairs missed before, 34 now, all by [bug 1192](../1192-extend-and-implement-follow-no-base-from-a-declared-module-or-a-global.md). None is selected that 0.16.0 does not select. (Without `esModuleInterop`,
+      `import React from 'react'` is an error of TypeScript, and the classes over it are found all the same.)
 - [x] Time and memory, each measured before and after with an optimised engine and seven names asked:
 
       | the project                                                          | before        | after         |

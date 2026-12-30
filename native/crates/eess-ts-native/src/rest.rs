@@ -17,6 +17,7 @@ use crate::reader::leads::{Namespaces, Start};
 
 /// A name followed to the class or the interface it is.
 mod followed;
+pub use followed::Meaning;
 
 // ─── Matchers ────────────────────────────────────────────────────────────────
 
@@ -1765,7 +1766,7 @@ impl<'p> World<'p> {
     fn clause_class(&self, at: &At<'p>, class: usize) -> Option<(At<'p>, usize)> {
         let clause = at.facts().classes[class].extra.extends.as_ref()?;
         if clause.root.is_some() {
-            return match self.follow(at, clause) {
+            return match self.follow(at, clause, Meaning::Value) {
                 Some(found) => found.class().map(|class| (found.at.clone(), class)),
                 None => None,
             };
@@ -1775,7 +1776,7 @@ impl<'p> World<'p> {
         // Read here as: exactly one of the names handed to the call is a class.
         let mut found: Vec<(At<'p>, usize)> = Vec::new();
         for name in &clause.mixin {
-            let base = self.follow(at, name);
+            let base = self.follow(at, name, Meaning::Value);
             found.extend(base.and_then(|base| Some((base.at.clone(), base.class()?))));
         }
         if found.len() == 1 { found.pop() } else { None }
@@ -1789,7 +1790,7 @@ impl<'p> World<'p> {
             let symbol = facts.classes[class].extra.symbol?;
             let mut found: Vec<(At<'p>, usize)> = Vec::new();
             for clause in facts.rest.declared(symbol).flat_map(|t| &t.extends) {
-                let base = self.follow(at, clause);
+                let base = self.follow(at, clause, Meaning::Type);
                 found.extend(base.and_then(|base| Some((base.at.clone(), base.class()?))));
             }
             return if found.len() == 1 { found.pop() } else { None };
