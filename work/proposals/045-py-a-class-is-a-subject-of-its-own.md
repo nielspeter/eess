@@ -99,7 +99,7 @@ By the session that leads the eess-py work, on three reviews (architecture, prod
 - It guards against a pass that is wrong and not against a rule nobody can use. "A package that is not installed is a cause", as written, leaves 58 % of the classes of 308 projects unjudged.
 - [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md) is Proposed and binds nothing. The criterion stands on [ADR-009](../../adr/009-agent-first-failure-surfaces.md) and on what `not_call` does.
 
-**The open questions, as ruled.** How far into a package: not at all where the rule names a class of the project's own, through the source where it names a library's. The words: `extend` both ways, the folder
+**The open questions, as ruled.** How far into a package: not at all where the rule names a class of the project's own, through the source where it names one of a library or of the standard library. The words: `extend` both ways, the folder
 filters, `have_name_matching`, `not_exist`; the record and `satisfy()` wait for a rule that asks. `extend` is the word, with "subclass" in its texts. A class made by a call is no subject, and as a base it is a name like any other; one
 bound twice is known where both bindings agree. A `Protocol` or an `ABC` counts where it is written as a base.
 
