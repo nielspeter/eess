@@ -591,14 +591,14 @@
     "host": {"description": "The language that wrote the rule, whose words its findings are said in (plan 0686, task 43; ADR-027 clause 2): `spelling` is each name of the dialect's description (`native/api`) as that language's builder writes it, generated with the builder. A step it does not hold is one the builder does not have, and no remedy offers it. `comment` opens a comment in the files the dialect judges, which a waiver is written in: `<!--` for eess-md; left out, Python's own `#`. A request with no `host` is said in the plan's own names, as TypeScript writes them.", "oneOf": [{"type": "object", "required": ["language"], "additionalProperties": false, "properties": {"language": {"const": "typescript"}, "spelling": {"type": "object", "additionalProperties": {"type": "string"}}}}, {"type": "object", "required": ["language", "spelling"], "additionalProperties": false, "properties": {"language": {"const": "python"}, "spelling": {"type": "object", "additionalProperties": {"type": "string"}}, "comment": {"enum": ["#", "<!--"]}}}]},
     "eess-py-rule": {"description": "An eess-py rule as the host's builder recorded it (spike 0695): `plan.chain` is `<subject>(project({ root, scriptDirs, ignore }))` and every step after it, in TypeScript's spelling (ADR-027 clause 2). A `satisfy` of `functions` takes one function of the rule's author (`plan-function`, with `host`, `as` and `description`, and a condition's `each`), called back as `eess-py-host-call` says. The interpreter's data is beside the plan, as `resolve` carries it (ADR-026 clause 1). `roots` are what every run of pytest shares, and `runs`, where given, each run with the roots it adds (plan 0686, task 97): each file is judged with the roots of its own run, in one receipt; where `runs` is left out every file is judged with `roots`, as one run. `declared` is the caller's statement of how its tests run, carried into the answer. The answer's stdout is one line, `eess-dialect-rule-said`: the evidenced receipt before the filters with `leftOut`, what the walk did not walk; with `\"describe\": true`, `describeRule()` read off the plan, which needs neither `environment` nor `roots`; any other rule request carries both, and the engine turns one away without them. With `\"select\": true` the answer is the elements the rule's filters hold of, or, where one cannot be judged or a glob of the rule matches no file, the refusal that says so (ADR-021 clause 6). With `terminal` (`check`, `warn` or `violations`, plan 0686, task 56), the answer is what the kernel's terminal says of the receipt (`eess-py-terminal-said`), in `format` (`terminal` where it is left out), its report's paths shown from `reportFrom`, the absolute folder its reader stands in, where that is another than `cwd` (bug 0965).", "allOf": [{"$ref": "#/$defs/envelope"}, {"type": "object", "required": ["cwd", "plan"], "properties": {"dialect": {"const": "eess-py"}, "op": {"const": "rule"}, "reportFrom": {"type": "string"}, "plan": { "$ref": "#/$defs/plan-with-no-null" }, "environment": {"allOf": [{"$ref": "#/$defs/eess-py-environment"}, {"type": "object", "required": ["builtin_names", "named_stdlib_modules"]}]}, "roots": {"type": "array", "items": {"$ref": "#/$defs/eess-py-root"}}, "select": {"type": "boolean"}, "describe": {"type": "boolean"}, "runs": {"description": "At least one run: an empty list is refused, as no run would judge a file.", "type": "array", "items": {"$ref": "#/$defs/eess-py-run"}}, "declared": {"$ref": "#/$defs/eess-py-declared"}, "install": {"description": "The command that installs every package of the project, where the host knows one (a uv workspace's): a note about what is not installed names it (task 42).", "type": "string"}, "terminal": {"enum": ["check", "warn", "violations"]}, "format": {"enum": ["terminal", "json", "github", "auto"]}, "host": {"$ref": "#/$defs/host"}}}, {"anyOf": [{"type": "object", "required": ["describe"], "properties": {"describe": {"const": true}}}, {"type": "object", "required": ["environment", "roots"]}]}]},
     "eess-py-host-call": {
-      "description": "What eess-py asks the host for a predicate or condition the rule's author wrote (plan 0686, task 58; ADR-025 clause 6): `test`, of elements each a record (`native/api/eess-py.json`, `elements`), for its host holds none of them; each is asked about once for a function and a rule, 2,048 in a call at most. A predicate is asked of what no filter before it leaves out, a condition of what is selected.",
+      "description": "What eess-py asks the host for a predicate or condition the rule's author wrote (plan 0686, task 58; ADR-025 clause 6): `test`, of elements each a record (`native/api/eess-py.json`, `elements`), for its host holds none of them, and all of the rule's one subject: a function's, or a call's (plan 1069); each is asked about once for a function and a rule, 2,048 in a call at most. A predicate is asked of what no filter before it leaves out, a condition of what is selected.",
       "type": "object",
       "required": ["call", "fn", "elements"],
       "additionalProperties": false,
       "properties": {
         "call": { "const": "test" },
         "fn": { "type": "integer", "minimum": 0 },
-        "elements": { "type": "array", "minItems": 1, "maxItems": 2048, "items": { "$ref": "#/$defs/eess-py-function" } }
+        "elements": { "type": "array", "minItems": 1, "maxItems": 2048, "items": { "oneOf": [{ "$ref": "#/$defs/eess-py-function" }, { "$ref": "#/$defs/eess-py-call" }] } }
       }
     },
     "eess-py-function": {
@@ -626,6 +626,30 @@
           }
         },
         "returns": { "type": ["string", "null"] },
+        "file": { "type": "string" },
+        "path": { "type": "string" },
+        "line": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "eess-py-call": {
+      "description": "`Call`, a call as its file writes it, and what it is given, in the order written (plan 1069): the record of the description (`native/api/eess-py.json`, `elements`), which holds each field's type and what it means.",
+      "type": "object",
+      "required": ["arguments", "file", "path", "line"],
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "kind", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": ["string", "null"] },
+              "kind": { "enum": ["positional", "keyword", "var-positional", "var-keyword"] },
+              "value": { "type": "string" }
+            }
+          }
+        },
         "file": { "type": "string" },
         "path": { "type": "string" },
         "line": { "type": "integer", "minimum": 1 }

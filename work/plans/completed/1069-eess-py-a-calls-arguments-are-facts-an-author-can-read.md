@@ -249,4 +249,5 @@ each a minor. (Phase 1 shows an adopter nothing: its changeset is a `none`.)
       helper (`at_it`, `judge.rs`); the host picks the record by the rule's subject (`Project.reader`); and the element's own name in
       a host's refusal is "a call" with its file and line, for the record has none to give. The page's rule asks for `check=`
       before it says that a `**` hides it, so `run(cmd, **options, check=True)` holds.
-      Twelve sabotage rows of the asking, each red, six of them new.
+      Twelve sabotage rows of the asking, each red, six of them new. The plan's schema (`native/conformance/eess-plan-1.schema.json`)
+      holds a call's record beside a function's, and the seam's test asks of both.
