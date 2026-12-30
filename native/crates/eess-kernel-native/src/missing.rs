@@ -106,7 +106,8 @@ impl Missing {
 
     /// Of a text whose glob a folder meets, and nothing in it: `folder` is there, and `glob` never reaches what it holds.
     pub fn expired_folder(&self, folder: &str, glob: &str, words: &Words) -> Fault {
-        let inside = format!("{}/**", glob.trim_end_matches('/'));
+        let glob = glob.trim_end_matches('/');
+        let inside = format!("{glob}/**");
         let last = glob.rsplit('/').next().unwrap_or(glob);
         let files = if last.contains('*') {
             " If files alone are meant, write their ending in the glob."
@@ -481,13 +482,13 @@ mod tests {
             told.fix,
             "Remove the declaration, and write 'src/inf*/**' in the rule to reach what is in it. If files alone are meant, write their ending in the glob."
         );
-        let told = missing("db", &[]).expired_folder("app/infra", "**/infra/", &python());
-        assert!(
-            told.fix
-                .ends_with("write \"**/infra/**\" in the rule to reach what is in it."),
-            "{}",
-            told.fix
-        );
+        for glob in ["**/infra", "**/infra/"] {
+            let told = missing("db", &[]).expired_folder("app/infra", glob, &python());
+            assert_eq!(
+                told.fix,
+                "Remove the declaration, and write \"**/infra/**\" in the rule to reach what is in it."
+            );
+        }
     }
 
     #[test]

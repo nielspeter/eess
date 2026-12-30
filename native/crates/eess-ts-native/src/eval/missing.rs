@@ -33,11 +33,9 @@ fn forbidden(rule: &Rule) -> Vec<&str> {
 /// Why a rule over modules cannot declare `text` missing: it is the name of a package, `knex`, `@scope/name` or `node:fs`. A ban on
 /// one is never held to be dead, installed or not and imported or not, so there is nothing to declare.
 fn is_a_package(text: &str) -> Option<String> {
-    let name = match text.strip_prefix('@').map(|scoped| scoped.split_once('/')) {
-        None => text,
-        Some(Some((scope, name))) if !scope.is_empty() => name,
-        Some(_) => return None,
-    };
+    let scoped = text.strip_prefix('@').and_then(|text| text.split_once('/'));
+    let scoped = scoped.filter(|(scope, _)| !scope.is_empty());
+    let name = scoped.map_or(text, |(_, name)| name);
     let letters = |c: char| c.is_ascii_alphanumeric() || "-_.:~".contains(c);
     // A file beside the tsconfig, of TypeScript's own ending: a package may be `chart.js`.
     let file = [".ts", ".tsx", ".mts", ".cts"]
