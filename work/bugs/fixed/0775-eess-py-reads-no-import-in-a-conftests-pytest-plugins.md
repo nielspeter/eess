@@ -74,12 +74,21 @@ that was green turned red, for each had findings already. Apart from packages th
   files are plugins only pytest's configuration says, and the name means nothing to anyone else. A finding shows it as `pytest_plugins = ["a.fixtures"]`.
 - pytest's own short names are the module that pytest imports, `_pytest.pytester`: `builtin_plugins` of pytest 7.0 to 9.2.
 - To a rule against cycles it is an import made later, so `ignoring="deferred-imports"` leaves it out.
-- **A list that is computed is passed over.** This record asked for a cause. Clause 3 has decided otherwise since, of every import by a computed name.
+- **A list that is computed is passed over.** This record asked for a cause. Clause 3 has decided otherwise since, of every import by a computed name. A list of which any part is computed is one of them: pytest imports the text in `["a.fixtures", *MORE]`, and eess-py passes the whole list over. Neither of the two computed lists that were counted has a text beside the computed part.
+- **That a text in `pytest_plugins` is an import is a decision of its own**, since no function of Python's imports it, but pytest: [ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 3, amended with this fix.
 - **A name that no module bears is a cause**, as of any import. An entry point's name is one, since eess-py reads no installed
-  package's entry points. Its `Fix:` says what else helps: to take it out of the list, for pytest loads each installed plugin by itself. (To write the plugin's module there instead is no help: pytest refuses it as one it has by another name.)
+  package's entry points. Its `Fix:` says what else helps: to take it out of the list where pytest loads each installed plugin by itself, and to write the plugin's module there where the project turns that off. Run on pytest 9.2.0, a test that needs the plugin's fixture:
+
+  | `pytest_plugins` holds | pytest loads plugins by itself                  | `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` or `--disable-plugin-autoload` | `-p no:<name>`     |
+  | ---------------------- | ----------------------------------------------- | ----------------------------------------------------------------- | ------------------ |
+  | the plugin's name      | passes                                          | passes                                                            | the plugin is gone |
+  | nothing                | passes                                          | the plugin is gone                                                | the plugin is gone |
+  | the plugin's module    | pytest stops: it has the module by another name | passes                                                            | passes             |
+
+  With `-p no:<name>` the name in the list does nothing, so to take it out changes nothing.
 
 ## Verification
 
 - [x] Red first, on the released eess-py 1.1.2: the reproduction passes by `check()` and by `eess check`. On this branch both are red, naming `a.fixtures` and the line (`packages/py/tests/test_pytest_plugins.py`, `test_what_a_conftest_names_for_pytest_is_an_import`).
-- [x] Recorded by the reference evaluator on CPython 3.12 to 3.15: the ten rules of `native/conformance/cases/py-rules/plugins`, each with a verdict written by hand, and the forms a module may write it in (`native/conformance/cases/py-facts/facts/inputs/pytest_plugins.py`). No other recorded answer moves.
-- [x] 9 sabotage rows, each red: beside their neighbours in `facts: …`, `imports: …` and `cycles: …`.
+- [x] Recorded by the reference evaluator on CPython 3.12 to 3.15: the eleven rules of `native/conformance/cases/py-rules/plugins`, each with a verdict written by hand, and the forms a module may write it in (`native/conformance/cases/py-facts/facts/inputs/pytest_plugins.py`). No other recorded answer moves.
+- [x] 10 sabotage rows, each red: beside their neighbours in `facts: …`, `imports: …` and `cycles: …`.

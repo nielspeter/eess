@@ -515,7 +515,82 @@
       "line": 1,
       "says": [
        "`helpers_namespace` is neither a module of the project nor installed",
-       "take it out of `pytest_plugins`, where it is an installed plugin's name to pytest, which loads each of those unasked"
+       "take it out of `pytest_plugins`, where it is an installed plugin's name to pytest, which loads each of those unasked, or write the plugin's module there instead, where the project turns that loading off"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module with no dot in its name that the rule forbids is no entry point's name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "e/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "plain.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "because": [
+     {
+      "file": "proj/e/conftest.py",
+      "line": 1,
+      "says": [
+       "`pytest_plugins = [\"plain\"]` imports `plain` (`proj/plain.py`)",
+       "which the rule forbids"
       ]
      }
     ]

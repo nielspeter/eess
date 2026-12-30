@@ -217,8 +217,9 @@ const BUILT_IN: &[&str] = &[
 ];
 
 /// What helps where a name in `pytest_plugins` is no module's: pytest loads what an installed package registers with it
-/// by itself, and refuses the plugin's module there as one it has by another name (run on pytest 9.2).
-const BY_ENTRY_POINT: &str = "take it out of `pytest_plugins`, where it is an installed plugin's name to pytest, which loads each of those unasked";
+/// by itself, and refuses the plugin's module there as one it has by another name. Where that loading is turned off it is the other way
+/// round: the plugin is gone with its name, and its module is taken (both run on pytest 9.2).
+const BY_ENTRY_POINT: &str = "take it out of `pytest_plugins`, where it is an installed plugin's name to pytest, which loads each of those unasked, or write the plugin's module there instead, where the project turns that loading off (`PYTEST_DISABLE_PLUGIN_AUTOLOAD` or `--disable-plugin-autoload`)";
 
 /// Each module that a change of `pytest_plugins` names (bug 0775): pytest imports it as `importlib.import_module` does, once it has
 /// imported the module that names it, whichever file that is (a conftest, a test module, or a plugin that one of them

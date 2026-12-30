@@ -2279,8 +2279,8 @@ class Project:
         if None not in answers and (not any(cause for _, _, cause, *_ in answers) or len({text for _, text, *_ in answers}) == 1):
             line, text, cause, *rest = min(answers)
             # pytest asks first which installed plugin has an entry point of that name, which no file of the project says.
-            if cause and "." not in row["module"] and "by_pytest" in row:
-                text = or_else(text, "take it out of `pytest_plugins`, where it is an installed plugin's name to pytest, which loads each of those unasked")
+            if "by_pytest" in row and cause and "." not in row["module"]:
+                text = or_else(text, "take it out of `pytest_plugins`, where it is an installed plugin's name to pytest, which loads each of those unasked, or write the plugin's module there instead, where the project turns that loading off (`PYTEST_DISABLE_PLUGIN_AUTOLOAD` or `--disable-plugin-autoload`)")
             return line, text, cause, *rest
         return row["line"], f"what `{written}` imports is not known: {self.turns_on_the_roots(every)}", True
 

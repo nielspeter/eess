@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "6120657d7d35d4c74ad407e7705d4375562af487642e7d57d229e3c8b3bdd257",
-  "fixture": "66481a7acf72c071bf3462963945b98ecc788c7f5dbd32803958092ddf95c9cd"
+  "rules.json": "b66f2cf497e30696a848ec10da15fba966c56595c2c880b965b4724de2a28289",
+  "fixture": "d8c36ff88ba76a4b8cd6d8bb9860713dce4906adfbd8d90692a39610ac90f8d1"
  },
  "rules": [
   "what a conftest names in `pytest_plugins` is imported",
@@ -20,38 +20,39 @@
   "a plugin that the rule allows is allowed",
   "a plugin of pytest's own is in pytest's package",
   "a name that nothing holds may be an entry point's",
+  "a module with no dot in its name that the rule forbids is no entry point's name",
   "a module that a package of the project has not",
   "a plugin that imports the conftest that names it is a cycle",
   "a cycle over a plugin is closed only later"
  ],
  "compared": {
   "3.12": {
-   "bound": 8,
+   "bound": 9,
    "raised": 0,
    "skipped": 2,
    "excused": 0,
-   "calls": 8
+   "calls": 9
   },
   "3.13": {
-   "bound": 8,
+   "bound": 9,
    "raised": 0,
    "skipped": 2,
    "excused": 0,
-   "calls": 8
+   "calls": 9
   },
   "3.14": {
-   "bound": 8,
+   "bound": 9,
    "raised": 0,
    "skipped": 2,
    "excused": 0,
-   "calls": 8
+   "calls": 9
   },
   "3.15": {
-   "bound": 8,
+   "bound": 9,
    "raised": 0,
    "skipped": 2,
    "excused": 0,
-   "calls": 8
+   "calls": 9
   }
  },
  "answers": {
@@ -797,8 +798,29 @@
        "message": "what `pytest_plugins = [\"helpers_namespace\"]` imports is not known: `helpers_namespace` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name, or give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant, or take it out of `pytest_plugins`, where it is an installed plugin's name to pytest, which loads each of those unasked. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant, or take it out of `pytest_plugins`, where it is an installed plugin's name to pytest, which loads each of those unasked, or write the plugin's module there instead, where the project turns that loading off (`PYTEST_DISABLE_PLUGIN_AUTOLOAD` or `--disable-plugin-autoload`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module with no dot in its name that the rule forbids is no entry point's name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'e/*.py' should not import files 'plain.py'",
+       "ruleId": null,
+       "file": "proj/e/conftest.py",
+       "element": "e.conftest",
+       "line": 1,
+       "message": "`pytest_plugins = [\"plain\"]` imports `plain` (`proj/plain.py`), which the rule forbids: files 'plain.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -1602,8 +1624,29 @@
        "message": "what `pytest_plugins = [\"helpers_namespace\"]` imports is not known: `helpers_namespace` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name, or give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant, or take it out of `pytest_plugins`, where it is an installed plugin's name to pytest, which loads each of those unasked. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant, or take it out of `pytest_plugins`, where it is an installed plugin's name to pytest, which loads each of those unasked, or write the plugin's module there instead, where the project turns that loading off (`PYTEST_DISABLE_PLUGIN_AUTOLOAD` or `--disable-plugin-autoload`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module with no dot in its name that the rule forbids is no entry point's name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'e/*.py' should not import files 'plain.py'",
+       "ruleId": null,
+       "file": "proj/e/conftest.py",
+       "element": "e.conftest",
+       "line": 1,
+       "message": "`pytest_plugins = [\"plain\"]` imports `plain` (`proj/plain.py`), which the rule forbids: files 'plain.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -2417,8 +2460,29 @@
        "message": "what `pytest_plugins = [\"helpers_namespace\"]` imports is not known: `helpers_namespace` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name, or give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant, or take it out of `pytest_plugins`, where it is an installed plugin's name to pytest, which loads each of those unasked. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant, or take it out of `pytest_plugins`, where it is an installed plugin's name to pytest, which loads each of those unasked, or write the plugin's module there instead, where the project turns that loading off (`PYTEST_DISABLE_PLUGIN_AUTOLOAD` or `--disable-plugin-autoload`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module with no dot in its name that the rule forbids is no entry point's name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'e/*.py' should not import files 'plain.py'",
+       "ruleId": null,
+       "file": "proj/e/conftest.py",
+       "element": "e.conftest",
+       "line": 1,
+       "message": "`pytest_plugins = [\"plain\"]` imports `plain` (`proj/plain.py`), which the rule forbids: files 'plain.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -3240,8 +3304,29 @@
        "message": "what `pytest_plugins = [\"helpers_namespace\"]` imports is not known: `helpers_namespace` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name, or give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant, or take it out of `pytest_plugins`, where it is an installed plugin's name to pytest, which loads each of those unasked. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name, or give the folder it is imported from as a root, or forbid the module by its name, where a file of the project is meant, or take it out of `pytest_plugins`, where it is an installed plugin's name to pytest, which loads each of those unasked, or write the plugin's module there instead, where the project turns that loading off (`PYTEST_DISABLE_PLUGIN_AUTOLOAD` or `--disable-plugin-autoload`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module with no dot in its name that the rule forbids is no entry point's name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'e/*.py' should not import files 'plain.py'",
+       "ruleId": null,
+       "file": "proj/e/conftest.py",
+       "element": "e.conftest",
+       "line": 1,
+       "message": "`pytest_plugins = [\"plain\"]` imports `plain` (`proj/plain.py`), which the rule forbids: files 'plain.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,

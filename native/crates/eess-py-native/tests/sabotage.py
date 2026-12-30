@@ -1210,6 +1210,7 @@ ROWS = [
     ("imports: a plugin of pytest's own is a module by its short name", IMPORTS, "if BUILT_IN.contains(&name.as_str())", "if false && BUILT_IN.contains(&name.as_str())"),
     ("imports: a name that pytest refuses is asked for", IMPORTS, ".all(|part| !part.is_empty())", ".all(|_| true)"),
     ("imports: a plugin's name is a module's alone", IMPORTS, "message = or_else(&message, BY_ENTRY_POINT);", ""),
+    ("imports: a module that the rule forbids may be an entry point's name", IMPORTS, "if cause && importing.by_pytest", "if importing.by_pytest"),
     ("imports: a module of a package may be an entry point's name", IMPORTS, "importing.by_pytest && !module.contains('.')", "importing.by_pytest"),
     ("imports: one assigned a name is asked where it is assigned", IMPORTS, "read.is_some_and(|read| variables.contains(&(alias.name.as_str(), read.line)))", "read.is_some_and(|_| false)"),
     ("calls: no element of calls()", JUDGE, ".for_each(|call| add(What::Call(call)));", ".for_each(|_| ());"),
