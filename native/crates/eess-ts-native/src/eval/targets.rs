@@ -295,18 +295,18 @@ impl<'c, 'p> Targets<'c, 'p> {
             return Ok(dead(true, advice));
         }
         let near = near(glob, &there)?;
-        let further_in = missing::imported_further_in(self.context, glob);
-        // What the project does not read may be there too, on the disk or in a package.
+        let hidden = missing::an_import_elsewhere(self.context, glob);
+        // What the project does not read may be met from another folder too, on the disk or in a package.
         let anywhere = [format!("**/{glob}"), format!("**/{in_it}")];
         let mut anywhere = anywhere.iter().filter(|_| !glob.starts_with("**/"));
-        let meant = if let Some(there) = &further_in {
+        let meant = if let Some(there) = &hidden {
             format!(
-                " A glob is read from the project's folder, and \"{}\" names {}: if that is meant, write it.",
+                " A glob is read from the project's folder, and \"{}\" reaches {}: if that is meant, write it.",
                 there.written, there.place
             )
         } else if let Some(anywhere) = anywhere.find(|glob| is_met(glob)) {
             format!(
-                " A glob is read from the tsconfig's folder, and \"{anywhere}\" from any: if that is meant, write it."
+                " A glob is read from the project's folder, and \"{anywhere}\" from any: if that is meant, write it."
             )
         } else if let Some(near) = near.iter().find(|near| is_met(&near.whole)) {
             format!(
@@ -316,9 +316,9 @@ impl<'c, 'p> Targets<'c, 'p> {
         } else {
             String::new()
         };
-        // What is there further in, and a name one slip away, are to be answered, or the declaration is a finding for them.
+        // What a declaration hides, and a name one slip away, are to be answered, or the declaration is a finding for them.
         let slip = near.iter().find(|near| near.slip);
-        let answers = further_in.iter().map(|there| there.answer.as_str());
+        let answers = hidden.iter().map(|there| there.answer.as_str());
         let answers: Vec<&str> = answers
             .chain(slip.map(|near| near.written.as_str()))
             .collect();

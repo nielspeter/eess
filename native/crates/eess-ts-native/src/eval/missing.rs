@@ -7,7 +7,7 @@
 use std::collections::BTreeSet;
 
 use eess_kernel::glob::negation;
-use eess_kernel::missing::{Declared, Declares, Elsewhere, Fault, Missing, elsewhere, folder_met};
+use eess_kernel::missing::{Declared, Declares, Elsewhere, Fault, Missing, Named, elsewhere, folder_met};
 use eess_kernel::violation::UNSUPPRESSABLE;
 use eess_kernel::words::TYPESCRIPT;
 
@@ -162,24 +162,26 @@ fn meets(context: &Context, glob: &str, asked: Asked) -> Option<Met> {
     import.map(|import| Met::Import(format!("{import},")))
 }
 
-/// What `glob` names that is there further in, of what the project reads and imports ([`eess_kernel::missing::elsewhere`]).
-pub(super) fn imported_further_in(context: &Context, glob: &str) -> Option<Elsewhere> {
-    further_in(context, (glob, &[]), Asked::Imports)
+/// What `glob` hides, declared missing, of what the project reads and imports.
+pub(super) fn an_import_elsewhere(context: &Context, glob: &str) -> Option<Elsewhere> {
+    met_elsewhere(context, (glob, &[]), Asked::Imports)
 }
 
-/// [`imported_further_in`], of what `asked` says may meet a glob, and but for what `not` answers.
-fn further_in(
+/// Where what `asked` says may meet a glob meets this one from another folder, but for what `not` answers ([`elsewhere`]).
+fn met_elsewhere(
     context: &Context,
     (glob, not): (&str, &[String]),
     asked: Asked,
 ) -> Option<Elsewhere> {
     let ground = context.world.ground();
-    let names = files(context, asked).map(|path| {
-        let mut names: Vec<&str> = ground.names_in_the_project(path).collect();
-        names.sort_by_key(|name| name.len());
-        names
+    let files = files(context, asked).map(|path| {
+        let (read_from, repository) = ground.names_from_roots(path);
+        Named {
+            read_from,
+            repository,
+        }
     });
-    elsewhere(glob, not, names).ok().flatten()
+    elsewhere(glob, not, files).ok().flatten()
 }
 
 /// The first file of the project that `glob` matches, by the name that a finding gives it.
@@ -259,7 +261,7 @@ pub(super) fn of(rule: &Rule, context: &Context) -> Vec<Finding> {
         }
         // A slice is no path: its name is all of it.
         if asked != Asked::Slices
-            && let Some(there) = further_in(context, (glob, &missing.not), asked)
+            && let Some(there) = met_elsewhere(context, (glob, &missing.not), asked)
         {
             return Some(missing.elsewhere(glob, &there, &TYPESCRIPT));
         }

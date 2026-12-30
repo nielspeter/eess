@@ -242,7 +242,20 @@ fn a_dead_target_says_what_to_write_and_how_to_declare_it() {
         (
             "a/src/infra/**",
             format!(
-                "nothing meets \"a/src/infra/**\", {NOTHING} A glob is read from the tsconfig's folder, and \"**/a/src/infra/**\" from any: if that is meant, write it. {DECLARE} .expectMissing('a/src/infra/**')."
+                "nothing meets \"a/src/infra/**\", {NOTHING} A glob is read from the project's folder, and \"**/a/src/infra/**\" reaches a/src/infra/k.ts: if that is meant, write it. {DECLARE} .expectMissing('a/src/infra/**', {{ not: '**/a/src/infra/**' }})."
+            ),
+        ),
+        // A path from `src`, and one of what the project does not read.
+        (
+            "infra/**",
+            format!(
+                "nothing meets \"infra/**\", {NOTHING} A glob is read from the project's folder, and \"src/infra/**\" reaches src/infra/k.ts: if that is meant, write it. {DECLARE} .expectMissing('infra/**', {{ not: 'src/infra/**' }})."
+            ),
+        ),
+        (
+            "gen/**",
+            format!(
+                "nothing meets \"gen/**\", {NOTHING} A glob is read from the project's folder, and \"**/gen/**\" from any: if that is meant, write it. {DECLARE} .expectMissing('gen/**')."
             ),
         ),
         // On the disk alone.
