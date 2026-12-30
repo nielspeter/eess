@@ -10054,7 +10054,8 @@
       "file": "",
       "line": 0,
       "says": [
-       "expectMissing('**/importers') has expired: the folder src/app/importers is there"
+       "expectMissing('**/importers') has expired",
+       "the folder src/app/importers is there"
       ]
      }
     ]
@@ -10136,7 +10137,8 @@
       "file": "",
       "line": 0,
       "says": [
-       "expectMissing('src/app/imp*') has expired: the folder src/app/importers is there"
+       "expectMissing('src/app/imp*') has expired",
+       "the folder src/app/importers is there"
       ]
      }
     ]
@@ -10218,7 +10220,8 @@
       "file": "",
       "line": 0,
       "says": [
-       "expectMissing('src/app/improters/frms.py') has a near name: 'src/app/importers' is there"
+       "expectMissing('src/app/improters/frms.py') has a near name",
+       "'src/app/importers' is there"
       ]
      }
     ]
