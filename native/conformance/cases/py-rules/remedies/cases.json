@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "cbdccf9ca40e90c1b8eb947d887f89e0251f90f52ed447781a83b1b4672b1766",
+  "rules.json": "a850b03b2020842cb4cada5d8ad0193ca1d139d937741bedb7092837203f2f1c",
   "fixture": "256ad70d5b05b69fba7cd01d7f8e0b90dbc6cd20884f12627991f72ba2c347fe"
  },
  "rules": [
@@ -2622,7 +2622,7 @@
      "kernel": [],
      "findings": [
       {
-       "rule": "modules that reside in 'web/tools.py' should not import files '{.gen,web}/tool*.py'",
+       "rule": "modules that reside in 'web/tools.py' should not import files '@(.gen|web)/tool*.py'",
        "ruleId": null,
        "file": "shop/web/tools.py",
        "element": "web.tools",
@@ -6136,7 +6136,7 @@
      "kernel": [],
      "findings": [
       {
-       "rule": "modules that reside in 'web/tools.py' should not import files '{.gen,web}/tool*.py'",
+       "rule": "modules that reside in 'web/tools.py' should not import files '@(.gen|web)/tool*.py'",
        "ruleId": null,
        "file": "shop/web/tools.py",
        "element": "web.tools",
@@ -9666,7 +9666,7 @@
      "kernel": [],
      "findings": [
       {
-       "rule": "modules that reside in 'web/tools.py' should not import files '{.gen,web}/tool*.py'",
+       "rule": "modules that reside in 'web/tools.py' should not import files '@(.gen|web)/tool*.py'",
        "ruleId": null,
        "file": "shop/web/tools.py",
        "element": "web.tools",
@@ -13216,7 +13216,7 @@
      "kernel": [],
      "findings": [
       {
-       "rule": "modules that reside in 'web/tools.py' should not import files '{.gen,web}/tool*.py'",
+       "rule": "modules that reside in 'web/tools.py' should not import files '@(.gen|web)/tool*.py'",
        "ruleId": null,
        "file": "shop/web/tools.py",
        "element": "web.tools",

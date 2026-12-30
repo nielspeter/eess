@@ -5,11 +5,12 @@ glob is written as the finding says."""
 from __future__ import annotations
 
 import pathlib
+from collections.abc import Callable
 
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, except_handlers, functions, project
+from eess_py import ArchRuleError, Rule, except_handlers, files, functions, modules, project
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -135,3 +136,50 @@ def test_a_kept_folder_named_as_a_folder_is_told_what_to_write_whatever_lies_lef
     (found,) = failed.value.violations
     assert "it names a folder, and a glob matches files: write 'app/**'" in found.message, found.message
     assert "node_modules" not in found.message, found.message
+
+
+#: A project whose folder is `app/domain` and whose files are `app/db.py` and `app/migrations.py`; the rule, by its glob in braces; what
+#: the finding calls the place that matches no file, and what is near it.
+IN_BRACES = [
+    pytest.param(lambda: modules(project()).that().reside_in("app/{domian,legacy}/**").should().not_import(files("app/db.py")),
+                 """this rule's "app/domian/**", from the braces of reside_in("app/{domian,legacy}/**"), matches no file, so it selects nothing""",
+                 "app/domain", id="a folder of reside_in"),
+    pytest.param(lambda: modules(project()).that().reside_in("app/db.py").should().not_import(files("app/{domian,legacy}/**")),
+                 """this rule's target "app/domian/**", from the braces of files("app/{domian,legacy}/**"), names no file""",
+                 "app/domain", id="a folder that is forbidden"),
+    pytest.param(lambda: modules(project()).that().do_not_reside_in("app/{db,migrtaions}.py").should().not_import(files("app/domain/**")),
+                 """this rule's "app/migrtaions.py", from the braces of do_not_reside_in("app/{db,migrtaions}.py"), matches no file, so it leaves nothing out""",
+                 "app/migrations.py", id="a file of do_not_reside_in"),
+    pytest.param(lambda: modules(project(ignore=["app/{legcay,domain}/**"])).should().not_import(files("app/db.py")),
+                 """this rule's "app/legcay/**", from the braces of project(ignore=…) glob "app/{legcay,domain}/**", matches no file, so it leaves nothing out""",
+                 "app/legacy", id="a folder of ignore"),
+]
+
+
+def braces_tree(tmp_path: pathlib.Path) -> None:
+    for name in ("app/__init__.py", "app/db.py", "app/migrations.py", "app/domain/a.py", "app/legacy/old.py"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("", encoding="utf-8")
+
+
+@pytest.mark.parametrize(("rule", "says", "near"), IN_BRACES)
+def test_a_place_in_braces_that_matches_no_file_is_red_whatever_the_others_match(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch,
+                                                                               rule: Callable[[], Rule], says: str, near: str) -> None:
+    """The misspelt folder was judged by no rule and nothing said so, while the other place in the braces matched (bug 1241)."""
+    braces_tree(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(ArchRuleError) as failed:
+        rule().check()
+    (found,) = failed.value.violations
+    assert found.message.startswith(says), found.message
+    assert found.message.endswith(f"; near it is `{near}`"), found.message
+    assert found.suggestion is not None and "No waiver applies to this." in found.suggestion, found.suggestion
+
+
+@pytest.mark.parametrize("glob", ["app/{domain,legacy}/**", "app/{db,migrations}.py", "app/domain/*.{py,pyi}", "app/{domain,legacy}/{a,old}.py"])
+def test_braces_of_which_each_place_matches_a_file_are_green(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, glob: str) -> None:
+    """The guide's own forms; a file's ending, which is whichever there is; and two braces of which one pair is not there."""
+    braces_tree(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    modules(project()).that().reside_in(glob).should().not_import(files("app/__init__.py")).check()
+    modules(project()).that().do_not_reside_in(glob).should().not_import(files(glob)).check()

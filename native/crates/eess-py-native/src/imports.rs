@@ -15,7 +15,7 @@ use crate::defined::{Unchecked, declared_module, expired, found_of, no_module, p
 use crate::facts::{
     AllChange, ByName, Call, Facts, Import, ImportContext, ImportKind, PYTEST_PLUGINS, Reference,
 };
-use crate::globs;
+use crate::globs::{self, NamesNothing};
 use crate::modules::{
     Asked, Borne, Declarable, Dependency, INSTALL_OR_CORRECT, Module, Modules, Named, Place,
     Settled, Thing, WhereBorne, folder_over,
@@ -1477,17 +1477,23 @@ pub(crate) fn faults<'t>(
                         )));
                         continue;
                     }
-                    if let Some(why) =
-                        globs::names_nothing(modules.resolver.reading(), glob, modules.project)?
-                    {
-                        faults.push(Fault::Dead {
-                            message: format!(
-                                "{} names no file: {why}",
-                                words.called("files", &[glob])
-                            ),
-                            fix: "Correct the glob.".to_owned(),
-                            found: 0,
-                        });
+                    let named = words.called("files", &[glob]);
+                    let dead = |message: String, fix: &str| Fault::Dead {
+                        message,
+                        fix: fix.to_owned(),
+                        found: 0,
+                    };
+                    match globs::names_nothing(modules.resolver.reading(), glob, modules.project)? {
+                        NamesNothing::Whole(why) => faults.push(dead(
+                            format!("{named} names no file: {why}"),
+                            "Correct the glob.",
+                        )),
+                        NamesNothing::Halves(halves) => {
+                            faults.extend(halves.into_iter().map(|(half, why)| {
+                                let half = globs::of_the_braces(&half, &named, words);
+                                dead(format!("{half} names no file: {why}"), globs::MEND_HALF)
+                            }));
+                        }
                     }
                 }
             }

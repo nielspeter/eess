@@ -84,7 +84,7 @@ import sqlite3
 ```
 
 `reside_in` and `do_not_reside_in` take one glob each; several places are one glob with
-braces, `do_not_reside_in("app/{db,migrations}.py")`. `RULES` is a list of rules, or a function that returns one, and it is all that is read.
+braces, `do_not_reside_in("app/{db,migrations}.py")`, each of which must match a file. `RULES` is a list of rules, or a function that returns one, and it is all that is read.
 A rule that would judge nothing fails: one whose glob matches no file, one that names a package nothing installs (declare
 one you mean never to install with `.expect_missing("psycopg")`), and a file whose `RULES` is empty.
 
