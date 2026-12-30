@@ -8,7 +8,7 @@ use std::cell::OnceCell;
 use std::collections::{BTreeSet, HashSet};
 
 use eess_kernel::glob::negation;
-use eess_kernel::glob_syntax::dead_halves;
+use eess_kernel::glob_syntax::{dead_halves, halves_of_the_first_name};
 use eess_kernel::missing::{folder_met, near};
 use eess_kernel::words::TYPESCRIPT;
 use serde_json::{Value, json};
@@ -162,7 +162,7 @@ impl<'c, 'p> Targets<'c, 'p> {
                 advice: unknown(&of.glob, why),
                 glob: of.glob.clone(),
             }],
-            Met::NotAsked(_) => Vec::new(),
+            // What is alive by one half, or by one that is not asked, may have a dead one.
             _ => {
                 let lives = |half: &str| Ok(self.meets(half) != Met::Nothing);
                 let halves = dead_halves(&of.glob, &lives)?.into_iter();
@@ -188,10 +188,21 @@ impl<'c, 'p> Targets<'c, 'p> {
         if let Some(package) = self.package(glob) {
             return Met::Package(package.to_string());
         }
+        // A first name with braces is another in each half, and what one of them may be, the glob may be.
+        let halves = halves_of_the_first_name(glob);
+        if !halves.is_empty() {
+            let mut each: Vec<Met> = halves.iter().map(|half| self.meets(half)).collect();
+            let unknown = each.iter().position(|met| matches!(met, Met::Unknown(_)));
+            let met = unknown.or_else(|| each.iter().position(|met| *met != Met::Nothing));
+            return met.map_or(Met::Nothing, |at| each.swap_remove(at));
+        }
         if missing::is_a_package(glob) {
             return Met::NotAsked("a package's name");
         }
         let names: Vec<&str> = glob.split('/').collect();
+        if names.len() == 1 && may_be_a_package(glob) {
+            return Met::NotAsked("one name, which a package may have that is not installed");
+        }
         if names.contains(&"..") {
             return Met::NotAsked("a path that goes up, which an import's text alone can meet");
         }
@@ -205,8 +216,9 @@ impl<'c, 'p> Targets<'c, 'p> {
         if left_out.is_some_and(by_itself) {
             return Met::NotAsked("a folder that eess does not look into");
         }
-        // `moment/locale/**` is a path in a package, installed or not, and so is `scr/infra/**` to a reader that knows no folder of
-        // the name. One that is there is a folder.
+        // A ban on a package is never dead: it finds the package on the day that it comes. `moment/locale/**` is a path in one,
+        // installed or not, `@acme/*` is each of a scope, and so is `scr/infra/**` to a reader that knows no folder of the name. One
+        // that is there is a folder.
         if let Some(package) = package_of(glob) {
             let folder = format!("**/{package}");
             let read = !ground.folders_named(&folder, &HashSet::new()).is_empty();
@@ -237,7 +249,7 @@ impl<'c, 'p> Targets<'c, 'p> {
     }
 
     /// The package that `glob` meets: by its name or its folder in a `node_modules`, or by a path in it where the glob begins
-    /// with the package's name in letters.
+    /// with the package's name, in letters or in part.
     fn package(&self, glob: &str) -> Option<&str> {
         let whole = Target::import(glob).ok()?;
         let first = package_of(glob).and_then(|name| Target::import(name).ok());
@@ -247,7 +259,7 @@ impl<'c, 'p> Targets<'c, 'p> {
         let root = self.context.project.roots.first();
         let root = root.map_or("", String::as_str);
         let packages = self.packages.get_or_init(|| {
-            let of_node = crate::node_names::bare_names().map(str::to_string);
+            let of_node = crate::node_names::names().map(str::to_string);
             of_node.chain(bare_folder::packages(self.context)).collect()
         });
         let packages = packages.iter().map(String::as_str);
@@ -339,18 +351,23 @@ impl<'c, 'p> Targets<'c, 'p> {
     }
 }
 
-/// The name in letters that `glob` begins with where it goes on after it, and so may be a path in a package: `moment` of
-/// `moment/locale/**`, `@acme/kit` of `@acme/kit/internal/**`, and none of `@acme/**`.
+/// What `glob` begins with that may be the name of a package, whole or in part, a scope with the name after it: `moment` of
+/// `moment/locale/**`, `eslint-*` of `eslint-*/lib/**`, `@acme/*` of `@acme/*/internal/**`.
 fn package_of(glob: &str) -> Option<&str> {
     let mut ends = glob.match_indices('/').map(|(at, _)| at);
     let end = if glob.starts_with('@') {
-        ends.nth(1)?
+        ends.nth(1)
     } else {
-        ends.next()?
+        ends.next()
     };
-    let name = &glob[..end];
-    let lettered = !matches!(name, "" | "." | "..") && bare_folder::in_letters(name);
-    lettered.then_some(name)
+    let name = &glob[..end.unwrap_or(glob.len())];
+    may_be_a_package(name).then_some(name)
+}
+
+/// Whether a package may be of a `name` that a glob begins with: it says something of the name. `**`, `*` and `.` say nothing, so a
+/// glob that begins with one is a path.
+fn may_be_a_package(name: &str) -> bool {
+    name.contains(char::is_alphanumeric)
 }
 
 /// What is said of `glob` where what meets it is not known.

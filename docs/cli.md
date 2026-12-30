@@ -87,7 +87,7 @@ Globs that the rules forbid an import by: 9 (6 met by a file that the project re
     src/old/** (layers/no-old): src/old/cache/x.json
 ```
 
-In `--format json` each glob is an entry in `targets`: `rule`, `glob`, `ground` (`project`, `import`, `disk`, `package`, `declared`, `not-asked`, `not-determined` or `none`), and `at`, the file or the reason. A glob is not asked where it may be a path in a package that is not installed (`moment/locale/**`), where it begins with `..`, and where it names a folder that eess does not look into (`**/dist/**`).
+In `--format json` each glob is an entry in `targets`: `rule`, `glob`, `ground` (`project`, `import`, `disk`, `package`, `declared`, `not-asked`, `not-determined` or `none`), and `at`, the file or the reason. A ban on a package is never reported, installed or not: it finds the package on the day that it comes. So a glob is not asked where it is one name (`knex`, `eslint-*`), nor where no folder has the name that it begins with (`@vendor/**`, `moment/locale/**`). Nor is one that begins with `..`, or one that names a folder that eess does not look into (`**/dist/**`).
 
 ### `explain` — Dump Rule Metadata
 

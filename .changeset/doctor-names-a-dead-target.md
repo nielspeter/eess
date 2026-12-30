@@ -14,6 +14,8 @@ nothing meets "src/infar/**", so the rule forbids nothing by it: … "src/infra"
 .expectMissing('src/infar/**', { not: 'src/infra' }).
 ```
 
+A ban on a package is not told, installed or not: one name (`knex`, `eslint-*`), a scope (`@vendor/**`), or a path that begins with a name that no folder has (`moment/locale/**`).
+
 **Who is affected:** you run `doctor` in CI, or have a test that `diagnose(rules)` is empty. `check`, `.check()` and `checkAll()` say what they said.
 
 **What to do:** correct the glob, or declare it with `.expectMissing()`, which this release has too.

@@ -97,6 +97,11 @@ pub(crate) fn bare_names() -> impl Iterator<Item = &'static str> {
     NAMES.iter().filter_map(|name| name.strip_prefix(PREFIX))
 }
 
+/// Each name that an import may write one of these by, `fs` and `node:fs`.
+pub(crate) fn names() -> impl Iterator<Item = &'static str> {
+    bare_names().chain(NAMES)
+}
+
 /// The other name of the module of Node's own that an import of `specifier` names; `asked`: whether the
 /// nearest `package.json` asks for a package. With the prefix it is Node's wherever it is written.
 pub(crate) fn other_name_beside(

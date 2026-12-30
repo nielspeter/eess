@@ -159,7 +159,31 @@ fn each_ground_keeps_a_target_alive_by_itself() {
             "not-asked",
             "a package that is not installed, for no folder is of the name",
         ),
-        ("@old/**", "none", ""),
+        (
+            "@old/**",
+            "not-asked",
+            "a package that is not installed, for no folder is of the name",
+        ),
+        (
+            "eslint-*",
+            "not-asked",
+            "one name, which a package may have that is not installed",
+        ),
+        (
+            "eslint-*/lib/**",
+            "not-asked",
+            "a package that is not installed, for no folder is of the name",
+        ),
+        // A folder is of the name, or of a part of it.
+        ("gen*/infar/**", "none", ""),
+        ("node:*", "package", "node:_http_agent"),
+        // What one half of the first name may be, the glob may be; and it is dead where each is.
+        (
+            "{infra,redis}/infar/**",
+            "not-asked",
+            "a package that is not installed, for no folder is of the name",
+        ),
+        ("{src/infar,src/gone}/**", "none", ""),
         // The folder is in `src`.
         ("infra/k.ts", "none", ""),
         // A folder is no file, so nothing in it is met.
@@ -283,6 +307,23 @@ fn a_dead_target_says_what_to_write_and_how_to_declare_it() {
             DECLARE.replace("declare it:", apart)
         )
     );
+}
+
+/// A half that is a path is told beside one that may be a package's, and a half that is not known makes the glob not known.
+#[test]
+fn a_first_name_with_braces_is_as_many_as_it_has_halves() {
+    let dir = repository("first");
+    let glob = "{redis,src/infar}/**";
+    let (half, said) = advice(&dir, glob);
+    let within = said_within(&dir, forbids(json!(["{redis/lib,src/infar}/**"])), Some(1));
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(half, "src/infar/**");
+    assert!(
+        said.contains("one of the globs that the braces of \"{redis,src/infar}/**\" make"),
+        "{said}"
+    );
+    assert_eq!(within.targets[0]["ground"], "not-determined");
+    assert_eq!(within.findings.len(), 1);
 }
 
 #[test]

@@ -148,6 +148,94 @@ describe('a glob that a rule forbids an import by, and that nothing meets', () =
   })
 })
 
+/**
+ * A ban on a package is never dead: it finds the package on the day that it comes. So a glob is asked as a path only where its first
+ * name can be a folder that is there. Each row over a project that has none of the packages, and over one that has all of them and a
+ * folder of each name that a package may have too.
+ */
+describe('a ban on a package that is not installed', () => {
+  const scenes: Record<string, string[]> = {
+    bare: [],
+    installed: [
+      'node_modules/@vendor/client/index.js',
+      'node_modules/eslint-config-x/index.js',
+      'node_modules/moment/index.js',
+      'node_modules/knex/index.js',
+      'node_modules/pg/index.js',
+    ],
+    folders: ['src/eslint-rules/x.ts', 'src/moment/x.ts', 'src/knex/x.ts', 'src/pg/x.ts'],
+  }
+  /** What `doctor` says of the globs, over a project with `files` beside the ones that every scene has. */
+  function doctorOver(
+    files: string[],
+    globs: string[],
+  ): { status: number | null; document: unknown } {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'eess-ts-1248-package-')))
+    try {
+      const index = pathToFileURL(resolve(import.meta.dirname, '../dist/index.js')).href
+      const written = {
+        '.git/HEAD': '',
+        'package.json': '{ "name": "x", "private": true, "type": "module" }\n',
+        'tsconfig.json':
+          '{ "compilerOptions": { "module": "NodeNext", "moduleResolution": "NodeNext", "types": [] }, "include": ["src"] }\n',
+        'src/app/a.ts': 'export const a = 1\n',
+        ...Object.fromEntries(files.map((file) => [file, 'export const x = 1\n'])),
+        'x.rules.mjs': `import { modules, project } from '${index}'\nexport default [modules(project('tsconfig.json')).should().notImportFrom(...${JSON.stringify(globs)}).rule({ id: 't/x' })]\n`,
+      }
+      for (const [name, text] of Object.entries(written)) {
+        mkdirSync(dirname(join(root, name)), { recursive: true })
+        writeFileSync(join(root, name), text)
+      }
+      const cli = resolve(import.meta.dirname, '../dist/cli/bin.js')
+      const args = [cli, 'doctor', 'x.rules.mjs', '--format', 'json']
+      const ran = spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8' })
+      return { status: ran.status, document: JSON.parse(ran.stdout) }
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  }
+  //  the glob, and its ground with nothing there, with the packages, and with folders of their names
+  const rows: [glob: string, bare: string, installed: string, folders: string][] = [
+    // A scope, whole or by its packages.
+    ['@vendor/*', 'not-asked', 'package', 'not-asked'],
+    ['@vendor/**', 'not-asked', 'package', 'not-asked'],
+    ['@vendor/*/**', 'not-asked', 'package', 'not-asked'],
+    ['@ai-*/**', 'not-asked', 'package', 'not-asked'],
+    // One name is an import's text, whatever folder is of the name.
+    ['eslint-*', 'not-asked', 'package', 'not-asked'],
+    ['{knex,pg}', 'not-asked', 'package', 'not-asked'],
+    ['discord.ts', 'not-asked', 'not-asked', 'not-asked'],
+    // A path is asked where a folder has the name that it begins with, and only there.
+    ['eslint-*/lib/**', 'not-asked', 'package', 'none'],
+    ['{knex,pg}/lib/**', 'not-asked', 'package', 'none'],
+    ['moment/locale/**', 'not-asked', 'package', 'none'],
+    ['scr/infra/**', 'not-asked', 'not-asked', 'not-asked'],
+    ['src/infar/**', 'none', 'none', 'none'],
+    ['{src,app}/infar/**', 'none', 'none', 'none'],
+    ['{src/infar,src/gone}/**', 'none', 'none', 'none'],
+    ['*/infar/**', 'none', 'none', 'none'],
+    ['**/infar/**', 'none', 'none', 'none'],
+    ['./infar/**', 'none', 'none', 'none'],
+    // Node's own modules are there by both of their names.
+    ['node:*', 'package', 'package', 'package'],
+    ['node:fs/**', 'package', 'package', 'package'],
+    ['fs/*', 'package', 'package', 'package'],
+    ['{fs,node:fs}/**', 'package', 'package', 'package'],
+    ['node:test/**', 'not-asked', 'not-asked', 'not-asked'],
+  ]
+  it.each(Object.entries(scenes))('is no finding of doctor: %s', (scene, files) => {
+    const targets = rows.map(([glob, bare, installed, folders]) => ({
+      glob,
+      ground: { bare, installed, folders }[scene],
+    }))
+    const all = targets.map(({ glob }) => glob)
+    expect(doctorOver(files, all)).toMatchObject({ status: 1, document: { targets } })
+    // Without those that are dead there is nothing to tell.
+    const alive = targets.filter(({ ground }) => ground !== 'none').map(({ glob }) => glob)
+    expect(doctorOver(files, alive)).toMatchObject({ status: 0, document: { findings: [] } })
+  })
+})
+
 describe('`explain` shows what a rule declares missing', () => {
   it('in JSON, for the rule that declares and for no other', () => {
     const document = documentOf('explain', 'right.rules.mjs')
