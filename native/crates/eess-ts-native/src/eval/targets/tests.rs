@@ -45,12 +45,23 @@ fn said_of(dir: &std::path::Path, steps: Vec<Value>) -> Diagnosis {
 
 /// [`said_of`], the walk of the disk reading `budget` entries at most.
 fn said_within(dir: &std::path::Path, steps: Vec<Value>, budget: Option<i64>) -> Diagnosis {
+    of_a_rule(dir, vec![], steps, budget)
+}
+
+/// [`said_within`], of a rule that `selects` its modules too.
+fn of_a_rule(
+    dir: &std::path::Path,
+    selects: Vec<Value>,
+    steps: Vec<Value>,
+    budget: Option<i64>,
+) -> Diagnosis {
     let mut chain = vec![
         json!({ "name": "modules", "from": "@nielspeter/eess-ts", "args": [{ "chain": [
             { "name": "project", "from": "@nielspeter/eess-ts", "args": [dir.join("a/tsconfig.json")] },
         ] }] }),
-        json!({ "name": "should", "args": [] }),
     ];
+    chain.extend(selects);
+    chain.push(json!({ "name": "should", "args": [] }));
     chain.extend(steps);
     let plan = json!({ "chain": chain });
     let mut registry = crate::eval::Registry::new(0);
@@ -330,9 +341,9 @@ fn a_disk_that_was_not_read_to_the_end_is_no_answer() {
 #[test]
 fn a_dead_target_hides_no_rule_that_examined_nothing() {
     let dir = repository("nothing");
-    let mut steps = vec![json!({ "name": "exportSymbolNamed", "args": ["no_such"] })];
-    steps.extend(forbids(json!(["src/old/**"])));
-    let said = said_of(&dir, steps);
+    let selects = json!([{ "name": "that", "args": [] }, { "name": "exportSymbolNamed", "args": ["no_such"] }]);
+    let selects = selects.as_array().unwrap().clone();
+    let said = of_a_rule(&dir, selects, forbids(json!(["src/old/**"])), None);
     std::fs::remove_dir_all(&dir).unwrap();
     let kinds = said
         .findings

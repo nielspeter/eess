@@ -270,13 +270,13 @@ fn read_rules<'f>(
 /// Each rule file's name with its rules, each with the plan it was read from.
 type RulesRead<'f> = Vec<(&'f str, Vec<(&'f Value, eval::Rule)>)>;
 
+/// What `doctor` found, and what meets each target that a rule forbids, each as its document has it.
+type Found = (Vec<Map<String, Value>>, Vec<Value>);
+
 /// The findings of `diagnose()` per rule file (each with its `ruleFile`), then the orphan
 /// exclusions over every rule, as `runDoctor` collects them; and what meets each glob that the rules
 /// forbid an import by, with its `ruleFile` too.
-fn diagnosed(
-    args: &Args,
-    files: &[(String, Loaded)],
-) -> Result<(Vec<Map<String, Value>>, Vec<Value>), String> {
+fn diagnosed(args: &Args, files: &[(String, Loaded)]) -> Result<Found, String> {
     let (read, matchers) = read_rules(args, files)?;
     // `project(path)` caches a project by its resolved path: one key, one project, for every file.
     let mut keys: Vec<String> = Vec::new();

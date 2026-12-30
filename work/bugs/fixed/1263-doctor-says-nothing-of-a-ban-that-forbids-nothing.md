@@ -34,6 +34,6 @@ Each glob is asked of the project's files, its imports, its packages and the dis
 
 - [x] The public doors: `packages/ts/tests/doctor-names-a-dead-target.test.ts`.
 - [x] Each ground by itself, the words of the finding, and a walk of the disk that gave up: `native/crates/eess-ts-native/src/eval/targets/tests.rs`, each branch broken in turn.
-- [x] The recorded answers that changed are pinned as decided, by this record: twelve of `doctor` in `native/conformance/cases/eess-ts-cli/decided.json`, two of `diagnose()` in `native/conformance/cases/queries/eess-ts/decided.json`, and the scenario of the commands that end a run in `native/conformance/cases/host/decided.json`.
+- [x] The recorded answers that changed are pinned as decided, by this record: twelve of `doctor` in `native/conformance/cases/eess-ts-cli-commands/decided.json`, two of `diagnose()` in `native/conformance/cases/queries/eess-ts/decided.json`, and the scenario of the commands that end a run in `native/conformance/cases/host/decided.json`.
 
 Deferred: none
