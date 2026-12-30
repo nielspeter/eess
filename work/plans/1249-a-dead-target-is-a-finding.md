@@ -15,6 +15,7 @@
 ## What it is
 
 - **A forbidden target is dead** where none of these meets it: a file that the project reads, an import of the project by its path or its text, a file on disk under the repository, the folder of an installed package. It is asked for `notImportFrom()`, `onlyHaveTypeImportsFrom()` and what is built on them, and for no other condition.
+- **The disk is a ground of the guard, and never of the declaration.** `.expectMissing()` ([plan 1248](./1248-expect-missing-names-a-glob-and-a-layer.md)) is asked of what the project reads and imports alone. A file on the disk that the project does not read keeps the guard quiet, and does not make a declaration expire: a declaration that answers otherwise in two checkouts is one that nobody can keep right. The two are not to be made alike.
 - **A layer is dead** where no file that the project reads meets its glob, whether or not the disk has the folder. The finding says where that folder is and what keeps it out, in `doctor`'s words of today.
 - **A name after `slices().matching()`** that is none of the folders found is asked as a forbidden target in `notDependOn()`, and as a layer in `respectLayerOrder()`.
 - **A name that `assignedFrom()` does not define is told wherever a condition says it** (rule 2, with no declaration for it). In a 1.x `respectLayerOrder()` passes over it while two or more of its names are defined, as its documentation always said, and one order may be kept for several packages. So a misspelt layer is silent until then, and the
@@ -58,6 +59,9 @@
 
 - **Which release.**
 - **What a rule file with many dead globs costs.** The walk is made once for a run.
+- **A `'!…'` in a list of what is allowed.** `onlyImportFrom()` and `onlyBeImportedVia()` would read it as people do: it takes out of what the other globs allow, so `onlyImportFrom('src/**', '!src/infra/**')` finds an import from `src/infra`. That changes what a green rule means, so it needs a `major`. Until then such a list is a finding in `onlyImportFrom()` ([bug 1260](../bugs/1260-a-negated-glob-beside-another-in-only-import-from-takes-nothing-out.md)), and silent in `onlyBeImportedVia()`. To decide: `'!src/infra/**', 'src/infra/index.ts'` means "all but the folder, and its index" today, and would allow nothing if it were read so.
+- **An alias under `paths` is called a package.** `.expectMissing('@app/legacy')` is refused as one, by `is_a_package` in `native/crates/eess-ts-native/src/eval/missing.rs`. The guard has to use the same function, or it asks for a declaration that is then refused.
+- **The folder question reads the texts of imports too.** `'**/fp'` beside an import of `lodash/fp/x` is told that the folder `lodash/fp` is there. A narrower glob is the way out today; the guard should not tell it so.
 
 ## Out of scope
 
