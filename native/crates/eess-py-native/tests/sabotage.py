@@ -1150,7 +1150,7 @@ ROWS = [
     ("own: an import does not bind its name for its class", SCOPES, "                Stmt::Import(import) => import.names.iter().map(bound_by_alias).collect(),\n", ""),
     ("own: an import from a module does not bind its name for its class", SCOPES, "                Stmt::ImportFrom(from) => from.names.iter().map(bound_by_alias).collect(),\n", ""),
     ("own: an import binds the whole of a dotted name", SCOPES, "    name.split('.').next().unwrap_or(name)\n}\n\n/// `expr` where", "    name\n}\n\n/// `expr` where"),
-    ("own: an assignment does not bind its name for its class", SCOPES, "                    each.for_each(|target| bound_names(target, &mut targets));\n", "                    drop(each);\n"),
+    ("own: an assignment does not bind its name for its class", SCOPES, "each.for_each(|target| bound_names(target, &mut targets));", "each.take(0).for_each(|target| bound_names(target, &mut targets));"),
     ("own: an annotation without a value binds a name for its class", SCOPES, "Stmt::AnnAssign(assign) if assign.value.is_some() => {", "Stmt::AnnAssign(assign) => {"),
     ("own: an annotation with a value does not bind its name for its class", SCOPES, "Stmt::AnnAssign(assign) if assign.value.is_some() => {", "Stmt::AnnAssign(assign) if false => {"),
     ("own: a private name is looked up as it is written", SCOPES, "settled.entry(self.mangle(name)).or_insert(stmt.end());", "settled.entry(name.to_owned()).or_insert(stmt.end());"),
