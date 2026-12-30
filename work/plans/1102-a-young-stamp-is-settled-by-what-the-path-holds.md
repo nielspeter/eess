@@ -151,33 +151,35 @@ that day by the owner.
 
 ## Piece 1 — the kernel settles a young stamp by a digest
 
+As built, in short (`door.rs`):
+
 ```rust
 /// What a read asked of a path. `Kind` is answered by the stamp; each other question by a digest of what the disk said.
-enum Question { Kind, Bytes, Begins(u64), Entries, Names, Target, RealPath }
+enum Question { Kind, Bytes, Begins(u64), Entries, Paths, Target, RealPath }
 
 /// A SHA-256 of one answer: what was read, or the error's kind.
 struct Answer([u8; 32]);
 
 struct Known {
     stamp: Option<Stamp>,
-    /// What was asked of it. `None`: young, and nobody recorded the answer (a host's own stamp). Never kept while young.
-    asked: HashMap<Question, Option<Answer>>,
+    /// What was asked of it while its stamp was young, each with the answer. Empty for a host's own stamp.
+    asked: Vec<(Question, Option<Answer>)>,
 }
 
-pub struct Recorder {
+/// What one read depended on: the one record of a `Recorder` and of a `Fingerprint`.
+struct Kept {
     /// When the read began, or the clock before the last check that found every path equal.
-    began: Mutex<SystemTime>,
-    asked: Mutex<HashMap<Asked, Known>>,
-    torn: AtomicBool,
+    began: SystemTime,
+    asked: HashMap<Asked, Known>,
+    torn: bool,
 }
 
-fn holds_at(&self, clock: impl Fn() -> SystemTime) -> bool {
-    // torn                                              -> does not hold
+/// How many answers were asked for again, or `None` where the read does not hold.
+fn check(&mut self, clock: impl FnOnce() -> SystemTime) -> Option<usize> {
     // now = the clock
+    // torn, or a young path that nothing is recorded of -> does not hold
     // a stamp that is not the disk's                    -> does not hold
-    // for each stamp not settled by `began`:
-    //   for each question but Kind: ask the disk again
-    //     no answer recorded, or another than recorded  -> does not hold
+    // for each question of each young path: ask again; another answer, or none recorded -> does not hold
     // every path equal                                  -> began = now; holds
 }
 ```

@@ -3,9 +3,9 @@
 // read, and a project that changes while a rule runs is refused by name. Each case is compared with
 // what a fresh process, which never saw the project before, reads of it.
 //
-// A path changed less than two seconds before it was read is not trusted (git's "racily clean"
-// rule), so each fixture is written, then left two seconds before its first read: one wait for every
-// case of a block.
+// The stamp of a path changed less than two seconds before it was read is not trusted (git's "racily
+// clean" rule): the path is read again and compared (plan 1102). Each fixture is written, then left two
+// seconds before its first read, so that the stamps alone judge it: one wait for every case of a block.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -424,12 +424,12 @@ describe('getSourceFiles() outside a rule hands each file as the read it lists h
     write(listed, 'src/a.ts', 'export const a = 1\nexport const a2 = 2\n')
     let after: unknown
     expect(viewsAsked(() => (after = outside(listed)))).toBeGreaterThan(0)
-    // Within two seconds of the change the engine reads the project again on each call (two lists,
-    // two reads), and each read has the content of the last: no view is asked for again.
+    // Within two seconds of the change the engine compares what the changed file holds, and keeps the
+    // read (plan 1102): two lists of one read, and no view is asked for again.
     const [second, third] = [answered(() => outside(listed)), answered(() => outside(listed))]
     expect(second.reads).toHaveLength(1)
     expect(third.reads).toHaveLength(1)
-    expect(third.reads[0]).not.toBe(second.reads[0])
+    expect(third.reads[0]).toBe(second.reads[0])
     expect([second.views, third.views]).toEqual([0, 0])
     expect(after).toEqual(freshOutside(listed))
   })

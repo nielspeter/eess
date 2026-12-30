@@ -27,7 +27,7 @@ use std::time::SystemTime;
 
 use eess_kernel::door as kernel;
 use eess_kernel::door::Recorder;
-use eess_kernel::stamp::Stamp;
+use eess_kernel::stamp::{Kind, Stamp};
 use oxc_resolver::{FileMetadata, FileSystem, ResolveError};
 use serde_json::Value;
 
@@ -109,14 +109,14 @@ impl<'a> Door<'a> {
         }
     }
 
-    /// `std::fs::metadata`: links followed.
-    pub fn metadata(self, path: &Path) -> io::Result<std::fs::Metadata> {
-        self.kernel().metadata(path)
+    /// What `path` names is, links followed.
+    pub fn kind(self, path: &Path) -> io::Result<Kind> {
+        self.kernel().kind(path)
     }
 
-    /// `std::fs::symlink_metadata`: about the path itself, a link not followed.
-    pub fn symlink_metadata(self, path: &Path) -> io::Result<std::fs::Metadata> {
-        self.kernel().symlink_metadata(path)
+    /// What `path` itself is, a link not followed.
+    pub fn own_kind(self, path: &Path) -> io::Result<Kind> {
+        self.kernel().own_kind(path)
     }
 
     /// `Path::is_file`.
@@ -301,10 +301,10 @@ impl FileSystem for Disk {
         Ok(project::package_json_as_typescript(&text).unwrap_or(text))
     }
     fn metadata(&self, path: &Path) -> io::Result<FileMetadata> {
-        self.kernel().metadata(path).map(FileMetadata::from)
+        self.kernel().kind(path).map(metadata_of)
     }
     fn symlink_metadata(&self, path: &Path) -> io::Result<FileMetadata> {
-        self.kernel().symlink_metadata(path).map(FileMetadata::from)
+        self.kernel().own_kind(path).map(metadata_of)
     }
     fn read_link(&self, path: &Path) -> Result<PathBuf, ResolveError> {
         Ok(self.kernel().read_link(path)?)
@@ -314,14 +314,20 @@ impl FileSystem for Disk {
     }
 }
 
+/// What a resolver is told of a path: what it is, as `std::fs::Metadata` says it.
+fn metadata_of(kind: Kind) -> FileMetadata {
+    let is = |of| kind == of;
+    FileMetadata::new(is(Kind::File), is(Kind::Folder), is(Kind::Link))
+}
+
 /// [`project::Texts`] of the disk outside any project's read: a file's text, `None` where it
 /// cannot be read.
 pub fn disk_text(path: &str) -> Option<String> {
     plain().text(path)
 }
 
-/// Waits until what a test just wrote is settled ([`eess_kernel::stamp::RACY`]): a read made before
-/// that is never kept.
+/// Waits until what a test just wrote is settled ([`eess_kernel::stamp::RACY`]): a read made after that is held by its stamps
+/// alone, and one made before it by what each path answers too.
 #[cfg(test)]
 pub(crate) fn settle() {
     std::thread::sleep(eess_kernel::stamp::RACY + std::time::Duration::from_millis(100));
@@ -492,7 +498,7 @@ mod tests {
     /// Bug 0716: a fingerprint holds while every path its read touched is as it was. A path it
     /// probed and found absent is part of it, apart from its folder; a same-length edit with the time
     /// of modification put back is a change (bug 0717); a read of a path changed less than two
-    /// seconds before it began never holds.
+    /// seconds before it began holds while that is as it was (plan 1102).
     #[test]
     fn a_fingerprint_holds_while_every_path_its_read_touched_is_as_it_was() {
         let dir = std::env::temp_dir().join(format!("eess-ts-fingerprint-{}", std::process::id()));
@@ -501,10 +507,11 @@ mod tests {
         std::fs::write(&file, "export const a = 1\n").unwrap();
         let fresh = Reading::new();
         assert!(fresh.door().read_to_string(&file).is_ok());
-        assert!(
-            !fresh.fingerprint().holds(),
-            "a path written just before the read"
-        );
+        let fresh = fresh.fingerprint();
+        assert!(fresh.holds(), "written just before the read, and as it was");
+        std::fs::write(&file, "export const a = 1 + 1\n").unwrap();
+        assert!(!fresh.holds(), "written again");
+        std::fs::write(&file, "export const a = 1\n").unwrap();
         settle();
         // Only the absent path is asked: its folder is not.
         let probed = Reading::new();

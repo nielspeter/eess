@@ -90,7 +90,7 @@ fn one_handle_reads_each_file_once_and_lists_each_folder_once() {
     let environment = doc["answers"]["3.12"]["environment"].clone();
     let dir = std::env::temp_dir().join(format!("eess-py-reads-once-{}", std::process::id()));
     workspace(&dir);
-    // Settled, so the read is kept: one changed less than two seconds before it began never is.
+    // Settled, so the read is kept by its stamps alone (of files just written, `one_read_held.rs`).
     std::thread::sleep(std::time::Duration::from_millis(2200));
     let cwd = dir.canonicalize().unwrap().to_string_lossy().into_owned();
     let (answers, asked, reads) = std::thread::Builder::new()
@@ -149,7 +149,7 @@ fn one_handle_makes_the_runs_once_for_its_rules() {
     let environment = doc["answers"]["3.12"]["environment"].clone();
     let dir = std::env::temp_dir().join(format!("eess-py-runs-once-{}", std::process::id()));
     workspace(&dir);
-    // Settled, so the read is kept: one changed less than two seconds before it began never is.
+    // Settled, so the read is kept by its stamps alone (of files just written, `one_read_held.rs`).
     std::thread::sleep(std::time::Duration::from_millis(2200));
     let cwd = dir.canonicalize().unwrap().to_string_lossy().into_owned();
     let made = std::thread::Builder::new()
@@ -225,7 +225,7 @@ fn a_read_let_go_over_the_bound_is_read_again_never_answered_stale() {
     let (one, two) = (base.join("one"), base.join("two"));
     workspace(&one);
     workspace(&two);
-    // Settled, so a read is kept: one changed less than two seconds before it began never is.
+    // Settled, so a read is kept by its stamps alone (of files just written, `one_read_held.rs`).
     std::thread::sleep(std::time::Duration::from_millis(2200));
     let at = |dir: &std::path::Path| dir.canonicalize().unwrap().to_string_lossy().into_owned();
     let (one, two) = (at(&one), at(&two));
