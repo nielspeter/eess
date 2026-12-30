@@ -320,6 +320,9 @@ fn nothing_is_told_without_proof() {
         // One in a part of the other, and one that is not read.
         (&["!src/{infra,old}/**", "!src/old/**"], &IMPORTS[3..5]),
         (&["!src/\\{a,b\\}/**", "!src/old/**"], &[]),
+        // A half of the braces is of no other glob, though nothing is imported from there now.
+        (&["src/**", "!{src/infra,gone}/**"], &[]),
+        (&["!src/{gone,one}/**", "!src/gone/**"], &[]),
         // Known limits: a rule that finds fewer than it reads as.
         (&["src/shared/**", "!src/infra/**"], &INFRA),
         (&["src/app/**", "!**/*.ts"], &IMPORTS[..5]),

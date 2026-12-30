@@ -74,7 +74,7 @@ The code is `native/crates/eess-ts-native/src/eval/allows_all.rs`.
 - [x] Red first, through the public door of eess-ts 1.4.0: `'src/**', '!src/infra/**'` and two `!` globs found 0 over the import, and the two steps found 1.
 - [x] **The first design was wrong, and a review found it.** It told of each `!` beside another glob but for a part of it, and so of nine forms that find what they are meant to: `'!src/features/**', '**/index.ts'`, `'!**/node_modules/**', 'zod'`, an alias, the same braces in both globs. Its advice forbade the exception itself, and of a folder with an index it advised a glob that finds nothing. The review's table is a test now, each quiet row with the answer of 1.4.0: `packages/ts/tests/a-negated-glob-beside-another-is-told.test.ts`. Of the review's own 89 cases, run on 1.4.0 and on this, the answers differ in the 9 that are told, and in one that is bug 1207's.
 - [x] Each form that is told, with what the finding says to write put in its place, over an import that had passed: there, and in `native/crates/eess-ts-native/src/eval/allows_all/tests.rs`. A folder with an index and one with none, the step with its options, and both presets are among them.
-- [x] Each branch that decides, broken by itself: ROWS, each red.
+- [x] Each branch that decides, broken by itself: 37, each red. Three were green at first, two of them for want of a test, which is there now.
 - [x] No recorded answer changed: none of the recorded rules has the form.
 
 Deferred: none
