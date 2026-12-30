@@ -278,6 +278,20 @@ fn the_name_of_a_package_is_not_declared() {
     }
 }
 
+/// A name that the rule does not have is told as that, and not as a package: a layer takes just such a short name.
+#[test]
+fn a_short_name_that_the_rule_does_not_have_is_stale() {
+    for text in ["legacy", "knex", "@scope/name"] {
+        let (own, _) = forbids(&json!(["src/legacy/**"]), &json!([text]));
+        one(
+            &own,
+            &format!(
+                "This rule's .expectMissing('{text}') is stale: the rule names 'src/legacy/**', and not '{text}'"
+            ),
+        );
+    }
+}
+
 /// Each layer is meant to have no file, so none is misspelt; the rule compares nothing, and says so.
 #[test]
 fn a_rule_whose_every_layer_is_declared_says_what_is_so() {

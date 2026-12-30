@@ -19,7 +19,10 @@ export function markEmptyByEngine(condition: object): void {
   EMPTY_BY_ENGINE.add(condition)
 }
 
-/** The layers handed to a pair condition that their rule declares missing, with `.expectMissing()`. */
+/**
+ * The layers handed to a pair condition that their rule declares missing, with `.expectMissing()`. Each run
+ * makes the layers it hands over, so no mark is read by another run.
+ */
 const DECLARED_MISSING = new WeakSet<object>()
 
 /** Marks `layer` as one that its rule declares missing. */
