@@ -3153,9 +3153,11 @@ fn misread_slices(
     found
 }
 
-/// The findings of a slice rule's conditions that name a slice `assignedFrom()` does not define, or name
-/// none (bug 1208): the rule holds both the list and the name, so no name out of it can be meant. Of
-/// `matching()` nothing is said: its slices are the folders there are, and one that is not may be meant.
+/// The findings of a slice rule's conditions that ask nothing, for want of a slice that `assignedFrom()`
+/// defines (bug 1208): a name in `notDependOn()` that is none, an order with fewer than two names that are one,
+/// and a condition with no name. The rule holds both the list and the names. Of an order with two or more such names
+/// nothing is said: one that is not there is passed over, as `respectLayerOrder()` has always said of itself. Nor of
+/// `matching()`: its slices are the folders there are, and one that is not may be meant.
 fn names_no_slice(rule: &Rule, discovery: &Discovery, conds: &[SliceCond]) -> Vec<Finding> {
     let Discovery::Assigned(entries) = discovery else {
         return Vec::new();
@@ -3170,22 +3172,29 @@ fn names_no_slice(rule: &Rule, discovery: &Discovery, conds: &[SliceCond]) -> Ve
         }
     };
     let defined: Vec<&String> = entries.iter().map(|(name, _)| name).collect();
+    let defines = if defined.is_empty() {
+        "no slice".to_string()
+    } else {
+        listed(&defined)
+    };
     let mut found = Vec::new();
     for cond in conds {
-        let (condition, names) = match cond {
-            SliceCond::Layers { layers, .. } => ("respectLayerOrder()", layers),
-            SliceCond::NotDependOn { names, .. } => ("notDependOn()", names),
+        let (condition, names, of_order) = match cond {
+            SliceCond::Layers { layers, .. } => ("respectLayerOrder()", layers, true),
+            SliceCond::NotDependOn { names, .. } => ("notDependOn()", names, false),
             SliceCond::Cycles { .. } => continue,
         };
-        let mut unknown: Vec<&String> = Vec::new();
-        for name in names {
-            if !defined.contains(&name) && !unknown.contains(&name) {
-                unknown.push(name);
-            }
-        }
-        let said = if names.is_empty() {
-            format!("{condition} names no slice, so it asks nothing and can never fail")
-        } else if unknown.is_empty() {
+        let mut names: Vec<&String> = names.iter().collect();
+        let mut seen = HashSet::new();
+        names.retain(|name| seen.insert(*name));
+        let (known, unknown): (Vec<&String>, Vec<&String>) =
+            names.iter().partition(|name| defined.contains(name));
+        let (said, remedy) = if names.is_empty() {
+            (
+                format!("{condition} names no slice, so it asks nothing and can never fail"),
+                "Name the slices that it is about, or remove the condition.",
+            )
+        } else if unknown.is_empty() || (of_order && known.len() > 1) {
             continue;
         } else {
             let (which, those) = if unknown.len() == 1 {
@@ -3193,13 +3202,24 @@ fn names_no_slice(rule: &Rule, discovery: &Discovery, conds: &[SliceCond]) -> Ve
             } else {
                 ("which are no slices", "those names and what they were")
             };
-            format!(
-                "{condition} names {}, {which} of this rule: assignedFrom() defines {}, so nothing is asked of {those} written for passes",
-                listed(&unknown),
-                listed(&defined),
+            let so = match known.as_slice() {
+                _ if !of_order => {
+                    format!("nothing is asked of {those} written for passes")
+                }
+                [] => "no slice is left of the order and nothing is compared".to_string(),
+                left => format!(
+                    "{} alone is left of the order and nothing is compared",
+                    listed(left)
+                ),
+            };
+            (
+                format!(
+                    "{condition} names {}, {which} of this rule: assignedFrom() defines {defines}, so {so}",
+                    listed(&unknown),
+                ),
+                "Write the name as assignedFrom() has it, or define the slice there.",
             )
         };
-        let remedy = "Write the name as assignedFrom() has it, or define the slice there.";
         found.push(configuration(
             rule,
             format!(
@@ -4282,7 +4302,6 @@ mod tests {
                 "notDependOn",
                 json!([["staf"], { "ignoreTypeImports": true }]),
             ),
-            ("respectLayerOrder", json!(["shop", "staf"])),
         ] {
             let found = own(over(two(), &[step(condition, args)]));
             assert_eq!(found.len(), 1, "{found:?}");
@@ -4314,6 +4333,37 @@ mod tests {
             found[0]
         );
         assert!(found[1].starts_with("respectLayerOrder() names no slice, so it asks nothing"));
+        assert!(found[1].contains("Name the slices that it is about, or remove the condition."));
+        // An order is asked with what is left of it: fewer than two names compare nothing.
+        for (order, so) in [
+            (
+                json!(["shop", "staf"]),
+                "\"shop\" alone is left of the order",
+            ),
+            (
+                json!(["shop", "shop", "staf"]),
+                "\"shop\" alone is left of the order",
+            ),
+            (json!(["shp", "staf"]), "no slice is left of the order"),
+        ] {
+            let found = own(over(two(), &[step("respectLayerOrder", order)]));
+            assert!(
+                found[0].contains(&format!(
+                    "defines \"shop\" and \"staff\", so {so} and nothing is compared"
+                )),
+                "{found:?}"
+            );
+        }
+        for order in [json!(["shop", "staf", "staff"]), json!(["shop"])] {
+            let found = over(two(), &[step("respectLayerOrder", order)]);
+            assert!(found.iter().all(|(own, _)| !own), "{found:?}");
+        }
+        let none = own(over(by(json!({})), &[step("notDependOn", json!(["x"]))]));
+        assert!(
+            none.iter()
+                .any(|m| m.contains("assignedFrom() defines no slice, so")),
+            "{none:?}"
+        );
         // A key whose slice is empty is defined; and the slices of `matching()` are the folders there are.
         let empty = by(json!({ "staff": staff, "gone": "src/gone/**" }));
         assert!(over(empty, &[step("notDependOn", json!(["gone"]))]).is_empty());

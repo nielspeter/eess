@@ -101,9 +101,8 @@ export function beFreeOfCycles(_options?: ImportOptions): Condition<Slice> {
  * layer N may depend on layers N+1, N+2, ... but NOT on layers N-1, N-2, ...
  * That is, dependencies must flow downward (toward higher indices) only.
  *
- * After `assignedFrom()` each name is a key of its map: one that is not is a finding of the rule, for
- * nothing would be asked of it. After `matching()`, whose slices are the folders that are there, a
- * layer with no folder is passed over.
+ * A layer not present in the slice set is passed over, a misspelt one with it. After `assignedFrom()`
+ * the rule fails where fewer than two of the layers are keys of its map, for nothing is compared then.
  *
  * @param layers - Ordered layer names, from highest (e.g., UI) to lowest (e.g., domain)
  *

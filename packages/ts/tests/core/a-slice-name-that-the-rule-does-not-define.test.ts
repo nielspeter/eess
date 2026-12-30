@@ -50,14 +50,26 @@ describe('a slice condition that names no slice of its own rule says so', () => 
   it.each([
     ['notDependOn', () => should().notDependOn('ap')],
     ['notDependOn', () => should().notDependOn(['ap'], { ignoreTypeImports: true })],
-    ['respectLayerOrder', () => should().respectLayerOrder('infra', 'ap')],
-    ['respectLayerOrder', () => should().respectLayerOrder(['ap'], { ignoreTypeImports: true })],
   ])('%s', (name, rule) => {
     expect(judged(rule())).toEqual({
       own: [expect.stringContaining(`${name}() names "ap", which is no slice of this rule`)],
       code: [],
     })
     expect(judged(rule()).own[0]).toContain(DEFINES)
+  })
+
+  it('respectLayerOrder, where fewer than two names of the order are left', () => {
+    for (const [order, left] of [
+      [['infra', 'ap'], '"infra" alone is left'],
+      [['ap'], 'no slice is left'],
+      [['ap', 'nfra'], 'no slice is left'],
+    ] as const) {
+      const { own, code } = judged(should().respectLayerOrder(...order))
+      expect(own).toEqual([
+        expect.stringContaining(`${DEFINES}, so ${left} of the order and nothing is compared`),
+      ])
+      expect(code).toEqual([])
+    }
   })
 
   it('beside what the names that are right find', () => {
@@ -97,6 +109,15 @@ describe('a slice condition that names no slice of its own rule says so', () => 
 })
 
 describe('nothing is said where the name may be right', () => {
+  it('an order kept for several packages, of which two or more layers are here', () => {
+    // `respectLayerOrder()` has always said of itself that a layer it does not find is passed over.
+    const rule = should().respectLayerOrder('ui', 'infra', 'app', 'domain')
+    const { own, code } = judged(rule)
+    expect(own).toEqual([])
+    expect(code).toEqual([expect.stringContaining('app')])
+    expect(judged(should().respectLayerOrder('app'))).toEqual({ own: [], code: [] })
+  })
+
   it('a name the rule defines, though the slice is empty', () => {
     const rule = slices(p)
       .assignedFrom({ ...SLICES, gone: 'src/gone/**' })
