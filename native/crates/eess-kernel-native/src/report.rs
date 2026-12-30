@@ -1014,6 +1014,10 @@ mod tests {
             rules.flat_map(|rule| rule.missing.clone()).collect()
         };
         let both = ["src/v1/**", "src/v0/**"];
+        // Rules that declare nothing say nothing of it, one or several.
+        let plain = CollectResult::new(Vec::new(), Evidence::default());
+        let merged = crate::collect_result::merge_collect_results(&[plain.clone(), plain]);
+        assert!(merged.evidence.unwrap().declared_missing.is_none());
         // One member that examined nothing has a finding; what each declares is said all the same.
         let merged =
             crate::collect_result::merge_collect_results(&[part(2, both[0]), part(0, both[1])]);

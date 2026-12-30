@@ -1257,6 +1257,14 @@ pub(crate) mod tests {
             refused(json!([should, step("notCall", json!(["os.getenv()"]))])),
             "notCall() takes dotted names (`os.environ`), as texts; \"os.getenv()\" is a call: write 'os.getenv', without the `()`"
         );
+        // What is declared missing may be a path too, and a call is none.
+        assert_eq!(
+            refused(json!([step(
+                "expectMissing",
+                json!(["app/old/**", "os.getenv()"])
+            )])),
+            "expectMissing() takes dotted names (`os.environ`), as texts; \"os.getenv()\" is a call: write 'os.getenv', without the `()`"
+        );
         let twice = "call() is written 2 times, and no call is of two functions, so the rule would keep none: name them all in one, `call('os.getenv', 'os.putenv')`";
         let (one, other) = (
             step("call", json!(["os.getenv"])),

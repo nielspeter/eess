@@ -633,19 +633,18 @@ fn another_rule_or_another_way_to_write_it_is_refused() {
 fn the_receipt_says_what_is_declared() {
     let options = json!({});
     let held = Held::in_memory(&FILES, &options);
-    let of = |id: &str, missing: Option<Value>| {
+    let asked = |id: &str, terminal: Option<&str>, missing: Option<Value>| {
         let mut steps = vec![
             step("should", &json!([])),
             step("notImportFrom", &json!(["src/old/**"])),
         ];
         steps.extend(missing.map(|missing| step("expectMissing", &missing)));
-        let said = held.answered_as(
-            id,
-            "modules",
-            steps,
-            |_| Err("nothing is asked".to_string()),
-        );
-        said["receipt"]["declaredMissing"].clone()
+        held.answered_as((id, terminal), "modules", steps, |_| {
+            Err("nothing is asked".to_string())
+        })
+    };
+    let of = |id: &str, missing: Option<Value>| {
+        asked(id, None, missing)["receipt"]["declaredMissing"].clone()
     };
     assert_eq!(of("no/old", None), Value::Null);
     let old = || Some(json!(["src/old/**"]));
@@ -655,11 +654,18 @@ fn the_receipt_says_what_is_declared() {
     let mut named = said.clone();
     named["ruleId"] = json!("no/old");
     assert_eq!(of("no/old", old()), json!([named]));
+    // `.violations()` hands it on as well, past the filters.
+    let filtered = |missing: Option<Value>| {
+        let said = asked("no/old", Some("violations"), missing);
+        said["terminal"]["result"]["declaredMissing"].clone()
+    };
+    assert_eq!(filtered(old()), json!([named]));
+    assert_eq!(filtered(None), Value::Null);
     // A rule over layers with no id is `unnamed` wherever it is named, as eess-ts names it.
     let pairs = own_pairs("haveMatchingCounterpart", &json!([]));
     let layers = [("store", "src/store/**"), ("data", "src/data/**")];
     let steps = pairs_of(&layers, &pairs, Some(json!(["data"])));
-    let said = held.answered_as(super::super::NO_ID, "crossLayer", steps, |_| {
+    let said = held.answered_as((super::super::NO_ID, None), "crossLayer", steps, |_| {
         Err("nothing is asked".to_string())
     });
     let slices = |id: &str| {
@@ -672,7 +678,9 @@ fn the_receipt_says_what_is_declared() {
             step("respectLayerOrder", &json!(["store", "infra", "data"])),
             step("expectMissing", &json!(["data"])),
         ];
-        let said = held.answered_as(id, "slices", steps, |_| Err("nothing is asked".to_string()));
+        let said = held.answered_as((id, None), "slices", steps, |_| {
+            Err("nothing is asked".to_string())
+        });
         said["receipt"]["declaredMissing"][0]["rule"].clone()
     };
     let words = "slices [store, infra, data] should respect layer order [store -> infra -> data]";

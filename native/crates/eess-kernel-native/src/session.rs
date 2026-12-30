@@ -950,12 +950,11 @@ mod tests {
     #[test]
     fn a_run_begins_with_no_note_of_the_one_before() {
         let mut session = Session::new("/r");
-        for _ in 0..2 {
+        for read in ["read 2 files", "read 3 files"] {
             session.reset_comment_suppression();
-            session.note(Note::says("read 2 files".to_owned()));
+            session.note(Note::says(read.to_owned()));
         }
-        session.note(Note::says("2 imports not known".to_owned()));
-        assert_eq!(session.notes().len(), 2);
+        assert_eq!(session.notes(), [Note::says("read 3 files".to_owned())]);
     }
 
     #[test]

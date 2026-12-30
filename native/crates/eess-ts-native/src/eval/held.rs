@@ -45,13 +45,13 @@ impl<'a> Held<'a> {
         steps: Vec<Value>,
         host: impl FnMut(String) -> Result<String, String>,
     ) -> Value {
-        self.answered_as("t/held", head, steps, host)
+        self.answered_as(("t/held", None), head, steps, host)
     }
 
-    /// [`Held::answered`], of a rule with the id `id`.
+    /// [`Held::answered`], of a rule with the id `id`, and as `terminal` answers where one is named.
     pub(super) fn answered_as(
         &self,
-        id: &str,
+        (id, terminal): (&str, Option<&str>),
         head: &str,
         steps: Vec<Value>,
         mut host: impl FnMut(String) -> Result<String, String>,
@@ -69,6 +69,7 @@ impl<'a> Held<'a> {
             &json!({
                 "id": id,
                 "collect": true,
+                "terminal": terminal,
                 "plan": { "chain": chain },
                 "heldProjects": [{ "id": 1, "version": 1, "tsConfigPath": config, "options": self.options, "disk": self.on_disk, "files": files }],
             }),
