@@ -197,7 +197,7 @@ fn in_letters(name: &str) -> bool {
 /// `pattern` where it can be a folder's own path from the project's folder, and no more than that: its first
 /// and its last name are written in letters. One name alone is a package's, but for a `/` after it. One that goes
 /// up (`../x`) is asked by the text of an import (bug 1181).
-fn as_folder(pattern: &str) -> Option<&str> {
+pub(super) fn as_folder(pattern: &str) -> Option<&str> {
     let folder = pattern.trim_end_matches('/');
     if !folder.contains('/') && folder.len() == pattern.len() {
         return None;
@@ -212,7 +212,7 @@ fn as_folder(pattern: &str) -> Option<&str> {
 }
 
 /// `pattern` where it is a scope, `@name`, and nothing more.
-fn as_scope(pattern: &str) -> Option<&str> {
+pub(super) fn as_scope(pattern: &str) -> Option<&str> {
     let scope = pattern.trim_end_matches('/');
     let name = scope.strip_prefix('@')?;
     (!name.is_empty() && !name.contains(['/', '{']) && in_letters(name)).then_some(scope)
