@@ -48,6 +48,8 @@ export interface Import {
   readonly specifier: string
   readonly found: string | undefined
   readonly says: string | undefined
+  /** The classes that TypeScript finds above the `Card` of the file, by name. */
+  readonly bases: readonly string[]
 }
 
 /** Files in a folder of the test's own; {@link TestFolder.remove} takes it away. */
@@ -104,7 +106,14 @@ export class TestFolder {
     const program = ts.createProgram(paths, options)
     const imports = paths.map((file, i): Import => {
       const specifier = specifiers[i] ?? ''
-      return { file, specifier, found: found.get(file), says: says(program, file, specifier) }
+      const bases = basesIn(program, file)
+      return {
+        file,
+        specifier,
+        found: found.get(file),
+        says: says(program, file, specifier),
+        bases,
+      }
     })
     return { p, imports }
   }
@@ -128,6 +137,18 @@ function says(program: ts.Program, file: string, specifier: string): string | un
   const path = resolvedModule?.resolvedFileName
   const taken = options.allowJs === true && !path?.includes('/node_modules/')
   return path !== undefined && /\.[cm]?jsx?$/.test(path) && !taken ? undefined : path
+}
+
+function basesIn(program: ts.Program, file: string): string[] {
+  const checker = program.getTypeChecker()
+  const above = (type: ts.Type): string[] =>
+    type.isClassOrInterface()
+      ? checker.getBaseTypes(type).flatMap((base) => [base.symbol.name, ...above(base)])
+      : []
+  const statements = program.getSourceFile(file)?.statements ?? []
+  return statements
+    .filter(ts.isClassDeclaration)
+    .flatMap((card) => above(checker.getTypeAtLocation(card)))
 }
 
 /** The name that the first import or `import()` of `node` writes. */

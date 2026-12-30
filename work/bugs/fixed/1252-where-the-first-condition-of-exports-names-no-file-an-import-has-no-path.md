@@ -64,7 +64,8 @@ The resolver that the engine asks follows Node: the first condition that holds d
 - **A nearer package without the subpath.** TypeScript goes on to a farther version of the package, and so does the engine now: `zod/v4` beside zod 3. The program fails in Node. 21 of 1,953 names in 228 pairs of versions are such.
 - **A `#` name that leads to another `#` name** has no path, as in Node. TypeScript follows it, and does not end where one leads to itself.
 - **JavaScript alone.** Where TypeScript finds JavaScript and no types, the engine may still give the package's own `index.d.ts`: [bug 1253](../1253-an-import-of-untyped-javascript-has-the-packages-root-declaration-as-its-path.md).
-- **A file of a package** asks as a CommonJS file does, also where the package is an ES module: [bug 1254](../1254-an-import-inside-an-es-module-package-is-asked-as-a-commonjs-one.md).
+- **A file of a package** asked as a CommonJS file does, also where the package is an ES module: [bug 1254](./1254-an-import-inside-an-es-module-package-is-asked-as-a-commonjs-one.md), fixed after this.
+- **Older faults that the review of this fix found**, in the same questions: `paths` that find no file end the search under `nodenext` ([bug 1255](./1255-under-nodenext-a-paths-pattern-that-finds-no-file-ends-the-search.md), fixed after this); with `outDir`, the project's own names lead to its build ([bug 1256](../1256-with-outdir-a-projects-own-names-lead-to-its-build.md)); `typesVersions` is not read ([bug 1257](../1257-the-typesversions-of-a-package-is-not-read.md)); and a path of thirty thousand parts ends the process ([bug 1258](../1258-a-name-of-thirty-thousand-parts-ends-the-process.md)).
 
 ## Verification
 

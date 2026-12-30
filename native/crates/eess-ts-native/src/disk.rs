@@ -16,9 +16,9 @@
 //! file system oxc's resolver reads through ([`Disk`]), and whether a file is a module.
 //!
 //! No disk cache outlives one read (spike 0714 finding 3): whether a file is a module, what a
-//! `package.json` says, and where packages may be, are kept per [`Reading`]. A resolution outside any project's read (a rule's judgement, a project the host
-//! holds) goes through [`plain`], which records nothing, and keeps whether a file is a module by the
-//! file's stamp (bug 0721).
+//! `package.json` says, and where packages may be, are kept per [`Reading`]. A resolution outside any
+//! project's read (a rule's judgement, a project the host holds) goes through [`plain`], which
+//! records nothing, and keeps whether a file is a module by the file's stamp (bug 0721).
 use std::collections::HashMap;
 use std::io;
 use std::path::{Path, PathBuf};
