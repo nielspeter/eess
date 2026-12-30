@@ -2,11 +2,10 @@
 
 ## Status
 
-- **State:** Draft — a design, reviewed 2026-12-28 with pull request #501: it can go to Ready under seven conditions, which
-  are written into it below as its own ("Conditions of the review"). Changed 2026-12-30 in three places ("What changed on
-  2026-12-30"), which the session that leads the work accepted. It is not built. Its first task, and the condition of Ready, is
-  the text of its trust decisions, which is the owner's to read: it is written, as part 5 of
-  [ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md), proposed and not accepted. By the decision of 2026-12-28 on
+- **State:** Ready — frozen 2026-12-30, the day the owner accepted its trust decisions, which are part 5 of
+  [ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md). Reviewed 2026-12-28 with pull request #501, under seven
+  conditions, which are written into it below as its own ("Conditions of the review"), and changed 2026-12-30 in three places
+  ("What changed on 2026-12-30"), which the session that leads the work accepted. By the decision of 2026-12-28 on
   [spike 1074](../spikes/1074-why-a-run-right-after-a-change-reads-the-project-for-every-rule.md)'s options: its option C
   is the cure for the time.
 - **Priority:** Medium — a cost, never a verdict. Every run made within two seconds of a change pays it, which is the
@@ -90,8 +89,7 @@ Git's own answer to such an entry is not to distrust the whole index: it compare
 - **`torn` is final.** A read that stamped one path in two ways never holds, whatever its bytes say after: what it was made of is
   not known to be one state of the disk.
 - **The trust decisions are an ADR's before this is Ready.** They extend what a pass may rest on: written 2026-12-30 as part 5 of
-  [ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md), proposed, with its Enforcement rows. The owner reads it before
-  anything is built.
+  [ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md), with its Enforcement rows, and accepted that day by the owner.
 
 ## What changed on 2026-12-30
 
@@ -146,8 +144,8 @@ that ask what a path is, for the door returns the kind:
 ## Piece 0 — the ADR
 
 The decisions above that are about trust, as part 5 of [ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md), with
-Enforcement rows for "What it must prove" (`pending` until piece 1 makes them). Written 2026-12-30. Read by the owner before
-anything is built.
+Enforcement rows for "What it must prove" (`pending` until piece 1 makes them). Written 2026-12-30, and accepted
+that day by the owner.
 
 **Files changed:** `adr/`.
 
@@ -195,7 +193,8 @@ untouched.
 
 Left, by the review: the seam's `derived` op would take a digest with each stamp the host took, so that the roots and the
 environment the Python host derives are settled the same way. Until it is built those never hold while young, which is
-what makes leaving it safe. It changes the request's schema, so it would be a plan of its own.
+what makes leaving it safe. It changes the request's schema. What it costs is recorded as
+[bug 1229](../bugs/1229-py-the-roots-are-derived-again-for-each-rule-just-after-a-change-of-pyproject.md).
 
 ## What it must prove
 
@@ -258,6 +257,6 @@ right after a checkout, against the 0.3 s that Django's walk and reads take.
 - [x] Reviewed 2026-12-28, with its three questions decided: SHA-256; a young path with no digest never holds; piece 2
       left.
 - [x] Changed 2026-12-30 in three places, against the code; accepted by the session that leads the work.
-- [ ] Piece 0: the ADR of its trust decisions. Written 2026-12-30 as part 5 of [ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md); open until the owner has read it. The condition of Ready.
+- [x] Piece 0: the ADR of its trust decisions, part 5 of [ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md). Accepted 2026-12-30 by the owner.
 - [ ] Piece 1: the kernel settles a young stamp by a digest.
-- [ ] Piece 2: a host's own stamps carry a digest. Left by the review; a plan of its own if it is taken up.
+- [x] Piece 2: a host's own stamps carry a digest. Not built here, by the review: moved to [bug 1229](../bugs/1229-py-the-roots-are-derived-again-for-each-rule-just-after-a-change-of-pyproject.md), which has what it costs.
