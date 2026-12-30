@@ -1611,6 +1611,39 @@ impl<'p> World<'p> {
         });
         entry.clone().map(At::Out)
     }
+    /// The keys of the tsconfig's `paths`, and its `baseUrl`: as the host resolved them for a project it holds.
+    fn names_by_options(&self) -> (Vec<String>, Option<String>) {
+        let Some(options) = &self.held_options else {
+            return crate::project::names_by_options(&self.resolver);
+        };
+        let keys = options.get("paths").and_then(|paths| paths.as_object());
+        let base = options.get("baseUrl").and_then(|base| base.as_str());
+        (
+            keys.into_iter()
+                .flat_map(|paths| paths.keys().cloned())
+                .collect(),
+            base.map(str::to_string),
+        )
+    }
+    /// The keys of the tsconfig's `paths`.
+    pub fn paths_keys(&self) -> Vec<String> {
+        self.names_by_options().0
+    }
+    /// `folder` as an import names it from the tsconfig's `baseUrl`, where that leads to a file.
+    pub fn from_base(&self, folder: &str) -> Option<String> {
+        let base = self.names_by_options().1?;
+        let name = crate::eval::under(&base, folder)?;
+        let from = self.project.files.first()?;
+        let leads = match &self.project.held {
+            None => self.target(&At::In(from), name).is_some(),
+            // Its resolver has no `baseUrl` without `paths`: the folder is asked by its own path.
+            Some(held) => {
+                let resolver = held.resolver(self.project);
+                held.resolve(&resolver, &from.path, folder).is_some()
+            }
+        };
+        leads.then(|| name.to_string())
+    }
     pub fn target(&self, from: &At<'p>, specifier: &str) -> Option<At<'p>> {
         let resolved = match from {
             // Every name read here comes by an import or re-export declaration: its edge, not an

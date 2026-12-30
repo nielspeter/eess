@@ -77,6 +77,7 @@ describe('SliceRuleBuilder with assignedFrom()', () => {
     expect(() => {
       slices(p)
         .assignedFrom({
+          controllers: '**/controllers/**',
           domain: '**/domain/**',
           services: '**/services/**',
         })

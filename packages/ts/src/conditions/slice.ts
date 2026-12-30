@@ -101,7 +101,8 @@ export function beFreeOfCycles(_options?: ImportOptions): Condition<Slice> {
  * layer N may depend on layers N+1, N+2, ... but NOT on layers N-1, N-2, ...
  * That is, dependencies must flow downward (toward higher indices) only.
  *
- * A layer not present in the slice set is silently skipped.
+ * A layer not present in the slice set is passed over, a misspelt one with it. After `assignedFrom()`
+ * the rule fails where fewer than two of the layers are keys of its map, for nothing is compared then.
  *
  * @param layers - Ordered layer names, from highest (e.g., UI) to lowest (e.g., domain)
  *
@@ -133,7 +134,8 @@ export function respectLayerOrder(
  *
  * Use for explicit isolation rules, e.g., "no slice may depend on legacy".
  *
- * @param forbiddenSlices - Names of slices that must not be depended upon
+ * @param forbiddenSlices - Names of slices that must not be depended upon, each a key of
+ *   `assignedFrom()`'s map where the slices come from one: a name that is not is a finding of the rule
  *
  * @example
  * slices(project)

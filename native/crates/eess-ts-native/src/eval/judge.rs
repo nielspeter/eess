@@ -684,7 +684,10 @@ fn misread_imports(
 fn by_text(rule: &Rule, found: Vec<super::by_text::Told>) -> Vec<Finding> {
     found
         .into_iter()
-        .map(|t| vacuity(rule, &rule.id, &t.glob, t.message, t.remedy))
+        .map(|t| Finding {
+            suggestion: t.remedy,
+            ..vacuity(rule, &rule.id, &t.glob, t.message, String::new())
+        })
         .collect()
 }
 
@@ -764,6 +767,11 @@ fn of_its_globs(rule: &Rule, context: &Context, imports: &[ImportGlob]) -> Vec<F
                 .then(|| held.misread_edge(context, context.project.files.iter()))?
         })
     });
+    if !found.is_empty() {
+        return found;
+    }
+    // One that is a folder's own path, or a scope, finds no import, and says so (bug 1207).
+    let found = by_text(rule, super::bare_folder::of(rule, context));
     if !found.is_empty() {
         return found;
     }

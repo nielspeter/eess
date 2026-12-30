@@ -140,6 +140,10 @@ pub struct Resolving {
 }
 
 impl Resolving {
+    /// Whether the disk is beneath the texts: not for a project held in memory alone.
+    pub fn on_disk(&self) -> bool {
+        self.disk
+    }
     /// The resolver of `project`'s program, over the texts the host sent, as its load had. Made
     /// when the analysis asks, from the texts the project keeps, so that a project kept between
     /// requests holds them once.

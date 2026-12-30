@@ -717,6 +717,8 @@ pub struct Ground {
     /// file is in, so `root` alone does not name it.
     roots: Vec<String>,
     repo_root: Option<String>,
+    /// Whether the project's folders are on the disk: not those of one that a host holds in memory.
+    on_disk: bool,
     disk: OnceLock<Disk>,
     /// The entries the disk walk reads before it gives up (`buildDiskSet`'s budget).
     budget: i64,
@@ -746,6 +748,7 @@ impl Ground {
             root,
             roots: project.roots.clone(),
             repo_root,
+            on_disk: project.held.as_ref().is_none_or(|held| held.on_disk()),
             disk: OnceLock::new(),
             budget: ENTRY_BUDGET,
         }
@@ -819,6 +822,63 @@ impl Ground {
                 self.misread_among(glob, kind, reading, looked.iter(), |_| Seen::Place)
             })
     }
+    /// The folders whose own path the glob of an import is, where no file has it (bug 1207): each folder,
+    /// and the name a finding gives it. `paths` are where the project's imports lead. Asked of the folders
+    /// of the project's files and of those, and of the one place on disk that a glob with no pattern in it
+    /// names: the disk is never walked for it, as it is not for [`Ground::misread_path`].
+    pub fn folders_named(&self, glob: &str, paths: &HashSet<&str>) -> Vec<(String, String)> {
+        let holds = self.matcher(glob, Kind::Other);
+        let files = || {
+            let read = self.files.iter().map(String::as_str);
+            read.chain(paths.iter().copied())
+        };
+        if files().any(&holds) {
+            return Vec::new();
+        }
+        let shown = |folder: &str| {
+            let (from_roots, from_repo) = self.names_from_roots(folder);
+            from_roots
+                .first()
+                .copied()
+                .or(from_repo)
+                .map(str::to_string)
+        };
+        let mut seen: HashSet<&str> = HashSet::new();
+        let mut named: Vec<(String, String)> = Vec::new();
+        for path in files() {
+            let mut folder = path;
+            while let Some((above, _)) = folder.rsplit_once('/') {
+                if !seen.insert(above) {
+                    break;
+                }
+                folder = above;
+                // One above the repository is no folder of it, whatever the checkout lies under.
+                if let Some(name) = shown(folder).filter(|_| holds(folder)) {
+                    named.push((folder.to_string(), name));
+                }
+            }
+        }
+        if named.is_empty() && self.on_disk {
+            let place = glob.replace('\\', "");
+            let names = place.split('/').filter(|name| !matches!(*name, "" | "."));
+            let place = names.collect::<Vec<&str>>().join("/");
+            let places = self.roots.iter().map(|root| format!("{root}/{place}"));
+            let there = places.filter(|folder| Path::new(folder).is_dir());
+            named.extend(there.map(|folder| (folder, place.clone())));
+        }
+        named.sort_unstable();
+        named
+    }
+    /// The project's files in `folder`, and those of `paths`.
+    pub fn files_in<'s>(
+        &'s self,
+        folder: &'s str,
+        paths: &'s HashSet<&str>,
+    ) -> impl Iterator<Item = &'s str> {
+        let read = self.files.iter().map(String::as_str);
+        read.chain(paths.iter().copied())
+            .filter(move |path| crate::eval::under(folder, path).is_some())
+    }
     /// What `glob`, at a site of `kind`, misreads of the project's own files or folders: what a
     /// selection can hold, so no disk is asked.
     pub fn misread_in_project(&self, glob: &str, kind: Kind) -> Option<Misread> {
@@ -890,7 +950,7 @@ impl Ground {
     /// Whether `glob` matches a path, as the engine reads it at a site of `kind`: an import
     /// target's by the names of a resolved file, a selector's by the names the dead-glob check
     /// reads, from any project's folder. A glob this reader cannot compile matches none.
-    fn matcher<'g>(&'g self, glob: &str, kind: Kind) -> impl Fn(&str) -> bool + use<'g> {
+    pub fn matcher<'g>(&'g self, glob: &str, kind: Kind) -> impl Fn(&str) -> bool + use<'g> {
         let compiled = kind.compile(glob);
         move |path| {
             let Ok(matcher) = &compiled else {
