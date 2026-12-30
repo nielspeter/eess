@@ -107,7 +107,14 @@ fn verdict_kind(findings: &[Value]) -> &'static str {
             && (message.starts_with("this rule's target ")
                 || message.starts_with("this rule's .expectMissing("))
     };
-    if findings.iter().any(|f| kernel_kind(f).is_some()) {
+    // The kernel says it of a whole glob, and eess-py of one half of a glob's braces (bug 1241).
+    let half = |f: &Value| {
+        let message = f["message"].as_str().unwrap_or_default();
+        f["bypassFilters"] == true
+            && message.starts_with("this rule's ")
+            && message.contains(" matches no file, so it selects nothing — ")
+    };
+    if findings.iter().any(|f| kernel_kind(f).is_some() || half(f)) {
         "config"
     } else if findings.iter().any(target) {
         "target"

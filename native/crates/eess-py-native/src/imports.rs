@@ -15,7 +15,7 @@ use crate::defined::{Unchecked, declared_module, expired, found_of, no_module, p
 use crate::facts::{
     AllChange, ByName, Call, Facts, Import, ImportContext, ImportKind, PYTEST_PLUGINS, Reference,
 };
-use crate::globs;
+use crate::globs::{self, NamesNothing};
 use crate::modules::{
     Asked, Borne, Declarable, Dependency, INSTALL_OR_CORRECT, Module, Modules, Named, Place,
     Settled, Thing, WhereBorne, folder_over,
@@ -1455,9 +1455,9 @@ fn forbids_module(asks: &Asks, module: &Module) -> Answer {
 /// matches no file the walk kept, a `modulesNamed` name no module has, but for one `missing`
 /// declares, and a `missing` name that has one after all. A name eess-py declines is a cause: it
 /// may be misspelt, and only the caller can say it is meant. A name is asked of each run of `runs`
-/// ([`of_the_runs`]); a glob is matched to the project's files, the same in each.
+/// ([`of_the_runs`]); a glob is matched to the project's files, the same in each. Beside each target, whether its condition forbids it.
 pub(crate) fn faults<'t>(
-    targets: impl Iterator<Item = &'t Target>,
+    targets: impl Iterator<Item = (&'t Target, bool)>,
     missing: &BTreeSet<&String>,
     runs: &[&Modules<'_>],
     words: &Words,
@@ -1466,7 +1466,7 @@ pub(crate) fn faults<'t>(
     let Some(modules) = runs.first() else {
         return Ok(faults);
     };
-    for target in targets {
+    for (target, forbids) in targets {
         match target {
             Target::Files(globs) => {
                 for glob in globs {
@@ -1477,17 +1477,24 @@ pub(crate) fn faults<'t>(
                         )));
                         continue;
                     }
-                    if let Some(why) =
-                        globs::names_nothing(modules.resolver.reading(), glob, modules.project)?
-                    {
-                        faults.push(Fault::Dead {
-                            message: format!(
-                                "{} names no file: {why}",
-                                words.called("files", &[glob])
-                            ),
-                            fix: "Correct the glob.".to_owned(),
-                            found: 0,
-                        });
+                    let named = words.called("files", &[glob]);
+                    let dead = |message: String, fix: &str| Fault::Dead {
+                        message,
+                        fix: fix.to_owned(),
+                        found: 0,
+                    };
+                    let reading = modules.resolver.reading();
+                    match globs::names_nothing(reading, (glob, forbids), modules.project)? {
+                        NamesNothing::Whole(why) => faults.push(dead(
+                            format!("{named} names no file: {why}"),
+                            "Correct the glob.",
+                        )),
+                        NamesNothing::Halves(halves) => {
+                            faults.extend(halves.into_iter().map(|(half, why)| {
+                                let half = globs::of_the_braces(&half, &named, words);
+                                dead(format!("{half} names no file: {why}"), globs::MEND_HALF)
+                            }));
+                        }
                     }
                 }
             }

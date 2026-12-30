@@ -424,7 +424,7 @@ fn defined_in(module: &str, found: &Found, modules: &Modules<'_>) -> Option<Stri
 }
 
 /// How many letters are added, dropped or changed between two names (Levenshtein's distance).
-fn distance(one: &str, other: &str) -> usize {
+pub(crate) fn distance(one: &str, other: &str) -> usize {
     let other: Vec<char> = other.chars().collect();
     let mut row: Vec<usize> = (0..=other.len()).collect();
     for (at, letter) in one.chars().enumerate() {

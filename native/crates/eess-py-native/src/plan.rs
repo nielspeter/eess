@@ -706,12 +706,18 @@ pub fn read(chain: &[Value], words: &Words) -> Result<PyRule, String> {
 impl PyRule {
     /// The targets of the rule's import conditions, in order.
     pub(crate) fn targets(&self) -> impl Iterator<Item = &Target> {
+        self.targets_judged().map(|(target, _)| target)
+    }
+
+    /// The targets of the rule's import conditions, in order, each with whether its condition forbids it, as `notImport` does, or
+    /// allows it.
+    pub(crate) fn targets_judged(&self) -> impl Iterator<Item = (&Target, bool)> {
         self.of_kind(Kind::Condition)
             .filter_map(|step| match &step.args {
-                PyArgs::Targets(targets) => Some(targets),
+                PyArgs::Targets(targets) => Some((step.name == "notImport", targets)),
                 _ => None,
             })
-            .flatten()
+            .flat_map(|(forbids, targets)| targets.iter().map(move |target| (target, forbids)))
     }
 
     /// The names the rule's steps ask for of what a module defines, each with its step.
