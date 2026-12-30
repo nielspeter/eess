@@ -27,7 +27,7 @@ It is [bug 1207](./fixed/1207-an-import-glob-that-names-a-folder-or-a-scope-with
 
 ## Fix
 
-Not decided. The finding of bug 1207 can say it. `with_stars()` in `native/crates/eess-ts-native/src/eval/allows_all.rs` has the glob to write already, for the steps that bug 1222 tells to write.
+Not decided. The finding of [bug 1207](./fixed/1207-an-import-glob-that-names-a-folder-or-a-scope-without-its-stars-bans-nothing.md) can say it. `with_stars()` in `native/crates/eess-ts-native/src/eval/allows_all.rs` has the glob to write already, for the steps that [bug 1222](./fixed/1222-a-negated-glob-beside-another-in-only-be-imported-via-lets-in-what-it-names.md) tells to write.
 
 ## Verification
 

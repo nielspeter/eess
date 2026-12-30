@@ -34,9 +34,9 @@ That of bugs [1260](./fixed/1260-a-negated-glob-beside-another-in-only-import-fr
 
 ## Fix
 
-Not decided. The finding of bug 1260 can say it, but two steps do not mend either: `dependOn('src/log/**')` and `dependOn('!src/log/old/**')` are each met by another import. What is to be written is one glob that has the exception in it, or for the predicate two selections, and each has to be tried before a finding may say it.
+Not decided. The finding of [bug 1260](./fixed/1260-a-negated-glob-beside-another-in-only-import-from-takes-nothing-out.md) can say it, but two steps do not mend either: `dependOn('src/log/**')` and `dependOn('!src/log/old/**')` are each met by another import. What is to be written is one glob that has the exception in it, or for the predicate two selections, and each has to be tried before a finding may say it.
 
-A `!` beside exceptions to it is right today, `dependOn('!src/log/**', 'src/log/index.ts')`, as in bug 1260.
+A `!` beside exceptions to it is right today, `dependOn('!src/log/**', 'src/log/index.ts')`, as in [bug 1260](./fixed/1260-a-negated-glob-beside-another-in-only-import-from-takes-nothing-out.md).
 
 ## Verification
 
