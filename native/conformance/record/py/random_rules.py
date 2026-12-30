@@ -668,6 +668,7 @@ def elements(base: pathlib.Path, seed: str, python: str, environment: dict, orac
                             ("variables", ("should",), ("haveTypeHints",)), ("variables", ("areClassFields",), ("should",), ("haveTypeHints", {"refuseAny": True})),
                             # That none is selected (plan 0686, task 94): each that is, and what leaves one undecided.
                             ("exceptHandlers", ("catchBroadly",), ("should",), ("notExist",)), ("comments", ("areTypeIgnores",), ("should",), ("notExist",)),
+                            ("classes", ("should",), ("notExist",)), ("classes", ("haveNameMatching", {"regex": "[aeiou].*[0-9]$", "flags": "i"}), ("should",), ("notExist",)),
                             ("comments", ("areTypeIgnores",), ("should",), ("haveAReason",))):
         plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), *steps)
         plan["chain"][0]["args"] = [wide_rules.made("project", {"root": "."})]
@@ -697,7 +698,7 @@ def kept_alike(requests: list[dict], fresh: list[dict], seed) -> tuple[list[str]
 
 
 def names_compared(base: pathlib.Path, seed: int, count: int, python: str, environment: dict, oracle: str, driver: str, project=named, what="names") -> tuple:
-    """The rules of calls and reads, or of handlers, variables and comments, over projects that run: what differs, and how much
+    """The rules of calls and reads, or of handlers, variables, comments and classes, over projects that run: what differs, and how much
     of what is asked for Python ran."""
     def make(number: int):
         try:
@@ -812,7 +813,7 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--refused", type=int, default=0, help="with --seed: how many of its projects Python refuses to load where no cycle is written")
     parser.add_argument("--only-names", action="store_true", help="while iterating: the projects of calls and reads alone")
-    parser.add_argument("--only-elements", action="store_true", help="while iterating: those of handlers, variables and comments alone")
+    parser.add_argument("--only-elements", action="store_true", help="while iterating: those of handlers, variables, comments and classes alone")
     parser.add_argument("--number", type=int, action="append", default=[], help="while iterating: this project of the seed alone (repeatable)")
     parser.add_argument("--keep", type=pathlib.Path, default=None, help="make the projects here and leave them")
     args = parser.parse_args()
@@ -910,7 +911,7 @@ def main() -> int:
         others, held = names_compared(base, seed, 0 if args.only_names else args.projects, args.python, environment, oracle, driver, elements, "elements")
     print(f"{'✗' if names else '✓'} random names — {ran['rules']} rules of calls and reads over {args.projects} projects that run; "
           f"{ran['calls']} calls and {ran['references']} reads of what is asked for, as Python ran them; {ran['alone']} files asked alone; {ran['kept']} requests asked on a kept handle · {len(names)} differ")
-    print(f"{'✗' if others else '✓'} random elements — {held['rules']} rules of handlers, variables and comments over {args.projects} projects that run; "
+    print(f"{'✗' if others else '✓'} random elements — {held['rules']} rules of handlers, variables, comments and classes over {args.projects} projects that run; "
           f"{held['broad']} handlers broad and {held['narrow']} not, {held['silent']} silent, {held['not known']} not known; {held['hinted']} names hinted and {held['bare']} not, "
           f"{held['enumerations']} enumerations, {held['declared']} types declared by a call, as Python ran them; {held['kept']} requests asked on a kept handle · {len(others)} differ")
     failures += names + others
