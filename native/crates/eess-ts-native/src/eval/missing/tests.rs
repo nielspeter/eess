@@ -305,9 +305,7 @@ fn the_disk_is_not_asked() {
                 "import { k } from 'kit'\nexport const a = k\n",
             )],
         };
-        let said = held.answered(head, steps, |_| {
-            Ok(json!({ "violations": [] }).to_string())
-        });
+        let said = held.answered(head, steps, |_| Ok(json!({ "violations": [] }).to_string()));
         let found = said["receipt"]["violations"].as_array();
         let found = found.unwrap_or_else(|| panic!("{said}")).iter();
         found
@@ -324,7 +322,11 @@ fn the_disk_is_not_asked() {
     // A condition that the rule file writes itself, before which a layer that is nowhere is told.
     let layers = |missing: Option<Value>| {
         let own = json!({ "host": 1, "description": "pair up" });
-        pairs_of(&[("app", "src/app/**"), ("data", "src/data/**")], &own, missing)
+        pairs_of(
+            &[("app", "src/app/**"), ("data", "src/data/**")],
+            &own,
+            missing,
+        )
     };
     let quiet = [
         judged("modules", forbids("src/old/**")),
