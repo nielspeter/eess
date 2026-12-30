@@ -173,6 +173,7 @@ const keyword = (p) => `${snake(p.name)}: ${pyType(p.type)} = _UNSET`
  * plan's arguments. An `options` parameter is its fields, each a keyword, given as one object; one that
  * is not optional takes at least one of them, so it has an overload for each field, which requires it. A
  * predicate or a condition of the author's own is asked what it is, for a plan writes any that is given.
+ * A list of texts before the options (`*names`) makes them keywords by itself.
  */
 function shapeOf({ name, params }, subject) {
   const sig = []
@@ -198,7 +199,7 @@ function shapeOf({ name, params }, subject) {
           ...mine.map((o) => (o === one ? required(o) : keyword(o))),
         ])
       }
-      sig.push('*', ...mine.map(keyword))
+      sig.push(...(params.some((q) => q.rest) ? [] : ['*']), ...mine.map(keyword))
     } else if (p.rest) {
       sig.push(`*${snake(p.name)}: ${pyType(p.type)}`)
       args.push(`*${snake(p.name)}`)

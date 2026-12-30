@@ -64,7 +64,7 @@ pub(crate) fn dead<'r>(
     let mut ask = |glob: &str, site: String, selects: bool, paths: &[&str]| {
         let lives = |glob: &str| Ok(matches_any(glob, paths)? || may_match_unread(glob, project)?);
         if !lives(glob)? {
-            let why = why_dead(reading, glob, project)?;
+            let why = why_dead(Some(reading), glob, project)?;
             dead.push(DeadGlob {
                 site,
                 diagnosis: why.said,
@@ -81,7 +81,7 @@ pub(crate) fn dead<'r>(
             Vec::new()
         };
         for half in halves {
-            let why = why_half(reading, &half, project)?;
+            let why = why_half(Some(reading), &half, project)?;
             dead.push(DeadGlob {
                 site: of_the_braces(&half, &site, words),
                 diagnosis: why.said,
@@ -201,21 +201,21 @@ pub(crate) fn admit_under<'r>(
 /// What the glob of a condition's target names nothing by, and why: the whole of it, or, of one that is forbidden, each half of its
 /// braces that names no file the walk kept.
 pub(crate) enum NamesNothing {
-    Whole(String),
+    Whole(Why),
     Halves(Vec<(String, String)>),
 }
 
 /// Why the glob of a condition's target names no file the walk kept, or, where the condition `forbids` what it names, a half of its
-/// braces names none: a half that allows nothing passes no import.
+/// braces names none: a half that allows nothing passes no import. With no `reading` it is asked of what the project knows alone, and
+/// no folder that the walk leaves out is read ([`why_dead`]).
 pub(crate) fn names_nothing(
-    reading: &Reading,
+    reading: Option<&Reading>,
     (glob, forbids): (&str, bool),
     project: &Project,
 ) -> Result<NamesNothing, String> {
     let kept: Vec<&str> = project.files.iter().map(|f| f.path.as_str()).collect();
     if !matches_any(glob, &kept)? {
-        let why = why_dead(reading, glob, project)?;
-        return Ok(NamesNothing::Whole(why.said));
+        return Ok(NamesNothing::Whole(why_dead(reading, glob, project)?));
     }
     let halves = if forbids {
         dead_halves(glob, &|half| matches_any(half, &kept))?
@@ -292,7 +292,7 @@ fn matches_unread(glob: &Glob, project: &Project) -> Option<Why> {
 const NOT_THERE: &str = "no file under the project's root has such a path: a segment is misspelt, or names what is not there";
 
 /// [`why_dead`] of the glob that one half of a brace makes, and what is near it where it names what is not there.
-fn why_half(reading: &Reading, half: &str, project: &Project) -> Result<Why, String> {
+fn why_half(reading: Option<&Reading>, half: &str, project: &Project) -> Result<Why, String> {
     let mut why = why_dead(reading, half, project)?;
     if why.said == NOT_THERE {
         let near = near_to(half, project)?;
@@ -364,8 +364,14 @@ fn near_to(glob: &str, project: &Project) -> Result<Vec<String>, String> {
 
 /// Why `glob`, which matches no Python file the walk kept, matches none: what it does match, of what
 /// the walk left out and of what is not Python, or how it is written otherwise than a glob is read:
-/// first what its text alone says can never match (a leading `/`, a `../`, a `./` after the first).
-pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Result<Why, String> {
+/// first what its text alone says can never match (a leading `/`, a `../`, a `./` after the first). What lies in the folders that the
+/// walk leaves out is read from the disk for it, and not without a `reading`: one checkout has such a folder and another none, and
+/// what is declared missing (plan 1248) is so in both.
+pub(crate) fn why_dead(
+    reading: Option<&Reading>,
+    glob: &str,
+    project: &Project,
+) -> Result<Why, String> {
     // What its text alone settles comes first, as eess-md says it (task 100): the kernel's. But a
     // glob written whole, from a root given whole, is a path under the root: what is wrong with it
     // is asked of the rest, below, which says to write it from the root or that a segment is misspelt.
@@ -406,6 +412,9 @@ pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Resu
             }
             continue;
         }
+        let Some(reading) = reading else {
+            continue;
+        };
         let entries = project.bounds.walked;
         let folder = project.root_path.join(&left.path);
         let Some(inside) = python_files_under(reading, &folder, &project.root_path, entries) else {

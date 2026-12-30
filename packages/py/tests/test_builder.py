@@ -56,6 +56,12 @@ def args_of(params: list[dict[str, Any]]) -> Any:
     """A step's parameters in `steps.json`'s words for the arguments it takes."""
     if not params:
         return "none"
+    if {"names": "missing"} in [p["type"] for p in params]:
+        # Texts, and `not`: what the engine reads together, and refuses where there are several texts and a `not`.
+        one, rest, options = params
+        assert one["type"] == rest["type"] and rest["rest"] is True and options["by"] == "keyword", params
+        assert [(o["name"], o["optional"]) for o in options["type"]["options"]] == [("not", True)], params
+        return "missing"
     *first, param = params
     kind = param["type"]
     # One and then the rest of them: at least one, as the engine reads each (`plan.rs`; plan 0686, task 60).

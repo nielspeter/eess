@@ -6,7 +6,7 @@ use crate::emitter::{
     Flag, contradictory_evidence_violation, no_receipt_violation, pass_without_evidence_violation,
     said_in, source_empty_violation,
 };
-use crate::missing::Declares;
+use crate::missing::Declared;
 use crate::violation::{Severity, Violation};
 
 /// `Evidence`. A flag JavaScript leaves `undefined` is `false`; `undecided` absent is `0`.
@@ -25,8 +25,8 @@ pub struct Evidence {
     #[serde(skip_serializing_if = "is_zero")]
     pub undecided: i64,
     /// What each rule of the receipt declares missing, a line for each that declares anything.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub declared_missing: Vec<Declares>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub declared_missing: Option<Box<Declared>>,
     /// Why the rule examined nothing, where its dialect knows: said in the kernel's finding of that.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub why_nothing: Option<Box<WhyNothing>>,
@@ -157,9 +157,10 @@ pub fn merge_collect_results_in(
     let mut merged = merged(parts, words);
     // What a rule declares is said of it whatever the others are.
     let each = parts.iter().filter_map(|part| part.evidence.as_ref());
-    let declared = each.flat_map(|evidence| evidence.declared_missing.iter().cloned());
+    let declared = each.filter_map(|evidence| evidence.declared_missing.as_deref());
+    let declared = declared.flat_map(Declared::rules).cloned().collect();
     if let Some(evidence) = &mut merged.evidence {
-        evidence.declared_missing = declared.collect();
+        evidence.declared_missing = Declared::of(declared);
     }
     merged
 }

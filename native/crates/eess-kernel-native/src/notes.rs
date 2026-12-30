@@ -15,6 +15,9 @@ use crate::session::Session;
 /// How many of what it lists a note names, the rest counted: a note is read beside every run.
 const NAMED: usize = 8;
 
+/// What the line of the texts that rules declare missing begins with.
+const DECLARE_MISSING: &str = "the rules declare missing: ";
+
 /// One of them.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Note {
@@ -49,8 +52,8 @@ pub struct Looked {
     pub examined: u64,
     /// How many there are of what it is about.
     pub of: u64,
-    /// How often a condition of it let something by on a declaration of the rule's own, by what was declared: a pass that rests
-    /// on one is told from a plain pass by this (ADR-014). Empty for a rule that rests on none, and then left out.
+    /// What the rule declares missing, and how often a condition of it let something by on each: a pass that rests on a
+    /// declaration is told from a plain pass by this (ADR-014). Empty for a rule that declares nothing, and then left out.
     pub declared_missing: BTreeMap<String, u64>,
 }
 
@@ -109,11 +112,19 @@ impl Note {
         }
     }
 
-    /// What a rule declares missing (`.expectMissing()`, plan 1248).
+    /// What a rule declares missing (`.expectMissing()`, plan 1248), as a receipt carries it.
     pub fn declares(declares: Declares) -> Note {
         Note {
             told: Told::Declares(vec![declares]),
-            ..Note::says("the rules declare missing: ".into())
+            ..Note::says(DECLARE_MISSING.into())
+        }
+    }
+
+    /// The same line, of a dialect that says beside it how much the rule looked at ([`Told::Least`]): that has the rule's entry.
+    pub fn together(declares: &Declares) -> Note {
+        Note {
+            told: Told::Together(vec![declares.listed()]),
+            ..Note::says(DECLARE_MISSING.into())
         }
     }
 

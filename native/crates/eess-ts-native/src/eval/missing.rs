@@ -7,7 +7,7 @@
 use std::collections::BTreeSet;
 
 use eess_kernel::glob::negation;
-use eess_kernel::missing::{Declares, Fault, Missing};
+use eess_kernel::missing::{Declared, Declares, Fault, Missing};
 use eess_kernel::violation::UNSUPPRESSABLE;
 use eess_kernel::words::TYPESCRIPT;
 
@@ -119,13 +119,13 @@ fn meets(context: &Context, glob: &str, asked: Asked) -> Option<String> {
 }
 
 /// What `rule` declares missing, for its receipt: one line, or none.
-pub(super) fn declares(rule: &Rule, examined: i64) -> Vec<Declares> {
+pub(super) fn declares(rule: &Rule, examined: i64) -> Option<Box<Declared>> {
     if rule.missing.is_empty() {
-        return Vec::new();
+        return None;
     }
     let named = rule.id != NO_ID;
     let texts = rule.missing.iter().map(|missing| missing.text.clone());
-    vec![Declares {
+    Declared::of(vec![Declares {
         rule: if named {
             rule.sentence.clone()
         } else {
@@ -134,7 +134,7 @@ pub(super) fn declares(rule: &Rule, examined: i64) -> Vec<Declares> {
         rule_id: named.then(|| rule.id.clone()),
         examined,
         missing: texts.collect(),
-    }]
+    }])
 }
 
 /// What is wrong with each declaration of `rule`, each a finding of the rule itself that nothing suppresses.

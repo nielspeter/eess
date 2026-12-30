@@ -184,8 +184,7 @@ pub enum Gate {
 pub fn evidence_gate(evidence: Option<&Evidence>, count: usize) -> Gate {
     let mut gated = gated(evidence, count);
     if let Gate::Appended(_, after) | Gate::Replaced(_, after) = &mut gated {
-        let declared = evidence.map(|before| before.declared_missing.clone());
-        after.declared_missing = declared.unwrap_or_default();
+        after.declared_missing = evidence.and_then(|before| before.declared_missing.clone());
     }
     gated
 }
