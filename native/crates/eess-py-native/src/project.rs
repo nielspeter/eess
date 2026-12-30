@@ -381,6 +381,8 @@ pub struct Project {
     /// The project's root, as the request gives it and as a path to read.
     pub root: String,
     pub root_path: std::path::PathBuf,
+    /// The folders under the project's root that modules are imported from, each by its path from it: `src`, and nothing for the root.
+    pub source_roots: Vec<String>,
     /// What the walk read and did not keep, each path from the root: the files that hold Python and that the caller's
     /// `ignore` leaves out, and every other that is neither a `.py` file nor named in `left_out` for the Python it holds (what a
     /// dead glob may match).
@@ -1002,6 +1004,28 @@ pub fn load(
     load_within(reading, cwd, call, roots, version, Bounds::default())
 }
 
+/// The path from `root` of each of `roots` that lies under it, once each, in their order.
+fn under(root: &Path, roots: &[Root]) -> Vec<String> {
+    let mut under: Vec<String> = Vec::new();
+    for given in roots {
+        let path = from_root(&normal(&given.path), root);
+        if let Some(path) = path.filter(|path| !under.contains(path)) {
+            under.push(path);
+        }
+    }
+    under
+}
+
+/// The globs of the caller's `ignore`, each beside its text.
+fn ignored_by(call: &ProjectCall) -> Result<Vec<(String, Glob)>, String> {
+    let globs = call.ignore.iter();
+    let globs = globs.map(|g| Glob::new(g, false).map(|glob| (g.clone(), glob)));
+    globs.collect::<Result<_, _>>().map_err(|e| {
+        let ignore = call.words.option_of("project", "ignore");
+        format!("{ignore} holds a glob that does not read: {e}")
+    })
+}
+
 /// [`load`], what it reads of the folders it leaves out bounded by `bounds`.
 pub fn load_within(
     reading: &Reading,
@@ -1019,15 +1043,7 @@ pub fn load_within(
             call.words.with_option("project", "root", &call.root)
         ));
     }
-    let ignore = call
-        .ignore
-        .iter()
-        .map(|g| Glob::new(g, false).map(|glob| (g.clone(), glob)))
-        .collect::<Result<Vec<_>, _>>()
-        .map_err(|e| {
-            let ignore = call.words.option_of("project", "ignore");
-            format!("{ignore} holds a glob that does not read: {e}")
-        })?;
+    let ignore = ignored_by(call)?;
     let named = Named::of(reading, Path::new(cwd), &root_path, call, roots)?;
     let root = root_path.to_string_lossy().into_owned();
     let walked = walk_marked(reading, "", &root, &root, &|folder, relative| {
@@ -1038,6 +1054,7 @@ pub fn load_within(
         cwd: normal(Path::new(cwd)),
         root: call.root.clone(),
         root_path: root_path.clone(),
+        source_roots: under(&normal(&root_path), roots),
         bounds,
         ..Project::default()
     };

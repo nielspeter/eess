@@ -173,13 +173,13 @@ That is all you need. The rest is what else there is, and the
 
 ## What a rule is made of
 
-| Part        | What there is                                                                             |
-| ----------- | ----------------------------------------------------------------------------------------- |
-| a subject   | `modules`, `functions`, `calls`, `references`, `except_handlers`, `variables`, `comments` |
-| `.that()`   | which of them, by filters joined with `.and_()`                                           |
-| `.should()` | what they must do, by conditions                                                          |
-| a target    | `files("app/**")`, `modules_named("psycopg")`, `stdlib()`, `third_party()`                |
-| its words   | `.rule(id=…, because=…, suggestion=…, docs=…)`, which each report repeats                 |
+| Part        | What there is                                                                                        |
+| ----------- | ---------------------------------------------------------------------------------------------------- |
+| a subject   | `modules`, `functions`, `classes`, `calls`, `references`, `except_handlers`, `variables`, `comments` |
+| `.that()`   | which of them, by filters joined with `.and_()`                                                      |
+| `.should()` | what they must do, by conditions                                                                     |
+| a target    | `files("app/**")`, `modules_named("psycopg")`, `stdlib()`, `third_party()`                           |
+| its words   | `.rule(id=…, because=…, suggestion=…, docs=…)`, which each report repeats                            |
 
 A rule's words are given by name, and at least one of them:
 
@@ -391,9 +391,10 @@ A rule can pass because the code is right, or because the rule saw little of it.
 ```
 
 `--format json` has them as the document's `notes`, each `{"text", "warns"}`, and beside them `rules`, how much each rule
-looked at (`{"rule", "ruleId", "examined", "of"}`; and `declaredMissing`, how often a condition of the rule let an import by on
-each name the rule declares missing, where it did). In `--format github` they are lines of the log, and one that `warns` is an
-annotation. A rule that fails or warns says them after its report. `.violations().notes` are those of its rule, as in the JSON.
+looked at (`{"rule", "ruleId", "examined", "of"}`; and `declaredMissing`, each text the rule declares missing with how often
+a condition let an import by on it, where the rule declares any). In `--format github` they are lines of the log, and one that
+`warns` is an annotation. A rule that fails or warns says them after its report. `.violations().notes` are those of its rule,
+as in the JSON.
 
 ## Waiving a finding
 

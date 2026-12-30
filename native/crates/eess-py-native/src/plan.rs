@@ -9,6 +9,8 @@ use serde::Serialize;
 use serde_json::Value;
 
 use eess_kernel::glob::Glob;
+use eess_kernel::jsre::JsRegex;
+use eess_kernel::missing::Missing;
 use eess_kernel::recorded_rule::{RuleStep, RuleSteps, described_answer, read_rule_steps};
 use eess_kernel::terminal::TerminalRule;
 use eess_kernel::words::Words;
@@ -27,6 +29,7 @@ pub const SUBJECTS: &[&str] = &[
     "exceptHandlers",
     "variables",
     "comments",
+    "classes",
 ];
 
 /// Whether a step selects (before `.should()`) or asserts (after it), or declares something of the
@@ -49,8 +52,14 @@ pub enum Args {
     None,
     /// One glob, matched against a path from the project's root (`!` negates it).
     Glob,
+    /// One pattern, ECMAScript's in every host (`pattern()` in Python).
+    Pattern,
     /// One or more dotted names, as texts, of what the kind says.
     Names(NameKind),
+    /// What a rule declares missing (ADR-018 rule 3): one or more texts, each a dotted name that a step of the rule asks for (a
+    /// `modulesNamed()`'s module among them) and that no environment holds, or a glob of its `files()` that no file meets; or
+    /// one of them and `not`, the near names that are something else.
+    Missing,
     /// One or more made values, each one of these factories
     /// ([`crate::targets::VALUES`]).
     MadeValues(&'static [&'static str]),
@@ -67,9 +76,6 @@ pub enum NameKind {
     /// What a module defines, or a builtin (`functools.cache`, `os.environ`, `property`), by any name its
     /// module has. One that names nothing is a finding ([`crate::defined`]).
     Definition,
-    /// A name that a step of the same rule asks for, a `modulesNamed()`'s module among them, and that no environment
-    /// holds.
-    Missing,
 }
 
 /// One option of a step, as the plan writes it: its key and what it takes.
@@ -221,6 +227,12 @@ pub const STEPS: &[StepDef] = &[
         args: Args::None,
     },
     StepDef {
+        name: "haveNameMatching",
+        kind: Kind::Filter,
+        subjects: &["classes"],
+        args: Args::Pattern,
+    },
+    StepDef {
         name: author::SATISFY,
         kind: Kind::Filter,
         subjects: &["functions", "calls"],
@@ -299,7 +311,7 @@ pub const STEPS: &[StepDef] = &[
         name: "expectMissing",
         kind: Kind::Declaration,
         subjects: &["functions", "modules", "calls", "references"],
-        args: Args::Names(NameKind::Missing),
+        args: Args::Missing,
     },
 ];
 
@@ -308,7 +320,13 @@ pub const STEPS: &[StepDef] = &[
 pub enum PyArgs {
     None,
     Glob(String),
+    /// A pattern's text and its flags.
+    Pattern {
+        source: String,
+        flags: String,
+    },
     Names(Vec<String>),
+    Missing(Vec<Missing>),
     Targets(Vec<Target>),
     /// The options given, in the table's order, each with its value; a flag that is `false` is not
     /// given.
@@ -365,6 +383,9 @@ impl PyStep {
     fn describe(&self) -> String {
         match &self.args {
             PyArgs::Glob(glob) => format!("{} '{glob}'", words(self.name)),
+            PyArgs::Pattern { source, flags } => {
+                format!("{} {}", words(self.name), JsRegex::display(source, flags))
+            }
             PyArgs::Names(names) => format!(
                 "{} {}",
                 words(self.name),
@@ -388,7 +409,8 @@ impl PyStep {
                 format!("{} {}", words(self.name), targets::described(targets))
             }
             PyArgs::Written(written) => written.description.clone(),
-            PyArgs::None | PyArgs::Options(_) => words(self.name),
+            // A declaration is no part of a rule's sentence.
+            PyArgs::None | PyArgs::Options(_) | PyArgs::Missing(_) => words(self.name),
         }
     }
 
@@ -425,6 +447,18 @@ fn read_args(name: &str, takes: Args, args: &[Value], words: &Words) -> Result<P
             "{name}() takes one glob, a text; it was given {}",
             given()
         )),
+        (Args::Pattern, [pattern])
+            if let (Some(source), Some(flags)) =
+                (pattern["regex"].as_str(), pattern["flags"].as_str()) =>
+        {
+            let (source, flags) = (source.to_owned(), flags.to_owned());
+            JsRegex::new(&source, &flags).map_err(|e| format!("{name}(): {e}"))?;
+            Ok(PyArgs::Pattern { source, flags })
+        }
+        (Args::Pattern, _) => Err(format!(
+            "{name}() takes one pattern; it was given {}",
+            given()
+        )),
         (Args::Names(_), [_, ..]) => args
             .iter()
             .map(|a| {
@@ -435,19 +469,18 @@ fn read_args(name: &str, takes: Args, args: &[Value], words: &Words) -> Result<P
             })
             .collect::<Result<Vec<_>, _>>()
             .map(PyArgs::Names)
-            .map_err(|not| {
-                let called = not.as_str().and_then(|text| text.strip_suffix("()"));
-                match called.filter(|name| is_dotted(name)) {
-                    Some(text) => format!(
-                        "{name}() takes dotted names (`os.environ`), as texts; {not} is a call: write {}, without the `()`",
-                        words.text(text)
-                    ),
-                    None => format!(
-                        "{name}() takes dotted names (`os.environ`), as texts; {not} is none"
-                    ),
-                }
-            }),
-        (Args::Names(_), []) => Err(format!("{name}() takes at least one name")),
+            .map_err(|not| not_a_name(name, not, words)),
+        (Args::Names(_) | Args::Missing, []) => Err(format!("{name}() takes at least one name")),
+        (Args::Missing, args) => {
+            let is_none = |a: &&Value| {
+                let text = a.as_str();
+                text.is_some_and(|text| !is_dotted(text) && !may_be_a_glob(text))
+            };
+            match args.iter().find(is_none) {
+                Some(not) => Err(not_a_name(name, not, words)),
+                None => Missing::read(args, words).map(PyArgs::Missing),
+            }
+        }
         (Args::MadeValues(admitted), args) => {
             let takes = || {
                 format!(
@@ -477,6 +510,23 @@ fn read_args(name: &str, takes: Args, args: &[Value], words: &Words) -> Result<P
             given()
         )),
     }
+}
+
+/// That `not`, which the step `name` was given, is no dotted name.
+fn not_a_name(name: &str, not: &Value, words: &Words) -> String {
+    let called = not.as_str().and_then(|text| text.strip_suffix("()"));
+    match called.filter(|name| is_dotted(name)) {
+        Some(text) => format!(
+            "{name}() takes dotted names (`os.environ`), as texts; {not} is a call: write {}, without the `()`",
+            words.text(text)
+        ),
+        None => format!("{name}() takes dotted names (`os.environ`), as texts; {not} is none"),
+    }
+}
+
+/// Whether a text that is declared missing may be a glob of the rule's `files()`: a path, a pattern or a Python file's name.
+fn may_be_a_glob(text: &str) -> bool {
+    text.contains(['/', '*', '?', '[', '{']) || text.ends_with(".py")
 }
 
 /// A step's options read by the table: each key one of `defs`, its value what that option takes; any
@@ -731,14 +781,48 @@ impl PyRule {
         })
     }
 
-    /// The names `.expectMissing(…)` declares that nothing in the environment has.
-    pub(crate) fn missing(&self) -> impl Iterator<Item = &String> {
+    /// What the rule declares missing, in the order written.
+    pub(crate) fn declared(&self) -> impl Iterator<Item = &Missing> {
         self.of_kind(Kind::Declaration)
             .filter_map(|step| match &step.args {
-                PyArgs::Names(names) if step.name == "expectMissing" => Some(names),
+                PyArgs::Missing(declared) => Some(declared),
                 _ => None,
             })
             .flatten()
+    }
+
+    /// The globs of the rule's `files()`, as written.
+    pub(crate) fn globs(&self) -> impl Iterator<Item = &String> {
+        self.targets()
+            .filter_map(|target| match target {
+                Target::Files(globs) => Some(globs),
+                _ => None,
+            })
+            .flatten()
+    }
+
+    /// The globs of `files()` that `.expectMissing(…)` declares that no file meets (plan 1248): each text that the rule has in one,
+    /// or that is no name.
+    pub(crate) fn missing_globs(&self) -> impl Iterator<Item = &Missing> {
+        self.declared().filter(|missing| {
+            !is_dotted(&missing.text) || self.globs().any(|glob| *glob == missing.text)
+        })
+    }
+
+    /// The names `.expectMissing(…)` declares that nothing in the environment has: each text that is one, but for one that the rule
+    /// has as a glob of `files()` alone (`legacy.py`).
+    pub(crate) fn missing(&self) -> impl Iterator<Item = &String> {
+        let names = self.declared().map(|missing| &missing.text);
+        names.filter(|text| {
+            is_dotted(text) && (self.asks_for(text) || !self.globs().any(|glob| glob == *text))
+        })
+    }
+
+    /// Whether a condition of the rule has `name` in `modulesNamed()`, or a step of it asks for it.
+    fn asks_for(&self, name: &String) -> bool {
+        self.targets()
+            .any(|target| matches!(target, Target::ModulesNamed(names) if names.contains(name)))
+            || self.definitions().any(|(_, names)| names.contains(name))
     }
 
     /// The names `.expectMissing()` declares that declare nothing, in the order written: one that no condition of the rule has
@@ -746,12 +830,7 @@ impl PyRule {
     /// judged ([`PyRule::stale_said`]), which nothing lowers, as the refusal it was failed every door: what makes a name stale
     /// will be asked of the project's imports too (plan 0686, task 92; spike 1048), and that needs the facts.
     pub(crate) fn stale(&self) -> impl Iterator<Item = &String> {
-        self.missing().filter(|name| {
-            let mut targets = self.targets();
-            !targets
-                .any(|target| matches!(target, Target::ModulesNamed(names) if names.contains(name)))
-                && !self.definitions().any(|(_, names)| names.contains(name))
-        })
+        self.missing().filter(|name| !self.asks_for(name))
     }
 
     /// What is said of a stale declaration of `name`, after "this rule's": of a rule whose conditions judge imports, that
@@ -917,7 +996,7 @@ pub(crate) mod tests {
     #[test]
     fn what_eess_py_does_not_read_is_refused_by_name() {
         let refused = |c: Vec<Value>| read(&c).unwrap_err();
-        assert!(refused(chain("classes", json!([]))).contains("no subject of eess-py's"));
+        assert!(refused(chain("packages", json!([]))).contains("no subject of eess-py's"));
         assert!(
             refused(chain(
                 "functions",
@@ -1011,6 +1090,48 @@ pub(crate) mod tests {
         assert!(
             refused(chain("modules", json!([step("excluding", json!([null]))])))
                 .contains("by leaving it out")
+        );
+    }
+
+    /// `haveNameMatching` takes one pattern, its text and its flags, and is refused by name for anything else, for a pattern
+    /// that is none, and on a subject with no class in it (plan 1235, decision 11).
+    #[test]
+    fn a_pattern_is_read_by_its_text_and_its_flags() {
+        let matching = |subject: &str, args: Value| {
+            let steps = json!([
+                step("haveNameMatching", args),
+                step("should", json!([])),
+                step(NOT_EXIST, json!([]))
+            ]);
+            read(&chain(subject, steps))
+        };
+        let pattern = |source: &str, flags: &str| json!([{ "regex": source, "flags": flags }]);
+        for (flags, said) in [("", "/Repository$/"), ("i", "/Repository$/i")] {
+            let rule = matching("classes", pattern("Repository$", flags)).unwrap();
+            let sentence = format!("classes that have name matching {said} should not exist");
+            assert_eq!(rule.description(), sentence);
+        }
+        let refused = |subject: &str, args: Value| matching(subject, args).unwrap_err();
+        for given in [
+            json!([]),
+            json!(["Repository$"]),
+            json!([{ "regex": 1, "flags": "" }]),
+            json!([{ "regex": "a", "flags": null }]),
+            json!([{ "regex": "a", "flags": "" }, { "regex": "b", "flags": "" }]),
+        ] {
+            assert_eq!(
+                refused("classes", given.clone()),
+                format!("haveNameMatching() takes one pattern; it was given {given}")
+            );
+        }
+        let no_pattern = refused("classes", pattern("(", ""));
+        assert!(
+            no_pattern.starts_with("haveNameMatching(): pattern /(/ is not read"),
+            "{no_pattern}"
+        );
+        assert!(
+            refused("functions", pattern("a", ""))
+                .contains("haveNameMatching() reads on classes(), not on functions()")
         );
     }
 
@@ -1135,6 +1256,14 @@ pub(crate) mod tests {
         assert_eq!(
             refused(json!([should, step("notCall", json!(["os.getenv()"]))])),
             "notCall() takes dotted names (`os.environ`), as texts; \"os.getenv()\" is a call: write 'os.getenv', without the `()`"
+        );
+        // What is declared missing may be a path too, and a call is none.
+        assert_eq!(
+            refused(json!([step(
+                "expectMissing",
+                json!(["app/old/**", "os.getenv()"])
+            )])),
+            "expectMissing() takes dotted names (`os.environ`), as texts; \"os.getenv()\" is a call: write 'os.getenv', without the `()`"
         );
         let twice = "call() is written 2 times, and no call is of two functions, so the rule would keep none: name them all in one, `call('os.getenv', 'os.putenv')`";
         let (one, other) = (

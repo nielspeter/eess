@@ -9,7 +9,7 @@ use super::nodes::{Id, node_of};
 use super::sought::{Goals, MOST_GOALS};
 use super::walk::{ALL, Everywhere, Said, Seeking, Walk, everywhere};
 use super::ways::{Gap, Word};
-use super::{Asks, MORE, Names, OfItsOwn, Read, last_part, plain, prefixes};
+use super::{Asks, MORE, Names, OfItsOwn, Read, Valued, last_part, plain, prefixes};
 use crate::imports::why_its_own_is_lacked;
 use crate::modules::{Modules, Settled};
 use crate::resolve::{Found, Order, first_name};
@@ -101,6 +101,17 @@ fn module_of_name(name: &str, modules: &Modules<'_>) -> String {
         .to_owned()
 }
 
+/// What a read may be, for a rule that goes on from what defines it.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(crate) struct ItOrOurs {
+    /// Whether it may be one of the names asked for.
+    pub(crate) it: bool,
+    /// The classes and the functions of the project's own that it may be, each by its file and its qualname.
+    pub(crate) ours: BTreeSet<(PathBuf, Word)>,
+    /// Whether it may be something that is none of these.
+    pub(crate) other: bool,
+}
+
 /// What one read means, in the file that it is in.
 pub(crate) struct Meant<'m, 'p> {
     modules: &'m Modules<'p>,
@@ -140,8 +151,8 @@ impl<'m, 'p> Meant<'m, 'p> {
         }
     }
 
-    /// Whether it may be a value that no one name says: a parameter's, a tuple, what a call gives.
-    pub(crate) fn may_be_a_value(&self) -> bool {
+    /// Whether it may be a value that no one name says, or something of one.
+    pub(crate) fn valued(&self) -> Valued {
         self.names.value
     }
 
@@ -161,6 +172,29 @@ impl<'m, 'p> Meant<'m, 'p> {
         };
         asked.answered.borrow_mut().insert(self.id, answer.clone());
         answer
+    }
+
+    /// Which of the project's own classes and functions it may be, beside what `asked` asks for ([`Asks::ItOrOurs`]).
+    pub(crate) fn it_or_ours(&self, asked: &Asked) -> ItOrOurs {
+        let ask = |order| self.seeking(asked, order).said(self.id, ALL);
+        let asking = self.modules.under_orders(&self.file, false, ask);
+        // Under more orders than are tried it may be anything.
+        let (all, every) = asking.unwrap_or_default();
+        let mut found = ItOrOurs {
+            other: !every,
+            ..ItOrOurs::default()
+        };
+        for said in &all {
+            let certain = said.asked.is_some() || !said.ours.is_empty();
+            found.it |= said.may_be();
+            found.other |= said.module || said.other || !certain;
+            let ours = said.ours.iter().filter_map(|(file, name)| {
+                let file = self.modules.names.file(*file)?;
+                Some((file.path.clone(), name.clone()))
+            });
+            found.ours.extend(ours);
+        }
+        found
     }
 
     fn seeking<'a>(&self, asked: &'a Asked, order: Order) -> Seeking<'a, 'm, 'p> {

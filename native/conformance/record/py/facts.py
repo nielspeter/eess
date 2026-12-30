@@ -395,6 +395,50 @@ def read_nonlocal_import_origins(function, name):
     return found
 
 
+DEFINITIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+
+
+def has_ended(stmt, place):
+    return (stmt.end_lineno, stmt.end_col_offset) <= place
+
+
+def unbinds(stmt, wanted, private):
+    # Whether a statement of a class's body unbinds the name, at any depth in it: a `del`, or the end of an `except … as`.
+    for each in statements([stmt]):
+        names = [clause.name for clause in getattr(each, "handlers", []) if clause.name]
+        if isinstance(each, ast.Delete):
+            names += [name.id for target in each.targets for name in ast.walk(target) if isinstance(name, ast.Name) and isinstance(name.ctx, ast.Del)]
+        if wanted in {mangle(name, private) for name in names}:
+            return True
+    return False
+
+
+def settled(binder, wanted, place):
+    # Whether a statement directly in a class's body has bound the name before `place`: one in an `if`, a loop or a `try` may
+    # not have run. From the first statement on that may unbind it, what is around the class may be read again; from its start,
+    # for a loop comes back to what is above the `del`.
+    _, node = binder
+    if not isinstance(node, ast.ClassDef):
+        return False
+    if any(isinstance(stmt, (ast.Global, ast.Nonlocal)) and wanted in {mangle(name, node.name) for name in stmt.names} for stmt in statements(node.body)):
+        return False
+    if any((stmt.lineno, stmt.col_offset) <= place and unbinds(stmt, wanted, node.name) for stmt in node.body):
+        return False
+    for stmt in node.body:
+        if isinstance(stmt, DEFINITIONS):
+            names = [stmt.name]
+        elif isinstance(stmt, (ast.Import, ast.ImportFrom)):
+            names = [(alias.asname or alias.name).partition(".")[0] for alias in stmt.names]
+        elif isinstance(stmt, ast.Assign) or isinstance(stmt, ast.AnnAssign) and stmt.value is not None:
+            targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
+            names = [each.id for target in targets for each in ast.walk(target) if isinstance(each, ast.Name) and isinstance(each.ctx, ast.Store)]
+        else:
+            continue
+        if has_ended(stmt, place) and wanted in {mangle(name, node.name) for name in names}:
+            return True
+    return False
+
+
 def binds_in(table, name):
     found = lookup(table, name)
     return found is not None and (found.is_imported() or found.is_assigned() or found.is_parameter())
@@ -678,6 +722,13 @@ def decorator_name(expr):
     return None if parts is None else {"line": expr.lineno, "col": expr.col_offset, "parts": parts}
 
 
+def base_name(expr):
+    # The class that `Repository[Order]` gives type arguments is its base: what `types.get_original_bases` has as its `__origin__`.
+    while isinstance(expr, ast.Subscript):
+        expr = expr.value
+    return decorator_name(expr) if dotted_parts(expr) else None
+
+
 def is_constant(expr):
     if isinstance(expr, ast.Constant):
         return True
@@ -860,6 +911,7 @@ class Facts:
         # in the facts by its alias.
         self.codes = [[CODE]]
         self.alias_index = {}
+        self.def_index = {}
         self.type_checking = self.import_error = self.function = self.tries = 0
         self.scope = []
 
@@ -1043,6 +1095,12 @@ class Facts:
         hidden = code is not None and all(code is not own for own in self.codes[-1])
         out["lookup"] = kind
         binder, fallback = self.binder(parts[0], kind, hidden, first)
+        # Once a statement directly in a class's body has bound the name, it is the class's and nothing around it is read.
+        out["in_its_class"] = binder is not None and settled(binder, self.mangled(parts[0]), place)
+        if out["in_its_class"]:
+            fallback = None
+        out["own_defs"] = [stmt for scope in (binder, fallback) if scope is not None and scope[0] is not TOP
+                           for stmt in self.defined(self.mangled(parts[0]), scope, place)]
         origin, aliases = self.bound_by(parts[0], binder)
         if origin == ("local",) and fallback is not None:
             # A class's name bound otherwise than by an import is read from the scope it falls
@@ -1160,6 +1218,25 @@ class Facts:
             values += assigned_elsewhere(node, wanted, ast.Nonlocal)
         return values + (assigned_elsewhere(tree, name, ast.Global) if table is TOP else [])
 
+    def defined(self, wanted, binder, place):
+        # The classes and the functions that a class's body or a function gives the name `wanted`: of a class's, whose names are
+        # read as its statements run, those that have ended at `place`.
+        table, node = binder
+        private = next((p for (t, _), p in zip(self.tables, self.table_private) if t is table), None)
+        bodies = [(node, private)]
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            bodies += [(inner, None) for inner in scope_bodies(node) if not isinstance(inner, ast.ClassDef)
+                       and any(isinstance(stmt, ast.Nonlocal) and wanted in stmt.names for stmt in statements(inner.body))]
+        found = []
+        for body, private in bodies:
+            held = list(statements(body.body)) if isinstance(getattr(body, "body", None), list) else []
+            elsewhere = {mangle(name, private) for stmt in held if isinstance(stmt, (ast.Global, ast.Nonlocal)) for name in stmt.names}
+            if body is node and wanted in elsewhere:
+                continue
+            found += [stmt for stmt in held if isinstance(stmt, DEFINITIONS) and mangle(stmt.name, private) == wanted
+                      and (not isinstance(node, ast.ClassDef) or has_ended(stmt, place))]
+        return found
+
     def enter(self, name, line, node, walk):
         table = find_table(self.tables[-1][0], name, line, self.used_tables)
         if table is None:
@@ -1198,6 +1275,7 @@ class Facts:
         return {"name": arg.arg, "kind": kind, "annotation": annotation, "default": default}
 
     def function_def(self, stmt):
+        self.def_index[id(stmt)] = len(self.defs)
         self.defs.append({
             "line": stmt.lineno, "name": stmt.name, "qualname": self.qualname(stmt),
             "in_class": IN_CLASS[(stmt.name, stmt.lineno)], "decorators": [segment(d) for d in stmt.decorator_list],
@@ -1243,13 +1321,14 @@ class Facts:
             items.append(((keyword.lineno, keyword.col_offset), text))
         items.sort(key=lambda item: item[0])
         at = len(self.defs)
+        self.def_index[id(stmt)] = len(self.defs)
         self.defs.append({
             "line": stmt.lineno, "name": stmt.name, "qualname": self.qualname(stmt),
             "in_class": IN_CLASS[(stmt.name, stmt.lineno)], "decorators": [segment(d) for d in stmt.decorator_list],
             "decorator_names": [decorator_name(d) for d in stmt.decorator_list],
             "first_line": stmt.decorator_list[0].lineno if stmt.decorator_list else stmt.lineno,
             "type_params": type_params(getattr(stmt, "type_params", [])), "kind": "class", "bases": [text for _, text in items],
-            "base_names": [decorator_name(base) if dotted_parts(base) else None for base in stmt.bases],
+            "base_names": [base_name(base) for base in stmt.bases],
         })
         for decorator in stmt.decorator_list:
             # Before what the decorator holds: of the calls that start at one place, the call that Python makes of it is the one
@@ -1389,7 +1468,8 @@ for fact in facts.calls + facts.references:
     # The call that something is taken of in its own expression is, of those that start at its place, the one within: the last.
     fact["held"] = sorted({WITHIN[value[1].lineno, value[1].col_offset] if isinstance(value, tuple) else CALLED[value.lineno, value.col_offset]
                            for value in fact.get("held", [])})
-    for field in ("aliases", "opaque", "value", "held", "held_alone"):
+    fact["own_defs"] = sorted({facts.def_index[id(stmt)] for stmt in fact.get("own_defs", [])})
+    for field in ("aliases", "opaque", "value", "held", "held_alone", "own_defs", "in_its_class"):
         if not fact.get(field):
             fact.pop(field, None)
 # The module's own names that an assignment gives another's value: what is bound at its top, or under `global`.

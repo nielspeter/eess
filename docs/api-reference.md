@@ -36,17 +36,18 @@ All public exports from `eess-ts`, organized by category.
 
 Chain methods available on all rule builders (`RuleBuilder`, `SliceRuleBuilder`).
 
-| Method                 | Signature                                                          | Description                                                                                                                                                                                                                                                                                                |
-| ---------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.excluding()`         | `.excluding(...patterns: (string \| RegExp \| SilentExclusion)[])` | Permanently suppress violations matching element name (e.g., `'MyService.doWork'`), file path, or message. Strings use exact match; regex uses `.test()`. Warns on unused patterns. Wrap with `silent()` to suppress the warning.                                                                          |
-| `.expectAllExcluded()` | `.expectAllExcluded()`                                             | Declare that `.excluding()` may suppress every violation the rule finds (an allow-list rule). Without it, a rule whose exclusions suppress every violation fails with an unsuppressable configuration finding. A violation no exclusion matches still fails the rule; `silent()` does not stand in for it. |
-| `.because()`           | `.because(reason: string)`                                         | Attach a human-readable rationale to the rule.                                                                                                                                                                                                                                                             |
-| `.rule()`              | `.rule(metadata: RuleMetadata)`                                    | Attach rich metadata (id, because, suggestion, docs).                                                                                                                                                                                                                                                      |
-| `.check()`             | `.check(options?: CheckOptions)`                                   | Execute rule; throw on violations.                                                                                                                                                                                                                                                                         |
-| `.warn()`              | `.warn(options?: CheckOptions)`                                    | Execute rule; log violations without throwing.                                                                                                                                                                                                                                                             |
-| `.severity()`          | `.severity(level: 'error' \| 'warn')`                              | Execute with the given severity.                                                                                                                                                                                                                                                                           |
-| `.violations()`        | `.violations(): CollectResult`                                     | Execute rule, return violations without throwing. For programmatic access and presets. `CollectResult` **is** an `ArchViolation[]` — it additionally carries `examined` (see The receipt below).                                                                                                           |
-| `.describeRule()`      | `.describeRule(): RuleDescription`                                 | Return rule metadata without executing. Used by `explain` command.                                                                                                                                                                                                                                         |
+| Method                 | Signature                                                          | Description                                                                                                                                                                                                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.excluding()`         | `.excluding(...patterns: (string \| RegExp \| SilentExclusion)[])` | Permanently suppress violations matching element name (e.g., `'MyService.doWork'`), file path, or message. Strings use exact match; regex uses `.test()`. Warns on unused patterns. Wrap with `silent()` to suppress the warning.                                                                                      |
+| `.expectAllExcluded()` | `.expectAllExcluded()`                                             | Declare that `.excluding()` may suppress every violation the rule finds (an allow-list rule). Without it, a rule whose exclusions suppress every violation fails with an unsuppressable configuration finding. A violation no exclusion matches still fails the rule; `silent()` does not stand in for it.             |
+| `.expectMissing()`     | `.expectMissing(...texts: string[])` or `(text, { not })`          | Of `modules()`, `slices()` and `crossLayer()`: declare that a glob the rule forbids, or a layer, names nothing yet or nothing any more. It turns nothing off, and a wrong declaration fails the rule with a finding that nothing suppresses. See [Module Rules](/modules#a-folder-that-is-not-there-yet-or-no-longer). |
+| `.because()`           | `.because(reason: string)`                                         | Attach a human-readable rationale to the rule.                                                                                                                                                                                                                                                                         |
+| `.rule()`              | `.rule(metadata: RuleMetadata)`                                    | Attach rich metadata (id, because, suggestion, docs).                                                                                                                                                                                                                                                                  |
+| `.check()`             | `.check(options?: CheckOptions)`                                   | Execute rule; throw on violations.                                                                                                                                                                                                                                                                                     |
+| `.warn()`              | `.warn(options?: CheckOptions)`                                    | Execute rule; log violations without throwing.                                                                                                                                                                                                                                                                         |
+| `.severity()`          | `.severity(level: 'error' \| 'warn')`                              | Execute with the given severity.                                                                                                                                                                                                                                                                                       |
+| `.violations()`        | `.violations(): CollectResult`                                     | Execute rule, return violations without throwing. For programmatic access and presets. `CollectResult` **is** an `ArchViolation[]` — it additionally carries `examined` (see The receipt below).                                                                                                                       |
+| `.describeRule()`      | `.describeRule(): RuleDescription`                                 | Return rule metadata without executing. Used by `explain` command.                                                                                                                                                                                                                                                     |
 
 ## The receipt — evidence at every seam
 
@@ -58,11 +59,12 @@ never ran are not the same value.
 properties, so `.length`, iteration, `map`, `filter` and `for…of` all behave
 exactly as before.
 
-| Property        | Type      | Meaning                                                         |
-| --------------- | --------- | --------------------------------------------------------------- |
-| `examined`      | `number`  | Units this rule reached its assertion over. The denominator.    |
-| `sourceEmpty`   | `true`    | The source loaded nothing at all, before any selection ran.     |
-| `declaredEmpty` | `boolean` | A caller declared this set legitimately empty — and it expires. |
+| Property          | Type                | Meaning                                                                                                                                                                 |
+| ----------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `examined`        | `number`            | Units this rule reached its assertion over. The denominator.                                                                                                            |
+| `sourceEmpty`     | `true`              | The source loaded nothing at all, before any selection ran.                                                                                                             |
+| `declaredEmpty`   | `boolean`           | A caller declared this set legitimately empty — and it expires.                                                                                                         |
+| `declaredMissing` | `DeclaredMissing[]` | What each rule declares missing with [`.expectMissing()`](/modules#a-folder-that-is-not-there-yet-or-no-longer): `rule`, `ruleId`, `examined` and the texts, `missing`. |
 
 | Export                | Signature                                 | What it does                                                          |
 | --------------------- | ----------------------------------------- | --------------------------------------------------------------------- |
@@ -420,16 +422,13 @@ See [Cross-Project Validation](/cross-project) for usage examples.
 > `satisfyPairCondition`, 3+ layers in one rule); see
 > [Migrating From `crossLayer`](/cross-project#migrating-from-crosslayer).
 
-| Export                    | Signature                                                                                       | Description                                                              |
-| ------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `crossLayer`              | `crossLayer(p: ArchProject): CrossLayerBuilder`                                                 | Entry point for cross-layer consistency rules.                           |
-| `CrossLayerBuilder`       | class                                                                                           | Builder: `.layer(name, glob)` (2+ required) then `.mapping(fn)`.         |
-| `MappedCrossLayerBuilder` | class                                                                                           | After `.mapping()`: provides `.forEachPair()`.                           |
-| `PairConditionBuilder`    | class                                                                                           | After `.forEachPair()`: provides `.should(condition)`.                   |
-| `PairFinalBuilder`        | class                                                                                           | Terminal: `.because()`, `.rule()`, `.check()`, `.warn()`, `.severity()`. |
-| `haveMatchingCounterpart` | `haveMatchingCounterpart(layers: Layer[]): PairCondition`                                       | Every left-layer file must have a counterpart in the right layer.        |
-| `haveConsistentExports`   | `haveConsistentExports(extractLeft, extractRight): PairCondition`                               | Every exported symbol in left file must appear in right file.            |
-| `satisfyPairCondition`    | `satisfyPairCondition(desc: string, fn: (pair: LayerPair) => Violation \| null): PairCondition` | Custom inline pair condition.                                            |
+| Export                    | Signature                                                                                       | Description                                                                                                                                                                              |
+| ------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `crossLayer`              | `crossLayer(p: ArchProject): CrossLayerBuilder`                                                 | Entry point for cross-layer consistency rules.                                                                                                                                           |
+| `CrossLayerBuilder`       | class                                                                                           | Builder: `.layer(name, glob)` (2+ required), `.mapping(fn)`, `.forEachPair()`, `.should(condition)`, and then a terminal: `.because()`, `.rule()`, `.check()`, `.warn()`, `.severity()`. |
+| `haveMatchingCounterpart` | `haveMatchingCounterpart(): PairCondition`                                                      | Every left-layer file must have a counterpart in the right layer.                                                                                                                        |
+| `haveConsistentExports`   | `haveConsistentExports(extractLeft, extractRight): PairCondition`                               | Every exported symbol in left file must appear in right file.                                                                                                                            |
+| `satisfyPairCondition`    | `satisfyPairCondition(desc: string, fn: (pair: LayerPair) => Violation \| null): PairCondition` | Custom inline pair condition.                                                                                                                                                            |
 
 See [Cross-Layer Validation](/cross-layer) for usage examples.
 
@@ -567,20 +566,20 @@ Requires the optional `graphql` peer dependency.
 
 ### Schema Predicates
 
-| Export         | Signature                  | Description                                      |
-| -------------- | -------------------------- | ------------------------------------------------ |
-| `queries`      | `queries`                  | Select Query type fields.                        |
-| `mutations`    | `mutations`                | Select Mutation type fields.                     |
-| `typesNamed`   | `typesNamed(re: RegExp)`   | Select types matching regex.                     |
-| `returnListOf` | `returnListOf(re: RegExp)` | Select fields returning a list of matching type. |
+| Export         | Signature                                  | Description                                      |
+| -------------- | ------------------------------------------ | ------------------------------------------------ |
+| `queries`      | `queries`                                  | Select Query type fields.                        |
+| `mutations`    | `mutations`                                | Select Mutation type fields.                     |
+| `typesNamed`   | `typesNamed(re: RegExp)`                   | Select types matching regex.                     |
+| `returnListOf` | `returnListOf(typeName: string \| RegExp)` | Select fields returning a list of matching type. |
 
 ### Schema Conditions
 
-| Export                 | Signature                                    | Description                                |
-| ---------------------- | -------------------------------------------- | ------------------------------------------ |
-| `haveFields`           | `haveFields(...names: string[])`             | Type must have the named fields.           |
-| `acceptArgs`           | `acceptArgs(...names: string[])`             | Field must accept the named arguments.     |
-| `haveMatchingResolver` | `haveMatchingResolver(resolverGlob: string)` | Schema field has a matching resolver file. |
+| Export                 | Signature                                                              | Description                                                       |
+| ---------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `haveFields`           | `haveFields(...names: string[])`                                       | Type must have the named fields.                                  |
+| `acceptArgs`           | `acceptArgs(...names: string[])`                                       | Field must accept the named arguments.                            |
+| `haveMatchingResolver` | `haveMatchingResolver(resolverFileTexts: ReadonlyMap<string, string>)` | Schema field has a matching resolver in the texts given, by path. |
 
 ### Resolver Predicates
 

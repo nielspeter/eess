@@ -13,14 +13,12 @@
 //!
 //! The recorder, the fingerprint and the door's own calls are the kernel's (`eess_kernel::door`, moved
 //! there by spike 0786, so eess-py reads through the same door); what is here is TypeScript's: the
-//! file system oxc's resolver reads through ([`Disk`]), whether a file is a module, and the
-//! types-only resolver.
+//! file system oxc's resolver reads through ([`Disk`]), and whether a file is a module.
 //!
-//! No disk cache outlives one read (spike 0714 finding 3): the resolver that reads a package's
-//! `exports` for its types alone and whether a file is a module are kept per [`Reading`]. A
-//! resolution outside any project's read (a rule's judgement, a project the host holds) goes
-//! through [`plain`], which records nothing: it makes the types-only resolver for each call, and
-//! keeps whether a file is a module by the file's stamp (bug 0721).
+//! No disk cache outlives one read (spike 0714 finding 3): whether a file is a module, what a
+//! `package.json` says, and where packages may be, are kept per [`Reading`]. A resolution outside any
+//! project's read (a rule's judgement, a project the host holds) goes through [`plain`], which
+//! records nothing, and keeps whether a file is a module by the file's stamp (bug 0721).
 use std::collections::HashMap;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -31,8 +29,9 @@ use eess_kernel::door as kernel;
 use eess_kernel::door::Recorder;
 use eess_kernel::stamp::Stamp;
 use oxc_resolver::{FileMetadata, FileSystem, ResolveError};
+use serde_json::Value;
 
-use crate::project::{self, Resolver};
+use crate::project;
 
 /// What one project's read depended on: the kernel's ([`eess_kernel::door::Fingerprint`], moved
 /// there from here by spike 0786).
@@ -43,9 +42,13 @@ pub use eess_kernel::door::Fingerprint;
 /// where they say why (a read whose fingerprint is dropped is a read round the door).
 pub struct Reading {
     core: kernel::Reading,
-    types_only: OnceLock<Resolver>,
-    modules: Mutex<HashMap<String, bool>>,
+    modules: Kept<bool>,
+    packages: Kept<Arc<Value>>,
+    folders: Kept<Arc<[String]>>,
 }
+
+/// What a read keeps of each path it has asked for.
+type Kept<T> = Mutex<HashMap<String, T>>;
 
 impl Reading {
     #[expect(
@@ -55,8 +58,9 @@ impl Reading {
     pub fn new() -> Reading {
         Reading {
             core: kernel::Reading::new(),
-            types_only: OnceLock::new(),
             modules: Mutex::default(),
+            packages: Mutex::default(),
+            folders: Mutex::default(),
         }
     }
 
@@ -72,7 +76,7 @@ impl Reading {
 }
 
 /// The door outside any project's read: it records nothing; whether a file is a module it keeps for
-/// the process (bounded) by the file's stamp, and the types-only resolver for no longer than a call.
+/// the process (bounded) by the file's stamp.
 /// Denied to the modules of a project's read, where each use says why it is outside one.
 pub fn plain() -> Door<'static> {
     Door(Inner::Plain)
@@ -155,6 +159,53 @@ impl<'a> Door<'a> {
         self.kernel().read_dir(path)
     }
 
+    /// What the `package.json` at `path` says, by `read`: kept by the read, for each file that imports a
+    /// package asks (bug 1252). Outside any it is read anew.
+    pub(crate) fn package_json(self, path: &str, read: impl FnOnce() -> Value) -> Arc<Value> {
+        self.kept(|reading| &reading.packages, path, || Arc::new(read()))
+    }
+
+    /// The `node_modules` folders that a file in `dir` looks for a package in, the nearest first: those that
+    /// are there, kept by the read. Outside any the files may be a host's, so each that may be is named.
+    pub(crate) fn package_folders(self, dir: &str) -> Arc<[String]> {
+        let there = |folder: &PathBuf| match self.0 {
+            Inner::Read(_) => self.is_dir(folder),
+            Inner::Plain => true,
+        };
+        self.kept(
+            |reading| &reading.folders,
+            dir,
+            || {
+                Path::new(dir)
+                    .ancestors()
+                    .filter(|folder| folder.file_name().is_none_or(|n| n != "node_modules"))
+                    .map(|folder| folder.join("node_modules"))
+                    .filter(there)
+                    .map(|folder| folder.to_string_lossy().into_owned())
+                    .collect()
+            },
+        )
+    }
+
+    /// What `make` gives for `path`, once in a read; outside any, each time.
+    fn kept<T: Clone>(
+        self,
+        of: fn(&Reading) -> &Kept<T>,
+        path: &str,
+        make: impl FnOnce() -> T,
+    ) -> T {
+        let Inner::Read(reading) = self.0 else {
+            return make();
+        };
+        let kept = || of(reading).lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(known) = kept().get(path) {
+            return known.clone();
+        }
+        let made = make();
+        kept().insert(path.to_string(), made.clone());
+        made
+    }
+
     /// Whether the file at `path` is a module, as TypeScript reads it ([`project::is_module_text`]);
     /// a file that cannot be read is one. Kept by the read; outside any, kept for the process by the
     /// file's stamp, and asked again once the stamp changed or while it is too new to trust (bug
@@ -165,24 +216,7 @@ impl<'a> Door<'a> {
                 .map_or(true, |source| project::is_module_text(path, &source))
         };
         match self.0 {
-            Inner::Read(reading) => {
-                if let Some(known) = reading
-                    .modules
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner)
-                    .get(path)
-                    .copied()
-                {
-                    return known;
-                }
-                let module = answer(self);
-                reading
-                    .modules
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner)
-                    .insert(path.to_string(), module);
-                module
-            }
+            Inner::Read(_) => self.kept(|reading| &reading.modules, path, || answer(self)),
             Inner::Plain => {
                 // Stamped before it is read, so a change while it is read is seen next time.
                 let stamp =
@@ -209,26 +243,6 @@ impl<'a> Door<'a> {
                 }
                 module
             }
-        }
-    }
-
-    /// What a resolver that reads a package's `exports` for its types alone finds for `specifier`
-    /// from `dir`: what the compiler falls through to when the condition it prefers names a file with
-    /// no declarations. In a read, one resolver for the read, through its door; outside any, a
-    /// resolver made for the call, so no manifest it read outlives it (bug 0721).
-    pub fn types_only(self, dir: &Path, specifier: &str) -> Option<String> {
-        let found = |resolver: &Resolver| project::as_written(resolver, dir, specifier).ok();
-        match self.0 {
-            Inner::Read(reading) => found(
-                reading
-                    .types_only
-                    .get_or_init(|| project::resolver_through(&["types".to_string()], None, self)),
-            ),
-            Inner::Plain => found(&project::resolver_through(
-                &["types".to_string()],
-                None,
-                self,
-            )),
         }
     }
 }
@@ -318,41 +332,73 @@ mod tests {
     use super::*;
 
     /// Bug 0721: outside any project's read (a rule's judgement), what the door kept of a file is
-    /// used only while the file is as it was: whether a declaration file is a module, and a package's
-    /// `exports` read for its types alone. Each is asked, the file changed, and asked again.
+    /// used only while the file is as it was: whether a declaration file is a module, and what a
+    /// `package.json` says. Each is asked, the file changed, and asked again.
     #[test]
     fn the_plain_door_keeps_nothing_a_change_on_the_disk_would_make_stale() {
         let dir = std::env::temp_dir().join(format!("eess-ts-plain-{}", std::process::id()));
-        let pkg = dir.join("node_modules/pkg");
-        std::fs::create_dir_all(&pkg).unwrap();
+        std::fs::create_dir_all(dir.join("node_modules/pkg")).unwrap();
         let script = dir.join("node_modules/pkg/script.d.ts");
         std::fs::write(&script, "declare const s: number\n").unwrap();
-        std::fs::write(
-            pkg.join("package.json"),
-            r#"{ "name": "pkg", "exports": { ".": { "types": "./one.d.ts" } } }"#,
-        )
-        .unwrap();
-        std::fs::write(pkg.join("one.d.ts"), "export declare const p: 1\n").unwrap();
-        std::fs::write(pkg.join("two.d.ts"), "export declare const p: 2\n").unwrap();
         settle();
         let door = plain();
         let script_path = script.to_string_lossy().into_owned();
         assert!(!door.is_module(&script_path));
-        let types = |door: Door| door.types_only(&dir, "pkg");
-        assert!(types(door).is_some_and(|p| p.ends_with("one.d.ts")));
+        let manifest = dir.join("node_modules/pkg/package.json");
+        std::fs::write(&manifest, r#"{ "types": "./one.d.ts" }"#).unwrap();
+        assert_eq!(types_of(door, &manifest), "./one.d.ts");
         std::fs::write(&script, "export const s: number\n").unwrap();
-        std::fs::write(
-            pkg.join("package.json"),
-            r#"{ "name": "pkg", "exports": { ".": { "types": "./two.d.ts" } } }"#,
-        )
-        .unwrap();
+        std::fs::write(&manifest, r#"{ "types": "./two.d.ts" }"#).unwrap();
         // Settled again, so only the stamp, not its being new, tells the file changed.
         settle();
         assert!(door.is_module(&script_path), "a file since made a module");
-        assert!(
-            types(door).is_some_and(|p| p.ends_with("two.d.ts")),
-            "a package's exports since changed"
+        assert_eq!(
+            types_of(door, &manifest),
+            "./two.d.ts",
+            "a package since changed"
         );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    fn types_of(door: Door, manifest: &Path) -> String {
+        let path = manifest.to_string_lossy();
+        let json = door.package_json(&path, || {
+            serde_json::from_str(&door.text(&path).unwrap()).unwrap()
+        });
+        json["types"].as_str().unwrap().to_string()
+    }
+
+    /// Bug 1252: every file that imports a package asks for its `package.json`, and for the folders it may
+    /// be in. Read anew for each, they made the load of a project of 1,900 files half as long again.
+    #[test]
+    fn a_read_asks_once_for_a_package_and_only_the_folders_that_are_there() {
+        let dir = std::env::temp_dir().join(format!("eess-ts-packages-{}", std::process::id()));
+        let pkg = dir.join("node_modules/pkg");
+        std::fs::create_dir_all(&pkg).unwrap();
+        std::fs::create_dir_all(dir.join("app/src")).unwrap();
+        let manifest = pkg.join("package.json");
+        std::fs::write(&manifest, r#"{ "types": "./one.d.ts" }"#).unwrap();
+        let reading = Reading::new();
+        assert_eq!(types_of(reading.door(), &manifest), "./one.d.ts");
+        std::fs::write(&manifest, r#"{ "types": "./two.d.ts" }"#).unwrap();
+        assert_eq!(types_of(reading.door(), &manifest), "./one.d.ts");
+        let within = |door: Door| {
+            let folders = door.package_folders(&dir.join("app/src").to_string_lossy());
+            let under = |folder: &String| {
+                folder
+                    .strip_prefix(&*dir.to_string_lossy())
+                    .map(String::from)
+            };
+            folders.iter().filter_map(under).collect::<Vec<_>>()
+        };
+        assert_eq!(within(reading.door()), ["/node_modules"]);
+        // Outside a read a host may hold the files: no disk says that a folder is not there
+        let every = [
+            "/app/src/node_modules",
+            "/app/node_modules",
+            "/node_modules",
+        ];
+        assert_eq!(within(plain()), every);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -379,6 +425,7 @@ mod tests {
             "cache",
             "classic",
             "esm",
+            "exports",
             "type_directives",
             "typescript_first",
             "unread",

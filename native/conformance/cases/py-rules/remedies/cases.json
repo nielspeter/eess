@@ -1873,7 +1873,7 @@
        "message": "this rule's target files('dbs/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the glob. Where it is meant to name nothing here, declare it with .expectMissing('dbs/**'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5387,7 +5387,7 @@
        "message": "this rule's target files('dbs/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the glob. Where it is meant to name nothing here, declare it with .expectMissing('dbs/**'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -8917,7 +8917,7 @@
        "message": "this rule's target files('dbs/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the glob. Where it is meant to name nothing here, declare it with .expectMissing('dbs/**'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -12467,7 +12467,7 @@
        "message": "this rule's target files('dbs/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the glob. Where it is meant to name nothing here, declare it with .expectMissing('dbs/**'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

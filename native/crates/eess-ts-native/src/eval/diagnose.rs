@@ -212,6 +212,11 @@ fn zero_subjects_advice(rule: &Rule, target: &Target) -> String {
     } else {
         String::new()
     };
+    if let Some(fix) = super::unpaired::fix_of(rule) {
+        return format!(
+            "This rule examined 0 {noun}{context}, so it enforces nothing as written today. {fix}"
+        );
+    }
     let cause = hint.unwrap_or_else(|| {
         "Its own narrowing may have removed them — including any default it applies that you did not write.".to_string()
     });
@@ -349,6 +354,12 @@ fn fault_position(position: &str) -> Result<bool, String> {
     }
 }
 
+/// Whether a `fault` of the site `leaf` is what the rule says of it: nothing meets the glob of a layer that it declares missing
+/// (`.expectMissing()`). What is at fault in its text is told all the same, for no file could ever meet that.
+fn is_declared(leaf: &Value, fault: &str) -> bool {
+    leaf["declaredMissing"] == true && fault == "no-match"
+}
+
 /// `syntacticFindings`: the sites at a fault position whose text is at fault in any project.
 fn syntactic_findings(name: &str, trees: &[Value]) -> Result<Vec<Finding>, String> {
     let mut out = Vec::new();
@@ -479,7 +490,12 @@ pub fn diagnose(subjects: &[Subject], one_per_key: bool) -> Result<Vec<Finding>,
             continue;
         }
         let ground = target.world.ground();
-        findings.extend(dead_glob_findings(rule, &name, &trees, ground)?);
+        let mut asked: Option<bool> = None;
+        let mut cardinal = || match asked {
+            Some(asserts) => Ok(asserts),
+            None => Ok(*asked.insert(queries::asserts_cardinality(rule)?)),
+        };
+        findings.extend(dead_glob_findings(&name, &trees, ground, &mut cardinal)?);
         if findings.len() == before
             && let Some(finding) = zero_subjects(rule, &name, own)?
         {
@@ -501,16 +517,15 @@ pub fn diagnose(subjects: &[Subject], one_per_key: bool) -> Result<Vec<Finding>,
 }
 
 /// The dead-glob findings of one rule's glob trees over a project that has files: each site at a
-/// fault position, in a tree that is dead, that the ground diagnoses. Whether the rule asserts
-/// cardinality is asked once, at the first dead site.
+/// fault position, in a tree that is dead, that the ground diagnoses. `cardinal`: whether the rule
+/// asserts cardinality, asked at each dead site.
 fn dead_glob_findings(
-    rule: &Rule,
     name: &str,
     trees: &[Value],
     ground: &crate::vacuity::Ground,
+    cardinal: &mut dyn FnMut() -> Result<bool, String>,
 ) -> Result<Vec<Finding>, String> {
     let mut findings = Vec::new();
-    let mut cardinal: Option<bool> = None;
     for tree in trees {
         if !is_dead_tree(tree, ground)? {
             continue;
@@ -524,13 +539,12 @@ fn dead_glob_findings(
             if !ground.is_dead_site(&site) {
                 continue;
             }
-            let asserts = match cardinal {
-                Some(asserts) => asserts,
-                None => *cardinal.insert(queries::asserts_cardinality(rule)?),
-            };
-            let Some(diagnosis) = ground.diagnosis(&site, asserts) else {
+            let Some(diagnosis) = ground.diagnosis(&site, cardinal()?) else {
                 continue;
             };
+            if is_declared(leaf, diagnosis.fault) {
+                continue;
+            }
             findings.push(Finding {
                 kind: Kind::DeadGlob,
                 rule: name.to_string(),
@@ -669,37 +683,8 @@ pub fn diagnose_asked(
             continue;
         }
         let ground = read.world.ground();
-        for tree in &trees {
-            if !is_dead_tree(tree, ground)? {
-                continue;
-            }
-            for leaf in sites_of(tree) {
-                let position = leaf["position"].as_str().unwrap_or_default();
-                if !fault_position(position)? {
-                    continue;
-                }
-                let site = site_of(leaf)?;
-                if !ground.is_dead_site(&site) {
-                    continue;
-                }
-                let cardinal = host.method(i, "assertsCardinality")? == Value::Bool(true);
-                let Some(diagnosis) = ground.diagnosis(&site, cardinal) else {
-                    continue;
-                };
-                findings.push(Finding {
-                    kind: Kind::DeadGlob,
-                    rule: name.clone(),
-                    glob: Some(Glob {
-                        origin: leaf["origin"].as_str().unwrap_or_default().to_string(),
-                        glob: leaf["glob"].as_str().unwrap_or_default().to_string(),
-                        position: position.to_string(),
-                        fault: diagnosis.fault,
-                        on_disk: diagnosis.on_disk,
-                    }),
-                    advice: diagnosis.advice,
-                });
-            }
-        }
+        let mut cardinal = || Ok(host.method(i, "assertsCardinality")? == Value::Bool(true));
+        findings.extend(dead_glob_findings(&name, &trees, ground, &mut cardinal)?);
         if findings.len() == before
             && let Some(finding) = zero(host)?
         {

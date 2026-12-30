@@ -116,6 +116,8 @@ modules(p)
   .check()
 ```
 
+Given an empty list, `notImportFrom()` and `onlyHaveTypeImportsFrom()` forbid nothing, and the rule fails: [a rule must assert something](/violation-reporting#a-rule-must-assert-something).
+
 **Relationship with `onlyHaveTypeImportsFrom`:**
 
 - `onlyHaveTypeImportsFrom('**/infra/**')` — imports from infra MUST use `import type`
@@ -147,6 +149,47 @@ modules(p)
   })
   .check()
 ```
+
+### A Folder That Is Not There Yet, or No Longer
+
+`notImportFrom('src/legacy/**')` passes where there is no `src/legacy`, and it passes in the same way where the name is misspelt. `.expectMissing()` says that nothing is there and that you mean it:
+
+```typescript
+modules(p)
+  .should()
+  .notImportFrom('src/legacy/**')
+  .expectMissing('src/legacy/**') // deleted in March; it is not to come back
+  .because('the legacy module was replaced')
+  .check()
+```
+
+Write the glob as the rule has it. The declaration turns nothing off: an import of `src/legacy` is found all the same. What it adds is that the rule fails, with a finding that no comment and no baseline takes away, where the declaration is wrong:
+
+- **stale**: the rule names no such glob;
+- **expired**: a file that the project reads is there now, or an import leads there. Take the declaration out. It has expired too where your glob names a folder that is there and nothing in it, `**/infra` or `src/inf*`: write `**/infra/**`;
+- **written from another folder**: `src/legacy/db.ts` is there, and the rule and the declaration say `legacy/**`, as an import in `src` would. A glob is read from the project's folder, so the ban reaches none of it. Write `src/legacy/**` in the rule and take the declaration out. In a package's own project, `packages/a/src/legacy/**` is written from the repository's folder: write `src/legacy/**`, or `**/packages/a/src/legacy/**`. If another folder of that name may be there, say so with `{ not: 'src/legacy/**' }`, or `{ not: '**/legacy/**' }` for any of them;
+- **a near name**: `src/infra` is there, and the rule and the declaration say `src/infar/**`. Correct the rule. If your glob is right as it is, say that the other is something else:
+
+```typescript
+modules(p)
+  .should()
+  .notImportFrom('src/v1/**')
+  .expectMissing('src/v1/**', { not: 'src/v2' }) // or a list: { not: ['src/v2', 'src/v3'] }
+  .check()
+```
+
+A package is not declared: `.expectMissing('knex')` is refused, because a ban on a package is never taken for a mistake, installed or not.
+
+It is asked of the files that the project reads and of what they import, never of the disk, so it says the same in every checkout of the same files. For a folder that a build makes under your `include`, run the build before the rules, in a fresh clone too: with the files the declaration has expired, and without them the ban names nothing. A glob of `onlyHaveTypeImportsFrom()` is declared in the same way, and so is [a layer](/slices#a-layer-with-no-files-yet).
+
+A run lists what the rules that a rule file exports declare, so that a pass that rests on a declaration is told from a plain one. A rule that ends in `.check()` in that file is judged as the file is read, and is not in the list:
+
+```
+✓ eess-ts — 12 rules across 1 file · 0 failing (1.20s)
+  the rules declare missing: `src/legacy/**` (`layers/no-legacy`)
+```
+
+In `--format json` it is one of the document's `notes`, and in `rules` the rule has an entry with `declaredMissing`. In a test, it is `declaredMissing` on what `violations()` answers.
 
 ### Required Dependencies
 

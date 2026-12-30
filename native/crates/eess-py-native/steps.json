@@ -6,7 +6,8 @@
     "references",
     "exceptHandlers",
     "variables",
-    "comments"
+    "comments",
+    "classes"
   ],
   "steps": [
     {
@@ -19,7 +20,8 @@
         "references",
         "exceptHandlers",
         "variables",
-        "comments"
+        "comments",
+        "classes"
       ],
       "args": "glob"
     },
@@ -33,7 +35,8 @@
         "references",
         "exceptHandlers",
         "variables",
-        "comments"
+        "comments",
+        "classes"
       ],
       "args": "glob"
     },
@@ -105,6 +108,14 @@
         "comments"
       ],
       "args": "none"
+    },
+    {
+      "name": "haveNameMatching",
+      "kind": "filter",
+      "subjects": [
+        "classes"
+      ],
+      "args": "pattern"
     },
     {
       "name": "satisfy",
@@ -258,7 +269,8 @@
         "references",
         "exceptHandlers",
         "variables",
-        "comments"
+        "comments",
+        "classes"
       ],
       "args": "none"
     },
@@ -271,9 +283,7 @@
         "calls",
         "references"
       ],
-      "args": {
-        "names": "missing"
-      }
+      "args": "missing"
     }
   ],
   "project": {

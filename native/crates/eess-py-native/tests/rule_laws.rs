@@ -58,11 +58,11 @@ impl Condition {
         self.step["args"].as_array().unwrap()
     }
 
-    /// The module names its targets hold.
+    /// The module names and the globs its targets hold: what a rule may declare missing.
     fn names(&self) -> BTreeSet<String> {
         let calls = self.targets().iter().map(|target| &target["chain"][0]);
         calls
-            .filter(|call| call["name"] == "modulesNamed")
+            .filter(|call| call["name"] == "modulesNamed" || call["name"] == "files")
             .flat_map(|call| call["args"].as_array().unwrap().clone())
             .map(|name| name.as_str().unwrap().to_owned())
             .collect()
@@ -205,9 +205,11 @@ fn recorded_with(steps: &[&str]) -> Vec<(Context, Vec<Condition>)> {
             if conditions.is_empty() || answer["findings"].is_null() {
                 continue;
             }
+            // An answer to a near name (`not`) is left out: the finding it settles is then on each side of a law.
             let missing: BTreeSet<String> = of(&["expectMissing"])
                 .iter()
                 .flat_map(|step| step["args"].as_array().unwrap())
+                .filter(|named| named.get("not").is_none())
                 .map(|name| name.as_str().unwrap().to_owned())
                 .collect();
             let mut environment = doc["answers"][PYTHON.0]["environment"].clone();

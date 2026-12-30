@@ -477,8 +477,8 @@ pub fn assertion_advice(
     let found = super::judge(rule, project, world, unused, &counted);
     let suffix = format!(" {}", eess_kernel::violation::UNSUPPRESSABLE);
     Ok(found
-        .first()
-        .filter(|f| {
+        .iter()
+        .find(|f| {
             f.kind == "configuration"
                 && f.docs
                     .as_deref()
@@ -616,7 +616,8 @@ pub fn asserts_cardinality(rule: &Rule) -> Result<bool, String> {
 }
 
 /// `builder.declaresEmpty()`: `.expectEmpty()` was declared; for a crossProject() rule, every side
-/// was declared empty (and there is at least one side).
+/// was declared empty (and there is at least one side); for a crossLayer() rule, each pair has a layer
+/// that is declared missing.
 pub fn declares_empty(rule: &Rule) -> bool {
     match &rule.cross {
         Some(cross) => {
@@ -626,7 +627,7 @@ pub fn declares_empty(rule: &Rule) -> bool {
                     .iter()
                     .all(|(name, _)| cross.expect_empty.contains(name))
         }
-        None => rule.expect_empty,
+        None => rule.expect_empty || super::missing::compares_nothing(rule),
     }
 }
 
@@ -782,8 +783,8 @@ fn chain_globs(head: &str, chain: &[Value], conditions: &[String]) -> Result<Vec
             "that" => judging = false,
             "should" | "andShould" => judging = true,
             "and" if super::args(step).is_empty() => {}
-            "because" | "expectNonEmpty" | "expectEmpty" | "asSeverity" | "excluding"
-            | "expectAllExcluded" | "rule" | "identifiedByArg" => {}
+            "because" | "expectNonEmpty" | "expectEmpty" | "expectMissing" | "asSeverity"
+            | "excluding" | "expectAllExcluded" | "rule" | "identifiedByArg" => {}
             method if judging && !super::predicate_only(head, method) => {
                 let words = next_condition
                     .next()
@@ -806,6 +807,15 @@ fn chain_globs(head: &str, chain: &[Value], conditions: &[String]) -> Result<Vec
     }
     selectors.extend(asserted);
     Ok(selectors)
+}
+
+/// The tree of the glob of the layer `name`, whose one site says so where `rule` declares that layer missing: that nothing meets
+/// it is then as it should be.
+fn of_layer(rule: &Rule, name: &str, mut tree: Value) -> Value {
+    if rule.says_missing(name) {
+        tree["children"][0]["declaredMissing"] = Value::Bool(true);
+    }
+    tree
 }
 
 /// `builder.globs()`: every glob the rule declares, as a tree per declaration, each site with its
@@ -869,11 +879,12 @@ pub fn globs(rule: &Rule, plan: &Value) -> Result<Value, String> {
                             .ok_or("assignedFrom() takes an object")?;
                         for (name, glob) in entries {
                             let glob = glob.as_str().ok_or("a slice glob that is not text")?;
-                            trees.push(stamp_globs(
+                            let tree = stamp_globs(
                                 &any_of(&[glob], "file-path", Some(path_base(glob))),
                                 "discovery",
                                 &|g| format!("assignedFrom({{ {name}: \"{g}\" }})"),
-                            ));
+                            );
+                            trees.push(of_layer(rule, name, tree));
                         }
                     }
                     _ => {}
@@ -894,11 +905,12 @@ pub fn globs(rule: &Rule, plan: &Value) -> Result<Value, String> {
                         .and_then(Value::as_str)
                         .ok_or("layer() takes a glob")?,
                 );
-                Ok(stamp_globs(
+                let tree = stamp_globs(
                     &any_of(&[glob], "file-path", Some(path_base(glob))),
                     "discovery",
                     &|g| format!("layer(\"{name}\", \"{g}\")"),
-                ))
+                );
+                Ok(of_layer(rule, name, tree))
             })
             .collect::<Result<_, String>>()?,
         "smells" => {
@@ -2307,5 +2319,115 @@ mod tests {
             "the types the answered predicate keeps: B alone"
         );
         assert_eq!(listed[0]["type"], json!(1), "{listed:?}");
+    }
+
+    /// A host that hands `diagnose()` one rule, each method answered as the engine answers it off the plan.
+    struct OneRule<'a>(&'a Rule, &'a Value, i64);
+
+    impl crate::eval::diagnose::Asked for OneRule<'_> {
+        fn method(&mut self, _: usize, name: &str) -> Result<Value, String> {
+            let OneRule(rule, plan, examined) = self;
+            match name {
+                "describeRule" => describe_rule(rule, None),
+                "globs" => globs(rule, plan),
+                "declaresEmpty" => Ok(Value::Bool(declares_empty(rule))),
+                "examinedUnits" => Ok(json!(examined)),
+                _ => Ok(Value::Null),
+            }
+        }
+    }
+
+    /// What a rule declares missing (plan 1248) is told by neither door of `diagnose()`, and any other dead layer is.
+    #[test]
+    fn a_layer_that_is_declared_missing_is_no_dead_glob() {
+        let (dir, project) = one_file("declared", "export const a = 1\n");
+        let world = crate::rest::World::new(&project);
+        let none = HashMap::new();
+        let step = |name: &str, args: Value| json!({ "name": name, "args": args });
+        let told = |head: &str, steps: &[Value], missing: Value| -> Vec<String> {
+            let mut steps = steps.to_vec();
+            steps.push(step("expectMissing", missing));
+            let steps = Value::Array(steps);
+            let (rule, plan) = (with_checker(head, steps.clone()), plan_of(head, &steps));
+            let target = || crate::eval::diagnose::Target {
+                key: "k",
+                project: &project,
+                world: &world,
+                unused: &none,
+            };
+            let subject = crate::eval::diagnose::Subject {
+                rule: &rule,
+                plan: &plan,
+                target: Some(target()),
+                own: Some(target()),
+            };
+            let named = |findings: Vec<crate::eval::diagnose::Finding>| -> Vec<String> {
+                let findings = findings.iter().map(|found| found.to_json());
+                findings
+                    .map(|found| {
+                        format!(
+                            "{} {}",
+                            found["kind"].as_str().unwrap(),
+                            found
+                                .get("origin")
+                                .and_then(Value::as_str)
+                                .unwrap_or_default()
+                        )
+                    })
+                    .collect()
+            };
+            let by_the_engine = named(crate::eval::diagnose::diagnose(&[subject], false).unwrap());
+            let examined = examined_units(&rule, &project, &world, &none).unwrap_or(0);
+            let read = [crate::eval::diagnose::Read {
+                project: &project,
+                world: &world,
+                config: "tsconfig.json",
+            }];
+            let mut host = OneRule(&rule, &plan, examined);
+            let by_the_host =
+                crate::eval::diagnose::diagnose_asked(1, &[Some(0)], &read, &mut host).unwrap();
+            assert_eq!(named(by_the_host), by_the_engine);
+            by_the_engine
+        };
+        let glob = [
+            step("should", json!([])),
+            step("notImportFrom", json!(["src/none/**"])),
+        ];
+        let layers = json!([{ "app": "src/**", "data": "src/data/**", "old": "../src/old/**" }]);
+        let slices = [
+            step("assignedFrom", layers),
+            step("should", json!([])),
+            step("respectLayerOrder", json!(["app", "data", "old"])),
+        ];
+        let never = json!([{ "opaque": "function", "source": "() => false" }]);
+        let alike = json!([{ "chain": [{ "name": "haveMatchingCounterpart", "from": "@nielspeter/eess-ts", "args": [] }] }]);
+        let layers = [
+            step("layer", json!(["app", "src/**"])),
+            step("layer", json!(["web", "src/web/**"])),
+            step("mapping", never),
+            step("forEachPair", json!([])),
+            step("should", alike),
+        ];
+        let found = [
+            told("modules", &glob, json!(["src/none/**"])),
+            told("slices", &slices, json!(["data", "old"])),
+            told("slices", &slices, json!(["old"])),
+            told("crossLayer", &layers, json!(["web"])),
+            told("crossLayer", &layers, json!(["app"])),
+        ];
+        std::fs::remove_dir_all(&dir).unwrap();
+        let old = "dead-glob assignedFrom({ old: \"../src/old/**\" })".to_string();
+        let data = "dead-glob assignedFrom({ data: \"src/data/**\" })".to_string();
+        let web = "dead-glob layer(\"web\", \"src/web/**\")".to_string();
+        assert_eq!(
+            found,
+            [
+                vec![],
+                vec![old.clone()],
+                vec![data, old],
+                vec![],
+                vec![web]
+            ]
+        );
     }
 }

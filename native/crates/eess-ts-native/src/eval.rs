@@ -20,12 +20,20 @@ pub mod queries;
 /// that name no rule (what `doctor` reports).
 pub mod diagnose;
 
+/// A `!…` that takes nothing out of what an `onlyImportFrom()` or an `onlyBeImportedVia()` allows, and leaves it nothing to find.
+mod allows_all;
+/// A condition that is given an empty list, and so finds nothing in any project.
+mod asks_nothing;
 /// An import glob that is a folder's own path, or a scope alone, and so finds no import of what is in it.
 mod bare_folder;
 /// A glob written as an import is, `./x*`, and the imports it passes over.
 mod by_text;
 #[cfg(test)]
 mod held;
+/// What a rule declares missing, `.expectMissing()`, and what is wrong with a declaration.
+mod missing;
+/// A `crossLayer()` rule whose `mapping()` keeps no pair of files.
+mod unpaired;
 
 /// One rule judged: the gates about the rule itself, its selection, then its conditions.
 mod judge;
@@ -613,6 +621,8 @@ pub struct Rule {
     silent: std::collections::HashSet<usize>,
     /// `.expectAllExcluded()`: the exclusions may suppress every finding (eess bug 0233).
     expect_all_excluded: bool,
+    /// `.expectMissing()`: what the rule names and says is not there (plan 1248).
+    pub(crate) missing: Vec<eess_kernel::missing::Missing>,
     /// `.asSeverity(level)`
     pub(crate) severity: Option<Severity>,
     pub(crate) sentence: String,
@@ -769,6 +779,16 @@ impl Rule {
     /// The predicates' and the conditions' words, in the order written.
     pub fn words(&self) -> (&[String], &[String]) {
         (&self.words.0, &self.words.1)
+    }
+    /// Takes in what one `.expectMissing()` declares.
+    pub(crate) fn declares_missing(&mut self, step: &Value) -> Result<(), String> {
+        let read = eess_kernel::missing::Missing::read(args(step), &TYPESCRIPT)?;
+        self.missing.extend(read);
+        Ok(())
+    }
+    /// Whether the rule declares missing what it names `text`.
+    pub(crate) fn says_missing(&self, text: &str) -> bool {
+        self.missing.iter().any(|missing| missing.text == text)
     }
 }
 
@@ -1380,6 +1400,7 @@ fn read_plan(
         exclusions: Vec::new(),
         silent: Default::default(),
         expect_all_excluded: false,
+        missing: Vec::new(),
         severity: None,
         sentence: String::new(),
         because: None,
@@ -1442,6 +1463,7 @@ fn read_plan(
                 }
                 "expectNonEmpty" => rule.expect_non_empty = true,
                 "expectEmpty" => rule.expect_empty = true,
+                "expectMissing" if name(head) == "modules" => rule.declares_missing(step)?,
                 "asSeverity" | "excluding" | "expectAllExcluded" => {
                     step_for_any_builder(&mut rule, step)?
                 }
@@ -1537,6 +1559,8 @@ fn read_plan(
         )?;
         // The reads of `classes()` and `types()` likewise (finding 4682).
         number_element_reads(&rule, registry)?;
+        // Asked of the whole rule: what it forbids may be written after what it declares.
+        missing::declares_no_package(&rule)?;
         rule.preds.iter_mut().for_each(|p| mark_negated(p, false));
         mark_reading(&mut rule.preds, true);
         Ok(())
@@ -2965,6 +2989,7 @@ pub fn collected(
         Evidence {
             examined,
             declared_empty: counted.declared_empty,
+            declared_missing: missing::declares(rule, examined, &context_of(project, world)),
             ..Evidence::default()
         },
     ))
@@ -3856,9 +3881,11 @@ fn filtered(
         others: Default::default(),
     };
     let counted = counted.get();
+    let examined = counted.examined.unwrap_or(0) as i64;
     let evidence = Evidence {
-        examined: counted.examined.unwrap_or(0) as i64,
+        examined,
         declared_empty: counted.declared_empty,
+        declared_missing: missing::declares(rule, examined, &context_of(project, world)),
         ..Evidence::default()
     };
     let counted = counted.examined.is_some();

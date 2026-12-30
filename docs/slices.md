@@ -56,11 +56,13 @@ slices(p)
 
 A file belongs to one slice: the first whose glob matches it. Globs that overlap (`all: 'src/**'` beside `inner: 'src/a/b/**'`) would hide the shared files from every later slice, so a rule over those slices fails with a configuration finding naming each pair of slices, their globs and a file both match, whatever the order of the keys. Make the globs disjoint: narrow the broader one (`src/!(a)/**` leaves a folder out) or merge the two slices.
 
-A condition of these slices names them by the keys of this map. `notDependOn('legasy')` names none of them, and nothing would be asked of it, so the rule fails and the finding gives the keys there are. So does a condition that names no slice at all.
+A condition of these slices names them by the keys of this map. `notDependOn('legasy')` names none of them, and nothing would be asked of it, so the rule fails and the finding gives the keys there are.
 
 `respectLayerOrder()` passes over a name that is no key, so that one order can be kept for several packages, each with some of its layers. **A misspelt layer is passed over too**, and nothing says so while two or more names are left. With fewer than two nothing is compared, and the rule fails, but for a package whose every layer the order names.
 
 Of `matching()` that is not said: its slices are the folders that are there, and `notDependOn('legacy')` may be there for a folder that is gone.
+
+A condition that names no slice at all, `notDependOn(...old)` where `old` is empty, asks nothing, so the rule fails after either: [a rule must assert something](/violation-reporting#a-rule-must-assert-something).
 
 ## Conditions
 
@@ -135,6 +137,21 @@ slices(p)
   .because('legacy module is being phased out')
   .check()
 ```
+
+## A Layer With No Files Yet
+
+`.expectMissing()` declares that a layer holds no file: not yet, or no longer. After `assignedFrom()` it takes a key of the map; after `matching()` it takes a name in `notDependOn()` or `respectLayerOrder()`.
+
+```typescript
+slices(p)
+  .assignedFrom({ ui: 'src/ui/**', domain: 'src/domain/**', data: 'src/data/**' })
+  .should()
+  .respectLayerOrder('ui', 'domain', 'data')
+  .expectMissing('data') // comes with the next milestone
+  .check()
+```
+
+The rule fails on the day `src/data` has a file, and says to take the declaration out. It fails too where the rule names no such layer, and where a folder one letter off is there, as for [a glob of `modules()`](/modules#a-folder-that-is-not-there-yet-or-no-longer), where `{ not: … }` is described. A rule whose every layer is declared fails as well: it has nothing to compare.
 
 ## Real-World Examples
 

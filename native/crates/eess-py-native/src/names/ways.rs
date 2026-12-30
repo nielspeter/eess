@@ -134,8 +134,8 @@ pub(super) struct Ways {
     pub parted: Option<Word>,
     /// Whether it may be a value that no one name says.
     pub value: bool,
-    /// Whether its module defines a class or a function of the name.
-    pub defined: bool,
+    /// The classes and the functions of its module that it may be, each by its qualname.
+    pub defined: Vec<Word>,
 }
 
 impl Ways {
@@ -180,7 +180,10 @@ pub(super) struct Told {
     binding: Binding,
     /// Whether the scopes declined to resolve it.
     declined: bool,
-    is_a_functions: bool,
+    /// Whether it is a function's own, or its class's for certain: none of the module's, whatever the module calls by it.
+    is_inner: bool,
+    /// The definitions of that function or class that it may be, by their index in the module's.
+    defs: Vec<usize>,
     opaque: bool,
     value: bool,
     own: OfItsOwn,
@@ -209,8 +212,11 @@ impl Told {
             followed: false,
             binding: Binding::of(resolved),
             declined: resolved.declined.is_some(),
-            // A function's own, and none of the module's, whatever the module calls by it.
-            is_a_functions: resolved.in_a_function,
+            is_inner: resolved.in_a_function || resolved.in_its_class(),
+            defs: resolved
+                .own
+                .as_ref()
+                .map_or_else(Vec::new, |own| own.defs.clone()),
             opaque: resolved.opaque,
             value: resolved.value,
             own,
@@ -320,9 +326,11 @@ impl Reading<'_, '_, '_> {
             ..told.clone()
         };
         let told = if held.is_empty() { told } else { &followed };
+        let is_defined = !told.is_inner && defines(self.facts, first);
+        let own = self.own_definitions(told).map(Word::from);
         let mut ways = Ways {
             value: told.value,
-            defined: !told.is_a_functions && defines(self.facts, first),
+            defined: own.chain(is_defined.then(|| first.into())).collect(),
             ..Ways::default()
         };
         if self.may_be_the_builtin(first, told) {
@@ -337,7 +345,7 @@ impl Reading<'_, '_, '_> {
             };
             ways.add(To::itself(first), stand, Some(&why.into()));
         }
-        let has_stars = !told.is_a_functions && stars_of(self.facts).next().is_some();
+        let has_stars = !told.is_inner && stars_of(self.facts).next().is_some();
         // An import is what the name is, whatever else binds it (spike 0693), but where the import may fail.
         let mut assigned = (Stand::SURE, None);
         if told.binding == Binding::Unknown {
@@ -358,12 +366,11 @@ impl Reading<'_, '_, '_> {
             }
             if self.import_may_fail(told) {
                 // `def loads`, then `try: from _speedups import loads`: where the import fails, the other is the name.
-                if ways.defined {
-                    let place = self.modules.place(self.file, false);
-                    let names = place.names.iter().map(|module| format!("{module}.{first}"));
-                    ways.add(To::Itself(names.collect()), Stand::SURE, None);
+                if is_defined {
+                    let names = self.by_its_module(first);
+                    ways.add(To::Itself(names), Stand::SURE, None);
                 }
-                if ways.defined || !told.aliases.is_empty() {
+                if is_defined || !told.aliases.is_empty() {
                     let why = format!(
                         "`{first}` is imported where the import may fail, and bound otherwise too"
                     );
@@ -553,7 +560,7 @@ impl Reading<'_, '_, '_> {
     fn may_be_the_builtin(&self, first: &str, told: &Told) -> bool {
         let builtins = &self.modules.resolver.environment().builtin_names;
         matches!(told.binding, Binding::Local | Binding::Import)
-            && !told.is_a_functions
+            && !told.is_inner
             && builtins.contains(first)
             && (is_symbol(self.facts, first) || is_set_elsewhere(self.facts, first))
             && !self.modules.always_binds(self.file, first)
@@ -563,11 +570,22 @@ impl Reading<'_, '_, '_> {
     /// nothing says what it is, as eess-ts reads one that it cannot follow.
     fn add_its_own(&self, ways: &mut Ways, first: &str, told: &Told) {
         let mut names = Vec::new();
-        let is_the_modules = told.binding == Binding::Local && !told.is_a_functions;
+        let is_the_modules = told.binding == Binding::Local && !told.is_inner;
         if is_the_modules {
-            let modules = self.modules.place(self.file, false);
-            let own = modules.names.iter();
-            names.extend(own.map(|module| format!("{module}.{first}")));
+            names = self.by_its_module(first);
+        }
+        // What a class's body defines is `module.Outer.Inner`; what a function does has a name that no rule can write.
+        let own: BTreeSet<&str> = self.own_definitions(told).collect();
+        let own = own.into_iter().flat_map(|name| self.by_its_module(name));
+        let own: Vec<String> = own.collect();
+        if is_the_modules && !own.is_empty() {
+            let why = format!(
+                "`{first}` is the class's own where a condition holds, and the module's where it does not"
+            );
+            ways.parted = Some(why.into());
+            ways.add(To::Itself(own), told.beside_others(), None);
+        } else {
+            names.extend(own);
         }
         if told.binding == Binding::Unbound || told.opaque || told.own == OfItsOwn::AsWritten {
             names.push(first.to_owned());
@@ -575,6 +593,19 @@ impl Reading<'_, '_, '_> {
         if is_the_modules || !names.is_empty() {
             ways.add(To::Itself(names), told.beside_others(), None);
         }
+    }
+
+    /// What the module defines as `name`, by each name of the module.
+    fn by_its_module(&self, name: &str) -> Vec<String> {
+        let place = self.modules.place(self.file, false);
+        let modules = place.names.iter();
+        modules.map(|module| format!("{module}.{name}")).collect()
+    }
+
+    /// The classes and the functions that a class's body or a function gives the name, each by its qualname.
+    fn own_definitions<'f>(&'f self, told: &'f Told) -> impl Iterator<Item = &'f str> {
+        let defs = told.defs.iter().filter_map(|at| self.facts.defs.get(*at));
+        defs.map(|def| def.qualname.as_str())
     }
 
     /// What the imports that bind `first` give it: the one, or each of several.
@@ -709,7 +740,10 @@ impl Reading<'_, '_, '_> {
                 .values
                 .binary_search_by(|value| value.as_str().cmp(first))
                 .is_ok(),
-            defined: defines(self.facts, first),
+            defined: defines(self.facts, first)
+                .then(|| first.into())
+                .into_iter()
+                .collect(),
             ..Ways::default()
         };
         let (mut names, mut past) = (BTreeSet::new(), Vec::new());
@@ -771,7 +805,7 @@ impl Reading<'_, '_, '_> {
         let (held, doubts) = self.held_of_the_module(&mut ways, module, first);
         names.extend(held);
         // A class or a function of the module's own beside what else binds the name is one of them too.
-        if ways.defined && !ways.ways.is_empty() {
+        if !ways.defined.is_empty() && !ways.ways.is_empty() {
             let own = format!("{}.{first}", module.0);
             ways.add(To::Itself(vec![own.clone()]), Stand::SURE, None);
             names.insert(own);
@@ -795,7 +829,7 @@ impl Reading<'_, '_, '_> {
             }
         }
         // Where nothing else gives the name, what nothing holds is a gap already.
-        let otherwise = !ways.ways.is_empty() || ways.defined || ways.value;
+        let otherwise = !ways.ways.is_empty() || !ways.defined.is_empty() || ways.value;
         let why: Word = may_be_starred(first).into();
         for (name, followed) in unread {
             if otherwise || followed {

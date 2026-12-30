@@ -43,6 +43,7 @@ pub mod jsre;
 pub mod jsre16;
 pub mod mask;
 pub mod matching;
+pub mod missing;
 pub mod notes;
 pub mod path_suffix;
 pub mod path_universe;

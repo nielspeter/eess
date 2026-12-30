@@ -8,9 +8,9 @@ use eess_kernel::glob::{Glob, negation};
 use eess_kernel::glob_syntax::{
     BACKSLASH_IS_AN_ESCAPE, backslashes_as_separators, dead_halves, repo_relative_text_problem,
 };
+use eess_kernel::missing::distance;
 use eess_kernel::words::Words;
 
-use crate::defined::distance;
 use crate::disk::Reading;
 use crate::plan::{PyArgs, PyStep};
 use crate::project::{Left, Project, python_files_under};
@@ -24,10 +24,8 @@ pub(crate) struct DeadGlob {
     pub site: String,
     pub diagnosis: String,
     pub selects: bool,
-    /// Whether it is at fault ([`Why::broken`]), rather than a name of what is not there.
-    pub broken: bool,
-    /// What a rule of absence is told beside the diagnosis ([`Why::of_absence`]).
-    pub of_absence: &'static str,
+    /// What a rule of absence is told beside the diagnosis, where such a rule does not stand ([`Why::of_absence`]).
+    pub of_absence: Option<&'static str>,
     /// Whether it is one half of the braces of a selecting glob that matches a file ([`dead_halves`]).
     pub half: bool,
 }
@@ -64,12 +62,11 @@ pub(crate) fn dead<'r>(
     let mut ask = |glob: &str, site: String, selects: bool, paths: &[&str]| {
         let lives = |glob: &str| Ok(matches_any(glob, paths)? || may_match_unread(glob, project)?);
         if !lives(glob)? {
-            let why = why_dead(reading, glob, project)?;
+            let why = why_dead(Some(reading), glob, project)?;
             dead.push(DeadGlob {
                 site,
                 diagnosis: why.said,
                 selects,
-                broken: why.broken,
                 of_absence: why.of_absence,
                 half: false,
             });
@@ -81,12 +78,11 @@ pub(crate) fn dead<'r>(
             Vec::new()
         };
         for half in halves {
-            let why = why_half(reading, &half, project)?;
+            let why = why_half(Some(reading), &half, project)?;
             dead.push(DeadGlob {
                 site: of_the_braces(&half, &site, words),
                 diagnosis: why.said,
                 selects,
-                broken: why.broken,
                 of_absence: why.of_absence,
                 half: true,
             });
@@ -201,21 +197,21 @@ pub(crate) fn admit_under<'r>(
 /// What the glob of a condition's target names nothing by, and why: the whole of it, or, of one that is forbidden, each half of its
 /// braces that names no file the walk kept.
 pub(crate) enum NamesNothing {
-    Whole(String),
-    Halves(Vec<(String, String)>),
+    Whole(Why),
+    Halves(Vec<(String, Why)>),
 }
 
 /// Why the glob of a condition's target names no file the walk kept, or, where the condition `forbids` what it names, a half of its
-/// braces names none: a half that allows nothing passes no import.
+/// braces names none: a half that allows nothing passes no import. With no `reading` it is asked of what the project knows alone, and
+/// no folder that the walk leaves out is read ([`why_dead`]).
 pub(crate) fn names_nothing(
-    reading: &Reading,
+    reading: Option<&Reading>,
     (glob, forbids): (&str, bool),
     project: &Project,
 ) -> Result<NamesNothing, String> {
     let kept: Vec<&str> = project.files.iter().map(|f| f.path.as_str()).collect();
     if !matches_any(glob, &kept)? {
-        let why = why_dead(reading, glob, project)?;
-        return Ok(NamesNothing::Whole(why.said));
+        return Ok(NamesNothing::Whole(why_dead(reading, glob, project)?));
     }
     let halves = if forbids {
         dead_halves(glob, &|half| matches_any(half, &kept))?
@@ -224,7 +220,7 @@ pub(crate) fn names_nothing(
     };
     let said = halves.into_iter().map(|half| {
         let why = why_half(reading, &half, project)?;
-        Ok((half, why.said))
+        Ok((half, why))
     });
     said.collect::<Result<_, String>>()
         .map(NamesNothing::Halves)
@@ -240,11 +236,12 @@ pub(crate) struct Why {
     pub said: String,
     /// Whether the glob is at fault: its text can never match, or what it was written for is there, Python that the
     /// project or the walk leaves out, or that it is written otherwise than a glob is read to match. One that is not names
-    /// what is not there, or holds no Python, which is what a rule of absence asserts (ADR-018 clause 3): the family's
-    /// routes of a selector fault (eess-ts's `unchecked_absence`, eess-md's `selector_fault`).
+    /// what is not there, or holds no Python.
     pub broken: bool,
-    /// What goes on after `said` where a rule of absence is told it: what clears that rule, and no other.
-    pub of_absence: &'static str,
+    /// What goes on after `said` where a rule of absence is told it: what clears that rule, and no other. None where such a rule
+    /// stands, for nothing is where the glob is read from, which is what the rule asserts (ADR-018 clause 3): the family's routes of
+    /// a selector fault (eess-ts's `unchecked_absence`, eess-md's `selector_fault`).
+    pub of_absence: Option<&'static str>,
 }
 
 impl Why {
@@ -252,7 +249,7 @@ impl Why {
         Ok(Why {
             said,
             broken: true,
-            of_absence: "",
+            of_absence: Some(""),
         })
     }
 
@@ -261,7 +258,7 @@ impl Why {
         Ok(Why {
             said,
             broken: false,
-            of_absence: "",
+            of_absence: None,
         })
     }
 }
@@ -284,7 +281,9 @@ fn matches_unread(glob: &Glob, project: &Project) -> Option<Why> {
             what.one()
         ),
         broken: true,
-        of_absence: ", so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`",
+        of_absence: Some(
+            ", so nothing can be said of what is there: a rule about `.py` files alone has a glob that ends in `.py`",
+        ),
     })
 }
 
@@ -292,7 +291,7 @@ fn matches_unread(glob: &Glob, project: &Project) -> Option<Why> {
 const NOT_THERE: &str = "no file under the project's root has such a path: a segment is misspelt, or names what is not there";
 
 /// [`why_dead`] of the glob that one half of a brace makes, and what is near it where it names what is not there.
-fn why_half(reading: &Reading, half: &str, project: &Project) -> Result<Why, String> {
+fn why_half(reading: Option<&Reading>, half: &str, project: &Project) -> Result<Why, String> {
     let mut why = why_dead(reading, half, project)?;
     if why.said == NOT_THERE {
         let near = near_to(half, project)?;
@@ -364,8 +363,14 @@ fn near_to(glob: &str, project: &Project) -> Result<Vec<String>, String> {
 
 /// Why `glob`, which matches no Python file the walk kept, matches none: what it does match, of what
 /// the walk left out and of what is not Python, or how it is written otherwise than a glob is read:
-/// first what its text alone says can never match (a leading `/`, a `../`, a `./` after the first).
-pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Result<Why, String> {
+/// first what its text alone says can never match (a leading `/`, a `../`, a `./` after the first). What lies in the folders that the
+/// walk leaves out is read from the disk for it, and not without a `reading`: one checkout has such a folder and another none, and
+/// what is declared missing (plan 1248) is so in both.
+pub(crate) fn why_dead(
+    reading: Option<&Reading>,
+    glob: &str,
+    project: &Project,
+) -> Result<Why, String> {
     // What its text alone settles comes first, as eess-md says it (task 100): the kernel's. But a
     // glob written whole, from a root given whole, is a path under the root: what is wrong with it
     // is asked of the rest, below, which says to write it from the root or that a segment is misspelt.
@@ -406,6 +411,9 @@ pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Resu
             }
             continue;
         }
+        let Some(reading) = reading else {
+            continue;
+        };
         let entries = project.bounds.walked;
         let folder = project.root_path.join(&left.path);
         let Some(inside) = python_files_under(reading, &folder, &project.root_path, entries) else {
@@ -464,16 +472,10 @@ pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Resu
     {
         return Why::broken(format!("{BACKSLASH_IS_AN_ESCAPE}: write '{written}'"));
     }
-    let other: Vec<&String> = project.others.iter().filter(|p| read.is_match(p)).collect();
-    if let Some(first) = other.first() {
-        let more = if other.len() == 1 {
-            String::new()
-        } else {
-            format!(" and {} more", other.len() - 1)
-        };
-        return Why::absent(format!(
-            "it matches no Python file, only others (`{first}`{more})"
-        ));
+    // Asked before what is not Python: a text beside the tests of a package is not what a rule on its modules is about.
+    let behind = from_a_source_root(glob, project)?;
+    if let Some(others) = only_others(&read, project) {
+        return behind.map_or_else(|| Why::absent(others), Ok);
     }
     if names_kept {
         return Why::broken(format!(
@@ -492,7 +494,23 @@ pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Resu
     if let Some(as_a_path) = as_a_module(glob, project) {
         return Why::broken(as_a_path);
     }
-    Why::absent(NOT_THERE.to_owned())
+    match behind {
+        Some(behind) => Ok(behind),
+        None => Why::absent(NOT_THERE.to_owned()),
+    }
+}
+
+/// What is said of a `glob` that matches files the walk kept, and no Python among them.
+fn only_others(glob: &Glob, project: &Project) -> Option<String> {
+    let mut others = project.others.iter().filter(|path| glob.is_match(path));
+    let first = others.next()?;
+    let more = match others.count() {
+        0 => String::new(),
+        more => format!(" and {more} more"),
+    };
+    Some(format!(
+        "it matches no Python file, only others (`{first}`{more})"
+    ))
 }
 
 /// What to write for `glob` where it is written from the working directory and would match from the
@@ -510,25 +528,64 @@ fn from_root(glob: &str, project: &Project) -> Result<Option<String>, String> {
     Ok(None)
 }
 
+/// What is said of a `glob` that would match a file that the walk kept, or name a folder of one, from a source root, `src`. An import
+/// is written from there, `shop.legacy.db`, and a glob is not. A rule of absence stands: a project whose code has moved into `src`
+/// says by the same text that nothing is to be at the old place.
+fn from_a_source_root(glob: &str, project: &Project) -> Result<Option<Why>, String> {
+    let text = text_of(glob).trim_end_matches('/');
+    for root in &project.source_roots {
+        let files = project.files.iter().map(|file| file.path.as_str());
+        let inside = files.filter_map(|path| path.strip_prefix(root.as_str())?.strip_prefix('/'));
+        let inside: Vec<&str> = inside.collect();
+        let written = if matches_any(text, &inside)? {
+            format!("{root}/{text}")
+        } else if let Some(module) = module_among(text, &inside) {
+            format!("{root}/{module}")
+        } else if inside
+            .iter()
+            .any(|path| path.starts_with(&format!("{text}/")))
+        {
+            format!("{root}/{text}/**")
+        } else {
+            continue;
+        };
+        return Ok(Some(Why {
+            said: format!(
+                "a glob is read from the project's root, and not from `{root}`, which modules are imported from: write '{written}'"
+            ),
+            broken: true,
+            of_absence: None,
+        }));
+    }
+    Ok(None)
+}
+
 /// What to write for `glob` where it is a module's name, as `.excluding()` and `modulesNamed()` take one, and the files of
 /// that module are there by its path from the project's root: its package's folder, or its file.
 fn as_a_module(glob: &str, project: &Project) -> Option<String> {
+    let kept: Vec<&str> = project.files.iter().map(|f| f.path.as_str()).collect();
+    module_among(glob, &kept).map(|written| {
+        format!(
+            "it is a module's name, and a glob is a path from the project's root: write '{written}'"
+        )
+    })
+}
+
+/// The glob of what the module named `glob` is among `files`: its package's folder, or its file.
+fn module_among(glob: &str, files: &[&str]) -> Option<String> {
     // A file's name is one, though each part of it could be a module's: `legacy.py` is the file that stays gone.
     if !glob.contains('.') || !is_dotted(glob) || glob.ends_with(".py") {
         return None;
     }
     let path = glob.replace('.', "/");
-    let kept = || project.files.iter().map(|f| f.path.as_str());
-    let written = if kept().any(|file| file.starts_with(&format!("{path}/"))) {
-        format!("{path}/**")
-    } else if kept().any(|file| file == format!("{path}.py")) {
-        format!("{path}.py")
-    } else {
-        return None;
-    };
-    Some(format!(
-        "it is a module's name, and a glob is a path from the project's root: write '{written}'"
-    ))
+    if files
+        .iter()
+        .any(|file| file.starts_with(&format!("{path}/")))
+    {
+        return Some(format!("{path}/**"));
+    }
+    let file = format!("{path}.py");
+    files.contains(&file.as_str()).then_some(file)
 }
 
 /// A glob's text as it is compared with another's: without the leading `./` a glob reader strips.

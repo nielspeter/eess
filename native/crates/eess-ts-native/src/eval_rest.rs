@@ -2378,6 +2378,17 @@ pub enum SliceCond {
     },
 }
 
+impl SliceCond {
+    /// The slices that it names.
+    pub(crate) fn names(&self) -> &[String] {
+        match self {
+            SliceCond::Cycles { .. } => &[],
+            SliceCond::Layers { layers, .. } => layers,
+            SliceCond::NotDependOn { names, .. } => names,
+        }
+    }
+}
+
 pub enum Discovery {
     Matching(String),
     Assigned(Vec<(String, String)>),
@@ -2584,6 +2595,7 @@ pub fn whole_of(rule: &mut Rule, chain: &[Value]) -> Result<(), String> {
             ("asSeverity" | "excluding" | "expectAllExcluded", _) => {
                 crate::eval::step_for_any_builder(rule, step)?
             }
+            ("expectMissing", false) => rule.declares_missing(step)?,
             ("because", _) => rule.because = a.first().and_then(Value::as_str).map(str::to_string),
             ("rule", _) => {
                 let text = |key: &str| {
@@ -3159,15 +3171,28 @@ fn misread_slices(
             None => others.push((name.clone(), glob.clone())),
         }
     }
-    if empty && (found.is_empty() || !others.is_empty()) {
+    if !empty {
+        return found;
+    }
+    // One that is declared missing (plan 1248) is not misspelt, and is told no cause.
+    let declared = others.len();
+    others.retain(|(name, _)| !rule.says_missing(name));
+    if found.is_empty() && others.is_empty() && declared > 0 {
+        found.push(told(
+            format!(
+                "Every slice in assignedFrom(...) is declared missing, so there is nothing to compare. {SLICE_TAIL}"
+            ),
+            "Define a slice that has a file, or remove the rule until one of these does.".to_string(),
+        ));
+    } else if found.is_empty() || !others.is_empty() {
         found.push(nothing(&Discovery::Assigned(others)));
     }
     found
 }
 
 /// The findings of a slice rule's conditions that ask nothing, for want of a slice that `assignedFrom()`
-/// defines (bug 1208): a name in `notDependOn()` that is none, an order with fewer than two names that are one, and a
-/// condition with no name. The rule holds both the list and the names. Of an order that names two or more slices, or each
+/// defines (bug 1208): a name in `notDependOn()` that is none, and an order with fewer than two names that are one. The rule
+/// holds both the list and the names. A condition with no name at all is `eval::asks_nothing`'s, whatever defines the slices. Of an order that names two or more slices, or each
 /// that there is, nothing is said: a name that is not there is passed over, as `respectLayerOrder()` has always said of
 /// itself, so one order may be kept for several packages, one with a single layer too. Nor of `matching()`: its slices are
 /// the folders there are, and one that is not may be meant.
@@ -3202,12 +3227,7 @@ fn names_no_slice(rule: &Rule, discovery: &Discovery, conds: &[SliceCond]) -> Ve
         names.retain(|name| seen.insert(*name));
         let (known, unknown): (Vec<&String>, Vec<&String>) =
             names.iter().partition(|name| defined.contains(name));
-        let (said, remedy) = if names.is_empty() {
-            (
-                format!("{condition} names no slice, so it asks nothing and can never fail"),
-                "Name the slices that it is about, or remove the condition.",
-            )
-        } else if unknown.is_empty()
+        let (said, remedy) = if unknown.is_empty()
             || (of_order && (known.len() > 1 || known.len() == defined.len()))
         {
             continue;
@@ -3883,6 +3903,21 @@ pub(crate) fn judge_whole(context: &Context, rule: &Rule) -> (Vec<Finding>, usiz
     (found, WHOLE_EXAMINED.with(Cell::get))
 }
 
+/// The files of each layer of a `crossLayer()` rule, in the layers' order.
+pub(crate) fn files_of_layers<'a>(
+    context: &'a Context,
+    layers: &[(String, String)],
+) -> Vec<Vec<&'a File>> {
+    let files_of = |(_, pattern): &(String, String)| {
+        let matcher = judged_glob(pattern);
+        let files = context.project.files.iter();
+        files
+            .filter(|f| context.matches_path(&matcher, &f.path, &f.path))
+            .collect()
+    };
+    layers.iter().map(files_of).collect()
+}
+
 /// `PairFinalBuilder.collectViolations()`: the pairs `mapping(fn)` kept between consecutive layers
 /// (each pair of files asked of the caller's function, called back, where it is one), then the
 /// condition over them. A function the caller wrote is answered before the rule is judged: the
@@ -3895,18 +3930,7 @@ fn judge_cross_layer(
     mapping: &Mapping,
     cond: &PairCond,
 ) -> Vec<Finding> {
-    let resolved: Vec<Vec<&File>> = layers
-        .iter()
-        .map(|(_, pattern)| {
-            let matcher = judged_glob(pattern);
-            context
-                .project
-                .files
-                .iter()
-                .filter(|f| context.matches_path(&matcher, &f.path, &f.path))
-                .collect()
-        })
-        .collect();
+    let resolved = files_of_layers(context, layers);
     // `computePairs`: the Cartesian product of each two consecutive layers, left file by left file.
     let candidates: Vec<(usize, &File, &File)> = resolved
         .windows(2)
@@ -3989,7 +4013,7 @@ fn judge_cross_layer(
         .filter_map(|((name, pattern), files)| {
             let said = misread_glob(context, pattern, &format!("layer {}", json_text(name)));
             misread |= said.is_some();
-            let nothing = files.is_empty();
+            let nothing = files.is_empty() && !rule.says_missing(name);
             let (message, suggestion) =
                 said.or_else(|| nothing.then(|| empty_layer_texts(name, pattern, count)))?;
             Some(finding(
@@ -4023,7 +4047,9 @@ fn judge_cross_layer(
             .zip(&resolved)
             .map(|((name, pattern), list)| {
                 let numbers: Vec<usize> = list.iter().map(|f| number(&f.path)).collect();
-                serde_json::json!({ "name": name, "pattern": pattern, "files": numbers })
+                // With no file, and meant so: `satisfyPairCondition` asks what is wrong with one that is not (plan 1248).
+                let missing = rule.says_missing(name);
+                serde_json::json!({ "name": name, "pattern": pattern, "files": numbers, "missing": missing })
             })
             .collect();
         let pair_list: Vec<Value> = pairs
@@ -4055,6 +4081,10 @@ fn judge_cross_layer(
         // Each left file with no pair in its window, in its layer's order (`setCorrespondence`).
         PairCond::MatchingCounterpart => {
             for (i, window) in resolved.windows(2).enumerate() {
+                // With a layer that is declared missing there is nothing to compare.
+                if window[1].is_empty() && rule.says_missing(&layers[i + 1].0) {
+                    continue;
+                }
                 for file in &window[0] {
                     if pairs
                         .iter()
@@ -4129,7 +4159,10 @@ pub(crate) fn needs_a_function(context: &Context, rule: &Rule) -> Option<String>
     else {
         return None;
     };
-    let some_empty = layers.iter().any(|(_, pattern)| {
+    let some_empty = layers.iter().any(|(name, pattern)| {
+        if rule.says_missing(name) {
+            return false;
+        }
         let matcher = judged_glob(pattern);
         !context
             .project
@@ -4348,7 +4381,7 @@ mod tests {
             found[0]
         );
         assert!(found[1].starts_with("respectLayerOrder() names no slice, so it asks nothing"));
-        assert!(found[1].contains("Name the slices that it is about, or remove the condition."));
+        assert!(found[1].contains("Name the slices that it is about. Where the list is rightly empty, leave this condition out while it is, and the whole rule if it has no other."));
         // An order is asked with what is left of it: fewer than two names compare nothing.
         for (order, so) in [
             (

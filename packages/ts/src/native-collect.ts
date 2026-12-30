@@ -78,7 +78,7 @@ import { ViewWanted } from './native-checker.js'
 import { writeStderr, nativeEnvironmentVariable, NativeHostError } from '@nielspeter/eess/internal'
 import { EESS_TS } from './native-asker.js'
 import { heldByCaller, tsMorphProjectOf, tsMorphWorkspaceOf } from './core/project.js'
-import { emptyByEngine, broadWarned } from './core/engine-marks.js'
+import { emptyByEngine, broadWarned, markDeclaredMissing } from './core/engine-marks.js'
 import { basename, dirname, resolve } from 'node:path'
 import { existsSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
@@ -95,6 +95,7 @@ import {
   nativeAdopterWrote,
   isRecord,
   registerCacheReset,
+  declaredMissingOf,
 } from '@nielspeter/eess/internal'
 import { Baseline } from './helpers/baseline.js'
 import { archCallAt, archCallOf, callPlacesOf } from './models/arch-call.js'
@@ -1524,6 +1525,7 @@ export function replay(
     examined: num(result?.['examined']) ?? 0,
     ...(result?.['sourceEmpty'] === true ? { sourceEmpty: true } : {}),
     ...(result?.['declaredEmpty'] === true ? { declaredEmpty: true } : {}),
+    declaredMissing: declaredMissingOf(result?.['declaredMissing']),
   })
   receipts.set(held, held)
   return held
@@ -2622,11 +2624,12 @@ function calledOn(
   }
   if (Array.isArray(call['pairs'])) {
     // A crossLayer pair condition: its pairs and the rule's layers, as `PairFinalBuilder` hands them.
-    const layers = recs(call['layers']).map((l) => ({
-      name: l['name'],
-      pattern: l['pattern'],
-      files: nums(l['files']).map((i) => elements[i]),
-    }))
+    const layers = recs(call['layers']).map((l) => {
+      const files = nums(l['files']).map((i) => elements[i])
+      const layer = { name: l['name'], pattern: l['pattern'], files }
+      if (l['missing'] === true) markDeclaredMissing(layer)
+      return layer
+    })
     const pairs = call['pairs'].map((p: unknown) => {
       const [l, r, leftLayer, rightLayer] = list(p)
       return { left: elements[Number(l)], leftLayer, right: elements[Number(r)], rightLayer }

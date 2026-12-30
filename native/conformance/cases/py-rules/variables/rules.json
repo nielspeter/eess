@@ -450,6 +450,270 @@
    }
   },
   {
+   "name": "the members of enumerations whose base a class's body or a function names",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/bases.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the base is the name's in the body that the class stands in, and the module's only until that has bound it (bug 1233); what stands beside the enumerations is asked as ever",
+    "because": [
+     {
+      "file": "runs/app/bases.py",
+      "line": 8,
+      "says": [
+       "`flag`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/bases.py",
+      "line": 24,
+      "says": [
+       "`HidesTheModules.Of.ASKED`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/bases.py",
+      "line": 32,
+      "says": [
+       "`HidesAnImport.Of.ASKED`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/bases.py",
+      "line": 56,
+      "says": [
+       "`ByAnotherName.Here`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/bases.py",
+      "line": 57,
+      "says": [
+       "`ByAnotherName.NoEnumeration`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/bases.py",
+      "line": 60,
+      "says": [
+       "`ByAnotherName.Of.ASKED`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/bases.py",
+      "line": 70,
+      "says": [
+       "`Imported.Of.ASKED`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/bases.py",
+      "line": 100,
+      "says": [
+       "`Perhaps.Of.ONE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/bases.py",
+      "line": 114,
+      "says": [
+       "`makes.<locals>.HidesTheModules.ASKED`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/bases.py",
+      "line": 124,
+      "says": [
+       "`makes.<locals>.Held.HidesAnImport.ASKED`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/bases.py",
+      "line": 129,
+      "says": [
+       "`Local`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/bases.py",
+      "line": 129,
+      "says": [
+       "`Hides`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/bases.py",
+      "line": 129,
+      "says": [
+       "`Held`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the members of enumerations whose base is bound more than once",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/again.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a class is an enumeration where each class that its base may be is one; else its members are asked",
+    "because": [
+     {
+      "file": "runs/app/again.py",
+      "line": 7,
+      "says": [
+       "`flag`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/again.py",
+      "line": 49,
+      "says": [
+       "`OfEither.ASKED`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/again.py",
+      "line": 57,
+      "says": [
+       "`Below.ASKED`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/again.py",
+      "line": 80,
+      "says": [
+       "`OfMade.ASKED`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/again.py",
+      "line": 95,
+      "says": [
+       "`OfNeither.ASKED`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/again.py",
+      "line": 99,
+      "says": [
+       "`Known`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/again.py",
+      "line": 119,
+      "says": [
+       "`OfTried.ASKED`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "the variables of a module",
    "plan": {
     "chain": [
@@ -1203,7 +1467,17 @@
    "app.kinds",
    "app.fields",
    "app.enums",
-   "app.module"
+   "app.module",
+   "app.bases",
+   "app.again"
+  ],
+  "unknown": [
+   "app.again.OfEither",
+   "app.again.Between",
+   "app.again.Below",
+   "app.again.OfMade",
+   "app.again.OfTried",
+   "app.bases.Perhaps.Of"
   ]
  }
 }

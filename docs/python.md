@@ -241,6 +241,31 @@ rule.check()
 
 Write the condition from what you know (a version, a platform), never from the fact itself: `if importlib.util.find_spec("MySQLdb") is None` declares the package missing exactly where it is missing, so the declaration can never expire and the rule can never tell an environment that was not installed from one that is meant to lack it.
 
+### A folder that is not there yet, or no longer
+
+`not_import(files("app/legacy/**"))` fails where no file is under `app/legacy`: the glob may be misspelt. Where it is right, declare it by the glob as the rule has it:
+
+```python
+from eess_py import files, modules, project
+
+p = project()
+modules(p).should().not_import(files("app/legacy/**")).expect_missing("app/legacy/**").check()
+modules(p).should().not_import(files("app/v1/**")).expect_missing("app/v1/**", not_="app/v2").check()
+```
+
+It turns nothing off: an import of a file that comes to be there is found. A wrong declaration fails the rule, and nothing lowers that:
+
+- it is **stale**: no `files()` of the rule has the glob;
+- it has **expired**: a file of the project meets it, or it names a folder that is there and nothing in it (`**/infra`, where `**/infra/**` is meant). For a folder that a build makes, run the build before the rules, in a fresh clone too: no text is right both with the files and without them;
+- it is **written from another folder**: `src/shop/legacy/db.py` is there, and the rule and the declaration say `legacy/**`. A glob is read from the project's root, so the rule reaches none of it: write `src/shop/legacy/**`. If another folder of that name may be there, say so, `not_="src/shop/legacy/**"`, or `not_="**/legacy/**"` for any of them;
+- it has a **near name**: `app/infra` is there, and the rule and the declaration say `app/infar/**`. Correct both, or say with `not_` that the other is something else, a name or a list of names.
+
+It is asked of the files that eess-py reads. A folder that the walk leaves out is not looked into, for another checkout may not have it. A glob that is at fault itself is red declared or not: `app/infra` for what is in the folder, and `shop/legacy/**`, written from the source root `src` as an import is, for `src/shop/legacy/**`.
+
+One place in braces cannot be declared, as in `files("app/{db,old}/**")`: write it as a glob of its own, `files("app/db/**", "app/old/**")`, and declare that.
+
+Each run lists what the rules in `RULES` declare: ``the rules declare missing: `app/legacy/**` (`app/no-legacy`)``. A rule that ends in `.check()` in the rule file is judged as the file is read, and is not in the list.
+
 ## What eess-py judges
 
 Your project as its source is written. What a name is, and which module an import names, are read from the statements of your files: an import, an assignment, a definition, `__all__`, a module's `__getattr__`. Nothing is run. So code that changes itself while it runs is passed over, with no finding and no word of doubt, as eess-ts passes over the same in TypeScript ([ADR-026](https://github.com/NielsPeter/eess/blob/main/adr/026-eess-py-reads-its-environment-from-the-interpreter.md), clause 7):
@@ -551,6 +576,8 @@ with contextlib.suppress(Exception):  # not seen
     ...
 ```
 
+What is taken of a value is passed over, whatever holds it: `except held.Error`, where `held` is what a call gives, is not seen either.
+
 `contextlib.suppress` is a call, so ban it as one: `.not_call("contextlib.suppress")`. That bans `suppress(FileNotFoundError)` too.
 
 ### `no-broad-handler`
@@ -611,7 +638,7 @@ double = lambda n: n * 2  # not seen
 
 ### `typed-fields`
 
-The fields of classes. Without `.are_class_fields()` the rule asks a hint of every name at the top of a module too. The members of an enumeration are not asked, unless its base is another package's (Django's `TextChoices`).
+The fields of classes. Without `.are_class_fields()` the rule asks a hint of every name at the top of a module too. The members of an enumeration are not asked, unless its base is another package's (Django's `TextChoices`): see below.
 
 ```python
 # app/models.py
@@ -629,6 +656,26 @@ class Order:
 
 LIMIT = 10
 ```
+
+A type checker refuses a hint on a member of an enumeration, so where the base is another package's, do not write the one that the rule asks for. Name the classes in the rule, `.excluding(pattern(r"^(Status|Kind)\."))`, and add each new one; or say it in the file:
+
+```python
+# app/choices.py
+from django.db import models
+
+
+class Status(models.TextChoices):
+    OPEN = "open"  # found
+
+
+# eess-exclude-start typed-fields: a type checker refuses a hint on a member
+class Kind(models.TextChoices):
+    BOOK = "book"
+    FILM = "film"
+# eess-exclude-end
+```
+
+A lone `# eess-exclude` covers the next line only, so above the `class` line it covers no member.
 
 pydantic's `model_config` wants `ClassVar[ConfigDict]`. attrs's `attr.ib(type=int)` takes no hint beside its `type`: write `x: int = attr.ib()`, or waive it.
 
@@ -1421,6 +1468,70 @@ Architecture Violation [1 of 1]
 …
 ✗ eess — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (50ms)
 ```
+
+### Classes
+
+`classes(p)` is each `class` statement of your files, one in another class or in a function too. `have_name_matching` takes `pattern("…")`, a regular expression, and asks it of the class's own name, so a kind of class can be held to its folder:
+
+```python
+# shop/orders.py
+class OrderRepository: ...
+
+
+def in_memory():
+    class OrderRepository: ...
+
+    return OrderRepository
+```
+
+```python
+# shop/repositories/customers.py
+class NoCustomerError(Exception): ...
+
+
+class CustomerRepository: ...
+```
+
+```python
+# class_rules.py
+from eess_py import classes, pattern, project
+
+RULES = [
+    classes(project()).that().have_name_matching(pattern("Repository$")).and_().do_not_reside_in("shop/repositories/**")
+    .should().not_exist()
+    .rule(id="repositories/at-home", because="a repository is looked for in one folder"),
+
+    classes(project()).that().reside_in("shop/repositories/**").and_().have_name_matching(pattern("Error$"))
+    .should().not_exist()
+    .rule(id="repositories/no-errors", because="who catches an error imports no repository"),
+]
+```
+
+```sh
+eess check class_rules.py
+```
+
+```
+Architecture Violation [1 of 3]
+
+  Rule: repositories/at-home — classes that have name matching /Repository$/ and do not reside in 'shop/repositories/**' should not exist
+
+  `OrderRepository` should not exist
+  shop/orders.py:2 — OrderRepository
+…
+  `in_memory.<locals>.OrderRepository` should not exist
+  shop/orders.py:6 — in_memory.<locals>.OrderRepository
+…
+  `NoCustomerError` should not exist
+  shop/repositories/customers.py:2 — NoCustomerError
+…
+✗ eess — 2 rules across 1 file · 2 of 2 rules failing · 3 violations (60ms)
+```
+
+- **A finding names a class as Python does**, by its `__qualname__`: `Order.Meta`, `in_memory.<locals>.OrderRepository`. `.excluding("Order.Meta")` takes that name, and leaves `Order` asked. The pattern is asked of the last part alone, `Meta`.
+- **`\w`, `\W`, `\d` and `\b` know ASCII letters and digits alone**, so `pattern(r"^\w+Repository$")` passes over `class ÅrRepository`. `pattern(r"^[\p{L}\w]+Repository$", "u")` finds it: `\p{L}` is any letter, where the flag `u` is given.
+- **A pattern that fits no class passes**, as a misspelt folder does under [`not_exist()`](#no-broad-handler). Where there must be such classes, say so in a rule beside it: `classes(p).that().have_name_matching(pattern("Repository$")).should().expect_non_empty()`.
+- **What makes a class without a `class` statement is not seen**, as `collections.namedtuple` does. That is a call: `calls(p).that().call("collections.namedtuple")`.
 
 ### Predicates of your own, combined
 

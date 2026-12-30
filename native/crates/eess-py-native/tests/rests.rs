@@ -533,6 +533,9 @@ fn a_rule_says_which_imports_it_passed_as_declared_missing() {
     let said = notes(&answer);
     let of_it = "`app/no-stdlib`: a condition let an import by 3 times on what the rule declares missing: `MySQLdb` (2), `psycopg2` (1)";
     assert!(said.iter().any(|note| note == of_it), "{said:?}");
+    // The run's line of what is declared has what no import was let by on, and this rule has none.
+    let line = "the rules declare missing";
+    assert!(!said.iter().any(|note| note.contains(line)), "{said:?}");
     // A program reads it on the rule's own entry, and a rule that rests on no declaration has no such member.
     let entry = |answer: &RuleAnswer| -> Value {
         let notes = answer.notes.iter().map(Note::for_host);
@@ -999,6 +1002,88 @@ fn a_rule_of_absence_is_red_where_the_walk_of_a_folder_left_out_gives_up() {
             ),
         "{message}"
     );
+}
+
+/// The findings of a rule over the modules of a project of `files` whose one source root is `src`.
+fn told_from_src(name: &str, files: &[(&str, &str)], steps: Value) -> Vec<Value> {
+    let dir = project(name, files);
+    let mut request = the_request(&dir, "modules", json!({ "root": "." }), steps);
+    request["roots"] = json!([{ "path": "src", "reason": "the test's" }]);
+    let cwd = dir.to_string_lossy().into_owned();
+    let answer = rule_request(request.as_object().unwrap(), false, &cwd).unwrap();
+    let (rule, collected, held) = answer.judged.unwrap();
+    let at = ("violations", &*held, &*answer.notes);
+    let said = terminal_answer(&rule, collected, at, OutputFormat::Terminal, &cwd).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    said["result"]["violations"].as_array().unwrap().clone()
+}
+
+/// A project whose code moved into `src` says that nothing is to be at the old place by the text that an import is written by, so a
+/// rule of absence stands where its glob is written from a source root, as it did before targets were told of that (bug 1264).
+#[test]
+fn a_rule_of_absence_stands_where_the_code_has_moved_into_the_source_root() {
+    let moved = ("src/shop/legacy/db.py", "x = 1\n");
+    let absent = |name: &str, glob: &str, beside: &[(&str, &str)]| {
+        let steps = that(json!([["resideIn", [glob]]]), "notExist", json!([]));
+        told_from_src(name, &[&[moved], beside].concat(), steps)
+    };
+    for (name, glob) in [
+        ("moved-whole", "shop/**"),
+        ("moved-folder", "shop/legacy"),
+        ("moved-module", "shop.legacy"),
+        ("moved-braces", "{shop,lib}/**"),
+    ] {
+        assert!(absent(name, glob, &[]).is_empty(), "{glob}");
+    }
+    let half = absent(
+        "moved-half",
+        "{shop,lib}/legacy/**",
+        &[("lib/legacy/a.py", "")],
+    );
+    let [message, _] = one(&half);
+    assert_eq!(message, "`lib/legacy/a.py` should not exist");
+    let text = [("shop/legacy/README.md", "gone\n")];
+    assert!(absent("moved-text", "shop/legacy/**", &text).is_empty());
+    // What is at the old place is found, and a module's name of it is no glob, whatever `src` has by that name.
+    let again = [("shop/legacy/old.py", "")];
+    let found = absent("moved-back", "shop/legacy/**", &again);
+    assert_eq!(one(&found)[0], "`shop/legacy/old.py` should not exist");
+    let found = absent("moved-name", "shop.legacy", &again);
+    let [message, _] = one(&found);
+    assert!(
+        message.contains("it is a module's name, and a glob is a path from the project's root: write 'shop/legacy/**'"),
+        "{message}"
+    );
+}
+
+/// A target that is written from a source root is at fault, declared missing or not, and a text at the old place, which the glob
+/// matches, makes it no name of what is not there.
+#[test]
+fn a_target_written_from_a_source_root_is_told_beside_a_text_at_the_old_place() {
+    let moved = ("src/shop/legacy/db.py", "x = 1\n");
+    let glob = "shop/legacy/**";
+    let ban = json!([
+        { "name": "should", "args": [] },
+        { "name": "notImport", "args": [{ "chain": [{ "name": "files", "args": [glob] }] }] },
+    ]);
+    let mut declared = ban.as_array().unwrap().clone();
+    declared.push(json!({ "name": "expectMissing", "args": [glob] }));
+    for (name, beside) in [
+        ("root-alone", None),
+        ("root-text", Some(("shop/legacy/README.md", "gone\n"))),
+    ] {
+        let files: Vec<(&str, &str)> = [moved].into_iter().chain(beside).collect();
+        for (of, steps) in [("ban", ban.clone()), ("declared", json!(declared))] {
+            let found = told_from_src(&format!("{name}-{of}"), &files, steps);
+            let [message, _] = one(&found);
+            assert!(
+                message.contains(
+                    "not from `src`, which modules are imported from: write 'src/shop/legacy/**'"
+                ),
+                "{name} {of}: {message}"
+            );
+        }
+    }
 }
 
 /// The folder's fault and the separator's are asked of what the walk left out as of what it kept (bug 1053): a folder left
@@ -1997,4 +2082,188 @@ fn the_note_of_the_roots_is_bounded_and_says_each_reason_in_short() {
             added.join(", ")
         )
     );
+}
+
+/// A project whose `app/ui` imports `app/infra`, and which has a folder that the walk leaves out.
+const LAYERS: &[(&str, &str)] = &[
+    ("app/ui/list.py", "from app.infra import db\n"),
+    ("app/infra/db.py", ""),
+    ("app/api/v2/a.py", ""),
+    ("env/pyvenv.cfg", ""),
+    ("env/legacy/a.py", ""),
+];
+
+/// The answer to a rule over every module that has `files(…globs)` in the condition `name` and declares `missing`.
+fn declaring(dir: &Path, (name, globs): (&str, &[&str]), missing: Value) -> RuleAnswer {
+    let files = json!({ "chain": [{ "name": "files", "args": globs }] });
+    let mut steps = should(name, json!([files]));
+    let steps = steps.as_array_mut().unwrap();
+    steps.push(json!({ "name": "expectMissing", "args": missing }));
+    steps.push(json!({ "name": "rule", "args": [{ "id": "app/layers" }] }));
+    asked(dir, "modules", json!({ "root": "." }), json!(steps))
+}
+
+/// The messages of `answer`'s findings.
+fn messages(answer: &RuleAnswer) -> Vec<String> {
+    let found = answer.said["findings"].as_array().unwrap().iter();
+    found
+        .map(|v| v["message"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+#[test]
+fn a_glob_that_no_file_meets_is_declared_missing_and_the_run_says_so() {
+    let dir = project("declared-glob", LAYERS);
+    let quiet: [(&str, &[&str], Value); 8] = [
+        ("notImport", &["app/old/**"], json!(["app/old/**"])),
+        ("notImport", &["old-app.py"], json!(["old-app.py"])),
+        (
+            "notImport",
+            &["app/old/**", "gone.py"],
+            json!(["gone.py", "app/old/**"]),
+        ),
+        (
+            "notImport",
+            &["app/api/v1/**"],
+            json!(["app/api/v1/**", { "not": "app/api/v2" }]),
+        ),
+        // A name that is not there is no answer to anything, and traps nobody.
+        (
+            "notImport",
+            &["app/old/**"],
+            json!(["app/old/**", { "not": ["app/odl"] }]),
+        ),
+        (
+            "onlyImport",
+            &["app/infra/**", "app/old/**"],
+            json!(["app/old/**"]),
+        ),
+        // What a folder that the walk leaves out holds is on this disk and on another's not.
+        ("notImport", &["**/legacy/**"], json!(["**/legacy/**"])),
+        ("notImport", &["./app/old/**"], json!(["./app/old/**"])),
+    ];
+    for (name, globs, missing) in quiet {
+        let answer = declaring(&dir, (name, globs), missing.clone());
+        assert_eq!(messages(&answer), [] as [String; 0], "{missing}");
+        let texts = missing.as_array().unwrap().iter().filter_map(Value::as_str);
+        let listed: Vec<String> = texts.clone().map(|text| format!("`{text}`")).collect();
+        let line = format!(
+            "the rules declare missing: {} (`app/layers`)",
+            listed.join(", ")
+        );
+        assert!(notes(&answer).contains(&line), "{:?}", notes(&answer));
+        let looked = answer.notes.iter().map(Note::for_host);
+        let looked = looked
+            .filter_map(|note| note.get("looked").cloned())
+            .next()
+            .unwrap();
+        let none: serde_json::Map<String, Value> =
+            texts.map(|text| (text.to_owned(), json!(0))).collect();
+        assert_eq!(looked["declaredMissing"], Value::Object(none));
+    }
+    // One text that the rule has as a file and as a module is declared as both.
+    let both = json!([
+        { "chain": [{ "name": "files", "args": ["gone.py"] }] },
+        { "chain": [{ "name": "modulesNamed", "args": ["gone.py"] }] },
+    ]);
+    let mut steps = should("notImport", both);
+    let steps = steps.as_array_mut().unwrap();
+    steps.push(json!({ "name": "expectMissing", "args": ["gone.py"] }));
+    let answer = asked(&dir, "modules", json!({ "root": "." }), json!(steps));
+    assert_eq!(messages(&answer), [] as [String; 0]);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_glob_that_is_declared_missing_and_is_not_so_is_a_finding_of_the_rule() {
+    let dir = project("undeclared-glob", LAYERS);
+    let red: [(&[&str], Value, &[&str]); 7] = [
+        (
+            &["app/old/**"],
+            json!(["app/odl/**"]),
+            &[
+                "this rule's target files('app/old/**') names no file: ",
+                "this rule's .expectMissing('app/odl/**') is stale: the rule names 'app/old/**', and not 'app/odl/**'",
+            ],
+        ),
+        (
+            &["app/infra/**"],
+            json!(["app/infra/**"]),
+            &[
+                "`from app.infra import db` imports ",
+                "this rule's .expectMissing('app/infra/**') has expired: app/infra/db.py is there",
+            ],
+        ),
+        (
+            &["app/infar/**"],
+            json!(["app/infar/**"]),
+            &[
+                "this rule's .expectMissing('app/infar/**') has a near name: 'app/infra' is there (app/infra)",
+            ],
+        ),
+        (
+            &["./app/infar/**"],
+            json!(["./app/infar/**"]),
+            &[
+                "this rule's .expectMissing('./app/infar/**') has a near name: 'app/infra' is there (app/infra)",
+            ],
+        ),
+        (
+            &["app/api/v1/**"],
+            json!(["app/api/v1/**", { "not": "app/api/v3" }]),
+            &[
+                "this rule's .expectMissing('app/api/v1/**') has a near name: 'app/api/v2' is there (app/api/v2)",
+            ],
+        ),
+        // It is there, and the glob is written so that it can meet none of it: no declaration answers that.
+        (
+            &["app/api"],
+            json!(["app/api"]),
+            &[
+                "this rule's target files('app/api') names no file: it names a folder",
+                "this rule's .expectMissing('app/api') has expired: the folder app/api is there",
+            ],
+        ),
+        (
+            &["app/infra/**"],
+            json!(["app.old"]),
+            &[
+                "`from app.infra import db` imports ",
+                "this rule's .expectMissing('app.old') is stale: no condition of the rule has `app.old`",
+            ],
+        ),
+    ];
+    // What the rule does not name is stale whatever the project holds, and over none nothing has expired.
+    let empty = project("undeclared-glob-empty", &[("notes.txt", "")]);
+    let (old, misspelt) = (json!(["app/old/**"]), json!(["app/odl/**"]));
+    let of_none = |missing: &Value| {
+        let answer = declaring(&empty, ("notImport", &["app/old/**"]), missing.clone());
+        let found = messages(&answer).into_iter();
+        let of_the_declaration = found.filter(|message| message.contains(".expectMissing("));
+        of_the_declaration.collect::<Vec<String>>()
+    };
+    assert_eq!(of_none(&old), Vec::<String>::new());
+    let stale = of_none(&misspelt);
+    assert!(
+        stale.len() == 1 && stale[0].contains(" is stale: "),
+        "{stale:?}"
+    );
+    std::fs::remove_dir_all(&empty).unwrap();
+    for (globs, missing, starts) in red {
+        let answer = declaring(&dir, ("notImport", globs), missing.clone());
+        let mut found = messages(&answer);
+        found.sort_by_key(|message| message.starts_with("this rule's ."));
+        assert_eq!(found.len(), starts.len(), "{missing}: {found:?}");
+        for (message, start) in found.iter().zip(starts) {
+            assert!(message.starts_with(start), "{missing}: {message}");
+        }
+        let own = answer.said["findings"].as_array().unwrap().iter();
+        let own = own.filter(|v| v["message"].as_str().unwrap().starts_with("this rule's"));
+        assert!(
+            own.into_iter().all(|v| v["bypassFilters"] == json!(true)),
+            "{}",
+            answer.said
+        );
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
 }

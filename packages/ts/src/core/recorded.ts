@@ -27,9 +27,9 @@ import { workspaceTsconfigsOf } from './project.js'
 import { heldIdOf, heldRefOf, projectViewTsconfigs, viewElementOf } from '../native-view.js'
 import { EESS_TS } from '../native-asker.js'
 import { handedElements, nativeAskTs } from '../native-collect.js'
-import { broadWarned, markEmptyByEngine } from './engine-marks.js'
+import { broadWarned, declaredMissing, markEmptyByEngine } from './engine-marks.js'
 import type { PairCondition } from './pair-condition.js'
-import type { LayerPair } from '../models/cross-layer.js'
+import type { Layer, LayerPair } from '../models/cross-layer.js'
 
 /** What `String` writes of an answer's member, `''` where it has none (`String(v ?? '')`). */
 function textOf(v: unknown): string {
@@ -710,8 +710,10 @@ export function pairsByTheCaller(
   const condition: PairCondition = {
     description,
     evaluate: (pairs, context) => {
-      // Fewer than two layers, or an empty one: the engine's findings (finding 5206).
-      if (context.layers.length < 2 || context.layers.some((layer) => layer.files.length === 0)) {
+      // Fewer than two layers, or an empty one: the engine's findings (finding 5206). A layer that the rule declares missing
+      // is empty and meant so (plan 1248).
+      const isEmpty = (layer: Layer): boolean => layer.files.length === 0 && !declaredMissing(layer)
+      if (context.layers.length < 2 || context.layers.some(isEmpty)) {
         return pairsAsked('satisfyPairCondition', [], context, undefined, [])
       }
       return pairs.flatMap((pair) => {

@@ -127,6 +127,7 @@ export {
   toPlan as nativeToPlan,
   chainToPlan as nativeChainToPlan,
   receiptOf as nativeReceiptOf,
+  declaredMissingOf,
   findingsReceiptOf as nativeFindingsReceipt,
   violationOf as nativeViolationOf,
   clearNative,

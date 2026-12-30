@@ -50,7 +50,7 @@ pub(super) struct Goals {
 pub(super) const MOST_GOALS: usize = 4_096;
 
 /// The goal that asks for nothing, which is given where there are too many.
-const NONE: GoalId = GoalId::MAX;
+pub(super) const NONE: GoalId = GoalId::MAX;
 
 impl Goals {
     /// What a rule asks for by `names`.
