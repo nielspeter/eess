@@ -32,7 +32,7 @@
 # Output: native/target/coverage/{tests,replays,merged,parts}/ (all.lcov, shipped.lcov, test-code.txt,
 # summary.txt, summary.per-crate.json, top-uncovered.txt; merged/html, which shows all code).
 # Build and profiles: COVERAGE_TARGET, else CARGO_TARGET_DIR, else native/target.
-# One run at a time on a machine, and outside CI within a ceiling (below).
+# One run at a time for each user of a machine, and outside CI within a ceiling (below).
 set -euo pipefail
 H="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="$(cd "$H/.." && pwd)"
@@ -40,7 +40,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 # Coverage inside coverage never ends (bug 1230): where the variables of `cargo llvm-cov show-env` are set
 # already, a second show-env names cargo-llvm-cov as the wrapper that cargo-llvm-cov calls, and each call of
 # rustc then starts one more of itself until the machine has no memory left.
-if [ -n "${__CARGO_LLVM_COV_RUSTC_WRAPPER:-}" ] || [[ "${RUSTC_WRAPPER:-}" == *cargo-llvm-cov* ]]; then
+if [ -n "${__CARGO_LLVM_COV_RUSTC_WRAPPER:-}${CARGO_LLVM_COV_SHOW_ENV:-}" ] || [[ "${RUSTC_WRAPPER:-}" == *cargo-llvm-cov* ]]; then
   echo "run.sh: this shell is instrumented already (cargo llvm-cov show-env); coverage inside coverage never ends. Run it from a fresh shell." >&2
   exit 2
 fi
@@ -50,14 +50,16 @@ case "${1:-}" in
     if [ -z "${CI:-}" ] && [ -z "${EESS_COVERAGE_CEILING:-}" ]; then
       export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}" RUST_TEST_THREADS="${RUST_TEST_THREADS:-4}" EESS_COVERAGE_CEILING=set
       ceiling=(systemd-run --user --scope --quiet -p TasksMax=1000 -p MemoryMax=12G -p MemorySwapMax=0)
-      if "${ceiling[@]}" true 2> /dev/null; then exec "${ceiling[@]}" "$0" "$@"; fi
+      if "${ceiling[@]}" true 2> /dev/null; then exec "${ceiling[@]}" "$H/code-coverage/run.sh" "$@"; fi
       echo "run.sh: no ceiling on processes and memory can be set here (systemd-run --user)" >&2
     fi
     # Held until the last process of this run ends: they inherit it.
     if command -v flock > /dev/null; then
       mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}"
       exec 9> "${XDG_CACHE_HOME:-$HOME/.cache}/eess-native-coverage.lock"
-      flock -n 9 || { echo "run.sh: another coverage run is going on this machine; waiting for it" >&2; flock 9; }
+      flock -n 9 || { echo "run.sh: another coverage run of yours is going on this machine; waiting for it" >&2; flock 9; }
+    else
+      echo "run.sh: nothing here keeps two coverage runs apart (flock)" >&2
     fi
     ;;
 esac

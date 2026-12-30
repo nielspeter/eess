@@ -11,8 +11,9 @@
 
 ## Symptom
 
-The kernel's first dump of 01:14 lists 10,293 processes named `cargo-llvm-cov`. They took all memory, the kernel ended other
-programs one after the other, and the machine answered no more until it was power-cycled about seven hours later.
+The kernel's list of 01:14:37 names 8,272 processes of `cargo-llvm-cov`, and its log of the night 64,718 different ones. They took
+all memory, and the kernel ended other programs one after the other. Commands still came back at 01:26; the machine was
+power-cycled at about 08:00.
 
 ## Root cause
 
@@ -32,11 +33,14 @@ runs of it apart. Read from the script, its log, the kernel's log and the tool's
 In `native/code-coverage/run.sh`, before anything is built:
 
 - a shell that is instrumented already is refused, with what to do;
-- one run at a time on a machine, whatever worktree it is of: the others wait and say so;
-- outside CI, four jobs, and a scope of systemd's with a ceiling of 1,000 processes and 12 GB, so that a run that goes wrong ends
+- one run at a time for each user of a machine, whatever worktree it is of: the others wait and say so, and where `flock` is
+  missing the script says that nothing keeps them apart;
+- outside CI, four jobs, and a scope of systemd's with a ceiling of 1,000 processes and threads and 12 GB, so that a run that goes wrong ends
   itself and nothing beside it. Where no such scope can be made, the script says so.
 
-A script that calls `cargo llvm-cov` by itself has none of this: coverage is measured by `run.sh`, or read from what CI measured.
+**What it leaves open.** A script that calls `cargo llvm-cov` by itself, as the one of that night did, meets none of this: coverage is
+measured by `run.sh`, or read from what CI measured. `CI` set by hand takes the ceiling away. The ceiling was tried with a
+stand-in for `cargo` and not with a whole run.
 
 ## Verification
 
