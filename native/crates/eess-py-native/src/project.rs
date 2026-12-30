@@ -1016,6 +1016,16 @@ fn under(root: &Path, roots: &[Root]) -> Vec<String> {
     under
 }
 
+/// The globs of the caller's `ignore`, each beside its text.
+fn ignored_by(call: &ProjectCall) -> Result<Vec<(String, Glob)>, String> {
+    let globs = call.ignore.iter();
+    let globs = globs.map(|g| Glob::new(g, false).map(|glob| (g.clone(), glob)));
+    globs.collect::<Result<_, _>>().map_err(|e| {
+        let ignore = call.words.option_of("project", "ignore");
+        format!("{ignore} holds a glob that does not read: {e}")
+    })
+}
+
 /// [`load`], what it reads of the folders it leaves out bounded by `bounds`.
 pub fn load_within(
     reading: &Reading,
@@ -1033,15 +1043,7 @@ pub fn load_within(
             call.words.with_option("project", "root", &call.root)
         ));
     }
-    let ignore = call
-        .ignore
-        .iter()
-        .map(|g| Glob::new(g, false).map(|glob| (g.clone(), glob)))
-        .collect::<Result<Vec<_>, _>>()
-        .map_err(|e| {
-            let ignore = call.words.option_of("project", "ignore");
-            format!("{ignore} holds a glob that does not read: {e}")
-        })?;
+    let ignore = ignored_by(call)?;
     let named = Named::of(reading, Path::new(cwd), &root_path, call, roots)?;
     let root = root_path.to_string_lossy().into_owned();
     let walked = walk_marked(reading, "", &root, &root, &|folder, relative| {

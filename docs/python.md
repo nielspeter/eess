@@ -257,7 +257,7 @@ It turns nothing off: an import of a file that comes to be there is found. A wro
 
 - it is **stale**: no `files()` of the rule has the glob;
 - it has **expired**: a file of the project meets it, or it names a folder that is there and nothing in it (`**/infra`, where `**/infra/**` is meant). For a folder that a build makes, run the build before the rules, in a fresh clone too: no text is right both with the files and without them;
-- it is **there further in**: `src/shop/legacy/db.py` is there, and the rule and the declaration say `legacy/**`. A glob is read from the project's root, so the rule reaches none of it: write `src/shop/legacy/**`. If another folder of that name may be there, say so, `not_="src/shop/legacy/**"`, or `not_="**/legacy/**"` for any of them;
+- it is **written from another folder**: `src/shop/legacy/db.py` is there, and the rule and the declaration say `legacy/**`. A glob is read from the project's root, so the rule reaches none of it: write `src/shop/legacy/**`. If another folder of that name may be there, say so, `not_="src/shop/legacy/**"`, or `not_="**/legacy/**"` for any of them;
 - it has a **near name**: `app/infra` is there, and the rule and the declaration say `app/infar/**`. Correct both, or say with `not_` that the other is something else, a name or a list of names.
 
 It is asked of the files that eess-py reads. A folder that the walk leaves out is not looked into, for another checkout may not have it. A glob that is at fault itself is red declared or not: `app/infra` for what is in the folder, and `shop/legacy/**`, written from the source root `src` as an import is, for `src/shop/legacy/**`.

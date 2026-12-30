@@ -112,7 +112,7 @@ fn a_text_that_a_file_or_an_import_meets_has_expired() {
     let (own, code) = forbids(&json!(["src/infra/**"]), &json!(["src/infra/**"]));
     one(
         &own,
-        "This rule's .expectMissing('src/infra/**') has expired: src/infra/db.ts is there. Remove the declaration. ",
+        "This rule's .expectMissing('src/infra/**') has expired: src/infra/db.ts is there. Remove the declaration. Where a build makes that file, ",
     );
     assert!(
         code[0].contains("matches forbidden [src/infra/**]"),
@@ -362,15 +362,15 @@ fn a_layer_with_no_file_is_declared_by_its_name() {
 
 /// A glob is read from the project's folder. One that its author reckoned from another names what is there, and reaches none of it.
 #[test]
-fn a_glob_that_is_written_from_a_folder_further_in_is_told() {
-    let misses = |text: &str, place: &str| {
-        format!("This rule's .expectMissing('{text}') misses what is there further in, {place}: ")
+fn a_glob_that_is_written_from_another_folder_is_told() {
+    let hides = |text: &str, place: &str| {
+        format!("This rule's .expectMissing('{text}') hides {place}, which is there: ")
     };
     // `src/app/order.ts` imports the first by `../infra/db.js`, and the ban finds nothing of it.
     let infra = json!(["infra/**"]);
     assert_eq!(forbids(&infra, &json!(["src/none/**"])).1, [""; 0]);
     let (own, code) = forbids(&infra, &infra);
-    one(&own, &misses("infra/**", "src/infra/db.ts"));
+    one(&own, &hides("infra/**", "src/infra/db.ts"));
     assert!(code.is_empty() && own[0].contains("write 'src/infra/**' in the rule"));
     assert_eq!(
         forbids(&json!(["src/infra/**"]), &json!(["src/none/**"]))
@@ -396,7 +396,7 @@ fn a_glob_that_is_written_from_a_folder_further_in_is_told() {
         ];
         found("modules", steps).0
     };
-    one(&types(&infra), &misses("infra/**", "src/infra/db.ts"));
+    one(&types(&infra), &hides("infra/**", "src/infra/db.ts"));
     // A layer is told by its glob.
     let steps = vec![
         step(
@@ -408,7 +408,7 @@ fn a_glob_that_is_written_from_a_folder_further_in_is_told() {
         step("expectMissing", &json!(["data"])),
     ];
     let (own, _) = found("slices", steps);
-    one(&own, &misses("data", "src/store/a.ts"));
+    one(&own, &hides("data", "src/store/a.ts"));
     assert!(
         own[0].contains("If 'store/**' is right as it is"),
         "{own:?}"
@@ -422,13 +422,15 @@ fn a_slice_that_is_not_there_is_declared_by_its_name() {
         let steps = vec![
             step("matching", &json!(["src/*/"])),
             step("should", &json!([])),
-            step("notDependOn", &json!(["legacy", "infra", "stoer"])),
+            step("notDependOn", &json!(["legacy", "infra", "stoer", "v2"])),
             step("expectMissing", &missing),
         ];
         found("slices", steps)
     };
     let (own, code) = of(json!(["legacy"]));
     assert_eq!((own.len(), code.len()), (0, 1), "{code:?}");
+    // The folder `src/app/v2` is no slice, and a name is read from no folder.
+    assert_eq!(of(json!(["v2"])).0, [""; 0]);
     one(
         &of(json!(["infra"])).0,
         "This rule's .expectMissing('infra') has expired: \"infra\" is there.",
@@ -439,7 +441,7 @@ fn a_slice_that_is_not_there_is_declared_by_its_name() {
     );
     one(
         &of(json!(["app"])).0,
-        "This rule's .expectMissing('app') is stale: the rule names 'legacy', 'infra', 'stoer', and not 'app'.",
+        "This rule's .expectMissing('app') is stale: the rule names 'legacy', 'infra', 'stoer', 'v2', and not 'app'.",
     );
 }
 

@@ -64,7 +64,7 @@
 - **The guard's question is built**, for `doctor`: `Targets` in `native/crates/eess-ts-native/src/eval/targets.rs`, with a ground for each living glob. The guard asks the same one.
 - **A glob that begins with `..` is not asked.** `'../../packages/x/src/**'` is matched against an import as it is written, from whatever file writes it, so no one path on the disk is its own. `doctor` says that it was not asked. A slip in it is silent.
 - **A path in a package that is not installed is not asked**, `'moment/locale/**'`, where no folder has the name that it begins with. So a slip in the first folder, `'scr/infra/**'`, is silent too, as the ADR says.
-- **Near names are told one a round.** `.expectMissing('src/v1/**')` beside `v2`, `v3` and `v4` is three rounds. All of them at once is better, in the kernel (`Missing::unanswered`), for both languages; `not` could take a glob for them as it does for a folder further in.
+- **Near names are told one a round.** `.expectMissing('src/v1/**')` beside `v2`, `v3` and `v4` is three rounds. All of them at once is better, in the kernel (`Missing::unanswered`), for both languages; `not` could take a glob for them as it does for a glob that is written from another folder.
 - **The folder question reads the texts of imports too.** `'**/fp'` beside an import of `lodash/fp/x` is told that the folder `lodash/fp` is there. A narrower glob is the way out today; the guard should not tell it so.
 
 ## Out of scope

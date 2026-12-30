@@ -7,7 +7,9 @@
 use std::collections::BTreeSet;
 
 use eess_kernel::glob::negation;
-use eess_kernel::missing::{Declared, Declares, Elsewhere, Fault, Missing, Named, elsewhere, folder_met};
+use eess_kernel::missing::{
+    Declared, Declares, Elsewhere, Fault, Missing, Named, elsewhere, folder_met,
+};
 use eess_kernel::violation::UNSUPPRESSABLE;
 use eess_kernel::words::TYPESCRIPT;
 

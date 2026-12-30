@@ -4,7 +4,7 @@
 //!
 //! It is asked of the files the walk kept, and of no folder it leaves out: what one checkout has there another has not.
 use eess_kernel::glob::Glob;
-use eess_kernel::missing::{Fault, Missing, elsewhere, folder_met};
+use eess_kernel::missing::{Elsewhere, Fault, Missing, Named, elsewhere, folder_met};
 use eess_kernel::words::Words;
 
 use crate::globs::{MEND_HALF, why_dead};
@@ -34,8 +34,7 @@ pub(crate) fn faults<'r>(
         if why_dead(None, glob, project)?.broken {
             return Ok(None);
         }
-        let files = kept.clone().map(|path| vec![path]);
-        if let Some(there) = elsewhere(glob, &missing.not, files)? {
+        if let Some(there) = met_elsewhere(glob, &missing.not, project)? {
             return Ok(Some(missing.elsewhere(glob, &there, words)));
         }
         let Some(near) = missing.unanswered(glob, &kept)? else {
@@ -50,11 +49,23 @@ pub(crate) fn faults<'r>(
         .collect()
 }
 
-/// What to do about a target's `glob` that names nothing and is at no fault itself: correct it, to what is there further in where
-/// something is, or declare it, with what that needs to be answered.
+/// Where a file that the walk kept meets `glob` from another folder than the project's root.
+fn met_elsewhere(
+    glob: &str,
+    not: &[String],
+    project: &Project,
+) -> Result<Option<Elsewhere>, String> {
+    let files = project.files.iter().map(|file| Named {
+        read_from: vec![file.path.as_str()],
+        repository: None,
+    });
+    elsewhere(glob, not, files)
+}
+
+/// What to do about a target's `glob` that names nothing and is at no fault itself: correct it, to what is there where something is
+/// from another folder, or declare it, with what that needs to be answered.
 pub(crate) fn or_declared(glob: &str, project: &Project, words: &Words) -> Result<String, String> {
-    let kept = project.files.iter().map(|file| vec![file.path.as_str()]);
-    let (correct, declared) = match elsewhere(glob, &[], kept)? {
+    let (correct, declared) = match met_elsewhere(glob, &[], project)? {
         Some(there) => (
             format!(
                 "Correct the glob: {} names {}.",

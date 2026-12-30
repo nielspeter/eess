@@ -283,7 +283,7 @@ WRONG: list[tuple[str, str, str, str]] = [
     ("expired", "app/infra/**", "app/infra/**", '.expect_missing("app/infra/**") has expired: app/infra/db.py is there'),
     ("of a folder", "**/infra", "**/infra", "has expired: the folder app/infra is there, and the glob matches it and nothing in it"),
     ("near", "app/infar/**", "app/infar/**", '.expect_missing("app/infar/**") has a near name: "app/infra" is there (app/infra)'),
-    ("further in", "infra/**", "infra/**", '.expect_missing("infra/**") misses what is there further in, app/infra/db.py: a glob is read from the'),
+    ("written from another folder", "infra/**", "infra/**", '.expect_missing("infra/**") hides app/infra/db.py, which is there: a glob is read from the'),
 ]
 
 
@@ -302,7 +302,7 @@ def test_a_wrong_declaration_of_a_glob_is_lowered_by_nothing(at: Write, glob: st
 
 
 #: A project whose modules are imported from `src`, and one of which is imported from `lib`.
-BEHIND = {"src/shop/app.py": "from shop.legacy.db import x\nimport kept.db\n", "src/shop/legacy/db.py": "x = 1\n", "lib/kept/db.py": "",
+BEHIND = {"src/shop/app.py": "from shop.legacy.db import x\n", "src/shop/legacy/db.py": "x = 1\n", "lib/kept/db.py": "",
           "kept/README.md": "What was here is in lib.\n"}
 
 
@@ -311,7 +311,7 @@ BEHIND = {"src/shop/app.py": "from shop.legacy.db import x\nimport kept.db\n", "
     (["src"], "shop.legacy", "src/shop/legacy/**"), (["src", "lib"], "kept/**", "lib/kept/**")])
 def test_a_glob_written_from_a_source_root_is_never_a_pass(at: Write, roots: list[str], glob: str, meant: str) -> None:
     """The ban reaches nothing by such a glob, so a declaration that quieted it would pass with the banned import there."""
-    at(BEHIND)
+    at({**BEHIND, "lib/use.py": "import kept.db\n"} if "lib" in roots else BEHIND)
     p = project(script_dirs=roots)
     for rule in (forbids(p, glob), forbids(p, glob).expect_missing(glob), forbids(p, glob).expect_missing(glob, not_=meant)):
         said, = rule.violations()
@@ -321,7 +321,7 @@ def test_a_glob_written_from_a_source_root_is_never_a_pass(at: Write, roots: lis
     assert "which the rule forbids" in found.message, found
 
 
-def test_what_is_there_further_in_is_told_with_the_declaration_that_stands(at: Write) -> None:
+def test_what_is_there_is_told_with_the_declaration_that_stands(at: Write) -> None:
     at(BEHIND)
     p = project(script_dirs=["src"])
     said, = forbids(p, "legacy/**").violations()

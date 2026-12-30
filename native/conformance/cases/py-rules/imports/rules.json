@@ -10945,8 +10945,8 @@
       "file": "",
       "line": 0,
       "says": [
-       "misses what is there further in, src/app/importers/__init__.py",
-       "a glob is read from the project's folder"
+       "hides src/app/importers/__init__.py",
+       "and 'importers/**' is written from another"
       ]
      }
     ]
@@ -11027,8 +11027,8 @@
       "file": "",
       "line": 0,
       "says": [
-       "expectMissing('importers') misses what is there further in, src/app/importers/__init__.py",
-       "a glob is read from the project's folder"
+       "hides src/app/importers/__init__.py",
+       "and 'importers' is written from another"
       ]
      }
     ]
