@@ -3,7 +3,7 @@
 use serde_json::{Value, json};
 
 use super::super::held::{Held, step};
-use super::{covers, read};
+use super::{Thing, covers, read};
 
 /// `src/app/order.ts` imports each thing that a rule here is about, once.
 const ORDER: &str = "import { a } from '../infra/db.js'
@@ -348,6 +348,128 @@ fn what_it_says_to_write_is_of_the_step_as_it_is_written() {
     }
 }
 
+/// Who imports `src/infra/db.ts`. No star of a glob matches `.gen`, for the path of a file is what is asked.
+const IMPORTERS: [&str; 5] = [
+    "src/app/order.ts",
+    "src/old/.gen/made.ts",
+    "src/old/index.ts",
+    "src/old/way.ts",
+    "tools/run.ts",
+];
+
+/// `.should()` of `src/infra/db.ts`, then an `onlyBeImportedVia()` of each of `chain`: who is found, or what it says to do.
+fn via(chain: &[&[&str]]) -> Result<Vec<&'static str>, String> {
+    let paths = IMPORTERS.map(|name| format!("/p/{name}"));
+    let text = "import { db } from '/p/src/infra/db.js'\nexport const it = db\n";
+    let mut files = vec![("/p/src/infra/db.ts", "export const db = 1\n")];
+    files.extend(paths.iter().map(|path| (path.as_str(), text)));
+    let mut steps = Vec::new();
+    for (at, globs) in chain.iter().enumerate() {
+        let word = if at == 0 { "should" } else { "andShould" };
+        steps.extend([
+            step(word, &json!([])),
+            step("onlyBeImportedVia", &json!(globs)),
+        ]);
+    }
+    // No preset has the step, whatever the id of the rule.
+    steps.push(step(
+        "rule",
+        &json!([{ "id": "preset/layered/innermost-isolation" }]),
+    ));
+    let found = Held::in_memory(&files, &json!({})).found(steps, Err);
+    if let [one] = found.as_slice()
+        && one["bypassFilters"] == true
+    {
+        let message = one["message"].as_str().unwrap();
+        let remedy = one["suggestion"].as_str().unwrap().to_string();
+        assert!(message.contains(&remedy), "{message}");
+        assert!(message.contains("importer condition takes nothing out: an importer is allowed"));
+        return Err(remedy);
+    }
+    let of = |v: &Value| {
+        let message = v["message"].as_str().unwrap();
+        let mut every = IMPORTERS.into_iter();
+        every
+            .find(|name| message.contains(&format!("is imported by {name} ")))
+            .unwrap()
+    };
+    let mut found: Vec<&str> = found.iter().map(of).collect();
+    found.sort_unstable();
+    Ok(found)
+}
+
+/// Of the files that import too (bug 1222), and each `!…` has a step of its own there.
+#[test]
+fn a_negated_glob_of_who_may_import_is_told_and_the_steps_find_who_passed() {
+    let old = &IMPORTERS[2..4];
+    let run = &IMPORTERS[4..];
+    for (allowed, negated, steps, finds) in [
+        (&["**"][..], &["!src/old/**"][..], &["!src/old/**"][..], old),
+        (&["!!**"], &["!!!src/old/**"], &["!src/old/**"], old),
+        (&["**"], &["!/p/src/old/**"], &["!/p/src/old/**"], old),
+        (&["**"], &["!**/old/**"], &["!**/old/**"], old),
+        (
+            &["src/**", "tools/*"],
+            &["!src/old/*"],
+            &["!src/old/*"],
+            old,
+        ),
+        // The path of a file is no folder's own.
+        (&["**"], &["!src/old"], &["!src/old/**"], old),
+        (&["**"], &["!src/old/"], &["!src/old/**"], old),
+        (&["**"], &["!tools"], &["!tools/**"], run),
+        (&["**"], &["!tools/run.ts"], &["!tools/run.ts"], run),
+        (&["**"], &["!@acme"], &["!@acme"], &[]),
+        // A step for each, covered or not.
+        (
+            &["src/**", "**/run.ts"],
+            &["!tools/**", "!src/old/**", "!src/old"],
+            &["!tools/**", "!src/old/**"],
+            &IMPORTERS[2..],
+        ),
+    ] {
+        let each = steps.iter().map(std::slice::from_ref);
+        let chain: Vec<&[&str]> = std::iter::once(allowed).chain(each).collect();
+        let written: Vec<String> = chain
+            .iter()
+            .map(|globs| call(&("onlyBeImportedVia", globs)))
+            .collect();
+        let many = ["two", "3"][steps.len() - 1];
+        let says = format!("Write {many} steps: {}.", written.join(".andShould()"));
+        let told = via(&[&[allowed, negated].concat()]).unwrap_err();
+        let keeps = told.strip_prefix(&says).unwrap_or_else(|| panic!("{told}"));
+        assert_eq!(keeps.is_empty(), allowed.len() == 1, "{keeps}");
+        assert!(keeps.is_empty() || keeps.starts_with(" A step with a \"!\" keeps out all"));
+        // No star matches `.gen`, so the first step of each finds the file there.
+        let mut found = via(&chain).unwrap();
+        found.retain(|name| *name != IMPORTERS[1]);
+        let finds = finds.iter().filter(|name| **name != IMPORTERS[1]);
+        assert_eq!(found, finds.copied().collect::<Vec<_>>(), "{negated:?}");
+    }
+}
+
+/// And of these nothing is told: each is as it was.
+#[test]
+fn nothing_is_told_of_who_may_import_without_proof() {
+    for (globs, finds) in [
+        (&["!src/old/**"][..], &IMPORTERS[2..4]),
+        (&["!src/old/**", "!src/old/**"], &IMPORTERS[2..4]),
+        (&["!src/old/**", "src/old/index.ts"], &IMPORTERS[3..4]),
+        (&["!src/old/**", "**/index.ts"], &IMPORTERS[3..4]),
+        (&["!src/**", "!src/old/**"], &IMPORTERS[2..4]),
+        // A folder with a dot before its name is matched by no star, so none allows it.
+        (&["src/**", "!src/old/.gen/**"], &IMPORTERS[1..2]),
+        // Known limits, as of `onlyImportFrom()`.
+        (&["!src/old/**", "!src/app/**"], &[]),
+        (&["src/app/**", "!src/old/**"], &IMPORTERS[2..4]),
+        (&["src/**", "!**/way.ts"], &[]),
+        (&["src/**", "!src/old/w*"], &[]),
+        (&["src/**", "!./src/old/**"], &[]),
+    ] {
+        assert_eq!(via(&[globs]).unwrap(), finds, "{globs:?}");
+    }
+}
+
 /// A glob in `/**` matches what goes on from it. What the words before that match is the same in both.
 #[test]
 fn what_covers_a_glob() {
@@ -367,7 +489,26 @@ fn what_covers_a_glob() {
         ("src/infra", "src/infra", false),
     ] {
         let ([glob], [of]) = (read(glob).try_into().unwrap(), read(of).try_into().unwrap());
-        assert_eq!(covers(&glob, &of), holds, "{glob:?} {of:?}");
+        let import = Thing::Import { types: true };
+        assert_eq!(covers(import, &glob, &of), holds, "{glob:?} {of:?}");
+        assert_eq!(
+            covers(Thing::Importer, &glob, &of),
+            holds,
+            "{glob:?} {of:?}"
+        );
+    }
+    // Of a file that imports no star matches a name with a dot before it. What both begin with is the same all the same.
+    for (of, holds) in [
+        ("src/.gen/a/**", true),
+        ("src/.gen/.a/**", false),
+        ("src/.gen/a/.b", false),
+    ] {
+        let ([glob], [of]) = (
+            read("src/.gen/**").try_into().unwrap(),
+            read(of).try_into().unwrap(),
+        );
+        assert_eq!(covers(Thing::Importer, &glob, &of), holds, "{of:?}");
+        assert!(covers(Thing::Import { types: true }, &glob, &of));
     }
 }
 
