@@ -6,6 +6,8 @@ use crate::serve::Link;
 
 /// The project a test holds, its files as paths and texts.
 pub(super) struct Held<'a> {
+    /// Whether the disk is beneath the texts.
+    pub on_disk: bool,
     pub root: &'a str,
     pub options: &'a Value,
     pub files: Vec<(String, &'a str)>,
@@ -32,7 +34,7 @@ impl Held<'_> {
                 "id": "t/held",
                 "collect": true,
                 "plan": { "chain": chain },
-                "heldProjects": [{ "id": 1, "version": 1, "tsConfigPath": config, "options": self.options, "disk": false, "files": files }],
+                "heldProjects": [{ "id": 1, "version": 1, "tsConfigPath": config, "options": self.options, "disk": self.on_disk, "files": files }],
             }),
             Some(&mut host),
         );

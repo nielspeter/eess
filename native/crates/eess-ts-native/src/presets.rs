@@ -29,6 +29,8 @@ use crate::project::Project;
 
 const ENTRY: &str = "@nielspeter/eess-ts";
 const PRESETS_ENTRY: &str = "@nielspeter/eess-ts/presets";
+/// The id of the rules that `layeredArchitecture()` makes of its `restrictedPackages`, one for each package.
+pub(crate) const RESTRICTED_PACKAGES: &str = "preset/layered/restricted-packages";
 
 /// The five presets, by the name eess-ts exports them under.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -966,7 +968,7 @@ impl<'c> Expander<'c, '_> {
             "preset/layered/no-cycles",
             "preset/layered/innermost-isolation",
             "preset/layered/type-imports-only",
-            "preset/layered/restricted-packages",
+            RESTRICTED_PACKAGES,
         ]
         .iter()
         .map(ToString::to_string)
@@ -1137,7 +1139,7 @@ impl<'c> Expander<'c, '_> {
             self.collect(
                 steps,
                 &Meta {
-                    id: "preset/layered/restricted-packages",
+                    id: RESTRICTED_PACKAGES,
                     because: "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
                     suggestion: "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
                     imperative: "Do NOT import a restricted package in this layer",

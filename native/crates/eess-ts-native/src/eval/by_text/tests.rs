@@ -73,6 +73,7 @@ fn judged_with(steps: Vec<Value>, test: impl Fn(&str) -> Value) -> Judged {
         Ok(json!({ "results": results }).to_string())
     };
     let held = Held {
+        on_disk: false,
         root: "/p",
         options: &json!({}),
         files: FILES.map(|(path, text)| (path.to_string(), text)).to_vec(),

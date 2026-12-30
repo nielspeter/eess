@@ -9,11 +9,14 @@
 ```
 A glob of this rule's import condition names a folder, and an import leads to a file: "src/infra" matches
 the folder "src/infra", which exists, and no file, so it finds no import of what is in it. To name what is
-in it, write "src/infra/**" (as it is written in a rule file's string).
+in it, write "src/infra/**" (as it is written in a rule file's string). If a package is meant, write its
+name.
 ```
 
 It is one finding for each such glob, and no baseline or comment takes it away. While it stands, the rule's other findings are not shown. Write the glob that it gives. If the rule then finds imports, they were there before, and the rule did not see them.
 
-You are affected where such a glob is in `notImportFrom()`, `notImportFromWithOptions()`, `onlyHaveTypeImportsFrom()`, `mustNotDependOn()` or `typeOnlyFrom()`, in `importFrom()` in `.that()`, in a `'!…'` of `onlyImportFrom()`, or in the `restrictedPackages` of `layeredArchitecture()`. Nothing is said where the glob finds an import, or would find one that may be written: `'src/infra'` under a `baseUrl` where the folder has an index, `'**/infra'` beside an alias `@/*`, or a package of that name that is installed. What a glob matches is as it was.
+You are affected where such a glob is in `notImportFrom()`, `notImportFromWithOptions()`, `onlyHaveTypeImportsFrom()`, `mustNotDependOn()` or `typeOnlyFrom()`, in `importFrom()` in `.that()`, or in a `'!…'` of `onlyImportFrom()`. Two forms are told: the path of a folder that is there, from the project's folder (`'src/infra'`), and a scope alone (`'@acme'`).
+
+What a glob matches is as it was, and nothing is said where an import may be written as the glob is: `'**/infra'`, which finds `from '@acme/kit/infra'`; a path that starts as an installed package or a module of Node does; one that your `paths`, your `baseUrl` or a `declare module` gives. Nor of a pair that says a thing twice, `'@acme', '@acme/**'`.
 
 In eess-ts of any version 1: the engine does this, so an eess-ts that you do not update has it too, once its kernel is this one.

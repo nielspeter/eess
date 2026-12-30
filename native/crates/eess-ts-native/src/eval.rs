@@ -585,6 +585,8 @@ enum Cond {
 
 pub struct Rule {
     pub id: String,
+    /// The id that `.rule({ id })` gives it. A host asks by a name of its own, which is `id` then.
+    named: Option<String>,
     /// What the rule judges: `modules`, `classes` or `functions`.
     pub(crate) head: String,
     /// A rule over slices or a tsconfig: judged whole, not subject by subject.
@@ -1362,6 +1364,7 @@ fn read_plan(
     let of_calls = name(head) == "calls";
     let mut rule = Rule {
         id: id.to_string(),
+        named: None,
         head: name(head).to_string(),
         whole: None,
         globbed: names_a_glob(plan),
@@ -1461,6 +1464,7 @@ fn read_plan(
                             .and_then(Value::as_str)
                             .map(str::to_string)
                     };
+                    rule.named = text("id").or(rule.named.take());
                     rule.because = text("because").or(rule.because.take());
                     rule.suggestion = text("suggestion");
                     rule.docs = text("docs");

@@ -29,6 +29,8 @@ const FILES: Record<string, string> = {
   'src/infra/db.ts': 'export const db = 1\n',
   'src/infra/sql/run.ts': 'export const run = 1\n',
   'src/zed/own.ts': 'export const own = 1\n',
+  'src/events/own.ts': 'export const own = 1\n',
+  'src/dist/own.ts': 'export const own = 1\n',
   'tools/gen/make.ts': 'export const make = 1\n',
   'node_modules/@acme/kit/package.json': '{ "name": "@acme/kit", "types": "index.d.ts" }',
   'node_modules/@acme/kit/index.d.ts': 'export declare const k: number\n',
@@ -41,14 +43,20 @@ const NAMED: Record<string, string> = {
   'src/infra/db.ts': 'export const db = 1\n',
   'src/deep/db.ts': 'export const db = 1\n',
   'src/app/order.ts': 'export const order = 1\n',
+  'src/env.d.ts': "declare module '@env' {\n  export const key: string\n}\n",
 }
 
-const write = (root: string, files: Record<string, string>, options: object) => {
+const write = (
+  root: string,
+  files: Record<string, string>,
+  options: object,
+  include: string[] = ['src'],
+) => {
   const compilerOptions = { module: 'esnext', moduleResolution: 'bundler', types: [], ...options }
   const all = {
     ...files,
     'package.json': '{ "type": "module" }',
-    'tsconfig.json': JSON.stringify({ compilerOptions, include: ['src'] }),
+    'tsconfig.json': JSON.stringify({ compilerOptions, include }),
   }
   for (const [name, text] of Object.entries(all)) {
     mkdirSync(dirname(join(root, name)), { recursive: true })
@@ -59,9 +67,14 @@ const write = (root: string, files: Record<string, string>, options: object) => 
 
 let dir = ''
 let p: ArchProject
+/** The same project, and a module that imports what is in each folder that a glob here names. */
+let imported: ArchProject
 beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), 'eess-1207-'))
   p = write(join(dir, 'plain'), FILES, {})
+  const to = ['../../tools/gen/make.js', '../app/(staff)/rota.js', '../infra/sql/run.js']
+  const all = { ...FILES, 'src/zed/all.ts': to.map((path) => `import '${path}'\n`).join('') }
+  imported = write(join(dir, 'imported'), all, {})
 })
 afterAll(() => rmSync(dir, { recursive: true, force: true }))
 
@@ -86,31 +99,38 @@ describe('a glob that is a folder’s own path says so', () => {
     ['src/infra', 'src/infra/**'],
     ['src/infra/', 'src/infra/**'],
     ['./src/infra', './src/infra/**'],
-    ['**/infra', '**/infra/**'],
-    ['**/src/infra', '**/src/infra/**'],
     ['src/*/sql', 'src/*/sql/**'],
     ['src/{infra,app}', 'src/{infra,app}/**'],
     ['src/app/\\(staff\\)', 'src/app/\\(staff\\)/**'],
     // Not one of the project's files, and there on disk at the place the glob names.
     ['tools/gen', 'tools/gen/**'],
-    // Where an import leads, whoever installed it.
-    ['**/node_modules/@acme/kit', '**/node_modules/@acme/kit/**'],
-  ])('%s', (glob, way) => {
+    // With `/**` these find nothing, so the folder's own path is what to write.
+    ['/src/infra', 'src/infra/**'],
+    ['src//infra', 'src/infra/**'],
+    ['src/./infra', 'src/infra/**'],
+  ])('%s, and what it says to write finds the import that passed', (glob, way) => {
     expect(told(should().notImportFrom(glob))).toBe(way)
+    const into = modules(imported).should().notImportFrom(way)
+    expect(messages(into)).toContainEqual(
+      expect.stringContaining(`which matches forbidden [${way}]`),
+    )
   })
 
-  it('and the glob it says to write finds the import that passed', () => {
-    for (const way of ['src/infra/**', '**/infra/**', './src/infra/**']) {
-      expect(messages(should().notImportFrom(way))).toEqual([
-        expect.stringContaining(`which matches forbidden [${way}]`),
-      ])
-    }
+  it('a `!` beside another glob, for which there is nothing to write', () => {
+    const rule = should().onlyImportFrom('src/**', '@acme/**', 'zed', '!src/infra')
+    const [finding, ...others] = rule.violations()
+    expect(others).toEqual([])
+    expect(finding?.message).toContain('Its "!" takes nothing out with "/**" either')
+    expect(finding?.message).not.toContain('write "')
+    expect(finding?.suggestion).toBeUndefined()
+    const withStars = should().onlyImportFrom('src/**', '@acme/**', 'zed', '!src/infra/**')
+    expect(messages(withStars)).toEqual([])
   })
 
   it('names the folder as it lies in the project, and what to do', () => {
-    expect(messages(should().notImportFrom('**/infra'))).toEqual([
+    expect(messages(should().notImportFrom('src/infra'))).toEqual([
       expect.stringContaining(
-        'A glob of this rule\'s import condition names a folder, and an import leads to a file: "**/infra" matches the folder "src/infra", which exists, and no file, so it finds no import of what is in it. To name what is in it, write "**/infra/**" (as it is written in a rule file\'s string).',
+        'A glob of this rule\'s import condition names a folder, and an import leads to a file: "src/infra" matches the folder "src/infra", which exists, and no file, so it finds no import of what is in it. To name what is in it, write "src/infra/**" (as it is written in a rule file\'s string). If a package is meant, write its name.',
       ),
     ])
   })
@@ -153,21 +173,14 @@ describe('a scope alone says so', () => {
   it.each([
     ['@acme', '@acme/**'],
     ['@acme/', '@acme/**'],
-    ['**/@acme', '**/@acme/**'],
     ['@nowhere', '@nowhere/**'],
-    ['@ac*', '@ac*/**'],
   ])('%s', (glob, way) => {
     expect(told(should().notImportFrom(glob))).toBe(way)
   })
 
-  it('and in the packages a layer has to itself', () => {
-    const rules = layeredArchitecture(p, {
-      layers: { app: 'src/app/**', infra: 'src/infra/**' },
-      restrictedPackages: { 'src/infra/**': ['@acme'] },
-      report: 'builders',
-    })
-    expect(rules.flatMap((rule) => rule.violations()).map((v) => v.message)).toEqual([
-      expect.stringContaining('names a scope, and an import names a package of one'),
+  it('and what it says to write finds the import that passed', () => {
+    expect(messages(should().notImportFrom('@acme/**'))).toEqual([
+      expect.stringContaining('which matches forbidden [@acme/**]'),
     ])
   })
 })
@@ -178,7 +191,9 @@ describe('nothing is said of a glob that finds an import, or may', () => {
   it.each([
     ['a package, installed or not', ['fastify', 'zed', '@acme/kit', 'node:fs', '@nowhere/x'], 2],
     ['a folder with its stars', ['src/zed/**', 'src/zed/*', '**/sql/**', '@acme/*'], 1],
-    ['a scope beside what finds its packages', ['**/@acme', '@acme/**'], 1],
+    ['a scope beside what finds its packages', ['@acme', '@acme/**'], 1],
+    // `from 'events'`, `from 'kit/dist'`, `from '@acme/kit/infra'`: an import may have such a name.
+    ['a name anywhere', ['**/events', '**/dist', '**/infra', '**/src/infra', '**/@acme'], 0],
     ['a file, there or not', ['src/infra/db.ts', 'src/infra/gone.ts'], 1],
     ['a folder that is not there', ['src/legacy', '**/legacy'], 0],
     ['a folder that another glob of the rule is for', ['src/zed', 'src/zed/**', '@no', '@no/*'], 0],
@@ -190,10 +205,45 @@ describe('nothing is said of a glob that finds an import, or may', () => {
     expect(rule.violations().filter((v) => v.bypassFilters === true)).toEqual([])
   })
 
-  it('a package of a folder’s name that nobody imports yet', () => {
-    const files = { ...FILES, 'src/app/order.ts': 'export const order = 1\n' }
-    const quiet = write(join(dir, 'unused'), files, {})
-    expect(messages(modules(quiet).should().notImportFrom('**/zed', '**/kit'))).toEqual([])
+  it('the subpath of a package, installed or one of Node’s, that a folder of the project has too', () => {
+    const files = {
+      ...FILES,
+      'src/app/order.ts': 'export const order = 1\n',
+      'packages/api/src/a.ts': 'export const a = 1\n',
+      'packages/api/node_modules/electron/package.json': '{ "name": "electron" }',
+      'electron/main/own.ts': 'export const own = 1\n',
+      'stream/web/own.ts': 'export const own = 1\n',
+      'zed/sub/own.ts': 'export const own = 1\n',
+      'zod/sub/own.ts': 'export const own = 1\n',
+    }
+    const quiet = write(join(dir, 'unused'), files, {}, ['src', 'packages'])
+    const globs = ['electron/main', 'stream/web', 'zed/sub']
+    expect(
+      messages(
+        modules(quiet)
+          .should()
+          .notImportFrom(...globs),
+      ),
+    ).toEqual([])
+    expect(told(modules(quiet).should().notImportFrom('zod/sub'))).toBe('zod/sub/**')
+  })
+
+  it('a pair that says a thing twice, however it is written', () => {
+    const twice = [
+      should().notImportFrom('src/zed').andShould().notImportFrom('src/zed/**'),
+      should().onlyHaveTypeImportsFrom('@no').andShould().notImportFrom('@no/**'),
+      modules(p)
+        .that()
+        .satisfy(or(importFrom('@acme'), importFrom('@acme/**')))
+        .should()
+        .notImportFrom('knex'),
+      ...layeredArchitecture(p, {
+        layers: { app: 'src/app/**', infra: 'src/infra/**' },
+        restrictedPackages: { 'src/app/**': ['@acme', '@acme/**'] },
+        report: 'builders',
+      }),
+    ]
+    expect(twice.flatMap(messages)).toEqual([])
   })
 
   it('a step that is red, or stricter, when its glob finds nothing', () => {
@@ -206,14 +256,12 @@ describe('nothing is said of a glob that finds an import, or may', () => {
 
   it('a folder that an import can be written as: from `baseUrl`, or by an alias', () => {
     // Nobody imports the folder in any of these, so the ban holds, and it would find who did.
-    const paths = {
-      '@/*': ['./src/*'],
-      '@only': ['./src/infra/index.ts'],
-      '#db': ['./src/gone.ts'],
-    }
+    const alias = { '@/*': ['./src/*'], '@only': ['./src/infra/index.ts'] }
+    const every = { '@*': ['./src/*'], 'src/*': ['./src/*'] }
     for (const [name, options, quiet, loud] of [
-      ['base', { baseUrl: '.' }, ['src/infra', '**/infra'], ['src/deep', '**/deep', '@only']],
-      ['alias', { paths }, ['**/infra', '@only'], ['src/infra', 'src/deep', '**/deep', '@other']],
+      ['base', { baseUrl: '.' }, ['src/infra'], ['src/deep', '@only']],
+      ['alias', { paths: alias }, ['@only', '@env'], ['src/infra', 'src/deep', '@other']],
+      ['every', { paths: every }, ['@infra', 'src/infra', 'src/deep'], []],
     ] as const) {
       const named = write(join(dir, name), NAMED, options)
       expect(

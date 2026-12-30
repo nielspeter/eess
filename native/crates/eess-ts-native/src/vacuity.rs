@@ -717,6 +717,8 @@ pub struct Ground {
     /// file is in, so `root` alone does not name it.
     roots: Vec<String>,
     repo_root: Option<String>,
+    /// Whether the project's folders are on the disk: not those of one that a host holds in memory.
+    on_disk: bool,
     disk: OnceLock<Disk>,
     /// The entries the disk walk reads before it gives up (`buildDiskSet`'s budget).
     budget: i64,
@@ -746,6 +748,7 @@ impl Ground {
             root,
             roots: project.roots.clone(),
             repo_root,
+            on_disk: project.held.as_ref().is_none_or(|held| held.on_disk()),
             disk: OnceLock::new(),
             budget: ENTRY_BUDGET,
         }
@@ -855,8 +858,10 @@ impl Ground {
                 }
             }
         }
-        if named.is_empty() {
+        if named.is_empty() && self.on_disk {
             let place = glob.replace('\\', "");
+            let names = place.split('/').filter(|name| !matches!(*name, "" | "."));
+            let place = names.collect::<Vec<&str>>().join("/");
             let places = self.roots.iter().map(|root| format!("{root}/{place}"));
             let there = places.filter(|folder| Path::new(folder).is_dir());
             named.extend(there.map(|folder| (folder, place.clone())));

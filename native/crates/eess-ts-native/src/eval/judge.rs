@@ -684,7 +684,10 @@ fn misread_imports(
 fn by_text(rule: &Rule, found: Vec<super::by_text::Told>) -> Vec<Finding> {
     found
         .into_iter()
-        .map(|t| vacuity(rule, &rule.id, &t.glob, t.message, t.remedy))
+        .map(|t| Finding {
+            suggestion: t.remedy,
+            ..vacuity(rule, &rule.id, &t.glob, t.message, String::new())
+        })
         .collect()
 }
 
