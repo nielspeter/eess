@@ -477,8 +477,8 @@ pub fn assertion_advice(
     let found = super::judge(rule, project, world, unused, &counted);
     let suffix = format!(" {}", eess_kernel::violation::UNSUPPRESSABLE);
     Ok(found
-        .first()
-        .filter(|f| {
+        .iter()
+        .find(|f| {
             f.kind == "configuration"
                 && f.docs
                     .as_deref()

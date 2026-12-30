@@ -27,7 +27,7 @@ const UNSUPPRESSABLE: &str = eess_kernel::violation::UNSUPPRESSABLE;
 pub(crate) const NO_PATTERN: &str = "this detector has no pattern, so it detects nothing and can never fail. Add .forPattern(...), or use smells.duplicateBodies() for patternless duplicate detection.";
 
 /// Where a finding about a rule that asserts nothing tells its reader to read on.
-const ASSERTS_NOTHING_DOCS: &str = "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something";
+pub(super) const ASSERTS_NOTHING_DOCS: &str = "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something";
 
 /// The rule as a finding about it names it (`describeRule().rule`, [`super::described`]).
 fn rule_name(rule: &Rule) -> String {
@@ -107,6 +107,7 @@ pub(super) fn judge(
         judge_selected(rule, unused, &context, counted)
     };
     found.extend(super::missing::of(rule, &context));
+    found.extend(super::asks_nothing::of(rule));
     found
 }
 
