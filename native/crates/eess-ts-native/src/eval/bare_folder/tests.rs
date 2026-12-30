@@ -1,5 +1,5 @@
-//! What is told of an import glob that is a folder's own path or a scope alone (bug 1207), and of which it
-//! is not, over a project held in memory.
+//! What is told of an import glob that is a folder's own path or a scope alone (bug 1207), of a `!…` beside another glob of
+//! `onlyImportFrom()` (bug 1260), and of which it is not, over a project held in memory.
 use serde_json::{Value, json};
 
 use super::super::held::{Held, step};
@@ -84,147 +84,253 @@ fn said(found: &[(bool, String, String)]) -> bool {
         .any(|(own, message, _)| *own && message.contains(" names a "))
 }
 
-/// The glob of the step that its one finding says to add, in the place of one that is to go.
-fn added(found: &[(bool, String, String)], glob: &str) -> Option<String> {
-    let remedy = &found.first()?.2;
-    let way = remedy.strip_prefix(&format!(
-        "Take \"{glob}\" out of the step, and add .andShould()"
-    ))?;
-    let way = way.strip_prefix(".notImportFrom(")?.strip_suffix(").")?;
-    Some(serde_json::from_str(way).unwrap())
-}
-
 /// What is said where nothing that is tried finds the thing.
 #[test]
 fn a_step_with_nothing_to_write_says_so() {
-    let all = ["**".to_string()];
-    for allows in [true, false] {
-        let step = Silent {
-            all: &all,
-            allows,
-            beside: Vec::new(),
-            of: "condition",
+    let step = Silent::finding(["src/x"].into_iter(), Vec::new(), "condition");
+    let (ways, things) = (["src/x/**".to_string()], ["src/x/a.ts".to_string()]);
+    let said = step.remedy(&ways, "it", &things, |one, _| one == "**");
+    let none = "It would find none with \"/**\" either.".to_string();
+    assert_eq!(said, (None, none));
+}
+
+/// What its one finding says to write, where that is of a `!…` that keeps nothing out.
+fn steps_for(found: &[(bool, String, String)]) -> Option<&str> {
+    let [(true, message, remedy)] = found else {
+        return None;
+    };
+    assert!(message.contains(remedy) && message.contains("cannot be suppressed"));
+    let told = message.contains("condition takes nothing out: an import is allowed where any one");
+    told.then_some(remedy)
+}
+
+/// The imports that are found, by name.
+fn imports_of(found: &[(bool, String, String)]) -> Vec<&str> {
+    let of = |message: &str| {
+        let mut every = ["infra/db", "@acme/kit", "lib/lone"].into_iter();
+        every.find(|name| message.contains(name))
+    };
+    let named = found.iter().filter(|(own, ..)| !own);
+    named.filter_map(|(_, message, _)| of(message)).collect()
+}
+
+/// `!…` beside another glob of `onlyImportFrom()` allows what it does not name, and the other allows what it does. The steps that the
+/// finding says to write are right, and find what passed.
+#[test]
+fn a_negated_glob_beside_another_is_told_and_the_steps_it_says_to_write_are_right() {
+    let list = |globs: &[&str]| {
+        let globs: Vec<String> = globs.iter().map(|glob| format!("\"{glob}\"")).collect();
+        globs.join(", ")
+    };
+    let folder: &[&str] = &["src/infra/**"];
+    for (globs, only, not) in [
+        (&["src/**", "!src/infra/**"][..], &["src/**"][..], folder),
+        (
+            &["!src/infra/**", "src/**", "@acme/*"],
+            &["src/**", "@acme/*"],
+            folder,
+        ),
+        (&["**", "!src/infra/**"], &["**"], folder),
+        (&["!!src/**", "!!!src/infra/**"], &["!!src/**"], folder),
+        // The names that a step that forbids is to have (bug 1207).
+        (&["src/**", "!src/infra"], &["src/**"], folder),
+        (&["src/**", "!@acme"], &["src/**"], &["@acme/**"]),
+        // A glob with no part in what the `!…` names: all else is allowed with it.
+        (&["@acme/kit", "!src/infra/**"], &["@acme/kit"], folder),
+        // One is an exception, and one is not.
+        (
+            &["!src/infra/**", "src/infra/index.ts", "src/app/**"],
+            &["src/infra/index.ts", "src/app/**"],
+            folder,
+        ),
+        // The whole of what it names is no exception.
+        (
+            &["!src/infra/**", "src/infra/**"],
+            &["src/infra/**"],
+            folder,
+        ),
+        (
+            &["!src/infra/**", "src/infra/**/*"],
+            &["src/infra/**/*"],
+            folder,
+        ),
+        (
+            &["!src/infra/**", "/p/src/infra/**"],
+            &["/p/src/infra/**"],
+            folder,
+        ),
+        // Two of them: each allows what the other names. Said once.
+        (
+            &["!src/infra/**", "!@acme/**", "!src/infra/**"],
+            &[],
+            &["src/infra/**", "@acme/**"],
+        ),
+        (
+            &["!src/infra/**", "!src/infra/index.ts"],
+            &[],
+            &["src/infra/**", "src/infra/index.ts"],
+        ),
+        (
+            &["src/**", "!src/infra", "!src/app/**"],
+            &["src/**"],
+            &["src/infra/**", "src/app/**"],
+        ),
+    ] {
+        let found = each_module("onlyImportFrom", &json!(globs));
+        let forbid = format!(".notImportFrom({})", list(not));
+        let says = if only.is_empty() {
+            format!("Write {forbid} in the place of the step.")
+        } else {
+            format!(
+                "Write two steps: .onlyImportFrom({}).andShould(){forbid}.",
+                list(only)
+            )
         };
-        let (ways, things) = (["src/x/**".to_string()], ["src/x/a.ts".to_string()]);
-        let said = step.remedy("src/x", &ways, "it", &things, |one, _| one == "**");
-        let none = "It would find none with \"/**\" either.".to_string();
-        assert_eq!(said, (None, none), "{allows}");
+        assert_eq!(
+            steps_for(&found),
+            Some(says.as_str()),
+            "{globs:?}: {found:?}"
+        );
+        let mut steps = vec![step("should", &json!([]))];
+        if !only.is_empty() {
+            steps.extend([
+                step("onlyImportFrom", &json!(only)),
+                step("andShould", &json!([])),
+            ]);
+        }
+        steps.push(step("notImportFrom", &json!(not)));
+        let found = judged(&json!({}), steps);
+        let passed = if not == ["@acme/**"] {
+            "@acme/kit"
+        } else {
+            "infra/db"
+        };
+        assert!(imports_of(&found).contains(&passed), "{globs:?}: {found:?}");
+        assert!(found.iter().all(|(own, ..)| !own), "{globs:?}: {found:?}");
     }
 }
 
-/// Each form is told, and what it says to write finds the import that passed: a glob in the place of the one that is
-/// there, or another step where with `/**` too it finds nothing.
+/// The step's own option is in both of the steps to write, and a preset's globs are not in a step that its user wrote.
+#[test]
+fn what_it_says_to_write_is_of_the_step_as_it_is_written() {
+    let only = json!({ "ignoreTypeImports": true });
+    let with = |globs: Value| step("onlyImportFromWithOptions", &json!([globs, only]));
+    let should = || step("should", &json!([]));
+    let found = judged(
+        &json!({}),
+        vec![should(), with(json!(["src/**", "!src/infra"]))],
+    );
+    let says = "Write two steps: .onlyImportFromWithOptions([\"src/**\"], { ignoreTypeImports: true }).andShould().notImportFromWithOptions([\"src/infra/**\"], { ignoreTypeImports: true }).";
+    assert_eq!(steps_for(&found), Some(says), "{found:?}");
+    let of = |id: &str| {
+        let steps = vec![
+            should(),
+            step("onlyImportFrom", &json!(["src/**", "!src/infra"])),
+            step("rule", &json!([{ "id": id }])),
+        ];
+        steps_for(&judged(&json!({}), steps)).unwrap().to_string()
+    };
+    let says = "Take each glob with a \"!\" out of the preset's options, and write a rule beside it of the same modules, with .notImportFrom(\"src/infra/**\").";
+    assert_eq!(of("preset/layered/innermost-isolation"), says);
+    assert!(of("app/no-infra").starts_with("Write two steps: .onlyImportFrom("));
+}
+
+/// A `!…` alone, twice, or beside a part of what it names, is right as it is: it finds what it is for.
+#[test]
+fn a_negated_glob_that_keeps_something_out_is_not_told() {
+    for (globs, found_in_app) in [
+        (json!(["!src/infra/**"]), true),
+        (json!(["!src/infra/**", "!src/infra/**"]), true),
+        (json!(["!src/infra/**", "src/infra/index.ts"]), true),
+        (
+            json!(["!src/infra/**", "src/infra/index.ts", "src/infra/sql/**"]),
+            true,
+        ),
+        // What is directly in the folder, and nothing deeper.
+        (json!(["!src/infra/**", "src/infra/*"]), false),
+        // What is one folder deeper, and nothing else.
+        (json!(["!src/infra/**", "src/infra/*/*"]), true),
+        (json!(["!src/infra/**", "!!src/infra/db.ts"]), false),
+        // A path from the disk's root, as `strictBoundaries()` writes a boundary's.
+        (json!(["!src/infra/**", "/p/src/infra/index.ts"]), true),
+        (json!(["!/p/src/infra/**", "src/infra/db.ts"]), false),
+        (json!(["!**/infra/**", "src/infra/d*.ts"]), false),
+        (json!(["!**", "src/**"]), false),
+    ] {
+        let found = each_module("onlyImportFrom", &globs);
+        assert!(found.iter().all(|(own, ..)| !own), "{globs}: {found:?}");
+        assert_eq!(
+            imports_of(&found).contains(&"infra/db"),
+            found_in_app,
+            "{globs}: {found:?}"
+        );
+    }
+    let found = each_module("onlyImportFrom", &json!(["!@acme/**", "@acme/kit"]));
+    assert!(found.is_empty(), "{found:?}");
+    // The folder's own path is told as it is alone, and what to write has the exception beside it.
+    let found = each_module(
+        "onlyImportFrom",
+        &json!(["!src/infra", "src/infra/index.ts"]),
+    );
+    assert_eq!(told(&found, "folder").as_deref(), Some("!src/infra/**"));
+    // Two steps are two rules of an import.
+    let steps = vec![
+        step("should", &json!([])),
+        step("onlyImportFrom", &json!(["!src/infra/**"])),
+        step("andShould", &json!([])),
+        step("onlyImportFrom", &json!(["src/**", "@acme/*", "lib/*"])),
+    ];
+    let found = judged(&json!({}), steps);
+    assert_eq!(imports_of(&found), ["infra/db", "infra/db"], "{found:?}");
+}
+
+/// Each form is told, and what it says to write finds the import that passed: a glob in the place of the one that is there.
 #[test]
 fn each_form_is_told_and_what_it_says_to_write_finds_the_import() {
-    let all = |glob: &str| vec![glob.to_string()];
-    let beside = |glob: &str| vec!["src/**".to_string(), glob.to_string()];
-    for (condition, globs, what, way) in [
+    for (condition, glob, what, way) in [
+        ("notImportFrom", "src/infra", "folder", "src/infra/**"),
+        ("notImportFrom", "src/infra/", "folder", "src/infra/**"),
+        ("notImportFrom", "src/", "folder", "src/**"),
+        ("notImportFrom", "./src/infra", "folder", "./src/infra/**"),
         (
             "notImportFrom",
-            all("src/infra"),
+            "src/{infra,deep}",
             "folder",
-            Some("src/infra/**"),
+            "src/{infra,deep}/**",
         ),
         (
             "notImportFrom",
-            all("src/infra/"),
+            "{src,lib}/infra",
             "folder",
-            Some("src/infra/**"),
+            "{src,lib}/infra/**",
         ),
-        ("notImportFrom", all("src/"), "folder", Some("src/**")),
-        (
-            "notImportFrom",
-            all("./src/infra"),
-            "folder",
-            Some("./src/infra/**"),
-        ),
-        (
-            "notImportFrom",
-            all("src/{infra,deep}"),
-            "folder",
-            Some("src/{infra,deep}/**"),
-        ),
-        (
-            "notImportFrom",
-            all("{src,lib}/infra"),
-            "folder",
-            Some("{src,lib}/infra/**"),
-        ),
-        (
-            "notImportFrom",
-            all("src/**/infra"),
-            "folder",
-            Some("src/**/infra/**"),
-        ),
+        ("notImportFrom", "src/**/infra", "folder", "src/**/infra/**"),
         (
             "onlyHaveTypeImportsFrom",
-            all("src/infra"),
+            "src/infra",
             "folder",
-            Some("src/infra/**"),
+            "src/infra/**",
         ),
-        (
-            "onlyImportFrom",
-            all("!src/infra"),
-            "folder",
-            Some("!src/infra/**"),
-        ),
-        // A `!` beside another glob takes nothing out of what that one allows.
-        ("onlyImportFrom", beside("!src/infra"), "folder", None),
-        // With `/**` it takes out the one folder and not the other.
-        (
-            "onlyImportFrom",
-            vec!["src/infra/**".to_string(), "!src/{infra,deep}".to_string()],
-            "folder",
-            None,
-        ),
-        ("notImportFrom", all("@acme"), "scope", Some("@acme/**")),
-        ("notImportFrom", all("@acme/"), "scope", Some("@acme/**")),
-        (
-            "onlyHaveTypeImportsFrom",
-            all("@acme"),
-            "scope",
-            Some("@acme/**"),
-        ),
-        ("onlyImportFrom", all("!@acme"), "scope", Some("!@acme/**")),
-        (
-            "onlyImportFrom",
-            beside("!@acme"),
-            "scope",
-            Some("!@acme/**"),
-        ),
-        (
-            "onlyImportFrom",
-            vec!["**".to_string(), "!@acme".to_string()],
-            "scope",
-            None,
-        ),
+        ("onlyImportFrom", "!src/infra", "folder", "!src/infra/**"),
+        ("notImportFrom", "@acme", "scope", "@acme/**"),
+        ("notImportFrom", "@acme/", "scope", "@acme/**"),
+        ("onlyHaveTypeImportsFrom", "@acme", "scope", "@acme/**"),
+        ("onlyImportFrom", "!@acme", "scope", "!@acme/**"),
     ] {
-        let found = each_module(condition, &json!(globs));
-        assert_eq!(told(&found, what).as_deref(), way, "{condition} {globs:?}");
-        let glob = globs.last().unwrap();
-        let written = way.map_or_else(|| format!("{glob}/**"), str::to_string);
-        let mut read = globs.clone();
-        *read.last_mut().unwrap() = written;
-        let found = each_module(condition, &json!(read));
+        let found = each_module(condition, &json!([glob]));
+        assert_eq!(
+            told(&found, what).as_deref(),
+            Some(way),
+            "{condition} {glob}"
+        );
+        let found = each_module(condition, &json!([way]));
         let import = if what == "scope" {
             "@acme/kit"
         } else {
             "infra/db"
         };
         let bites = found.iter().any(|(own, m, _)| !own && m.contains(import));
-        assert_eq!(bites, way.is_some(), "{condition} {read:?}: {found:?}");
-        if way.is_none() {
-            let added = added(&each_module(condition, &json!(globs)), glob).unwrap();
-            let steps = vec![
-                step("should", &json!([])),
-                step(condition, &json!(globs[..globs.len() - 1])),
-                step("andShould", &json!([])),
-                step("notImportFrom", &json!([added])),
-            ];
-            let found = judged(&json!({}), steps);
-            let bites = found.iter().any(|(own, m, _)| !own && m.contains(import));
-            assert!(bites && !said(&found), "{added}: {found:?}");
-        }
+        assert!(bites, "{condition} {way}: {found:?}");
     }
 }
 
@@ -422,16 +528,6 @@ fn a_glob_beside_one_that_finds_the_same_is_not_told() {
         ),
         ("notImportFrom", json!(["@zed", "@zed/*"]), false),
         ("notImportFrom", json!(["@zed", "@acm/**"]), true),
-        (
-            "onlyImportFrom",
-            json!(["**", "!src/deep", "!src/deep/**"]),
-            false,
-        ),
-        (
-            "onlyImportFrom",
-            json!(["**", "src/deep/**", "!src/deep"]),
-            true,
-        ),
     ] {
         let found = each_module(condition, &globs);
         assert_eq!(said(&found), told, "{globs}: {found:?}");
@@ -620,7 +716,8 @@ fn the_disk_is_asked_for_one_place_and_for_the_names_of_packages() {
         step("onlyImportFrom", &json!(["**", "!/tools/gen"])),
     ];
     let found = judged_in(true, &root, &files, &json!({}), steps);
-    let added = added(&found, "!/tools/gen");
-    assert_eq!(added.as_deref(), Some("tools/gen/**"), "{found:?}");
+    let says =
+        "Write two steps: .onlyImportFrom(\"**\").andShould().notImportFrom(\"tools/gen/**\").";
+    assert_eq!(steps_for(&found), Some(says), "{found:?}");
     std::fs::remove_dir_all(&above).unwrap();
 }

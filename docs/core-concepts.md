@@ -184,6 +184,13 @@ where an import may be written as the glob is, and be found: `from 'src/infra'` 
 anything said of `'**/infra'`, which finds `from '@acme/kit/infra'`, and nothing in your own folder
 `src/infra`. For that write `'**/infra/**'`.
 
+A `!` beside another glob of `onlyImportFrom()` takes nothing out of what the other allows, for an import is
+allowed where any one of the globs allows it: `onlyImportFrom('src/**', '!src/infra/**')` would pass over an
+import from `src/infra`, and over any other. Such a rule fails, and the finding gives the two steps to write:
+`.onlyImportFrom('src/**').andShould().notImportFrom('src/infra/**')`. A `!` alone does what it says, and so
+does one beside an exception to it: `onlyImportFrom('!src/infra/**', 'src/infra/index.ts')` allows all but
+that folder, and its index.
+
 **One case has no working anywhere-glob.** `**` does not cross a segment that begins with a
 dot, so `'**/*.ts'` never reaches `.storybook/main.ts` inside your project. Name the segment
 literally: `'.storybook/**'` works, because a project-relative glob is matched from the root,

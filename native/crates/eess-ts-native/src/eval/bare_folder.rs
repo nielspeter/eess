@@ -6,6 +6,8 @@
 //! nobody can have meant the glob as it is: it starts at the project's folder, by letters, and no import can
 //! be written that it finds. `'**/events'` is not asked: it finds `from 'events'`. Nor is anything said of
 //! a step that is red, or stricter, when its glob finds nothing, nor where another glob finds the same.
+//!
+//! And of a `!…` beside another glob of `onlyImportFrom()`, which keeps out nothing that the other allows (bug 1260).
 use std::collections::HashSet;
 use std::path::Path;
 
@@ -13,7 +15,7 @@ use eess_kernel::glob::negation;
 use eess_kernel::violation::UNSUPPRESSABLE;
 
 use super::by_text::Told;
-use super::{Cond, Context, Pred, Rule, Target};
+use super::{Cond, Context, Pred, Rule, Target, under};
 use crate::eval_rest::RestCond;
 use crate::misread::{as_glob, quoted};
 use crate::vacuity::Kind;
@@ -36,79 +38,55 @@ const INDEX: [&str; 9] = [
 
 /// A step that passes modules or imports over where its globs find nothing.
 struct Silent<'r> {
-    /// All of its globs, as written.
-    all: &'r [String],
-    /// Whether it lets through what one of them matches (`onlyImportFrom()`): a `!…` that finds nothing is
-    /// then the silent one.
-    allows: bool,
+    /// Its globs that find nothing in silence, as written: each that it forbids or selects, or each `!…` of `onlyImportFrom()`.
+    asked: Vec<&'r str>,
+    /// The others of `onlyImportFrom()`, which lets through what one of them matches, and whether it reads no type-only import.
+    allows: Option<(Vec<&'r str>, bool)>,
     /// What the other steps of its kind find: a rule may say a thing twice in two steps as in one.
     beside: Vec<&'r str>,
     of: &'static str,
 }
 
 impl<'r> Silent<'r> {
-    /// The globs that find nothing in silence, as written.
-    fn asked(&self) -> impl Iterator<Item = &'r str> + use<'r> {
-        let allows = self.allows;
-        let all = self.all.iter().map(String::as_str);
-        all.filter(move |glob| negation(glob).1 == allows)
+    /// A step that finds what `globs` name, and forbids or selects it.
+    fn finding(
+        globs: impl Iterator<Item = &'r str>,
+        beside: Vec<&'r str>,
+        of: &'static str,
+    ) -> Self {
+        Silent {
+            asked: globs.filter(|glob| !negation(glob).1).collect(),
+            allows: None,
+            beside,
+            of,
+        }
     }
     /// What the rule finds with this step and those of its kind, each a pattern with no `!`.
     fn patterns(&self) -> impl Iterator<Item = &'r str> {
-        let own = self.asked().map(|glob| negation(glob).0);
+        let own = self.asked.iter().map(|glob| negation(glob).0);
         own.chain(self.beside.iter().copied())
     }
-    /// What to do about `glob`, which names `what`, and that as the message has it: to write the first of `ways` with which
-    /// the step finds each of `things`; `meets`: whether a pattern matches one. In `onlyImportFrom()` a `!…` beside another
-    /// glob takes nothing out, however it is written (bug 1260), so there it is another step that is offered.
+    /// What to do about a glob that names `what`: to write the first of `ways` that finds each of `things`, and that way;
+    /// `meets`: whether a pattern matches one.
     fn remedy(
         &self,
-        glob: &str,
         ways: &[String],
         what: &str,
         things: &[String],
         meets: impl Fn(&str, &str) -> bool,
     ) -> (Option<String>, String) {
-        let bang = if self.allows { "!" } else { "" };
-        let mut written = ways.iter().map(|way| format!("{bang}{way}"));
-        let finds = |way: &String| {
-            let mut things = things.iter();
-            things.all(|thing| self.finds(glob, way, |one| meets(one, thing)))
-        };
-        if let Some(way) = written.find(finds) {
-            let remedy = format!(
-                "To name {what}, write {} (as it is written in a rule file's string). If a package is meant, write its name.",
-                quoted(&way)
-            );
-            return (Some(remedy.clone()), remedy);
-        }
-        // A step that forbids has been asked each way as it is.
-        let found = |way: &&String| things.iter().all(|thing| meets(way, thing));
-        let Some(way) = ways.iter().find(found) else {
+        let finds = |way: &&String| things.iter().all(|thing| meets(way, thing));
+        let Some(way) = ways.iter().find(finds) else {
             let none = "It would find none with \"/**\" either.";
             return (None, none.to_string());
         };
-        let remedy = format!(
-            "Take {} out of the step, and add .andShould().notImportFrom({}).",
-            quoted(glob),
-            quoted(way)
+        let bang = if self.allows.is_some() { "!" } else { "" };
+        let way = format!("{bang}{way}");
+        let to_do = format!(
+            "To name {what}, write {} (as it is written in a rule file's string). If a package is meant, write its name.",
+            quoted(&way)
         );
-        let why = "Its \"!\" takes nothing out with \"/**\" either: an import is allowed where any one of the step's globs allows it.";
-        (Some(remedy.clone()), format!("{why} {remedy}"))
-    }
-    /// Whether the step finds a thing with `way` in the place of `glob`; `hits`: whether a pattern matches it.
-    fn finds(&self, glob: &str, way: &str, hits: impl Fn(&str) -> bool) -> bool {
-        if !self.allows {
-            return hits(way);
-        }
-        let mut read = self
-            .all
-            .iter()
-            .map(|one| if one == glob { way } else { one });
-        !read.any(|one| {
-            let (pattern, negated) = negation(one);
-            hits(pattern) != negated
-        })
+        (Some(way), to_do)
     }
 }
 
@@ -138,13 +116,9 @@ fn silent(rule: &Rule) -> Vec<Silent<'_>> {
     selecting(&rule.preds, true, &mut selected);
     let every: Vec<&str> = selected.iter().flat_map(|globs| plain(globs)).collect();
     let mut found: Vec<Silent> = Vec::new();
-    for all in selected {
-        found.push(Silent {
-            all,
-            allows: false,
-            beside: every.clone(),
-            of: "predicate",
-        });
+    for globs in selected {
+        let globs = globs.iter().map(String::as_str);
+        found.push(Silent::finding(globs, every.clone(), "predicate"));
     }
     // Each step that forbids, and whether it lets a type-only import through.
     let forbids = |cond| match cond {
@@ -157,19 +131,22 @@ fn silent(rule: &Rule) -> Vec<Silent<'_>> {
         _ => None,
     };
     for cond in &rule.conds {
-        found.push(if let Some((all, types_pass)) = forbids(cond) {
+        found.push(if let Some((globs, types_pass)) = forbids(cond) {
             let as_strict = rule.conds.iter().filter_map(forbids);
             let as_strict = as_strict.filter(|(_, pass)| types_pass || !pass);
+            let as_strict = as_strict.flat_map(|(globs, _)| plain(globs)).collect();
+            Silent::finding(globs.iter().map(String::as_str), as_strict, "condition")
+        } else if let Cond::OnlyImportFrom {
+            globs, ignore_type, ..
+        } = cond
+        {
+            let globs = globs.iter().map(String::as_str);
+            let (mut asked, allowed): (Vec<_>, _) = globs.partition(|glob| negation(glob).1);
+            let mut had = HashSet::new();
+            asked.retain(|glob| had.insert(*glob));
             Silent {
-                all,
-                allows: false,
-                beside: as_strict.flat_map(|(globs, _)| plain(globs)).collect(),
-                of: "condition",
-            }
-        } else if let Cond::OnlyImportFrom { globs, .. } = cond {
-            Silent {
-                all: globs,
-                allows: true,
+                asked,
+                allows: Some((allowed, *ignore_type)),
                 beside: Vec::new(),
                 of: "condition",
             }
@@ -333,8 +310,13 @@ fn is_live_path(context: &Context, pattern: &str, folders: &[(String, String)]) 
         || is_a_package(context, &first)
 }
 
-/// What is told of a glob, and the remedy where there is one.
-type Said = (String, Option<String>);
+/// What is told of a glob.
+struct Said {
+    message: String,
+    /// The glob to write in its place, where one was found.
+    way: Option<String>,
+    to_do: String,
+}
 
 /// What is said of `glob` where it is the path of a folder. What it says to write has been tried: the glob with `/**`,
 /// or else the folder's own path with it, over a file of each folder.
@@ -367,14 +349,18 @@ fn folder(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
     let of_each: Vec<String> = of_each.collect();
     let meets = |one: &str, file: &str| ground.matcher(one, Kind::Other)(file);
     let ways = [format!("{named}/**"), format!("{}/**", as_glob(shown))];
-    let (remedy, what_to_do) = step.remedy(glob, &ways, "what is in it", &of_each, meets);
+    let (way, to_do) = step.remedy(&ways, "what is in it", &of_each, meets);
     let message = format!(
-        "A glob of this rule's import {} names a folder, and an import leads to a file: {} matches the folder {}, which exists, and no file, so it finds no import of what is in it. {what_to_do} {UNSUPPRESSABLE}",
+        "A glob of this rule's import {} names a folder, and an import leads to a file: {} matches the folder {}, which exists, and no file, so it finds no import of what is in it. {to_do} {UNSUPPRESSABLE}",
         step.of,
         quoted(glob),
         quoted(shown),
     );
-    Some((message, remedy))
+    Some(Said {
+        message,
+        way,
+        to_do,
+    })
 }
 
 /// What is said of `glob` where it is a scope alone.
@@ -389,16 +375,107 @@ fn scope(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
         return None;
     }
     let ways = [format!("{named}/**")];
-    let (remedy, what_to_do) = step.remedy(glob, &ways, "the packages of it", &[package], meets);
+    let (way, to_do) = step.remedy(&ways, "the packages of it", &[package], meets);
     let message = format!(
-        "A glob of this rule's import {} names a scope, and an import names a package of one: no import is written {}, so it finds none. {what_to_do} {UNSUPPRESSABLE}",
+        "A glob of this rule's import {} names a scope, and an import names a package of one: no import is written {}, so it finds none. {to_do} {UNSUPPRESSABLE}",
         step.of,
         quoted(glob),
     );
-    Some((message, remedy))
+    Some(Said {
+        message,
+        way,
+        to_do,
+    })
 }
 
-/// What is told of the rule's globs that are a folder or a scope and nothing more, once for each text.
+/// What is said of `glob`, a folder's own path or a scope.
+fn alone(context: &Context, step: &Silent, glob: &str) -> Option<Said> {
+    if as_scope(negation(glob).0).is_some() {
+        scope(context, step, glob)
+    } else {
+        folder(context, step, glob)
+    }
+}
+
+/// Whether `inner` names a part of what `outer` does, and not all of it: `'src/infra/index.ts'` of `'src/infra/**'`. Asked of
+/// paths made of each, where a `**` is one name or two.
+fn is_a_part(inner: &str, outer: &str) -> bool {
+    let holds = |glob: &str, of: &str| {
+        let target = Target::import(glob);
+        ["x", "x/x"].iter().all(|deep| {
+            let path = of.replace("**", deep);
+            let target = target.as_ref();
+            target.is_ok_and(|to| to.target(None, Some(path.as_str())).is_some())
+        })
+    };
+    holds(outer, inner) && !holds(inner, outer)
+}
+
+/// What is told of `onlyImportFrom()` with a `!…` beside another glob: an import that one of them allows is allowed, so
+/// `'src/**', '!src/infra/**'` allows every import. What it says to write is two steps, with each folder and scope named as a
+/// step that forbids is to name it.
+///
+/// Nothing where each other glob is a part of what the one `!…` names. `'!src/infra/**', 'src/infra/index.ts'` allows all but that
+/// folder, and its index: it is right as it is written.
+fn keeps_nothing_out(rule: &Rule, context: &Context, step: &Silent) -> Option<Told> {
+    let (allowed, ignore_type) = step.allows.as_ref()?;
+    let (first, more) = step.asked.split_first()?;
+    let forbidden = step.asked.iter().map(|glob| {
+        let glob = negation(glob).0;
+        let step = Silent::finding(std::iter::once(glob), Vec::new(), step.of);
+        let said = alone(context, &step, glob);
+        said.and_then(|said| said.way)
+            .unwrap_or_else(|| glob.to_string())
+    });
+    let forbidden: Vec<String> = forbidden.collect();
+    let mut others = allowed.iter().map(|glob| negation(glob).0);
+    // `strictBoundaries()` writes a boundary's folder whole, from the disk's root.
+    let from_root = |glob: &str| {
+        let root = context.root_of(glob);
+        let named = root.and_then(|root| under(root, glob));
+        named.unwrap_or(glob).to_string()
+    };
+    let the_one = from_root(&forbidden[0]);
+    if more.is_empty() && others.all(|glob| is_a_part(&from_root(glob), &the_one)) {
+        return None;
+    }
+    let call = |name: &str, globs: &mut dyn Iterator<Item = &str>| {
+        let globs = globs.map(quoted).collect::<Vec<_>>().join(", ");
+        if *ignore_type {
+            format!(".{name}WithOptions([{globs}], {{ ignoreTypeImports: true }})")
+        } else {
+            format!(".{name}({globs})")
+        }
+    };
+    let forbid = call("notImportFrom", &mut forbidden.iter().map(String::as_str));
+    let of_a_preset = rule
+        .named
+        .as_deref()
+        .is_some_and(|id| id.starts_with("preset/"));
+    let remedy = if of_a_preset {
+        format!(
+            "Take each glob with a \"!\" out of the preset's options, and write a rule beside it of the same modules, with {forbid}."
+        )
+    } else if allowed.is_empty() {
+        format!("Write {forbid} in the place of the step.")
+    } else {
+        let only = call("onlyImportFrom", &mut allowed.iter().copied());
+        format!("Write two steps: {only}.andShould(){forbid}.")
+    };
+    let message = format!(
+        "A glob of this rule's import {} takes nothing out: an import is allowed where any one of the step's globs allows it. Beside another glob, {} keeps out no import that the other allows, and allows each that it does not name. {remedy} {UNSUPPRESSABLE}",
+        step.of,
+        quoted(first),
+    );
+    Some(Told {
+        glob: (*first).to_string(),
+        message,
+        remedy: Some(remedy),
+    })
+}
+
+/// What is told of the rule's globs that are a folder or a scope and nothing more, once for each text, and of each
+/// `onlyImportFrom()` that has a `!…` beside another glob.
 ///
 /// Nothing of `layeredArchitecture()`'s `restrictedPackages`: it makes a rule of each package, so of
 /// `['@acme', '@acme/**']` the first rule does not know that the second says it.
@@ -406,22 +483,20 @@ pub(super) fn of(rule: &Rule, context: &Context) -> Vec<Told> {
     if rule.named.as_deref() == Some(crate::presets::RESTRICTED_PACKAGES) {
         return Vec::new();
     }
-    let mut said = HashSet::new();
+    let mut had = HashSet::new();
     let mut told = Vec::new();
     for step in silent(rule) {
-        for glob in step.asked() {
-            let found = if as_scope(negation(glob).0).is_some() {
-                scope(context, &step, glob)
-            } else {
-                folder(context, &step, glob)
-            };
-            if let Some((message, remedy)) = found.filter(|_| said.insert(glob)) {
-                told.push(Told {
-                    glob: glob.to_string(),
-                    message,
-                    remedy,
-                });
-            }
+        if let Some(of_the_step) = keeps_nothing_out(rule, context, &step) {
+            told.push(of_the_step);
+            continue;
+        }
+        for glob in &step.asked {
+            let said = alone(context, &step, glob).filter(|_| had.insert(*glob));
+            told.extend(said.map(|said| Told {
+                glob: (*glob).to_string(),
+                message: said.message,
+                remedy: said.way.map(|_| said.to_do),
+            }));
         }
     }
     told

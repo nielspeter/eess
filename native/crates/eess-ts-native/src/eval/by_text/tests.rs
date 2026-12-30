@@ -216,10 +216,27 @@ fn a_condition_that_an_import_meets_past_a_bang_is_told() {
                 "{condition} {way}: {messages:?}"
             );
         }
-        // Another glob answers for the import, so the rule passes as it is written.
-        let beside = the_list(condition, &json!(["!./legacy*", "**/ui/**"]));
-        assert_eq!(beside.messages(), [""; 0], "{condition}");
     }
+    // Another glob answers for the import. `dependOn()` asks for one import that any of them names, so it is right.
+    let beside = json!(["!./legacy*", "**/ui/**"]);
+    assert_eq!(the_list("dependOn", &beside).messages(), [""; 0]);
+    // `onlyImportFrom()` would let every import through (bug 1260). Of the two steps that it is told to be, the second is told
+    // what to write for the path.
+    let only = the_list("onlyImportFrom", &beside);
+    assert!(
+        matches!(only.messages().as_slice(), [one] if one.contains("takes nothing out")),
+        "{:?}",
+        only.messages()
+    );
+    let two_steps = judged(vec![
+        step("that", &json!([])),
+        step("resideInFile", &json!(["**/list.ts"])),
+        step("should", &json!([])),
+        step("onlyImportFrom", &json!(["**/ui/**"])),
+        step("andShould", &json!([])),
+        step("notImportFrom", &json!(["./legacy*"])),
+    ]);
+    assert_eq!(two_steps.told(), LEGACY);
 }
 
 /// `onlyHaveTypeImportsFrom()` is about the imports of a value: one of a type is as the rule wants it, and
