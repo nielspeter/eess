@@ -3,7 +3,7 @@
 use serde_json::{Value, json};
 
 use super::super::held::{Held, step};
-use super::{Read, apart, covers, differ};
+use super::{covers, read};
 
 /// `src/app/order.ts` imports each thing that a rule here is about, once.
 const ORDER: &str = "import { a } from '../infra/db.js'
@@ -63,8 +63,9 @@ fn judged(options: &Value, steps: Vec<Value>) -> Result<Vec<&'static str>, Strin
     let of = |v: &Value| {
         let message = v["message"].as_str().unwrap();
         assert_ne!(v["bypassFilters"], true, "{message}");
-        // `imports "/p/src/infra/db.ts" which does not match any of […]`: the globs may have the names of others.
+        // `imports "/p/src/infra/db.ts" which does not match any of […]`, or "@/old/api.js": the globs may have the names of others.
         let import = message.split('"').nth(1).unwrap();
+        let import = import.replace("@/", "src/").replace(".js", ".ts");
         let mut every = IMPORTS.into_iter();
         every.find(|name| import.ends_with(name)).unwrap()
     };
@@ -98,203 +99,108 @@ fn call((name, globs): &(&str, &[&str])) -> String {
     format!(".{name}({})", globs.join(", "))
 }
 
-/// Where another glob allows what the `!…` names. Each finding is taken at its word: the steps that it says to write find what
-/// the rule passed over.
+/// Where another glob allows what a `!…` names. Each finding is taken at its word: the steps that it says to write find what
+/// the rule passed over, whatever the `!…` begins with.
 #[test]
 fn a_negated_glob_under_another_is_told_and_the_two_steps_find_what_passed() {
-    let not = "notImportFrom";
-    let all = ["src/**", "@acme/*", "zod", "node:fs"];
-    for (globs, first, second, finds) in [
+    let all: &[&str] = &["src/**", "@acme/*", "zod", "node:*"];
+    let old: &[&str] = &["src/old/way.ts", "src/old/api.ts"];
+    for (allowed, negated, forbids, finds) in [
         (
-            &["src/**", "@acme/*", "zod", "node:fs", "!src/infra/**"][..],
-            &all[..],
-            (not, &["src/infra/**"][..]),
+            all,
+            &["!src/infra/**"][..],
+            &["src/infra/**"][..],
             &INFRA[..],
         ),
+        (&["!!**"], &["!!!src/infra/**"], &["src/infra/**"], &INFRA),
+        (&["**"], &["!src/infra/d*"], &["src/infra/d*"], &INFRA[..1]),
+        (&["**"], &["!**/infra/**"], &["**/infra/**"], &INFRA),
         (
-            &["!src/infra/**", "**"],
+            &["/p/src/**", "**"],
+            &["!/p/src/old/**"],
+            &["/p/src/old/**"],
+            old,
+        ),
+        (&["**"], &["!@/old/**"], &["@/old/**"], &old[1..]),
+        (&["**"], &["!@acme/kit"], &["@acme/kit"], &["@acme/kit"]),
+        (&["**"], &["!fs"], &["fs"], &["node:fs"]),
+        // A folder's own path and a scope are written with their stars, though the folder has an index (bug 1207), and once.
+        (&["**"], &["!src/infra"], &["src/infra/**"], &INFRA),
+        (
             &["**"],
-            (not, &["src/infra/**"]),
+            &["!src/infra/", "!src/infra/**"],
+            &["src/infra/**"],
             &INFRA,
         ),
+        (&["**"], &["!src/one"], &["src/one/**"], &[]),
+        (&["**"], &["!@acme"], &["@acme/**"], &["@acme/kit"]),
         (
-            &["!!**", "!!!src/infra/**"],
-            &["!!**"],
-            (not, &["src/infra/**"]),
+            &["**"],
+            &["!src/{infra,one}"],
+            &["src/{infra,one}/**"],
             &INFRA,
         ),
-        // By a part of a path, and by the text whatever the names are.
+        // One that is covered is enough, and all are forbidden, each as it was written.
         (
-            &["**", "!src/infra/d*"],
             &["**"],
-            (not, &["src/infra/d*"]),
-            &INFRA[..1],
+            &["!zod", "!./src/infra/**", "!**/old/**"],
+            &["zod", "./src/infra/**", "**/old/**"],
+            &[INFRA[0], INFRA[1], INFRA[2], old[0], old[1], "zod"],
         ),
-        (
-            &["**", "!**/infra/**"],
-            &["**"],
-            (not, &["**/infra/**"]),
-            &INFRA,
-        ),
-        (
-            &["**", "!@acme/kit"],
-            &["**"],
-            (not, &["@acme/kit"]),
-            &["@acme/kit"],
-        ),
-        // A folder's own path and a scope are written with their stars, though the folder has an index (bug 1207).
-        (
-            &["**", "!src/infra"],
-            &["**"],
-            (not, &["src/infra/**"]),
-            &INFRA,
-        ),
-        (
-            &["**", "!src/infra/"],
-            &["**"],
-            (not, &["src/infra/**"]),
-            &INFRA,
-        ),
-        (&["**", "!src/one"], &["**"], (not, &["src/one/**"]), &[]),
-        (
-            &["**", "!@acme"],
-            &["**"],
-            (not, &["@acme/**"]),
-            &["@acme/kit"],
-        ),
-        (
-            &["**", "!src/infra", "!src/infra/**"],
-            &["**"],
-            (not, &["src/infra/**"]),
-            &INFRA,
-        ),
-        // One is enough, and all are kept out.
-        (
-            &["src/**", "zod", "!src/infra/**", "!@acme/**"],
-            &["src/**", "zod"],
-            (not, &["src/infra/**", "@acme/**"]),
-            &[
-                INFRA[0],
-                INFRA[1],
-                INFRA[2],
-                "@acme/kit",
-                "@acme/kit",
-                "node:fs",
-            ],
-        ),
-        // `src/gone` is no folder, so nothing is known of it.
-        (&["**", "!src/gone"], &["**"], (not, &["src/gone"]), &[]),
-        // Braces are what they stand for, whichever globs have them.
-        (
-            &["**", "!src/{infra,one}"],
-            &["**"],
-            (not, &["src/{infra,one}/**"]),
-            &INFRA,
-        ),
-        // A glob that names a part of what is kept out is an exception to that, and so is one that may.
-        (
-            &["**", "!src/infra/**", "src/infra/index.ts"],
-            &["**", "src/infra/index.ts"],
-            ("onlyImportFrom", &["!src/infra/**", "src/infra/index.ts"]),
-            &[INFRA[0], INFRA[2]],
-        ),
+        // The globs that cover it between them.
         (
             &[
-                "**",
-                "!src/infra/**",
-                "!src/old/**",
+                "src/infra/**",
+                "src/old/**",
+                "@acme/*",
                 "zod",
-                "**/index.ts",
                 "node:*",
+                "@/old/*",
             ],
-            &["**", "zod", "**/index.ts", "node:*"],
-            (
-                "onlyImportFrom",
-                &["!{src/infra/**,src/old/**}", "**/index.ts", "node:*"],
-            ),
-            &[INFRA[0], INFRA[2], "src/old/way.ts", "src/old/api.ts"],
-        ),
-        // What allows all of it is no exception, in whatever words.
-        (
-            &["**", "**/*", "!src/infra/**"],
-            &["**", "**/*"],
-            (not, &["src/infra/**"]),
-            &INFRA,
-        ),
-        // By an alias too.
-        (
-            &["**", "!src/old/**", "@/old/api.js", "zod"],
-            &["**", "@/old/api.js", "zod"],
-            ("onlyImportFrom", &["!src/old/**", "@/old/api.js"]),
-            &["src/old/way.ts"],
+            &["!src/{infra,old}/**"],
+            &["src/{infra,old}/**"],
+            &IMPORTS[..5],
         ),
     ] {
-        let steps = [("onlyImportFrom", first), second];
+        let steps = [("onlyImportFrom", allowed), ("notImportFrom", forbids)];
         let says = format!(
             "Write two steps: {}.andShould(){}.",
             call(&steps[0]),
             call(&steps[1])
         );
-        assert_eq!(only(globs), Err(says), "{globs:?}");
-        let mut found = rule(&steps).unwrap();
-        found.sort_unstable();
-        let mut finds = finds.to_vec();
-        finds.sort_unstable();
-        assert_eq!(found, finds, "{globs:?}");
+        for globs in [[allowed, negated].concat(), [negated, allowed].concat()] {
+            let told = only(&globs).unwrap_err();
+            let keeps = told
+                .strip_prefix(&says)
+                .unwrap_or_else(|| panic!("{globs:?}: {told}"));
+            let more = " The last step forbids all that it names. To keep an exception, write in its place, for each \"!\", .onlyImportFrom(\"!";
+            let one_is_enough = allowed.len() == 1;
+            assert_eq!(keeps.is_empty(), one_is_enough, "{globs:?}: {keeps}");
+            assert!(one_is_enough || keeps.starts_with(more), "{keeps}");
+        }
+        assert_eq!(rule(&steps).unwrap(), finds, "{forbids:?}");
     }
-    // Each `!…` has its own exceptions.
-    let three = only(&["src/infra/**", "!src/infra/sql/**", "!src/**"]);
-    let says = "Write 3 steps: .onlyImportFrom(\"src/infra/**\").andShould().notImportFrom(\"src/infra/sql/**\").andShould().onlyImportFrom(\"!src/**\", \"src/infra/**\").";
-    assert_eq!(three, Err(says.to_string()));
-    // The globs that cover it between them.
-    let two = only(&["src/infra/**", "src/old/**", "!src/{infra,old}/*"]);
-    assert!(
-        two.unwrap_err()
-            .ends_with(".notImportFrom(\"src/{infra,old}/*\").")
-    );
 }
 
-/// Where no import has the names of two `!…`s. One glob is both, and what stands beside them is as it was.
+/// The second step forbids an exception too, which is seen, and the finding says how to keep one.
 #[test]
-fn two_negated_globs_that_no_import_meets_are_told_and_the_one_glob_finds_what_passed() {
-    for (globs, one, finds) in [
-        (
-            &["!src/infra/**", "!src/old/**"][..],
-            &["!{src/infra/**,src/old/**}"][..],
-            &IMPORTS[..5],
-        ),
-        (
-            &["!src/infra/*.ts", "!src/old", "!src/infra/*.ts"],
-            &["!{src/infra/*.ts,src/old/**}"],
-            &[IMPORTS[0], IMPORTS[1], IMPORTS[3], IMPORTS[4]],
-        ),
-        (&["!zod", "!fs"], &["!{zod,fs}"], &["zod", "node:fs"]),
-        (
-            &["!@acme/kit", "!@acme/x"],
-            &["!{@acme/kit,@acme/x}"],
-            &["@acme/kit"],
-        ),
-        (
-            &["!src/{infra,one}/**", "!src/old/**", "src/infra/index.ts"],
-            &["!{src/{infra,one}/**,src/old/**}", "src/infra/index.ts"],
-            &[IMPORTS[0], IMPORTS[2], IMPORTS[3], IMPORTS[4]],
-        ),
-        (
-            &["!src/*/index.ts", "!src/*/db.ts"],
-            &["!{src/*/index.ts,src/*/db.ts}"],
-            &[IMPORTS[0], IMPORTS[1]],
-        ),
-    ] {
-        let says = format!(
-            "Write one glob in the place of those with a \"!\": \"{}\".",
-            one[0]
-        );
-        assert_eq!(only(globs), Err(says), "{globs:?}");
-        assert_eq!(only(one).unwrap(), finds, "{globs:?}");
-    }
+fn an_exception_is_forbidden_by_the_step_and_kept_by_the_one_in_its_place() {
+    let told = only(&["**", "!src/infra", "src/infra/index.ts"]).unwrap_err();
+    assert_eq!(
+        told,
+        "Write two steps: .onlyImportFrom(\"**\", \"src/infra/index.ts\").andShould().notImportFrom(\"src/infra/**\"). The last step forbids all that it names. To keep an exception, write in its place, for each \"!\", .onlyImportFrom(\"!src/infra/**\", \"<the exception>\")."
+    );
+    let first = ("onlyImportFrom", &["**", "src/infra/index.ts"][..]);
+    let forbids = ("notImportFrom", &["src/infra/**"][..]);
+    let keeps = (
+        "onlyImportFrom",
+        &["!src/infra/**", "src/infra/index.ts"][..],
+    );
+    assert_eq!(rule(&[first, forbids]).unwrap(), INFRA);
+    assert_eq!(rule(&[first, keeps]).unwrap(), [INFRA[0], INFRA[2]]);
 }
 
-/// A rule that finds an import today is none of these, and nor is one of which it is not known.
+/// A rule that can find an import is none of these, and nor is one of which it is not proved that it cannot.
 #[test]
 fn nothing_is_told_without_proof() {
     for (globs, finds) in [
@@ -306,29 +212,25 @@ fn nothing_is_told_without_proof() {
         ),
         (&["!src/infra/**", "**/index.ts"], &[INFRA[0], INFRA[2]]),
         (&["!src/infra/**", "zod"], &INFRA),
-        (
-            &["!src/{infra,old}/**", "src/{infra,old}/{index,api}.ts"],
-            &[INFRA[0], INFRA[2], "src/old/way.ts"],
-        ),
-        (&["!src/{infra,old}/**", "src/infra/**"], &IMPORTS[3..5]),
         (&["!src/old/**", "@/old/api.js"], &["src/old/way.ts"]),
-        // One import by two names: of the package or alias, and of its file. And the two names of a module of Node's own.
-        (&["!src/old/**", "!@/old/**"], &["src/old/api.ts"]),
-        (&["!fs", "!node:fs"], &["node:fs"]),
-        // One in the other.
-        (&["!src/**", "!src/infra/**"], &INFRA),
-        // One in a part of the other, and one that is not read.
-        (&["!src/{infra,old}/**", "!src/old/**"], &IMPORTS[3..5]),
-        (&["!src/\\{a,b\\}/**", "!src/old/**"], &[]),
         // A half of the braces is of no other glob, though nothing is imported from there now.
         (&["src/**", "!{src/infra,gone}/**"], &[]),
-        (&["!src/{gone,one}/**", "!src/gone/**"], &[]),
+        // Two of them: an import has two names, and may be in both.
+        (&["!src/old/**", "!@/old/**"], &["src/old/api.ts"]),
+        (&["!fs", "!node:fs"], &["node:fs"]),
+        (&["!src/**", "!src/infra/**"], &INFRA),
+        (&["!src/infra/**", "!src/old/**"], &[]),
+        (&["!zod", "!@acme/kit"], &[]),
         // Known limits: a rule that finds fewer than it reads as.
         (&["src/shared/**", "!src/infra/**"], &INFRA),
         (&["src/app/**", "!**/*.ts"], &IMPORTS[..5]),
-        (&["src/**/*.ts", "!src/infra/**"], &[]),
-        (&["!src/**", "!zod"], &[]),
-        (&["!**/infra/**", "!**/old/**"], &[]),
+        (&["src/**/*", "!src/infra/**"], &[]),
+        (&["src/**", "!./src/infra/**"], &[]),
+        // With a brace first a glob is one from the project's folder, and `**/p` is no name of what is in that: it allows none.
+        (&["{**/p/**,x}", "!**/p/src/infra/**"], &INFRA),
+        (&["{**/p/**,x}", "!**/p/src/gone/**"], &[]),
+        // And what is escaped is none of the globs that the braces are read as.
+        (&["src/**", "!src/\\{infra,x\\}/**"], &[]),
     ] {
         assert_eq!(only(globs).unwrap(), finds, "{globs:?}");
     }
@@ -338,28 +240,6 @@ fn nothing_is_told_without_proof() {
         ("onlyImportFrom", &["**"]),
     ];
     assert_eq!(rule(&chain).unwrap(), INFRA);
-}
-
-/// The names that a tsconfig gives may make two of one import of which the text knows nothing: an import that the rule finds
-/// is what counts.
-#[test]
-fn a_rule_that_finds_an_import_is_not_told_that_it_can_find_none() {
-    let options = json!({ "baseUrl": ".", "paths": { "@/old/*": ["src/old/*"], "src/gone/*": ["src/old/*"] } });
-    let steps = |not: &str| {
-        let globs = json!([not, "!src/gone/**"]);
-        vec![step("should", &json!([])), step("onlyImportFrom", &globs)]
-    };
-    let files = [
-        (
-            "/p/src/app/order.ts",
-            "import { api } from 'src/gone/api.js'\nexport const order = api\n",
-        ),
-        ("/p/src/old/api.ts", "export const api = 1\n"),
-    ];
-    let found = |not: &str| Held::in_memory(&files, &options).found(steps(not), Err);
-    let message = |not: &str| found(not)[0]["message"].as_str().unwrap().to_string();
-    assert!(message("!src/old/**").contains("imports \"/p/src/old/api.ts\""));
-    assert!(message("!src/one/**").contains("takes nothing out"));
 }
 
 /// The step's own option is in what it says to write, and a preset's rule is told of the caller's globs alone.
@@ -403,12 +283,6 @@ fn what_it_says_to_write_is_of_the_step_as_it_is_written() {
     }
 }
 
-fn names(glob: &str) -> Vec<String> {
-    let read = Read::of(glob.to_string());
-    assert_eq!(read.each.len(), 1, "{glob}");
-    read.each.into_iter().next().unwrap()
-}
-
 /// A glob in `/**` matches what goes on from it. What the words before that match has to be the same in both.
 #[test]
 fn what_covers_a_glob() {
@@ -428,48 +302,18 @@ fn what_covers_a_glob() {
         ("**", "../infra/**", false),
         ("**", "./src/**", false),
     ] {
-        assert_eq!(covers(&names(glob), &names(of)), holds, "{glob} {of}");
+        let (glob, of) = (read(glob), read(of));
+        assert_eq!(covers(&glob[0], &of[0]), holds, "{glob:?} {of:?}");
     }
 }
 
-/// Two globs differ where both have a name written in letters, after names of which there are as many in both.
+/// Nothing is made of braces where a part of them may be escaped, or where the first name in them would be read otherwise.
 #[test]
-fn where_two_globs_differ() {
-    for (one, two, at, is_apart) in [
-        ("src/a/**", "src/b/**", Some(1), true),
-        ("src/*/a.ts", "src/*/b.ts", Some(2), true),
-        ("/p/src/a/**", "/p/src/b/**", Some(3), true),
-        ("zod", "react", Some(0), true),
-        ("fs", "node:fs", Some(0), false),
-        ("node:fs", "node:path", Some(0), true),
-        ("src/**", "lib/**", Some(0), false),
-        ("zod", "lib/**", Some(0), false),
-        ("*/a/**", "*/b/**", Some(1), false),
-        ("**/a/**", "**/b/**", None, false),
-        ("../a/**", "../b/**", None, false),
-        ("src/a/**", "src/a/b/**", None, false),
-        ("src/a/**", "src/*/b", None, false),
-        ("src/a/**", "src//b", None, false),
-        ("src/[ab]/**", "src/c/**", None, false),
-        ("src/@(a|b)/x", "src/@(a|b)/y", None, false),
-        ("src/a", "src/a", None, false),
-    ] {
-        let (one, two) = (names(one), names(two));
-        for (one, two) in [(&one, &two), (&two, &one)] {
-            assert_eq!(differ(one, two), at, "{one:?} {two:?}");
-            assert_eq!(apart(one, two), is_apart, "{one:?} {two:?}");
-        }
+fn what_is_made_of_a_glob_with_braces() {
+    assert_eq!(read("{a,b}/c"), [["a", "c"], ["b", "c"]]);
+    assert_eq!(read("**/{a,b}"), [["**", "a"], ["**", "b"]]);
+    assert_eq!(read("src/\\(a\\)/**"), [["src", "\\(a\\)", "**"]]);
+    for glob in ["src/\\{a,b\\}/**", "{a,**/b}/c", "{/p/a,b}", "{a,*/b}"] {
+        assert!(read(glob).is_empty(), "{glob}");
     }
-}
-
-/// An escape beside braces may be of one of them.
-#[test]
-fn nothing_is_made_of_an_escape_in_a_glob_with_braces() {
-    assert_eq!(Read::of("src/\\{a,b\\}/**".to_string()).each.len(), 0);
-    assert_eq!(names("src/\\(a\\)/**"), ["src", "\\(a\\)", "**"]);
-    assert_eq!(
-        Read::of("{a,b}/c".to_string()).each,
-        [["a", "c"], ["b", "c"]]
-    );
-    assert_eq!(only(&["src/**", "!src/\\{infra,x\\}/**"]), Ok(Vec::new()));
 }

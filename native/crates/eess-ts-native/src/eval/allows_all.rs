@@ -1,43 +1,35 @@
-//! An `onlyImportFrom()` that can find nothing, for a `!…` in it takes nothing out (bug 1260).
+//! An `onlyImportFrom()` that can find nothing, for another of its globs allows all that a `!…` in it names (bug 1260).
 //!
 //! An import is allowed where any one of the globs allows it. So the step finds what every `!…` names and no other glob
 //! allows, and `'src/**', '!src/infra/**'` finds nothing: `'src/**'` allows all that `'!src/infra/**'` was to take out.
 //!
-//! **It is told of proof, and of nothing else**, since the finding is about a rule and nothing waives it. That is of a step
-//! that no import can be found by, by the text of its globs: another glob allows all that a `!…` names ([`covers`]), or no
-//! import has the names of two `!…`s ([`apart`]). `'!src/infra/**', '**/index.ts'` is a rule that finds imports, whatever its
-//! author meant by it, and `'src/shared/**', '!src/infra/**'` is one that finds fewer than it reads as: nothing is said.
+//! **It is told where the text of the globs proves it, and nowhere else** ([`covers`]), since the finding is about a rule and
+//! nothing waives it. `'!src/infra/**', '**/index.ts'` is a rule that finds imports, whatever its author meant by it. Of
+//! `'!src/a/**', '!src/b/**'` nothing is said: an import has two names, of the package or alias it is written as and of the file
+//! it leads to, and by them it may be in both.
 use std::collections::HashSet;
 
 use eess_kernel::glob::{expand, negation};
+use eess_kernel::glob_syntax::is_anchored;
 use eess_kernel::violation::UNSUPPRESSABLE;
 
 use super::bare_folder::{as_folder, as_scope};
 use super::by_text::Told;
-use super::{Cond, Context, Rule, Target, targets};
+use super::{Cond, Context, Rule, Target};
 use crate::misread::{as_glob, quoted};
 use crate::vacuity::Kind;
 
-/// What a name in a glob is not where it stands for itself alone, or for any one name.
-const SYNTAX: [char; 5] = ['(', '[', '{', '?', '\\'];
-
-/// A glob, with no `!`, and the names between the slashes of each that its braces make of it.
-struct Read {
-    glob: String,
-    each: Vec<Vec<String>>,
-}
-
-impl Read {
-    fn of(glob: String) -> Read {
-        // An escape in a glob with braces may be of a brace, and nothing is made of such a glob.
-        let unread = glob.contains('\\') && glob.contains('{');
-        let made = if unread { Vec::new() } else { expand(&glob) };
-        let names = |one: &String| one.split('/').map(str::to_string).collect();
-        Read {
-            each: made.iter().map(names).collect(),
-            glob,
-        }
+/// The names between the slashes of each glob that the braces of `glob` make of it. Nothing is made of a glob that is not read
+/// as those are: an escape may be of a brace, and a brace before `/p/src` or `**/src` makes a path from the project's folder of it.
+fn read(glob: &str) -> Vec<Vec<String>> {
+    let made = expand(glob);
+    let led = |one: &String| is_anchored(one) || one.starts_with("*/");
+    if glob.contains('{') && (glob.contains('\\') || glob.starts_with('{') && made.iter().any(led))
+    {
+        return Vec::new();
     }
+    let names = |one: &String| one.split('/').map(str::to_string).collect();
+    made.iter().map(names).collect()
 }
 
 /// Whether `glob` matches each name that `of` does: it closes in `/**`, and `of` goes on from what stands before that.
@@ -45,7 +37,7 @@ fn covers(glob: &[String], of: &[String]) -> bool {
     let Some((last, above)) = glob.split_last() else {
         return false;
     };
-    // `!(x)` before a `/` is read with what comes after it, and `..` is matched by no `**`.
+    // `!(x)` before a `/` is read with what comes after it, and `.` and `..` are no names.
     let plain = |name: &String| !name.contains(['(', '[', '{']);
     last == "**"
         && above.iter().all(plain)
@@ -54,74 +46,16 @@ fn covers(glob: &[String], of: &[String]) -> bool {
         && !of.iter().any(|name| matches!(name.as_str(), "." | ".."))
 }
 
-/// The first place at which `one` and `two` differ, where each is a name written in letters there: no name is matched by both.
-fn differ(one: &[String], two: &[String]) -> Option<usize> {
-    let one_name =
-        |name: &String| !matches!(name.as_str(), "**" | "." | "..") && !name.contains(SYNTAX);
-    let letters = |name: &String| one_name(name) && !name.is_empty() && !name.contains('*');
-    let at = one.iter().zip(two).position(|(one, two)| one != two)?;
-    let aligned = one[..at].iter().all(one_name);
-    (aligned && letters(&one[at]) && letters(&two[at])).then_some(at)
-}
-
-/// Whether no import is matched by both. One has two names, of the package or alias it is written as and of the file it leads
-/// to: `@acme/core` may be `packages/core/src/index.ts`. So of two globs that begin with another name nothing is known, but
-/// where each is the name of a package and no more: `zod`, `react`.
-fn apart(one: &[String], two: &[String]) -> bool {
-    match (differ(one, two), one, two) {
-        (Some(0), [one], [two]) => {
-            // `fs` is `node:fs` by another name (bug 1240).
-            let name = |of: &String| of.strip_prefix("node:").unwrap_or(of).to_string();
-            name(one) != name(two)
-        }
-        (Some(at), ..) => at > 0 && !one[0].contains('*'),
-        _ => false,
-    }
-}
-
-/// Why a step can find nothing.
-struct Proof<'r> {
-    /// The `!…` that takes nothing out, with no `!`.
-    of: &'r Read,
-    /// What allows all that it names.
-    by: Vec<String>,
-    /// Whether that is another glob, and not another `!…`.
-    covered: bool,
-}
-
-/// Why no import is named by each of `forbidden` and allowed by none of `allowed`.
-fn proof<'r>(forbidden: &'r [Read], allowed: &[Read]) -> Option<Proof<'r>> {
-    let covered = forbidden.iter().find_map(|of| {
-        let covering = |one: &Vec<String>| {
-            let mut allowed = allowed.iter();
-            allowed.find(|by| by.each.iter().any(|by| covers(by, one)))
-        };
-        let by: Option<Vec<&Read>> = of.each.iter().map(covering).collect();
-        let mut by: Vec<String> = by?.iter().map(|by| by.glob.clone()).collect();
-        by.sort_unstable();
-        by.dedup();
-        (!by.is_empty()).then_some(Proof {
-            of,
-            by,
-            covered: true,
-        })
-    });
-    covered.or_else(|| {
-        let mut pairs = forbidden
-            .iter()
-            .enumerate()
-            .flat_map(|(at, one)| forbidden[at + 1..].iter().map(move |two| (one, two)));
-        let (one, of) = pairs.find(|(one, two)| {
-            let mut each = one.each.iter();
-            let read = !one.each.is_empty() && !two.each.is_empty();
-            read && each.all(|one| two.each.iter().all(|two| apart(one, two)))
-        })?;
-        Some(Proof {
-            of,
-            by: vec![format!("!{}", one.glob)],
-            covered: false,
-        })
-    })
+/// Which of `allowed` allow all that `forbidden` names between them.
+fn covering<'g>(forbidden: &str, allowed: &[&'g str]) -> Option<Vec<&'g str>> {
+    let whole = |of: &Vec<String>| {
+        let mut allowed = allowed.iter().copied();
+        allowed.find(|glob| read(negation(glob).0).iter().any(|glob| covers(glob, of)))
+    };
+    let mut by: Vec<&str> = read(forbidden).iter().map(whole).collect::<Option<_>>()?;
+    by.sort_unstable();
+    by.dedup();
+    (!by.is_empty()).then_some(by)
 }
 
 /// `glob` as it is to name what is in a folder, or the packages of a scope, where it is the path of the one or the name of the
@@ -157,58 +91,27 @@ fn finds_one(context: &Context, matchers: &[Target]) -> bool {
     })
 }
 
-/// Whether an import of the project is named by `of` and by `forbidden`: by an alias it may be, whatever the two texts
-/// say of each other.
-fn meets(context: &Context, of: &Read, forbidden: &Read) -> bool {
-    let compiled = |of: &Read| targets(std::slice::from_ref(&of.glob));
-    let (Ok(of), Ok(forbidden)) = (compiled(of), compiled(forbidden)) else {
-        return false;
-    };
-    context.project.files.iter().any(|file| {
-        let named = |edge, by: &[Target]| context.target(&file.path, edge, by).is_some();
-        let mut edges = file.edges.iter();
-        edges.any(|edge| named(edge, &of) && named(edge, &forbidden))
-    })
-}
-
-/// The one glob that names what each of `globs` does.
-fn as_one(globs: &[&Read]) -> String {
-    match globs {
-        [one] => one.glob.clone(),
-        more => {
-            let more: Vec<&str> = more.iter().map(|of| of.glob.as_str()).collect();
-            format!("{{{}}}", more.join(","))
+/// What is told of an `onlyImportFrom()` with `globs`, by its text alone: the `!…`, the message, and what to write.
+///
+/// That is always the same: the step without its `!…`s, and one that forbids what they name. An exception to one that the author
+/// has beside it is forbidden too then, which is seen, and how to keep one is said where there may be one.
+fn of_globs(
+    context: &Context,
+    preset: bool,
+    globs: &[String],
+    types: bool,
+) -> Option<(String, String, String)> {
+    let globs = globs.iter().map(String::as_str);
+    let (negated, allowed): (Vec<&str>, Vec<&str>) = globs.partition(|glob| negation(glob).1);
+    let (mut forbidden, mut had): (Vec<String>, HashSet<String>) = (Vec::new(), HashSet::new());
+    for glob in negated {
+        let glob = with_stars(context, negation(glob).0);
+        if had.insert(glob.clone()) {
+            forbidden.push(glob);
         }
     }
-}
-
-/// Of `allowed`, each that may be an exception to what `forbidden` names, and is to stay one.
-fn exceptions<'r>(context: &Context, forbidden: &Read, allowed: &'r [Read]) -> Vec<&'r str> {
-    let any = |of: &Read, holds: &dyn Fn(&[String], &[String]) -> bool| {
-        let mut every = forbidden.each.iter();
-        every.any(|one| of.each.iter().any(|of| holds(of, one)))
-    };
-    // `**/*` names all that `**` does.
-    let whole = |of: &[String], one: &[String]| {
-        let above = of.split_last().filter(|(last, _)| *last == "*");
-        covers(of, one) || above.is_some_and(|(_, above)| covers(above, one))
-    };
-    let elsewhere = |of: &[String], one: &[String]| differ(of, one).is_some();
-    let may_meet =
-        |of: &Read| any(of, &|of, one| !elsewhere(of, one)) || meets(context, of, forbidden);
-    let excepted = allowed.iter().filter(|of| !any(of, &whole) && may_meet(of));
-    excepted.map(|of| of.glob.as_str()).collect()
-}
-
-/// The steps to write for one in which another glob allows what a `!…` names: `written`, as it is, and the `!…`s by themselves.
-/// They are what `notImportFrom()` forbids, or beside each glob that may be an exception to them, which is allowed as it was.
-fn steps(
-    context: &Context,
-    written: &[&str],
-    forbidden: &[Read],
-    allowed: &[Read],
-    types: bool,
-) -> (String, Vec<String>) {
+    let found = |of: &String| covering(of, &allowed).map(|by| (of.clone(), by));
+    let (of, by) = forbidden.iter().find_map(found)?;
     let call = |name: &str, globs: &[&str]| {
         let globs: Vec<String> = globs.iter().map(|glob| quoted(glob)).collect();
         let globs = globs.join(", ");
@@ -218,78 +121,30 @@ fn steps(
             format!(".{name}WithOptions([{globs}], {{ ignoreTypeImports: true }})")
         }
     };
-    let mut by_exceptions: Vec<(Vec<&str>, Vec<&Read>)> = Vec::new();
-    for of in forbidden {
-        let excepted = exceptions(context, of, allowed);
-        let mut had = by_exceptions.iter_mut();
-        match had.find(|(same, _)| *same == excepted) {
-            Some((_, more)) => more.push(of),
-            None => by_exceptions.push((excepted, vec![of])),
-        }
-    }
-    let more = by_exceptions.iter().map(|(excepted, forbidden)| {
-        if excepted.is_empty() {
-            let globs: Vec<&str> = forbidden.iter().map(|of| of.glob.as_str()).collect();
-            return call("notImportFrom", &globs);
-        }
-        let not = format!("!{}", as_one(forbidden));
-        let globs = std::iter::once(not.as_str()).chain(excepted.iter().copied());
-        call("onlyImportFrom", &globs.collect::<Vec<_>>())
-    });
-    (call("onlyImportFrom", written), more.collect())
-}
-
-/// What is told of an `onlyImportFrom()` with `globs`, by its text alone.
-fn of_globs(
-    context: &Context,
-    preset: bool,
-    globs: &[String],
-    types: bool,
-) -> Option<(String, String, String)> {
-    let read = globs.iter().map(|glob| (glob.as_str(), negation(glob)));
-    let (negated, others): (Vec<_>, Vec<_>) = read.partition(|(_, (_, negated))| *negated);
-    let (mut forbidden, mut had): (Vec<Read>, HashSet<String>) = (Vec::new(), HashSet::new());
-    for (_, (glob, _)) in &negated {
-        let glob = with_stars(context, glob);
-        if had.insert(glob.clone()) {
-            forbidden.push(Read::of(glob));
-        }
-    }
-    let allowed: Vec<Read> = others
-        .iter()
-        .map(|(_, (glob, _))| Read::of((*glob).to_string()))
-        .collect();
-    let found = proof(&forbidden, &allowed)?;
-    let remedy = if found.covered {
-        let written: Vec<&str> = others.iter().map(|(written, _)| *written).collect();
-        let (first, more) = steps(context, &written, &forbidden, &allowed, types);
-        let many = match more.len() {
-            1 => "two".to_string(),
-            more => (more + 1).to_string(),
-        };
-        let more = more.join(".andShould()");
-        if preset {
-            format!(
-                "Take each glob with a \"!\" out of the preset's options, and write a rule beside it of the same modules, with {more}."
-            )
-        } else {
-            format!("Write {many} steps: {first}.andShould(){more}.")
-        }
-    } else {
-        let one = as_one(&forbidden.iter().collect::<Vec<_>>());
+    let names: Vec<&str> = forbidden.iter().map(String::as_str).collect();
+    let second = call("notImportFrom", &names);
+    let mut remedy = if preset {
         format!(
-            "Write one glob in the place of those with a \"!\": {}.",
-            quoted(&format!("!{one}"))
+            "Take each glob with a \"!\" out of the preset's options, and write a rule beside it of the same modules, with {second}."
         )
+    } else {
+        let first = call("onlyImportFrom", &allowed);
+        format!("Write two steps: {first}.andShould(){second}.")
     };
-    let by: Vec<String> = found.by.iter().map(|by| quoted(by)).collect();
-    let of = format!("!{}", found.of.glob);
+    let not = format!("!{of}");
+    if allowed.len() > by.len() {
+        let keeps = call("onlyImportFrom", &[&not, "<the exception>"]);
+        remedy += &format!(
+            " The last step forbids all that it names. To keep an exception, write in its place, for each \"!\", {keeps}."
+        );
+    }
+    let by: Vec<String> = by.iter().map(|by| quoted(by)).collect();
     let message = format!(
         "A glob of this rule's import condition takes nothing out: an import is allowed where any one of the step's globs allows it. Each import that {} names is allowed by {}, and it allows every other, so the step can find none. {remedy} {UNSUPPRESSABLE}",
-        quoted(&of),
+        quoted(&not),
         by.join(" or "),
     );
-    Some((of, message, remedy))
+    Some((not, message, remedy))
 }
 
 /// What is told of each `onlyImportFrom()` of the rule that can find nothing for a `!…` in it.
