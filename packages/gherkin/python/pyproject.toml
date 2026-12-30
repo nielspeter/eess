@@ -57,7 +57,9 @@ packages = ["src/eess_gherkin"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["-p", "no:cacheprovider"]
+# `every_request`: each request the tests send says which form of the answers its host reads (plan 1203).
+addopts = ["-p", "no:cacheprovider", "-p", "every_request"]
+pythonpath = ["../../core/python/tests/support"]
 
 [tool.mypy]
 strict = true

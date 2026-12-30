@@ -60,7 +60,7 @@ pub(crate) fn exports_what_it_declares(declaration_file: bool, program: &Program
 
 /// An export declaration or an export assignment, as the binder tells them
 /// (`hasExportDeclarations`): not a declaration with `export` or `export default` before it.
-fn says_what_is_exported(statement: &Statement) -> bool {
+pub(super) fn says_what_is_exported(statement: &Statement) -> bool {
     match statement {
         Statement::ExportNamedDeclaration(_)
         | Statement::ExportFromDeclaration(_)

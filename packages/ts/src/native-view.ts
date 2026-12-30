@@ -29,6 +29,7 @@ import { CLASSES, KINDS, NODE, OBJECTS, PROPERTIES, PROTOS } from './ts-morph-sh
 import type { ts } from 'ts-morph'
 import type { Checker, SymbolView, TypeView } from './native-checker.js'
 import { isRecord, nativeAskRead, registerCacheReset } from '@nielspeter/eess/internal'
+import { EESS_TS } from './native-asker.js'
 import { callMethod } from './native-read.js'
 import {
   argumentOutOfRange,
@@ -741,13 +742,7 @@ function forEachChildIndex(f: FileView): Map<number, (number | number[])[]> {
     end: text.length,
   }
   const call = { op: 'call', function: 'forEachChildVisits', args: [{ $node: node }] }
-  const line = nativeAskRead(
-    'eess-ts',
-    'forEachDescendant()',
-    call,
-    undefined,
-    beside ? [text] : [],
-  )
+  const line = nativeAskRead(EESS_TS, 'forEachDescendant()', call, undefined, beside ? [text] : [])
   const marks: unknown = line['value']
   if (typeof marks !== 'string' || marks.length !== n)
     throw new EessViewError(

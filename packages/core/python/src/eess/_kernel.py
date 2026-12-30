@@ -14,6 +14,7 @@ from typing import Any, NamedTuple
 
 import eess_binding
 
+from eess._engine import KERNEL
 from eess._functions import Element, Reader
 from eess._refusals import EngineFault, refusing
 from eess._runtime import HOST, Dialect, Writing
@@ -134,11 +135,11 @@ class Kernel(Dialect):
         ids: dict[object, int] = {}
         sides = {name: {"label": side.label, "ids": [ids.setdefault(_identity(one), len(ids)) for one in side.elements], "sourceEmpty": side.source_empty}
                  for name, side in writing.sides.items()}
-        return {"version": "eess-plan/1", "dialect": "eess", "op": "rule", "cwd": writing.here, "context": True, "host": self.host,
-                "plan": {"kind": "correspondence", "class": "CorrespondenceBuilder", "hooks": [], **sides,
-                         "matchBy": writing.match is not None,
-                         "suggest": {name: name in writing.suggests for name in ("left", "right")},
-                         "steps": steps}}
+        return KERNEL.request("rule", cwd=writing.here, context=True, host=self.host, plan={
+            "kind": "correspondence", "class": "CorrespondenceBuilder", "hooks": [], **sides,
+            "matchBy": writing.match is not None,
+            "suggest": {name: name in writing.suggests for name in ("left", "right")},
+            "steps": steps})
 
     @staticmethod
     def _read(options: Mapping[str, Any], steps: Sequence[Mapping[str, Any]], writing: _Corresponding) -> None:

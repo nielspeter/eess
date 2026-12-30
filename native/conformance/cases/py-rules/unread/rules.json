@@ -1,0 +1,610 @@
+{
+ "rules": [
+  {
+   "name": "a green over a project says what is Python and was not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "socket"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "leftOut": [
+     {
+      "path": "app/fast.pyx"
+     },
+     {
+      "path": "app/gui.pyw"
+     },
+     {
+      "path": "app/note.ipynb"
+     },
+     {
+      "path": "app/tool"
+     },
+     {
+      "path": "named/tool"
+     },
+     {
+      "path": "only/four.ipynb"
+     },
+     {
+      "path": "only/old"
+     },
+     {
+      "path": "only/one.ipynb"
+     },
+     {
+      "path": "only/run"
+     },
+     {
+      "path": "only/three.ipynb"
+     },
+     {
+      "path": "only/two.ipynb"
+     }
+    ]
+   }
+  },
+  {
+   "name": "what the project's ignore leaves out is said by its glob",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "ignore": [
+             "only/**",
+             "**/*.{ipynb,pyx}"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "socket"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "leftOut": [
+     {
+      "path": "**/*.{ipynb,pyx}",
+      "files": 2
+     },
+     {
+      "path": "only/**",
+      "files": 6
+     },
+     {
+      "path": "app/gui.pyw"
+     },
+     {
+      "path": "app/tool"
+     },
+     {
+      "path": "named/tool"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a project of nothing but what is not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "only"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "socket"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "No Python file lies under the project's root `only`",
+       "4 notebooks (`only/four.ipynb`, `only/one.ipynb`, `only/three.ipynb`, and 1 more), 2 scripts whose first line names Python (`only/old`, `only/run`)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a script that is there and not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/t*"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "it matches `app/tool`, a script whose first line names Python",
+       "a rule about `.py` files alone has a glob that ends in `.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over several files that are there and not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "{app/gui.pyw,only/**}"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "it matches `app/gui.pyw`, a `.pyw` file, and 6 more that are not read",
+       "a rule about `.py` files alone"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a script that the project's ignore leaves out",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "ignore": [
+             "app/tool"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/t*"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "it matches 1 Python file",
+       "the project's ignore leaves out"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence of `.py` files where a script is",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/t*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "leftOut": [
+     {
+      "path": "app/fast.pyx"
+     },
+     {
+      "path": "app/gui.pyw"
+     },
+     {
+      "path": "app/note.ipynb"
+     },
+     {
+      "path": "app/tool"
+     },
+     {
+      "path": "named/tool"
+     },
+     {
+      "path": "only/four.ipynb"
+     },
+     {
+      "path": "only/old"
+     },
+     {
+      "path": "only/one.ipynb"
+     },
+     {
+      "path": "only/run"
+     },
+     {
+      "path": "only/three.ipynb"
+     },
+     {
+      "path": "only/two.ipynb"
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over another program's script",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/start"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "leftOut": [
+     {
+      "path": "app/fast.pyx"
+     },
+     {
+      "path": "app/gui.pyw"
+     },
+     {
+      "path": "app/note.ipynb"
+     },
+     {
+      "path": "app/tool"
+     },
+     {
+      "path": "named/tool"
+     },
+     {
+      "path": "only/four.ipynb"
+     },
+     {
+      "path": "only/old"
+     },
+     {
+      "path": "only/one.ipynb"
+     },
+     {
+      "path": "only/run"
+     },
+     {
+      "path": "only/three.ipynb"
+     },
+     {
+      "path": "only/two.ipynb"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a rule over a script alone",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/tool"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "print"
+      ]
+     }
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "matches no file",
+       "it matches `app/tool`, a script whose first line names Python"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

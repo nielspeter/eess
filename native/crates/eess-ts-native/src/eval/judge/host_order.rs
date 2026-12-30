@@ -21,6 +21,7 @@
 //! How often a predicate is called is not promised (ADR-025 amendment 2, clause 10); which
 //! elements it is called of decides whether its throw is the query's, and that is the answer.
 
+use super::super::by_text::Reading;
 use super::super::{Asking, Context, Finding, HostPred, Pred, Rule, host_mark_text, host_preds};
 use crate::eval_rest::El;
 use crate::project::File;
@@ -76,6 +77,9 @@ enum Value3 {
 }
 
 impl Value3 {
+    fn of(holds: bool) -> Value3 {
+        if holds { Value3::True } else { Value3::False }
+    }
     fn not(self) -> Value3 {
         match self {
             Value3::True => Value3::False,
@@ -92,6 +96,8 @@ struct Reader<'c, 'a> {
     /// Each predicate written by hand with its asking that holds the subject: `None` past its
     /// last cut.
     askings: &'c [(&'c HostPred, Option<&'c Asking>)],
+    /// The glob that is asked by the text of an import too (bug 1181).
+    by_text: Option<&'c Reading<'c>>,
 }
 
 impl Reader<'_, '_> {
@@ -172,13 +178,41 @@ impl Reader<'_, '_> {
             return Value3::Unknown;
         }
         let context = self.context;
+        if let (Some(reading), Subject::Element(file, _)) = (self.by_text, self.subject)
+            && let Some(holds) = reading.holds(context, pred, file)
+        {
+            return Value3::of(holds);
+        }
         let holds = match *self.subject {
             Subject::Function(file, function) => context.holds_fn(pred, file, function),
             Subject::Call(file, call) => context.holds_call(pred, file, call),
             Subject::Element(file, el) => context.holds(pred, file, el),
         };
-        if holds { Value3::True } else { Value3::False }
+        Value3::of(holds)
     }
+}
+
+/// Whether the rule selects the module `file`, or cannot judge it, once its predicates written by hand are
+/// answered; `by_text` with the one glob asked by the text too.
+pub(in crate::eval) fn may_select(
+    rule: &Rule,
+    context: &Context,
+    file: &File,
+    by_text: Option<&Reading>,
+) -> bool {
+    let preds = host_preds(rule);
+    let askings: Vec<(&HostPred, Option<&Asking>)> =
+        preds.iter().map(|h| (*h, Some(h.first()))).collect();
+    let reader = Reader {
+        context,
+        subject: &Subject::Element(file, El::Module),
+        askings: &askings,
+        by_text,
+    };
+    !matches!(
+        reader.membership(&rule.preds, true),
+        Reach::Is(Value3::False)
+    )
 }
 
 /// Whether the subject is one eess-ts's reads throw at outside TypeScript's program: a function
@@ -326,6 +360,10 @@ fn spans(of: &str, asked: &[&Subject]) -> String {
 /// predicate turns on the answer, so the predicate is asked of the subjects up to it
 /// ([`Asking::cut`]); where it does not throw, a subject after it that reaches the predicate asks
 /// it again, in the asking after (finding 5913).
+///
+/// A module is read once more for each glob written with a dot that names an import of it by the text
+/// ([`Reading`], bug 1181): a predicate that it reaches so is asked of it too, since what is said of the
+/// glob hangs on the answer.
 pub(super) fn next_asked(rule: &Rule, context: &Context) -> Option<Finding> {
     let preds = host_preds(rule);
     if !preds.iter().any(|h| h.waits() || h.cut()) {
@@ -333,15 +371,17 @@ pub(super) fn next_asked(rule: &Rule, context: &Context) -> Option<Finding> {
     }
     let may_throw = may_throw(&rule.preds);
     let subjects = subjects(rule, context);
+    let readings = Reading::all(rule);
     let mut askings: Vec<(&HostPred, Option<&Asking>)> =
         preds.iter().map(|h| (*h, Some(h.first()))).collect();
     let mut asking: Vec<(&Subject, &HostPred)> = Vec::new();
     let mut ended_at: Option<&Subject> = None;
     for subject in &subjects {
-        let reader = Reader {
+        let mut reader = Reader {
             context,
             subject,
             askings: &askings,
+            by_text: None,
         };
         match reader.membership(&rule.preds, true) {
             Reach::Is(_) => {}
@@ -352,6 +392,18 @@ pub(super) fn next_asked(rule: &Rule, context: &Context) -> Option<Finding> {
                     ended_at = Some(subject);
                     break;
                 }
+            }
+        }
+        for reading in readings.iter().filter(|r| r.is_of(subject.file())) {
+            reader.by_text = Some(reading);
+            if let Reach::Asks(host) = reader.membership(&rule.preds, true)
+                && !asking
+                    .iter()
+                    .rev()
+                    .take_while(|(of, _)| std::ptr::eq(*of, subject))
+                    .any(|(_, asked)| std::ptr::eq(*asked, host))
+            {
+                asking.push((subject, host));
             }
         }
         // A predicate asked of the subjects up to this one only: past it, its next asking.

@@ -7200,7 +7200,7 @@
   },
   {
    "name": "conditionNotImportFrom",
-   "doc": "No import in the module may match any of the globs — against its resolved\npath or, for a non-relative specifier, the specifier as written.\nImports that match a glob produce violations.",
+   "doc": "No import in the module may match any of the globs — against the path it\nleads to or, for a non-relative specifier, the specifier as written. A\nstylesheet or an image has a path too: `'**\\/*.css'` finds `./a.css`.\nImports that match a glob produce violations.",
    "role": "value",
    "file": "packages/ts/src/conditions/dependency.ts",
    "entryPoints": [
@@ -7212,7 +7212,7 @@
    },
    "overloads": [
     {
-     "doc": "No import in the module may match any of the globs — against its resolved\npath or, for a non-relative specifier, the specifier as written.\nImports that match a glob produce violations.",
+     "doc": "No import in the module may match any of the globs — against the path it\nleads to or, for a non-relative specifier, the specifier as written. A\nstylesheet or an image has a path too: `'**\\/*.css'` finds `./a.css`.\nImports that match a glob produce violations.",
      "params": [
       {
        "name": "globs",
@@ -10572,7 +10572,7 @@
   },
   {
    "name": "importFrom",
-   "doc": "Matches modules that import from a path matching any of the given globs.\n\nEach import contributes the resolved file, by the names a path glob reads, **and**,\nwhen the specifier is non-relative, the specifier as written; a glob matches the\nimport if it matches any, and a `!` negates over all. So a bare package name works\nwhether or not the package is installed. See `importCandidates` for why.",
+   "doc": "Matches modules that import from a path matching any of the given globs.\n\nEach import contributes the path it leads to, by the names a path glob reads, **and**,\nwhen the specifier is non-relative, the specifier as written; a glob matches the\nimport if it matches any, and a `!` negates over all. So a bare package name works\nwhether or not the package is installed. See `importCandidates` for why.",
    "role": "value",
    "file": "packages/ts/src/predicates/module.ts",
    "entryPoints": [
@@ -10584,7 +10584,7 @@
    },
    "overloads": [
     {
-     "doc": "Matches modules that import from a path matching any of the given globs.\n\nEach import contributes the resolved file, by the names a path glob reads, **and**,\nwhen the specifier is non-relative, the specifier as written; a glob matches the\nimport if it matches any, and a `!` negates over all. So a bare package name works\nwhether or not the package is installed. See `importCandidates` for why.",
+     "doc": "Matches modules that import from a path matching any of the given globs.\n\nEach import contributes the path it leads to, by the names a path glob reads, **and**,\nwhen the specifier is non-relative, the specifier as written; a glob matches the\nimport if it matches any, and a `!` negates over all. So a bare package name works\nwhether or not the package is installed. See `importCandidates` for why.",
      "params": [
       {
        "name": "globs",
@@ -13562,7 +13562,7 @@
   },
   {
    "name": "onlyImportFrom",
-   "doc": "Every import in the module must match at least one of the globs — against its\nresolved path or, for a non-relative specifier, the specifier as written.\nImports that match no glob produce violations.",
+   "doc": "Every import in the module must match at least one of the globs — against the\npath it leads to or, for a non-relative specifier, the specifier as written.\nA stylesheet or an image has a path too: `./a.css` leads to `src/ui/a.css`.\nImports that match no glob produce violations.",
    "role": "value",
    "file": "packages/ts/src/conditions/dependency.ts",
    "entryPoints": [
@@ -13574,7 +13574,7 @@
    },
    "overloads": [
     {
-     "doc": "Every import in the module must match at least one of the globs — against its\nresolved path or, for a non-relative specifier, the specifier as written.\nImports that match no glob produce violations.",
+     "doc": "Every import in the module must match at least one of the globs — against the\npath it leads to or, for a non-relative specifier, the specifier as written.\nA stylesheet or an image has a path too: `./a.css` leads to `src/ui/a.css`.\nImports that match no glob produce violations.",
      "params": [
       {
        "name": "globs",

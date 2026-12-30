@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 from collections.abc import Callable, Iterator, Mapping, Sequence
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 import eess_binding
@@ -17,7 +18,7 @@ from eess._refusals import ArchConfigError, EngineFault, Refused, refusing
 if TYPE_CHECKING:
     from eess._runtime import Writing
 
-__all__ = ["asked", "finished", "judged", "kernel", "register_source_text", "reported", "reporter", "reset"]
+__all__ = ["KERNEL", "Asker", "asked", "finished", "judged", "kernel", "register_source_text", "reported", "reporter", "reset"]
 
 __tracebackhide__ = refusing
 
@@ -39,6 +40,26 @@ _NAMED = ("value-not-data", "source-file-not-read")
 
 #: The texts registered (`register_source_text`), by their root.
 _TEXTS: dict[str, dict[str, str]] = {}
+
+
+@dataclass(frozen=True, slots=True)
+class Asker:
+    """A dialect's engine as a host asks it: the one writer of a request (`eess-plan/1`). `answers` is the form of that dialect's
+    answers the host reads (`native/conformance/SCHEMA.md`, "The form a host reads"; ADR-025 clause 3): each host says it once, in
+    its `Asker`, and raises it when it reads what an engine began to send and an older host would misread."""
+
+    dialect: str
+    answers: int
+
+    def request(self, op: str, **members: object) -> dict[str, Any]:
+        """A request of `op`, from the folder the process stands in where `members` names no other (`cwd`)."""
+        here = members["cwd"] if "cwd" in members else os.getcwd()
+        return {"version": "eess-plan/1", "dialect": self.dialect, "answers": self.answers, "op": op, "cwd": here, **members}
+
+
+#: The kernel's engine, as this package reads its answers. A dialect that asks it reads them by its own code, and says so by an
+#: `Asker` of its own.
+KERNEL = Asker("eess", answers=1)
 
 
 def asked(ask: Door, request: Mapping[str, Any], subject: Subject) -> dict[str, Any]:
@@ -82,15 +103,10 @@ def kernel(function: str, *args: object) -> Any:
     """What the kernel's `function` answers of `args`. Anything but its answer (a binding without the function, a fault) is
     raised: a check that could not be made is not one that passed."""
     __tracebackhide__ = True
-    said = asked(eess_binding.judge, _kernels("call", function=function, args=list(args)), function)
+    said = asked(eess_binding.judge, KERNEL.request("call", function=function, args=list(args)), function)
     if "value" not in said:
         raise EngineFault(function, str(said))
     return said["value"]
-
-
-def _kernels(op: str, **members: object) -> dict[str, Any]:
-    """A request of the kernel's own, from the folder the process stands in where it names no other (`cwd`)."""
-    return {"version": "eess-plan/1", "dialect": "eess", "op": op, "cwd": os.getcwd(), **members}
 
 
 # ---- the end of a rule --------------------------------------------------------------------------------------------------------------
@@ -105,7 +121,7 @@ def reset() -> None:
     """Forgets what was counted before: asked as a run starts, before its rule files are loaded, for a rule one of them judges
     as it loads is the run's."""
     for part in ("comment-suppression", "diff-disclosure", "edge-coverage"):
-        asked(_REPORTER.judge, _kernels("state", reset=part), "eess check")
+        asked(_REPORTER.judge, KERNEL.request("state", reset=part), "eess check")
 
 
 def reported(terminal: str, said: Mapping[str, Any], writing: Writing, **members: object) -> dict[str, Any]:
@@ -129,7 +145,7 @@ def finished(said: Mapping[str, Any], writing: Writing, subject: str, **members:
     __tracebackhide__ = True
     found = _found(said, writing)
     if said.get("suppressions"):
-        asked(_REPORTER.judge, _kernels("state", record=said["suppressions"]), subject)
+        asked(_REPORTER.judge, KERNEL.request("state", record=said["suppressions"]), subject)
     return _ended("finish-preset", said, found, writing, subject, **members)
 
 
@@ -148,8 +164,8 @@ def _ended(op: str, said: Mapping[str, Any], found: Sequence[Mapping[str, Any]],
     by its place put back. It reads a file for its waivers, and shows it, from the folder its name was said from."""
     __tracebackhide__ = True
     try:
-        answer = asked(_REPORTER.judge, _kernels(op, cwd=writing.here, receipt={**said["receipt"], "violations": found},
-                                                 env=eess_binding.environment(), **members), subject)
+        answer = asked(_REPORTER.judge, KERNEL.request(op, cwd=writing.here, receipt={**said["receipt"], "violations": found},
+                                                       env=eess_binding.environment(), **members), subject)
     except EngineFault as fault:
         # The handle has a new engine for its next request (bug 0886), and what the run counted was the old one's (`reset()` names it).
         raise EngineFault(fault.fault, f"{fault.detail}: this rule was not reported. The rules after it are, "

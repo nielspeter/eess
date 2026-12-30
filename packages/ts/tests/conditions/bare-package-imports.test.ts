@@ -96,7 +96,11 @@ describe('bug 0014 — bare package specifiers', () => {
         [fixture('src/app/consumer.ts')],
         ctx,
       )
-      expect(violations).toHaveLength(0)
+      // No finding of the import: one of the rule, which says that the glob passes over it (bug 1181).
+      expect(violations.map((v) => v.message)).toEqual([
+        expect.stringContaining('passes over the import it is written for'),
+      ])
+      expect(violations[0]?.bypassFilters).toBe(true)
     })
 
     it('still matches a relative import by its resolved path', () => {

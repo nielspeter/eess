@@ -6,6 +6,7 @@ import {
   nativeHandle,
   nativePassed,
 } from '@nielspeter/eess/internal'
+import { EESS_TS } from '../native-asker.js'
 import { nativeTsCall } from '../native-call.js'
 
 /**
@@ -42,7 +43,7 @@ const cache = new WeakMap<ArchProject, DiskSet>()
 /** Each disk set made here gives its walk back to the engine once it is collected. */
 const walks = new FinalizationRegistry<number>((held) => {
   try {
-    nativeBareAsk(nativeHandle(), 'eess-ts', { op: 'release', diskSet: held })
+    nativeBareAsk(nativeHandle(), EESS_TS, { op: 'release', diskSet: held })
   } catch (error) {
     void error // deliberate: the library is gone, and with it what it held
   }
@@ -50,7 +51,7 @@ const walks = new FinalizationRegistry<number>((held) => {
 
 /** The project's disk walked and held by the engine: the number it holds the walk by, and what gave up. */
 function walked(tsconfig: string): { held: number; exhaustion: unknown } {
-  const line = nativeAskRead('eess-ts', 'diskSet()', { op: 'diskSet', tsconfig })
+  const line = nativeAskRead(EESS_TS, 'diskSet()', { op: 'diskSet', tsconfig })
   return { held: Number(line['diskSet']), exhaustion: line['exhaustion'] }
 }
 

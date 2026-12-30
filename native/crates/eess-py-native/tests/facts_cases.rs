@@ -532,6 +532,18 @@ fn check_the_set_reaches_each_kind(name: &str, doc: &Value) {
             "op",
             json!("other"),
         ),
+        (
+            "a text of pytest_plugins",
+            "pytest_plugins",
+            "names",
+            json!(["a.five", "a.six"]),
+        ),
+        (
+            "a change of pytest_plugins not read",
+            "pytest_plugins",
+            "op",
+            json!("other"),
+        ),
         ("a class", "defs", "kind", json!("class")),
         ("a function", "defs", "kind", json!("function")),
         ("a definition in a class", "defs", "in_class", json!(true)),

@@ -62,13 +62,13 @@ declaration exported without the word, and finds them once the word stands there
 
 An accepted finding of `areNotExported()` on such a declaration goes, and findings of `areExported()`, `haveMaxExports()` and `noUnusedExports()` come, once.
 
-**Found beside it:** what is exported by `export =`, `module.exports` and `exports.x` is told as not exported too, in every file: [bug 1180](../1180-what-export-equals-or-module-exports-names-is-told-as-not-exported.md).
+**Found beside it:** what is exported by `export =`, `module.exports` and `exports.x` is told as not exported too, in every file: [bug 1180](./1180-what-export-equals-or-module-exports-names-is-told-as-not-exported.md).
 
 ## Verification
 
 - [x] Red test written first, through the public door: `packages/ts/tests/a-declaration-file-exports-what-it-declares.test.ts`. Seven forms of an open file and seven of a closed one, each held to ts-morph; the unused
       exports held to the same file with `export` written out; the three extensions; a base class imported whole; the functions a caller wraps itself; `declare global`. 21 of its 31 tests were red, and the ten that hold what stays were green.
 - [x] A unit test of the one question over 23 forms, each asked of TypeScript's checker first.
-- [x] 6,251 installed declaration files, `areExported()`, `areNotExported()` and `haveMaxExports()` before and after: 47 change, 363 functions, types and classes from not exported to exported and none back, and every changed answer is 0.16.0's. 97 still differ from 0.16.0: 94 by an `export =` ([bug 1180](../1180-what-export-equals-or-module-exports-names-is-told-as-not-exported.md)), two by [bug 1182](../1182-under-bundler-an-import-of-x-ts-does-not-find-x-d-ts.md), and one where 0.16.0 counts no export in a file that has three. `noUnusedExports()` was not asked of them.
+- [x] 6,251 installed declaration files, `areExported()`, `areNotExported()` and `haveMaxExports()` before and after: 47 change, 363 functions, types and classes from not exported to exported and none back, and every changed answer is 0.16.0's. 97 still differ from 0.16.0: 94 by an `export =` ([bug 1180](./1180-what-export-equals-or-module-exports-names-is-told-as-not-exported.md)), two by [bug 1182](../1182-under-bundler-an-import-of-x-ts-does-not-find-x-d-ts.md), and one where 0.16.0 counts no export in a file that has three. `noUnusedExports()` was not asked of them.
 
-Deferred: `export =` and CommonJS → [bug 1180](../1180-what-export-equals-or-module-exports-names-is-told-as-not-exported.md)
+Deferred: `export =` and CommonJS → [bug 1180](./1180-what-export-equals-or-module-exports-names-is-told-as-not-exported.md)

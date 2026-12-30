@@ -233,6 +233,37 @@ export function messageOf(error: unknown): string {
 }
 
 /**
+ * Whose engine a request asks, and the form of that dialect's answers its asker reads: `answers` of
+ * `eess-plan/1` (`native/conformance/SCHEMA.md`, "The form a host reads"; ADR-025 clause 3). Each
+ * package says it once, beside the code that reads the answers, and raises the number when it reads
+ * what an engine began to send and an older host would misread.
+ */
+export interface Asker {
+  readonly dialect: string
+  readonly answers: number
+}
+
+/** The kernel's engine, as this package reads its answers. */
+export const KERNEL: Asker = { dialect: 'eess', answers: 1 }
+
+/** The dialect and the form `asker` names: of a dialect's package released before `answers`, which names its dialect alone, no form. */
+function askedOf(asker: Asker | string): { dialect: string; answers?: number } {
+  return typeof asker === 'string'
+    ? { dialect: asker }
+    : { dialect: asker.dialect, answers: asker.answers }
+}
+
+/** The one writer of a request: its envelope, the form its asker reads always in it, then its members. */
+function requestOf(asker: Asker, members: Record<string, unknown>): string {
+  return JSON.stringify({
+    version: 'eess-plan/1',
+    ...askedOf(asker),
+    ...(framed() ? { framed: true } : {}),
+    ...members,
+  })
+}
+
+/**
  * A loader that reads framed answers is asked for them (finding 4546): a judged answer's stdout,
  * the dialect's JSON line, comes unescaped after the answer's head, so it is parsed once here.
  */
@@ -566,21 +597,14 @@ function stdoutOf(
  * request names by their places (`{"$text": i}`), handed beside its JSON (finding 5725).
  */
 function ask(
-  dialect: string,
+  asker: Asker,
   subject: Subject,
   request: Record<string, unknown>,
   host?: HostCall,
   texts?: string[],
 ): string {
   const h = engine()
-  const body = JSON.stringify({
-    version: 'eess-plan/1',
-    dialect,
-    ...(framed() ? { framed: true } : {}),
-    cwd: process.cwd(),
-    env: envOf(),
-    ...request,
-  })
+  const body = requestOf(asker, { cwd: process.cwd(), env: envOf(), ...request })
   let text: string
   if (texts !== undefined && texts.length > 0) {
     // The texts the request names, handed beside it rather than written into it (finding 5725);
@@ -595,7 +619,7 @@ function ask(
         detail: `the library that loaded takes no texts beside a request (${host === undefined ? 'judgeTexts' : 'judgeTextsWith'})`,
       })
   } else text = judgedOn(h, body, host)
-  return stdoutOf(h, text, dialect, subject, 'on rule')
+  return stdoutOf(h, text, askedOf(asker).dialect, subject, 'on rule')
 }
 
 /**
@@ -624,13 +648,13 @@ export function predicatesSource(program: Int32Array, door: number, matcher: boo
  * answer through this, so the one parse of an engine's answer is the kernel's.
  */
 export function askRead(
-  dialect: string,
+  asker: Asker,
   subject: Subject,
   request: Record<string, unknown>,
   host?: HostCall,
   texts?: string[],
 ): Record<string, unknown> {
-  const answer: unknown = JSON.parse(ask(dialect, subject, request, host, texts))
+  const answer: unknown = JSON.parse(ask(asker, subject, request, host, texts))
   return isRecord(answer) ? answer : {}
 }
 
@@ -669,12 +693,12 @@ export function withHost<T>(
 
 /** {@link askRead} with the caller's own functions ({@link withHost}). */
 export function askWithHost(
-  dialect: string,
+  asker: Asker,
   subject: Subject,
   request: Record<string, unknown>,
   answer: HostCall | undefined,
 ): { answer: Record<string, unknown>; thrown: { error: unknown } | undefined } {
-  return withHost(answer, (host) => askRead(dialect, subject, request, host))
+  return withHost(answer, (host) => askRead(asker, subject, request, host))
 }
 
 /** `value` as the data a request carries (`JSON.stringify` then read back): what a plan can hold of it. */
@@ -726,19 +750,14 @@ function envOf(): Record<string, string> {
  */
 export function bareAsk(
   h: object,
-  dialect: string,
+  asker: Asker,
   request: Record<string, unknown>,
 ): Record<string, unknown> {
-  const body = JSON.stringify({
-    version: 'eess-plan/1',
-    dialect,
-    ...(framed() ? { framed: true } : {}),
-    ...request,
-  })
+  const body = requestOf(asker, request)
   const judge = member(h, 'judge')
   if (typeof judge !== 'function')
     throw new ArchConfigError(
-      dialect,
+      askedOf(asker).dialect,
       'eess-native: a handle the seam did not make was asked to judge',
     )
   const text = String(Reflect.apply(judge, h, [body]))
@@ -1943,7 +1962,7 @@ export function adopterWrote(v: object): boolean {
  * throw); declines by the reason; throws the adopter's own error again.
  */
 function dialectJudged(
-  dialect: string,
+  asker: Asker,
   builder: object,
   at: { subject: string; tally: string; select: boolean; describe?: boolean },
   elements: () => readonly unknown[],
@@ -1987,7 +2006,7 @@ function dialectJudged(
   if (ctx.opaque.length > 0)
     return decline(tally, subject, 'value-not-data', ctx.opaque[0] ?? 'a value that is not data')
   const { answer, thrown } = askWithHost(
-    dialect,
+    asker,
     subject,
     {
       op: 'rule',
@@ -2017,13 +2036,14 @@ function dialectJudged(
  * says the source loaded nothing (eess-mermaid's never does, as stock's `sourceEmpty()` never does);
  * `describe` is `describeRule()`, the engine's words and metadata read off the plan (finding 6053).
  */
-export function elementRules<E>(dialect: string, noun: string) {
+export function elementRules<E>(asker: Asker, noun: string) {
+  const { dialect } = askedOf(asker)
   const judgedBy = (
     builder: object,
     at: { subject: string; tally: string; select: boolean; describe?: boolean },
     elements: () => readonly E[],
   ): Record<string, unknown> => {
-    const answer = dialectJudged(dialect, builder, at, elements, noun)
+    const answer = dialectJudged(asker, builder, at, elements, noun)
     if (typeof answer['threw'] === 'string') throw new NativeHostError(answer['threw'])
     return answer
   }
@@ -2302,7 +2322,7 @@ function kernelJudged(
   // Named only where a decline or a fault names it: `describeRule()` is the caller's to override,
   // and stock calls it where its terminal reads it (finding 6202).
   const subject = (): string => subjectOfBuilder(builder)
-  const { answer, thrown } = askWithHost('eess', subject, { op: 'rule', plan: judging.plan }, (c) =>
+  const { answer, thrown } = askWithHost(KERNEL, subject, { op: 'rule', plan: judging.plan }, (c) =>
     judging.answer(c, returned, reads),
   )
   if (typeof answer['threw'] === 'string') {
@@ -2538,10 +2558,7 @@ function reported(
   request: Record<string, unknown>,
   host?: HostCall,
 ): Record<string, unknown> {
-  const body = JSON.stringify({
-    version: 'eess-plan/1',
-    dialect: 'eess',
-    ...(framed() ? { framed: true } : {}),
+  const body = requestOf(KERNEL, {
     cwd: process.cwd(),
     env: envOf(),
     stdoutIsTerminal: process.stdout?.isTTY === true,
@@ -3910,14 +3927,8 @@ const heldIds = new WeakMap<object, number>()
  * while a run's own handle may be judging (a caller's `filterNew` called back from the end of a run).
  */
 function heldAsk(request: Record<string, unknown>): Record<string, unknown> {
-  const body = {
-    version: 'eess-plan/1',
-    dialect: 'eess',
-    ...(framed() ? { framed: true } : {}),
-    ...request,
-  }
   const h = engine()
-  const answer = binding().answered(h.judge(JSON.stringify(body)))
+  const answer = binding().answered(h.judge(requestOf(KERNEL, request)))
   if (typeof answer['declined'] === 'string') {
     decline('eess', 'a held value', answer['declined'], String(answer['detail']))
   }

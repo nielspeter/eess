@@ -233,6 +233,13 @@ impl Reading {
         })
     }
 
+    /// The first `bytes` of the file at `path`, or all of a shorter one, kept by nothing: who asks, asks once. `None` where it
+    /// cannot be read.
+    pub(crate) fn begins(&self, path: &Path, bytes: u64) -> Option<Vec<u8>> {
+        self.counted(path, Asked::Bytes);
+        self.door().begins(path, bytes).ok()
+    }
+
     /// The file at `path`'s text as Python `version` reads it ([`crate::text`]), `None` where it cannot
     /// be read or is one eess-py does not read.
     pub fn text(&self, path: &Path, version: PyVersion) -> Option<String> {
