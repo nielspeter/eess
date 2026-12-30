@@ -1106,7 +1106,10 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   `=` or an annotated assignment binds at module level or in a class's scope (a class inside a
   function too); a target in parentheses (`(x): int = 1`) has no annotation, as CPython keeps none;
 - `calls`: `line`, `col`, `callee`, `parts` (the callee's names when it is a dotted name), `text` (its
-  argument, where it is given one text by its place and nothing else), `as_import` and `as_import_module` (what it imports by the name
+  argument, where it is given one text by its place and nothing else), `arguments` (plan 1069: what it is given, in the order written,
+  each with the `name` it is given by, as CPython's `keyword.arg` reads it, or null; its `kind`, `positional`, `keyword`, `var-positional`
+  for `*rest` or `var-keyword` for `**more`; and its `value` as written, without the stars, a generator given alone with the call's
+  own brackets, where CPython places it; empty for a decorator that is a name alone), `as_import` and `as_import_module` (what it imports by the name
   it is given, read as `__import__(name, globals, locals, fromlist, level)` and as `importlib.import_module(name, package)`, each only
   where the name is a text written out that is a module's name: the module, where the call writes all that Python reads it from, with no
   `level` or a `level` of `0`, an absolute name, or a relative name and its package as a text, resolved as `importlib.util.resolve_name`

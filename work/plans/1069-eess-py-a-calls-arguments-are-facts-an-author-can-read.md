@@ -2,9 +2,11 @@
 
 ## Status
 
-- **State:** Draft — the design is the ruling's on
+- **State:** Ready — Phase 1 is built (2026-12-30), Phase 2 follows. The design is the ruling's on
   [proposal 035](../proposals/035-py-whether-a-records-node-is-promised.md) (its ask a) with the product
-  review's change 2 as its shape; surveyed against the tree on 2026-12-28, nothing built, not frozen.
+  review's change 2 as its shape; surveyed on 2026-12-28 and read against the tree again on 2026-12-30, when
+  the one open question, how the facts hold an argument's text, was measured and settled (Phase 1), and
+  the plan was frozen.
 - **Implements:** [proposal 035](../proposals/035-py-whether-a-records-node-is-promised.md)
 - **Priority:** Medium — an author cannot write a rule about what a call is given, and is told so by
   name; no verdict of a rule that is judged today moves.
@@ -34,7 +36,7 @@ the second is this plan's fact read from a function's side, which needs the func
 ([proposal 042](../proposals/042-py-five-things-a-rule-cannot-yet-say.md),
 its ask B).
 
-## What exists (surveyed 2026-12-28)
+## What exists (surveyed 2026-12-28, read again 2026-12-30)
 
 - **The sibling's words.** eess-ts has four conditions on `calls()` about arguments
   (`native/api/eess-ts.json`, `CallRuleBuilder`): `haveArgumentContaining(matcher)` and
@@ -54,8 +56,13 @@ its ask B).
   are appended to `calls`), over 64 inputs on four Pythons (`native/conformance/cases/py-facts`).
 - **How an author's function is asked** (`native/crates/eess-py-native/src/author.rs`): the call `test`,
   2,048 elements at a time, each asked once for a rule, the engine's filters first. It is written for
-  functions: `About` holds a `Def`, and `Element::about` answers for `What::Function` alone
-  (`native/crates/eess-py-native/src/judge.rs`).
+  functions: `About` holds a `Def`, `Answers` keeps what was said by the `Def`'s place in memory, and
+  `Element::about` answers for `What::Function` alone (`native/crates/eess-py-native/src/judge.rs`). The host reads
+  each element it is sent as a `Function` (`Project.element`, `packages/py/src/eess_py/_runtime.py`).
+- **A file's text beside its facts** (read 2026-12-30): a project's file keeps the bytes that its facts were read
+  from, for a finding's code frame (`PyFile`, `native/crates/eess-py-native/src/project.rs`), so a place in the
+  text can be cut from it for as long as the read is held, and the two are never of different reads
+  ([plan 0795](./completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md)).
 
 ## Decisions
 
@@ -73,6 +80,8 @@ its ask B).
   `f(a, *rest, key=1, **more)` is `positional` `a`, `var-positional` `rest`, `keyword` `key` with the
   value `1`, `var-keyword` `more`.
 
+- **A keyword's name is the name Python reads**, as a parameter's is: `ﬁn=1` gives the name `fin` (CPython's
+  `keyword.arg`, recorded). A value is never respelt.
 - **As written, never evaluated** ([ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)
   clause 7). `value` is the text of the expression: `True`, `ROLE`, `get_role()`, `"a" "b"`. A value that
   is a name says the name and not what it holds; a rule that needs what it holds raises
@@ -86,7 +95,7 @@ its ask B).
 - **A cause is at the element the engine asked about.** A host's "cannot judge" names its element by a
   text (`{file, line, element, message}`), and a function's is its `qualname`. A call has no such field
   on its record. The engine knows which call it asked about, so it writes the cause's place and name
-  itself, as a finding of that call has them (`as_called`), and reads the host's `message` alone.
+  itself, as a finding of that call has them (`named`, `judge.rs`), and reads the host's `message` alone.
 - **The same in every host.** The fields are the engine's, sent over the seam and described once; nothing
   here is one host's ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
   clause 6 stays as it is).
@@ -97,13 +106,37 @@ its ask B).
 
 ## Phase 1 — the fact, and its oracle
 
-The engine records each call's arguments where it records the call, and the oracle records the same.
+The engine records each call's arguments where it records the call, and the oracle records the same. The facts
+hold where an argument's value is written and not its text, which is cut from the file's text where it is asked for:
 
 ```rust
 // native/crates/eess-py-native/src/facts.rs, on `Call`
-/// What it is given, in the order written: none for a decorator that is a name alone.
-pub arguments: Vec<Argument>,
+/// What it is given, by where that is written: none for a decorator that is a name alone.
+#[serde(skip)]
+pub given: Box<[ArgumentAt]>,
+
+// native/crates/eess-py-native/src/arguments.rs, a module of its own
+impl Call {
+    /// What it is given, in the order written, cut from `source`, the text these facts are of; `None` of another text.
+    pub fn arguments<'f>(&'f self, source: &'f str) -> Option<Vec<Argument<'f>>>;
+}
+impl Facts {
+    /// These facts as the oracle records them: each call with its arguments.
+    pub fn recorded(&self, source: &str) -> serde_json::Result<Value>;
+}
 ```
+
+**Why, as measured on 2026-12-30** (one `functions` rule on a fresh handle, CPython 3.12's environment, the quick
+profile; the process's peak, `VmHWM`, the same to 1 MB over two runs of the first and the last on the larger project):
+
+| the peak of the read                              | before   | the arguments as texts | the arguments by their places |
+| ------------------------------------------------- | -------- | ---------------------- | ----------------------------- |
+| the largest project of the corpus (533,967 calls) | 1,809 MB | 1,924 MB (+6.4%)       | 1,842 MB (+1.8%)              |
+| Django (190,533 calls)                            | 777 MB   | 812 MB (+4.6%)         | 788 MB (+1.5%)                |
+
+Texts cost more than "a few per cent" of the larger read, so the facts hold places. This plan said so before it was
+measured: "If the texts cost more than a few per cent, the fact holds each argument's place and the text is cut
+where it is sent."
 
 ```python
 # native/conformance/record/py/facts.py, where a call is appended to `calls`
@@ -119,16 +152,14 @@ The order is the source's, which `args` then `keywords` is not where a `*` follo
 
 - The 64 inputs of `py-facts` are recorded again by the oracle on four Pythons, and gain inputs for:
   each kind; a `*` after a keyword; a value over several lines; a call in a value; a generator given
-  alone, whose node CPython places at the call's own brackets (measured here before the text is
-  claimed); a decorator that is a name alone, and one that is called; a lambda; a text beside a text.
-- **Measured before it is claimed:** the peak of reading the largest project of the corpus, before and
-  after. [Spike 1027](../spikes/1027-where-the-time-and-the-memory-of-eess-pys-rules-go.md) has that read
-  at 1,740 MB, and Django alone has 190,533 calls. If the texts cost more than a few per cent, the fact
-  holds each argument's place and the text is cut where it is sent.
+  alone, whose node CPython places at the call's own brackets (its text is then the call's brackets and what
+  is in them, on all four Pythons); a decorator that is a name alone, and one that is called; a lambda; a
+  text beside a text.
 
-**Files:** `native/crates/eess-py-native/src/facts.rs`; `native/conformance/record/py/facts.py`;
-`native/conformance/cases/py-facts/facts/` (recorded again, and new inputs);
-`native/crates/eess-py-native/tests/sabotage.py` (a row for each branch that decides).
+**Files:** `native/crates/eess-py-native/src/arguments.rs` (new), `facts.rs`; `native/conformance/record/py/facts.py`,
+`native/conformance/SCHEMA.md`; `native/conformance/cases/py-facts/facts/` (recorded again, and new inputs);
+`native/crates/eess-py-native/tests/facts_cases.rs` and `examples/wide.rs`, which compare the engine's facts with the
+oracle's; `native/crates/eess-py-native/tests/sabotage.py` (a row for each branch that decides).
 
 ## Phase 2 — the record, and the question
 
@@ -149,12 +180,16 @@ ElementDef {
 - `Argument` beside it; the same two in `native/api/eess-py.json` (`elements`), and `satisfy` on
   `CallsFilters` and `CallsConditions` there; `_elements.py` and `_builder.py` generated again
   (`npm run generate:api`), `steps.json` written again by the engine.
-- `author.rs`: `About` is of a function or a call, the answers are kept by the element's place in memory
-  as they are by a `Def`'s, and a cause is written by the engine at the element asked about (Decisions).
+- `author.rs`: `About` is of a function or a call, the answers are kept by which of the subject's elements it is
+  (`Element::nth`, which every run of a rule numbers alike), so that a subject needs no kind of key of its own, and
+  a cause is written by the engine at the element asked about (Decisions). A file's text is read out of its
+  bytes once for the elements of one call that are of it, never once for each.
   `Element::about` answers for `What::Call`. `plan.rs`: `satisfy` reads on `calls`.
 - `packages/py/src/eess_py/_runtime.py`: the record an element is read as is the rule's subject's
-  (`Project.reader`), where it is `Function` for every rule today.
-- The page and the README: the spike's rule, whole, run by `native/ci/docs_python.py`.
+  (`Dialect.reader`, which is handed the plan), where it is `Function` for every rule today.
+- The page and the README: the two sentences that adopters could not write, in neutral words, each run by
+  `native/ci/docs_python.py`: "`subprocess.run` says `check=`", the spike's rule, whole, and "the store is read as
+  the role `clerk`", of a call written `store.fetch("clerk", …)`.
 
 ```python
 def says_check(call: Call) -> bool:
@@ -171,7 +206,7 @@ calls(p).that().call("subprocess.run").should().satisfy(
 `steps.json`; `native/api/eess-py.json`; `packages/py/src/eess_py/_elements.py`, `_builder.py`
 (generated), `_runtime.py`, `__init__.py`; `packages/py/tests/test_by_hand.py` or a file beside it;
 `docs/python.md`, `packages/py/README.md`; changesets for `@nielspeter/eess-binding` and `eess-py`,
-each a minor.
+each a minor. (Phase 1 shows an adopter nothing: its changeset is a `none`.)
 
 ## Test inventory
 
@@ -198,5 +233,11 @@ each a minor.
 
 ## Progress
 
-- [ ] Phase 1 — the fact, and its oracle
+- [x] Phase 1 — the fact, and its oracle (2026-12-30). Red first: with the oracle's answers recorded and the engine as it was,
+      `tests/facts_cases.rs` failed on every input that holds a call. Sixty-five inputs on four Pythons now, 2,046 calls in
+      them. The wide comparison over six projects, 10,405 files on 3.12, 3.13, 3.14 and 3.15, 496,724 to 497,695 arguments on each: every
+      argument the same. One file of Django's differs by another fact, `as_import`, which is older than this plan and is
+      [bug 1210](../bugs/1210-eess-py-does-not-see-an-import-of-a-name-with-a-combining-mark.md). Ten sabotage rows, each red: the
+      kinds, a keyword's name, the order, the generator's two, the star's, the lone decorator's, and a text that the facts are
+      not of, which has no answer and never an empty value (`Call::arguments`).
 - [ ] Phase 2 — the record, and the question
