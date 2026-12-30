@@ -681,7 +681,8 @@ def read_rule(plan):
             elif name == "because":
                 rule["because"] = step["args"][0]
         elif name in JUDGED[subject]:
-            refused = misread_targets(name, step["args"]) if name in ("notImport", "onlyImport") else misread_options(name, step["args"], subject)
+            refused = (misread_targets(name, step["args"]) if name in ("notImport", "onlyImport")
+                       else None if name == "expectMissing" and declares_one_with_not(step["args"]) else misread_options(name, step["args"], subject))
             if refused:
                 return None, refused
             if name in (*DEFINED, "expectMissing") and not step["args"]:
@@ -742,6 +743,14 @@ def globs_missing(rule) -> list:
     """The declared texts that are globs of the rule's `files()`, or no names, each with what its `not` says (plan 1248)."""
     globs = globs_of(rule)
     return [(text, others) for text, others in declarations(rule) if not dotted(text) or text in globs]
+
+
+def declares_one_with_not(args: list) -> bool:
+    """Whether a declaration is one text and `not`: a name, or a list of them."""
+    if len(args) != 2 or not isinstance(args[1], dict) or list(args[1]) != ["not"]:
+        return False
+    others = args[1]["not"] if isinstance(args[1]["not"], list) else [args[1]["not"]]
+    return bool(others) and all(isinstance(text, str) and text for text in [args[0], *others])
 
 
 def may_be_a_glob(text) -> bool:

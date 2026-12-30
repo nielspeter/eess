@@ -9196,7 +9196,7 @@
    "verdict": {
     "red": true,
     "kind": "target",
-    "note": "no declaration answers how it is written",
+    "note": "it is there, and the glob reaches nothing in it",
     "because": [
      {
       "file": "",
@@ -9204,6 +9204,14 @@
       "says": [
        "files('src/app/importers') names no file",
        "it names a folder"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "expectMissing('src/app/importers') has expired",
+       "write 'src/app/importers/**'"
       ]
      }
     ]
@@ -9636,6 +9644,14 @@
           ]
          }
         ]
+       },
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
        }
       ]
      },
@@ -9799,6 +9815,252 @@
     ]
    },
    "select": true
+  },
+  {
+   "name": "a declared glob that a folder meets, and nothing in it",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "**/importers"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "**/importers"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "what is in it is out of the glob's reach",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "expectMissing('**/importers') has expired: the folder src/app/importers is there"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the same with a star in the folder's name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/app/imp*"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "src/app/imp*"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "what is in it is out of the glob's reach",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "expectMissing('src/app/imp*') has expired: the folder src/app/importers is there"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a declared glob with a name misspelt, and the next one too",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/clean.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/app/improters/frms.py"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "src/app/improters/frms.py"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "nothing meets it with the one name mended either",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "expectMissing('src/app/improters/frms.py') has a near name: 'src/app/importers' is there"
+      ]
+     }
+    ]
+   }
   }
  ]
 }
