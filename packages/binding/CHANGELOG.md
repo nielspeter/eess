@@ -1,5 +1,115 @@
 # @nielspeter/eess-binding
 
+## 1.5.0
+
+### Minor Changes
+
+- 7d8a8f2: **Findings about what a class extends or implements can go quiet** (bug 1191): `extend()` and `implement()` follow a base through `export =`, a namespace and a name that is another name now.
+
+  ```ts
+  // the types of React end in `export = React`
+  class Panel extends React.PureComponent {} // extends Component too
+  ```
+
+  A finding of `.should().extend('Component')` or `.should().implement(…)` on such a class goes, and one of a rule with `not(extend('Component'))`. It was wrong: the class has the base.
+
+  A class is no longer selected by a base that two `export *` of one file give differently: the first of them has the name, as in TypeScript, which reports an error there. Before, the first that led to a class was taken.
+
+  **A check that was green can turn red.** `classes(p).that().extend('Component')` selected no class that extends `React.PureComponent`, so a rule about such classes passed over them all. It selects them now, at any depth, as eess-ts 0.16 did and as the docs say. So does a rule with `extend()` or `implement()` where the base stands in a TypeScript or a declaration file and:
+  - comes from a package whose types end in `export =`, React's among them, by a named, a default or a `* as` import;
+  - is in a namespace: `N.Base`;
+  - is taken by another name, in a TypeScript file: `const X = n.Base`, `import X = n.Base`, `const { Base: X } = await import('./n')`;
+  - is an interface behind an alias with type arguments: `React.FC<Props>`.
+
+  **Not followed yet** is a base that is declared by name or as a global, and Node's own modules are declared so: `class A extends Transform`, with `import { Transform } from 'node:stream'`, is found by `extend('Transform')` and not by `extend('Stream')`, which 0.16 found. In your project the same goes for a base in a `declare module 'x' { … }`.
+
+  What a CommonJS file exports is not followed either, as in 1.3.0: `module.exports = { Base }`, `module.exports = Base`, `exports.Base = Base`. Nor is a member of a `const` that is an object, or a constant of a JavaScript file (bug 1197). 0.16 found these. So in a project of CommonJS files, a rule about the classes of a base still passes over a class that has it through another file.
+
+  **Two faults are gone.** `implement()` ended the whole process where a class implements an alias that leads back to itself (`type P = P2`, `type P2 = P`). And a rule could run for minutes, or without end, where a base is not found behind barrels that hand each other on (`index.ts` has `export * from './a'`, and `a.ts` has `export * from './index'`), from five such files on.
+
+  **A rule can be refused**, where a base is not found out after 200,000 names, or on a path of over 1,000 names, each a member of the next. The message names the files that took the most, and what to do. Nothing at hand comes near either; barrels do not do it, however many.
+
+  `haveMaxExports()`, `exportSymbolNamed()` and `noUnusedExports()` see two more names of a namespace that an `export =` names: `M` of `declare namespace N.M`, and `z` of `export import z = N.a`.
+
+  Who is affected: a project with rules on the base of a class, most of all one with React class components. To see which classes a rule selects now, run it once with `.should().notExist()`. In eess-ts since 1.0.0; the engine does this, so an eess-ts of version 1 that you do not update has it too, once its kernel is this one.
+
+- b7fb019: **Findings go quiet**: an import of what is no source file, `import './button.css'`, is judged by the path it leads to, `src/ui/button.css`. It was known by its letters alone, which no glob with a folder matches (bug 1189). These no longer report such an import, where the path is one the rule allows:
+  - `onlyImportFrom('src/**')`, and `notImportFrom('!src/**')`.
+  - `strictBoundaries()`, of a feature's own `./button.css`.
+  - `onlyImportFrom('./**')`. The `./` counts for nothing in a glob, and `**` is every path, so this rule reports no import at all now. It had only these. Write the folder: `'src/ui/**'`.
+  - `dependOn('**/*.css')`, which is met by it.
+
+  The same goes for `.vue`, `.svg`, a `.js` file that the project does not take in, an import with a query, and **an import that leads to no file at all**: `./legcay.js` leads into `src`, and that it is misspelt is for TypeScript to say (for an `import './legcay.js'` with no names only with `noUncheckedSideEffectImports`). To find yours: run your rules before and after you update, with `--format json`, and compare.
+
+  **A check that was green can turn red**:
+  - `notImportFrom('**/*.css')` finds `import './button.css'`. It found none, in every version of eess-ts.
+  - `strictBoundaries()` reports shared code that imports a feature's stylesheet.
+  - `notImportFrom('**/db/**')` reports an import that leads into `db` to a file that is not there, as after a folder is moved away.
+  - `notImportFrom('**/setup.ts')` finds the import of a file of your own that has no `import` and no `export`.
+  - `.that().importFrom('**/*.css')` selects the modules with such an import, and `onlyHaveTypeImportsFrom()` judges them.
+
+  `./button.css` still matches too. An import by an alias (`@/ui/button.css`) is known by its letters alone, as before. A baseline knows the findings it knew. The message of a finding by a `!` glob names the path now, so an `.excluding()` written for `"./button.css"` needs the path.
+
+  In eess-ts of any version 1: the engine does this, so an eess-ts that you do not update has it too, once its kernel is this one.
+
+- 94f965f: **A finding you had can go quiet: a waiver in a hole of a template is read now** (bug 1176). eess-ts took a template for one literal, with all that stands in its `${ … }`. So `// eess-exclude <rule-id>: <why>` at the end of a line in there, as in a `className` over several lines, waived nothing, and nothing said so. It waives the line below it now, as everywhere in code. And a template type such as `` `/api/${string}/*` `` hides the waivers below it no more. In a Markdown file that a rule of eess-ts reports on, neither does a glob such as `src/*.ts` with a `*/` further down, nor an apostrophe on the waiver's own line.
+
+  **To find yours:** `git grep -n eess-exclude` lists your waivers. The ones meant stand between a `${` and its `}`, below such a type, or in such a Markdown file. What a waiver excuses is listed in the run, under "suppressed by inline … eess-exclude comments".
+
+  **And a run can turn red that was wrongly green.**
+  - Two waived regions of one rule in one file could be read as one, where the end of the first and the start of the second each stood in such a hole. A violation between them, which nobody had waived, is said now.
+  - In such a Markdown file a glob could join two regions the same way, and an example of a waiver in a code block could be taken for a waiver. eess-ts reads the file as eess-md does now. **If you meant a waiver inside a code block in earnest,** write `<!-- eess-exclude-start <rule-id>: <why> -->` above the block and `<!-- eess-exclude-end -->` below it. One line above the block is not enough: it covers the line of the fence.
+  - A waiver written behind `#!/usr/bin/env node` on the first line is none.
+
+  **`.vue` and `.svelte` files moved too:** the kernel reads their waivers now, without TypeScript's parse, which cannot read a page. Of 11,878 waivers in the scripts of 242 `.vue` files none changed. On the page itself a glob or a lone backtick can still hide the waivers below it.
+
+  The engine does this, so an eess-ts of version 1 that you do not update has it too, once its kernel is this one.
+
+- e92453f: **A check that was green can turn red**: `notImportFrom('./legacy*')` passed over every `import './legacy-api.js'`, and said nothing (bug 1181). An import is matched by the path it leads to, `src/ui/legacy-api.ts`, and a glob that starts with `./` or `../` matches no such path. A rule that passes for that reason alone fails now, and says what to write:
+
+  ```
+  A glob of this rule's import condition passes over the import it is written for: src/ui/page.ts:3 imports
+  "./legacy-api.js", which leads to "src/ui/legacy-api.ts", and "./legacy*" is matched against that path and
+  not against the text (4 imports are passed over so). To name "src/ui/legacy-api.ts", write "**/legacy*", or
+  "src/ui/legacy*" for that folder alone
+  ```
+
+  It is one finding for each such glob, and no baseline or comment takes it away. While it stands, the rule's other findings are not shown. The same goes for `importFrom()` in `.that()`, `onlyHaveTypeImportsFrom()`, and a `'!./legacy*'` in `onlyImportFrom()` or `dependOn()`.
+
+  What such a glob matches is as it was. Nothing is said where the rule's answer does not hang on it: where another glob of the rule answers for the import, the glob finds the import by its text (`'./button.css'`), or a predicate of the rule leaves the module out. A predicate that you wrote yourself, after `importFrom('./legacy*')` in `.that()`, is asked for this of each module that imports a `./legacy…` too. A finding of `onlyImportFrom('./legacy*')` or `dependOn('./legacy*')`, which reports such an import already, says in its `Fix:` line what to write.
+
+  In eess-ts of any version 1: the engine does this, so an eess-ts that you do not update has it too, once its kernel is this one.
+
+- d1addf3: **A finding can go quiet**: `beImported()` no longer says "is not imported by any other module" of a file that has no `import` and no `export`, where a module imports it, such as a `setup.ts` behind `import '../db/setup.js'` (bug 1190). The finding was wrong. To find yours: look among your findings of `beImported()`, or in your baseline, for such a file.
+
+  **A check that was green can turn red**: where `src/ui/u.ts` has `import '../db/setup.js'`, for what `setup.ts` does, `respectLayerOrder()`, `notDependOn()` and `beFreeOfCycles()` of slices, `onlyBeImportedVia()` and the preset `layeredArchitecture()` see that import.
+
+  TypeScript does not call such a file a module, and the rules that go from file to file passed over an import of it, in every version of eess-ts. They answer now as they do when the file holds an `export {}`.
+
+  In eess-ts of any version 1: the engine does this, so an eess-ts that you do not update has it too, once its kernel is this one.
+
+- 56f6174: **Findings about what a file exports can go quiet** (bugs 1180 and 1186): `export =` and CommonJS export what they name, and eess-ts did not take them so.
+
+  ```js
+  class Store {}
+  function open() {}
+  module.exports = { Store, open } // exports both
+  ```
+
+  The same holds of `module.exports = Store`, of `exports.open = open`, and of `export = Store` in a `.ts` or `.d.ts` file. A finding of `areNotExported()` or `beExported()` on such a declaration goes. So does one of `haveDefaultExport()` on a file with an `exports.default = …`.
+
+  `noUnusedExports()` no longer reports two names nothing exports: the members of a namespace that an `export =` names, in a file with an `export *` of it, and those an ambient namespace leaves out of its `export { … }`.
+
+  **A check that was green can turn red**:
+  - Rules with `areExported()` over `functions()`, `classes()` and `types()` select such declarations now. They passed over a JavaScript file that exports by `module.exports` or `exports.x` alone. A rule of your own that asks a function for `isExported()` gets `true` for them.
+  - A rule with `areNotExported()` whose every subject was such a declaration has nothing left to judge, and says so ("examined 0 subjects").
+  - `haveMaxExports()` counts the names a CommonJS file exports (`exports.open = open`, `module.exports = { Store, open }`, a `static` of the class the module is), its JSDoc types, and the members of the namespace an `export =` names. It counted none of them. `exportSymbolNamed()` selects such a file, and `notHaveDefaultExport()` reports an `exports.default = …` (bug 1186).
+  - `haveMaxExports()` and `exportSymbolNamed()` also see every name that a `declare module './b.js'` adds to a module, where an `export * from './b.js'` hands it on. If one of the names had an `export` before it, those without were left out (bug 1183).
+
+  `areExported()` selects nothing for `module.exports = { Store, size: 1 }` or `{ Other: Store }`, where not every property is a name alone, nor for `exports.open = function open() {}`, as in eess-ts 0.16. `haveMaxExports()` counts the last and not the first two.
+
+  Who is affected: a project whose rules judge JavaScript files (`allowJs`) that export by CommonJS, or that has an `export =`. One that judges vendored or compiled JavaScript can get many findings at once: leave those files out with `.excluding(…)` or a predicate on the folder, or write the baseline again. In eess-ts since 1.0.0; the engine does this, so an eess-ts of version 1 that you do not update has it too, once its kernel is this one.
+
 ## 1.4.0
 
 ### Minor Changes

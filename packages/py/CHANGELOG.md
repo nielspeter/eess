@@ -1,5 +1,18 @@
 # eess-py
 
+## 1.1.3
+
+### Patch Changes
+
+- adba488: eess-py asks for the `eess` of this release, the one it is tested with. Nothing else changes.
+- Updated dependencies [7d8a8f2]
+- Updated dependencies [b7fb019]
+- Updated dependencies [94f965f]
+- Updated dependencies [e92453f]
+- Updated dependencies [d1addf3]
+- Updated dependencies [56f6174]
+  - @nielspeter/eess@1.3.0
+
 ## 1.1.2
 
 ### Patch Changes

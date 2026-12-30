@@ -1,5 +1,18 @@
 # @nielspeter/eess-crossvalidate
 
+## 1.1.3
+
+### Patch Changes
+
+- adba488: The peer ranges start at the `eess-ts` of this release, and its kernel is this one, so that an upgrade of both brings one kernel and not two. Nothing else changes.
+- Updated dependencies [7d8a8f2]
+- Updated dependencies [b7fb019]
+- Updated dependencies [94f965f]
+- Updated dependencies [e92453f]
+- Updated dependencies [d1addf3]
+- Updated dependencies [56f6174]
+  - @nielspeter/eess@1.3.0
+
 ## 1.1.2
 
 ### Patch Changes
