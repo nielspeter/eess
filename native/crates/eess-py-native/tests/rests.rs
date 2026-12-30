@@ -2137,6 +2137,22 @@ fn a_glob_that_is_declared_missing_and_is_not_so_is_a_finding_of_the_rule() {
             ],
         ),
     ];
+    // What the rule does not name is stale whatever the project holds, and over none nothing has expired.
+    let empty = project("undeclared-glob-empty", &[("notes.txt", "")]);
+    let (old, misspelt) = (json!(["app/old/**"]), json!(["app/odl/**"]));
+    let of_none = |missing: &Value| {
+        let answer = declaring(&empty, ("notImport", &["app/old/**"]), missing.clone());
+        let found = messages(&answer).into_iter();
+        let of_the_declaration = found.filter(|message| message.contains(".expectMissing("));
+        of_the_declaration.collect::<Vec<String>>()
+    };
+    assert_eq!(of_none(&old), Vec::<String>::new());
+    let stale = of_none(&misspelt);
+    assert!(
+        stale.len() == 1 && stale[0].contains(" is stale: "),
+        "{stale:?}"
+    );
+    std::fs::remove_dir_all(&empty).unwrap();
     for (globs, missing, starts) in red {
         let answer = declaring(&dir, ("notImport", globs), missing.clone());
         let mut found = messages(&answer);

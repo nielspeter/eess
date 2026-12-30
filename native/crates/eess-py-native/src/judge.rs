@@ -1026,11 +1026,8 @@ impl PyRule {
     }
 
     /// A finding of the rule itself for each glob it declares missing that is not as declared ([`missing::faults`]), which nothing
-    /// suppresses. A project with no Python file has no glob that is met, and the kernel says that of it.
+    /// suppresses.
     fn declared_globs_findings(&self, project: &Project) -> Result<Vec<Violation>, String> {
-        if project.source_empty() {
-            return Ok(Vec::new());
-        }
         let globs: Vec<&str> = self.globs().map(String::as_str).collect();
         let faults = missing::faults(self.missing_globs(), &globs, project, &self.words)?;
         let rule = self.terminal();

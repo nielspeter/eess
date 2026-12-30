@@ -538,7 +538,6 @@ ROWS = [
     ('declared glob: what lies in a folder left out is read for it', IMPORTS, '(!declared).then_some(modules.resolver.reading())', '(!declared || true).then_some(modules.resolver.reading())'),
     ('declared glob: no finding of its own', JUDGE, '        violations.extend(self.declared_globs_findings(project)?);\n', '        let _ = self.declared_globs_findings(project)?;\n'),
     ('declared glob: select() answers over a wrong one', JUDGE, 'self.declared_globs_findings(project)?.first() {', 'self.declared_globs_findings(project)?.first().filter(|_| false) {'),
-    ('declared glob: asked of a project with no file', JUDGE, '        if project.source_empty() {\n            return Ok(Vec::new());', '        if false {\n            return Ok(Vec::new());'),
     ('declared glob: a run does not say what is declared', JUDGE, '            .chain(self.declares(examined, &declared))\n', ''),
     ('declared glob: what an import was let by on is said twice', JUDGE, 'texts.filter(|text| !declared.passed.contains_key(*text))', 'texts.filter(|text| !declared.passed.contains_key(*text) || true)'),
     ("declared glob: not on the rule's entry", JUDGE, '            let_by.entry(missing.text.clone()).or_default();\n', '            let _ = missing;\n'),

@@ -808,7 +808,7 @@ def declared_glob_faults(rule, files: list):
     """What is wrong with the globs a rule declares missing (ADR-018 rule 3, plan 1248), with what to do: one that no `files()` of
     the rule has is stale, one that a file meets has expired, and one that is one slip from what is there says which is meant."""
     globs = globs_of(rule)
-    for text, others in globs_missing(rule) if files else []:
+    for text, others in globs_missing(rule):
         said = f"this rule's .expectMissing('{text}')"
         met = next((path for path in files if matches(text, path)), None)
         if text not in globs:
