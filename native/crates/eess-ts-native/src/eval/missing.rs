@@ -70,7 +70,7 @@ fn named(rule: &Rule) -> (Asked, Vec<(&str, &str)>) {
 }
 
 /// Every name of what the project reads and, for what a condition forbids, imports: a file's paths from the project's folder and
-/// the repository's, and the text of an import that is no path. After `matching()`, the slices.
+/// the repository's, and the text of an import. After `matching()`, the slices.
 fn there(rule: &Rule, context: &Context, asked: Asked) -> BTreeSet<String> {
     let ground = context.world.ground();
     let files = &context.project.files;
@@ -92,7 +92,6 @@ fn there(rule: &Rule, context: &Context, asked: Asked) -> BTreeSet<String> {
     let imported = imported.filter(|path| !path.contains("/node_modules/"));
     let paths = files.iter().map(|file| file.path.as_str()).chain(imported);
     let texts = edges.map(|edge| edge.specifier.as_str());
-    let texts = texts.filter(|text| !text.starts_with(['.', '/']));
     let names = paths.flat_map(|path| ground.names_in_the_project(path));
     names.chain(texts).map(str::to_string).collect()
 }
@@ -121,7 +120,7 @@ fn meets(context: &Context, glob: &str, asked: Asked) -> Option<String> {
 
 /// What is wrong with each declaration of `rule`, each a finding of the rule itself that nothing suppresses.
 pub(super) fn of(rule: &Rule, context: &Context) -> Vec<Finding> {
-    if rule.missing.is_empty() || rule.queried {
+    if rule.missing.is_empty() {
         return Vec::new();
     }
     let (asked, named) = named(rule);

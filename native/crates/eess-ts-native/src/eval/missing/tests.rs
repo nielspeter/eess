@@ -175,7 +175,9 @@ fn a_name_one_slip_away_is_told_until_the_declaration_answers_it() {
 #[test]
 fn a_layer_with_no_file_is_declared_by_its_name() {
     let of = |missing: Value| {
-        let layers = json!([{ "app": "src/app/**", "data": "src/data/**", "sore": "src/sore/**" }]);
+        let layers = json!([{
+            "app": "src/app/**", "data": "src/data/**", "sore": "src/sore/**", "kit": "@acme/**", "kits": "@acmes/**",
+        }]);
         let steps = vec![
             step("assignedFrom", &layers),
             step("should", &json!([])),
@@ -184,14 +186,17 @@ fn a_layer_with_no_file_is_declared_by_its_name() {
         ];
         found("slices", steps)
     };
-    assert_eq!(of(json!(["data"])), (vec![], vec![]));
+    // A layer holds files, so an import of a package is none of it, nor near it.
+    for quiet in ["data", "kit", "kits"] {
+        assert_eq!(of(json!([quiet])), (vec![], vec![]), "{quiet}");
+    }
     one(
         &of(json!(["app"])).0,
         "This rule's .expectMissing('app') has expired: src/app/order.ts is there.",
     );
     one(
         &of(json!(["src/data/**"])).0,
-        "This rule's .expectMissing('src/data/**') is stale: the rule names 'app', 'data', 'sore', and not 'src/data/**'.",
+        "This rule's .expectMissing('src/data/**') is stale: the rule names 'app', 'data', 'sore', 'kit', 'kits', and not 'src/data/**'.",
     );
     one(
         &of(json!(["sore"])).0,
@@ -231,22 +236,134 @@ fn a_slice_that_is_not_there_is_declared_by_its_name() {
     );
 }
 
+/// A condition that the rule file writes itself is asked of the host, and the rule is judged again with what it answers: the
+/// declaration is judged there too.
+#[test]
+fn a_declaration_is_judged_beside_a_condition_of_the_hosts() {
+    let of = |missing: &str| {
+        let held = Held {
+            on_disk: false,
+            root: "/p",
+            options: &json!({}),
+            files: FILES.map(|(path, text)| (path.to_string(), text)).to_vec(),
+        };
+        let steps = vec![
+            step("should", &json!([])),
+            step("notImportFrom", &json!(["src/old/**"])),
+            step("andShould", &json!([])),
+            step("satisfy", &json!([{ "host": 1, "description": "be fine" }])),
+            step("expectMissing", &json!([missing])),
+        ];
+        let mut asked = 0;
+        let found = held.found(steps, |_| {
+            asked += 1;
+            Ok(json!({ "violations": [] }).to_string())
+        });
+        let found: Vec<String> = found
+            .iter()
+            .map(|v| v["message"].as_str().unwrap().to_string())
+            .collect();
+        (found, asked)
+    };
+    assert_eq!(of("src/old/**"), (vec![], 1));
+    let (found, asked) = of("src/odl/**");
+    one(
+        &found,
+        "This rule's .expectMissing('src/odl/**') is stale: the rule names 'src/old/**'",
+    );
+    assert_eq!(asked, 1);
+}
+
+/// What lies on disk decides nothing: a folder that is there and that the project does not read is declared, and so is a layer
+/// that has no folder; and a name in an installed package is near nothing.
+#[test]
+fn the_disk_is_not_asked() {
+    let root = std::env::temp_dir().join(format!("eess-ts-1248-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    for folder in [".git", "src/old", "src/app", "node_modules/kit/dist"] {
+        std::fs::create_dir_all(root.join(folder)).unwrap();
+    }
+    let kit = [
+        (
+            "package.json",
+            r#"{ "name": "kit", "types": "dist/index.d.ts" }"#,
+        ),
+        ("dist/index.d.ts", "export declare const k: 1\n"),
+    ];
+    for (name, text) in kit {
+        std::fs::write(root.join("node_modules/kit").join(name), text).unwrap();
+    }
+    std::fs::write(root.join("src/old/a.ts"), "export const a = 1\n").unwrap();
+    let place = std::fs::canonicalize(&root).unwrap().display().to_string();
+    let judged = |head: &str, steps: Vec<Value>| -> Vec<String> {
+        let held = Held {
+            on_disk: true,
+            root: &place,
+            options: &json!({ "module": "esnext", "moduleResolution": "bundler" }),
+            files: vec![(
+                format!("{place}/src/app/a.ts"),
+                "import { k } from 'kit'\nexport const a = k\n",
+            )],
+        };
+        let said = held.answered(head, steps, |_| {
+            Ok(json!({ "violations": [] }).to_string())
+        });
+        let found = said["receipt"]["violations"].as_array();
+        let found = found.unwrap_or_else(|| panic!("{said}")).iter();
+        found
+            .map(|v| v["message"].as_str().unwrap().to_string())
+            .collect()
+    };
+    let forbids = |glob: &str| {
+        let steps = [("should", json!([])), ("notImportFrom", json!([glob]))];
+        let steps = steps.iter().map(|(name, args)| step(name, args));
+        steps
+            .chain([step("expectMissing", &json!([glob]))])
+            .collect::<Vec<_>>()
+    };
+    // A condition that the rule file writes itself, before which a layer that is nowhere is told.
+    let layers = |missing: Option<Value>| {
+        let own = json!({ "host": 1, "description": "pair up" });
+        pairs_of(&[("app", "src/app/**"), ("data", "src/data/**")], &own, missing)
+    };
+    let quiet = [
+        judged("modules", forbids("src/old/**")),
+        judged("modules", forbids("**/dists/**")),
+        judged("crossLayer", layers(Some(json!(["data"])))),
+    ];
+    let told = judged("crossLayer", layers(None));
+    std::fs::remove_dir_all(&root).unwrap();
+    assert_eq!(quiet, [const { Vec::<String>::new() }; 3]);
+    assert!(told[0].contains("src/data/**"), "{told:?}");
+}
+
+/// `crossLayer(p)` over `layers`, whose files are never a pair, with the condition `pairs`.
+fn pairs_of(layers: &[(&str, &str)], pairs: &Value, missing: Option<Value>) -> Vec<Value> {
+    let layers = layers.iter();
+    let mut steps: Vec<Value> = layers
+        .map(|(name, glob)| step("layer", &json!([name, glob])))
+        .collect();
+    let never = json!([{ "opaque": "function", "source": "() => false" }]);
+    steps.extend([
+        step("mapping", &never),
+        step("forEachPair", &json!([])),
+        step("should", &json!([pairs])),
+    ]);
+    steps.extend(missing.map(|missing| step("expectMissing", &missing)));
+    steps
+}
+
+/// A pair condition of eess-ts's own.
+fn own_pairs(name: &str, args: &Value) -> Value {
+    json!({ "chain": [{ "name": name, "from": "@nielspeter/eess-ts", "args": args }] })
+}
+
 /// A pair of layers with one that is declared compares nothing, and the receipt says so; the other pairs are compared.
 #[test]
 fn a_pair_with_a_layer_that_is_declared_compares_nothing() {
     let of = |layers: &[(&str, &str)], missing: Option<Value>| {
-        let layers = layers.iter();
-        let mut steps: Vec<Value> = layers
-            .map(|(name, glob)| step("layer", &json!([name, glob])))
-            .collect();
-        let never = json!([{ "opaque": "function", "source": "() => false" }]);
-        let pairs = json!([{ "chain": [{ "name": "haveMatchingCounterpart", "from": "@nielspeter/eess-ts", "args": [] }] }]);
-        steps.extend([
-            step("mapping", &never),
-            step("forEachPair", &json!([])),
-            step("should", &pairs),
-        ]);
-        steps.extend(missing.map(|missing| step("expectMissing", &missing)));
+        let own = own_pairs("haveMatchingCounterpart", &json!([]));
+        let steps = pairs_of(layers, &own, missing);
         let receipt = answered("crossLayer", steps)["receipt"].clone();
         let messages = receipt["violations"].as_array().unwrap().iter();
         let messages: Vec<String> = messages
@@ -259,8 +376,9 @@ fn a_pair_with_a_layer_that_is_declared_compares_nothing() {
         ("infra", "src/infra/*"),
         ("data", "src/data/**"),
     );
-    let (told, _) = of(&[store, data], None);
+    let (told, declared) = of(&[store, data], None);
     assert!(told[0].contains("data") && told.len() == 1, "{told:?}");
+    assert!(!declared);
     assert_eq!(of(&[store, data], Some(json!(["data"]))), (vec![], true));
     let (told, declared) = of(&[store, infra, data], Some(json!(["data"])));
     assert_eq!(
@@ -278,6 +396,31 @@ fn a_pair_with_a_layer_that_is_declared_compares_nothing() {
         told.iter()
             .any(|m| m.contains("has expired: src/infra/db.ts is there")),
         "{told:?}"
+    );
+}
+
+/// A layer with no file is a finding, which answers before a condition that this engine cannot ask; declared, it is none, and
+/// the rule is refused as it is with files in each layer.
+#[test]
+fn a_layer_that_is_declared_answers_for_no_function() {
+    let of = |missing: Option<Value>| {
+        let layers = [
+            ("store", "src/store/**"),
+            ("infra", "src/infra/*"),
+            ("data", "src/data/**"),
+        ];
+        let function = json!({ "opaque": "function", "source": "() => []" });
+        let own = own_pairs("satisfyPairCondition", &json!(["pair up", function]));
+        answered("crossLayer", pairs_of(&layers, &own, missing))
+    };
+    assert_eq!(of(None)["judged"], true);
+    let said = of(Some(json!(["data"])));
+    assert!(
+        said["judged"] != true
+            && said["reason"]
+                .as_str()
+                .is_some_and(|reason| reason.contains("a pair condition written as a function")),
+        "{said}"
     );
 }
 

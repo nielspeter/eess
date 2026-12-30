@@ -386,11 +386,13 @@ mod tests {
             // Under another folder.
             "packages/web/src/infr/**",
             "infr/**",
+            "packages/tool/**",
             // It is there.
             "packages/api/src/infra/**",
             // Its first dead name is a set, or one letter.
             "packages/api/src/{infr,x}/**",
             "packages/api/src/infr*/**",
+            "packages/api/src/infr?x/**",
             "tools/z/**",
         ] {
             assert_eq!(near(none), [], "{none}");

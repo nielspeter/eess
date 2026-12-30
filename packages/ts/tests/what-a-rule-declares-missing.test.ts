@@ -7,11 +7,13 @@ import { pathToFileURL } from 'node:url'
 import {
   ArchRuleError,
   crossLayer,
+  defineCondition,
   haveMatchingCounterpart,
   modules,
   project,
   slices,
 } from '../src/index.js'
+import type { SourceFile } from 'ts-morph'
 import type { ArchProject, ArchViolation } from '../src/index.js'
 
 /**
@@ -76,6 +78,15 @@ describe('a glob that a rule forbids', () => {
       ),
     ])
     expect(code).toEqual([expect.stringContaining('matches forbidden [src/infra/**]')])
+  })
+
+  it('is judged beside a condition that the rule file writes itself', () => {
+    const never = defineCondition<SourceFile>('be fine', () => [])
+    const rule = forbids('src/old/**').andShould().satisfy(never)
+    expect(judged(rule.expectMissing('src/old/**'))).toEqual(nothing)
+    expect(judged(rule.expectMissing('src/odl/**')).own).toEqual([
+      expect.stringContaining('is stale'),
+    ])
   })
 
   it('has a near name until the declaration answers it, by what the finding says to write', () => {

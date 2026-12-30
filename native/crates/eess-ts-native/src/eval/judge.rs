@@ -103,11 +103,7 @@ pub(super) fn judge(
     } else {
         judge_selected(rule, unused, &context, counted)
     };
-    // What the host is asked first is asked alone: the rule is judged again with its answers.
-    let asks = |f: &Finding| f.element == crate::host_view::HOST_MARK;
-    if !found.iter().any(asks) {
-        found.extend(super::missing::of(rule, &context));
-    }
+    found.extend(super::missing::of(rule, &context));
     found
 }
 

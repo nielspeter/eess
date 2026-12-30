@@ -117,16 +117,19 @@ fn generate_baseline(input: &[Value], case: &Value) -> Result<Value, String> {
         let folder = stage_root::temp_dir();
         folder.ancestors().all(|at| !at.join(".git").exists())
     };
-    for _ in 0..100 {
-        if unmarked() {
-            let answer = generate_baseline_once(input, case);
-            if unmarked() {
-                return answer;
-            }
+    let answer = (0..100).find_map(|_| {
+        let answer = unmarked().then(|| generate_baseline_once(input, case));
+        if answer.is_none() || !unmarked() {
+            std::thread::sleep(std::time::Duration::from_millis(50));
+            return None;
         }
-        std::thread::sleep(std::time::Duration::from_millis(50));
-    }
-    panic!("a `.git` lies in or above the temporary folder: remove it, or set TMPDIR to another");
+        answer
+    });
+    assert!(
+        answer.is_some(),
+        "a `.git` lies in or above the temporary folder: set TMPDIR to another"
+    );
+    answer.unwrap_or_else(|| Err("no answer".to_string()))
 }
 
 /// `generateBaseline(violations, outputPath)`, staged: every path under the folders the call wrote
