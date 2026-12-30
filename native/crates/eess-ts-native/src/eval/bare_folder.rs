@@ -200,7 +200,7 @@ fn in_letters(name: &str) -> bool {
 
 /// `pattern` where it can be a folder's own path from the project's folder, and no more than that: its first
 /// and its last name are written in letters. One name alone is a package's, but for a `/` after it. One that goes
-/// up (`../x`) is asked by the text of an import (bug 1181), and one that ends in dots is bug 1194's.
+/// up (`../x`) is asked by the text of an import (bug 1181).
 fn as_folder(pattern: &str) -> Option<&str> {
     let folder = pattern.trim_end_matches('/');
     if !folder.contains('/') && folder.len() == pattern.len() {
@@ -208,7 +208,7 @@ fn as_folder(pattern: &str) -> Option<&str> {
     }
     let mut names = folder.split('/');
     let last = names.clone().next_back()?;
-    if matches!(last, "" | ".") || names.clone().any(|name| name == "..") {
+    if names.clone().any(|name| name == "..") {
         return None;
     }
     let first = names.find(|name| !matches!(*name, "" | "."))?;
@@ -269,10 +269,9 @@ fn is_installed(context: &Context, first: &str) -> bool {
         })
     };
     let mut seen = HashSet::new();
-    let files = context.project.files.iter().map(|file| file.path.as_str());
-    let roots = context.project.roots.iter().map(String::as_str);
-    files.chain(roots).any(|path| {
-        let above = Path::new(path).ancestors();
+    let mut files = context.project.files.iter();
+    files.any(|file| {
+        let above = Path::new(&file.path).ancestors();
         let mut new = above.take_while(|folder| seen.insert(*folder));
         new.any(|folder| holds(&folder.join("node_modules")))
     })

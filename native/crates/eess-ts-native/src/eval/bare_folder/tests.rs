@@ -220,6 +220,8 @@ fn nothing_is_told_of_another_glob() {
         "src/deep/**",
         "src/*",
         "src/dee?",
+        "?rc/deep",
+        "./?rc/deep",
         "src/[d]eep",
         "src/@(deep)",
         "src/deep/gone.ts",
@@ -308,7 +310,7 @@ fn a_glob_that_an_import_can_be_written_as_is_not_told() {
         let mut files = FILES.to_vec();
         files.push((
             "/p/src/env.d.ts",
-            "declare module '@env' {\n  export const k: string\n}\ndeclare module \"src/lone\"\ndeclare module 'lib/on*'\ndeclare module '*.css'\n",
+            "declare module '@env' {\n  export const k: string\n}\ndeclare module \"src/lone\"\ndeclare module  'lib/on*'\ndeclare module '*.css'\n",
         ));
         files.push(("/p/lib/one/a.ts", "export const a = 1\n"));
         files.push(("/p/lib/two/a.ts", "export const a = 1\n"));
@@ -496,6 +498,7 @@ fn the_disk_is_asked_for_one_place_and_for_the_names_of_packages() {
         ("/tools/gen", Some("tools/gen/**")),
         (slashes.as_str(), Some("tools/gen/**")),
         ("tools/./gen", Some("tools/gen/**")),
+        ("tools/gen/.", Some("tools/gen/**")),
         ("tools/gone", None),
         ("/", None),
         ("./", None),
