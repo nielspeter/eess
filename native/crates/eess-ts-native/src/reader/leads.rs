@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use oxc_ast::ast::*;
 use oxc_semantic::Scoping;
 use oxc_syntax::scope::ScopeId;
+use oxc_syntax::symbol::SymbolId;
 
 use super::exports::{awaited_import, import_source, literal_key, symbol_number};
 
@@ -258,19 +259,28 @@ impl<'s> Namespaces<'s> {
         self.scoping.symbol_scope_id(id.symbol_id()) == self.scoping.root_scope_id()
     }
     /// The symbol that a name written in the file refers to. One that another block of the same namespace
-    /// exports is found there: the parser's own table holds each block apart.
+    /// exports is found there, and before one that stands outside: the parser's own table holds each block apart.
     pub(crate) fn symbol(&self, id: &IdentifierReference) -> Option<u32> {
         let reference = self.scoping.get_reference(id.reference_id());
-        if let Some(symbol) = reference.symbol_id() {
-            return Some(symbol_number(symbol));
-        }
-        self.scoping
+        let written = reference.symbol_id();
+        let home = written.map(|symbol| self.scoping.symbol_scope_id(symbol));
+        let fits = |symbol: u32| {
+            let flags = self.scoping.symbol_flags(SymbolId::new(symbol as usize));
+            match (reference.is_value(), reference.is_type()) {
+                (true, _) => flags.can_be_referenced_by_value(),
+                (_, true) => flags.can_be_referenced_by_type(),
+                _ => flags.can_be_referenced_as_namespace(),
+            }
+        };
+        let exported = (self.scoping)
             .scope_ancestors(reference.scope_id())
+            .take_while(|scope| Some(*scope) != home)
             .filter_map(|scope| self.members.get(self.blocks.get(&scope)?))
             .flatten()
             .find_map(|(name, lead)| match &lead.start {
-                Start::Symbol(symbol) if name == id.name.as_str() => Some(*symbol),
+                Start::Symbol(symbol) if name == id.name.as_str() && fits(*symbol) => Some(*symbol),
                 _ => None,
-            })
+            });
+        exported.or(written.map(symbol_number))
     }
 }

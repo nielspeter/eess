@@ -1,6 +1,6 @@
 //! A name followed to the class, the interface or the alias it is, across files (bug 1191): through the
-//! file's own names and namespaces, its imports, and what another module hands out, by an `export`, by
-//! `export =` or by `module.exports`.
+//! file's own names and namespaces, its imports, and what another module hands out, by an `export` or by
+//! `export =`.
 //!
 //! What names lead to is a graph, whose files may hand each other on, and a base is what can be reached in it.
 //! The walk holds a list of what is still to be asked, the last first, and asks nothing twice. So it ends by
@@ -297,8 +297,8 @@ impl<'w, 'p> Question<'w, 'p> {
             Some(Found { at, symbol })
         }))
     }
-    /// Whether this was not asked before, and is not a part of what is being asked: a member of `a`, where `a` is
-    /// `{ ...b.x }` and `b` is `{ ...a.y }`.
+    /// Whether this was not asked before, and is not a part of what is being asked: `Base` of `a`, where that is
+    /// `Base.x` of `b`, and there `Base.x` of `a`.
     fn first(&mut self, goal: &Goal<'p>) -> bool {
         let (word, rest) = match (goal.of, &goal.path) {
             (Of::Module, Some(part)) => (part.word, &part.rest),

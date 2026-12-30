@@ -241,6 +241,30 @@ const FORMS: [string, Record<string, string>, string, string][] = [
     "import { X } from './n'\nclass A extends X implements X {}",
     'Other:A Top:A Props:A X:A',
   ],
+  // An interface with a constructor of its name, as `lib.d.ts` writes them: no class, and so no base
+  [
+    'a.ts',
+    {
+      'n.ts':
+        'class Root {}\nexport interface Base extends Root {}\nexport declare const Base: { new (): Base }\n',
+    },
+    "import { Base as X } from './n'\nclass A extends X {}",
+    'X:A',
+  ],
+  // What another block of a namespace exports is nearer than what the file has by that name
+  [
+    'a.ts',
+    module,
+    "import { Base } from './n'\nclass Other {}\nnamespace N { export class Base extends Other {} }\nnamespace N { export class A extends Base {} }",
+    'Base:A Other:A,Base',
+  ],
+  // A type of that name is no value, and the class of the file is the base
+  [
+    'a.ts',
+    {},
+    'class Root {}\ninterface Top {}\nclass X extends Root {}\nnamespace N { export interface X extends Top {} }\nnamespace N { export class A extends X {}\nexport class B implements X {} }',
+    'Root:A,X Top:B X:A,B',
+  ],
   // Two aliases of each other
   ['a.ts', {}, 'type P = Q\ntype Q = P\nclass A implements P {}', 'P:A'],
 ]
@@ -484,9 +508,11 @@ const OBJECTS: [string, string, string][] = [
   ['m.js', 'module.exports = { ...y, ...g() }', 'Other'],
   ['m.js', 'module.exports = { ...y, ...h }', 'Other'],
   ['m.js', 'module.exports = { Base: Second }\nmodule.exports.Base = Base', 'Root'],
+  // Nor is a constant of a JavaScript file, which may be what a `require()` gives
+  ['m.js', 'const X = Second\nexport { X as Base }', 'Other'],
   ['m.ts', 'const o = { Base: Second, ...y }\nconst X = o.Base\nexport { X as Base }', 'Root'],
 ]
-it.each(OBJECTS)('what an object has is not followed (bug 1197): %s, %s', (file, text, root) => {
+it.each(OBJECTS)('what is not followed, as before (bug 1197): %s, %s', (file, text, root) => {
   const config = write(join(dir, `object-${String(OBJECTS.findIndex(([, o]) => o === text))}`), {
     [file]: `${HEAD}${text}\n`,
     'a.ts': "import { Base } from './m'\nexport class A extends Base {}\n",
